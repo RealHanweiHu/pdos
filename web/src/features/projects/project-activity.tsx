@@ -41,8 +41,11 @@ function Activity({ item, scope, onOpenRun, compact = false }: { item: ProjectAc
 export function ProjectActivity({ api, scope, readVersion = 0, onOpenRun, compact = false, limit }: { api: ProjectWorkApi; scope: WorkScope; readVersion?: number; onOpenRun?: (id: string) => void; compact?: boolean; limit?: number }) {
   const state = useProjectActivity(api, scope, readVersion);
   const [showAll, setShowAll] = useState(false);
-  const items = state.page ? (limit ? state.page.items.slice(0, limit) : state.page.items) : [];
-  const hasMore = !!state.page && !!limit && (state.page.items.length > limit || !!state.page.next_cursor);
+  const rawItems = state.page?.items ?? [];
+  const businessOnly = compact && !!limit ? rawItems.filter(item => item.record_kind !== "run_event") : rawItems;
+  const sourceItems = compact && !!limit && businessOnly.length > 0 ? businessOnly : rawItems;
+  const items = limit ? sourceItems.slice(0, limit) : sourceItems;
+  const hasMore = !!state.page && !!limit && (rawItems.length > items.length || !!state.page.next_cursor);
   return <section className={`${styles.root} ${compact ? styles.compact : ""}`} aria-label="项目动态" aria-busy={state.status === "loading" || state.loadingMore}>
     <header className={styles.heading}><div><h2 className={compact ? "sr-only" : undefined}>项目动态</h2></div><Button size={compact ? "xs" : "default"} variant={compact ? "ghost" : "outline"} onClick={state.refresh}><ArrowClockwise size={14} aria-hidden="true"/>刷新动态</Button></header>
     {state.status === "loading" && <ListSkeleton label="正在读取项目动态…" rows={3}/>}

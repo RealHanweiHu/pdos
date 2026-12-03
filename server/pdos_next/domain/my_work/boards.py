@@ -24,8 +24,8 @@ ATTENTION_QUEUES = ("decide", "receive", "verify", "external")
 CLOSED_ITEM_STATUSES = frozenset({"done", "closed", "cancelled"})
 # Which board each kind of row sits on; the page lays its rows out by the same table.
 BOARD_OF = {
-    "decide": "decide", "receive": "decide", "pai": "decide",
-    "task": "do", "verify": "do", "risk": "do", "commitment": "do", "test": "do",
+    "decide": "decide", "pai": "decide",
+    "receive": "do", "task": "do", "verify": "do", "risk": "do", "commitment": "do", "test": "do",
     "external": "wait", "received": "wait",
     # P236: work I handed in is with its recipient now, so it waits on them, not on me.
     "submitted": "wait",
@@ -143,43 +143,63 @@ def read(engine, ctx, *, with_projects=False):
     ``truncated`` names what may be undercounted: a queue beyond QUEUE_PAGE rows or the
     run list beyond its own limit. Callers show that instead of presenting a total.
     """
-    # 小Pai's runs are read per category in their own snapshots (run_decisions.read), so
-    # that read starts now and runs beside the personal queues below (D796).
-    with ThreadPoolExecutor(max_workers=1) as pool:
-        pending_decisions = pool.submit(copy_context().run, run_decisions.read, engine, ctx)
-        try:
-            queues = _personal_queues(engine, ctx, with_projects)
-        finally:
-            # Never leave the worker running past this call, whichever side failed.
-            decisions_error = pending_decisions.exception()
-    if decisions_error is not None:
-        raise decisions_error
-    decisions = pending_decisions.result()
-    as_of, pages, work, starts, waiting, portfolio = queues
+    # P1-9: fan out independent read-only queue groups concurrently across read snapshots.
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        f_decisions = pool.submit(copy_context().run, run_decisions.read, engine, ctx)
+        f_attention = pool.submit(copy_context().run, _attention_group, engine, ctx)
+        f_work = pool.submit(copy_context().run, _work_group, engine, ctx)
+        f_portfolio = pool.submit(
+            copy_context().run, _portfolio_group, engine, ctx, with_projects
+        )
+        futures = (f_decisions, f_attention, f_work, f_portfolio)
+        for fut in futures:
+            err = fut.exception()
+            if err is not None:
+                raise err
+    decisions = f_decisions.result()
+    pages = f_attention.result()
+    work = f_work.result()
+    as_of, starts, waiting, portfolio = f_portfolio.result()
     return _compose(ctx, as_of, pages, work, starts, waiting, portfolio, decisions, with_projects)
 
 
-def _personal_queues(engine, ctx, with_projects):
+def _attention_group(engine, ctx):
+    with tenant_session(
+        engine, ctx.tenant_id, actor_id=ctx.actor_id, requester_id=ctx.requester_id,
+        read_snapshot=True,
+    ) as session:
+        _personal(session, ctx)
+        return {
+            queue: attention.read(session, ctx, queue, page_size=QUEUE_PAGE)
+            for queue in ATTENTION_QUEUES
+        }
+
+
+def _work_group(engine, ctx):
+    with tenant_session(
+        engine, ctx.tenant_id, actor_id=ctx.actor_id, requester_id=ctx.requester_id,
+        read_snapshot=True,
+    ) as session:
+        _personal(session, ctx)
+        return {
+            queue: project_work.read(session, ctx, queue, page_size=QUEUE_PAGE)
+            for queue in ("tasks", "commitments", "received")
+        }
+
+
+def _portfolio_group(engine, ctx, with_projects):
     with tenant_session(
         engine, ctx.tenant_id, actor_id=ctx.actor_id, requester_id=ctx.requester_id,
         read_snapshot=True,
     ) as session:
         _personal(session, ctx)
         as_of = session.scalar(select(func.transaction_timestamp()))
-        pages = {
-            queue: attention.read(session, ctx, queue, page_size=QUEUE_PAGE)
-            for queue in ATTENTION_QUEUES
-        }
-        work = {
-            queue: project_work.read(session, ctx, queue, page_size=QUEUE_PAGE)
-            for queue in ("tasks", "commitments", "received")
-        }
         starts = test_start_promises.read(session, ctx, page_size=QUEUE_PAGE)
         waiting = run_activity(session, ctx, page_size=QUEUE_PAGE, waiting=True)
         portfolio = projects(
             session, ctx, page_size=QUEUE_PAGE, view="full" if with_projects else "work"
         )
-    return as_of, pages, work, starts, waiting, portfolio
+        return as_of, starts, waiting, portfolio
 
 
 def _compose(ctx, as_of, pages, work, starts, waiting, portfolio, decisions, with_projects):

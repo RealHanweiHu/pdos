@@ -8,7 +8,7 @@ export type BudgetReading = { can_edit: boolean; category_revision: number; requ
   selected_budget_id: string | null; active_budgets: AgentBudget[]; items: AgentBudget[]; next_cursor: string | null };
 export type BudgetCommand = { category_id: string; product_id: null; command_id: string; idempotency_key: string;
   operation: "ai.budget.configure"; expected_revision: number; source_read_set: [];
-  payload: { action: "allocate" | "stop"; expected_active_digest: string; limits: BudgetLimits | null; member_id?: string; confirmation_token: string } };
+  payload: { action: "allocate" | "stop"; expected_active_digest: string; limits: BudgetLimits | null; member_id?: string; confirmation_token?: string } };
 export type BudgetReview = { action: "allocate" | "stop"; scope: "requester" | "member"; requester_id: string; assigned_by?: string; expected_active_digest: string;
   control_revision: number; next_revision: number;
   limits: BudgetLimits | null; retired_budgets: { id: string; previous_revision: number; next_revision: number }[]; existing_usage_preserved: true };
@@ -45,16 +45,18 @@ export function budgetPendingKey(principalId: string, categoryId: string, member
 export function parseBudgetPending(raw: string, categoryId: string, memberId?: string): BudgetCommand {
   const value = JSON.parse(raw) as BudgetCommand, uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
   const keys = ["category_id", "product_id", "command_id", "idempotency_key", "operation", "expected_revision", "source_read_set", "payload"];
-  const payloadKeys = ["action", "expected_active_digest", "limits", "confirmation_token", ...(memberId ? ["member_id"] : [])];
+  const allowedPayloadKeys = new Set(["action", "expected_active_digest", "limits", "confirmation_token", ...(memberId ? ["member_id"] : [])]);
+  const token = value?.payload?.confirmation_token;
+  const badToken = token !== undefined && (typeof token !== "string" || token.length < 20 || token.length > 128);
   if (!value || typeof value !== "object" || Object.keys(value).length !== keys.length || Object.keys(value).some(key => !keys.includes(key))
     || value.category_id !== categoryId || value.product_id !== null || value.operation !== "ai.budget.configure"
     || typeof value.command_id !== "string" || !uuid.test(value.command_id) || typeof value.idempotency_key !== "string" || value.idempotency_key.length < 8 || value.idempotency_key.length > 160
     || !Number.isSafeInteger(value.expected_revision) || value.expected_revision < 1 || !Array.isArray(value.source_read_set) || value.source_read_set.length
-    || !value.payload || Object.keys(value.payload).length !== payloadKeys.length || Object.keys(value.payload).some(key => !payloadKeys.includes(key))
+    || !value.payload || Object.keys(value.payload).some(key => !allowedPayloadKeys.has(key))
     || !["allocate", "stop"].includes(value.payload.action) || typeof value.payload.expected_active_digest !== "string" || !/^[a-f0-9]{64}$/.test(value.payload.expected_active_digest)
     || (value.payload.action === "allocate" ? !validLimits(value.payload.limits) : value.payload.limits !== null)
     || (memberId ? value.payload.member_id !== memberId : "member_id" in value.payload)
-    || typeof value.payload.confirmation_token !== "string" || value.payload.confirmation_token.length < 20 || value.payload.confirmation_token.length > 128) throw new Error("本地原预算请求无法读取，请核对当前预算后处理恢复记录。");
+    || badToken) throw new Error("本地原预算请求无法读取，请核对当前预算后处理恢复记录。");
   return value;
 }
 export function matchBudgetReceipt(receipt: BudgetReceipt, original: BudgetCommand, principalId: string, categoryId: string, memberId?: string) {

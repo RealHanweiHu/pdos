@@ -11,7 +11,7 @@ from pdos_next.core.models import (
     OriginalSecurity,
 )
 from pdos_next.core.service import digest, require_access
-from pdos_next.domain.change.implementation_owner import common_group
+from pdos_next.domain.change.implementation_owner import common_group, common_group_batch
 from pdos_next.domain.projects.models import Project
 
 from .constants import OPERATIONS
@@ -87,6 +87,25 @@ def retained(s, ctx, pid, row):
         key_binding="project_work",
     )
     return row
+
+
+def retained_batch(s, ctx, pid, rows):
+    """Batch version of retained() eliminating O(N) Receipt/Audit/Outbox queries."""
+    if not rows:
+        return {}
+    items = []
+    for row in rows:
+        require(
+            row is not None
+            and (row.tenant_id, row.category_id, row.product_id)
+            == (ctx.tenant_id, ctx.category_id, pid),
+            "固定工作记录不可读。",
+            "FORBIDDEN_SCOPE",
+            403,
+        )
+        require(digest(row.body) == row.body_sha256, "工作记录摘要无法核对。", "INTEGRITY_MISMATCH")
+        items.append((row, row.operation, OPERATIONS[row.operation][1]))
+    return common_group_batch(s, ctx, pid, items, key_binding="project_work")
 
 
 def current_task_query(tenant_id, project_id, *, states=(), lock=False):

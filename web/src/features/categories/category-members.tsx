@@ -32,9 +32,9 @@ export function decisionText(decision: Decision) {
     ? `${decision.member.name} 将可以编辑本品类资料，并在项目里新建和办理任务。`
     : `${decision.member.name} 将改为只读：仍能查看本品类的项目、任务和资料并发表评论，但不能新建或办理任务、不能上传资料。产品管理权限另行调整。`;
   if (decision.kind === "role") return decision.productManager
-    ? `${decision.member.name} 将可以发起立项提案，并担任他人提案的 G0 评审人。`
-    : `${decision.member.name} 将不能再发起立项提案或担任 G0 评审人，仍保留现有的读写权限。`;
-  return `${decision.name} 将${decision.canWrite ? "可以读取和编辑" : "只能读取"}本品类${decision.productManager ? "，并可发起立项提案、担任 G0 评审人" : ""}。`;
+    ? `${decision.member.name} 将可以发起并直接通过立项提案，也可参与他人提案的立项评审。`
+    : `${decision.member.name} 将不能再发起或通过立项提案，仍保留现有的读写权限。`;
+  return `${decision.name} 将${decision.canWrite ? "可以读取和编辑" : "只能读取"}本品类${decision.productManager ? "，并可发起与通过立项提案" : ""}。`;
 }
 
 /** What the owner should know before removing someone (D674), in plain sentences. */
@@ -114,7 +114,7 @@ export function CategoryMembersRow({ categoryId, api }: { categoryId: string; ap
         <h2>品类成员</h2>
         <Button size="icon" variant="ghost" aria-label="关闭品类成员" title="关闭" onClick={() => setOpen(false)}><X size={16} aria-hidden="true"/></Button>
       </header>
-      <p className={styles.membersNote}>成员可以加入本品类的项目团队，在项目和知识里使用本品类资料；“只读”成员只能查看和评论。品类页本身（规划、竞品、提案）只对有产品管理权限的成员开放，他们可以发起立项提案；G0 评审人须是负责人以外、有产品管理权限的另一位成员。</p>
+      <p className={styles.membersNote}>成员可以加入本品类的项目团队，在项目和知识里使用本品类资料；“只读”成员只能查看和评论。品类页本身（规划、竞品、提案）只对有产品管理权限的成员开放，产品经理可以直接创建品类并自主通过立项提案。</p>
       <ul className={styles.membersList}>
         {reading.members.map(member => <li key={member.id}>
           <span className={styles.memberName}>{member.name}</span>
@@ -148,7 +148,7 @@ export function CategoryMembersRow({ categoryId, api }: { categoryId: string; ap
                 <option value="read">只读</option>
               </select>
             </label>
-            <label className={styles.memberCheck}><input type="checkbox" checked={productManager} disabled={busy} onChange={event => { setProductManager(event.target.checked); setDecision(null); }}/>产品管理权限（可发起立项提案、担任 G0 评审人）</label>
+            <label className={styles.memberCheck}><input type="checkbox" checked={productManager} disabled={busy} onChange={event => { setProductManager(event.target.checked); setDecision(null); }}/>产品管理权限（可发起并直接通过立项提案）</label>
             <Button size="sm" variant="outline" disabled={busy || !chosen} onClick={() => chosen && setDecision({ kind: "add", id: chosen.id, name: chosen.name, canWrite, productManager })}>添加</Button>
           </>}
       </section>}

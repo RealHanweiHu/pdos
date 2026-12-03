@@ -58,12 +58,13 @@ export function AccountManagement({ api = browserApi }: { api?: Api }) {
   const [error, setError] = useState(""), [notice, setNotice] = useState("");
   const [link, setLink] = useState<{ name: string; url: string; purpose: string; expires: string; shareText?: string } | null>(null);
   const [busy, setBusy] = useState(""), [confirming, setConfirming] = useState<{ id: string; action: Action } | null>(null);
+  const [openForm, setOpenForm] = useState<"none" | "create" | "invite">("none");
 
   const [form, setForm] = useState<{ display_name: string; login_name: string; role: InviteRole; category_ids: string[]; provision_default_budget: boolean }>({
-    display_name: "", login_name: "", role: "member_write", category_ids: [], provision_default_budget: true,
+    display_name: "", login_name: "", role: "product_manager", category_ids: [], provision_default_budget: true,
   });
   const [inviteForm, setInviteForm] = useState<{ label: string; role: InviteRole; category_ids: string[]; max_uses: string; expires_in_hours: string }>({
-    label: "", role: "member_write", category_ids: [], max_uses: "10", expires_in_hours: "72",
+    label: "", role: "product_manager", category_ids: [], max_uses: "10", expires_in_hours: "72",
   });
   const linkInput = useRef<HTMLInputElement>(null);
 
@@ -180,7 +181,16 @@ export function AccountManagement({ api = browserApi }: { api?: Api }) {
   const budgetHint = defaultBudget ? `${usd(defaultBudget.limit_micro_usd)} / ${defaultBudget.call_limit} 次调用` : "$5.00 / 500 次调用";
 
   return <section className={styles.section} aria-label="账户与邀请">
-    <div className={styles.head}><div><h2>账户与邀请</h2><p>支持管理员一步开户（自动配置品类权限与默认小Pai 模型预算），或生成团队自助注册链接让成员自行注册加入。</p><p>停用账户或重置密码会让对方立刻下线。任何人都不能停用自己或更改自己的管理员身份，工作区至少保留一位启用的管理员。</p></div></div>
+    <div className={styles.head}>
+      <div>
+        <h2>账户与邀请</h2>
+        <details className="mt-1 text-xs text-muted-foreground"><summary className="cursor-pointer hover:text-foreground">权限与安全说明</summary><p className="mt-1.5">可一步开通个人账户或生成团队自助注册链接；停用账户或重置密码会让对方立刻下线，工作区至少保留一位管理员。</p></details>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button type="button" size="sm" variant={openForm === "create" ? "outline" : "default"} onClick={() => setOpenForm(old => old === "create" ? "none" : "create")}><UserPlus/>{openForm === "create" ? "收起开户表单" : "邀请成员"}</Button>
+        <Button type="button" size="sm" variant="outline" onClick={() => setOpenForm(old => old === "invite" ? "none" : "invite")}><LinkSimple/>{openForm === "invite" ? "收起团队链接" : "生成团队链接"}</Button>
+      </div>
+    </div>
 
     {link && <div className={styles.link} role="status">
       <p>已为 <strong>{link.name}</strong> 生成{link.purpose}，有效至 {link.expires}。链接只显示这一次，请立即复制保存。</p>
@@ -194,10 +204,10 @@ export function AccountManagement({ api = browserApi }: { api?: Api }) {
     {error && <p role="alert" className={styles.alert}>{error}</p>}
     {notice && <p role="status" className={styles.notice}>{notice}</p>}
 
-    <form className={styles.panel} onSubmit={create} aria-label="新建账户">
+    {openForm === "create" && <form className={styles.panel} onSubmit={create} aria-label="新建账户">
       <div className={styles.panelHead}>
-        <h3>一步开通个人账户</h3>
-        <p>生成 72 小时单次有效邀请链接；可同时授予你负责的品类权限并开通默认小Pai 预算（{budgetHint}）。</p>
+        <h3>开通个人账户</h3>
+        <p>生成 72 小时单次邀请链接，可同时配好品类权限与默认小Pai 预算（{budgetHint}）。</p>
       </div>
       <div className={styles.create}>
         <label>姓名<input required maxLength={160} value={form.display_name} onChange={event => setForm(old => ({ ...old, display_name: event.target.value }))} placeholder="例如：王工"/></label>
@@ -219,12 +229,13 @@ export function AccountManagement({ api = browserApi }: { api?: Api }) {
           </label>)}
         </>}
       </div>
-    </form>
+    </form>}
 
-    <section className={styles.panel} aria-label="团队自助注册邀请">
+    {(openForm === "invite" || invites.length > 0) && <section className={styles.panel} aria-label="团队自助注册邀请">
+      {openForm === "invite" && <>
       <div className={styles.panelHead}>
         <h3>团队自助注册链接</h3>
-        <p>生成可分享的限次邀请链接，新成员可自行填写姓名、登录名和密码加入当前工作区，自动开通预设品类与默认小Pai 预算（仅普通成员，不授予管理员）。</p>
+        <p>分享限次链接，新成员自行注册并自动获得预设品类与默认小Pai 预算。</p>
       </div>
       <form onSubmit={createInvite} className="grid gap-3">
         <div className={styles.inviteGrid}>
@@ -240,7 +251,7 @@ export function AccountManagement({ api = browserApi }: { api?: Api }) {
             <option value="72">72 小时</option>
             <option value="168">7 天</option>
           </select></label>
-          <Button type="submit" variant="outline" disabled={Boolean(busy) || !inviteForm.label.trim()}><LinkSimple/>{busy === "invite" ? "正在生成…" : "生成团队链接"}</Button>
+          <Button type="submit" disabled={Boolean(busy) || !inviteForm.label.trim()}><LinkSimple/>{busy === "invite" ? "正在生成…" : "生成团队链接"}</Button>
         </div>
         {categories.length > 0 && <div className={styles.optionRow}>
           <span className={styles.optionTitle}>入驻自动授予品类：</span>
@@ -250,7 +261,10 @@ export function AccountManagement({ api = browserApi }: { api?: Api }) {
           </label>)}
         </div>}
       </form>
-      {invites.length > 0 && <div className={styles.tableWrap}><table className={styles.table}>
+      </>}
+      {invites.length > 0 && <details open={openForm === "invite" || undefined}>
+        <summary className="cursor-pointer text-sm font-medium">已生成的团队邀请链接（{invites.length}）</summary>
+        <div className={`${styles.tableWrap} mt-3`}><table className={styles.table}>
         <thead><tr><th>邀请说明</th><th>角色</th><th>预设品类</th><th>使用情况</th><th>状态</th><th>有效至</th><th><span className="sr-only">操作</span></th></tr></thead>
         <tbody>{invites.map(item => <tr key={item.id}>
           <td className={styles.name}>{item.label}</td>
@@ -261,8 +275,9 @@ export function AccountManagement({ api = browserApi }: { api?: Api }) {
           <td>{time(item.expires_at)}</td>
           <td><div className={styles.actions}>{item.status === "active" && <Button size="sm" variant="ghost" className="text-destructive" disabled={Boolean(busy)} onClick={() => void revokeInvite(item)}>撤销</Button>}</div></td>
         </tr>)}</tbody>
-      </table></div>}
-    </section>
+      </table></div>
+      </details>}
+    </section>}
 
     {!items ? !error && <p role="status" className={styles.notice}>正在读取账户…</p> : <div className={styles.tableWrap}><table className={styles.table}>
       <thead><tr><th>成员</th><th>登录名</th><th>状态</th><th>角色</th><th>小Pai 预算</th><th>在线会话</th><th>最近登录</th><th><span className="sr-only">操作</span></th></tr></thead>

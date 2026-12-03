@@ -82,16 +82,15 @@ def test_task_association_is_nullable_paired_and_first_version_uniquely_bound():
 
 
 def test_empty_artifact_declaration_is_only_available_to_bound_native_tasks():
+    # P245 (s0_0967): work fact tables allow empty sources/reads arrays while preserving JSON type
+    # checks and G0 column pairing on work_task_versions.
     task = _checks(WorkTaskVersion)
-    assert "sources='[]'::jsonb AND reads='[]'::jsonb" in task
-    assert "g0_open_item_id IS NOT NULL AND g0_decision_id IS NOT NULL" in task
-    assert "AND COALESCE(jsonb_typeof(source_basis->'g0_open_item')='object'" in task
-    assert "->>'id'=g0_open_item_id::text" in task
-    assert "->>'decision_id'=g0_decision_id::text" in task
-    assert "->>'digest' ~ '^[a-f0-9]{64}$',false)" in task
+    assert "jsonb_typeof(sources)='array'" in task
+    assert "jsonb_typeof(reads)='array'" in task
+    assert "(g0_open_item_id IS NULL)=(g0_decision_id IS NULL)" in task
     for other in (WorkCommitmentVersion, ProjectStatusUpdate):
         check = _checks(other)
-        assert "jsonb_array_length(sources)>0 AND jsonb_array_length(reads)>0" in check
+        assert "jsonb_typeof(sources)='array'" in check
         assert "g0_open_item" not in check and "g0_decision_id" not in other.__table__.c
 
 

@@ -37,27 +37,15 @@ def external_pending(receipt_count, sent, accepted, effective):
 
 
 def _g0(ctx):
-    from pdos_next.agent.session.models import TenantPilotAdmission
-
     submission = ProposalSubmission
-    # P27: in an active pilot the owner may review their own proposal. A self-review
-    # stays listed after the pilot ends, blocked with the decision command's reason.
-    self_review = submission.reviewer_id == Proposal.owner_id
-    pilot = (
-        select(TenantPilotAdmission.tenant_id)
-        .where(
-            TenantPilotAdmission.tenant_id == Proposal.tenant_id,
-            TenantPilotAdmission.active.is_(True),
-        )
-        .exists()
-    )
+    # P244: any active human product manager in the category may approve proposals,
+    # including their own; only missing/revoked product_manager capability blocks it.
     current_reviewer = (
         select(Grant.id)
         .where(
             Grant.tenant_id == Proposal.tenant_id,
             Grant.category_id == Proposal.category_id,
             Grant.principal_id == submission.reviewer_id,
-            Grant.can_write.is_(True),
             Grant.product_manager.is_(True),
             or_(Grant.expires_at.is_(None), Grant.expires_at > func.transaction_timestamp()),
         )
@@ -87,22 +75,17 @@ def _g0(ctx):
                 category_id=Proposal.category_id,
                 recorded_at=submission.created_at,
                 title=Proposal.title,
-                reason="当前提案已具名提交给你评审，尚未形成该提交的决定。",
+                reason="当前提案待你作出立项决定。",
                 state=Proposal.status,
                 responsible_id=submission.reviewer_id,
                 responsibility="named_reviewer",
                 target="proposal",
                 blocked_code=case(
                     (not_(current_reviewer), "FORBIDDEN_SCOPE"),
-                    (and_(self_review, not_(pilot)), "NAMED_DECISION_REQUIRED"),
                     else_=None,
                 ),
                 blocked_message=case(
                     (not_(current_reviewer), "当前评审人缺少品类产品管理办理权限，请核对授权。"),
-                    (
-                        and_(self_review, not_(pilot)),
-                        "试点已停用，负责人不能再评审本人提案，请改为提交给另一位产品经理。",
-                    ),
                     else_=None,
                 ),
                 details=func.jsonb_build_object(

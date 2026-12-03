@@ -18,6 +18,7 @@ export type WorkingCopy = { revision: number; edits: HumanEdits };
 export type HumanEdits = { name: string; purpose: string; changes?: DraftChange[] };
 export type CategoryCreateDTO = CategoryInput & {
   human_edits?: HumanEdits;
+  seed_key?: "auto-tire-inflator" | "bicycle-pump";
   deidentified_confirmed: boolean;
   prepared_by_run_id?: string;
   candidate_digest?: string;

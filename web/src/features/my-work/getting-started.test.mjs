@@ -114,8 +114,8 @@ test("the card shows state words, admin optional links, waiting reasons and no a
   ] };
   const html = renderToStaticMarkup(React.createElement(TrackCard, { track, busy: false, onDismiss() {}, onAskPai() {}, onToggleManual() {} }));
   assert.match(html, /1 \/ 3/);
-  assert.match(html, /操作指南/);
-  assert.match(html, /查看操作步骤/);
+  assert.match(html, /帮助/);
+  assert.match(html, /操作步骤/);
   assert.match(html, /点新建提案/);
   assert.doesNotMatch(html, /不应显示/);
   assert.match(html, /已完成/); assert.match(html, /可以做/); assert.match(html, /等别人/);
@@ -134,10 +134,10 @@ test("the card shows state words, admin optional links, waiting reasons and no a
   assert.match(adminHtml, /工作日历/);
 });
 
-test("system operating manual and page hints cover all roles with B18 wording (no T0/T1/T2)", () => {
+test("system operating manual and page hints cover all roles with plain wording (no T0/T1/T2)", () => {
   const html = renderToStaticMarkup(React.createElement(SystemManual, { trackKeys: ["product", "project_owner", "member"] }));
-  assert.match(html, /系统操作指南/);
-  assert.match(html, /一次确认/); assert.match(html, /具名决定/);
+  assert.match(html, /帮助与操作指南/);
+  assert.match(html, /一次确认/); assert.match(html, /本人签批/);
   assert.match(html, /产品经理 · 从品类到立项/);
   assert.match(html, /项目负责人 · 开局四步/);
   assert.match(html, /项目成员 \/ 工程师 · 接活与交付/);
@@ -147,6 +147,7 @@ test("system operating manual and page hints cover all roles with B18 wording (n
     ...Object.values(pageHints).map(item => `${item.label} ${item.text}`),
   ].join("\n");
   assert.doesNotMatch(allCopy, /\bT[012]\b/);
+  assert.doesNotMatch(allCopy, /具名决定|办理说明|候选确认/);
 });
 
 

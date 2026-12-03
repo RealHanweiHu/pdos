@@ -187,6 +187,19 @@ def qualify_command(session, ctx, operation, run):
             or private_drafts.exempt(
                 session, scope, skill, operation, model_version=model.model_version, lock=True
             )
+            # P246 (Wave 4): team-reversible T0 allowlist for interactive main-scope runs.
+            or (
+                run.trigger not in {"automation_manual", "automation_service"}
+                and private_drafts.team_reversible_t0_eligible(
+                    session,
+                    scope,
+                    skill,
+                    operation,
+                    original.get("arguments"),
+                    model_version=model.model_version,
+                    lock=True,
+                )
+            )
         )
     ):
         raise DomainError("QUALIFICATION_REQUIRED", "此技能与实际模型没有当前自动执行资格。", 403)

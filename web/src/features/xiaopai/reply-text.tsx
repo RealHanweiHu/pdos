@@ -39,14 +39,28 @@ function CodeBlock({ children }: { children?: ReactNode }) {
   );
 }
 
+function internalWorkspaceHref(raw?: string): string | null {
+  if (!raw) return null;
+  const normalized = raw.trim().replace(/^https?:\/\/pdos\.local(?::\d+)?(?=\/|\?|$)/i, "");
+  if (normalized.startsWith("/?") || normalized.startsWith("?area=") || /^\/(?:categories|runs|projects)\b/.test(normalized)) {
+    return normalized.startsWith("?") ? `/${normalized}` : normalized;
+  }
+  return null;
+}
+
 const options: MarkdownToJSX.Options = {
   wrapper: null,
   forceBlock: true,
   disableParsingRawHTML: true,
   disableAutoLink: true,
-  // Navigable citations come from AnswerSources. Reply text never loads remote media.
+  // External citations come from AnswerSources; safe same-origin workspace paths open directly.
   overrides: {
-    a: ({ children, href }: { children: ReactNode; href?: string }) => <>{children}{href && Children.toArray(children).join("") !== href ? ` (${href})` : ""}</>,
+    a: ({ children, href }: { children: ReactNode; href?: string }) => {
+      const safe = internalWorkspaceHref(href);
+      if (safe) return <a href={safe} className="underline text-primary hover:opacity-80">{children}</a>;
+      const cleaned = href?.replace(/^https?:\/\/pdos\.local(?::\d+)?/i, "");
+      return <>{children}{cleaned && Children.toArray(children).join("") !== cleaned ? ` (${cleaned})` : ""}</>;
+    },
     img: ({ alt }: { alt?: string }) => <>{alt}</>,
     pre: CodeBlock,
   },

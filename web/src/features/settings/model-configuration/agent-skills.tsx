@@ -8,11 +8,15 @@ import { proofClockCurrent } from "@/lib/proof-clock";
 import type { WorkspaceTransport } from "@/lib/workspace-api";
 
 export function PromptAssetView({ prompt }: { prompt: PromptReading }) {
-  return <section aria-label="当前主提示词" className="space-y-3 rounded-lg border border-border p-4 sm:p-5">
-    <div><h2 className="font-semibold">当前主提示词</h2><p className="mt-1 text-sm text-muted-foreground">代码版本 {prompt.version} · 内容 {prompt.content_digest.slice(0, 12)} · 实际前缀 {prompt.system_digest.slice(0, 12)}</p></div>
-    <p className="text-sm text-muted-foreground">提示词与技能正文是随代码评审的版本化资产；动态上下文仍由服务器按权限追加。修改须新建草稿、查看差异并完成同题评估，不在此页面直接覆盖已发布版本。</p>
-    <details><summary className="cursor-pointer text-sm">查看主提示词正文与源文件</summary><div className="mt-3 space-y-2"><p className="break-all text-xs text-muted-foreground">{prompt.source}</p><pre tabIndex={0} role="region" aria-label="主提示词正文，可滚动" className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted p-3 text-xs">{prompt.content}</pre></div></details>
-  </section>;
+  return <details className="rounded-lg border border-border p-3 text-sm">
+    <summary className="cursor-pointer font-medium">当前主提示词（高级技术信息）</summary>
+    <div className="mt-3 space-y-2">
+      <p className="text-xs text-muted-foreground">代码版本 {prompt.version} · 内容 {prompt.content_digest.slice(0, 12)} · 实际前缀 {prompt.system_digest.slice(0, 12)}</p>
+      <p className="text-xs text-muted-foreground">提示词与技能正文随代码版本管理，修改须新建草稿、查看差异并完成同题评估，不在此页面直接覆盖已发布版本。</p>
+      <p className="break-all text-xs text-muted-foreground">{prompt.source}</p>
+      <pre tabIndex={0} role="region" aria-label="主提示词正文，可滚动" className="max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted p-3 text-xs">{prompt.content}</pre>
+    </div>
+  </details>;
 }
 
 const PILOT_RECOMMENDED_SKILLS = new Set([
@@ -20,6 +24,27 @@ const PILOT_RECOMMENDED_SKILLS = new Set([
   "option_comparison", "gap_check", "price_band", "work_management", "progress_intake",
   "test_verification", "quality_issue", "change_control", "build_execution", "release_handover",
 ]);
+
+const SKILL_DOMAINS: { title: string; keys: Set<string> }[] = [
+  { title: "立项与品类", keys: new Set(["category_framing", "competitor_comparison", "proposal_drafting", "option_comparison", "gap_check", "price_band"]) },
+  { title: "项目与计划", keys: new Set(["work_management", "progress_intake", "npi_planning"]) },
+  { title: "试制、质量与发布", keys: new Set(["test_verification", "quality_issue", "change_control", "build_execution", "release_handover"]) },
+];
+
+function groupSkillsByDomain(items: AgentSkill[]) {
+  const assigned = new Set<string>();
+  const groups: { title: string; items: AgentSkill[] }[] = [];
+  for (const domain of SKILL_DOMAINS) {
+    const matched = items.filter(item => domain.keys.has(item.skill_key));
+    if (matched.length) {
+      groups.push({ title: domain.title, items: matched });
+      matched.forEach(item => assigned.add(item.skill_key));
+    }
+  }
+  const rest = items.filter(item => !assigned.has(item.skill_key));
+  if (rest.length) groups.push({ title: "调研与通用", items: rest });
+  return groups;
+}
 
 export function ConnectedAgentSkills({ api, principalId, categoryId }: { api: WorkspaceTransport; principalId: string; categoryId: string }) {
   const epoch = useRef(0), locked = useRef(false), key = skillPendingKey(principalId, categoryId);
@@ -137,36 +162,75 @@ export function ConnectedAgentSkills({ api, principalId, categoryId }: { api: Wo
       if (epoch.current === current) setNotice(`已批量启用 ${enabledCount} 项试点推荐技能。`);
     });
   }
-  return <>{reading?.prompt && <PromptAssetView prompt={reading.prompt} />}<section aria-label="租户技能包" className="space-y-4 rounded-lg border border-border p-4 sm:p-5">
-    <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">租户技能包</h2><div className="flex flex-wrap items-center gap-2">{pendingPilotSkills.length > 0 && reading?.can_edit && <Button size="sm" disabled={disabled} onClick={enablePilotRecommended}>一键启用试点推荐技能（{pendingPilotSkills.length} 项）</Button>}<Button variant="outline" disabled={busy} onClick={() => void run(async current => { await load(current); })}>刷新技能状态</Button></div></div>
-    <p className="text-sm text-muted-foreground">技能启用状态在当前租户所有品类共用，由管理员核对后一次确认。启用只开放该能力，不授予自动写入资格；实际调用仍核对当前权限、协议、资格和预算。</p>
+  const primarySkills = reading?.items.filter(item => item.enabled || PILOT_RECOMMENDED_SKILLS.has(item.skill_key)) ?? [];
+  const otherSkills = reading?.items.filter(item => !item.enabled && !PILOT_RECOMMENDED_SKILLS.has(item.skill_key)) ?? [];
+  const skillStatus = (item: AgentSkill) => !item.available
+    ? { label: "暂不可用", cls: "bg-muted text-muted-foreground" }
+    : item.enabled
+      ? { label: "已开启", cls: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" }
+      : PILOT_RECOMMENDED_SKILLS.has(item.skill_key)
+        ? { label: "建议开启", cls: "bg-primary/10 text-primary" }
+        : { label: "已关闭", cls: "bg-muted text-muted-foreground" };
+  const renderSkillRow = (item: AgentSkill) => {
+    const status = skillStatus(item);
+    return <li key={item.skill_key} className="flex flex-wrap items-start justify-between gap-3 py-3 text-sm">
+      <div className="min-w-0 flex-1 space-y-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="font-medium">{skillTitle(item.skill_key)}</h3>
+          <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${status.cls}`}>{status.label}</span>
+        </div>
+        <p className="break-words text-xs text-muted-foreground">{item.purpose}</p>
+        <details className="text-xs text-muted-foreground">
+          <summary className="cursor-pointer hover:text-foreground">高级与审计</summary>
+          <div className="mt-2 space-y-1.5 break-all rounded-md bg-muted/40 p-2.5">
+            <p>技能标识：{item.skill_key} · 版本 {item.skill_version ?? "已移除"} · 状态第 {item.revision} 版</p>
+            <p>{item.qualification_record === "recorded" ? "已有自动写入审阅记录，每次运行时核对。" : item.qualification_record === "revoked" ? "自动写入资格已撤销。" : "尚无自动写入审阅记录（需人工确认）。"}</p>
+            {item.operations.length > 0 && <p>允许操作：{item.operations.join("、")}</p>}
+            <p>最近记录：{item.receipt_id ?? "暂无"}</p>
+            {item.content && <details><summary className="cursor-pointer">技能提示词正文</summary><pre tabIndex={0} role="region" aria-label={`${skillTitle(item.skill_key)}技能提示词正文，可滚动`} className="mt-1.5 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted p-2 text-xs">{item.content}</pre></details>}
+          </div>
+        </details>
+      </div>
+      <Button size="sm" variant={item.enabled ? "ghost" : "outline"} disabled={disabled || !item.available && !item.enabled} aria-label={`${item.enabled ? "关闭" : "开启"}${skillTitle(item.skill_key)}`} onClick={() => toggle(item, !item.enabled)}>{item.enabled ? "关闭" : "开启"}</Button>
+    </li>;
+  };
+  return <div className="space-y-4"><section aria-label="小Pai 技能" className="space-y-3 rounded-lg border border-border p-4 sm:p-5">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div><h2 className="font-semibold">小Pai 技能</h2><p className="mt-0.5 text-xs text-muted-foreground">全工作区共用，按需开启或关闭。</p></div>
+      <div className="flex flex-wrap items-center gap-2">
+        {pendingPilotSkills.length > 0 && reading?.can_edit && <Button size="sm" disabled={disabled} onClick={enablePilotRecommended}>一键开启建议技能（{pendingPilotSkills.length} 项）</Button>}
+        <Button size="sm" variant="ghost" disabled={busy} onClick={() => void run(async current => { await load(current); })}>刷新</Button>
+      </div>
+    </div>
+    <details className="text-xs text-muted-foreground"><summary className="cursor-pointer hover:text-foreground">说明</summary><p className="mt-1.5">开启技能后，小Pai 才能在对话中使用该能力；开启不等于自动写入，业务数据仍按权限、预算和确认规则核对。</p></details>
     {error && <p role="alert" className="break-words text-sm text-destructive">{error}</p>}
     {notice && <p ref={noticeFocus} tabIndex={-1} role="status" className="break-all text-sm">{notice}</p>}
-    {busy && <p role="status" className="text-sm">正在读取技能状态和变更记录…</p>}
-    {reading && !reading.can_edit && <p className="text-sm text-muted-foreground">当前可读取；启用或停用须由有当前品类写入权限的租户管理员办理。</p>}
-    {reading && <ul className="grid gap-3 lg:grid-cols-2">{reading.items.map(item => <li key={item.skill_key} className="space-y-2 rounded-lg border border-border p-3 text-sm">
-      <div className="flex flex-wrap items-start justify-between gap-2"><h3 className="break-all font-medium">{skillTitle(item.skill_key)}</h3><span>{item.enabled ? "已启用" : "未启用"}</span></div>
-      <p className="break-words text-muted-foreground">{item.purpose}</p><p className="break-all">配置 {item.skill_version ?? "已移除"} · 状态第 {item.revision} 版</p>
-      <p className="text-muted-foreground">{item.qualification_record === "recorded" ? "已有审阅记录，能否自动写入在每次运行时核对。" : item.qualification_record === "revoked" ? "自动写入资格已撤销。" : "还没有自动写入的审阅记录。"}</p>
-      <details><summary className="cursor-pointer">查看允许的操作与变更记录</summary><div className="mt-2 space-y-1 break-all text-xs"><p>技能标识：{item.skill_key}</p>{item.operations.map(operation => <p key={operation}>{operation}</p>)}<p>最近记录编号：{item.receipt_id ?? "尚无变更记录"}</p></div></details>
-      {item.content && <details><summary className="cursor-pointer">查看技能提示词正文</summary><pre tabIndex={0} role="region" aria-label={`${skillTitle(item.skill_key)}技能提示词正文，可滚动`} className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted p-3 text-xs">{item.content}</pre></details>}
-      <Button variant={item.enabled ? "outline" : "default"} disabled={disabled || !item.available && !item.enabled} aria-label={`${item.enabled ? "停用" : "启用"}${skillTitle(item.skill_key)}`} onClick={() => toggle(item, !item.enabled)}>{item.enabled ? "停用" : "启用"}</Button>
-    </li>)}</ul>}
-    {preview && <section ref={reviewFocus} tabIndex={-1} aria-label="确认技能状态变更" className="space-y-3 rounded-lg border border-primary/40 p-3 text-sm">
-      <h3 className="font-medium">确认{preview.review.enabled ? "启用" : "停用"}{skillTitle(preview.review.skill_key)}</h3>
-      <p className="break-words">配置 {preview.review.skill_version ?? "已移除"} · 状态第 {preview.review.next_revision} 版。适用于当前租户的所有品类，既有审阅记录保持原样。</p>
-      <div className="flex flex-wrap gap-2"><Button disabled={busy || !reading?.can_edit || !proofClockCurrent("T1", preview.expires_at)} onClick={() => void run(current => save(preview.command, current))}>确认{preview.review.enabled ? "启用" : "停用"}此技能</Button><Button variant="outline" disabled={busy} onClick={() => setPreview(null)}>返回</Button></div>
+    {busy && <p role="status" className="text-sm text-muted-foreground">正在读取技能…</p>}
+    {reading && !reading.can_edit && <p className="text-xs text-muted-foreground">仅工作区管理员可开启或关闭技能。</p>}
+    {reading && <div className="space-y-4">{groupSkillsByDomain(primarySkills).map(group => <div key={group.title} className="space-y-1"><h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{group.title}</h3><ul className="divide-y divide-border">{group.items.map(renderSkillRow)}</ul></div>)}</div>}
+    {reading && otherSkills.length > 0 && <details className="border-t border-border pt-3">
+      <summary className="cursor-pointer text-xs font-medium text-muted-foreground hover:text-foreground">已关闭的其他技能（{otherSkills.length} 项）</summary>
+      <ul className="mt-2 divide-y divide-border">{otherSkills.map(renderSkillRow)}</ul>
+    </details>}
+    {preview && <section ref={reviewFocus} tabIndex={-1} aria-label="确认技能变更" className="space-y-3 rounded-lg border border-primary/40 p-3 text-sm">
+      <h3 className="font-medium">确认{preview.review.enabled ? "开启" : "关闭"}{skillTitle(preview.review.skill_key)}</h3>
+      <p className="text-xs text-muted-foreground">将应用到整个工作区，原有审阅记录保持不变。</p>
+      <div className="flex flex-wrap gap-2"><Button size="sm" disabled={busy || !reading?.can_edit || !proofClockCurrent("T1", preview.expires_at)} onClick={() => void run(current => save(preview.command, current))}>确认{preview.review.enabled ? "开启" : "关闭"}</Button><Button size="sm" variant="outline" disabled={busy} onClick={() => setPreview(null)}>返回</Button></div>
     </section>}
-    {pending && <section ref={reviewFocus} tabIndex={-1} aria-label="恢复原技能请求" className="space-y-3 rounded-lg border border-primary/40 p-3 text-sm">
-      <p className="font-medium">{skillTitle(pending.payload.skill_key)}的{pending.payload.enabled ? "启用" : "停用"}结果待核对</p><p>重新打开时先查看上一次的结果；仍没有结果时，按你已确认的内容再试一次。核对内容过期则重新核对。</p>
-      <Button disabled={busy} onClick={() => void run(async current => {
+    {pending && <section ref={reviewFocus} tabIndex={-1} aria-label="恢复上次技能操作" className="space-y-3 rounded-lg border border-primary/40 p-3 text-sm">
+      <p className="font-medium">{skillTitle(pending.payload.skill_key)}上次操作未确认结果</p>
+      <Button size="sm" variant="outline" disabled={busy} onClick={() => void run(async current => {
         const result = await api<{ receipt: SkillReceipt | null }>("v1/agent-skills/recover", pending);
         if (result.receipt) { accept(pending, result.receipt, current); await load(current); }
-        else { const value = await load(current); if (!value.can_edit) throw new Error("你现在没有技能变更权限，只能查看上一次操作的结果。"); await save(pending, current); }
-      })}>核对并重试原技能请求</Button>
+        else { const value = await load(current); if (!value.can_edit) throw new Error("当前没有技能管理权限，只能查看上次结果。"); await save(pending, current); }
+      })}>再试一次</Button>
     </section>}
-    {broken && <Button variant="outline" className="h-auto whitespace-normal" disabled={busy || !reading} onClick={() => { try { localStorage.removeItem(key); setBroken(false); setError(""); } catch { setError("本地恢复记录暂时无法移除。"); } }}>已核对当前状态，移除损坏的恢复记录</Button>}
+    {broken && <Button variant="outline" className="h-auto whitespace-normal" disabled={busy || !reading} onClick={() => { try { localStorage.removeItem(key); setBroken(false); setError(""); } catch { setError("本地恢复记录暂时无法移除。"); } }}>清除损坏的本地记录</Button>}
   </section>
-    {reading && <ConnectedSkillQualification api={api} principalId={principalId} categoryId={categoryId} catalog={reading} onUpdated={() => load(epoch.current)} />}
-  </>;
+    {reading && <details className="rounded-lg border border-border p-3 text-sm">
+      <summary className="cursor-pointer font-medium">高级：自动写入资格与案例审阅</summary>
+      <div className="mt-3"><ConnectedSkillQualification api={api} principalId={principalId} categoryId={categoryId} catalog={reading} onUpdated={() => load(epoch.current)} /></div>
+    </details>}
+    {reading?.prompt && <PromptAssetView prompt={reading.prompt} />}
+  </div>;
 }

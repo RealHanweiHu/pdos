@@ -183,7 +183,7 @@ function List({ categoryId, api, categories, compact = false }: Props) {
         <p className="workspace-list-empty">
           {q || status
             ? "没有符合条件的提案。"
-            : "立项提案回答值不值得做、做成什么样，通过 G0 评审后才会建项目。还没有提案：用「新建提案」开始，可以让小Pai 结合品类资料起草，也可以先手动建一份私有草稿。"}
+            : "立项提案回答值不值得做、做成什么样，产品经理通过提案后会自动建项目。还没有提案：用「新建提案」开始，可以让小Pai 结合品类资料起草，也可以先手动建一份私有草稿。"}
         </p>
       )}
       {current && Object.values(current.cursors).some(Boolean) && (

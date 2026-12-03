@@ -50,10 +50,20 @@ def unique_keys(values):
     return len({value.key for value in values}) == len(values)
 
 
+DEFAULT_REASON = "页面办理"
+
+
 class Payload(DTO):
     project_id: UUID
-    sources: tuple[SourceRef, ...]
-    reason: Text
+    sources: tuple[SourceRef, ...] = ()
+    reason: Text = DEFAULT_REASON
+
+    @field_validator("reason", mode="before")
+    @classmethod
+    def default_reason(cls, value):
+        if value is None or (isinstance(value, str) and not value.strip()):
+            return DEFAULT_REASON
+        return value
 
     @field_validator("sources")
     @classmethod
@@ -90,14 +100,6 @@ class TaskCreatePayload(Payload):
         if self.npi_template is None:
             value.pop("npi_template", None)
         return value
-
-    @model_validator(mode="after")
-    def has_direct_source(self):
-        if not self.sources and self.g0_open_item is None and self.plan_task is None:
-            raise ValueError(
-                "A task needs original artifacts, an exact G0 item or a checked plan task"
-            )
-        return self
 
     @field_validator("outcomes")
     @classmethod
@@ -256,18 +258,12 @@ class Result(DTO):
     key: Key
     text: Text
     status: Literal["present", "partial", "missing"]
-    sources: tuple[SourceRef, ...]
+    sources: tuple[SourceRef, ...] = ()
 
     @field_validator("sources")
     @classmethod
     def original_artifacts(cls, values):
         return Payload.original_artifacts(values)
-
-    @model_validator(mode="after")
-    def present_has_own_sources(self):
-        if self.status == "present" and not self.sources:
-            raise ValueError("A present result requires its own original sources")
-        return self
 
 
 class TaskSubmitPayload(TaskStartPayload):
@@ -284,12 +280,28 @@ class TaskSubmitPayload(TaskStartPayload):
 class ReviewCheck(DTO):
     key: Key
     decision: Literal["accepted", "rejected", "unknown"]
-    reason: Text
+    reason: Text = DEFAULT_REASON
+
+    @field_validator("reason", mode="before")
+    @classmethod
+    def default_check_reason(cls, value):
+        if value is None or (isinstance(value, str) and not value.strip()):
+            return DEFAULT_REASON
+        return value
 
 
 class TaskReviewPayload(TaskStartPayload):
     decision: Literal["accepted", "returned"]
     checks: tuple[ReviewCheck, ...] = Field(min_length=1)
+
+    @model_validator(mode="before")
+    @classmethod
+    def return_requires_reason(cls, data):
+        if isinstance(data, dict) and data.get("decision") == "returned":
+            raw = data.get("reason")
+            if not isinstance(raw, str) or not raw.strip():
+                raise ValueError("退回成果时须写明原因")
+        return data
 
     @field_validator("checks")
     @classmethod
@@ -300,7 +312,7 @@ class TaskReviewPayload(TaskStartPayload):
 
 
 class StatusUpdatePayload(ConfirmedPayload):
-    sources: tuple[SourceRef, ...] = Field(min_length=1)
+    sources: tuple[SourceRef, ...] = ()
     fact_summary: Text
     next_steps: Text
     task_refs: tuple[VersionRef, ...] = ()

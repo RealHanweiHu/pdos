@@ -9,7 +9,9 @@ import { ExportButton } from "@/features/exports/export-button";
 import { exportHref } from "@/features/exports/lib/export-download";
 import {
   myOpenItems,
+  readRunActivity,
   readWorkPortfolio,
+  type ActivityRun,
   type MyOpenItem,
   type WorkPortfolio,
 } from "@/lib/portfolio-reads";
@@ -89,6 +91,7 @@ export function MyWork({
   onAskPai: (context: PaiContext) => void;
 }) {
   const [portfolioResult, setPortfolio] = useState<WorkPortfolio | null>(null);
+  const [waitingRuns, setWaitingRuns] = useState<ActivityRun[]>([]);
   const [reload, setReload] = useState(0);
   const [readError, setError] = useState("");
   const [readIdentity, setReadIdentity] = useState<{
@@ -277,6 +280,13 @@ export function MyWork({
           ]
         : [read("已完成任务", taskWork)];
   const decisionRuns = runDecisions.page?.runs ?? [];
+  useEffect(() => {
+    let active = true;
+    void readRunActivity(api, true)
+      .then((rows) => { if (active) setWaitingRuns(rows); })
+      .catch(() => { if (active) setWaitingRuns([]); });
+    return () => { active = false; };
+  }, [api, session.principal_id, reload]);
   // P35 four groups (P75: coordination joins 要我决定), then the person's own tasks.
   const groups: WorkGroup[] | undefined =
     view === "active"
@@ -350,7 +360,8 @@ export function MyWork({
     return row.kind === "decide" || row.kind === "pai" ? "primary" : row.kind === "external" ? "warning" : row.kind === "risk" ? "danger" : row.kind === "verify" || row.kind === "receive" || row.kind === "test" ? "info" : row.kind === "received" ? "success" : "neutral";
   };
   const listedDecisionRuns = decisionRuns.filter(listedRun);
-  const visualRows = view === "active" ? [...rows, ...paiRows(listedDecisionRuns)] : rows;
+  // P242: include waitingRuns in swimlanes/calendar so list, badge, swimlanes and inbox stay consistent.
+  const visualRows = view === "active" ? [...rows, ...paiRows(listedDecisionRuns, waitingRuns)] : rows;
   const openRow = (row: WorkRow) => {
     const target = row.target;
     if ("href" in target) window.location.assign(target.href);

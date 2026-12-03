@@ -162,7 +162,16 @@ export function responsibilityRows(
             : "本人负责的项目待办",
         ],
       ],
-      target: { categoryId: item.categoryId, projectId: item.projectId },
+      target: {
+        href: `/?${new URLSearchParams({
+          area: "cockpit",
+          category: item.categoryId,
+          project: item.projectId,
+          ...(item.kind === "task"
+            ? { projectView: "tasks", task: item.id }
+            : { projectView: "issues", panel: "project-issues" }),
+        })}`,
+      },
     });
   }
   return sortWorkRows(rows);
@@ -181,7 +190,15 @@ export function taskRow(item: PersonalWorkItem): WorkRow {
       ["成果接收人", item.recipient?.name ?? "尚未指定"],
       ["任务版本", `v${item.task.revision}`],
     ],
-    target: { categoryId: item.category.id, projectId: item.project.id },
+    target: {
+      href: `/?${new URLSearchParams({
+        area: "cockpit",
+        category: item.category.id,
+        project: item.project.id,
+        projectView: "tasks",
+        task: item.task.id,
+      })}`,
+    },
   };
 }
 export function commitmentRows(
@@ -216,7 +233,15 @@ export function commitmentRows(
             "请进入项目核对；任务验收和期限状态不代替承诺履行结论。",
           ],
         ],
-        target: { categoryId: item.category.id, projectId: item.project.id },
+        target: {
+          href: `/?${new URLSearchParams({
+            area: "cockpit",
+            category: item.category.id,
+            project: item.project.id,
+            projectView: "tasks",
+            task: item.task.id,
+          })}`,
+        },
       } as WorkRow,
     ];
   });
@@ -283,7 +308,15 @@ export function receivedRows(items: PersonalWorkItem[]): WorkRow[] {
             ["任务进展", stateNames[item.task.state]],
             ["履行结论", "由你在项目中核对接收；聊天回复或任务状态不代表承诺已履行。"],
           ],
-          target: { categoryId: item.category.id, projectId: item.project.id },
+          target: {
+            href: `/?${new URLSearchParams({
+              area: "cockpit",
+              category: item.category.id,
+              project: item.project.id,
+              projectView: "tasks",
+              task: item.task.id,
+            })}`,
+          },
         } as WorkRow,
       ];
     }),

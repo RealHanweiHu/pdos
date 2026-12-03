@@ -27,14 +27,16 @@ import { memberRows, readTeams, responsibilityText, type MemberRow, type Partici
 import { chooseSettingsSection, settingsSections, useSettingsSection } from "./lib/settings-sections";
 import styles from "./platform-settings.module.css";
 
-// Tenant-wide pages: no category scope selector (D214 accounts, D221 working calendar).
-const tenantTabs = new Set(["preferences", "accounts", "calendar", "roles"]);
+// Only these views are actually scoped per category; tenant-wide tabs (skills, budgets,
+// embedding, memory, integrations) reuse the active category transport silently without
+// confusing admins with an unrelated category dropdown.
+const categoryScopedTabs = new Set(["members", "frameworks"]);
 function Retained({ active, children }: { active: boolean; children: ReactNode }) {
   const [visited, setVisited] = useState(active);
   if (active && !visited) setVisited(true);
   return active || visited ? <div hidden={!active} className={styles.retained}>{children}</div> : null;
 }
-function Members({ categoryId }: { categoryId: string }) {
+function Members({ categoryId, administrator = false }: { categoryId: string; administrator?: boolean }) {
   const [attempt, setAttempt] = useState(0);
   const [reading, setReading] = useState<{ rows: MemberRow[]; projects: number; elsewhere: number; unavailable: number; error: string } | null>(null);
   useEffect(() => {
@@ -68,7 +70,7 @@ function Members({ categoryId }: { categoryId: string }) {
     {!reading.rows.length && <p className={styles.note}>当前没有可展示的成员。</p>}
     {reading.unavailable > 0 && <p className={styles.note} role="status">有 {reading.unavailable} 处项目团队暂不可读，以上责任可能不完整。<Button size="xs" variant="ghost" onClick={() => setAttempt(n => n + 1)}>重新读取</Button></p>}
     {/* U18: say whose list this is, and where the projects are when this category has none. */}
-    <p className={styles.note}>这里只列上方所选品类的成员，不是工作区的全部账户。责任取自这个品类下你能看到的 {reading.projects} 个项目的团队{reading.projects === 0 && reading.elsewhere > 0 ? `；你能看到的 ${reading.elsewhere} 个项目都在别的品类，请在上方切换品类查看` : ""}。角色名称不授予权限，成员与角色在项目“更多 → 团队”里调整。</p>
+    <p className={styles.note}>当前显示所选品类的成员及 {reading.projects} 个可见项目的团队责任{reading.projects === 0 && reading.elsewhere > 0 ? `（另有 ${reading.elsewhere} 个项目在其他品类，可在上方切换查看）` : ""}。{administrator && <Button size="xs" variant="ghost" onClick={() => chooseSettingsSection("accounts")}>去账户与邀请管理全部成员</Button>}</p>
   </>;
 }
 
@@ -77,7 +79,7 @@ function ScopedSettings({ categoryId, principalId, tab, onOpenRun, modelView, ad
   const [integration, setIntegration] = useState("connections");
   const integrationTabs = [["connections", "外部连接"], ["agreements", "服务商协议"]];
   return <>
-    <Retained active={tab === "members"}><Members categoryId={categoryId}/></Retained>
+    <Retained active={tab === "members"}><Members categoryId={categoryId} administrator={administrator}/></Retained>
     <Retained active={tab === "frameworks"}><NpiFrameworkSettings api={api} categoryId={categoryId} principalId={principalId}/></Retained>
     <Retained active={tab === "pai"}>
       <Retained active={tab === "pai" && modelView === "embedding"}><ConnectedEmbeddingSettings api={api} categoryId={categoryId} principalId={principalId}/></Retained>
@@ -100,23 +102,62 @@ export function PlatformSettings({ categories, initialCategoryId, principalId, p
   const requested = useSettingsSection();
   const tab = requested === "accounts" && !administrator ? "preferences" : requested;
   const [selected, setSelected] = useState(initialCategoryId);
-  const categoryId = categories.find(item => item.id === selected)?.id ?? categories[0]?.id ?? "";
-  const [modelView, setModelView] = useState("model");
+  const preferredCategory = categories.find(item => item.name !== "默认试点品类") ?? categories[0];
+  const categoryId = categories.find(item => item.id === selected)?.id ?? preferredCategory?.id ?? "";
+  const validModelViews = useMemo(() => new Set(["model", "skills", "budgets", "rules", "embedding", ...(administrator ? ["memory"] : [])]), [administrator]);
+  const readModelView = () => {
+    if (typeof window === "undefined") return "model";
+    const requestedSub = new URLSearchParams(window.location.search).get("sub") ?? "";
+    return validModelViews.has(requestedSub) ? requestedSub : "model";
+  };
+  const [modelView, setModelView] = useState(readModelView);
+  useEffect(() => {
+    const sync = () => {
+      const requestedSub = new URLSearchParams(window.location.search).get("sub") ?? "";
+      if (validModelViews.has(requestedSub)) setModelView(requestedSub);
+    };
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, [validModelViews]);
+  const chooseModelView = (id: string) => {
+    setModelView(id);
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (id === "model") params.delete("sub"); else params.set("sub", id);
+      window.history.replaceState(null, "", `?${params}`);
+    }
+  };
   const api = useMemo(() => categoryTransport(categoryId, browserApi), [categoryId]);
   const holds = useQualityHolds(api, Boolean(categoryId) && administrator);
-  const modelTabs = [["model", "模型选择"], ["embedding", "Embedding 索引"], ["skills", holds?.length ? `技能与资格 · ${holds.length} 待复审` : "技能与资格"], ["budgets", "预算与用量"], ["rules", "自动化规则"], ...(administrator ? [["memory", "记忆策略"]] : [])];
-  const needsCategory = !tenantTabs.has(tab) && !(tab === "pai" && modelView === "model");
+  const modelTabs = [
+    ["model", "默认模型"],
+    ["skills", holds?.length ? `技能 · ${holds.length} 待复审` : "技能"],
+    ["budgets", "预算与用量"],
+    ["rules", "自动化"],
+    ["embedding", "语义索引"],
+    ...(administrator ? [["memory", "记忆策略"]] : []),
+  ];
+  const needsCategoryScope = categoryScopedTabs.has(tab) || (tab === "pai" && modelView === "rules");
+  const needsTransportCategory = !new Set(["preferences", "accounts", "calendar", "roles"]).has(tab) && !(tab === "pai" && modelView === "model");
+  const returnTo = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("returnTo") : null;
+  const safeReturnTo = returnTo && returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : null;
   return <section className={styles.page} aria-label="设置">
-    <div className="workspace-page-heading"><div><h1>{settingsSections(administrator).flatMap(section => section.items).find(([id]) => id === tab)?.[1] ?? "设置"}</h1></div></div>
+    <div className="workspace-page-heading"><div><h1>{settingsSections(administrator).flatMap(section => section.items).find(([id]) => id === tab)?.[1] ?? "设置"}</h1></div>{safeReturnTo && <Button size="sm" variant="outline" asChild><a href={safeReturnTo}>返回原提案</a></Button>}</div>
     <nav className={styles.tabs} aria-label="设置视图">{settingsSections(administrator).flatMap(section => section.items).map(([id, label]) => <button type="button" key={id} aria-pressed={tab === id} onClick={() => chooseSettingsSection(id)}>{label}</button>)}</nav>
     {administrator && ["accounts", "frameworks", "pai"].includes(tab) && <OnboardingHint hintKey="settings_admin"/>}
-    <div hidden={tab !== "preferences"} className={styles.retained}>{preferences}<PersonalPreferences key={principalId}/><GettingStartedRestore key={`guide:${principalId}`} api={browserApi}/><PersonalMemory key={`memory:${principalId}`}/><DingTalkSettings key={`dingtalk:${principalId}`} principalId={principalId}/></div>
+    <div hidden={tab !== "preferences"} className={styles.retained}>
+      {preferences}
+      <PersonalPreferences key={principalId}/>
+      <details className="rounded-lg border border-border p-3"><summary className="cursor-pointer text-sm font-medium">钉钉绑定与推送</summary><div className="mt-3"><DingTalkSettings key={`dingtalk:${principalId}`} principalId={principalId}/></div></details>
+      <details className="rounded-lg border border-border p-3"><summary className="cursor-pointer text-sm font-medium">个人长期记忆管理</summary><div className="mt-3"><PersonalMemory key={`memory:${principalId}`}/></div></details>
+      <details className="rounded-lg border border-border p-3"><summary className="cursor-pointer text-sm font-medium">新手起步指引与操作指南</summary><div className="mt-3"><GettingStartedRestore key={`guide:${principalId}`} api={browserApi}/></div></details>
+    </div>
     {administrator && <Retained active={tab === "accounts"}><AccountManagement key={`accounts:${principalId}`}/></Retained>}
     <Retained active={tab === "calendar"}><WorkCalendarSettings key={`calendar:${principalId}`}/></Retained>
     <Retained active={tab === "roles"}><RoleCatalogSettings key={`roles:${principalId}`}/></Retained>
-    {tab === "pai" && <nav className={styles.subnav} aria-label="小Pai设置">{modelTabs.map(([id, label]) => <button type="button" key={id} aria-pressed={modelView === id} onClick={() => setModelView(id)}>{label}</button>)}</nav>}
+    {tab === "pai" && <nav className={styles.subnav} aria-label="小Pai设置">{modelTabs.map(([id, label]) => <button type="button" key={id} aria-pressed={modelView === id} onClick={() => chooseModelView(id)}>{label}</button>)}</nav>}
     <Retained active={tab === "pai" && modelView === "model"}>{administrator ? <ConnectedModelSettings key={principalId} api={browserApi} tenantWide/> : <p className={styles.note}>小Pai 使用当前租户的模型。请联系租户管理员切换模型。</p>}</Retained>
-    {needsCategory && <div className={styles.scope}><label>品类范围<select value={categoryId} onChange={event => setSelected(event.target.value)}>{!categoryId && <option value="">暂无可用范围</option>}{categories.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label></div>}
-    {categoryId ? <ScopedSettings key={`${principalId}:${categoryId}`} principalId={principalId} categoryId={categoryId} tab={tab} onOpenRun={onOpenRun} modelView={modelView} administrator={administrator}/> : needsCategory && <p className={styles.note}>当前没有可用的品类范围。</p>}
+    {needsCategoryScope && <div className={styles.scope}><label>品类范围<select value={categoryId} onChange={event => setSelected(event.target.value)}>{!categoryId && <option value="">暂无可用范围</option>}{categories.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label></div>}
+    {categoryId ? <ScopedSettings key={`${principalId}:${categoryId}`} principalId={principalId} categoryId={categoryId} tab={tab} onOpenRun={onOpenRun} modelView={modelView} administrator={administrator}/> : needsTransportCategory && <p className={styles.note}>当前没有可用的品类范围。</p>}
   </section>;
 }

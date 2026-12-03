@@ -155,6 +155,10 @@ def _task_item(row: WorkTaskVersion) -> dict:
         else None,
         "receipt_id": str(row.receipt_id),
         "created_at": row.created_at.isoformat(),
+        "object_url": (
+            f"/?area=cockpit&category={row.category_id}"
+            f"&project={row.project_id}&projectView=tasks&task={row.task_id}"
+        ),
     }
 
 
@@ -176,6 +180,10 @@ def _commitment_item(row: WorkCommitmentVersion, review_state: str | None) -> di
         "record_status": review_state or "recorded",
         "receipt_id": str(row.receipt_id),
         "created_at": row.created_at.isoformat(),
+        "object_url": (
+            f"/?area=cockpit&category={row.category_id}"
+            f"&project={row.project_id}&projectView=tasks&task={row.task_id}"
+        ),
     }
 
 
@@ -205,6 +213,10 @@ def _wait_item(row: ExternalWaitVersion) -> dict:
         "transfer_to_id": str(snapshot.transfer.to_id) if snapshot.transfer else None,
         "receipt_id": str(row.receipt_id),
         "created_at": row.created_at.isoformat(),
+        "object_url": (
+            f"/?area=cockpit&category={row.category_id}"
+            f"&project={row.project_id}&projectView=plan&panel=commitments"
+        ),
     }
 
 

@@ -119,7 +119,6 @@ export function ProposalCreateForm({ categoryId, principalId, api, onCreated }: 
       <label className="block text-sm">来源<select value={kind} onChange={event => setKind(event.target.value as EntryKind)}>
         {(Object.keys(entryKinds) as EntryKind[]).map(value => <option key={value} value={value}>{entryKinds[value]}</option>)}
       </select></label>
-      <p className="text-xs text-muted-foreground">派生提案需要先固定父型号，请从该型号的派生入口发起。</p>
       <label className="block text-sm">简述（可选）<textarea rows={3} maxLength={4000} value={brief} onChange={event => setBrief(event.target.value)} /></label>
       <CommercialFields draft={goals} change={setGoals}/>
     </fieldset>}
@@ -129,7 +128,7 @@ export function ProposalCreateForm({ categoryId, principalId, api, onCreated }: 
       {!busy && <Button type="button" onClick={() => void commit(pending, true)}>再试一次</Button>}
     </div> : <div className="space-y-2">
       <Button type="button" disabled={!ready || busy || !title.trim()} onClick={() => void submit()}>{busy ? "正在创建…" : "创建提案"}</Button>
-      <p className="text-sm text-muted-foreground">新提案默认只有你自己可见。方案、规格与来源可在提案页继续补充，也可以之后让小Pai 补全。</p>
+      <p className="text-xs text-muted-foreground">创建后默认仅自己可见，可随时补充或让小Pai 完善。</p>
     </div>}
   </section>;
 }

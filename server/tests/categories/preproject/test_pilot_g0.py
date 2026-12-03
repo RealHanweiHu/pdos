@@ -88,28 +88,35 @@ def test_pilot_owner_appears_and_named_decision_creates_project_once(work):
         assert fact.owner_id == fact.decided_by == work.human
 
 
-def test_pilot_removal_or_revoked_manager_blocks_prepared_self_decision(work):
+def test_owner_pm_self_decision_allowed_without_pilot_and_blocked_when_pm_revoked(work):
     admit(work)
     pid, _ = create(work)
     save(work, self_submit(work, pid))
     preview = post(work, decision(work, pid), preview=True)
     assert preview.status_code == 200, preview.text
+    # P244: removing pilot admission no longer blocks a human PM from approving their own proposal.
     with Session(work.admin) as s, s.begin():
         s.get(TenantPilotAdmission, work.tenant).active = False
-    assert post(work, preview.json()["command"]).status_code != 200
-    assert read(work, pid).json()["status"] == "in_review"
-    with Session(work.admin) as s, s.begin():
-        s.get(TenantPilotAdmission, work.tenant).active = True
         s.scalar(
             select(Grant).where(
                 Grant.principal_id == work.human, Grant.category_id == work.category
             )
         ).product_manager = False
     assert post(work, preview.json()["command"]).status_code != 200
+    assert read(work, pid).json()["status"] == "in_review"
+    with Session(work.admin) as s, s.begin():
+        s.scalar(
+            select(Grant).where(
+                Grant.principal_id == work.human, Grant.category_id == work.category
+            )
+        ).product_manager = True
+    approved = post(work, preview.json()["command"])
+    assert approved.status_code == 200, approved.text
+    assert read(work, pid).json()["status"] == "approved"
 
 
-def test_pilot_self_review_is_listed_under_decide_and_blocked_after_the_pilot_ends(work):
-    """D25: a P27 self-review reaches the owner's own decide queue."""
+def test_pm_self_review_is_listed_under_decide_even_without_pilot(work):
+    """P244: PM self-review reaches the owner's own decide queue regardless of pilot status."""
 
     def decide_queue():
         response = work.client.get(
@@ -121,6 +128,8 @@ def test_pilot_self_review_is_listed_under_decide_and_blocked_after_the_pilot_en
         return [item for item in response.json()["items"] if item["kind"] == "g0_review"]
 
     admit(work)
+    with Session(work.admin) as s, s.begin():
+        s.get(TenantPilotAdmission, work.tenant).active = False
     pid, _ = create(work)
     save(work, self_submit(work, pid))
     (item,) = decide_queue()
@@ -128,6 +137,10 @@ def test_pilot_self_review_is_listed_under_decide_and_blocked_after_the_pilot_en
     assert item["blocked"] is None
 
     with Session(work.admin) as s, s.begin():
-        s.get(TenantPilotAdmission, work.tenant).active = False
+        s.scalar(
+            select(Grant).where(
+                Grant.principal_id == work.human, Grant.category_id == work.category
+            )
+        ).product_manager = False
     (item,) = decide_queue()
-    assert item["blocked"]["code"] == "NAMED_DECISION_REQUIRED"
+    assert item["blocked"]["code"] == "FORBIDDEN_SCOPE"

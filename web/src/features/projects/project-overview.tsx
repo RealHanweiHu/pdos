@@ -11,7 +11,7 @@ import own from "./project-overview.module.css";
 type Scope = { categoryId: string; productId: string; projectId: string };
 type Props = {
   api: CockpitApi; scope: Scope; principalId: string; readVersion?: number;
-  onOpen: (view: string, panel?: string | null) => void;
+  onOpen: (view: string, panel?: string | null, taskId?: string | null) => void;
   onWriteUpdate: () => void;
   /** 本项目的通知设置, shown as one row of the properties panel. */
   notifications?: ReactNode;
@@ -34,6 +34,7 @@ const kindIcon: Record<OverviewAction["kind"], ReactNode> = {
   blocked: <Warning size={15} aria-hidden="true"/>, receive: <ClipboardText size={15} aria-hidden="true"/>, decide: <Flag size={15} aria-hidden="true"/>,
 };
 const met = (state: string) => state === "READY" || state === "READY_WITH_CONDITIONS";
+const conditionStateLabel: Record<string, string> = { READY: "满足", READY_WITH_CONDITIONS: "附条件满足", BLOCKED: "阻塞", UNKNOWN: "未知" };
 function StateIcon({ state }: { state: string }) {
   if (state === "READY") return <CheckCircle size={15} weight="fill" aria-hidden="true"/>;
   if (state === "READY_WITH_CONDITIONS") return <CheckCircle size={15} aria-hidden="true"/>;
@@ -89,6 +90,13 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
   const late = node?.slip.state === "late";
   const latest = data.status_update.latest;
   const headline = latest?.fact_summary ?? (health ? health.reason : data.health.reason);
+  const launchRaw = data.concept_cost?.goals_readable ? data.concept_cost.goals.launch_window : null;
+  const launchIso = typeof launchRaw === "string" ? /\b(\d{4}-\d{2}-\d{2})\b/.exec(launchRaw)?.[1] ?? null : null;
+  const forecastIso = node?.times.forecast?.latest?.slice(0, 10) ?? node?.times.forecast?.earliest?.slice(0, 10) ?? null;
+  const launchSlipDays = launchIso && forecastIso && forecastIso > launchIso
+    ? Math.round((Date.parse(`${forecastIso}T00:00:00Z`) - Date.parse(`${launchIso}T00:00:00Z`)) / 86400000)
+    : 0;
+  const actionGroups = [...data.actions.items.reduce((map, item) => map.set(item.kind_label, (map.get(item.kind_label) ?? 0) + 1), new Map<string, number>())];
   const team = available(data.team) ? data.team : null;
   const build = available(data.next_build) ? data.next_build : null;
   const duty = available(data.agent_duty) ? data.agent_duty : null;
@@ -108,6 +116,7 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
         <Button className={own.writeUpdate} size="sm" variant="ghost" onClick={onWriteUpdate}><PencilSimpleLine aria-hidden="true"/>写状态更新</Button>
       </div>
       <h2 className={own.headline}>{headline}</h2>
+      {launchSlipDays > 0 && <p role="status" className={own.warn}>上市窗口冲突：计划预测完工（{dateText(forecastIso)}）晚于目标上市窗口（{dateText(launchIso)}），超出 {launchSlipDays} 天</p>}
       {!latest && <Quiet>还没有状态更新</Quiet>}
       {available(data.status_update.cycle) && data.status_update.cycle.cadence && (
         data.status_update.cycle.cadence.missing
@@ -120,7 +129,7 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
       )}
       {health && (health.basis.review_pending || !!health.basis.overdue_commitments.length || !!health.basis.conditions.length) && <details className={own.basis}><summary>健康度依据</summary>
         {(health.basis.review_pending || !!health.basis.overdue_commitments.length) && <p>{[health.basis.review_pending && "阶段评审待决定", health.basis.overdue_commitments.length && `逾期承诺 ${health.basis.overdue_commitments.length} 项`].filter(Boolean).join("；")}</p>}
-        {!!health.basis.conditions.length && <ul>{health.basis.conditions.map(c => <li key={c.key}>{c.label}：{c.state}</li>)}</ul>}
+        {!!health.basis.conditions.length && <ul>{health.basis.conditions.map(c => <li key={c.key}>{c.label}：{conditionStateLabel[c.state] ?? c.state}</li>)}</ul>}
       </details>}
     </section>
 
@@ -188,13 +197,14 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
       <div className={own.main}>
         <Block title="需要办理" count={data.actions.items.length || undefined}>
           {!!data.actions.partial_reasons.length && <Quiet role="status"><span title={data.actions.partial_reasons.join("；")}>部分事项暂时读不到，列表可能不完整。</span></Quiet>}
+          {actionGroups.length > 1 && data.actions.items.length >= 3 && <p className={own.muted}>{actionGroups.map(([label, count]) => `${label} ${count} 项`).join(" · ")}</p>}
           {data.actions.items.length === 0 ? <Quiet>没有需要办理的事项。</Quiet> : <ul className={own.actions}>{data.actions.items.map((item, index) => {
             const target = actionTarget(item);
             return <li className={own.action} key={`${item.type}:${item.source.id ?? index}:${item.responsible?.id}`} data-kind={item.kind}>
               <span className={own.actionIcon}>{kindIcon[item.kind]}</span>
               <div className={own.actionBody}><p>{item.title}</p><small><b className={own.kind} data-kind={item.kind}>{item.kind_label}</b>{who(item.responsible, principalId, item.responsible?.id)} · {item.reason}</small></div>
               {item.due_at && <time className={own.due} dateTime={item.due_at}>{dateText(item.due_at)}</time>}
-              <button type="button" className={own.handle} onClick={() => onOpen(target.view, target.panel)}>{item.responsible?.id === principalId ? "去办理" : "查看"}<ArrowRight size={12} aria-hidden="true"/></button>
+              <button type="button" className={own.handle} onClick={() => item.source?.type === "task" && item.source.id ? onOpen(target.view, target.panel, item.source.id) : onOpen(target.view, target.panel)}>{item.responsible?.id === principalId ? "去办理" : "查看"}<ArrowRight size={12} aria-hidden="true"/></button>
             </li>;
           })}</ul>}
         </Block>
@@ -229,7 +239,7 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
             const issues = data.risks.issues;
             const groups = [
               data.risks.risks.length > 0 && <div key="risks"><h3>开放风险</h3><ul>{data.risks.risks.map(r => <li key={r.id}>{r.title}<small>{who(r.responsible, principalId, r.responsible?.id)}{r.due_date ? ` · 期限 ${dateText(r.due_date)}` : ""}{r.state === "unknown" ? " · 状态待核对" : ""}</small></li>)}</ul></div>,
-              !available(issues) ? <div key="issues"><h3>未关闭问题</h3><p className={own.muted}>{issues.reason}</p></div> : issues.length > 0 && <div key="issues"><h3>未关闭问题</h3><ul>{issues.map(i => <li key={i.id}>{i.title}<small>风险 {i.risk_label} · {who(i.owner, principalId, i.owner?.id)}</small></li>)}</ul></div>,
+              !available(issues) ? <div key="issues"><h3>未关闭问题</h3><p className={own.muted}>{issues.reason}</p></div> : issues.length > 0 && <div key="issues"><h3>未关闭问题</h3><ul>{issues.map(i => <li key={i.id}>{i.title}<small>{i.risk ? `风险 ${i.risk_label}` : "项目问题"} · {who(i.owner, principalId, i.owner?.id)}</small></li>)}</ul></div>,
               data.risks.overdue_waits.length > 0 && <div key="waits"><h3>超期外部等待</h3><ul>{data.risks.overdue_waits.map(w => <li key={w.id}>{w.title}{w.blocking && <b className={own.kind} data-kind="blocked">阻塞</b>}<small>{w.target} · {who(w.responsible, principalId, w.responsible?.id)}{w.reason ? ` · ${w.reason}` : ""}</small></li>)}</ul></div>,
               data.risks.due_soon.length > 0 && <div key="due"><h3>未来 {data.risks.window_days} 天到期</h3><ul>{data.risks.due_soon.map(d => <li key={`${d.kind}:${d.id}`}>{d.title}<small>{d.kind === "commitment" ? "承诺" : "立项评审待办"} · {dateText(d.due_at)} · {who(d.responsible, principalId, d.responsible?.id)}</small></li>)}</ul></div>,
             ].filter(Boolean);

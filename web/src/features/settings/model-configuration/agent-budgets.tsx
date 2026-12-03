@@ -12,6 +12,12 @@ function Usage({ row, unlimited = false }: { row: AgentBudget; unlimited?: boole
   return <div className="space-y-1 text-sm">{row.development_unlimited && <p>此记录含开发期不限额用量；以下额度保留原设置。</p>}<p>费用：已计 {dollars(row.spent_micro_usd)} · 占用 {dollars(row.held_micro_usd)} · 额度 {dollars(row.limit_micro_usd)} USD</p><p>调用 {row.calls} / {row.call_limit} 次</p><p>输入：已用 {row.used_input_tokens} · 占用 {row.held_input_tokens} / {row.input_token_limit} tokens</p><p>输出：已用 {row.used_output_tokens} · 占用 {row.held_output_tokens} / {row.output_token_limit} tokens</p></div>;
 }
 
+const BUDGET_PRESETS = [
+  { label: "轻度 $5 / 500次", amount: "5", calls: "500", input: "5000000", output: "1000000" },
+  { label: "标准 $20 / 2000次", amount: "20", calls: "2000", input: "20000000", output: "4000000" },
+  { label: "高频 $50 / 5000次", amount: "50", calls: "5000", input: "50000000", output: "10000000" },
+] as const;
+
 // Without `member` this is the person's own budget; with it, a tenant administrator
 // configures that named member's budget (P47 item 5). The server re-checks both.
 export function ConnectedAgentBudgets({ api, principalId, categoryId, member, onChanged }: { api: WorkspaceTransport; principalId: string; categoryId: string; member?: { id: string; name: string }; onChanged?: () => void }) {
@@ -21,7 +27,8 @@ export function ConnectedAgentBudgets({ api, principalId, categoryId, member, on
   const [reading, setReading] = useState<BudgetReading | null>(null), [preview, setPreview] = useState<BudgetPreview | null>(null);
   const [pending, setPending] = useState<BudgetCommand | null>(null), [busy, setBusy] = useState(true), [broken, setBroken] = useState(false);
   const [error, setError] = useState(""), [notice, setNotice] = useState("");
-  const [form, setForm] = useState({ amount: "", input: "", output: "", calls: "" });
+  const [form, setForm] = useState({ amount: "20", input: "20000000", output: "4000000", calls: "2000" });
+  const [formOpen, setFormOpen] = useState(false);
   useEffect(() => { if (preview || pending) focus.current?.focus(); }, [preview, pending]);
   useEffect(() => { if (notice) noticeFocus.current?.focus(); }, [notice]);
 
@@ -84,8 +91,17 @@ export function ConnectedAgentBudgets({ api, principalId, categoryId, member, on
     event.preventDefault();
     void run(async current => {
       const limits = { limit_micro_usd: microDollars(form.amount), input_token_limit: Number(form.input), output_token_limit: Number(form.output), call_limit: Number(form.calls) };
-      if (!validLimits(limits)) throw new Error("请填写可记录的费用额度，以及正整数调用次数和 token 额度。");
-      await prepare("allocate", limits, current);
+      if (!validLimits(limits)) throw new Error("请填写有效的费用额度、调用次数和 token 额度。");
+      const value = await load(current);
+      if (!value.can_edit) throw new Error("当前身份已无预算变更权限。");
+      const command: BudgetCommand = {
+        command_id: crypto.randomUUID(), idempotency_key: crypto.randomUUID(),
+        category_id: categoryId, product_id: null, operation: "ai.budget.configure",
+        expected_revision: value.category_revision, source_read_set: [],
+        payload: { action: "allocate", expected_active_digest: value.active_digest, limits, ...(memberId ? { member_id: memberId } : {}) },
+      };
+      await save(command, current);
+      if (epoch.current === current) setFormOpen(false);
     });
   }
   async function save(original: BudgetCommand, current: number) {
@@ -103,27 +119,38 @@ export function ConnectedAgentBudgets({ api, principalId, categoryId, member, on
     catch { if (epoch.current === current) setError("预算变更已保存；列表没有读出来，请刷新。"); }
   }
   const disabled = busy || !reading?.can_edit || !!pending || !!preview || broken;
+  const showForm = formOpen || (!!reading?.can_edit && !reading.active_budgets.length);
   const title = member ? `${member.name} 的模型预算` : "我的模型预算";
   return <section aria-label={title} className="space-y-4 rounded-lg border border-border p-4 sm:p-5">
-    <div className="flex flex-wrap justify-between gap-3"><h2 className="font-semibold">{title}</h2><Button variant="outline" disabled={busy} onClick={() => void run(async current => { await load(current); })}>刷新预算与用量</Button></div>
-    <p className="text-sm text-muted-foreground">{member ? `为 ${member.name} 办理的预算供其本人的小Pai 运行使用，在当前租户跨品类、跨运行累计；记录里会写明你是分配人。` : "本人预算在当前租户跨品类、跨运行累计。"}配置额度不会充值或发起模型调用；实际调用仍核对协议、资格与当前权限。</p>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div><h2 className="font-semibold">{title}</h2><p className="mt-0.5 text-xs text-muted-foreground">{member ? `${member.name} 的小Pai 用量在全工作区累计。` : "小Pai 用量在全工作区累计。"}</p></div>
+      <div className="flex flex-wrap items-center gap-2">
+        {reading?.can_edit && reading.active_budgets.length > 0 && <Button size="sm" variant="outline" disabled={disabled} onClick={() => setFormOpen(value => !value)}>{formOpen ? "收起调整" : "调整预算"}</Button>}
+        <Button size="sm" variant="ghost" disabled={busy} onClick={() => void run(async current => { await load(current); })}>刷新</Button>
+      </div>
+    </div>
     {error && <p role="alert" className="break-words text-sm text-destructive">{error}</p>}
     {notice && <p ref={noticeFocus} tabIndex={-1} role="status" className="break-all text-sm">{notice}</p>}
-    {busy && <p role="status" className="text-sm">正在读取预算和变更记录…</p>}
+    {busy && <p role="status" className="text-sm text-muted-foreground">正在读取预算…</p>}
     {reading && <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">{whose}预算配置 · 第 {reading.control_revision} 版</p>
-      {reading.development_unlimited && <p role="status" className="text-sm">本地开发期 MiniMax 不应用费用、调用次数和 token 配额；实际用量、费用及停止状态继续记录。其他模型仍按各自预算执行。</p>}
-      {!reading.active_budgets.length && <p className="text-sm">当前没有可供新调用使用的活动预算。</p>}
-      {reading.active_budgets.map(row => <article key={row.id} className="space-y-2 rounded-lg border border-border p-3"><h3 className="font-medium">{row.id === reading.selected_budget_id ? "新工作将绑定此预算" : "其他活动预算"} · 第 {row.revision} 版</h3><Usage row={row} unlimited={reading.development_unlimited} /><p className="break-all text-xs text-muted-foreground">预算 {row.id}</p></article>)}
-      <Button variant="outline" className="h-auto whitespace-normal" disabled={disabled || !reading.active_budgets.length} onClick={() => void run(current => prepare("stop", null, current))}>核对并停用全部活动预算</Button>
-      {!reading.can_edit && <p className="text-sm text-muted-foreground">{member ? "当前可查询该成员预算；变更额度须你具有当前租户管理员和品类写入权限。" : "当前可查询本人预算与用量。需要预算或调整额度，请联系租户管理员为你办理。"}</p>}
+      {reading.development_unlimited && <p role="status" className="text-xs text-muted-foreground">当前为开发期不限额模式，用量仍照常记录。</p>}
+      {!reading.active_budgets.length && <p className="text-sm text-muted-foreground">尚未设置活动预算，选一个常用档位即可立即生效。</p>}
+      {reading.active_budgets.map(row => <article key={row.id} className="space-y-2 rounded-lg border border-border p-3"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-medium">{row.id === reading.selected_budget_id ? "当前活动预算" : "其他活动预算"} · 第 {row.revision} 版</h3>{reading.can_edit && <Button size="xs" variant="ghost" disabled={disabled} onClick={() => void run(current => prepare("stop", null, current))}>停用预算</Button>}</div><Usage row={row} unlimited={reading.development_unlimited} /></article>)}
+      {!reading.can_edit && <p className="text-xs text-muted-foreground">{member ? "仅管理员可调整该成员预算。" : "如需调整预算额度，请联系工作区管理员。"}</p>}
     </div>}
-    <form onSubmit={allocate} className="space-y-3"><h3 className="font-medium">建立新预算</h3><p className="text-sm text-muted-foreground">确认后更换{whose}活动预算，旧用量和占用保留。已发出的调用继续归原预算结算。</p>
+    {showForm && reading?.can_edit && <form onSubmit={allocate} className="space-y-3 rounded-lg border border-border/80 bg-muted/20 p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-medium">{reading.active_budgets.length ? "更换为新预算" : "建立预算"}</h3>
+        <div className="flex flex-wrap gap-1.5">
+          {BUDGET_PRESETS.map(preset => <Button key={preset.label} type="button" size="xs" variant="outline" disabled={disabled} onClick={() => setForm({ amount: preset.amount, calls: preset.calls, input: preset.input, output: preset.output })}>{preset.label}</Button>)}
+        </div>
+      </div>
       <fieldset disabled={disabled} className="grid gap-3 sm:grid-cols-2">
         <label htmlFor={`${prefix}-amount`}>费用额度（USD）<input id={`${prefix}-amount`} inputMode="decimal" required autoComplete="off" value={form.amount} onChange={event => setForm({ ...form, amount: event.target.value })} /></label>
         {([{ key: "calls", label: "调用次数额度" }, { key: "input", label: "输入 tokens 额度" }, { key: "output", label: "输出 tokens 额度" }] as const).map(field => <label htmlFor={`${prefix}-${field.key}`} key={field.key}>{field.label}<input id={`${prefix}-${field.key}`} type="number" min={1} max={budgetIntegerMax} step={1} required value={form[field.key]} onChange={event => setForm({ ...form, [field.key]: event.target.value })} /></label>)}
-      </fieldset><Button disabled={disabled} type="submit">核对新预算并预览</Button>
-    </form>
+      </fieldset>
+      <div className="flex flex-wrap items-center gap-2"><Button size="sm" disabled={disabled} type="submit">保存预算</Button>{reading.active_budgets.length > 0 && <Button size="sm" variant="ghost" type="button" onClick={() => setFormOpen(false)}>取消</Button>}</div>
+    </form>}
     {preview && <section ref={focus} tabIndex={-1} aria-label="确认预算变更" className="space-y-3 rounded-lg border border-primary/40 p-3 text-sm">
       <h3 className="font-medium">{preview.review.action === "allocate" ? "确认建立新预算" : "确认停用活动预算"}</h3>
       {preview.review.limits && <p>新额度 {dollars(preview.review.limits.limit_micro_usd)} USD · 调用 {preview.review.limits.call_limit} 次 · 输入 {preview.review.limits.input_token_limit} / 输出 {preview.review.limits.output_token_limit} tokens</p>}

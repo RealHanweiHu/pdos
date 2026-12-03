@@ -47,6 +47,41 @@ def _product_bound(session, scope, *, lock):
     return scope.category_id is not None and scope.product_id is not None
 
 
+def _project_team_member(session, scope, *, lock):
+    """P246: verify from DB rows that the run's project is active and requester is on its team."""
+    from pdos_next.domain.projects.models import Project
+    from pdos_next.domain.projects.team.models import ProjectMember
+
+    if scope.category_id is None or scope.product_id is None or scope.project_id is None:
+        return False
+    query = select(Project).where(
+        Project.tenant_id == scope.tenant_id,
+        Project.category_id == scope.category_id,
+        Project.product_id == scope.product_id,
+        Project.id == scope.project_id,
+    )
+    project = session.scalar(query.with_for_update() if lock else query)
+    if project is None or project.status != "active":
+        return False
+    if project.owner_id == scope.requester_id:
+        return True
+    member = session.scalar(
+        select(ProjectMember.id).where(
+            ProjectMember.tenant_id == scope.tenant_id,
+            ProjectMember.project_id == project.id,
+            ProjectMember.principal_id == scope.requester_id,
+            ProjectMember.left_at.is_(None),
+        )
+    )
+    return member is not None
+
+
+# P246 (Wave 4): closed allowlist of team-reversible T0 task operations for interactive main runs.
+TEAM_REVERSIBLE_T0_OPERATIONS = frozenset(
+    {"work.task.create", "work.task.assign", "work.task.revise"}
+)
+
+
 # operation -> rule(session, scope, *, lock) -> bool (P165 + P241).
 RULES = {
     "proposal.item.patch": _own_draft_proposal,
@@ -78,13 +113,12 @@ RULES = {
 }
 
 
-def exempt(session, scope, skill, operation, *, model_version=None, lock=False):
-    """True when this write may run without a qualification. Fails closed."""
+def _skill_gate_ok(session, scope, skill, *, model_version, lock):
+    """Enforce admin enablement, revocation, quality hold, and D725 breach thresholds."""
     from pdos_next.agent.governance.skill_quality import exempt_breach
 
-    rule = RULES.get(operation)
     skill_version = getattr(skill, "version", None)
-    if rule is None or scope.isolation != "main" or not skill_version or not model_version:
+    if scope.isolation != "main" or not skill_version or not model_version:
         return False
     query = (
         select(TenantSkillEnablement)
@@ -101,4 +135,35 @@ def exempt(session, scope, skill, operation, *, model_version=None, lock=False):
     # D725: withdrawal (>5%/20) and modification (>30%/50) thresholds gate exempt writes too.
     if exempt_breach(session, scope.tenant_id, row, skill_version, model_version) is not None:
         return False
+    return True
+
+
+def exempt(session, scope, skill, operation, *, model_version=None, lock=False):
+    """True when this write may run without a qualification. Fails closed."""
+    rule = RULES.get(operation)
+    if rule is None or not _skill_gate_ok(
+        session, scope, skill, model_version=model_version, lock=lock
+    ):
+        return False
     return rule(session, scope, lock=lock)
+
+
+def team_reversible_t0_eligible(
+    session, scope, skill, operation, arguments=None, *, model_version=None, lock=False
+):
+    """P246: team-reversible T0 allowlist for interactive main-scope project members.
+
+    Fails closed for T2 operations, destructive task revisions (cancel/split/merge),
+    isolated subtasks, non-members, inactive projects, and paused/revoked skills.
+    """
+    if operation not in TEAM_REVERSIBLE_T0_OPERATIONS:
+        return False
+    if operation == "work.task.revise":
+        payload = arguments.get("payload") if isinstance(arguments, dict) and isinstance(
+            arguments.get("payload"), dict
+        ) else arguments
+        if not isinstance(payload, dict) or payload.get("action") != "edit":
+            return False
+    if not _skill_gate_ok(session, scope, skill, model_version=model_version, lock=lock):
+        return False
+    return _project_team_member(session, scope, lock=lock)

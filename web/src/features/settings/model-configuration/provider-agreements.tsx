@@ -38,6 +38,7 @@ export function ConnectedProviderAgreements({ api, principalId, categoryId }: { 
   const [receipt, setReceipt] = useState<AgreementReceipt | null>(null);
   const [busy, setBusy] = useState(true), [error, setError] = useState("");
   const [broken, setBroken] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
 
   async function load(current: number, cursor?: string) {
     const value = await api<AgreementReading>(`v1/provider-agreements?page_size=50${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`);
@@ -129,28 +130,33 @@ export function ConnectedProviderAgreements({ api, principalId, categoryId }: { 
   function reuse(row: Agreement) {
     setDraft({ provider: row.provider, signed: localDate(row.signed_on), expires: localDate(row.expires_at),
       categories: [...row.data_categories], retention: row.retention_terms, training: row.training_terms, active: row.active, promptCacheAllowed: row.prompt_cache_allowed !== false });
-    setError(""); setReceipt(null);
+    setError(""); setReceipt(null); setFormOpen(true);
   }
 
   const disabled = busy || !reading?.can_edit || !!preview || !!pending || broken;
   return <section aria-label="服务商数据协议" className="provider-agreements space-y-4 rounded-lg border p-4 sm:p-5">
-    <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">服务商数据协议</h2><Button variant="outline" disabled={busy} onClick={() => void run(async current => { await load(current); })}>刷新协议登记</Button></div>
-    <p className="text-sm text-muted-foreground">按已签约协议登记允许接收的数据和条款，由租户管理员本人批准。登记在当前租户的所有品类共用；服务商标识须与服务端模型、搜索或读取配置一致。</p>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div><h2 className="font-semibold">服务商数据协议（可选）</h2><p className="mt-0.5 text-xs text-muted-foreground">可选治理工具：不登记不影响正常使用，登记后按条款约束可外发的数据类别。</p></div>
+      <div className="flex flex-wrap items-center gap-2">
+        {reading?.can_edit && !formOpen && <Button size="sm" variant="outline" disabled={disabled} onClick={() => setFormOpen(true)}>登记协议</Button>}
+        <Button size="sm" variant="ghost" disabled={busy} onClick={() => void run(async current => { await load(current); })}>刷新</Button>
+      </div>
+    </div>
     {error && <p role="alert" className="break-words text-sm text-destructive">{error}</p>}
-    {busy && <p role="status" className="text-sm">正在读取协议和登记记录…</p>}
-    {receipt && <p role="status" className="break-all text-sm">协议登记已完成 · {receipt.result.provider} · 第 {receipt.subject_revision} 版<br />记录：{receipt.id}</p>}
+    {busy && <p role="status" className="text-sm text-muted-foreground">正在读取协议…</p>}
+    {receipt && <p role="status" className="break-all text-sm">协议登记已完成 · {receipt.result.provider} · 第 {receipt.subject_revision} 版</p>}
     {reading && <div className="space-y-3">
-      {!reading.items.length && <p className="text-sm text-muted-foreground">当前租户尚无服务商协议登记。协议是可选治理工具，登记后按有效条款约束数据类别和可控提示缓存。</p>}
+      {!reading.items.length && !formOpen && <p className="text-sm text-muted-foreground">尚未登记服务商数据协议（按需使用）。</p>}
       {reading.items.map(row => <article key={row.id} className="space-y-2 rounded-lg border bg-muted/20 p-3 text-sm">
         <div className="flex flex-wrap justify-between gap-2"><h3 className="break-all font-medium">{row.provider} · 第 {row.revision} 版</h3><span>{statusText[row.status]}</span></div>
         <p>允许数据：{row.data_categories.map(value => agreementCategories[value]).join("、")}</p>
         <p>协议可控提示缓存：{cacheText(row.prompt_cache_allowed)}{row.status !== "active" && "（此协议当前未生效）"}</p>
         <p>到期：{dateText(row.expires_at)} · 登记人：{row.registered_by_name ?? row.registered_by}</p>
         <details><summary className="cursor-pointer">查看条款与登记记录</summary><div className="mt-2 space-y-2 whitespace-pre-wrap break-words"><p>签约：{dateText(row.signed_on)}</p><p>留存条款：{row.retention_terms}</p><p>训练条款：{row.training_terms}</p><p className="break-all">记录：{row.receipt_id ?? "尚无登记记录"}</p></div></details>
-        {reading.can_edit && <Button variant="outline" disabled={disabled} onClick={() => reuse(row)}>以此协议续版</Button>}
+        {reading.can_edit && <Button size="sm" variant="outline" disabled={disabled} onClick={() => reuse(row)}>续版更新</Button>}
       </article>)}
-      {reading.next_cursor && <Button variant="outline" disabled={busy} onClick={() => void run(async current => { await load(current, reading.next_cursor!); })}>读取更多协议</Button>}
-      {!reading.can_edit && <p className="text-sm text-muted-foreground">当前可读取协议；登记和变更须由有品类写入权限的租户管理员本人办理。</p>}
+      {reading.next_cursor && <Button size="sm" variant="outline" disabled={busy} onClick={() => void run(async current => { await load(current, reading.next_cursor!); })}>读取更多协议</Button>}
+      {!reading.can_edit && <p className="text-xs text-muted-foreground">仅管理员可登记或更新服务商协议。</p>}
     </div>}
     {pending && <section aria-label="恢复原协议登记" className="space-y-3 rounded-lg border border-primary/40 p-3">
       <h3 className="font-medium">原登记结果待核对</h3><Review request={pending} />
@@ -169,8 +175,8 @@ export function ConnectedProviderAgreements({ api, principalId, categoryId }: { 
       try { localStorage.removeItem(key); setBroken(false); setError(""); }
       catch { setError("本地恢复记录暂时无法移除。"); }
     }}>已核对当前登记，移除损坏的恢复记录</Button>}
-    <form onSubmit={prepare} className="space-y-4">
-      <h3 className="font-medium">登记或变更协议</h3>
+    {formOpen && reading?.can_edit && <form onSubmit={prepare} className="space-y-4 rounded-lg border border-border p-3">
+      <div className="flex items-center justify-between gap-2"><h3 className="font-medium">登记或变更协议</h3><Button type="button" size="sm" variant="ghost" onClick={() => setFormOpen(false)}>收起</Button></div>
       <fieldset disabled={disabled} className="grid gap-4 sm:grid-cols-2">
         <label htmlFor={`${prefix}-provider`} className="grid gap-1 text-sm sm:col-span-2">服务商标识<input id={`${prefix}-provider`} value={draft.provider} onChange={event => setDraft({ ...draft, provider: event.target.value })} required maxLength={160} autoComplete="off" className={inputClass} /></label>
         <label htmlFor={`${prefix}-signed`} className="grid gap-1 text-sm">签约时间（本地时区）<input id={`${prefix}-signed`} type="datetime-local" value={draft.signed} onChange={event => setDraft({ ...draft, signed: event.target.value })} required className={`${inputClass} min-w-0`} /></label>
@@ -178,11 +184,11 @@ export function ConnectedProviderAgreements({ api, principalId, categoryId }: { 
         <div className="space-y-2 sm:col-span-2"><p className="text-sm font-medium">协议允许的数据类别</p>{Object.entries(agreementCategories).map(([value, label]) => <label htmlFor={`${prefix}-${value}`} key={value} className="agreement-check text-sm"><input id={`${prefix}-${value}`} type="checkbox" checked={draft.categories.includes(value as AgreementCategory)} onChange={event => setDraft({ ...draft, categories: event.target.checked ? [...draft.categories, value as AgreementCategory] : draft.categories.filter(item => item !== value) })} />{label}</label>)}</div>
         <label htmlFor={`${prefix}-retention`} className="grid gap-1 text-sm sm:col-span-2">留存条款<textarea id={`${prefix}-retention`} value={draft.retention} onChange={event => setDraft({ ...draft, retention: event.target.value })} required minLength={3} rows={3} className={inputClass} /></label>
         <label htmlFor={`${prefix}-training`} className="grid gap-1 text-sm sm:col-span-2">训练条款<textarea id={`${prefix}-training`} value={draft.training} onChange={event => setDraft({ ...draft, training: event.target.value })} required minLength={3} rows={3} className={inputClass} /></label>
-        <div className="space-y-1 sm:col-span-2"><label htmlFor={`${prefix}-prompt-cache`} className="agreement-check text-sm"><input id={`${prefix}-prompt-cache`} type="checkbox" checked={draft.promptCacheAllowed} onChange={event => setDraft({ ...draft, promptCacheAllowed: event.target.checked })} />允许服务商提示缓存</label><p className="text-xs text-muted-foreground">缺省允许。协议不允许短期留存时取消勾选，关闭会记入登记记录。只控制服务商接口支持的提示缓存，不改变其他留存条款。</p></div>
+        <div className="space-y-1 sm:col-span-2"><label htmlFor={`${prefix}-prompt-cache`} className="agreement-check text-sm"><input id={`${prefix}-prompt-cache`} type="checkbox" checked={draft.promptCacheAllowed} onChange={event => setDraft({ ...draft, promptCacheAllowed: event.target.checked })} />允许服务商提示缓存</label><p className="text-xs text-muted-foreground">缺省允许，协议禁止短期留存时取消勾选。</p></div>
         <label htmlFor={`${prefix}-active`} className="agreement-check text-sm sm:col-span-2"><input id={`${prefix}-active`} type="checkbox" checked={draft.active} onChange={event => setDraft({ ...draft, active: event.target.checked })} />启用此协议登记（取消勾选以停用）</label>
       </fieldset>
-      <Button disabled={disabled} type="submit">核对协议并预览</Button>
-    </form>
+      <Button size="sm" disabled={disabled} type="submit">核对并预览</Button>
+    </form>}
     {preview && <section aria-label="本人批准协议登记" className="space-y-3 rounded-lg border border-primary/40 p-3">
       <h3 className="font-medium">确认按已签约协议登记</h3><Review request={preview} />
       <p className="text-sm text-muted-foreground">点击批准后，会以你的名义记录这项决定，适用于当前租户的所有品类。登记本身不调用外部服务，实际调用仍会核对当前范围、资格和预算。</p>

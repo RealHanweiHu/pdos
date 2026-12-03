@@ -1,5 +1,6 @@
 """P123 same-content professional review and owner-signed T2 specification freeze."""
 
+import logging
 from dataclasses import dataclass
 from uuid import UUID, uuid4
 
@@ -13,9 +14,12 @@ from pdos_next.domain.projects.npi.planning import assignments, current_definiti
 from pdos_next.domain.projects.npi.rules import Framework
 from pdos_next.domain.projects.service import _project
 from pdos_next.domain.projects.work.rules import require
+from pdos_next.errors import DomainError
 
 from .freeze_models import DefinitionSignoff
 from .freeze_schemas import PublishPayload, ReviewPayload  # noqa: F401
+
+logger = logging.getLogger(__name__)
 
 REVIEW = "product.definition.review"
 PUBLISH = "product.definition.publish"
@@ -54,9 +58,18 @@ def material(s, ctx, product_id, project_id, *, lock=False):
     for review in reviews:
         if review.body["definition_digest"] == digest and review.framework_id == framework.id:
             latest[review.body["declaration"]["role_key"]] = review
-    blockers = maturity({"items": [{"kind": "spec", "content": item} for item in view["specs"]]})[
-        "freeze_blockers"
-    ]
+    blockers = maturity(
+        {
+            "items": [
+                {
+                    "kind": "spec",
+                    "item_id": item.get("item_id") or item.get("id") or item.get("key") or "",
+                    "content": item,
+                }
+                for item in view["specs"]
+            ]
+        }
+    )["freeze_blockers"]
     people = assignments(s, ctx, project)
     from pdos_next.domain.projects.team.roles import names
 
@@ -112,6 +125,23 @@ def material(s, ctx, product_id, project_id, *, lock=False):
             ),
         },
     )
+
+
+def readable_material(s, ctx, product_id, project_id, *, lock=False):
+    """Read specification freeze status; degrade unexpected errors to a recoverable 503 (P245)."""
+    try:
+        return material(s, ctx, product_id, project_id, lock=lock)
+    except DomainError:
+        raise
+    except Exception:
+        logger.exception(
+            "Unexpected error reading specification material for project %s", project_id
+        )
+        raise DomainError(
+            "SOURCE_UNAVAILABLE",
+            "规格核对信息暂时读不出来，已记录给管理员；项目其余信息不受影响。",
+            503,
+        ) from None
 
 
 def review_view(row):

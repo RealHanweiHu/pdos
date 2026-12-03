@@ -329,16 +329,18 @@ def register_routes(app, engine, auth_dependency):
 
     @app.get("/v1/categories/{category_id}/proposals/{proposal_id}/participants")
     def proposal_participants(proposal_id: UUID, ctx: Context = auth_dependency):
-        from pdos_next.agent.governance.skill_qualification import is_pilot
         from pdos_next.core.clock import now
         from pdos_next.core.models import Grant, Principal
 
         from .access import proposal
+        from .service import self_review_allowed
 
         with scope(ctx) as s:
             require_access(s, ctx, None)
             row = proposal(s, ctx, proposal_id)
-            pilot_self_review = is_pilot(s, ctx.tenant_id)
+            owner_self_approve = self_review_allowed(
+                s, ctx.tenant_id, ctx.category_id, row.owner_id
+            )
             # D337: the same audience rule that `proposal.question.create` enforces,
             # so the page can list only eligible question owners. Read-only.
             audience = func.m3_audience_member(row.tenant_id, row.category_id, row.id, Principal.id)
@@ -362,7 +364,8 @@ def register_routes(app, engine, auth_dependency):
                         "name": person.name,
                         "can_write": grant.can_write,
                         "reviewer_eligible": grant.product_manager
-                        and (person.id != row.owner_id or pilot_self_review),
+                        and (person.id != row.owner_id or owner_self_approve),
+                        "solo_self_review": False,
                         "can_read_proposal": bool(readable),
                     }
                     for person, grant, readable in s.execute(query)

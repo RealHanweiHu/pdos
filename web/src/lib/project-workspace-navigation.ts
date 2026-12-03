@@ -8,7 +8,7 @@ export const projectViews = [
 ] as const;
 export type ProjectViewId = typeof projectViews[number]["id"];
 export function projectView(value: string | null): ProjectViewId {
-  return projectViews.find(item => item.id === value)?.id ?? "tasks";
+  return projectViews.find(item => item.id === value)?.id ?? "now";
 }
 export const professionalViews = {
   docs: { title: "文件", description: "查找项目可用资料，上传原件并核对引用版本。", panels: [["files", "文件"], ["originals", "上传与管理"], ["sources", "原文与摘录"], ["lifecycle", "保留与停用"]] },

@@ -124,6 +124,32 @@ def approve(s, ctx, row, sub, decision, *, provenance, baseline=None):
         decision.project_owner_id,
         *(UUID(d["owner_id"]) for d in decision.dispositions),
     }
+    # P1-2 (P246): when the proposal has zero private sources, include active category
+    # administrators and the category owner in read audience so the management cockpit sees
+    # newly approved projects without ever widening private source visibility.
+    read_audience = set(people)
+    if getattr(row, "private_source_count", 0) == 0:
+        from pdos_next.core.models import Category, Grant, Principal, now
+
+        category = s.get(Category, ctx.category_id)
+        if category and category.owner_id:
+            read_audience.add(category.owner_id)
+        for admin_id in s.scalars(
+            select(Grant.principal_id)
+            .join(
+                Principal,
+                (Principal.tenant_id == Grant.tenant_id) & (Principal.id == Grant.principal_id),
+            )
+            .where(
+                Grant.tenant_id == ctx.tenant_id,
+                Grant.category_id == ctx.category_id,
+                Principal.kind == "human",
+                Principal.active.is_(True),
+                Principal.administrator.is_(True),
+                (Grant.expires_at.is_(None) | (Grant.expires_at > now())),
+            )
+        ):
+            read_audience.add(admin_id)
     variant = None
     if decision.created_variant_id:
         from pdos_next.core.models import Product
@@ -133,7 +159,7 @@ def approve(s, ctx, row, sub, decision, *, provenance, baseline=None):
         variant = create_g0_variant(
             s, ctx, product, decision, owner_id=row.owner_id, visibility=row.effective_visibility
         )
-        audience(s, ctx, "product_variants", variant.id, row.owner_id, people)
+        audience(s, ctx, "product_variants", variant.id, row.owner_id, read_audience)
     else:
         product = create_product(
             s,
@@ -146,7 +172,7 @@ def approve(s, ctx, row, sub, decision, *, provenance, baseline=None):
             decision=decision,
             parent_product_id=row.baseline_product_id,
         )
-        audience(s, ctx, "products", product.id, row.owner_id, people)
+        audience(s, ctx, "products", product.id, row.owner_id, read_audience)
     prices = [
         i["content"].get("target_price")
         for i in doc["items"]
@@ -259,7 +285,7 @@ def approve(s, ctx, row, sub, decision, *, provenance, baseline=None):
         ],
     )
     grant_definition_sources(s, ctx, row, sub, definition, people, specs)
-    audience(s, ctx, "definition_revisions", definition.id, row.owner_id, people)
+    audience(s, ctx, "definition_revisions", definition.id, row.owner_id, read_audience)
     # Children are assembled while unsealed. The parent lock in the INSERT guards
     # makes sealing and concurrent additions mutually exclusive.
     s.execute(
@@ -283,7 +309,7 @@ def approve(s, ctx, row, sub, decision, *, provenance, baseline=None):
         variant_revision = bind_g0_definition(
             s, ctx, variant, definition, baseline, decision, compared
         )
-        audience(s, ctx, "variant_revisions", variant_revision.id, row.owner_id, people)
+        audience(s, ctx, "variant_revisions", variant_revision.id, row.owner_id, read_audience)
     project = create_project(
         s,
         ctx,
@@ -299,7 +325,7 @@ def approve(s, ctx, row, sub, decision, *, provenance, baseline=None):
         decision=decision,
         variant_id=variant.id if variant else None,
     )
-    audience(s, ctx, "projects", project.id, project.owner_id, people)
+    audience(s, ctx, "projects", project.id, project.owner_id, read_audience)
     from pdos_next.domain.projects.team.service import register_g0
 
     # P55: the people this decision adds to the project audience become its team.
@@ -328,22 +354,39 @@ def approve(s, ctx, row, sub, decision, *, provenance, baseline=None):
     for disp in decision.dispositions:
         item = by_id[disp["subject_id"]]
         question = disp["subject_type"] == "question"
-        s.add(
-            ProjectOpenItem(
-                tenant_id=ctx.tenant_id,
-                category_id=ctx.category_id,
-                product_id=product.id,
-                project_id=project.id,
-                kind=disp["kind"],
-                title=item["content"]["question" if question else "parameter"],
-                note=disp["note"],
-                owner_id=UUID(disp["owner_id"]),
-                due_date=date.fromisoformat(disp["due_date"]),
-                status="assigned" if disp["kind"] == "task" else "open",
-                g0_decision_id=decision.id,
-                source_question_id=UUID(disp["subject_id"]) if question else None,
-                source_spec_item_id=None if question else UUID(disp["subject_id"]),
-            )
+        raw_title = item["content"]["question" if question else "parameter"]
+        readable_title = (
+            raw_title
+            if question or "（G0" in raw_title or "(G0" in raw_title
+            else f"确定{raw_title}目标值（G0 遗留）"
+        )
+        open_item = ProjectOpenItem(
+            tenant_id=ctx.tenant_id,
+            category_id=ctx.category_id,
+            product_id=product.id,
+            project_id=project.id,
+            kind=disp["kind"],
+            title=readable_title,
+            note=disp["note"],
+            owner_id=UUID(disp["owner_id"]),
+            due_date=date.fromisoformat(disp["due_date"]),
+            status="assigned" if disp["kind"] == "task" else "open",
+            g0_decision_id=decision.id,
+            source_question_id=UUID(disp["subject_id"]) if question else None,
+            source_spec_item_id=None if question else UUID(disp["subject_id"]),
+        )
+        s.add(open_item)
+        s.flush([open_item])
+        notifications.emit(
+            s,
+            ctx,
+            UUID(disp["owner_id"]),
+            "assigned",
+            "g0.open_item.assigned",
+            project_id=project.id,
+            kind="project",
+            subject_id=project.id,
+            latest={"open_item_id": str(open_item.id), "title": readable_title},
         )
         if question:
             input_item = ItemInput(

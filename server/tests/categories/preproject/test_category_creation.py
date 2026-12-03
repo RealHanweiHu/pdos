@@ -148,7 +148,9 @@ def test_unit_actor_and_deidentification():
 
 
 def test_unit_preview_writes_only_proof_and_create_consumes_once(monkeypatch):
-    monkeypatch.setattr("pdos_next.core.category_scope.category_scope", lambda *args, **kwargs: None)
+    monkeypatch.setattr(
+        "pdos_next.core.category_scope.category_scope", lambda *args, **kwargs: None
+    )
     actor, ctx = actor_context()
     payload = data(
         groups={
@@ -189,6 +191,20 @@ def test_unit_preview_writes_only_proof_and_create_consumes_once(monkeypatch):
     with pytest.raises(DomainError) as error:
         creation.create(MemorySession(actor, None, None, proof), ctx, payload)
     assert error.value.detail["reason"] == "preview_required"
+
+
+def test_unit_direct_human_create_without_preview_token():
+    actor, ctx = actor_context()
+    payload = data()
+    assert payload.confirmation_token is None
+    write_session = MemorySession(actor, None, None, None)
+    result = creation.create(write_session, ctx, payload)
+    assert result["operation"] == "category.create"
+    proof = next(
+        row for row in write_session.added if isinstance(row, CategoryCreationConfirmation)
+    )
+    assert proof.consumed is True
+    assert result["category_id"] == str(proof.reserved_category_id)
 
 
 @pytest.mark.parametrize("change", ["payload", "epoch", "expiry"])
@@ -300,3 +316,32 @@ def test_database_rollback_restores_token_and_rows(setup, monkeypatch):
         transaction(setup, lambda s, ctx: creation.create(s, ctx, payload))["operation"]
         == "category.create"
     )
+
+
+def test_database_direct_human_category_create_without_preview(setup):
+    """P244: direct human category creation succeeds in one step against all PG triggers."""
+    payload = CategoryCreate(
+        key="direct-human-category",
+        name="便携充气泵直建品类",
+        purpose="验证产品经理无需预览即可直接创建品类。",
+        idempotency_key=str(uuid4()),
+    )
+    assert payload.confirmation_token is None
+    result = transaction(setup, lambda s, ctx: creation.create(s, ctx, payload))
+    assert result["operation"] == "category.create"
+    category_id = UUID(result["category_id"])
+    with Session(setup.admin) as session:
+        category = session.get(Category, category_id)
+        assert category is not None and category.key == "direct-human-category"
+        grant = session.scalar(
+            select(Grant).where(
+                Grant.category_id == category_id, Grant.principal_id == setup.human
+            )
+        )
+        assert grant is not None and grant.product_manager and grant.can_write
+        proof = session.scalar(
+            select(CategoryCreationConfirmation).where(
+                CategoryCreationConfirmation.reserved_category_id == category_id
+            )
+        )
+        assert proof is not None and proof.consumed is True

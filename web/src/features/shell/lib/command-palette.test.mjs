@@ -116,3 +116,10 @@ test("local preview setup includes category creation without proposal commands",
   assert.equal(items.find(item => item.operation === "category.create")?.href, "?area=pai&guide=category");
   assert.ok(!items.some(item => item.label.includes("提案")));
 });
+
+test("P243: 0 品类产品经理岗位可进入品类页并自行创建品类", () => {
+  const items = plain(exported.paletteCommands(noSignals, false, true));
+  assert.ok(items.some(item => item.id === "go:category"));
+  assert.equal(items.find(item => item.operation === "category.create")?.href, "?area=category&create=category");
+  assert.ok(!items.some(item => item.label.includes("提案")));
+});

@@ -71,16 +71,17 @@ export function stepPaiContext(step: GuideStep): PaiContext | null {
   };
 }
 
-export function SystemManual({ trackKeys, onClose }: { trackKeys: GuideTrackKey[]; onClose?: () => void }) {
+export function SystemManual({ trackKeys, accessNote, onClose }: { trackKeys: GuideTrackKey[]; accessNote?: string; onClose?: () => void }) {
   const keys = trackKeys.length ? trackKeys : (["member"] as GuideTrackKey[]);
   const manuals = keys.map(key => roleOperatingManuals[key]).filter(Boolean);
-  return <section className={styles.manual} aria-label="系统操作指南">
+  return <section className={styles.manual} aria-label="帮助与操作指南">
     <header className={styles.cardHeading}>
       <BookOpen size={14} aria-hidden="true"/>
-      <h2>系统操作指南</h2>
-      {onClose && <button type="button" className={styles.dismiss} onClick={onClose}>收起指南</button>}
+      <h2>帮助与操作指南</h2>
+      {onClose && <button type="button" className={styles.dismiss} onClick={onClose}>收起</button>}
     </header>
     <div className={styles.manualBody}>
+      {accessNote && <p className={styles.stepWhy}>{accessNote}</p>}
       <div className={styles.manualGrid}>
         {coreOperatingGuides.map(topic => <article key={topic.title} className={styles.manualItem}>
           <h3>{topic.title}</h3>
@@ -96,7 +97,7 @@ export function SystemManual({ trackKeys, onClose }: { trackKeys: GuideTrackKey[
   </section>;
 }
 
-export function StepRow({ step, onAskPai }: { step: GuideStep; onAskPai: (context: PaiContext) => void }) {
+export function StepRow({ step, primary = false, onAskPai }: { step: GuideStep; primary?: boolean; onAskPai: (context: PaiContext) => void }) {
   const href = step.action ? safeGuideHref(step.action.href) : null;
   const pai = stepPaiContext(step);
   const how = step.state !== "done" && Array.isArray(step.how) ? step.how : [];
@@ -107,33 +108,39 @@ export function StepRow({ step, onAskPai }: { step: GuideStep; onAskPai: (contex
       <p className={styles.stepTitle}>{step.title}<span className={styles.stepState}>{stateText[step.state]}</span></p>
       {step.state !== "done" && <p className={styles.stepWhy}>{step.reason ?? step.why}</p>}
       {!!how.length && <details className={styles.how}>
-        <summary>查看操作步骤</summary>
+        <summary>操作步骤</summary>
         <ol>{how.map(line => <li key={line}>{line}</li>)}</ol>
       </details>}
     </div>
     {step.state !== "done" && <div className={styles.stepActions}>
       {pai && <button type="button" className={styles.askPai} onClick={() => onAskPai(pai)}><Sparkle size={12} aria-hidden="true"/>问小Pai</button>}
-      {href && step.action && <Button size="sm" variant={step.state === "ready" ? "default" : "outline"} asChild><a href={href}>{step.action.label}<ArrowUpRight/></a></Button>}
+      {href && step.action && <Button size="sm" variant={primary && step.state === "ready" ? "default" : "outline"} asChild><a href={href}>{step.action.label}<ArrowUpRight/></a></Button>}
     </div>}
   </li>;
 }
 
-export function TrackCard({ track, busy, onDismiss, onAskPai, onToggleManual, manualOpen = false }: {
-  track: GuideTrack; busy: boolean; onDismiss: () => void; onAskPai: (context: PaiContext) => void;
+export function TrackCard({ track, busy, primary = true, onDismiss, onAskPai, onToggleManual, manualOpen = false }: {
+  track: GuideTrack; busy: boolean; primary?: boolean; onDismiss: () => void; onAskPai: (context: PaiContext) => void;
   onToggleManual?: () => void; manualOpen?: boolean;
 }) {
   const done = track.steps.filter(step => step.state === "done").length;
+  const focus = track.steps.find(step => step.state === "ready") ?? track.steps.find(step => step.state !== "done") ?? null;
+  const rest = focus ? track.steps.filter(step => step.key !== focus.key) : track.steps;
   return <section className={styles.card} aria-labelledby={`guide-${track.key}`}>
     <header className={styles.cardHeading}>
       <h2 id={`guide-${track.key}`}>{track.title}</h2>
       <span className={styles.progress}>{done} / {track.steps.length}</span>
       <div className={styles.headActions}>
-        {onToggleManual && <button type="button" className={styles.dismiss} aria-expanded={manualOpen} onClick={onToggleManual}>{manualOpen ? "收起指南" : "操作指南"}</button>}
+        {onToggleManual && <button type="button" className={styles.dismiss} aria-expanded={manualOpen} onClick={onToggleManual}>{manualOpen ? "收起帮助" : "帮助"}</button>}
         <button type="button" className={styles.dismiss} disabled={busy} onClick={onDismiss}>收起</button>
       </div>
     </header>
-    <ol className={styles.steps}>{track.steps.map(step => <StepRow key={step.key} step={step} onAskPai={onAskPai}/>)}</ol>
-    {track.key === "admin" && <footer className={styles.cardFoot}><span>以后再说：</span>{adminLater.map(([label, href]) => <a key={label} href={href}>{label}</a>)}</footer>}
+    {focus && <ol className={styles.steps}><StepRow key={focus.key} step={focus} primary={primary} onAskPai={onAskPai}/></ol>}
+    {(rest.length > 0 || track.key === "admin") && <details className={styles.moreSteps}>
+      <summary>{rest.length > 0 ? `查看其余 ${rest.length} 步` : "更多设置"}</summary>
+      {rest.length > 0 && <ol className={styles.steps}>{rest.map(step => <StepRow key={step.key} step={step} onAskPai={onAskPai}/>)}</ol>}
+      {track.key === "admin" && <footer className={styles.cardFoot}><span>以后再说：</span>{adminLater.map(([label, href]) => <a key={label} href={href}>{label}</a>)}</footer>}
+    </details>}
   </section>;
 }
 
@@ -179,30 +186,34 @@ export function GettingStarted({ api, principalId, onAskPai }: { api: Api; princ
   if (view.welcome.seen && !open.length && !manualOpen) return null;
   const paiStatus = view.welcome.pai_status;
   const trackKeys = view.tracks.map(track => track.key);
+  const accessNote = `${accessSummary(view)}${view.welcome.administrator ? " 你也是本工作区的管理员。" : ""}`;
   return <div className={styles.guide}>
     {!view.welcome.seen && <section className={styles.welcome} aria-labelledby="guide-welcome">
       <h2 id="guide-welcome">欢迎，{view.welcome.name}。</h2>
-      <p>{accessSummary(view)}{view.welcome.administrator ? "你也是本工作区的管理员。" : ""}</p>
-      <p>{welcomeNext(view)}</p>
       <div className={styles.roleBlock}>
-        <p className={styles.roleLabel}>你主要做哪类工作？（可选）</p>
+        <p className={styles.roleLabel}>主要岗位（可选）</p>
         <div className={styles.rolePills} role="group" aria-label="主要岗位">
           {roleChoices.map(([key, label]) => <button key={key} type="button" className={styles.rolePill} aria-pressed={view.welcome.role === key} disabled={savingPref} onClick={() => void updatePreference({ role: view.welcome.role === key ? null : key })}>{label}</button>)}
         </div>
-        <p className={styles.roleHint}>只影响示例和推荐，不改变你能看到和能做的事。</p>
-        {view.welcome.role === "management" && <label className={styles.cockpitToggle}><input type="checkbox" checked={view.welcome.default_home === "cockpit"} disabled={savingPref} onChange={event => void updatePreference({ default_home: event.target.checked ? "cockpit" : "work" })}/>打开时直接进入管理者首页（驾驶舱）</label>}
+        {view.welcome.role === "management" && <label className={styles.cockpitToggle}><input type="checkbox" checked={view.welcome.default_home === "cockpit"} disabled={savingPref} onChange={event => void updatePreference({ default_home: event.target.checked ? "cockpit" : "work" })}/>默认打开管理者首页</label>}
       </div>
-      {paiStatus && <p className={styles.paiStatus} data-ready={paiStatus.ready || undefined}><Sparkle size={12} aria-hidden="true"/><strong>{paiStatus.label}</strong>{paiStatus.reason ? `：${paiStatus.reason}` : ""}</p>}
+      {paiStatus && !paiStatus.ready && <p className={styles.paiStatus}><Sparkle size={12} aria-hidden="true"/><strong>{paiStatus.label}</strong>{paiStatus.reason ? `：${paiStatus.reason}` : ""}</p>}
       <div className={styles.welcomeActions}>
         <Button size="sm" disabled={busy} onClick={() => void act({ expected_revision: view.revision, action: "welcome_seen" })}>开始使用</Button>
-        <Button size="sm" variant="outline" aria-expanded={manualOpen} onClick={() => setManualOpen(value => !value)}><BookOpen/>{manualOpen ? "收起操作指南" : "系统操作指南"}</Button>
-        <Button size="sm" variant="ghost" disabled={busy} onClick={() => void act({ expected_revision: view.revision, action: "welcome_seen" })}>跳过</Button>
+        <Button size="sm" variant="ghost" aria-expanded={manualOpen} onClick={() => setManualOpen(value => !value)}><BookOpen/>{manualOpen ? "收起帮助" : "帮助"}</Button>
       </div>
     </section>}
-    {manualOpen && <SystemManual trackKeys={trackKeys} onClose={() => setManualOpen(false)}/>}
-    {open.map((track, index) => <TrackCard key={track.key} track={track} busy={busy} onAskPai={onAskPai}
-      onToggleManual={index === 0 ? () => setManualOpen(value => !value) : undefined} manualOpen={manualOpen}
-      onDismiss={() => void act({ expected_revision: view.revision, action: "dismiss_track", track: track.key })}/>)}
+    {manualOpen && <SystemManual trackKeys={trackKeys} accessNote={accessNote} onClose={() => setManualOpen(false)}/>}
+    {open[0] && <TrackCard key={open[0].key} track={open[0]} busy={busy} primary={view.welcome.seen} onAskPai={onAskPai}
+      onToggleManual={() => setManualOpen(value => !value)} manualOpen={manualOpen}
+      onDismiss={() => void act({ expected_revision: view.revision, action: "dismiss_track", track: open[0].key })}/>}
+    {open.length > 1 && <details className={styles.moreSteps}>
+      <summary>其余 {open.length - 1} 份起步清单（{open.slice(1).map(track => track.title).join("、")}）</summary>
+      <div className="mt-2 space-y-3">
+        {open.slice(1).map(track => <TrackCard key={track.key} track={track} busy={busy} primary={false} onAskPai={onAskPai}
+          onDismiss={() => void act({ expected_revision: view.revision, action: "dismiss_track", track: track.key })}/>)}
+      </div>
+    </details>}
     {error && <p role="alert" className={styles.error}>{error}</p>}
   </div>;
 }

@@ -645,6 +645,9 @@ class PersonalWorkReads:
                 guide = _getting_started(session, ctx)
                 if guide is not None:
                     result["getting_started"] = guide
+                # P242: include live system readiness gaps in default personal reads so
+                # 小Pai directly answers what is missing for the first NPI/G0.
+                result["readiness"] = _readiness(session, ctx)
         if personal and payload.queue in {"all", "projects"}:
             overview, project_list = _overview(
                 self.store.engine, ctx, projects_only=payload.queue == "projects",

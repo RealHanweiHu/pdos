@@ -21,8 +21,8 @@ export function projectLine(project: StatusProject, now?: Date): string {
   return [
     project.stage ? `${project.stage}阶段` : "还没有采用阶段框架",
     project.health ? `${project.health}${project.health_reason ? `（${project.health_reason}）` : ""}` : null,
-    project.next_gate ? `下一节点 ${project.next_gate}` : null,
-    project.forecast_finish ? `预计 ${formatDay(project.forecast_finish, { now })} 完成` : null,
+    project.next_gate ? `下一门禁 ${project.next_gate}` : null,
+    project.forecast_finish ? `预计完工 ${formatDay(project.forecast_finish, { now })}` : null,
     project.status_update_missing ? "本周还没有进展更新" : null,
   ].filter(Boolean).join(" · ");
 }
@@ -50,7 +50,7 @@ export function QuickStatusCard({ value, workHref }: { value: QuickStatusValue; 
   const now = new Date(value.as_of), counts = value.counts, projects = value.projects ?? [];
   const cut = value.truncated.length > 0;
   return <section className={styles.card} aria-label="现在的情况">
-    <header><h2>现在的情况</h2><span>截至 {formatMoment(value.as_of, { now })} · 与“我的工作”同一份数据，没有经过模型</span></header>
+    <header><h2>现在的情况</h2><span>数据截至 {formatMoment(value.as_of, { now })}</span></header>
     <p className={styles.counts}>{boardNames.map(([board, name]) => <span key={board}><b>{counts[board]}</b>{name}</span>)}<span data-late={counts.late > 0 || undefined}><b>{counts.late}</b>已逾期</span></p>
     {boardNames.map(([board, name]) => { const rows = value.boards?.[board] ?? []; return rows.length > 0 && <div className={styles.group} key={board}>
       <h3>{name}</h3>

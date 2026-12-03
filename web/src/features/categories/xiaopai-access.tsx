@@ -15,43 +15,45 @@ export type XiaopaiAccess = {
  * 小Pai 在本品类的授权（确认稿 P125）。授予与收回都是品类负责人本人的具名决定（T2），
  * 这里只在本人点第二次确认后提交；其他成员只看状态。
  */
-export function XiaopaiAccessRow({ categoryId, api }: { categoryId: string; api: Api }) {
+export function XiaopaiAccessRow({ categoryId, api, onChange }: { categoryId: string; api: Api; onChange?: (access: XiaopaiAccess) => void }) {
   const [access, setAccess] = useState<XiaopaiAccess | null>(null);
   const [failed, setFailed] = useState("");
-  const [confirming, setConfirming] = useState(false);
+  const [confirmingRevoke, setConfirmingRevoke] = useState(false);
   const [busy, setBusy] = useState(false);
   const [version, setVersion] = useState(0);
   useEffect(() => {
     let live = true;
     api<XiaopaiAccess>(`v1/categories/${categoryId}/xiaopai-access`)
-      .then(value => { if (live) { setAccess(value); setFailed(""); } })
+      .then(value => { if (live) { setAccess(value); setFailed(""); onChange?.(value); } })
       .catch(failure => { if (live) setFailed(failure instanceof Error ? failure.message : "小Pai 授权状态暂时读不回。"); });
     return () => { live = false; };
-  }, [api, categoryId, version]);
+  }, [api, categoryId, version, onChange]);
 
-  async function decide() {
+  async function decide(grantNow: boolean) {
     if (!access?.xiaopai_id || busy) return;
     setBusy(true); setFailed("");
     const common = { principal_id: access.xiaopai_id, expected_revision: access.category_revision, idempotency_key: crypto.randomUUID(), decision: "批准" as const };
     try {
-      if (access.granted) await api(`v1/categories/${categoryId}/members/revoke`, common);
+      if (!grantNow) await api(`v1/categories/${categoryId}/members/revoke`, common);
       else await api(`v1/categories/${categoryId}/members`, { ...common, can_write: true });
-      setConfirming(false); setVersion(value => value + 1);
+      setConfirmingRevoke(false); setVersion(value => value + 1);
     } catch (failure) { setFailed(failure instanceof Error ? failure.message : "未能办理，请刷新后重试。"); }
     finally { setBusy(false); }
   }
 
   if (!access) return failed ? <p className={styles.accessNote} role="status">{failed}</p> : null;
   const state = !access.xiaopai_id ? "还没有开通小Pai"
-    : access.granted ? "已授权：可读取本品类资料，起草和整理内容"
-    : "未授权：在本品类不能使用小Pai";
+    : access.granted ? "已授权，可直接协助整理资料"
+    : "尚未授权在本品类使用";
   return <div className={styles.accessRow} role="group" aria-label="小Pai 授权">
     <span className={styles.accessState}><i className="workspace-dot" data-tone={access.granted ? "success" : "neutral"} aria-hidden="true"/>{state}</span>
-    {access.can_manage && (confirming ? <span className={styles.accessConfirm}>
-      <span>{access.granted ? "收回后，小Pai 在本品类的运行会被拒绝，已写入的记录保留。" : "这是你作为品类负责人的授权，可随时收回。"}</span>
-      <span><Button size="xs" variant={access.granted ? "outline" : "default"} disabled={busy} onClick={() => void decide()}>{busy ? "正在办理…" : access.granted ? "确认收回" : "确认授权"}</Button>
-      <Button size="xs" variant="ghost" disabled={busy} onClick={() => setConfirming(false)}>取消</Button></span>
-    </span> : <button type="button" className={styles.inlineAction} onClick={() => setConfirming(true)}>{access.granted ? "收回授权" : "授权小Pai"}</button>)}
+    {access.can_manage && access.xiaopai_id && (access.granted
+      ? (confirmingRevoke ? <span className={styles.accessConfirm}>
+          <span>收回后小Pai 不能在本品类运行，已有记录保留。</span>
+          <span><Button size="xs" variant="outline" disabled={busy} onClick={() => void decide(false)}>{busy ? "正在收回…" : "确认收回"}</Button>
+          <Button size="xs" variant="ghost" disabled={busy} onClick={() => setConfirmingRevoke(false)}>取消</Button></span>
+        </span> : <button type="button" className={styles.inlineAction} onClick={() => setConfirmingRevoke(true)}>收回授权</button>)
+      : <Button size="xs" disabled={busy} onClick={() => void decide(true)}>{busy ? "正在授权…" : "一键授权小Pai"}</Button>)}
     {failed && <span role="alert" className="text-destructive">{failed}</span>}
   </div>;
 }

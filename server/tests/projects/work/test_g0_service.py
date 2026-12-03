@@ -12,7 +12,6 @@ from pdos_next.core.service import Context
 from pdos_next.domain.projects.work import rules, service
 from pdos_next.domain.projects.work.constants import ACCEPT, COMMIT, CREATE, STATUS
 from pdos_next.domain.projects.work.schemas import PAYLOADS, TaskSnapshot
-from pdos_next.errors import DomainError
 
 
 def declaration(**overrides):
@@ -33,8 +32,9 @@ def test_native_g0_is_an_exact_typed_source_not_a_fabricated_artifact():
     value = rules.transition(CREATE, p, actor_id=uuid4(), at=datetime.now(UTC), task_id=uuid4())
     assert value.g0_open_item == p.g0_open_item
     assert value.state == "proposed" and value.assignee_id is value.recipient_id is None
-    with pytest.raises(ValidationError):
-        PAYLOADS[CREATE](**{**declaration(), "g0_open_item": None})
+    # P245: manual tasks without G0 open item or artifacts are valid; malformed G0 refs stay denied.
+    manual = PAYLOADS[CREATE](**{**declaration(), "g0_open_item": None})
+    assert manual.g0_open_item is None and manual.sources == ()
     with pytest.raises(ValidationError):
         PAYLOADS[CREATE](**{**declaration(), "g0_open_item": dict(id=uuid4(), revision=1)})
 
@@ -42,21 +42,24 @@ def test_native_g0_is_an_exact_typed_source_not_a_fabricated_artifact():
 def test_native_basis_does_not_loosen_result_or_non_task_evidence():
     from pdos_next.domain.projects.work.schemas import Result
 
-    # A commitment's source may now be the task's checked plan task (D35), so its
-    # payload no longer requires artifacts; the service still refuses one with no
-    # source at all (see the parametrized service test below).
-    for op, extra in [
-        (STATUS, dict(fact_summary="A fact", next_steps="Read the original")),
-    ]:
-        with pytest.raises(ValidationError):
-            PAYLOADS[op](
-                project_id=uuid4(),
-                sources=[],
-                reason="Native basis is not original result evidence",
-                **extra,
-            )
+    # P245: status updates and present results allow optional sources while preserving non-artifact
+    # source rejection.
+    update = PAYLOADS[STATUS](
+        project_id=uuid4(),
+        sources=[],
+        fact_summary="A fact",
+        next_steps="Follow up",
+    )
+    assert update.sources == () and update.reason == "页面办理"
+    res = Result(key="result", text="Actual result", status="present", sources=[])
+    assert res.status == "present" and res.sources == ()
     with pytest.raises(ValidationError):
-        Result(key="result", text="Actual result", status="present", sources=[])
+        Result(
+            key="result",
+            text="Actual result",
+            status="present",
+            sources=[dict(kind="domain", id=uuid4(), revision=1)],
+        )
 
 
 def test_legacy_task_snapshot_continues_with_an_explicit_nullable_native_origin():
@@ -109,6 +112,13 @@ def test_empty_task_sources_require_the_actual_existing_native_basis(monkeypatch
     monkeypatch.setattr(service.owner, "handover_lane", lambda *a, **kw: None)
     monkeypatch.setattr(service.owner, "after_fact", lambda *a, **kw: None)
     monkeypatch.setattr(service, "human", lambda *a, **kw: None)
+    monkeypatch.setattr(service, "member", lambda *a, **kw: SimpleNamespace(can_write=True))
+    monkeypatch.setattr(service.owner, "commitment", lambda *a, **kw: (None, None, None))
+    monkeypatch.setattr(
+        service,
+        "direct_source_basis",
+        lambda *a, **kw: ([], False),
+    )
     extra = (
         dict(recipient_id=actor, outcome_keys=["result"], promised_at=None,
              original_timezone="UTC")
@@ -117,7 +127,7 @@ def test_empty_task_sources_require_the_actual_existing_native_basis(monkeypatch
     p = PAYLOADS[operation](
         project_id=project_id,
         sources=[],
-        reason="Actual native basis required",
+        reason="P245 optional sources allowed",
         task=dict(id=tid, revision=2),
         **extra,
     )
@@ -137,6 +147,8 @@ def test_empty_task_sources_require_the_actual_existing_native_basis(monkeypatch
         def get_transaction(self):
             return self
 
-    with pytest.raises(DomainError) as error:
-        service.validate(Uow(), ctx, command, SimpleNamespace(id=pid, revision=1), p)
-    assert error.value.code == "MISSING_REQUIRED_EVIDENCE"
+    if operation == COMMIT:
+        task = TaskSnapshot(**{**task.model_dump(), "state": "accepted"})
+        monkeypatch.setattr(service.owner, "task", lambda *a, **kw: (row, task, object()))
+    validated = service.validate(Uow(), ctx, command, SimpleNamespace(id=pid, revision=1), p)
+    assert validated.sources == []

@@ -506,3 +506,41 @@ test("questions edit in place; new and reassigned questions need their own confi
  const xiaopai = renderToStaticMarkup(React.createElement(ProposalItemTable, common));
  assert.doesNotMatch(xiaopai, /添加问题/, "without a confirmation path there is no add entry");
 });
+
+test("P244: PM owner can directly approve their own proposal in one step without peer review", async t => {
+  const env = environment(t), doc = proposal();
+  for (const call of env.calls.filter(c => !c.done && c.options.method === "GET" && !c.url.includes("/views/"))) {
+    env.respond(call, call.url.endsWith("/session") ? { principal_id: "owner" }
+      : call.url.endsWith("/participants") ? { items: [{ id: "owner", name: "产品经理", reviewer_eligible: true, can_write: true }] } : doc);
+  }
+  await env.flush();
+  env.respond(env.pending(c => c.url.includes("/views/")), response(doc));
+  await env.flush();
+  assert.ok(env.html().includes("通过提案"));
+  await click(env, "通过提案");
+  const approveForm = elements(env.tree(), node => node.type === "form" && elements(node.props.children, child => child.props?.children === "通过并立项").length > 0)[0];
+  assert.ok(approveForm, "direct self-approval form should render by default for PM owner");
+  approveForm.props.onSubmit({ preventDefault() {} });
+  await env.flush();
+  const submitCall = env.pending(c => c.url.endsWith("/commands"));
+  assert.ok(submitCall, "should post proposal.g0.submit directly");
+  const submitBody = JSON.parse(submitCall.options.body);
+  assert.equal(submitBody.operation, "proposal.g0.submit");
+  assert.equal(submitBody.payload.reviewer_id, "owner");
+  env.respond(submitCall, { id: "r-submit", subject_revision: 4, result: { submission_id: "sub-1" } });
+  await env.flush();
+  const decidePreview = env.pending(c => c.url.endsWith("/commands/preview"));
+  assert.ok(decidePreview, "should preview proposal.g0.decide immediately");
+  const decideBody = JSON.parse(decidePreview.options.body);
+  assert.equal(decideBody.operation, "proposal.g0.decide");
+  assert.equal(decideBody.payload.submission_id, "sub-1");
+  assert.equal(decideBody.payload.outcome, "approved");
+  env.respond(decidePreview, { command: { ...decideBody, payload: { ...decideBody.payload, approval_token: "tok-1" } }, review: {} });
+  await env.flush();
+  const decideExec = env.pending(c => c.url.endsWith("/commands"));
+  assert.ok(decideExec, "should execute proposal.g0.decide with approval token");
+  assert.equal(JSON.parse(decideExec.options.body).payload.approval_token, "tok-1");
+  env.respond(decideExec, { id: "r-decide", subject_id: doc.id });
+  await env.flush();
+  assert.ok(env.pending(c => !c.options.signal?.aborted && c.url.endsWith(`/proposals/${doc.id}`)));
+});

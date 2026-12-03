@@ -37,14 +37,14 @@ const html = element => renderToStaticMarkup(element).replaceAll("<!-- -->", "")
 test("D795: the two fixed questions are answered from the page's own read, with no model and no estimate", () => {
   const page = html(React.createElement(QuickStatusCard, { value, workHref: "/?area=work" }));
   assert.match(page, /现在的情况/);
-  assert.match(page, /截至 11月30日 02:00 · 与“我的工作”同一份数据，没有经过模型/);
+  assert.match(page, /截至 11月30日 02:00/);
   assert.match(page, /<b>2<\/b>要我拍板.*<b>5<\/b>要我干活.*<b>1<\/b>等别人.*<span data-late="true"><b>1<\/b>已逾期/);
   // The first three rows of a board are named; the rest are counted, never dropped silently.
   assert.match(page, /结构 3D 设计<small>桌面空气净化器 A3<\/small><small data-late="true">已逾期 · 11月28日<\/small>/);
   assert.match(page, /滤网仓密封结构确认<small>桌面空气净化器 A3<\/small><small>12月3日<\/small>/);
   assert.doesNotMatch(page, /跟模具厂确认 T0 首样/); assert.match(page, /另有 2 项/);
   assert.match(page, /净化器 A3 · 3 项待确认<\/li>/);
-  assert.match(page, /桌面空气净化器 A2<small>概念阶段 · 有风险（1 项承诺逾期未确认履行） · 下一节点 计划基线（G1） · 预计 2027年2月12日 完成 · 本周还没有进展更新<\/small>/);
+  assert.match(page, /桌面空气净化器 A2<small>概念阶段 · 有风险（1 项承诺逾期未确认履行） · 下一门禁 计划基线（G1） · 预计完工 2027年2月12日 · 本周还没有进展更新<\/small>/);
   assert.match(page, /桌面空气净化器 A3<small>还没有采用阶段框架<\/small>/);
   assert.match(page, /另有 1 个项目当前读不到/);
   assert.match(page, /href="\/\?area=work">打开我的工作/);

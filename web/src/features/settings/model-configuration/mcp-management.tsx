@@ -15,7 +15,8 @@ export function ConnectedMcpManagement({ api, principalId, categoryId }: { api: 
   const epoch = useRef(0), locked = useRef(false), proofFocus = useRef<HTMLElement>(null);
   const storageKey = mcpPendingKey(principalId, categoryId);
   const toolForm = useRef<HTMLDetailsElement>(null), grantForm = useRef<HTMLFieldSetElement>(null);
-  const [toolOpen, setToolOpen] = useState(true);
+  const [toolOpen, setToolOpen] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
   const [index, setIndex] = useState<McpIndex | null>(null), [selected, setSelected] = useState<McpDetail | null>(null), [skills, setSkills] = useState<SkillReading | null>(null), [history, setHistory] = useState<McpHistory | null>(null);
   const [preview, setPreview] = useState<McpPreview | null>(null), [pending, setPending] = useState<McpCommand | null>(null);
   const [busy, setBusy] = useState(true), [broken, setBroken] = useState(false), [error, setError] = useState(""), [notice, setNotice] = useState("");
@@ -27,7 +28,7 @@ export function ConnectedMcpManagement({ api, principalId, categoryId }: { api: 
   function clearTool() { setToolName(""); setDescription(""); setToolKind("read"); setInputSchema(emptySchema); setOutputSchema(""); setRemoved([]); }
   function clearGrant() { setEditingGrant(null); setGrantTool(""); setGrantSkill(""); setGrantExpiry(""); setExternalWrite(false); }
   function configure(value: McpDetail | null) {
-    setSelected(value); setHistory(null); setConnectorKey(value?.connector.key ?? ""); setEndpoint(value?.connector.endpoint ?? ""); setCredentialRef(""); setActive(value?.connector.active ?? true); setReason(""); setToolOpen(!value); clearTool(); clearGrant();
+    setSelected(value); setHistory(null); setConnectorKey(value?.connector.key ?? ""); setEndpoint(value?.connector.endpoint ?? ""); setCredentialRef(""); setActive(value?.connector.active ?? true); setReason(""); setToolOpen(!value); setFormOpen(!!value); clearTool(); clearGrant();
   }
   async function loadIndex(current: number, cursor?: string) {
     const result = await api<McpIndex>(`v1/agent-mcp?page_size=20${cursor ? `&cursor=${cursor}` : ""}`);
@@ -97,7 +98,7 @@ export function ConnectedMcpManagement({ api, principalId, categoryId }: { api: 
     void run(async current => {
       const actual = await loadIndex(current); if (!actual.can_edit) throw new Error("当前已无连接器管理权限。");
       const tools: McpTool[] = toolName.trim() ? [{ name: toolName.trim(), description: description.trim(), kind: toolKind, input_schema: JSON.parse(inputSchema), ...(outputSchema.trim() ? { output_schema: JSON.parse(outputSchema) } : {}) }] : [];
-      const payload = { key: connectorKey.trim(), expected_revision: selected?.connector.revision ?? 0, endpoint: endpoint.trim() || null, secret_ref: credentialRef.trim() || null, tools, remove_tools: removed, active, decision: "批准", reason };
+      const payload = { key: connectorKey.trim(), expected_revision: selected?.connector.revision ?? 0, endpoint: endpoint.trim() || null, secret_ref: credentialRef.trim() || null, tools, remove_tools: removed, active, decision: "批准", reason: reason.trim() || (active ? "管理员准入 MCP 连接器" : "管理员停用 MCP 连接器") };
       const result = await api<McpPreview>("v1/commands/preview", envelope("mcp.connector.allow", actual.category_revision, payload));
       if (epoch.current === current) { setPreview(result); setNotice(""); }
     });
@@ -128,36 +129,42 @@ export function ConnectedMcpManagement({ api, principalId, categoryId }: { api: 
   }
   function editGrant(item: McpGrant) { setEditingGrant(item); setGrantTool(item.tool); setGrantSkill(item.skill_key ?? ""); setGrantExpiry(localDatetime(item.expires_at)); setExternalWrite(item.allow_external_write && selected?.tools.find(tool => tool.name === item.tool)?.kind === "write"); grantForm.current?.focus(); }
   return <section aria-label="MCP 连接器与工具授权" className="space-y-4 rounded-lg border border-border p-4 sm:p-5">
-    <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">MCP 连接器与工具授权</h2><Button variant="outline" disabled={frozen} onClick={() => void run(async current => { await loadIndex(current); if (selected) { const value = await loadDetail(selected.connector.id, current); if (epoch.current === current) configure(value); } })}>刷新 MCP 登记</Button></div>
-    <p className="text-sm text-muted-foreground">这里只保存登记，不会自动连接，也不会发出任何业务资料；凭据只填服务器上的引用名，不填密钥本身。</p>
-    <ol className="m-0 grid list-none gap-2 p-0 sm:grid-cols-3" aria-label="接入 MCP 的三步">{[["登记连接器", "写明是哪家服务、地址在哪。"], ["添加工具", "逐个说明是只读，还是会向外写入或发送。"], ["准入确认", "管理员写明理由后放行，再按技能逐项授权。"]].map(([title, hint], index) => <li key={title} className="rounded-lg bg-muted/50 p-3"><p className="text-sm font-medium"><span className="mr-2 inline-grid size-5 place-items-center rounded-full bg-background text-xs">{index + 1}</span>{title}</p><p className="mt-1 text-[13px] text-muted-foreground">{hint}</p></li>)}</ol>
-    {error && <p role="alert" className="break-words text-sm text-destructive">{error}</p>}{notice && <p role="status" className="break-all text-sm">{notice}</p>}{busy && <p role="status" className="text-sm">正在读取 MCP 登记、授权和上一次操作的结果…</p>}
-    {index && !index.can_edit && <p className="text-sm text-muted-foreground">当前仅可查看租户登记摘要。准入与授权由有当前品类写入权限的租户管理员办理。</p>}
-    {index && <ul className="space-y-2">{index.items.map(item => <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-3 text-sm"><p className="min-w-0 break-all">{item.key} · {item.active ? "已准入" : "已停用"} · {item.tool_count} 项工具 · 第 {item.revision} 版</p>{index.can_edit && <Button variant="outline" disabled={frozen} onClick={() => void run(async current => { const value = await loadDetail(item.id, current); if (epoch.current === current) configure(value); await loadSkills(current); })}>管理 {item.key}</Button>}</li>)}</ul>}
-    {index && !index.items.length && <p className="text-sm text-muted-foreground">尚无 MCP 连接器登记。</p>}
-    {index?.next_cursor && <Button variant="outline" disabled={frozen} onClick={() => void run(current => loadIndex(current, index.next_cursor!).then(() => undefined))}>读取更多连接器</Button>}
-    {index?.can_edit && <>
-      {selected && <Button variant="outline" disabled={frozen} onClick={() => { configure(null); setNotice(""); }}>登记另一个连接器</Button>}
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div><h2 className="font-semibold">外部连接（MCP）</h2><p className="mt-0.5 text-xs text-muted-foreground">管理小Pai 可调用的外部工具；只读工具在连接器准入后即可直接调用，写入工具需单独授权。</p></div>
+      <div className="flex flex-wrap items-center gap-2">
+        {index?.can_edit && !formOpen && <Button size="sm" variant={index.items.length ? "outline" : "default"} disabled={frozen} onClick={() => { configure(null); setFormOpen(true); setNotice(""); }}>添加连接器</Button>}
+        <Button size="sm" variant="ghost" disabled={frozen} onClick={() => void run(async current => { await loadIndex(current); if (selected) { const value = await loadDetail(selected.connector.id, current); if (epoch.current === current) configure(value); } })}>刷新</Button>
+      </div>
+    </div>
+    {error && <p role="alert" className="break-words text-sm text-destructive">{error}</p>}{notice && <p role="status" className="break-all text-sm">{notice}</p>}{busy && <p role="status" className="text-sm text-muted-foreground">正在读取外部连接…</p>}
+    {index && !index.can_edit && <p className="text-xs text-muted-foreground">仅管理员可添加或调整外部连接。</p>}
+    {index && <ul className="space-y-2">{index.items.map(item => <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-3 text-sm"><p className="min-w-0 break-all">{item.key} · {item.active ? "已准入" : "已停用"} · {item.tool_count} 项工具 · 第 {item.revision} 版</p>{index.can_edit && <Button size="sm" variant="outline" disabled={frozen} onClick={() => void run(async current => { const value = await loadDetail(item.id, current); if (epoch.current === current) configure(value); await loadSkills(current); })}>管理</Button>}</li>)}</ul>}
+    {index && !index.items.length && !formOpen && <p className="text-sm text-muted-foreground">尚未接入外部工具。需要接入钉钉待办或企业系统时点右上角「添加连接器」。</p>}
+    {index?.next_cursor && <Button size="sm" variant="outline" disabled={frozen} onClick={() => void run(current => loadIndex(current, index.next_cursor!).then(() => undefined))}>读取更多连接器</Button>}
+    {index?.can_edit && formOpen && <>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {selected ? <Button size="sm" variant="outline" disabled={frozen} onClick={() => { configure(null); setFormOpen(true); setNotice(""); }}>登记另一个连接器</Button> : <span/>}
+        <Button size="sm" variant="ghost" disabled={frozen} onClick={() => { setFormOpen(false); setSelected(null); setNotice(""); }}>收起表单</Button>
+      </div>
       <fieldset disabled={!canEdit} className="space-y-3 rounded-lg border border-border p-3"><legend className="px-1 font-medium">{selected ? `变更 ${selected.connector.key}` : "登记新连接器"}</legend>
         <div className="flex flex-wrap items-center gap-2 rounded-lg bg-muted/40 p-2 text-xs">
-          <span className="font-medium">快速填入钉钉待办 MCP 预设：</span>
+          <span className="font-medium">钉钉待办预设：</span>
           {DINGTALK_TODO_MCP_PRESET.tools.map((presetTool, idx) => (
-            <Button key={presetTool.name} type="button" size="sm" variant="outline" disabled={!canEdit} onClick={() => applyDingTalkPreset(idx)}>
+            <Button key={presetTool.name} type="button" size="xs" variant="outline" disabled={!canEdit} onClick={() => applyDingTalkPreset(idx)}>
               {presetTool.name}（{presetTool.kind === "read" ? "只读" : "写入"}）
             </Button>
           ))}
         </div>
-        <div className="grid gap-3 sm:grid-cols-2"><label className="space-y-1 text-sm"><span>MCP 服务商标识</span><input className={field} value={connectorKey} disabled={!!selected} maxLength={160} onChange={event => setConnectorKey(event.target.value)} /></label><label className="space-y-1 text-sm"><span>MCP 服务地址</span><input className={field} value={endpoint} maxLength={1000} onChange={event => setEndpoint(event.target.value)} placeholder="https://…/mcp" /></label></div>
+        <div className="grid gap-3 sm:grid-cols-2"><label className="space-y-1 text-sm"><span>服务商标识</span><input className={field} value={connectorKey} disabled={!!selected} maxLength={160} onChange={event => setConnectorKey(event.target.value)} /></label><label className="space-y-1 text-sm"><span>服务地址</span><input className={field} value={endpoint} maxLength={1000} onChange={event => setEndpoint(event.target.value)} placeholder="https://…/mcp" /></label></div>
         <label className="block space-y-1 text-sm"><span>服务器凭据引用（非密钥）</span><input className={field} value={credentialRef} maxLength={200} autoComplete="off" onChange={event => setCredentialRef(event.target.value)} placeholder={selected ? "留空沿用已登记引用" : "服务器已有的凭据引用"} /></label>
-        <p className="text-xs text-muted-foreground">凭据可用性尚未核对，登记不会证明连接成功。每次调用的服务商与资料类别都会留下记录；已登记有效服务商数据协议的，按协议限制可发送的资料类别。</p>
         <details ref={toolForm} tabIndex={-1} className="space-y-3" open={toolOpen} onToggle={event => setToolOpen(event.currentTarget.open)}><summary className="cursor-pointer text-sm font-medium">本批新增或更新一个工具</summary><div className="mt-3 grid gap-3 sm:grid-cols-2"><label className="space-y-1 text-sm"><span>MCP 工具名称</span><input className={field} value={toolName} maxLength={160} onChange={event => setToolName(event.target.value)} placeholder="留空则只变更连接器登记" /></label><label className="space-y-1 text-sm"><span>MCP 工具类型</span><select className={field} value={toolKind} onChange={event => setToolKind(event.target.value as "read" | "write")}><option value="read">只读</option><option value="write">向外写入或发送</option></select></label></div>
           <label className="block space-y-1 text-sm"><span>MCP 工具说明</span><textarea className={field} rows={2} value={description} maxLength={2000} onChange={event => setDescription(event.target.value)} /></label>
-          <label className="block space-y-1 text-sm"><span>参数结构（JSON Schema）</span><textarea className={`${field} font-mono text-xs`} rows={4} value={inputSchema} onChange={event => setInputSchema(event.target.value)} /></label><label className="block space-y-1 text-sm"><span>结构化结果说明（可选 JSON Schema）</span><textarea className={`${field} font-mono text-xs`} rows={3} value={outputSchema} onChange={event => setOutputSchema(event.target.value)} /></label><Button variant="outline" onClick={clearTool}>清空本批工具变更</Button>
+          <label className="block space-y-1 text-sm"><span>参数结构（JSON Schema）</span><textarea className={`${field} font-mono text-xs`} rows={4} value={inputSchema} onChange={event => setInputSchema(event.target.value)} /></label><label className="block space-y-1 text-sm"><span>结构化结果说明（可选 JSON Schema）</span><textarea className={`${field} font-mono text-xs`} rows={3} value={outputSchema} onChange={event => setOutputSchema(event.target.value)} /></label><Button size="sm" variant="outline" onClick={clearTool}>清空本批工具变更</Button>
         </details>
         {removed.length > 0 && <p className="break-all text-sm">本批将移除：{removed.join("、")}</p>}
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={active} onChange={event => setActive(event.target.checked)} /><span>准入此连接器（取消勾选以停用）</span></label>
-        <label className="block space-y-1 text-sm"><span>MCP 准入决定理由</span><textarea className={field} rows={2} maxLength={4000} value={reason} onChange={event => setReason(event.target.value)} /></label>
-        <Button disabled={!canEdit || !connectorKey.trim() || !endpoint.trim() || !selected && !credentialRef.trim() || !reason.trim() || !!toolName.trim() && !description.trim()} onClick={prepareConnector}>预览{active ? "准入或变更" : "停用"}连接器</Button>
+        <label className="block space-y-1 text-sm"><span>备注说明（选填）</span><textarea className={field} rows={2} maxLength={4000} value={reason} placeholder="留空将使用默认说明" onChange={event => setReason(event.target.value)} /></label>
+        <Button size="sm" disabled={!canEdit || !connectorKey.trim() || !endpoint.trim() || !selected && !credentialRef.trim() || !!toolName.trim() && !description.trim()} onClick={prepareConnector}>预览{active ? "准入或变更" : "停用"}连接器</Button>
       </fieldset>
       {selected && <>
         <section aria-label="当前 MCP 工具" className="space-y-3 text-sm"><h3 className="font-medium">当前工具 · {selected.connector.tool_count} 项</h3><p className="text-xs text-muted-foreground">读取于 {formatMoment(selected.as_of)}</p>{selected.tools.map(item => <div key={item.name} className="space-y-2 rounded-lg border border-border p-3"><p className="break-all font-medium">{item.name} · {item.kind === "read" ? "只读" : "向外写入或发送"}</p><p className="break-words">{item.description}</p><div className="flex flex-wrap gap-2"><Button variant="outline" disabled={!canEdit} onClick={() => editTool(item)}>编辑 {item.name} 的登记</Button><label className="flex items-center gap-2"><input type="checkbox" checked={removed.includes(item.name)} disabled={!canEdit || item.name === toolName} onChange={event => setRemoved(old => event.target.checked ? [...old, item.name] : old.filter(name => name !== item.name))} />移除 {item.name}</label></div></div>)}{selected.next_tool_cursor && <Button variant="outline" disabled={frozen} onClick={() => void run(current => loadDetail(selected.connector.id, current, `?tool_cursor=${encodeURIComponent(selected.next_tool_cursor!)}`, true).then(() => undefined))}>读取更多工具</Button>}</section>

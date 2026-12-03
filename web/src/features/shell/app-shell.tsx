@@ -14,8 +14,8 @@ import { projectView } from "@/lib/project-workspace-navigation";
 import { CategoryArea, Inbox, KnowledgeIndex, MyWork, PaiRail, PlatformSettings, ProjectCockpit, ProjectList, ProjectSets } from "@/features/shell/area-entries";
 import type { PaiContext } from "@/features/xiaopai/pai-rail";
 import { ObjectSearch } from "@/features/shell/object-search";
-import { bareEntry, countText, defaultHomeArea, homeWaitMs, readPendingCount, shellPreferences, type ShellPreferences } from "@/features/shell/lib/shell-preferences";
-import { preferencesSavedEvent } from "@/lib/personal-preferences";
+import { bareEntry, countText, defaultHomeArea, homeWaitMs, preferenceRole, readPendingCount, shellPreferences, type ShellPreferences } from "@/features/shell/lib/shell-preferences";
+import { preferencesSavedEvent, type PersonalPreferences } from "@/lib/personal-preferences";
 import { boardsReadEvent, type PersonalBoards } from "@/features/my-work/lib/personal-boards";
 import styles from "./app-shell.module.css";
 
@@ -57,7 +57,7 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
   const [entryError, setEntryError] = useState("");
   const [location, setLocation] = useState<GlobalLocation>(runPageId ? { area: "pai", categoryId: runPage?.categoryId ?? "", projectId: "" } : defaultGlobalLocation);
   const [collapsed, setCollapsed] = useState(false);
-  const [shortcutKey, setShortcutKey] = useState("⌘ K");
+  const [shortcutKey, setShortcutKey] = useState("⌘K");
   const [paiOpen, setPaiOpen] = useState(false);
   const [paiEntry, setPaiEntry] = useState<PaiEntry | null>(null);
   const [guideVisit, setGuideVisit] = useState(0);
@@ -73,6 +73,7 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
     });
   }, []);
   const [interfacePreferences, setInterfacePreferences] = useState<ShellPreferences | null>(null);
+  const [userRole, setUserRole] = useState<PersonalPreferences["role"]>(null);
   const [pendingCount, setPendingCount] = useState<number | null>(null);
   const homeApplied = useRef(false);
   // D341: a bare entry waits briefly for the saved home instead of flashing 我的工作 first.
@@ -156,7 +157,7 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
   useEffect(() => {
     if (typeof navigator === "undefined") return;
     const platform = (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform || navigator.platform || navigator.userAgent || "";
-    if (!/mac|iphone|ipad|ipod/i.test(platform)) void Promise.resolve().then(() => setShortcutKey("Ctrl K"));
+    if (!/mac|iphone|ipad|ipod/i.test(platform)) void Promise.resolve().then(() => setShortcutKey("Ctrl+K"));
   }, []);
   const principalId = session?.principal_id ?? "";
   useEffect(() => {
@@ -186,6 +187,7 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
       if (!active) return;
       const preferences = shellPreferences(value);
       setInterfacePreferences(preferences);
+      setUserRole(preferenceRole(value));
       if (homeApplied.current) return;
       clearTimeout(timer);
       const home = defaultHomeArea(window.location.search, preferences);
@@ -195,8 +197,12 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
         setLocation(resolveGlobalLocation(href));
       }
       settle();
-    }).catch(() => { if (active) { clearTimeout(timer); setInterfacePreferences(shellPreferences(null)); settle(); } });
-    const saved = (event: Event) => setInterfacePreferences(shellPreferences((event as CustomEvent).detail));
+    }).catch(() => { if (active) { clearTimeout(timer); setInterfacePreferences(shellPreferences(null)); setUserRole(null); settle(); } });
+    const saved = (event: Event) => {
+      const detail = (event as CustomEvent).detail;
+      setInterfacePreferences(shellPreferences(detail));
+      setUserRole(preferenceRole(detail));
+    };
     window.addEventListener(preferencesSavedEvent, saved);
     return () => { active = false; clearTimeout(timer); window.removeEventListener(preferencesSavedEvent, saved); };
   }, [principalId, documentMode, runPageId]);
@@ -247,7 +253,8 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
   }
   function navigate(area: GlobalArea, extras: { categoryId?: string; projectId?: string } = {}) {
     if (area === "pai") setPaiEntry(null);
-    const categoryId = extras.categoryId ?? (area === "pai" ? "" : location.categoryId);
+    const keepCategory = area === "category" || area === "knowledge" || area === "cockpit" || area === "settings";
+    const categoryId = extras.categoryId ?? (keepCategory ? location.categoryId : "");
     const projectId = extras.projectId ?? "";
     let href = globalHref({ area, categoryId, projectId }, window.location.search);
     if (area === "knowledge" && categoryId) {
@@ -303,7 +310,8 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
   }
   function showPai() { openPai(); closeMobile(); }
   function openRun(runId: string, categoryId: string) {
-    openPai({ run: { runId, categoryId } });
+    const normalized = categoryId && categoryId !== "null" && categoryId !== "undefined" ? categoryId : "";
+    openPai({ run: { runId, categoryId: normalized } });
   }
 
   if (auth === "loading") return <main className="mx-auto max-w-5xl px-4 py-16"><p role="status">正在载入你的工作区…</p></main>;
@@ -315,7 +323,7 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
       <p className="my-5">从我的工作开始，办理项目、整理项目集、查找知识。小Pai 对所有岗位开放，产品管理入口按本人品类权限显示。{localSession ? "此环境只用于本地开发。" : ""}</p>
       {entryError && <p role="alert" className="mb-4">{entryError}</p>}
       {localSession ? <Button onClick={async () => { setEntryError(""); try { await browserApi("local-session", {}); await load(); } catch (failure) { setEntryError((failure as Error).message); } }}>进入本地开发环境</Button>
-        : <div className="flex gap-2"><Button onClick={() => { setEntryError(""); setAuth("loading"); void load(); }}>重新读取</Button><Button asChild variant="outline"><a href="/login">前往登录</a></Button></div>}
+        : <div className="flex gap-2"><Button onClick={() => { setEntryError(""); setAuth("loading"); void load(); }}>重新读取</Button><Button asChild variant="outline"><a href={typeof window !== "undefined" ? `/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}` : "/login"}>前往登录</a></Button></div>}
     </div></main>
   </>;
 
@@ -328,12 +336,14 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
   const managementError = categoriesError || (categories.some(item => typeof item.capabilities?.product_management !== "boolean") ? "品类产品管理权限尚未提供，请刷新重试。" : "");
   const previewCategorySetup = localSession && !localPreview && session?.administrator === true
     && categoryReader === session.principal_id && !managementError && managedCategories.length === 0;
+  const productRoleCategorySetup = userRole === "product"
+    && categoryReader === session?.principal_id && !managementError;
   const areaEntry = globalAreas.find(item => item.id === location.area) ?? globalAreas[0];
   const search = new URLSearchParams(window.location.search);
   const proposalFocus = documentMode || location.area === "category" && search.get("focus") === "proposals";
   const projectWorkbench = location.area === "category" && (search.get("bench") === "projects" || Boolean(location.projectId));
   const knowledgeWorkbench = location.area === "knowledge" && search.get("bench") === "knowledge" && Boolean(search.get("product"));
-  const previewCategoryDirectory = previewCategorySetup && !location.categoryId && !proposalFocus && !projectWorkbench && !search.has("bench");
+  const previewCategoryDirectory = (previewCategorySetup || productRoleCategorySetup) && !location.categoryId && !proposalFocus && !projectWorkbench && !search.has("bench");
   const activeProject = navigationProjects.find(entry => entry.project.id === location.projectId);
   function navigation(mobile = false) {
     return <>
@@ -344,12 +354,12 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
         {globalAreas.filter(item => item.group === "main").map(item => {
           const Icon = areaIcons[item.id];
           return <div key={item.id}>
-            <a href={pageHref(globalHref({ area: item.id, categoryId: item.id === "pai" ? "" : location.categoryId, projectId: "" }, window.location.search))} className={`workspace-nav-item ${styles.primaryLink}`} aria-current={location.area === item.id ? "page" : item.id === "projects" && (location.area === "cockpit" || projectWorkbench) ? "location" : undefined} aria-label={item.id === "work" && pendingCount ? `${item.label}，需要我处理 ${pendingCount} 项` : item.label} title={item.id === "work" && pendingCount ? `${item.label} · 需要我处理 ${pendingCount} 项` : item.label} onClick={event => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); navigate(item.id); }}><Icon size={17} weight="regular" aria-hidden="true"/><span className="workspace-nav-label">{item.label}</span>{item.planned && <span className="workspace-nav-label subtle ml-auto text-[10px]">尚未接入</span>}{item.id === "work" && !!pendingCount && <span className="workspace-nav-count" aria-hidden="true">{countText(pendingCount)}</span>}</a>
+            <a href={pageHref(globalHref({ area: item.id, categoryId: item.id === "knowledge" ? location.categoryId : "", projectId: "" }, window.location.search))} className={`workspace-nav-item ${styles.primaryLink}`} aria-current={location.area === item.id ? "page" : item.id === "projects" && (location.area === "cockpit" || projectWorkbench) ? "location" : undefined} aria-label={item.id === "work" && pendingCount ? `${item.label}，需要我处理 ${pendingCount} 项` : item.label} title={item.id === "work" && pendingCount ? `${item.label} · 需要我处理 ${pendingCount} 项` : item.label} onClick={event => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); navigate(item.id); }}><Icon size={17} weight="regular" aria-hidden="true"/><span className="workspace-nav-label">{item.label}</span>{item.planned && <span className="workspace-nav-label subtle ml-auto text-[10px]">尚未接入</span>}{item.id === "work" && !!pendingCount && <span className="workspace-nav-count" aria-hidden="true">{countText(pendingCount)}</span>}</a>
 
           </div>;
         })}
-        {(managedCategories.length > 0 || previewCategorySetup) && <div>
-          {previewCategorySetup && <p className="workspace-nav-group workspace-nav-label">本地预览</p>}
+        {(managedCategories.length > 0 || previewCategorySetup || productRoleCategorySetup) && <div>
+          {previewCategorySetup && !productRoleCategorySetup && <p className="workspace-nav-group workspace-nav-label">本地预览</p>}
           <a href={pageHref(productManagementHref())} className="workspace-nav-item" title="产品：品类与立项提案" aria-label="产品" aria-current={location.area === "category" && !projectWorkbench ? "page" : undefined} onClick={event => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); openProductManagement(proposalFocus ? "proposals" : "categories"); }}><Cube size={17} aria-hidden="true"/><span className="workspace-nav-label">产品</span></a>
         </div>}
             {<div className={`workspace-project-shortcuts ${styles.projects}`} aria-label="最近的在办项目"><p className="workspace-nav-group workspace-nav-label">常用项目</p>
@@ -379,7 +389,7 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
   else if (location.area === "category" && !projectWorkbench && categoryReader !== session!.principal_id) content = <p role="status" className="workspace-empty">正在读取品类…</p>;
   else if (location.area === "category" && !projectWorkbench && managementError && !managedCategories.some(item => item.id === location.categoryId)) content = <section className="workspace-empty"><p role="status">{managementError}</p><Button variant="outline" onClick={() => void load()}><ArrowClockwise/>重新读取权限</Button></section>;
   else if (location.area === "category" && !projectWorkbench && !previewCategoryDirectory && (!managedCategories.length || Boolean(location.categoryId) && !managedCategories.some(item => item.id === location.categoryId))) content = <section className="workspace-empty"><p>当前范围没有产品管理权限。你可以从我的工作和项目办理岗位工作，小Pai 仍可使用。</p><Button variant="outline" onClick={() => navigate("projects")}>打开项目</Button></section>;
-  else if (location.area === "category" || location.area === "knowledge") content = <CategoryArea key={session!.principal_id} principalId={session!.principal_id} area={location.area} projectId={location.projectId} categories={location.area === "category" && !projectWorkbench ? managedCategories : categories} readableCategories={categories} categoryId={location.categoryId} onSelectCategory={selectCategory} onStartCategoryGuide={() => pushAndApply(categoryGuideHref)} onPaiContext={updateMaterialContext} onOpenPai={openPai} />;
+  else if (location.area === "category" || location.area === "knowledge") content = <CategoryArea key={session!.principal_id} principalId={session!.principal_id} area={location.area} projectId={location.projectId} categories={location.area === "category" && !projectWorkbench ? managedCategories : categories} readableCategories={categories} categoryId={location.categoryId} onSelectCategory={selectCategory} onStartCategoryGuide={() => pushAndApply(categoryGuideHref)} onCategoryCreated={created => { setCategories(old => [...old.filter(item => item.id !== created.id), { ...created, capabilities: { product_management: true } }]); void load(); }} onPaiContext={updateMaterialContext} onOpenPai={openPai} />;
   else content = <PlatformSettings administrator={Boolean(session?.administrator)} categories={categories} initialCategoryId={location.categoryId} principalId={session!.principal_id} onOpenRun={openRun} preferences={<section className="workspace-preferences"><h2>界面外观</h2><div className="workspace-preference-row"><div><p>主题</p><p className="subtle">选择适合当前工作环境的显示方式</p></div><ThemeOptions /></div><div className="workspace-preference-row"><div><p>侧栏</p><p className="subtle">按当前用户记住展开或收起状态</p></div><Button variant="outline" onClick={toggleSidebar}><SidebarSimple/>{collapsed ? "展开侧栏" : "收起侧栏"}</Button></div><div className="workspace-preference-row"><div><p>小Pai 工作栏</p><p className="subtle">按当前用户记住右侧工作栏开关</p></div><Button variant="outline" aria-pressed={paiOpen} onClick={togglePai}><Sparkle/>{paiOpen ? "关闭小Pai 工作栏" : "打开小Pai 工作栏"}</Button></div></section>}/>;
 
   return <SimilarHistoryPaiContext.Provider value={selection => {
@@ -392,16 +402,16 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
     <div className="workspace-body">
       <header className="workspace-header">
         <Button ref={mobileTrigger} size="icon" variant="ghost" className="workspace-mobile-trigger" aria-label="打开导航" onClick={() => mobileDialog.current?.showModal()}><List/></Button>
-        <div className="workspace-breadcrumb"><span>工作空间</span><CaretRight size={12} aria-hidden="true"/>{(location.area === "cockpit" && location.projectId || projectWorkbench) && <><a href={pageHref(globalHref({ area: "projects", categoryId: "", projectId: "" }))} onClick={event => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); navigate("projects"); }}>项目</a><CaretRight size={12} aria-hidden="true"/></>}<span className="font-medium truncate">{projectWorkbench || location.area === "cockpit" && location.projectId ? activeProject?.project.name ?? "项目工作区" : proposalFocus ? "立项提案" : location.area === "category" ? "产品" : areaEntry.label}</span>{category && (location.area === "category" && !projectWorkbench || location.area === "knowledge") && <><CaretRight size={12} aria-hidden="true"/><span className="truncate">{category.name}</span></>}</div>
+        <div className="workspace-breadcrumb"><span>工作空间</span><CaretRight size={12} aria-hidden="true"/>{(location.area === "cockpit" && location.projectId || projectWorkbench) && <><a href={pageHref(globalHref({ area: "projects", categoryId: "", projectId: "" }))} onClick={event => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); navigate("projects"); }}>项目</a><CaretRight size={12} aria-hidden="true"/></>}<span className="font-medium truncate">{projectWorkbench || location.area === "cockpit" && location.projectId ? activeProject?.project.name ?? "项目工作区" : proposalFocus ? "立项提案" : location.area === "category" ? "产品" : areaEntry.label}</span>{category && (location.area === "category" && !projectWorkbench && !proposalFocus || location.area === "knowledge") && <><CaretRight size={12} aria-hidden="true"/><span className="truncate">{category.name}</span></>}</div>
         <div className="workspace-header-actions">
           <Button size="icon" variant="ghost" aria-label="切换明暗主题" title="切换明暗主题" onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>{resolvedTheme === "dark" ? <Sun/> : <Moon/>}</Button>
-          <div ref={searchControl} className={styles.searchAction}><ObjectSearch api={browserApi} previewCategorySetup={previewCategorySetup} onNavigate={href => { pushAndApply(href); requestAnimationFrame(() => document.getElementById("workspace-content")?.focus()); }} /></div>
+          <div ref={searchControl} className={styles.searchAction}><ObjectSearch api={browserApi} previewCategorySetup={previewCategorySetup} canCreateCategory={productRoleCategorySetup} onNavigate={href => { pushAndApply(href); requestAnimationFrame(() => document.getElementById("workspace-content")?.focus()); }} /></div>
         </div>
       </header>
       <main id="workspace-content" tabIndex={-1} className={`workspace-content ${styles.content}`}>{content}</main>
     </div>
     {!paiOpen && location.area !== "pai" && !documentMode && <button type="button" className={styles.fab} onClick={showPai} title="打开小Pai日常聊天" aria-label="打开小Pai工作栏"><Sparkle size={22} aria-hidden="true"/></button>}
-    {(paiOpen || location.area === "pai") && <PaiRail key={entry?.key ?? `${session!.principal_id}:${location.area}:${focusRun?.runId ?? (location.guide ? `category-guide-${guideVisit}` : "chat")}`} categoryGuide={!entry && !focusRun && location.guide === "category"} standalone={location.area === "pai"} open onClose={location.area === "pai" ? () => { setRailOpen(false); navigate("work"); } : () => setRailOpen(false)} categoryName={categories.find(item => item.id === paiCategoryId)?.name ?? ""} paiContext={paiContext} focusRun={focusRun} session={session!} onCreated={created => { setCategories(old => [...old.filter(item => item.id !== created.id), created]); void load(); }} />}
+    {(paiOpen || location.area === "pai") && <PaiRail key={entry?.key ?? `${session!.principal_id}:${location.area}:${focusRun?.runId ?? (location.guide ? `category-guide-${guideVisit}` : "chat")}`} categoryGuide={!entry && !focusRun && location.guide === "category"} standalone={location.area === "pai"} open onExpandWorkspace={() => { pushAndApply(globalHref({ area: "pai", categoryId: "", projectId: "" }, window.location.search)); }} onClose={location.area === "pai" ? () => { setRailOpen(false); navigate("work"); } : () => setRailOpen(false)} categoryName={categories.find(item => item.id === paiCategoryId)?.name ?? ""} paiContext={paiContext} focusRun={focusRun} session={session!} onCreated={created => { setCategories(old => [...old.filter(item => item.id !== created.id), created]); void load(); }} />}
   </div></SimilarHistoryPaiContext.Provider>;
 }
 

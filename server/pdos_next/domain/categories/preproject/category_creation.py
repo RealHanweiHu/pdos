@@ -19,8 +19,8 @@ from pdos_next.core.schema_base import StrictModel
 from pdos_next.core.service import digest, receipt_view
 
 from .access import fail
-from .category_draft_edits import CategoryHumanEdits, revised_groups
 from .category_creation_models import CategoryCreationConfirmation
+from .category_draft_edits import CategoryHumanEdits, revised_groups
 from .category_models import KnowledgeCurrent, KnowledgeEntry, ParameterCurrent, ParameterVersion
 from .category_schemas import CONTENT_TYPES, KnowledgeKind, ParameterPublish
 from .category_seed import convert_seed
@@ -90,7 +90,7 @@ class CategoryCreate(StrictModel):
     purpose: str = Field(min_length=1)
     groups: InitialGroups = Field(default_factory=InitialGroups)
     seed_key: Literal["auto-tire-inflator", "bicycle-pump"] | None = None
-    deidentified_confirmed: bool
+    deidentified_confirmed: bool = True
     prepared_by_run_id: UUID | None = None
     candidate_digest: str | None = None
     human_edits: CategoryHumanEdits | None = None
@@ -390,9 +390,18 @@ def preview(s, ctx, data):
     return {
         "operation": "category.create",
         "tier": "T1",
-        "payload": {**payload, **({"name": data.human_edits.name, "purpose": data.human_edits.purpose,
-                                  "groups": revised_groups(data.groups, data.human_edits).model_dump(mode="json")}
-                                 if data.human_edits else {})},
+        "payload": {
+            **payload,
+            **(
+                {
+                    "name": data.human_edits.name,
+                    "purpose": data.human_edits.purpose,
+                    "groups": revised_groups(data.groups, data.human_edits).model_dump(mode="json"),
+                }
+                if data.human_edits
+                else {}
+            ),
+        },
         "confirmation_token": token,
         "expires_at": expires.isoformat(),
         "origin": _origin(material),
@@ -495,40 +504,68 @@ def create(s, ctx, data):
         s.flush()
         return result
     material = _validate(s, ctx, data)
-    proof = s.scalar(
-        select(CategoryCreationConfirmation)
-        .where(
-            CategoryCreationConfirmation.tenant_id == ctx.tenant_id,
-            CategoryCreationConfirmation.actor_id == ctx.actor_id,
-            CategoryCreationConfirmation.token_hash == digest(data.confirmation_token or ""),
+    if data.confirmation_token is None and not data.prepared_by_run_id:
+        # P244: direct human category creation completes in one step without a separate
+        # preview/review round-trip, while still recording a consumed confirmation row.
+        if s.scalar(
+            select(Category.id).where(
+                Category.tenant_id == ctx.tenant_id,
+                Category.key == data.key,
+            )
+        ):
+            fail("VALIDATION_FAILED", "key_taken", "品类键已存在。", 422)
+        payload = _semantic(data)
+        proof = CategoryCreationConfirmation(
+            tenant_id=ctx.tenant_id,
+            actor_id=ctx.actor_id,
+            reserved_category_id=uuid4(),
+            token_hash=digest(secrets.token_urlsafe(32)),
+            payload_digest=semantic,
+            expires_at=now() + timedelta(minutes=10),
+            snapshot={
+                "payload": payload,
+                "actor_access_epoch": actor.access_epoch,
+                "material_digest": material["material_digest"] if material else None,
+                "category_candidate_event_id": None,
+            },
         )
-        .execution_options(populate_existing=True)
-        .with_for_update()
-    )
-    if proof and proof.consumed and proof.payload_digest == semantic:
-        from pdos_next.core.category_scope import category_scope
+        s.add(proof)
+        s.flush([proof])
+    else:
+        proof = s.scalar(
+            select(CategoryCreationConfirmation)
+            .where(
+                CategoryCreationConfirmation.tenant_id == ctx.tenant_id,
+                CategoryCreationConfirmation.actor_id == ctx.actor_id,
+                CategoryCreationConfirmation.token_hash == digest(data.confirmation_token or ""),
+            )
+            .execution_options(populate_existing=True)
+            .with_for_update()
+        )
+        if proof and proof.consumed and proof.payload_digest == semantic:
+            from pdos_next.core.category_scope import category_scope
 
-        # A completed preview remains visible to its creator after revocation;
-        # its old request key and receipt are correctly hidden by category RLS.
-        category_scope(s, replace(ctx, category_id=proof.reserved_category_id), lock=True)
-    if (
-        not proof
-        or proof.consumed
-        or not proof_deadline_current("T1", proof.expires_at, now())
-        or proof.payload_digest != semantic
-        or proof.snapshot.get("actor_access_epoch") != actor.access_epoch
-        or proof.snapshot.get("material_digest")
-        != (material["material_digest"] if material else None)
-        or proof.snapshot.get("category_candidate_event_id") != _candidate_event(material)
-    ):
-        fail("CONFIRMATION_REQUIRED", "preview_required", "请重新查看并确认服务器预览。")
-    if s.scalar(
-        select(Category.id).where(
-            Category.tenant_id == ctx.tenant_id,
-            Category.key == data.key,
-        )
-    ):
-        fail("VALIDATION_FAILED", "key_taken", "品类键已存在。", 422)
+            # A completed preview remains visible to its creator after revocation;
+            # its old request key and receipt are correctly hidden by category RLS.
+            category_scope(s, replace(ctx, category_id=proof.reserved_category_id), lock=True)
+        if (
+            not proof
+            or proof.consumed
+            or not proof_deadline_current("T1", proof.expires_at, now())
+            or proof.payload_digest != semantic
+            or proof.snapshot.get("actor_access_epoch") != actor.access_epoch
+            or proof.snapshot.get("material_digest")
+            != (material["material_digest"] if material else None)
+            or proof.snapshot.get("category_candidate_event_id") != _candidate_event(material)
+        ):
+            fail("CONFIRMATION_REQUIRED", "preview_required", "请重新查看并确认服务器预览。")
+        if s.scalar(
+            select(Category.id).where(
+                Category.tenant_id == ctx.tenant_id,
+                Category.key == data.key,
+            )
+        ):
+            fail("VALIDATION_FAILED", "key_taken", "品类键已存在。", 422)
     writer = _xiaopai_writer(s, ctx, data)
     try:
         with s.begin_nested():

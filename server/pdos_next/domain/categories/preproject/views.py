@@ -68,7 +68,7 @@ def required_dispositions(doc):
     return [
         {
             "subject_type": "question" if item["kind"] == "question" else "spec_item",
-            "subject_id": item["item_id"],
+            "subject_id": item.get("item_id") or item["content"].get("key") or "",
             "title": item["content"].get("question") or item["content"].get("parameter"),
             "content": item["content"],
         }

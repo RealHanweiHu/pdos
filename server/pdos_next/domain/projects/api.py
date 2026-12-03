@@ -19,14 +19,14 @@ from .service import _project
 def register_routes(app, engine, auth_dependency):
     @app.get("/v1/categories/{category_id}/products/{product_id}/projects/{project_id}/specification")
     def project_specification(product_id: UUID, project_id: UUID, ctx: Context = auth_dependency):
-        from pdos_next.domain.categories.products.freeze import material
+        from pdos_next.domain.categories.products.freeze import readable_material
 
         with tenant_session(
             engine, ctx.tenant_id, actor_id=ctx.actor_id, requester_id=ctx.requester_id,
             category_id=ctx.category_id, read_snapshot=True,
         ) as s:
             product = require_access(s, ctx, product_id)
-            project, _, value = material(s, ctx, product_id, project_id)
+            project, _, value = readable_material(s, ctx, product_id, project_id)
             return {**value, "project_id": str(project.id), "product_revision": product.revision}
 
     @app.get("/v1/categories/{category_id}/npi-frameworks/{project_type}/settings")

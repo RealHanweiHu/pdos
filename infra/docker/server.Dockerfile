@@ -29,6 +29,7 @@ RUN if [ "$UV_DEFAULT_INDEX" = "https://pypi.org/simple" ]; then \
 
 COPY server /app/server
 COPY assets/cehub /app/assets/cehub
+COPY docs/design/category-seeds /app/docs/design/category-seeds
 
 RUN useradd --system --uid 10001 --create-home pdos && \
     mkdir -p /var/lib/pdos/objects /var/lib/pdos/research /var/lib/pdos/mcp /var/lib/pdos/probe && \

@@ -55,7 +55,7 @@ export function WorkSourcePicker({ api, scope, value, onChange, disabled, projec
     setRegistering(true); setError("");
     const turn = epoch.current;
     try {
-      const visibility = projectVisibility === "category" ? "category" : "private";
+      const visibility = projectVisibility === "private" ? "private" : "category";
       const receipt = await api<{ subject_id: string; subject_revision: number }>(`v1/categories/${categoryId}/commands`, {
         command_id: crypto.randomUUID(),
         idempotency_key: crypto.randomUUID(),

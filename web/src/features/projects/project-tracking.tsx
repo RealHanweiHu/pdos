@@ -7,7 +7,7 @@ import type { CockpitApi, ConceptCostView, CostAmount } from "@/lib/project-cock
 
 const sources = { review: "评审", tool_trial: "试模", test: "测试", customer: "客户", supplier: "供应商", incoming: "来料检验", other: "其他" };
 type Person = { id: string; name: string | null };
-type Issues = { can_report: boolean; items: { id: string; source: keyof typeof sources; description: string; created_at: string; reporter?: Person; resolution: string | null; closed_at?: string | null; closed_by?: Person | null }[] };
+type Issues = { can_report: boolean; members?: Person[]; items: { id: string; source: keyof typeof sources; description: string; assignee?: Person | null; due_date?: string | null; related_object?: string | null; created_at: string; reporter?: Person; resolution: string | null; closed_at?: string | null; closed_by?: Person | null }[] };
 const personName = (person?: Person | null) => person?.name?.trim() || "未取得姓名";
 type Transport = { api: CockpitApi; path: string };
 
@@ -54,7 +54,17 @@ export function ProjectIssues({ api, path, readVersion }: Transport & { readVers
   async function report(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget, values = new FormData(form);
-    if (await submit({ kind: "issue", source: values.get("source"), description: values.get("description") })) form.reset();
+    const assigneeId = String(values.get("assignee_id") ?? "").trim() || null;
+    const dueDate = String(values.get("due_date") ?? "").trim() || null;
+    const relatedObject = String(values.get("related_object") ?? "").trim() || null;
+    if (await submit({
+      kind: "issue",
+      source: values.get("source"),
+      description: values.get("description"),
+      ...(assigneeId ? { assignee_id: assigneeId } : {}),
+      ...(dueDate ? { due_date: dueDate } : {}),
+      ...(relatedObject ? { related_object: relatedObject } : {}),
+    })) form.reset();
   }
   if (current?.error) return <p role="alert">{current.error} <Button onClick={reload}>重新读取</Button></p>;
   const data = current?.data;
@@ -62,7 +72,12 @@ export function ProjectIssues({ api, path, readVersion }: Transport & { readVers
   return <section className="space-y-3" aria-label="项目问题">
     {data.can_report && <form className="panel space-y-2" onSubmit={report}>
       <h3>记项目问题</h3>
-      <label>发现来源<select name="source">{Object.entries(sources).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <label>发现来源<select name="source">{Object.entries(sources).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
+        <label>处理人（可选）<select name="assignee_id"><option value="">暂未指定</option>{(data.members ?? []).map(m => <option key={m.id} value={m.id}>{personName(m)}</option>)}</select></label>
+        <label>期望解决日期（可选）<input type="date" name="due_date"/></label>
+      </div>
+      <label>关联对象或环节（可选）<input name="related_object" maxLength={200} placeholder="例如：EVT 样件 #3、结构件开模、压力传感器验证"/></label>
       <label>发现了什么<textarea name="description" required maxLength={2000}/></label>
       <Button disabled={busy} type="submit">登记问题</Button>
     </form>}
@@ -71,7 +86,7 @@ export function ProjectIssues({ api, path, readVersion }: Transport & { readVers
     {!data.items.length && <p>还没有项目问题。</p>}
     {data.items.map(item => <article key={item.id} className="panel">
       <p className="whitespace-pre-wrap">{item.description}</p>
-      <small>{sources[item.source]} · {item.reporter ? `${personName(item.reporter)} 登记于 ` : ""}{formatMoment(item.created_at)} · {item.resolution ? "已关闭" : "待处理"}</small>
+      <small>{sources[item.source]}{item.related_object ? ` · 关联：${item.related_object}` : ""}{item.assignee ? ` · 处理人：${personName(item.assignee)}` : ""}{item.due_date ? ` · 期限：${item.due_date}` : ""} · {item.reporter ? `${personName(item.reporter)} 登记于 ` : ""}{formatMoment(item.created_at)} · {item.resolution ? "已关闭" : "待处理"}</small>
       {item.resolution ? <p>处理结果 · {item.resolution}{item.closed_at ? <small> · {personName(item.closed_by)} 关闭于 {formatMoment(item.closed_at)}</small> : null}</p> : data.can_report && <details><summary>关闭问题</summary>
         <form onSubmit={event => {
           event.preventDefault();

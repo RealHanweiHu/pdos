@@ -128,13 +128,13 @@ test("guided candidate supplies the key and accepts name and purpose edits befor
   ["人工品类", "人工用途"].forEach((value, index) => fields[index].props.onChange({ target: { value } }));
   assert.equal(fields.length, 2);
   check(component, 3);
-  await click(component, "查看创建预览");
+  await click(component, "预览并创建");
   assert.equal(calls.length, 1); assert.equal(calls[0].path, "v1/categories/preview");
   assert.equal(calls[0].dto.key, candidate.input.key); assert.equal(calls[0].dto.deidentified_confirmed, true);
   assert.deepEqual(calls[0].dto.groups, candidate.input.groups);
   assert.equal("confirmed" in calls[0].dto, false); assert.equal("confirmation_token" in calls[0].dto, false);
   assert.equal("allow_xiaopai" in calls[0].dto, false);
-  await click(component, "本人确认并创建品类");
+  await click(component, "确认创建品类");
   assert.equal(calls[1].path, "v1/categories"); assert.equal(calls[1].dto.confirmation_token, "server-token");
   assert.equal(calls[0].dto.idempotency_key, calls[1].dto.idempotency_key);
   assert.deepEqual(created, [{ id: "new-category", name: "人工品类", purpose: "人工用途" }]);
@@ -145,10 +145,10 @@ test("only the owner's own tick sends the 小Pai grant with the request (P125)",
   const fields = elements(component.render(), e => (e.type === "input" && !e.props.type) || e.type === "textarea");
   ["人工品类", "人工用途"].forEach((value, index) => fields[index].props.onChange({ target: { value } }));
   check(component, 3); check(component, 4);
-  await click(component, "查看创建预览");
+  await click(component, "预览并创建");
   assert.equal(calls[0].dto.allow_xiaopai, true);
   assert.ok(elements(component.render(), e => e.type === "p" && String(e.props.children).includes("随创建一并授予")).length);
-  await click(component, "本人确认并创建品类");
+  await click(component, "确认创建品类");
   assert.equal(calls[1].dto.allow_xiaopai, true);
 });
 test("whole-group adoption preserves sealed content, original run and digest across failed create retry", async () => {
@@ -160,12 +160,12 @@ test("whole-group adoption preserves sealed content, original run and digest acr
     return { subject_id: "created" };
   } });
   check(component, 1, false); check(component, 3);
-  await click(component, "查看创建预览");
+  await click(component, "预览并创建");
   const dto = calls[0].dto;
   assert.equal(dto.prepared_by_run_id, "original-run"); assert.equal(dto.candidate_digest, candidate.candidate_digest);
   assert.deepEqual(dto.groups.knowledge, candidate.input.groups.knowledge); assert.deepEqual(dto.groups.parameters, []);
-  await click(component, "本人确认并创建品类");
-  assert.equal(button(component.render(), "返回修改并重新预览"), undefined);
+  await click(component, "确认创建品类");
+  assert.equal(button(component.render(), "返回修改"), undefined);
   await click(component, "再试一次");
   assert.deepEqual(calls[1], calls[2]); assert.equal(calls.filter(call => call.path.endsWith("preview")).length, 1);
 });
@@ -182,7 +182,7 @@ test("snapshot-dependent knowledge cannot survive omission of research group", (
 test("revoked run cannot preview and malformed events cannot become candidates", async () => {
   let writes = 0;
   const component = session(CategoryCreateForm, { candidate, runId: "run", disabled: true, api: async () => { writes++; }, onCreated() {} });
-  check(component, 3); await click(component, "查看创建预览"); assert.equal(writes, 0);
+  check(component, 3); await click(component, "预览并创建"); assert.equal(writes, 0);
   assert.equal(asCandidate({ ...candidate, candidate_digest: "client invented" }), null);
   assert.equal(asCandidate({ ...candidate, input: { ...candidate.input, groups: {} } }), null);
   assert.deepEqual(asCandidate(candidate), candidate);
@@ -193,10 +193,10 @@ test("definite expired confirmation allows explicit new preview; uncertain outco
     calls.push({ path, dto: structuredClone(dto) });
     if (path.endsWith("preview")) return preview(dto); throw new RequestRejected("确认已过期");
   } });
-  check(component, 1, false); check(component, 3); await click(component, "查看创建预览"); await click(component, "本人确认并创建品类");
-  await click(component, "返回修改并重新预览"); assert.ok(button(component.render(), "查看创建预览"));
+  check(component, 1, false); check(component, 3); await click(component, "预览并创建"); await click(component, "确认创建品类");
+  await click(component, "返回修改"); assert.ok(button(component.render(), "预览并创建"));
   assert.equal(calls.length, 2); // No automatic preview or candidate regeneration.
-  await click(component, "查看创建预览");
+  await click(component, "预览并创建");
   assert.deepEqual(calls[0].dto.groups, calls[2].dto.groups); assert.deepEqual(calls[2].dto.groups.parameters, []);
   assert.equal(calls[2].dto.candidate_digest, candidate.candidate_digest);
   assert.notEqual(calls[0].dto.idempotency_key, calls[2].dto.idempotency_key);
@@ -252,7 +252,7 @@ test("committed creation awaiting signal delivery renders success and cannot sub
   const created = [];
   const component = session(CategoryCreateForm, { candidate, runId, onCreated: value => created.push(value), api: async (path, dto) => path.endsWith("preview")
     ? preview(dto) : { subject_id: adoption.category_id, id: adoption.receipt_id, continuation_state: "awaiting_delivery" } });
-  check(component, 3); await click(component, "查看创建预览"); await click(component, "本人确认并创建品类");
+  check(component, 3); await click(component, "预览并创建"); await click(component, "确认创建品类");
   assert.equal(created[0].id, adoption.category_id); assert.equal(created[0].continuationState, "awaiting_delivery");
   assert.equal(button(component.render(), "再试一次"), undefined);
   assert.ok(elements(component.render(), e => e.props?.role === "status")[0].props.children.includes("品类已创建，小Pai 的后续通知稍后送达。"));
@@ -262,7 +262,7 @@ test("switching away while creation is pending cannot navigate using the old run
   const component = session(CategoryCreateForm, { candidate, runId, onCreated: value => created.push(value), api: async (path, dto) => path.endsWith("preview")
     ? preview(dto) : new Promise(resolve => { complete = resolve; }) });
   component.render(); component.mountEffects();
-  check(component, 3); await click(component, "查看创建预览"); await click(component, "本人确认并创建品类");
+  check(component, 3); await click(component, "预览并创建"); await click(component, "确认创建品类");
   component.unmount(); complete({ subject_id: adoption.category_id, id: adoption.receipt_id }); await tick();
   assert.equal(created.length, 0);
 });
@@ -494,7 +494,7 @@ test("failed run refresh hides material but restores the original confirmation t
   await openHistory(parent);
   await click(parent, "查看与编辑");
   const original = session(CategoryCreateForm, elements(parent.render(), e => e.type === CategoryCreateForm)[0].props);
-  check(original, 3); await click(original, "查看创建预览"); await click(original, "本人确认并创建品类");
+  check(original, 3); await click(original, "预览并创建"); await click(original, "确认创建品类");
   readFails = true; await click(parent, "刷新实际结果"); assert.equal(elements(parent.render(), e => e.type === CategoryCreateForm).length, 0);
   readFails = false; await click(parent, "刷新实际结果"); await click(parent, "查看与编辑");
   const restoredProps = elements(parent.render(), e => e.type === CategoryCreateForm)[0].props;
@@ -535,7 +535,7 @@ test("personal background keeps the original run and leaves later questions avai
   await poll();
   assert.equal(dialogue(component), undefined);
   assert.equal(calls.filter(call => call.body).length, 1);
-  await click(component, "返回当前工作");
+  await click(component, "返回当前对话");
   assert.equal(dialogue(component).props.open, false);
   assert.equal(dialogue(component).props.questions[0].id, "market");
   assert.ok(calls.filter(call => !call.body && !call.path.includes("?page_size=50")).every(call => call.path.includes(runId)));
@@ -760,9 +760,10 @@ test("a stale guide answer reconciles the draft wait and leaves only the compose
   assert.equal(elements(tree, node => node.type === QuestionCard).length, 0);
   for (const name of ["回答问题", "重试同一请求", "取消后续执行"]) assert.equal(button(tree, name), undefined);
   assert.equal(elements(tree, node => node.props?.role === "alert").length, 0);
-  const continuation = elements(tree, node => node.type === RunContinuation)[0];
-  assert.equal(continuation.props.waitingLabel, "等待你确认草案");
-  assert.equal(typeof continuation.props.onStop, "function");
+  const draftBanner = elements(tree, node => node.props?.role === "region" && node.props?.["aria-label"] === "请确认这条品类草案")[0];
+  assert.ok(draftBanner);
+  assert.ok(button(tree, "查看并确认"));
+  assert.ok(button(tree, "停止"));
 });
 
 test("opening a pending draft moves discussion to the chat and keeps the draft across a follow-up", async () => {

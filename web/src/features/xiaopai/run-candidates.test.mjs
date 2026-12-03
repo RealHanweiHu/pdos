@@ -81,19 +81,19 @@ test("ordinary preview is modal on mobile and returns to non-modal desktop chat"
 test("snapshot is listed without a write, then one preview and one confirmation save it",async()=>{
  storage.clear();const p=port("success"),c=session(p.api);
  try{await c.settle();assert.equal(p.writes.length,0);assert.match(c.text(),/Actual retained source/);assert.match(c.text(),/原来能看到的人/);
- await c.click("核对并预览研究来源登记");assert.equal(p.previews,1);
+ await c.click("查看并确认研究来源登记");assert.equal(p.previews,1);
  await c.click("确认保存");assert.equal(p.writes.length,1);assert.match(c.text(),/研究来源登记已保存/);assert.equal(storage.size,0);
  }finally{c.unmount();}
 });
 test("lost success response restores the actual receipt on reopening without a second POST",async()=>{
  storage.clear();const p=port("after_commit"),first=session(p.api);let second;
- try{await first.settle();await first.click("核对并预览研究来源登记");await first.click("确认保存");assert.equal(storage.size,1);assert.ok(!first.text().includes("尚未保存"));first.unmount();
+ try{await first.settle();await first.click("查看并确认研究来源登记");await first.click("确认保存");assert.equal(storage.size,1);assert.ok(!first.text().includes("尚未保存"));first.unmount();
  second=session(p.api);await second.settle();assert.match(second.text(),/研究来源登记已保存/);assert.equal(p.writes.length,1);assert.equal(storage.size,0);
  }finally{first.unmount();second?.unmount();}
 });
 test("an uncommitted request remains recoverable with exactly its original command and token",async()=>{
  storage.clear();const p=port("before_commit"),first=session(p.api);let second;
- try{await first.settle();await first.click("核对并预览研究来源登记");await first.click("确认保存");first.unmount();second=session(p.api);await second.settle();
+ try{await first.settle();await first.click("查看并确认研究来源登记");await first.click("确认保存");first.unmount();second=session(p.api);await second.settle();
  await second.click("再试一次");assert.equal(p.writes.length,2);assert.deepEqual(p.writes[1],p.writes[0]);assert.equal(p.previews,1);assert.equal(storage.size,0);
  }finally{first.unmount();second?.unmount();}
 });
@@ -130,9 +130,9 @@ test("unknown saved response after the first 50 candidates can read on and resto
  storage.clear(); const p = pagedRecovery(), c = session(p.api);
  try {
   await c.settle(); assert.equal(p.reads.length, 1); assert.equal(storage.size, 1);
-  const newPreviews = nodes(c.render(), node => node.props?.onClick && text(node.props.children) === "核对并预览研究来源登记");
+  const newPreviews = nodes(c.render(), node => node.props?.onClick && text(node.props.children) === "查看并确认研究来源登记");
   assert.ok(newPreviews.length > 0); assert.ok(newPreviews.every(node => node.props.disabled));
-  await c.click("查看更多候选");
+  await c.click("查看更多");
   assert.equal(p.reads.length, 2); assert.match(p.reads[1], /after=50/);
   assert.match(c.text(), /研究来源登记已保存/); assert.equal(storage.size, 0);
   assert.equal(p.previews.length, 0); assert.equal(p.writes.length, 0);
@@ -143,9 +143,9 @@ test("pending candidate on a later page keeps the original request and requires 
  storage.clear(); const p = pagedRecovery("pending"), c = session(p.api);
  try {
   await c.settle(); const saved = [...storage.values()][0];
-  await c.click("查看更多候选");
+  await c.click("查看更多");
   assert.equal(p.writes.length, 0); assert.equal([...storage.values()][0], saved);
-  assert.ok(nodes(c.render(), node => node.props?.onClick && text(node.props.children) === "核对并预览研究来源登记").every(node => node.props.disabled));
+  assert.ok(nodes(c.render(), node => node.props?.onClick && text(node.props.children) === "查看并确认研究来源登记").every(node => node.props.disabled));
   await c.click("再试一次"); assert.deepEqual(p.writes, [p.command]);
   assert.equal(p.previews.length, 0); assert.equal(storage.size, 0);
  } finally { c.unmount(); }
@@ -155,7 +155,7 @@ test("pending candidate on a later page keeps the original request and requires 
 test("proposal adoption on a later page restores the proposal link from its actual receipt", async () => {
  storage.clear(); const p = pagedRecovery("adopted", "proposal.create"), c = session(p.api);
  try {
-  await c.settle(); await c.click("查看更多候选");
+  await c.settle(); await c.click("查看更多");
   assert.match(c.text(), /立项提案已保存/);
   assert.ok(nodes(c.render(), node => node.props?.href === `/categories/${category}/proposals/${snapshot}`).length > 0);
   assert.equal(storage.size, 0); assert.equal(p.writes.length, 0); assert.equal(p.previews.length, 0);
@@ -169,9 +169,9 @@ test("failed later-page read retains the exact request and refresh can recover t
   return p.api(url, body);
  });
  try {
-  await c.settle(); const saved = [...storage.values()][0]; await c.click("查看更多候选");
+  await c.settle(); const saved = [...storage.values()][0]; await c.click("查看更多");
   assert.match(c.text(), /Synthetic page unavailable/); assert.equal([...storage.values()][0], saved);
-  await c.click("刷新材料"); await c.click("查看更多候选");
+  await c.click("刷新"); await c.click("查看更多");
   assert.match(c.text(), /研究来源登记已保存/); assert.equal(storage.size, 0);
   assert.equal(p.writes.length, 0); assert.equal(p.previews.length, 0);
  } finally { c.unmount(); }
@@ -180,10 +180,10 @@ test("failed later-page read retains the exact request and refresh can recover t
 for (const state of ["cancelled", "unavailable"]) test(`later-page ${state} candidate keeps unknown intent and blocks replay or a new preview`, async () => {
  storage.clear(); const p = pagedRecovery(state), c = session(p.api);
  try {
-  await c.settle(); const saved = [...storage.values()][0]; await c.click("查看更多候选");
+  await c.settle(); const saved = [...storage.values()][0]; await c.click("查看更多");
   const replay = nodes(c.render(), node => node.props?.onClick && text(node.props.children) === "再试一次")[0];
   assert.ok(replay.props.disabled); assert.equal([...storage.values()][0], saved);
-  const previews = nodes(c.render(), node => node.props?.onClick && text(node.props.children) === "核对并预览研究来源登记");
+  const previews = nodes(c.render(), node => node.props?.onClick && text(node.props.children) === "查看并确认研究来源登记");
   assert.ok(previews.length > 0); assert.ok(previews.every(node => node.props.disabled));
   assert.equal(p.writes.length, 0); assert.equal(p.previews.length, 0);
  } finally { c.unmount(); }
@@ -196,7 +196,7 @@ test("later-page authority loss removes local recovery and does not send the ori
   return p.api(url, body);
  });
  try {
-  await c.settle(); await c.click("查看更多候选");
+  await c.settle(); await c.click("查看更多");
   assert.equal(storage.size, 0); assert.ok(!c.text().includes("没能确认是否保存成功"));
   assert.equal(p.writes.length, 0); assert.equal(p.previews.length, 0);
  } finally { c.unmount(); }
@@ -207,7 +207,7 @@ test("candidate confirmation authorization failure clears private material but p
   if (path === "v1/commands") throw Object.assign(new Error("Access revoked"), {status: 403});
   return p.api(path, body);
  });
- try { await c.settle(); await c.click("核对并预览研究来源登记"); await c.click("确认保存");
+ try { await c.settle(); await c.click("查看并确认研究来源登记"); await c.click("确认保存");
   assert.match(c.text(), /Access revoked/); assert.doesNotMatch(c.text(), /Actual retained source|确认保存/); assert.equal(storage.size, 0);
  } finally { c.unmount(); }
 });
@@ -230,7 +230,7 @@ function expiringPort({ secondReview, lapseOnce = false } = {}) {
 
 test("D715: an expired preview reading the same is checked again once and saved with the new token", async () => {
  storage.clear(); const p = expiringPort(), c = session(p.api);
- try { await c.settle(); await c.click("核对并预览研究来源登记");
+ try { await c.settle(); await c.click("查看并确认研究来源登记");
   assert.match(c.text(), /确认时会先重新核对/);
   await c.click("确认保存");
   assert.equal(p.previews, 2); assert.equal(p.writes.length, 1);
@@ -243,7 +243,7 @@ test("D715: an expired preview reading the same is checked again once and saved 
 
 test("D715: an expired preview that now reads differently is shown with its changes and nothing is saved until confirmed again", async () => {
  storage.clear(); const p = expiringPort({ secondReview: { title: "来源标题已更新", url: pendingItem.summary.url, visibility: "private", effect: "登记实际读取来源" } }), c = session(p.api);
- try { await c.settle(); await c.click("核对并预览研究来源登记"); await c.click("确认保存");
+ try { await c.settle(); await c.click("查看并确认研究来源登记"); await c.click("确认保存");
   assert.equal(p.previews, 2); assert.equal(p.writes.length, 0);
   const shown = nodes(c.render(), node => node.type?.name === "ReviewChangeList")[0];
   assert.deepEqual(shown?.props.changes, [{ key: "title", before: pendingItem.summary.title, after: "来源标题已更新" }]);
@@ -254,7 +254,7 @@ test("D715: an expired preview that now reads differently is shown with its chan
 
 test("D715: when the server says the confirmation lapsed, the same candidate is checked again once and saved", async () => {
  storage.clear(); const p = expiringPort({ lapseOnce: true }), c = session(p.api);
- try { await c.settle(); await c.click("核对并预览研究来源登记"); await c.click("确认保存");
+ try { await c.settle(); await c.click("查看并确认研究来源登记"); await c.click("确认保存");
   assert.equal(p.previews, 2); assert.equal(p.writes.length, 2);
   assert.deepEqual(p.writes.map(write => write.payload.confirmation_token), ["preview-token-1", "preview-token-2"]);
   assert.doesNotMatch(c.text(), /请重新查看此次操作的实际范围/);
@@ -299,7 +299,7 @@ test("a generic candidate shows the server label and title, previews, and saves 
  const c = session(api);
  try {
   await c.settle(); assert.match(c.text(), /验收任务成果/); assert.match(c.text(), /报告与原件一致/);
-  await c.click("核对并预览验收任务成果"); assert.equal(previews, 1); assert.equal(writes.length, 0);
+  await c.click("查看并确认验收任务成果"); assert.equal(previews, 1); assert.equal(writes.length, 0);
   await c.click("确认保存"); assert.equal(writes.length, 1);
   assert.equal(writes[0].payload.confirmation_token, "generic-preview-token");
   assert.equal(writes[0].idempotency_key, genericCommand.idempotency_key);

@@ -106,6 +106,12 @@ def task_view(row, history):
                 "actor_id": str(value.actor_id),
                 "created_at": value.created_at.isoformat(),
                 "receipt_id": str(value.receipt_id),
+                "reason": (
+                    ((value.command or {}).get("envelope") or {}).get("payload")
+                    or (value.command or {}).get("payload")
+                    or {}
+                ).get("reason")
+                or "",
             }
             for value in history
         ],
@@ -202,20 +208,63 @@ def workspace(s, ctx, pid, project_id):
         )
     )
     times = s.scalar(select(func.work_execution_times(ctx.tenant_id, project_id)))
-    tasks = []
-    for pointer in pointers:
-        row = owner.retained(s, ctx, pid, s.get(WorkTaskVersion, pointer.version_id))
-        history = list(
-            s.scalars(
-                select(WorkTaskVersion)
-                .where(
-                    *scope,
-                    WorkTaskVersion.task_id == row.task_id,
-                )
-                .order_by(WorkTaskVersion.revision)
-            )
+    all_versions = list(
+        s.scalars(
+            select(WorkTaskVersion)
+            .where(*scope)
+            .order_by(WorkTaskVersion.task_id, WorkTaskVersion.revision)
         )
-        birth = s.get(Receipt, history[0].receipt_id)
+    )
+    version_by_id = {row.id: row for row in all_versions}
+    history_by_task: dict[UUID, list[WorkTaskVersion]] = {}
+    for row in all_versions:
+        history_by_task.setdefault(row.task_id, []).append(row)
+
+    current_rows = [version_by_id.get(pointer.version_id) for pointer in pointers]
+    commitment_rows = list(
+        s.scalars(
+            select(WorkCommitmentVersion)
+            .where(
+                WorkCommitmentVersion.tenant_id == ctx.tenant_id,
+                WorkCommitmentVersion.product_id == pid,
+                WorkCommitmentVersion.project_id == project_id,
+            )
+            .order_by(WorkCommitmentVersion.created_at, WorkCommitmentVersion.id)
+        )
+    )
+    update_rows = list(
+        s.scalars(
+            select(ProjectStatusUpdate)
+            .where(
+                ProjectStatusUpdate.tenant_id == ctx.tenant_id,
+                ProjectStatusUpdate.product_id == pid,
+                ProjectStatusUpdate.project_id == project_id,
+            )
+            .order_by(ProjectStatusUpdate.created_at.desc(), ProjectStatusUpdate.id.desc())
+        )
+    )
+    verified_receipts = owner.retained_batch(
+        s, ctx, pid, [*current_rows, *commitment_rows, *update_rows]
+    )
+    birth_receipt_ids = {
+        history_by_task[row.task_id][0].receipt_id
+        for row in current_rows
+        if row is not None and history_by_task.get(row.task_id)
+    }
+    missing_births = birth_receipt_ids - set(verified_receipts)
+    if missing_births:
+        for rec in s.scalars(
+            select(Receipt).where(
+                Receipt.tenant_id == ctx.tenant_id,
+                Receipt.id.in_(missing_births),
+            )
+        ):
+            verified_receipts[rec.id] = rec
+
+    tasks = []
+    for row in current_rows:
+        history = history_by_task.get(row.task_id, [])
+        birth = verified_receipts.get(history[0].receipt_id) if history else None
         authorship = None
         if birth and birth.agent_run_id:
             authorship = {
@@ -265,18 +314,9 @@ def workspace(s, ctx, pid, project_id):
             )
         )
     )
-    for row in s.scalars(
-        select(WorkCommitmentVersion)
-        .where(
-            WorkCommitmentVersion.tenant_id == ctx.tenant_id,
-            WorkCommitmentVersion.product_id == pid,
-            WorkCommitmentVersion.project_id == project_id,
-        )
-        .order_by(WorkCommitmentVersion.created_at, WorkCommitmentVersion.id)
-    ):
-        owner.retained(s, ctx, pid, row)
+    for row in commitment_rows:
         value = commitment_view(row, row.id in currents)
-        task = next((task for task in tasks if task["id"] == str(row.task_id)), None)
+        task = by_identity.get(str(row.task_id))
         if task and task["cancellation"] and row.id in currents and row.id not in fulfilled:
             value.update(
                 status="released_by_cancellation",
@@ -289,18 +329,7 @@ def workspace(s, ctx, pid, project_id):
             if reassigned:
                 value.update(status="released_by_reassignment", release=reassigned)
         commitments.append(value)
-    updates = []
-    for row in s.scalars(
-        select(ProjectStatusUpdate)
-        .where(
-            ProjectStatusUpdate.tenant_id == ctx.tenant_id,
-            ProjectStatusUpdate.product_id == pid,
-            ProjectStatusUpdate.project_id == project_id,
-        )
-        .order_by(ProjectStatusUpdate.created_at.desc(), ProjectStatusUpdate.id.desc())
-    ):
-        owner.retained(s, ctx, pid, row)
-        updates.append(update_view(row))
+    updates = [update_view(row) for row in update_rows]
     members = [
         {"id": str(person.id), "name": person.name, "can_write": grant.can_write}
         for person, grant in s.execute(

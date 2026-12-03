@@ -5,7 +5,7 @@ from typing import Literal
 from uuid import UUID
 
 from fastapi import Query
-from pydantic import Field
+from pydantic import Field, field_validator
 
 from pdos_next.core.database import tenant_session
 from pdos_next.core.schema_base import StrictModel
@@ -26,8 +26,15 @@ class DefinitionInput(StrictModel):
     timezone: str = Field(default=rules.DEFAULT_TIMEZONE, min_length=1, max_length=64)
     working_weekdays: list[int] = Field(min_length=1, max_length=7)
     entries: list[EntryInput] = Field(default=[], max_length=rules.MAX_ENTRIES)
-    reason: str = Field(min_length=1, max_length=200)
+    reason: str = Field(default="更新工作日历", min_length=1, max_length=200)
     request_key: UUID
+
+    @field_validator("reason", mode="before")
+    @classmethod
+    def _default_reason(cls, value):
+        if value is None or (isinstance(value, str) and not value.strip()):
+            return "更新工作日历"
+        return value
 
     def definition(self):
         return {

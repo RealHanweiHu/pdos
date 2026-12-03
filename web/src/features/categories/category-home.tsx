@@ -15,7 +15,7 @@ import { CompetitorCharts, RegulationCharts, VoiceCharts, competitorCoverage } f
 import { MarketImportSheet } from "@/features/categories/preproject/market-import-sheet";
 import type { MarketImportMode } from "@/lib/market-import";
 import { CategoryMetadataEditor } from "./category-metadata-editor";
-import { XiaopaiAccessRow } from "./xiaopai-access";
+import { XiaopaiAccessRow, type XiaopaiAccess } from "./xiaopai-access";
 import { CategoryMembersRow } from "./category-members";
 import { ScopeNotesSection } from "@/features/scope-notes/scope-notes-section";
 import { CategoryMaterialEditor, type MaterialContext } from "./category-material-editor";
@@ -94,6 +94,10 @@ export function CategoryHome({ categoryId, categoryName, categoryPurpose = "", c
   const [query, setQuery] = useState("");
   const [finding, setFinding] = useState(false);
   const [importing, setImporting] = useState<{ categoryId: string; api: Api; mode: MarketImportMode } | null>(null);
+  const [xiaopaiAccess, setXiaopaiAccess] = useState<XiaopaiAccess | null>(null);
+  const [accessVersion, setAccessVersion] = useState(0);
+  const [grantingPai, setGrantingPai] = useState(false);
+  const [grantError, setGrantError] = useState("");
   const importOpen = importing?.categoryId === categoryId && importing.api === api ? importing.mode : null;
   const panelId = useId();
   useEffect(() => {
@@ -120,10 +124,39 @@ export function CategoryHome({ categoryId, categoryName, categoryPurpose = "", c
   const viewError = view === "products" ? errors.products : view === "parameters" ? errors.parameters : view === "matrix" ? "" : errors.knowledge;
   const loading = view === "products" ? products === null : view === "parameters" ? parameters === null : view === "matrix" ? false : knowledge === null;
 
+  async function openPaiWithAccess(context: MaterialContext) {
+    setGrantError("");
+    if (xiaopaiAccess && !xiaopaiAccess.granted) {
+      if (xiaopaiAccess.can_manage && xiaopaiAccess.xiaopai_id) {
+        if (grantingPai) return;
+        setGrantingPai(true);
+        try {
+          await api(`v1/categories/${categoryId}/members`, {
+            principal_id: xiaopaiAccess.xiaopai_id,
+            expected_revision: xiaopaiAccess.category_revision,
+            idempotency_key: crypto.randomUUID(),
+            decision: "批准",
+            can_write: true,
+          });
+          setXiaopaiAccess(prev => prev ? { ...prev, granted: true, can_write: true, category_revision: prev.category_revision + 1 } : prev);
+          setAccessVersion(value => value + 1);
+        } catch (failure) {
+          setGrantError(failure instanceof Error ? failure.message : "自动授权小Pai 失败，请稍后重试。");
+          setGrantingPai(false);
+          return;
+        }
+        setGrantingPai(false);
+      } else {
+        setGrantError("当前品类尚未授权小Pai，请联系品类负责人一键授权后再使用。");
+        return;
+      }
+    }
+    onOpenPai(context);
+  }
   const materialKind: MaterialKind | null = view === "parameters" ? "parameter" : view === "competitor" || view === "voice" ? view : null;
-  const openPai = () => onOpenPai(materialKind ? { kind: materialKind, title: activeView.label, request: { id: crypto.randomUUID(), prompt: `请帮我整理${categoryName}的${activeView.label}，先核对已有资料和来源，再起草可编辑的资料；不确定的信息保留待补充。` } } : { kind: "category", title: categoryName, id: categoryId, draft: { name: categoryName, purpose: categoryPurpose }, request: { id: crypto.randomUUID(), prompt: `请读取${categoryName}现有的竞品、用户声音和规格字典，帮我完善品类资料。` } });
+  const openPai = () => void openPaiWithAccess(materialKind ? { kind: materialKind, title: activeView.label, request: { id: crypto.randomUUID(), prompt: `请帮我整理${categoryName}的${activeView.label}，先核对已有资料和来源，再起草可编辑的资料；不确定的信息保留待补充。` } } : { kind: "category", title: categoryName, id: categoryId, draft: { name: categoryName, purpose: categoryPurpose }, request: { id: crypto.randomUUID(), prompt: `请读取${categoryName}现有的竞品、用户声音和规格字典，帮我完善品类资料。` } });
   if (material?.categoryId === categoryId && material.api === api) return <div className={styles.page}><div className={styles.title}><p>{categoryName} / {material.kind === "parameter" ? "规格字典" : material.kind === "competitor" ? "竞品库" : "用户声音"}</p></div><CategoryMaterialEditor categoryId={categoryId} kind={material.kind} item={material.item} parameters={parameters ?? []} api={api} onClose={() => { setMaterial(null); onPaiContext?.(undefined); refresh(); }} onSaved={refresh} onOpenPai={onOpenPai} onContextChange={onPaiContext}/></div>;
-  const prepareProposal = () => onOpenPai({ kind: "proposal", title: `${categoryName} · 新提案`, draft: { category_name: categoryName, purpose: categoryPurpose, material_counts: { competitors: knowledge?.filter(item => item.kind === "competitor").length, voices: knowledge?.filter(item => item.kind === "voice").length, parameters: parameters?.length } }, request: { id: crypto.randomUUID(), prompt: "请先读取当前品类的竞品、用户声音和规格字典，结合主要场景起草一份私有立项提案。缺失信息先问我，提供可编辑候选，确认后保存。" } });
+  const prepareProposal = () => void openPaiWithAccess({ kind: "proposal", title: `${categoryName} · 新提案`, draft: { category_name: categoryName, purpose: categoryPurpose, material_counts: { competitors: knowledge?.filter(item => item.kind === "competitor").length, voices: knowledge?.filter(item => item.kind === "voice").length, parameters: parameters?.length } }, request: { id: crypto.randomUUID(), prompt: "请先读取当前品类的竞品、用户声音和规格字典，结合主要场景起草一份私有立项提案。缺失信息先问我，提供可编辑候选，确认后保存。" } });
   // PM4: the hand-written form sits beside the 小Pai entry; this opens the proposal page's own 新建提案 dialog.
   const createProposal = () => {
     window.history.pushState(null, "", `?${new URLSearchParams({ area: "category", category: categoryId, focus: "proposals", create: "proposal" })}`);
@@ -172,8 +205,9 @@ export function CategoryHome({ categoryId, categoryName, categoryPurpose = "", c
       <aside className={styles.side} aria-label="品类属性">
         <Prop label="负责人">{categoryOwner ? <Person name={categoryOwner}/> : <span className={styles.muted}>待确认</span>}</Prop>
         <Prop label="成员"><CategoryMembersRow key={`members:${categoryId}`} categoryId={categoryId} api={api}/></Prop>
-        <Prop label="小Pai"><XiaopaiAccessRow key={categoryId} categoryId={categoryId} api={api}/></Prop>
-        <p className={styles.sideNote}>客户的原始材料只留在各自的提案里，去掉客户信息后才能放进品类资料。</p>
+        <Prop label="小Pai"><XiaopaiAccessRow key={`${categoryId}:${accessVersion}`} categoryId={categoryId} api={api} onChange={setXiaopaiAccess}/></Prop>
+        {grantError && <p role="alert" className="text-xs text-destructive">{grantError}</p>}
+        <p className={styles.sideNote}>客户原件仅留在各自提案里。</p>
       </aside>
     </div> : <>
     <div className={styles.listToolbar}><span>{viewError || loading ? activeView.label : view === "parameters" ? `${parameters?.length ?? 0} 个参数` : view === "products" ? `${products?.length ?? 0} 个型号` : `${relevant.length} 条记录`}</span>{(view === "competitor" || view === "voice") && <label className={styles.withdrawnToggle}><input type="checkbox" aria-label="显示已撤回" checked={withdrawn} onChange={event => { setWithdrawn(event.target.checked); refresh(); }}/>显示已撤回</label>}<span className={styles.toolbarSpacer}/>{(view === "competitor" || view === "voice") && <Button variant="outline" size="xs" onClick={() => setImporting({ categoryId, api, mode: view })}><FileArrowUp aria-hidden="true"/>导入 CSV/XLSX</Button>}<Button variant="ghost" size="xs" onClick={openPai}><Sparkle/>小Pai新增</Button><label className={styles.search}><MagnifyingGlass size={14} aria-hidden="true"/><input type="search" aria-label={`搜索${activeView.label}`} placeholder="搜索资料" value={query} onChange={event => setQuery(event.target.value)}/></label>{materialKind && <Button size="xs" variant="outline" onClick={() => setMaterial({ categoryId, api, kind: materialKind, item: null })}><Plus/>新增{materialKind === "parameter" ? "参数" : materialKind === "competitor" ? "竞品" : "声音"}</Button>}</div>
@@ -187,7 +221,7 @@ export function CategoryHome({ categoryId, categoryName, categoryPurpose = "", c
       </button></li>)}</ul> : <p className={styles.empty}>还没有型号。</p> : view === "parameters" ? parameters?.length ? <ul className="workspace-rows" aria-label="规格参数">{parameters.filter(item => `${item.name} ${item.key}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).map(item => <li key={`${item.parameter_id}:${item.version}`} className="workspace-row" data-static="">
         <span className="workspace-row-main"><span className="workspace-row-title" title={`版本 v${item.version}`}>{item.name}</span><span className="workspace-row-sub">{item.standard_condition ? `标准工况：${item.standard_condition}` : "标准工况未登记"}</span></span>
         <span className="workspace-row-meta">{knowledge && <span className={styles.coverage} title="有这个参数数据的竞品数">竞品 {coverage.get(item.parameter_id) ?? 0}</span>}<span className="workspace-chip">{typeLabels[item.value_type] ?? item.value_type}</span><span className={`${styles.unit} ${styles.mono}`}>{item.unit ?? "无单位"}</span><Button size="xs" variant="ghost" onClick={() => setMaterial({ categoryId, api, kind: "parameter", item })}>编辑</Button></span>
-      </li>)}</ul> : <p className={styles.empty}>规格字典列出比较产品用的参数和测试口径，提案里的关键规格从这里选。还没有参数，可以让小Pai 按竞品资料起草，核对后保存。</p> : relevant.length === 0 ? <p className={styles.empty}>还没有{activeView.label}记录。这里沉淀本品类的共享资料，用于起草提案和规格对标；可以让小Pai 起草并核对保存，或由{categoryOwner ? `品类负责人 ${categoryOwner}` : "品类负责人"}维护。</p> : view === "competitor" ? <div className={styles.scroll}><table className={`${styles.table} ${styles.competitors}`}><thead><tr><th>竞品</th><th>品牌 / 场景</th><th>数据类型</th><th>报价</th><th>来源</th><th><span className="sr-only">操作</span></th></tr></thead><tbody>{relevant.map((item, index) => {
+      </li>)}</ul> : <p className={styles.empty}>还没有规格参数，可点上方新增或让小Pai 起草。</p> : relevant.length === 0 ? <p className={styles.empty}>还没有{activeView.label}记录，可点上方新增或让小Pai 起草。</p> : view === "competitor" ? <div className={styles.scroll}><table className={`${styles.table} ${styles.competitors}`}><thead><tr><th>竞品</th><th>品牌 / 场景</th><th>数据类型</th><th>报价</th><th>来源</th><th><span className="sr-only">操作</span></th></tr></thead><tbody>{relevant.map((item, index) => {
         const id = item.id ?? String(index), opened = inspection?.categoryId === categoryId && inspection.api === api && inspection.id === id;
         const prices = rows(item.content.prices), kinds = [...new Set([...rows(item.content.metrics), ...rows(item.content.features)].map(row => natureLabels[text(row.nature)] ?? "未知"))];
         return <Fragment key={id}><tr><td><button type="button" className={styles.recordTitle} aria-expanded={opened} aria-controls={`${panelId}-${index}-details`} onClick={() => setInspection(opened ? null : { categoryId, api, id })}>{text(item.content.model, text(item.content.brand))}<ArrowUpRight size={12}/></button></td><td>{text(item.content.brand)}{item.content.scenario ? ` · ${text(item.content.scenario)}` : ""}</td><td>{kinds.join(" / ") || "未知"}</td><td className={styles.mono}>{prices.length ? `${text(prices[0].amount, "价格未知")} ${text(prices[0].currency, "币种未知")}${prices.length > 1 ? ` 等 ${prices.length} 条` : ""}` : "价格未知"}</td><td><span className={styles.sourceStatus} data-warning={Boolean(item.source_changes?.length)}>{sourceLabel(item)}</span></td><td className={styles.actionCell}><Button size="xs" variant="ghost" disabled={!item.content || !!item.source_changes?.length} onClick={() => setMaterial({ categoryId, api, kind: "competitor", item })}>{withdrawn ? "查看与恢复" : "编辑"}</Button></td></tr>

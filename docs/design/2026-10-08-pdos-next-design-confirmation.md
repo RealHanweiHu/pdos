@@ -3482,3 +3482,92 @@ P206 将主循环固定在标准档，日常问答和跨资料分析因而争用
 - 不改变：不可协商项 1–7 中的核心红线（`CORE_T2_OPERATIONS` 仍须具名预览审批、AI 身份对业务表零直写且永不获 T2 执行权、RBAC 与品类/型号/私有受众隔离、AI 署名与整 run 撤回、不覆盖人工值、数据库审计与回执不变量）。
 - 影响：`server/pdos_next/core/{command_handlers.py,service.py,clock.py}`，`server/pdos_next/agent/domain_bindings/{private_drafts.py,execution.py,host.py,tools.py}`，`server/pdos_next/agent/governance/{policy.py,skill_qualification.py,skill_quality.py,skill_management.py,budget_management.py,skill_quality_records.py}`，`server/pdos_next/agent/subtasks/mcp_management.py`，`server/pdos_next/domain/automations/{service.py,runtime.py}`，`server/pdos_next/domain/projects/work/{changes.py,rules.py,service.py}`，`server/pdos_next/integrations/dingtalk/guards.py`，以及 `web/src/features/{xiaopai/candidate-undo.tsx,projects/thread-cards.tsx,categories/proposals/proposal-create-form.tsx,settings/model-configuration/agent-skills.tsx}`。
 - 判据：无库单测与隔离 PG 集成用例覆盖单步人操作自动消费证明、核心 T2 仍拒无 token、免资格草稿 T0 扩面与 P235 多档路由共享资格、MCP 只读连接器直通与写入强拦、任务改派自动应用与 `assigned` 直接开工、自动化与钉钉私聊 T0 放行/群聊拦写，以及对应前端单测通过。
+
+<a id="p242"></a>
+
+### P242 交互走查全量收口（2026-11-30 走查报告 P0–P2 共 14 项，2026-12-01 定，按用户本次明确要求）
+
+- 起因：2026-11-30 现网交互走查指出 14 项过度设防与信息过载问题（P0 6 项、P1 6 项、P2 2 项）：品类草案确认卡片被底部输入框遮挡、G0 无第二评审人只禁用不给邀请/一人试点自评出路、起步清单与品类小Pai 授权/默认技能脱节、推荐 NPI 框架发布仍须必填办理说明、问小Pai 首个 NPI 缺什么不主动带出系统就绪缺口、待办在列表/角标/泳道/收件箱及对话跳转不一致、首页被两份起步清单与操作步骤占满、文案偏内部、多主按钮与上市日期按钮抢视觉、空提案摊开空页签与 0 项目驾驶舱铺全零仪表盘、技能页目录墙与个人偏好长页、价格带与矩阵细节、favicon/快捷键/技术版本号与角色目录收敛。
+- 决定：
+  1. **P0 主路径打通**：
+     - 小Pai 品类草案待确认时，在底部输入区上方固定置顶显示「查看 / 编辑 / 确认草案」操作条，不再被禁用输入框遮挡；
+     - G0 评审：品类内仅有负责人 1 名产品经理时（或试点租户）允许带审计标记的临时自评；无第二评审人时，弹窗同时提供「去邀请同事」主按钮（带返回原提案路径）；
+     - 推荐 NPI 框架发布：`work.framework.draft` / `work.framework.publish` 的 `reason` 改为可选并带默认说明，推荐预设支持一键直接发布，其余行业预设默认折叠；
+     - 品类页未授权小Pai 时不再显示假入口，而是提供一键授权并直接对话；技能设置按「建议开启 / 已启用 / 其他技能」分组并提供「一键开启试点技能包」；
+     - `my_work.read(queue="all")` 在无项目或存在未完成起步阻塞时自动附带系统就绪缺口（框架、评审人、小Pai 授权、资料库、技能），小Pai 直接基于真实状态给下一步；
+     - 待我处理泳道合并 `waitingRuns` 与 `listedDecisionRuns` 使列表/角标/泳道/收件箱一致；修复「在对话中查看」对个人与品类运行的统一跳转打开。
+  2. **P1 信息克制与单主操作**：首页起步收敛为顶部单一「下一步」行动条（完整起步项与指南收进折叠/帮助），去行内「查看操作步骤」与内部术语，收件箱与候选卡点名具体待确认事项；每屏保留单一主按钮，提案上市日期改用中文 `YYYY-MM-DD` 随改自动保存；空草稿提案收起空次级页签、0 项目驾驶舱显示一句空状态与「去立项提案」；个人偏好不常用区默认收折；品类价格带补币种、修正矩阵病句。
+  3. **P2 细节打磨**：补齐 `web/src/app/icon.svg` 消除 favicon 404；页头快捷键按系统显示 `⌘K` / `Ctrl+K`；小Pai 侧栏对业务用户隐藏 `0.5.0-draft` 等技术版本号；角色目录与预设按当前试点把高频项置顶、其余收折。
+- 不改变：不可协商项 1–7、核心 T2 具名审批边界（G0 决定与生产发布仍留完整审计回执）、RBAC 权限隔离。
+- 影响：`server/pdos_next/domain/projects/npi/catalog.py`、`server/pdos_next/domain/categories/preproject/{api.py,service.py}`、`server/pdos_next/agent/domain_bindings/personal_work_reads.py`、`web/src/app/icon.svg` 及对应前端页面与测试。
+- 判据：Ruff/ESLint/TypeScript 0 错，后端契约与单测通过，前端受影响组件测试全过。
+
+<a id="p243"></a>
+
+### P243 允许产品经理自主创建品类（2026-12-01 定，按用户明确要求）
+
+- 起因：后端 `POST /v1/categories/preview`、`POST /v1/categories` 与 `GET /v1/category-seeds/{seed_key}` 已允许租户内在职人工成员直接创建品类并成为品类负责人，但前端两处把产品经理挡在自主创建之外：①「产品」页顶部「创建品类」按钮只能跳小Pai引导对话，没有手动填表直建入口；② 个人岗位设为产品经理（`preferences.role === "product"`）但名下尚无任何品类时，侧栏与 `⌘K` 隐藏「产品」与「创建品类」入口，无法自己建首个品类。另现网 Docker 镜像 `infra/docker/server.Dockerfile` 漏打包 `docs/design/category-seeds/`，导致线上加载官方品类种子报 `FileNotFoundError`。
+- 决定：
+  1. **产品经理自主建品类表单**：新增 `web/src/features/categories/create/manual-category-create-form.tsx`，在「产品 → 品类」列表页点击「创建品类」弹出对话框（与「新建提案」一致）：顶部保留「与小Pai 一起创建品类」快捷入口，下方提供直接手填表单（支持空白起步或加载官方种子模板 `auto-tire-inflator` / `bicycle-pump`，自动生成/校验合法品类标识键 `key`，保留 T1 预览确认、`deidentified_confirmed` 与默认不勾选的 `allow_xiaopai` P125 边界），创建成功后刷新列表并直接进入新品类主页。
+  2. **0 品类产品经理入口可见**：当用户已持有任一品类 `product_management` 权限，或在个人偏好中选择产品经理岗位（`role === "product"`）时，侧栏显示「产品」入口、`?area=category` 允许打开空品类目录页自行创建首个品类、`⌘K` 显示「创建品类」命令；未选产品经理且无产品管理权限的普通成员保持原隔离行为不变。
+  3. **后端镜像补齐品类种子**：`infra/docker/server.Dockerfile` 增加 `COPY docs/design/category-seeds /app/docs/design/category-seeds`，确保线上官方种子导入可用。
+- 不改变：不可协商项 1–7、品类创建 T1 预览确认与幂等回执、`allow_xiaopai` 默认不勾选（P125）、服务器对品类边界与权限的唯一判定权、非产品经理且无授权成员的隔离显示。
+- 影响：`infra/docker/server.Dockerfile`、`web/src/features/categories/create/manual-category-create-form.tsx`、`web/src/features/categories/category-workspace.tsx`、`web/src/features/shell/{app-shell.tsx,object-search.tsx,lib/command-palette.ts,lib/shell-preferences.ts}` 及对应前端测试。
+- 判据：前端 TypeScript / ESLint / 单测（含手动创建品类 T1 预览确认与 0 品类产品经理入口用例）全部通过。
+
+<a id="p244"></a>
+
+### P244 允许产品经理自己通过提案，取消品类与提案相关强制评审（2026-12-02 定，按用户明确要求）
+
+- 起因：当前系统仍把「立项提案必须由第二位产品经理评审（非试点禁止自评）」与「品类创建必须先预览再二次确认、且起步清单强制要求安排第二位立项评审人」作为硬门槛，导致产品经理即使本人持有当前品类产品管理权限也无法自主通过自己的提案，且手动建品类与品类管理仍存在多余的评审/二次核对步骤。另 P242 放开单人产品经理自评时未同步修改 PostgreSQL 触发器 `guard_g0_pilot_self_review()`、`m3_reviewer()` 与 `m3_atom_guard()`，非试点租户在数据库层仍会被拦截。
+- 决定：
+  1. **允许产品经理自己通过立项提案（不再强制第二评审人，不限试点租户）**：
+     - **数据库迁移 `s0_0966`**：更新 `guard_g0_pilot_self_review()`、`m3_reviewer(uuid,uuid,uuid)` 与 `m3_atom_guard()`，移除 `reviewer_id = owner_id` / `decided_by = owner_id` 对 `tenant_pilot_admissions` 的限制；仍严格保留「具名在职人类（`scope_actor() = scope_requester() = reviewer`）且持有本品类当前有效 `product_manager` 权限」及全部收据/结果原子提交不变量（AI 永不可自行通过提案）。
+     - **后端领域与待办**：`preproject/service.py` 中 `self_review_allowed()` 校验负责人具备本品类有效 `product_manager` 权限即允许自主通过（不再因存在其他产品经理或非试点而拒绝）；`preproject/api.py` `proposal_participants` 对具 `product_manager` 权限的负责人始终返回 `reviewer_eligible: true`、`solo_self_review: false`；`my_work/attention_decisions.py` 移除非试点拦截本人 G0 待办的阻塞规则。
+     - **前端提案页一站式「通过提案」**：`proposal-document.tsx` 中，当负责人本人具备产品管理权限且提案处于 `draft` / `returned` 状态时，主按钮直接提供「通过提案」，打开后默认展示「直接通过并立项」表单（预填型号名、项目名、项目负责人及默认理由，保留可选「改交同事评审」切换），点击一次「通过并立项」即顺序完成固定提交（`proposal.g0.submit` 单步）与服务器预览确认/批准（`proposal.g0.decide`），保留完整 `ProposalSubmission`、`ProposalDecision`、审计回执与项目/定义创建不变量。
+  2. **品类取消相关评审与冗余确认**：
+     - **品类创建单步直达**：`category_creation.py` `create()` 在具名人类本人直接创建品类（无 `prepared_by_run_id` 且未传 `confirmation_token`）时，在同一事务内自动生成并消费 `CategoryCreationConfirmation` 证明后直接写入，完全兼容仍先调 `POST /v1/categories/preview` 的调用方及小Pai 草案流，并保持数据库 `xmin` 证明触发器完整；`manual-category-create-form.tsx` 取消「预览并创建 → 确认创建品类」二步核对，改为一键「创建品类」直达 `POST /v1/categories`。
+     - **取消品类成员与起步清单的评审门槛**：`getting_started.py` 移除管理员起步中的 `g0_reviewer`（「安排立项评审人」）步骤及 `readiness_snapshot` 中关于「缺少第二位 G0 评审人」的阻塞提示；`_reviewer_available` 只要负责人具备本品类产品管理权限即就绪；更新 `category-members.tsx`、`getting-started-manual.ts` 及 `proposal-document.tsx` 文案，不再提示需要第二位产品经理评审。
+- 不改变：不可协商项 1–7 中的核心红线（AI 身份对业务表零直写、永不获 T2 / G0 批准权；非产品经理仍不可擅自通过提案；品类与私有提案受众隔离；数据库审计、收据与结果原子提交不变量）。
+- 影响：`server/migrations/versions/s0_0966_pm_self_approve_proposal.py`、`server/pdos_next/domain/categories/preproject/{service.py,api.py,category_creation.py}`、`server/pdos_next/domain/my_work/{attention_decisions.py,getting_started.py}`、`web/src/features/categories/preproject/proposal-document.tsx`、`web/src/features/categories/create/manual-category-create-form.tsx`、`web/src/features/categories/category-members.tsx`、`web/src/lib/getting-started-manual.ts` 及对应前后端测试。
+- 判据：Ruff/ESLint/TypeScript 0 错，后端单测及受影响前端组件测试通过（如有隔离 `TEST_DATABASE_URL` 则覆盖 `s0_0966` 往返与非试点 PM 自主通过提案、单步建品类集成测试）。
+
+<a id="p245"></a>
+
+### P245 2026-12-02 现网双报告 Wave 1 阻断止血、入口直达与治理减负（2026-12-02 定，按用户批准方案执行）
+
+- 起因：2026-12-02 两份现网走查报告（7 页角色体验报告 + 20 页 W13 全流程报告）与阶段 4 实测暴露 9 项 P0 阻断与核心体验断点：① `freeze.material()` 向 `maturity()` 构造规格条目时漏传 `item_id`，导致含 `expert_pending`/`unknown` 规格的项目在「阶段与门禁」页 500 且项目内小Pai 4/4 次调用 `work.specification.read` 均以 `INTERNAL_ERROR` 中断；② 私有项目中执行人直接登记依据默认仅本人可见，项目经理验收/退回/发周报时自动继承该来源遭 `403 SOURCE_UNAVAILABLE` 并误清草稿；③ P241 `assigned → in_progress` 直接开工在同事务写入两条版本，被 `assert_work_task` 触发器拒绝；④ 任务命令强制来源与理由、人工分派强卡角色、开户默认非产品管理；⑤ 进入项目默认落到任务列表而非概览，我的工作与概览「去办理」不打开对应任务抽屉；⑥ 时区/问候语/计数/日期多处口径分裂；⑦ 小Pai「让小Pai拆解」只开通用对话、确认卡页脚文案误写“提问”、失败卡不显示运行编号且误导重发。
+- 决定：
+  1. **规格冻结 500 根因修复与降级加固（W13-02 / W13-04）**：`freeze.material()` 构造 `maturity` 输入时补齐 `item_id`，`views.required_dispositions()` 对缺失 `item_id` 兜底取 `content.key`；新增 `freeze.readable_material()` 在门禁页与小Pai 只读工具中将非预期异常记脱敏日志并转为可读 503（不拖垮整轮小Pai 问答，仍遵守 worker 错误路径零 LLM）；`run_failure.describe()` 返回 `run_id` 并将 `INTERNAL_ERROR` 文案改为诚实提示（`retry=False`）。
+  2. **跨角色交接治理减负与直接开工迁移（W13-01 / W13-21 / P0-4）**：
+     - `projects/work/schemas.py`：任务/承诺/周报的 `sources` 默认空、`reason` 缺省 `"页面办理"`，去掉新建任务/已提供成果/周报的强制原件门槛；**退回 (`review.decision == "returned"`) 仍强制写明原因**；凡显式传入的 `sources` 仍严格校验原件与版本可见性。
+     - `projects/work/rules.py` + `service.py`：人工分派仅校验品类可写与项目团队成员（角色改作提示，自动分派仍须唯一角色成员）；`work.task.start` 原生支持从 `assigned` 或 `accepted` 单版本直接进入 `in_progress`（移除双版本 `auto_accept_if_assigned`）。
+     - **Alembic 迁移 `s0_0967`**：更新 `work_task_versions` / `work_commitment_versions` / `project_status_updates` 来源检查约束与 `assert_work_task_g0_source` 允许空 `sources`/`reads`；更新 `assert_work_task` 允许 `v.action='start' AND prior.state IN ('assigned','accepted')`。
+     - 前端 `work-source-picker.tsx` 默认品类可见、`project-work.tsx` 验收与周报不再继承执行人来源且来源类 403 保留草稿、单步提交并展示分派/提交说明及明确结果提示、`settings/accounts.tsx` 开户默认勾选产品管理。
+  3. **入口直达与单一事实源（报告 A P0-1~P0-5 / P1）**：
+     - 项目默认视图改为 **`now`（概览）**；我的工作/概览/任务行双向透传并同步 `&task=<id>` 直达具体事项抽屉。
+     - 统一本地/台北时区问候语与日期格式化、去掉误导性 `(UTC)` 标注；消除项目集驾驶舱风险 0 vs 1、英文 `UNKNOWN`、“状态更新缺失 0”与“还没有状态更新”矛盾；修正收件箱“完善产品定义”落地页、全部提案面包屑与筛选、起步清单“设状态更新周期”入口、已通过提案可见性提示及离项目残留 `category=`。
+     - 「让小Pai拆解」携带当前任务/阶段结构化拆解提示；展开小Pai 工作区时切至 `?area=pai`；小Pai 确认卡防遮挡并修正页脚文案。
+- 不改变：不可协商项 1–7、核心 T2（G0 决定、正式发布、放行、外发、客户承认）具名预览审批、AI 身份对业务表零直写与永不获 T2、数据库审计/回执/幂等不变量、显式引用原件的受众与安全扫描校验。
+- 影响：`server/migrations/versions/s0_0967_wave1_work_relief_and_direct_start.py`、`server/pdos_next/domain/categories/products/freeze.py`、`server/pdos_next/domain/categories/preproject/views.py`、`server/pdos_next/domain/projects/{api.py,work/{models.py,schemas.py,rules.py,service.py}}`、`server/pdos_next/agent/{domain_bindings/project_object_reads.py,session/run_failure.py}` 及对应前端页面与测试。
+- 判据：Ruff/ESLint/TypeScript 0 错，后端契约与受影响单测通过，前端受影响组件测试与 `pnpm build` 通过。
+
+<a id="p246"></a>
+
+### P246 2026-12-02 现网双报告 Wave 2–4：首屏提速、可见性与流转闭环、现代设计减负及小Pai 团队可撤回 T0（2026-12-02 定，按用户 `/goal 完成所有wave` 实施）
+
+- 起因：继 Wave 1 清零 P0 阻断后，双报告仍存在三类影响真实试点采纳的问题：① 首屏性能慢（`project-work` 逐任务执行 `Receipt/Audit/Outbox/RequestKey` N+1 校验，单页触发百余条串行 SQL；`/personal/boards` 串行拉取队列）；② G0 批准后无私有来源的项目默认不向管理员/品类负责人开放读受众，导致驾驶舱组合不全；G0 遗留项与项目问题缺少指派/期限/收件箱通知；Build 准备单页堆叠 100+ 字段；未登录深链落 404 且文件页残留“演练”文案；③ 概览未突出上市窗口冲突、动态混入小Pai 运行噪声、提交成果默认“尚缺”且露出 JSON、设置页技能未按业务域分组、矩阵价格拖尾零、空列表显示分页、小屏布局受压；④ 团队内高频可撤回任务动作（建任务、分派、编辑调整）仍需逐次过 10–20 案例资格门禁。
+- 决定：
+  1. **Wave 2（性能、可见性与流程闭环）**：
+     - **SQL 批量校验与并行看板（P1-9）**：在 `implementation_owner.py` 新增 `common_group_batch()`、在 `projects/work/owner.py` 新增 `retained_batch()`，将 `projects/work/views.py:workspace()` 的任务/承诺/周报完整一致性校验合并为 O(1) 批量 `IN` 查询（不削弱任何摘要、Receipt、Audit、Outbox、RequestKey 校验）；`my_work/boards.py` 并行执行 4 组独立只读队列。
+     - **零私有来源项目对管理层可读（P1-2）**：`preproject/materialize.py` 在 `proposal.private_source_count == 0` 时，将本品类负责人与有效管理员加入 `products / definition_revisions / projects` 读受众（不扩大 `register_g0` 项目团队，不触碰任何私有来源或提案可见性不变量）。
+     - **G0 遗留项与项目问题通知闭环（P1-3 / P1-11）**：G0 规格遗留项生成可读标题（`确定{参数}目标值（G0 遗留）`）并写入收件箱通知 `g0.open_item.assigned`；`projects/tracking.py` 与 `project-tracking.tsx` 扩展可选 `assignee_id`、`due_date`、`related_object` 并向处理人与项目负责人发送 `issue.reported` 通知；概览区分「项目问题」与「风险」。
+     - **Build 4 步向导与深链登录恢复（P1-10 / P1-12）**：`build-preparation.tsx` 改为 4 步向导并置顶前置检查；新增 `web/src/app/not-found.tsx` 与 `app-shell.tsx` 保留 `?next=` 登录回跳；移除文件上传页“演练”文案。
+  2. **Wave 3（现代设计减负、去工程感与快路径）**：
+     - **概览与任务抽屉（P2-1 / P2-2）**：`project-overview.tsx` 新增「目标上市窗口 vs 计划预测完工」冲突高亮与待办汇总；`project-activity.tsx` 概览紧凑态默认聚焦业务动态；`project-work.tsx` 提交成果默认“已提供”、折叠时间/时区并隐藏原始 JSON 输入框。
+     - **全局去工程感与细节一致（P2-3 ~ P2-7）**：`agent-skills.tsx` 按业务域分组并将技术细节收进「高级与审计」；`platform-settings.tsx` 默认避开空的「默认试点品类」；`original-security.ts` 区分只读失败文案；`category-matrix.tsx` 去除价格尾随零并汉化价格类型；空列表隐藏分页；待承接任务归入「要我干活」；补齐 `<768px` 移动端适配与底部留白；`quick-status.tsx` 区分下一门禁与预计完工并规范“数据截至”时间戳。
+  3. **Wave 4（小Pai 团队可撤回 T0 封闭白名单，P2-8）**：
+     - 在 `server/pdos_next/agent/domain_bindings/private_drafts.py` 登记封闭清单 `TEAM_REVERSIBLE_T0_OPERATIONS = {"work.task.create", "work.task.assign", "work.task.revise"}` 与 `team_reversible_t0_eligible()`：仅限交互式主会话（禁止自动化触发、禁止隔离子任务）、项目处于 `active` 且发起人为服务器查实的该项目负责人或有效团队成员、`work.task.revise` 仅允许 `action == "edit"`（`cancel`/`split`/`merge` 仍须人工二次确认）、并继续受技能开关/资格撤销/质量暂停及 D725 撤回修改率阈值约束，全量可由 `ai.run.revert` 撤回。`command_handlers.py` 中 `work.task.assign` / `work.task.revise` 的基础档位保持 `T1` 不变，确保自动化与钉钉直聊守卫不被放宽。
+- 不改变：不可协商项 1–7、所有 T2 具名审批/发布/外发红线、AI 对业务表零直写、私有来源受众隔离、数据库审计与回执原子性。
+- 影响：`server/pdos_next/{domain/change/implementation_owner.py,domain/projects/{work/{owner.py,views.py},tracking.py},domain/my_work/{boards.py,notifications/service.py},domain/categories/preproject/materialize.py,agent/domain_bindings/{private_drafts.py,execution.py}}`、`web/src/{app/not-found.tsx,features/...}` 及新增专项单测。
+- 判据：Ruff/ESLint/TypeScript 0 错，后端契约、P246 专项单测与既有单测通过，前端受影响与全量单测及 `pnpm build` 通过。

@@ -213,11 +213,6 @@ STEP_HOW: dict[str, tuple[str, ...]] = {
         "勾选同事要加入的品类和权限等级（只读 / 可编辑 / 产品管理）。",
         "把链接发给同事，对方自助注册后即可进入对应品类并获得默认预算。",
     ),
-    "g0_reviewer": (
-        "打开目标品类，进入「成员」面板。",
-        "为另一位负责立项把关的同事勾选「产品管理」并具名保存。",
-        "之后产品经理提交 G0 评审时，即可选择该同事具名拍板。",
-    ),
     "category_materials": (
         "点「问小Pai」或打开品类页的竞品库、用户声音与规格字典。",
         "让小Pai 调研公开竞品并核对原文来源，或手动录入已有资料。",
@@ -225,13 +220,12 @@ STEP_HOW: dict[str, tuple[str, ...]] = {
     ),
     "first_proposal": (
         "点「新建提案」，选「与小Pai 一起起草」或直接手动新建。",
-        "新提案默认仅自己可见；核对来源、待定规格和方案取舍后一次确认保存。",
-        "需要同事评审或协作时再点「共享」，定稿后提交 G0。",
+        "新提案默认仅自己可见；核对来源、待定规格和方案取舍后保存。",
+        "需要同事协作时可点「共享」，定稿后产品经理本人可直接通过立项。",
     ),
     "first_g0_submit": (
-        "打开草稿提案，确认已有至少两种方案（或写明理由）及关键规格说明。",
-        "点「提交 G0 立项评审」，选择另一位有产品管理权限的评审人。",
-        "评审人「具名决定」批准后，系统会自动创建项目与首版立项定义。",
+        "打开草稿提案，确认已写明为什么值得做及关键规格说明。",
+        "有本品类产品管理权限时，点「通过提案」即可直接批准立项并建项目；也可按需改交同事评审。",
     ),
     "project_plan": (
         "打开本项目的「计划」页，点「一键采用品类标准计划」或载入骨架微调。",
@@ -290,19 +284,14 @@ def _step(key, title, why, state, *, reason=None, action=None, pai=None, pai_rea
 
 
 def _reviewer_available(session, ctx, proposal):
-    """Mirror of the G0 participants rule (P27): another product manager, or pilot self-review."""
-    from pdos_next.agent.governance.skill_qualification import is_pilot
-
-    if is_pilot(session, ctx.tenant_id):
-        return True
+    """P244: any active human product manager in the category (including owner) may approve."""
     at = now()
     rows = session.execute(
         select(Principal, Grant)
         .join(Grant, (Grant.tenant_id == Principal.tenant_id)
               & (Grant.principal_id == Principal.id))
         .where(Grant.tenant_id == ctx.tenant_id, Grant.category_id == proposal.category_id,
-               Grant.product_manager.is_(True), Principal.kind == "human",
-               Principal.id != proposal.owner_id)
+               Grant.product_manager.is_(True), Principal.kind == "human")
     ).all()
     return any(authority_current([(person, grant)], at) for person, grant in rows)
 
@@ -352,18 +341,6 @@ def admin_track(session, ctx, person, access, *, administrator, pai_status):
             ))
         )))
 
-    focus = access[0][0] if access else None
-    pm_count = 0
-    if focus is not None:
-        pm_rows = session.execute(
-            select(Principal, Grant)
-            .join(Grant, (Grant.tenant_id == Principal.tenant_id)
-                  & (Grant.principal_id == Principal.id))
-            .where(Grant.tenant_id == ctx.tenant_id, Grant.category_id == focus.id,
-                   Grant.product_manager.is_(True), Principal.kind == "human")
-        ).all()
-        pm_count = sum(1 for p, g in pm_rows if authority_current([(p, g)], at))
-
     steps = [
         _step(
             "pai_ready", "确认小Pai 可用",
@@ -396,27 +373,6 @@ def admin_track(session, ctx, person, access, *, administrator, pai_status):
             "生成团队邀请链接或单人邀请，同事加入后即可按品类权限协作。", "ready",
             action={"href": _href(area="settings", settings="accounts"), "label": "去邀请同事"},
         ))
-
-    if pm_count >= 2:
-        steps.append(_step("g0_reviewer", "安排立项评审人",
-                           "G0 立项评审需要由另一位有产品管理权限的同事具名批准（P27）。", "done"))
-    elif human_count < 2:
-        steps.append(_step(
-            "g0_reviewer", "安排立项评审人",
-            "G0 立项评审需要由另一位有产品管理权限的同事具名批准（P27）。",
-            "waiting", reason="先邀请至少一位同事加入工作区，再为其授予产品管理权限。",
-        ))
-    elif focus is not None:
-        steps.append(_step(
-            "g0_reviewer", "安排立项评审人",
-            "G0 立项评审需要由另一位有产品管理权限的同事具名批准（P27）。", "ready",
-            action={"href": _href(area="category", category=str(focus.id)),
-                    "label": "打开品类成员"},
-        ))
-    else:
-        steps.append(_step("g0_reviewer", "安排立项评审人",
-                           "G0 立项评审需要由另一位有产品管理权限的同事具名批准（P27）。",
-                           "waiting", reason="先创建或加入一个品类，再安排评审人。"))
     return {"key": "admin", "title": TRACK_TITLES["admin"], "steps": steps}
 
 
@@ -504,28 +460,36 @@ def product_track(session, ctx, person, access, *, pai_ready=True):
         ),
     ]
     if submitted:
-        steps.append(_step("first_g0_submit", "提交 G0 立项评审",
-                           "评审人具名批准后才会建项目。", "done"))
+        steps.append(_step("first_g0_submit", "通过立项提案",
+                           "批准立项后会自动建立项目与首版定义；产品经理本人可直接通过。", "done"))
     else:
         pending = next((row for row in proposals if row.status in {"draft", "returned"}), None)
         if pending is None:
-            steps.append(_step("first_g0_submit", "提交 G0 立项评审",
-                               "评审人具名批准后才会建项目。", "waiting",
-                               reason="先起草一份立项提案。"))
+            steps.append(
+                _step(
+                    "first_g0_submit",
+                    "通过立项提案",
+                    "批准立项后会自动建立项目与首版定义；产品经理本人可直接通过。",
+                    "waiting",
+                    reason="先起草一份立项提案。",
+                )
+            )
         elif not _reviewer_available(session, ctx, pending):
             category = next((c for c, _ in access if c.id == pending.category_id), None)
             owner_is_me = category is not None and category.owner_id == person.id
             steps.append(_step(
-                "first_g0_submit", "提交 G0 立项评审", "评审人具名批准后才会建项目。", "waiting",
-                reason=("立项评审要由本品类另一位有产品管理权限的同事做。"
-                        + ("你是品类负责人，可以在品类成员里为同事授权。" if owner_is_me
-                           else "请品类负责人在品类成员里为同事授权。")),
+                "first_g0_submit", "通过立项提案",
+                "批准立项后会自动建立项目与首版定义；产品经理本人可直接通过。", "waiting",
+                reason=("需要本品类具备产品管理权限的成员通过提案。"
+                        + ("你是品类负责人，可以在品类成员里配置权限。" if owner_is_me
+                           else "请品类负责人在品类成员里为你开通产品管理权限。")),
                 action={"href": _href(area="category", category=str(pending.category_id)),
                         "label": "打开品类成员"} if owner_is_me else None,
             ))
         else:
             steps.append(_step(
-                "first_g0_submit", "提交 G0 立项评审", "评审人具名批准后才会建项目。", "ready",
+                "first_g0_submit", "通过立项提案",
+                "批准立项后会自动建立项目与首版定义；产品经理本人可直接通过。", "ready",
                 action={"href": f"/categories/{pending.category_id}/proposals/{pending.id}",
                         "label": "打开提案"},
             ))
@@ -545,7 +509,6 @@ def project_owner_track(session, ctx, person, access, *, administrator=False):
     plan_href = _project_href(focus.id, focus.category_id, focus.product_id, "plan")
     team_href = _project_href(focus.id, focus.category_id, focus.product_id, "team")
     tasks_href = _project_href(focus.id, focus.category_id, focus.product_id, "tasks")
-    now_href = _project_href(focus.id, focus.category_id, focus.product_id, "now")
 
     has_plan = bool(session.scalar(select(exists().where(
         PlanRevision.tenant_id == ctx.tenant_id,
@@ -629,7 +592,15 @@ def project_owner_track(session, ctx, person, access, *, administrator=False):
         "project_cadence", "设状态更新周期",
         "定好周报周期后，到期前小Pai 可起草进展，负责人一次确认发布。",
         "done" if has_cadence else "ready",
-        action={"href": now_href, "label": "打开概览"},
+        action={
+            "href": _href(
+                area="settings",
+                settings="pai",
+                sub="rules",
+                category=str(focus.category_id),
+            ),
+            "label": "去设周期规则",
+        },
     ))
     return {"key": "project_owner", "title": f"{TRACK_TITLES['project_owner']} · {focus.name}",
             "steps": steps}
@@ -822,9 +793,8 @@ def read(session, ctx):
 
 def readiness_diagnostics(session, ctx):
     """Deterministic workspace & NPI readiness facts under the requester's own RLS (S5)."""
-    from pdos_next.agent.governance.skill_qualification import is_pilot
+    from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
     from pdos_next.agent.session.models import TenantSkillEnablement
-    from pdos_next.agent.skill_packages import SkillCatalog
 
     person = _identity(session, ctx)
     access = _access(session, ctx, person)
@@ -832,7 +802,6 @@ def readiness_diagnostics(session, ctx):
     administrator = bool(view["welcome"]["administrator"])
     pai_status = view["welcome"]["pai_status"]
     at = now()
-    pilot = is_pilot(session, ctx.tenant_id)
     cat_ids = [category.id for category, _ in access[:20]]
     authorized_ids = _xiaopai_authorized_categories(session, ctx, cat_ids)
     published_fw_cats = set(
@@ -907,8 +876,7 @@ def readiness_diagnostics(session, ctx):
         ).all():
             if not authority_current([(peer, grant)], at):
                 continue
-            if peer.id != person.id or pilot:
-                reviewer_counts[cid] = reviewer_counts.get(cid, 0) + 1
+            reviewer_counts[cid] = reviewer_counts.get(cid, 0) + 1
 
     catalog = SkillCatalog()
     enablements = {
@@ -927,11 +895,6 @@ def readiness_diagnostics(session, ctx):
         gaps.append(pai_status["reason"] or "小Pai 默认模型或个人预算尚未就绪。")
     if not published_fw_cats:
         gaps.append("尚未发布 NPI 框架（有预设但未具名发布，可在「设置 → NPI 框架」发布）。")
-    if human_count < 2 and not pilot:
-        gaps.append(
-            "工作区当前只有 1 位成员，G0 评审需要另一位具备本品类产品管理权限的同事"
-            "（可在「设置 → 账户与邀请」邀请同事）。"
-        )
     if not cat_ids:
         gaps.append("当前还没有可访问的产品品类，请先创建品类或由管理员授权。")
 
@@ -964,10 +927,6 @@ def readiness_diagnostics(session, ctx):
             gaps.append(f"品类「{category.name}」尚未授权小Pai（请在品类页右侧栏开启「授权小Pai」）。")
         if competitors + voices + parameters + regulations == 0:
             gaps.append(f"品类「{category.name}」的竞品、用户声音、规格字典与法规认证资料目前全为空。")
-        if grant.product_manager and reviewers == 0 and human_count >= 2:
-            gaps.append(
-                f"品类「{category.name}」还没有其他具备产品管理权限的同事可担任 G0 评审人。"
-            )
 
     if disabled_skills:
         gaps.append(
@@ -976,7 +935,7 @@ def readiness_diagnostics(session, ctx):
         )
     if active_projects == 0:
         gaps.append(
-            "当前还没有在办项目（完成 G0 立项批准后会自动建项目，"
+            "当前还没有在办项目（产品经理通过立项提案后会自动建项目，"
             "之后才能开展 EVT/DVT/PVT、试模与验证）。"
         )
 
@@ -996,7 +955,7 @@ def readiness_diagnostics(session, ctx):
     ]
     return {
         "administrator": administrator,
-        "pilot_self_review_enabled": pilot,
+        "pilot_self_review_enabled": True,
         "pai_status": pai_status,
         "human_members": human_count,
         "published_framework_count": len(published_fw_cats),

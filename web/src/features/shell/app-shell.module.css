@@ -304,6 +304,10 @@
 }
 
 @media (max-width: 767px) {
+  .content {
+    padding-bottom: 84px;
+  }
+
   .headerDate {
     font-size: 10.5px;
   }

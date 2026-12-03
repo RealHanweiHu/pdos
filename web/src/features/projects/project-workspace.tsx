@@ -33,7 +33,7 @@ type Props = {
 };
 type Tab = ProjectViewId;
 
-export function ProjectWorkspace({ entry, api, session, onOpenRun, onAskPai, onRefresh, readVersion = 0, initialView = "tasks" }: Props) {
+export function ProjectWorkspace({ entry, api, session, onOpenRun, onAskPai, onRefresh, readVersion = 0, initialView = "now" }: Props) {
   const [tab, setTab] = useState<Tab>(initialView);
   const [lastProfessional, setLastProfessional] = useState<ProfessionalView | null>(isProfessionalView(initialView) ? initialView : null);
   const [routeView, setRouteView] = useState(initialView);
@@ -44,12 +44,15 @@ export function ProjectWorkspace({ entry, api, session, onOpenRun, onAskPai, onR
   const [writingUpdate, setWritingUpdate] = useState(false);
   // ⌘K 的“写状态更新”打开同一个具名周报编辑区；是否可写仍由编辑区按服务器成员资格判定。
   useCreateIntent("status_update", "ready", () => setWritingUpdate(true));
-  function chooseTab(next: Tab) {
+  function chooseTab(next: Tab, options?: { panel?: string | null; taskId?: string | null }) {
     setTab(next);
     if (isProfessionalView(next)) setLastProfessional(next);
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
-      params.set("projectView", next); params.delete("panel");
+      params.set("projectView", next);
+      if (options?.panel) params.set("panel", options.panel); else params.delete("panel");
+      if (next === "tasks" && options?.taskId) params.set("task", options.taskId);
+      else if (next !== "tasks") params.delete("task");
       window.history.replaceState(null, "", `?${params}`);
     }
   }
@@ -66,11 +69,11 @@ export function ProjectWorkspace({ entry, api, session, onOpenRun, onAskPai, onR
   const owner = project.owner_id === session.principal_id ? `${session.name}（本人）` : projectOwner(entry);
   // A followed discussion link (?thread=…) opens the overview's 讨论 feed on that thread.
   const linkedThread = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("thread");
-  // 概览的“去办理/查看”只定位到原记录所在的视图，不在概览执行命令。
-  function openFromOverview(view: string, panel?: string | null) {
+  // 概览的“去办理/查看”只定位到原记录所在的视图，不在概览执行命令；若带 taskId 则直达对应任务抽屉。
+  function openFromOverview(view: string, panel?: string | null, taskId?: string | null) {
     const next = tabs.find(item => item.id === view)?.id ?? "tasks";
     if (next === "plan") setPlanView(panel === "commitments" ? "commitments" : panel === "resources" ? "resources" : "milestones");
-    chooseTab(next);
+    chooseTab(next, { panel, taskId });
   }
 
   return <div className={styles.workspace}>

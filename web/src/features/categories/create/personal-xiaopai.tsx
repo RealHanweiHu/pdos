@@ -534,7 +534,7 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, init
             {guiding && guideError && <div className="mt-3 space-y-2"><p role="status">{guideError}</p><Button size="sm" variant="outline" onClick={() => { setGuideError(""); setGuideAttempt(value => value + 1); }}>重试品类引导</Button></div>}
           </PaiMessage>}
           {!guiding && !run && !optimisticGoal && !selectedRunId && !restoring && !switchingSession && <PersonalPreferenceWelcome api={api} principalId={principalId} onSuggest={value => { setGoal(value); composer.current?.focus(); }}/>}
-          {run && backgroundRun === run.run_id && <div className="rounded-lg border p-3 text-sm"><p>工作已保留 · {waitingLabel ?? labels[run.status] ?? "状态待核对"}</p><p className={styles.runId}>运行 {run.run_id}</p><Button className="mt-2" size="sm" variant="outline" onClick={() => { background.current = null; setBackgroundRun(null); }}>返回当前工作</Button></div>}
+          {run && backgroundRun === run.run_id && <div className="rounded-lg border p-3 text-sm"><p>正在后台处理 · {waitingLabel ?? labels[run.status] ?? "处理中"}</p><Button className="mt-2" size="sm" variant="outline" onClick={() => { background.current = null; setBackgroundRun(null); }}>返回当前对话</Button></div>}
     {run?.status === "hidden" && <><PaiMessage from="user"><PaiGoal value={run.goal}/></PaiMessage><PaiMessage from="pai"><PaiHiddenResponse run={run}/></PaiMessage></>}
     {run && run.status !== "hidden" && backgroundRun !== run.run_id && <>
       <ConversationHistory renderProducts={renderProducts} api={api} root={root} sessionId={run.session_id} previousRunId={run.conversation?.previous_run_id ?? null} onUnavailable={sourceUnavailable} renderMaterials={historyRun => <PersonalRunMaterials api={api} runId={historyRun.run_id} reverted={!!historyRun.reverted} stopped={["failed", "cancelled"].includes(historyRun.status)} onUnavailable={sourceUnavailable}
@@ -580,8 +580,19 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, init
           }}/>}
         <div className={styles.composer}>
           {scroll && <PaiScrollToBottom visible={scroll.showJump} onClick={scroll.jumpToBottom} />}
+          {!draftChatOpen && candidates.length > 0 && !adoptions.length && run && !run.reverted && !["cancelled", "failed"].includes(run.status) && backgroundRun !== run.run_id && (
+            <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/40 bg-background/95 px-3 py-2.5 text-sm shadow-sm backdrop-blur" role="region" aria-label="请确认这条品类草案">
+              <div className="min-w-0">
+                <p className="font-medium truncate">请确认这条品类草案：「{candidates.at(-1)!.working_copy?.edits.name ?? candidates.at(-1)!.input.name}」</p>
+              </div>
+              <div className="flex items-center gap-2">
+                {waitingForDraft && <Button size="sm" variant="ghost" disabled={busy || !!pending} onClick={() => void send({ path: `${root}/${run.run_id}/cancel`, body: {} })}>停止</Button>}
+                <Button size="sm" onClick={() => { const latest = candidates.at(-1)!; setMobileView("editor"); setMaterial({ runId: run.run_id, candidate: latest, sourceRun: run }); requestAnimationFrame(() => materialDialog.current?.show()); }}>查看并确认</Button>
+              </div>
+            </div>
+          )}
           {draftChatOpen && <div className={styles.chatContinuation} ref={setDraftChatTarget}/>}
-          {!draftChatOpen && run && run.status !== "hidden" && <div className={styles.continuation}><RunContinuation prefill={retry?.runId === run.run_id ? retry : null} additionalSources={carriedReferences(carried)} sourceChips={<CarriedChips value={carried} onRemove={removeCarried} disabled={busy || !!pending}/>} onFileDrop={dropFile}
+          {!draftChatOpen && !(waitingForDraft && candidates.length > 0) && run && run.status !== "hidden" && <div className={styles.continuation}><RunContinuation prefill={retry?.runId === run.run_id ? retry : null} additionalSources={carriedReferences(carried)} sourceChips={<CarriedChips value={carried} onRemove={removeCarried} disabled={busy || !!pending}/>} onFileDrop={dropFile}
             sourceTools={<>{contextControl}<PersonalAttachments api={api} principalId={principalId} value={carried} onChange={setCarried} open={attachOpen} onOpenChange={setAttachOpen} dropped={dropped} disabled={busy || !!pending}/></>} waitingLabel={waitingLabel} onSteered={() => { void readRun(run.run_id, "live").catch(failure => setError(failure instanceof Error ? failure.message : "暂时无法读取最新进展。")); }} onStop={!run.reverted && ["queued", "running", "waiting_input"].includes(run.status) ? () => { void send({ path: `${root}/${run.run_id}/cancel`, body: {} }); } : undefined} presentation="composer" sessionOptionsTarget={sessionOptionsTarget} recordActionsTarget={recordActionsTarget} answerActions={!!run.result?.summary && !run.reconciliation && ["cited", "uncited", "no_match"].includes(replyLookup(run) ?? "")} onAnswerExclusions={setAnswerExclusions} disabled={busy || !!pending} key={`continue:${run.run_id}`} api={api} root={root} run={run} principalId={principalId} onUnavailable={sourceUnavailable} onOpen={async (id, sid) => { setCarried([]); setDropped(null); setAttachOpen(false); if (sid && sid !== selectedSession.current) { clearSelection(true); selectedSession.current = sid; setSessionId(sid); } await readRun(id, "live", sid ?? selectedSession.current ?? undefined); setHistoryVersion(value => value + 1); }} /></div>}
           {!run && <div className={showOpeningCard ? `${styles.chatContinuation} ${cardStyles.card} ${cardStyles.opening}` : styles.chatContinuation}
             role={showOpeningCard ? "dialog" : undefined} aria-label={showOpeningCard ? openingQuestion : undefined}

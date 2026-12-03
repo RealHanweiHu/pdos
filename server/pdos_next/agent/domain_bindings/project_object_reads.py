@@ -293,9 +293,9 @@ class ProjectObjectReads:
             if private and not run.private_context:
                 raise DomainError("FORBIDDEN_SCOPE", "私有项目资料未绑定本次运行。", 403)
             if name == "work.specification.read":
-                from pdos_next.domain.categories.products.freeze import material
+                from pdos_next.domain.categories.products.freeze import readable_material
 
-                _, _, value = material(session, ctx, product.id, project.id)
+                _, _, value = readable_material(session, ctx, product.id, project.id)
                 self.store.authority(session, scope)
                 check_run_binding(session.get(AgentRun, scope.run_id), scope, for_write=False)
                 return {

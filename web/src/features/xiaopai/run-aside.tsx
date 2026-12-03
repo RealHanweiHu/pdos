@@ -26,7 +26,7 @@ export function RunAside({ process, skills }: { process?: RunProcessData | null;
     </section>
     {skills.length > 0 && <section>
       <h3>用到的技能</h3>
-      {skills.map(skill => <p key={`${skill.key}:${skill.version ?? ""}`}>{usedSkillName(skill.key)}{skill.version ? <small> · {skill.version}</small> : null}</p>)}
+      {skills.map(skill => <p key={`${skill.key}:${skill.version ?? ""}`}>{usedSkillName(skill.key)}</p>)}
     </section>}
     <section>
       <h3>用到的资料</h3>

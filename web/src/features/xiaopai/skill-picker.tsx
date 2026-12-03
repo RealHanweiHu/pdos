@@ -67,7 +67,7 @@ export function SkillPicker({ api, value, onChange, disabled, children, inherite
           onChange={event => onChange(event.target.checked
             ? [...value, { key: item.skill_key, version: item.skill_version!, digest: item.skill_digest! }]
             : value.filter(selected => selected.key !== item.skill_key))}/>
-        <span><strong>{skillTitle(item.skill_key)}</strong><small>{item.purpose}</small><small>{!item.available ? "当前配置不可用" : !item.enabled ? "租户尚未启用" : `已启用 · ${item.skill_version}`}</small></span>
+        <span><strong>{skillTitle(item.skill_key)}</strong><small>{item.purpose}</small><small>{!item.available ? "暂不可用" : !item.enabled ? "已关闭" : "已开启"}</small></span>
       </label>)}</div>
       <div className={styles.actions}><Button type="button" size="sm" variant="ghost" disabled={disabled || busy} onClick={() => onChange([])}>清除选择</Button><Button type="button" size="sm" variant="outline" disabled={disabled || busy} onClick={() => void refresh()}>刷新技能</Button></div>
     </div>

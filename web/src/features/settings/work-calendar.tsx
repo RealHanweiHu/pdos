@@ -56,7 +56,8 @@ export function WorkCalendarSettings({ api = browserApi }: { api?: Api }) {
   return <section className={styles.section} aria-label="工作日历">
     <div className={styles.head}><div>
       <h2>工作日历</h2>
-      <p>排期和自动化规则按这里算工作日。只有租户管理员能修改，小Pai 只能读。</p><ul className={styles.rules}><li>工厂日历登记法定假日、调休上班和工厂停线；供应商停线另建供应商日历，不影响工厂日历。</li><li>每次保存都是新的一版。已排定的承诺和基线不随日历改动，只有预测会按新日历重算。</li></ul>
+      <p>排期和自动化规则按这里计算工作日。</p>
+      <details className="mt-1 text-xs text-muted-foreground"><summary className="cursor-pointer hover:text-foreground">规则说明</summary><ul className={`${styles.rules} mt-1.5`}><li>工厂日历登记法定假日、调休上班和工厂停线；供应商停线另建供应商日历，不影响工厂日历。</li><li>已排定的承诺和基线不随日历改动，预测会按新日历自动重算。</li></ul></details>
     </div></div>
     <p className={styles.basis} data-basis={listing.basis.basis} role="status"><CalendarBlank aria-hidden/>{listing.basis.basis === "tenant_calendar" ? `当前${listing.basis.basis_label}。` : `尚未登记工厂日历：${listing.basis.basis_label}。`}</p>
     {error && <p role="alert" className={styles.alert}>{error}</p>}
@@ -84,7 +85,7 @@ function CalendarView({ calendar, canManage, onEdit, api }: { calendar: WorkCale
     </dl>
     <EntryTable entries={calendar.entries}/>
     <div className={styles.actions}>{canManage && <Button size="sm" onClick={onEdit}>修改日历</Button>}</div>
-    <TryIt calendar={calendar} api={api}/>
+    <details className="rounded-lg border border-border p-3"><summary className="cursor-pointer text-xs font-medium text-muted-foreground hover:text-foreground">试算工作日</summary><div className="mt-3"><TryIt calendar={calendar} api={api}/></div></details>
     <History key={`${calendar.calendar_id}:${calendar.revision}`} calendarId={calendar.calendar_id} api={api}/>
   </div>;
 }
@@ -112,7 +113,7 @@ function Editor({ editing, setEditing, busy, onSave, onCancel }: { editing: Edit
     return next;
   }) });
   const title = editing.calendarId ? "修改日历" : editing.kind === "factory" ? "建立工厂日历" : "新增供应商日历";
-  const ready = !problems.length && editing.reason.trim() && (editing.kind === "factory" || editing.calendarId || editing.name.trim());
+  const ready = !problems.length && (editing.kind === "factory" || editing.calendarId || editing.name.trim());
   return <form className={styles.editor} onSubmit={onSave} aria-label={title}>
     <h3>{title}</h3>
     {!editing.calendarId && editing.kind === "supplier" && <label className={styles.field}>供应商名称<input required maxLength={80} value={editing.name} onChange={event => setEditing({ ...editing, name: event.target.value })} placeholder="例如：某电芯供应商"/></label>}
@@ -132,8 +133,8 @@ function Editor({ editing, setEditing, busy, onSave, onCancel }: { editing: Edit
       </div>)}
     </div>
     {problems.length > 0 && <ul className={styles.problems} role="alert">{problems.map(problem => <li key={problem}>{problem}</li>)}</ul>}
-    <label className={styles.field}>修改原因<input required maxLength={200} value={editing.reason} onChange={event => setEditing({ ...editing, reason: event.target.value })} placeholder="例如：登记 2027 年春节停线 4 周"/></label>
-    <div className={styles.actions}><Button type="button" variant="ghost" onClick={onCancel} disabled={busy}>取消</Button><Button type="submit" disabled={busy || !ready}>{busy ? "正在保存…" : "保存为新版本"}</Button></div>
+    <label className={styles.field}>修改说明（选填）<input maxLength={200} value={editing.reason} onChange={event => setEditing({ ...editing, reason: event.target.value })} placeholder="例如：登记 2027 年春节停线 4 周（留空自动填默认说明）"/></label>
+    <div className={styles.actions}><Button type="button" variant="ghost" onClick={onCancel} disabled={busy}>取消</Button><Button type="submit" disabled={busy || !ready}>{busy ? "正在保存…" : "保存日历"}</Button></div>
   </form>;
 }
 

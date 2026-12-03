@@ -100,15 +100,21 @@ def test_schema_has_only_closed_operation_fields_and_exact_original_references()
     ):
         with pytest.raises(ValidationError):
             payload(CREATE, **CREATE_DATA, **extra)
-    for sources in ([], [{**BASE["sources"][0], "kind": "domain"}]):
-        with pytest.raises(ValidationError):
-            PAYLOADS[CREATE].model_validate({**BASE, **CREATE_DATA, "sources": sources})
+    # P245: empty sources are allowed for human work commands, while non-artifact kinds stay denied.
+    empty_ok = PAYLOADS[CREATE].model_validate({**BASE, **CREATE_DATA, "sources": []})
+    assert empty_ok.sources == ()
+    with pytest.raises(ValidationError):
+        PAYLOADS[CREATE].model_validate(
+            {**BASE, **CREATE_DATA, "sources": [{**BASE["sources"][0], "kind": "domain"}]}
+        )
 
 
 def test_present_result_requires_own_source_while_partial_and_missing_keep_their_status():
     data = {"key": "report", "text": "实际结果", "sources": []}
-    with pytest.raises(ValidationError, match="own original sources"):
-        Result.model_validate({**data, "status": "present"})
+    # P245: present results may be recorded without forcing an uploaded original; supplied sources
+    # still enforce exact original artifact references.
+    present_no_src = Result.model_validate({**data, "status": "present"})
+    assert present_no_src.status == "present" and present_no_src.sources == ()
     present = Result.model_validate({**data, "status": "present", "sources": BASE["sources"]})
     assert present.status == "present" and present.sources
     for status in ("partial", "missing"):

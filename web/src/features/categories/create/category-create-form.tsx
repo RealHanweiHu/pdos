@@ -178,7 +178,7 @@ export function CategoryCreateForm({ candidate, runId, disabled = false, api = p
     ...preview?.candidate?.sources.find(source => source.read_call_id === snapshot.read_call_id),
   }));
   const skill = candidate.source.skill as { version?: string; digest?: string } | undefined;
-  return <section className={styles.review} aria-label="核对品类草案">
+  return <section className={styles.review} aria-label="请确认这条品类草案">
     <div className={styles.editTools}>
       {editing
         ? <Button type="button" size="sm" disabled={frozen || disabled || !name.trim() || !purpose.trim()} onClick={() => void saveDraft()}>保存草案修改</Button>
@@ -219,16 +219,16 @@ export function CategoryCreateForm({ candidate, runId, disabled = false, api = p
       <p className={styles.muted}>请在 {formatMoment(preview.expires_at)} 前确认。</p>
     </section>}
     {!archived && <div className={styles.actions}>{preview
-      ? <Button type="button" disabled={busy || disabled} onClick={() => void create()}>{busy ? "正在提交…" : attempted ? "再试一次" : "本人确认并创建品类"}</Button>
+      ? <Button type="button" disabled={busy || disabled} onClick={() => void create()}>{busy ? "正在创建…" : attempted ? "再试一次" : "确认创建品类"}</Button>
       : <Button type="button" disabled={busy || disabled || !deidentified || !name.trim() || !purpose.trim()}
-        onClick={() => void review()}>{busy ? "正在核对…" : hasRequest ? "重试原预览请求" : "查看创建预览"}</Button>}
+        onClick={() => void review()}>{busy ? "正在核对…" : hasRequest ? "再试一次" : "预览并创建"}</Button>}
       {hasRequest && !busy && (!attempted || rejected) && <Button type="button" variant="ghost" onClick={() => {
         request.current = null; setHasRequest(false); setPreview(null); setError(""); setAttempted(false); setRejected(false);
         onDraftChange?.(null);
-      }}>返回修改并重新预览</Button>}
+      }}>返回修改</Button>}
     </div>}
     <details className={styles.record}><summary>查看起草记录</summary><dl className={styles.facts}>
-      <div><dt>起草人</dt><dd>小Pai{skill?.version && ` · 版本 ${skill.version}`}</dd></div>
+      <div><dt>起草人</dt><dd>小Pai</dd></div>
       <div><dt>运行编号</dt><dd>{runId}</dd></div><div><dt>草案校验码</dt><dd>{candidate.candidate_digest}</dd></div>
       {typeof candidate.source.model_call_id === "string" && <div><dt>起草编号</dt><dd>{candidate.source.model_call_id}</dd></div>}
       {skill?.digest && <div><dt>版本校验码</dt><dd>{skill.digest}</dd></div>}

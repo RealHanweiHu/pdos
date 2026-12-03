@@ -25,6 +25,13 @@ const limitationLabels: Record<string, string> = {
   unknown_basis_dimensions_are_separate_null_groups: "未知价格维度单独保留，完整口径分别展示。",
 };
 const print = (value: unknown) => value === null || value === undefined || value === "" ? "未知" : typeof value === "boolean" ? value ? "是" : "否" : typeof value === "object" ? JSON.stringify(value) : String(value);
+const cleanAmount = (value: unknown) => {
+  if (value === null || value === undefined || value === "") return "价格未知";
+  const text = String(value).trim();
+  if (/^-?\d+\.0+$/.test(text)) return text.replace(/\.0+$/, "");
+  if (/^-?\d+\.\d*?[1-9]0{4,}$/.test(text)) return text.replace(/0+$/, "");
+  return text;
+};
 
 function bandLabel(band: MatrixBand) {
   if (band.lower === null) return `${band.upper_inclusive ? "≤" : "<"}${band.upper}`;
@@ -39,9 +46,9 @@ function PriceBasis({ value }: { value: MatrixBasis }) {
 function Placement({ item, onOpenProduct }: { item: MatrixPlacement; onOpenProduct: Props["onOpenProduct"] }) {
   const own = item.subject.type === "product", price = item.price;
   return <div className={styles.placement} data-kind={item.subject.type}>
-    <div className={styles.objectHeading}>{own ? <button type="button" onClick={() => onOpenProduct(item.subject.id)}>{item.subject.label}<ArrowRight size={11} aria-hidden="true"/></button> : <span>{item.subject.label}</span>}<span className={styles.amount}>{price.amount == null ? "价格未知" : print(price.amount)} · {price.currency == null ? "币种未知" : print(price.currency)}</span></div>
+    <div className={styles.objectHeading}>{own ? <button type="button" onClick={() => onOpenProduct(item.subject.id)}>{item.subject.label}<ArrowRight size={11} aria-hidden="true"/></button> : <span>{item.subject.label}</span>}<span className={styles.amount}>{cleanAmount(price.amount)} · {price.currency == null ? "币种未知" : print(price.currency)}</span></div>
     <details className={styles.provenance}><summary>原口径与来源</summary>
-      <dl className={styles.priceDetails}>{[["对象版本", item.subject.revision], ["价格类型", price.basis ?? price.price_type], ["价格日期", price.as_of ?? price.observed_on], ["含税", price.includes_tax], ["含运费", price.includes_shipping], ["地区", price.region], ["渠道", price.channel]].map(([label, content]) => <div key={String(label)}><dt>{print(label)}</dt><dd>{print(content)}</dd></div>)}</dl>
+      <dl className={styles.priceDetails}>{[["对象版本", item.subject.revision], ["价格类型", (price.basis ?? price.price_type) ? priceTypes[String(price.basis ?? price.price_type)] ?? (price.basis ?? price.price_type) : null], ["价格日期", price.as_of ?? price.observed_on], ["含税", price.includes_tax], ["含运费", price.includes_shipping], ["地区", price.region], ["渠道", price.channel]].map(([label, content]) => <div key={String(label)}><dt>{print(label)}</dt><dd>{print(content)}</dd></div>)}</dl>
       <ProposalSourceInspector sources={item.source_refs} label="价格来源"/>
       {price.g0_source !== undefined && <details className={styles.fixedSource}><summary>固定立项价格依据</summary><pre>{JSON.stringify(price.g0_source, null, 2)}</pre></details>}
     </details>
@@ -80,10 +87,10 @@ function ScopedCategoryMatrix({ categoryId, api, onOpenProduct }: Props) {
   }
   return <div className={styles.content}>
     <form className={styles.toolbar} onSubmit={event => { event.preventDefault(); try { load(matrixBreaks(input)); } catch (failure) { setInputError((failure as Error).message); } }}>
-      <label>价格分界<input type="text" inputMode="decimal" value={input} onChange={event => setInput(event.target.value)} aria-describedby="category-matrix-break-help" placeholder="150, 300"/></label>
+      <label>价格分界（按原币种，默认 CNY）<input type="text" inputMode="decimal" value={input} onChange={event => setInput(event.target.value)} aria-describedby="category-matrix-break-help" placeholder="150, 300"/></label>
       <Button size="xs" variant="outline">查看分布</Button>
       <Button type="button" size="xs" variant="ghost" onClick={() => load(request.breaks)}><ArrowClockwise size={12} aria-hidden="true"/>刷新</Button>
-      <p id="category-matrix-break-help">分界仅调整展示（默认 150、300 按各组原币种读取，如 CNY）；每格下界含、上界不含。</p>
+      <p id="category-matrix-break-help">分界仅调整展示（默认 150、300 按各组原币种分组，如 CNY），每格含下界、不含上界。</p>
     </form>
     {inputError && <p className={styles.inputError} role="alert">{inputError}</p>}
     {error ? <div className={styles.notice} role="alert"><p>品类矩阵暂不可读：{error}</p><Button type="button" size="xs" variant="outline" onClick={() => load(request.breaks)}>重新读取矩阵</Button></div> : !data ? <p className={styles.notice} role="status">正在读取当前品类的细分与价格分布…</p> : <>

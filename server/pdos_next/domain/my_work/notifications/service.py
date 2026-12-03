@@ -42,6 +42,8 @@ REASON_LABELS = {
     "team.joined": "把你加入了项目团队",
     "proposal.approved": "批准了你的立项提案，项目已建立，请接着完善产品定义",
     "project.owner_named": "批准立项并指定你为项目负责人，请组建团队、采用计划",
+    "g0.open_item.assigned": "在立项评审中将遗留事项指派给你处理",
+    "issue.reported": "登记了项目问题，请你跟进",
     "task.proposed": "新建了任务，等你分派",
     "task.assigned": "把任务分派给你",
     "task.accepted": "承接了任务",
@@ -254,6 +256,39 @@ def _subject_text(s, ctx, row, names):
             "title": f"{person} 的待接事项",
             "snippet": "、".join(parts) or None,
             "target": {"view": "team"},
+        }
+    if row.reason == "g0.open_item.assigned":
+        latest = row.latest or {}
+        open_item_id = latest.get("open_item_id")
+        return {
+            "title": str(latest.get("title") or "立项遗留事项"),
+            "snippet": None,
+            "target": {
+                "view": "tasks",
+                "subject_type": "open_item",
+                **(
+                    {"subject_id": str(open_item_id)}
+                    if isinstance(open_item_id, str) and open_item_id
+                    else {}
+                ),
+            },
+        }
+    if row.reason == "issue.reported":
+        latest = row.latest or {}
+        issue_id = latest.get("issue_id")
+        related = latest.get("related_object")
+        return {
+            "title": str(latest.get("description") or "项目问题")[:80],
+            "snippet": str(related) if isinstance(related, str) and related else None,
+            "target": {
+                "view": "issues",
+                "subject_type": "issue",
+                **(
+                    {"subject_id": str(issue_id)}
+                    if isinstance(issue_id, str) and issue_id
+                    else {}
+                ),
+            },
         }
     return {"title": "项目动态", "snippet": None, "target": {"view": "now"}}
 

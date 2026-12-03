@@ -195,15 +195,51 @@ export function NpiFrameworkSettings({ api, categoryId, principalId }: {
       }
     } finally { locked.current = false; if (alive.current) setBusy(false); }
   }
+  async function publishPresetNow(preset: FrameworkPreset) {
+    if (!reading || disabled || !reading.can_manage || locked.current) return;
+    locked.current = true; setBusy(true); setError(""); setNotice("");
+    try {
+      const normalized = serializeFramework(normalizeFramework(preset.framework));
+      const draftReason = reason.trim() || `套用推荐预设「${preset.name}」`;
+      const draftReceipt = await api<{ id: string; subject_id: string; subject_type: string; subject_revision: number }>("v1/commands", {
+        command_id: crypto.randomUUID(), idempotency_key: crypto.randomUUID(),
+        operation: "work.framework.draft",
+        category_id: categoryId, product_id: null, expected_revision: reading.category_revision,
+        source_read_set: [],
+        payload: { project_type: kind, expected_framework_revision: latest?.revision ?? 0, reason: draftReason, framework: normalized },
+      });
+      const publishReceipt = await api<{ id: string; subject_type: string; subject_revision: number }>("v1/commands", {
+        command_id: crypto.randomUUID(), idempotency_key: crypto.randomUUID(),
+        operation: "work.framework.publish",
+        category_id: categoryId, product_id: null, expected_revision: reading.category_revision,
+        source_read_set: [],
+        payload: {
+          project_type: kind,
+          expected_framework_revision: draftReceipt.subject_revision,
+          action: "publish",
+          framework_id: draftReceipt.subject_id,
+          reason: draftReason,
+        },
+      });
+      if (alive.current) {
+        setEditing(false); setReason("");
+        setNotice(`已发布「${preset.name}」流程（v${publishReceipt.subject_revision}），后续立项项目将自动套用。`);
+        setAttempt(count => count + 1);
+      }
+    } catch (failure) {
+      if (alive.current) setError((failure as Error).message || "发布失败，请重试。");
+    } finally { locked.current = false; if (alive.current) setBusy(false); }
+  }
   function prepare(action: "draft" | "publish" | "retire") {
     if (!reading || disabled || !reading.can_manage) return;
     try {
-      if (reason.trim().length < 3) throw new Error("请填写至少 3 字的办理说明。");
+      const defaultReason = action === "draft" ? `保存${kindNames[kind]}框架草稿` : action === "publish" ? `发布${kindNames[kind]}框架` : `停用${kindNames[kind]}框架`;
+      const finalReason = reason.trim() || defaultReason;
       const frameworkPayload = action === "draft"
         ? (editorMode === "json" ? JSON.parse(rawJson) as Record<string, unknown> : serializeFramework(doc))
         : undefined;
       const payload = {
-        project_type: kind, expected_framework_revision: latest?.revision ?? 0, reason: reason.trim(),
+        project_type: kind, expected_framework_revision: latest?.revision ?? 0, reason: finalReason,
         ...(action === "draft" ? { framework: frameworkPayload }
           : { action, framework_id: action === "publish" ? latest?.id : active?.id }),
       };
@@ -213,7 +249,8 @@ export function NpiFrameworkSettings({ api, categoryId, principalId }: {
         category_id: categoryId, product_id: null, expected_revision: reading.category_revision,
         source_read_set: [], payload,
       };
-      void run({ stage: "preview", command });
+      // P241/P242: direct single-step execution without forcing mandatory reason or preview ceremony.
+      void run({ stage: "execute", command });
     } catch (failure) { setError((failure as Error).message); }
   }
   async function older() {
@@ -234,6 +271,9 @@ export function NpiFrameworkSettings({ api, categoryId, principalId }: {
   const stageMetrics = currentStage ? doc.metrics.filter(m => m.stage === currentStage.key) : [];
   const stageFreezePoints = currentStage ? doc.freeze_points.filter(fp => fp.stage === currentStage.key) : [];
   const stageBlueprints = currentStage ? doc.task_blueprints.filter(bp => bp.stage === currentStage.key) : [];
+  const presets = reading?.presets ?? [];
+  const recommendedPreset = presets.find(p => p.name.includes("充气泵") || p.name.includes("开模")) ?? presets[0] ?? null;
+  const otherPresets = recommendedPreset ? presets.filter(p => p.key !== recommendedPreset.key) : [];
 
   return <section className="space-y-4 pt-4" aria-label="NPI 框架设置">
     <header className="flex flex-wrap items-center justify-between gap-2">
@@ -262,28 +302,45 @@ export function NpiFrameworkSettings({ api, categoryId, principalId }: {
       </p>
       {active?.state !== "published" && <p className={styles.note} role="status">没有已发布的{kindNames[kind]}框架时，立项批准后的{kindNames[kind]}项目不会固定框架，小Pai 也不会为它生成计划。请先选择下方品类预设并发布一版，再批准立项。</p>}
       {reading.can_manage && <div className="space-y-4">
-        {!!reading.presets?.length && <div className="space-y-3" aria-label="品类标准预设模板">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="font-semibold">从模板开始</h3>
-            <span className="text-xs text-muted-foreground">选好后还能增删阶段、成果和任务</span>
-          </div>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {reading.presets.map(preset => <button
-              key={preset.key}
-              type="button"
-              disabled={disabled}
-              onClick={() => loadEditor(preset.framework, `套用「${preset.name}」配置本品类${kindNames[kind]}流程`)}
-              className="rounded-lg bg-muted/50 p-4 text-left ring-1 ring-transparent transition-[background-color,box-shadow] hover:bg-background hover:ring-primary/40 disabled:opacity-50"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <strong className="text-sm">{preset.name}</strong>
-                <span className="shrink-0 text-xs text-muted-foreground">
-                  {(preset.framework.stages ?? []).length} 阶段 · {(preset.framework.task_blueprints ?? []).length} 任务
-                </span>
+        {recommendedPreset && <div className="space-y-3" aria-label="品类标准预设模板">
+          <div className="rounded-lg border border-primary/40 bg-primary/5 p-4 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="text-[11px] font-medium text-primary">推荐流程</span>
+                <h3 className="text-sm font-semibold">{recommendedPreset.name}</h3>
               </div>
-              <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{preset.description}</p>
-            </button>)}
+              <span className="text-xs text-muted-foreground">
+                {(recommendedPreset.framework.stages ?? []).length} 阶段 · {(recommendedPreset.framework.task_blueprints ?? []).length} 任务
+              </span>
+            </div>
+            <p className="text-[13px] leading-relaxed text-muted-foreground">{recommendedPreset.description}</p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <Button size="sm" disabled={disabled} onClick={() => void publishPresetNow(recommendedPreset)}>
+                {busy ? "正在发布…" : "发布这个流程"}
+              </Button>
+              <Button size="sm" variant="outline" disabled={disabled} onClick={() => loadEditor(recommendedPreset.framework, `套用「${recommendedPreset.name}」`)}>
+                自定义阶段与任务
+              </Button>
+            </div>
           </div>
+          {otherPresets.length > 0 && <details className="rounded-lg border border-border p-3">
+            <summary className="cursor-pointer text-xs font-medium text-muted-foreground">更多行业预设（{otherPresets.length} 套）</summary>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              {otherPresets.map(preset => <div key={preset.key} className="rounded-lg bg-muted/50 p-3 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <strong className="text-sm">{preset.name}</strong>
+                  <span className="shrink-0 text-xs text-muted-foreground">
+                    {(preset.framework.stages ?? []).length} 阶段 · {(preset.framework.task_blueprints ?? []).length} 任务
+                  </span>
+                </div>
+                <p className="text-xs leading-relaxed text-muted-foreground">{preset.description}</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button size="xs" variant="outline" disabled={disabled} onClick={() => void publishPresetNow(preset)}>发布这个流程</Button>
+                  <Button size="xs" variant="ghost" disabled={disabled} onClick={() => loadEditor(preset.framework, `套用「${preset.name}」`)}>编辑</Button>
+                </div>
+              </div>)}
+            </div>
+          </details>}
         </div>}
 
         {!editing ? <div className="flex flex-wrap gap-2">
@@ -668,49 +725,57 @@ export function NpiFrameworkSettings({ api, categoryId, principalId }: {
           )}
 
           <div className="pt-2">
-            <Button size="sm" disabled={disabled} onClick={() => prepare("draft")}>核对并保存草稿</Button>
+            <Button size="sm" disabled={disabled} onClick={() => prepare("draft")}>保存草稿</Button>
           </div>
         </div>}
 
-        <label className="block">办理说明<textarea className="mt-2 block w-full rounded-md border p-2" value={reason} disabled={disabled} maxLength={2000} placeholder="说明本次启用或调整品类 NPI 流程的原因" onChange={event => setReason(event.target.value)}/></label>
+        <details className="rounded-lg border border-border p-3">
+          <summary className="cursor-pointer text-xs text-muted-foreground">备注说明（选填）</summary>
+          <textarea className="mt-2 block w-full rounded-md border p-2 text-sm" value={reason} disabled={disabled} maxLength={2000} placeholder="可选：补充本次调整流程的说明" onChange={event => setReason(event.target.value)}/>
+        </details>
         <div className="flex gap-2">
-          {latest?.state === "draft" && <Button size="sm" disabled={disabled} onClick={() => prepare("publish")}>核对发布本版</Button>}
-          {active?.state === "published" && <Button size="sm" variant="outline" disabled={disabled} onClick={() => prepare("retire")}>核对停用框架</Button>}
+          {latest?.state === "draft" && <Button size="sm" disabled={disabled} onClick={() => prepare("publish")}>发布这个流程</Button>}
+          {active?.state === "published" && <Button size="sm" variant="outline" disabled={disabled} onClick={() => prepare("retire")}>停用流程</Button>}
         </div>
       </div>}
 
-      <div className="space-y-3">{reading.items.map(item => <details key={item.id} className="rounded-lg border border-border p-3">
-        <summary className="cursor-pointer font-medium">
-          v{item.revision} · {stateNames[item.state]}
-          {item.framework.activation_mode === "stage_gated" ? " · 按门禁逐级解锁" : ""}
-          {!!(item.framework.task_blueprints ?? []).length && ` · ${(item.framework.task_blueprints ?? []).length} 项标准任务`}
-        </summary>
-        <p className={styles.note}>{item.reason} · 签批人 {item.author_id} · {item.created_at} · 记录 {item.receipt_id}</p>
-        {!!(item.framework.custom_attributes ?? []).length && <p className="text-xs text-muted-foreground">
-          品类专属特征：{(item.framework.custom_attributes ?? []).map(attr => `${attr.name}(${attr.key})`).join("、")}
-        </p>}
-        {(item.framework.stages ?? []).map(stage => <section className="mt-3" key={stage.key}>
-          <h3 className="font-medium">{stage.name} · {stage.node}</h3>
-          <ul className="mt-1 space-y-1 text-sm">{(item.framework.outcomes ?? []).filter(outcome => outcome.stage === stage.key).map(outcome =>
-            <li key={outcome.key}>{outcome.name} · {roleLabels[outcome.role] ?? outcome.role}{outcome.redline && " · 红线"}{!!outcome.when_any?.length && ` · 条件 ${outcome.when_any.join("、")}`}</li>)}</ul>
-          {(item.framework.metrics ?? []).filter(metric => metric.stage === stage.key).map(metric => <p className={styles.note} key={metric.key}>{metric.name} ≥ {metric.minimum_percent}%</p>)}
-          {!!(item.framework.task_blueprints ?? []).filter(bp => bp.stage === stage.key).length && <ul className="mt-1 space-y-0.5 text-xs text-muted-foreground">
-            {(item.framework.task_blueprints ?? []).filter(bp => bp.stage === stage.key).map(bp =>
-              <li key={bp.key}>标准任务：{bp.title}（{roleLabels[bp.role] ?? bp.role} · {bp.min_days}–{bp.max_days} 工作日）</li>)}
-          </ul>}
-        </section>)}
-        <details className="mt-3"><summary className="cursor-pointer text-xs text-muted-foreground">固定内容 JSON</summary><pre className="overflow-x-auto text-xs">{JSON.stringify(item.framework, null, 2)}</pre></details>
-      </details>)}</div>
-      {(reading.items.at(-1)?.revision ?? 0) > 1 && <Button size="sm" variant="outline" disabled={disabled} onClick={() => void older()}>读取更早版本</Button>}
+      {reading.items.length > 0 && <details className="rounded-lg border border-border p-3">
+        <summary className="cursor-pointer text-sm font-medium">历史版本（{reading.items.length}）</summary>
+        <div className="mt-3 space-y-2">{reading.items.map(item => <details key={item.id} className="rounded-lg border border-border/70 p-3">
+          <summary className="cursor-pointer text-sm font-medium">
+            {stateNames[item.state]}
+            {item.framework.activation_mode === "stage_gated" ? " · 按门禁逐级解锁" : ""}
+            {!!(item.framework.task_blueprints ?? []).length && ` · ${(item.framework.task_blueprints ?? []).length} 项标准任务`}
+            <span className="ml-2 text-xs font-normal text-muted-foreground">v{item.revision}</span>
+          </summary>
+          <p className={styles.note}>{item.reason}</p>
+          {!!(item.framework.custom_attributes ?? []).length && <p className="text-xs text-muted-foreground">
+            品类专属特征：{(item.framework.custom_attributes ?? []).map(attr => attr.name).join("、")}
+          </p>}
+          {(item.framework.stages ?? []).map(stage => <section className="mt-3" key={stage.key}>
+            <h3 className="font-medium">{stage.name} · {stage.node}</h3>
+            <ul className="mt-1 space-y-1 text-sm">{(item.framework.outcomes ?? []).filter(outcome => outcome.stage === stage.key).map(outcome =>
+              <li key={outcome.key}>{outcome.name} · {roleLabels[outcome.role] ?? outcome.role}{outcome.redline && " · 红线"}{!!outcome.when_any?.length && ` · 条件 ${outcome.when_any.join("、")}`}</li>)}</ul>
+            {(item.framework.metrics ?? []).filter(metric => metric.stage === stage.key).map(metric => <p className={styles.note} key={metric.key}>{metric.name} ≥ {metric.minimum_percent}%</p>)}
+            {!!(item.framework.task_blueprints ?? []).filter(bp => bp.stage === stage.key).length && <ul className="mt-1 space-y-0.5 text-xs text-muted-foreground">
+              {(item.framework.task_blueprints ?? []).filter(bp => bp.stage === stage.key).map(bp =>
+                <li key={bp.key}>标准任务：{bp.title}（{roleLabels[bp.role] ?? bp.role} · {bp.min_days}–{bp.max_days} 工作日）</li>)}
+            </ul>}
+          </section>)}
+          <details className="mt-3"><summary className="cursor-pointer text-xs text-muted-foreground">技术详情与 JSON</summary><p className="mt-1 break-all text-xs text-muted-foreground">签批人 {item.author_id} · {item.created_at} · 记录 {item.receipt_id}</p><pre className="mt-2 overflow-x-auto text-xs">{JSON.stringify(item.framework, null, 2)}</pre></details>
+        </details>)}
+        {(reading.items.at(-1)?.revision ?? 0) > 1 && <Button size="sm" variant="outline" disabled={disabled} onClick={() => void older()}>读取更早版本</Button>}
+        </div>
+      </details>}
     </>}
-    {prepared && <DetailSheet title={prepared.review.state === "draft" ? "确认保存框架草稿" : prepared.review.state === "published" ? "发布框架" : "停用框架"} onClose={() => { if (!busy) setPrepared(null); }}>
+    {prepared && <DetailSheet title={prepared.review.state === "draft" ? "保存流程草稿" : prepared.review.state === "published" ? "发布这个流程" : "停用流程"} onClose={() => { if (!busy) setPrepared(null); }}>
       <div className="space-y-4">
-        <p>v{prepared.review.next_revision} · {stateNames[prepared.review.state]}</p><p>{prepared.review.reason}</p>
+        <p>{stateNames[prepared.review.state]} · {prepared.review.reason}</p>
         <ul>{prepared.review.changes.map(change => <li key={`${change.section}:${change.key}`}>{change.before ? change.after ? "修改" : "移除" : "新增"}{change.after?.redline ? "红线" : ""} · {frameworkDiffLabel(change)}</li>)}</ul>
-        <p className={styles.note}>项目继续采用各自版本，新版本差异可在项目中核对升级。</p>
-        <details><summary>核对本版全部内容</summary><pre className="overflow-x-auto text-xs">{JSON.stringify(prepared.review.framework, null, 2)}</pre></details>
+        <p className={styles.note}>已立项项目继续沿用各自版本，可在项目里按需升级。</p>
+        <details><summary className="cursor-pointer text-xs text-muted-foreground">查看完整配置（JSON）</summary><pre className="mt-2 overflow-x-auto text-xs">{JSON.stringify(prepared.review.framework, null, 2)}</pre></details>
         {error && <p role="alert">{error}</p>}
-        <div className="flex gap-2"><Button variant="outline" disabled={busy} onClick={() => setPrepared(null)}>返回编辑</Button><Button disabled={busy} onClick={() => void run({ stage: "execute", command: prepared.command })}>{prepared.review.state === "draft" ? "确认保存草稿" : prepared.review.state === "published" ? "本人发布本版框架" : "本人停用框架"}</Button></div>
+        <div className="flex gap-2"><Button variant="outline" disabled={busy} onClick={() => setPrepared(null)}>返回编辑</Button><Button disabled={busy} onClick={() => void run({ stage: "execute", command: prepared.command })}>{prepared.review.state === "draft" ? "保存草稿" : prepared.review.state === "published" ? "发布这个流程" : "停用流程"}</Button></div>
       </div>
     </DetailSheet>}
   </section>;

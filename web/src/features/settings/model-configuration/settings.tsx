@@ -14,30 +14,35 @@ const inputClass = "w-full min-w-0 rounded-lg border border-input bg-background 
 
 export function ModelConfigurationSettings(props: ModelConfigurationProps) {
   return <section className="grid min-w-0 gap-4 rounded-lg border border-border bg-card p-4" aria-label="租户模型配置">
-    <div><h2 className="text-base font-semibold">模型设置</h2><p className="mt-1 text-sm text-muted-foreground">支持任意提供 OpenAI 兼容 Chat Completions API 的服务商，也保留 Anthropic 原生协议。填写服务商的基础 URL 和模型 ID，密钥由服务端安全绑定。</p><p className="mt-1 text-sm text-muted-foreground">配置用于当前租户。保存或启用后，仍须核对用途资格、本次材料授权与预算。</p></div>
+    <div><h2 className="text-base font-semibold">当前模型</h2></div>
     {props.reading ? <div className="grid gap-1 text-sm">
-      <p>当前版本：{props.reading.revision} · {props.reading.enabled ? "已启用配置" : "已停用"}</p>
-      <p>密钥：{props.reading.credential_display}</p>
-      <p>上下文窗口：{props.reading.metadata.context_window_tokens ?? "未填写（按 32,000 估算）"}</p>
-      <p className="break-all text-muted-foreground">{props.reading.metadata.model} · {props.reading.metadata.model_version}</p>
+      <p className="font-medium">{props.reading.metadata.model} <span className="ml-1 text-xs font-normal text-muted-foreground">{props.reading.enabled ? "已开启" : "已关闭"}</span></p>
+      <p className="text-xs text-muted-foreground">密钥：{props.reading.credential_display} · 上下文窗口：{props.reading.metadata.context_window_tokens ?? "未填写（按 32,000 估算）"}</p>
     </div> : <p className="text-sm text-muted-foreground">尚未保存模型配置。</p>}
-    <p role="status" className="text-sm">{readinessText(props.readiness)}</p>
+    <p role="status" className="text-xs text-muted-foreground">{readinessText(props.readiness)}</p>
     {props.reading?.enabled && props.taskModels !== undefined && <div className="grid gap-1 rounded-md border border-border p-3 text-sm" aria-label="按任务难度选择模型">
       <h3 className="font-medium">按任务难度选择模型</h3>
-      {props.taskModels === null ? <p role="status">暂时无法读取路由配置。</p> : <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-        <dt>简单问答与状态查询</dt><dd>{tierModel(props.taskModels.fast, props.reading.metadata.model)}</dd>
-        <dt>常规业务任务</dt><dd>{props.reading.metadata.model}（默认）</dd>
-        <dt>深入分析与复杂计划</dt><dd>{tierModel(props.taskModels.reasoning, props.reading.metadata.model)}</dd>
+      {props.taskModels === null ? <p role="status">暂时无法读取路由配置。</p> : <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs">
+        <dt className="text-muted-foreground">简单问答与状态查询</dt><dd>{tierModel(props.taskModels.fast, props.reading.metadata.model)}</dd>
+        <dt className="text-muted-foreground">常规业务任务</dt><dd>{props.reading.metadata.model}（默认）</dd>
+        <dt className="text-muted-foreground">深入分析与复杂计划</dt><dd>{tierModel(props.taskModels.reasoning, props.reading.metadata.model)}</dd>
       </dl>}
     </div>}
-    {props.tierPolicy && (
-      <div className="grid gap-1 rounded-md border border-border/70 bg-muted/30 p-3 text-xs text-muted-foreground" aria-label="能力档位与同级切流">
-        <p className="font-medium text-foreground">能力档位路由（标准 / 快速 / 深度推理）</p>
-        <p>抽取/对比：{props.tierPolicy.tiers.extract ?? "fast"} · 深度推理：{Object.entries(props.tierPolicy.tiers).filter(([, t]) => t === "reasoning").map(([k]) => k).join("、") || "按宿主配置按需绑定"}</p>
-        <p>同级白名单切流：{props.tierPolicy.failover_count ? `已配置 ${props.tierPolicy.failover_count} 条备用路由（同档位、同数据类别政策、调用边界切换计入运行记录）` : "未配置备用路由（可在宿主配置登记同档位白名单切流）"}</p>
+    <details className="rounded-md border border-border/70 p-3">
+      <summary className="cursor-pointer text-sm font-medium">高级模型参数</summary>
+      <div className="mt-3 grid min-w-0 gap-3">
+        <p className="text-xs text-muted-foreground">支持 OpenAI 兼容 Chat Completions API 与 Anthropic 原生协议；密钥由服务端安全绑定。</p>
+        {props.reading && <p className="break-all text-xs text-muted-foreground">当前版本：{props.reading.revision} · {props.reading.metadata.model_version}</p>}
+        {props.tierPolicy && (
+          <div className="grid gap-1 rounded-md border border-border/70 bg-muted/30 p-3 text-xs text-muted-foreground" aria-label="能力档位与同级切流">
+            <p className="font-medium text-foreground">能力档位路由（标准 / 快速 / 深度推理）</p>
+            <p>抽取/对比：{props.tierPolicy.tiers.extract ?? "fast"} · 深度推理：{Object.entries(props.tierPolicy.tiers).filter(([, t]) => t === "reasoning").map(([k]) => k).join("、") || "按宿主配置按需绑定"}</p>
+            <p>同级白名单切流：{props.tierPolicy.failover_count ? `已配置 ${props.tierPolicy.failover_count} 条备用路由` : "未配置备用路由"}</p>
+          </div>
+        )}
+        <SettingsEditor key={`${props.reading?.version_id ?? "new"}:${props.reading?.revision ?? 0}`} {...props} />
       </div>
-    )}
-    <SettingsEditor key={`${props.reading?.version_id ?? "new"}:${props.reading?.revision ?? 0}`} {...props} />
+    </details>
   </section>;
 }
 

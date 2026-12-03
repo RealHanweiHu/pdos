@@ -275,6 +275,108 @@ def common_group(s, ctx, pid, row, *, operation, event, actor=None, key_binding=
     }
 
 
+def common_group_batch(s, ctx, pid, items, *, key_binding=None):
+    """Verify Receipt/Audit/Outbox/RequestKey invariants as common_group in O(1) queries."""
+    if not items:
+        return {}
+    subject_ids = {row.id for row, _, _ in items}
+    receipts_list = list(
+        s.scalars(
+            select(Receipt).where(
+                Receipt.tenant_id == ctx.tenant_id,
+                Receipt.product_id == pid,
+                Receipt.subject_id.in_(subject_ids),
+            )
+        )
+    )
+    receipts_by_key: dict[tuple, list[Receipt]] = {}
+    for rec in receipts_list:
+        receipts_by_key.setdefault(
+            (rec.subject_id, rec.subject_revision, rec.operation), []
+        ).append(rec)
+
+    matched: list[tuple] = []
+    receipt_ids: set[UUID] = set()
+    receipt_by_id: dict[UUID, Receipt] = {}
+    for row, operation, event in items:
+        candidates = receipts_by_key.get((row.id, row.revision, operation), [])
+        _require(len(candidates) == 1, "IMPLEMENTATION_GROUP_MISMATCH")
+        receipt = candidates[0]
+        _require(
+            receipt.visibility == row.visibility
+            and str(receipt.result.get("id")) == str(row.id)
+            and receipt.result.get("revision") == row.revision,
+            "IMPLEMENTATION_GROUP_MISMATCH",
+        )
+        matched.append((row, operation, event, receipt))
+        receipt_ids.add(receipt.id)
+        receipt_by_id[receipt.id] = receipt
+
+    audits_by_receipt: dict[UUID, list[Audit]] = {}
+    for audit in s.scalars(
+        select(Audit).where(Audit.tenant_id == ctx.tenant_id, Audit.receipt_id.in_(receipt_ids))
+    ):
+        audits_by_receipt.setdefault(audit.receipt_id, []).append(audit)
+
+    outboxes_by_receipt: dict[UUID, list[Outbox]] = {}
+    for outbox in s.scalars(
+        select(Outbox).where(Outbox.tenant_id == ctx.tenant_id, Outbox.receipt_id.in_(receipt_ids))
+    ):
+        outboxes_by_receipt.setdefault(outbox.receipt_id, []).append(outbox)
+
+    keys_by_receipt: set[tuple[UUID, UUID, str]] = set()
+    for key in s.scalars(
+        select(RequestKey)
+        .where(
+            RequestKey.tenant_id == ctx.tenant_id,
+            RequestKey.receipt_id.in_(receipt_ids),
+        )
+        .execution_options(autoflush=False, populate_existing=True)
+    ):
+        keys_by_receipt.add((key.receipt_id, key.actor_id, key.digest))
+
+    peer_fn = (
+        "public.work_receipt_key_bound"
+        if key_binding == "project_work"
+        else "public.change_receipt_key_bound"
+    )
+    for row, operation, event, receipt in matched:
+        audits = audits_by_receipt.get(receipt.id, [])
+        outboxes = outboxes_by_receipt.get(receipt.id, [])
+        _require(len(audits) == 1 and len(outboxes) == 1, "IMPLEMENTATION_GROUP_MISMATCH")
+        audit, outbox = audits[0], outboxes[0]
+        keys_bound = (receipt.id, receipt.actor_id, receipt.request_digest) in keys_by_receipt
+        if not keys_bound and receipt.actor_id != ctx.actor_id:
+            keys_bound = (
+                s.scalar(
+                    text(f"SELECT {peer_fn}(:tenant,:product,:receipt)"),
+                    {"tenant": ctx.tenant_id, "product": pid, "receipt": receipt.id},
+                )
+                is True
+            )
+        _require(
+            keys_bound
+            and audit.actor_id == receipt.actor_id
+            and audit.operation == operation
+            and (
+                outbox.type,
+                outbox.actor_id,
+                outbox.correlation_id,
+                outbox.subject_id,
+                outbox.subject_revision,
+            )
+            == (
+                event,
+                receipt.actor_id,
+                receipt.agent_run_id or receipt.run_id or receipt.command_id,
+                row.id,
+                row.revision,
+            ),
+            "IMPLEMENTATION_GROUP_MISMATCH",
+        )
+    return receipt_by_id
+
+
 def _atom_proof(s, ctx, pid, atom, group):
     from pdos_next.domain.change.order_service import _one
 

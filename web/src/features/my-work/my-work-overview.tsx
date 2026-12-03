@@ -29,14 +29,14 @@ const groupOf: Record<WorkKind, OverviewGroup> = {
 /** Daily boards: what waits on my call, what is mine to do, and what I wait on from others. */
 export type Board = "decide" | "do" | "wait";
 export const boardOf: Record<WorkKind, Board> = {
-  decide: "decide", receive: "decide", pai: "decide",
-  task: "do", verify: "do", risk: "do", commitment: "do", test: "do",
+  decide: "decide", pai: "decide",
+  receive: "do", task: "do", verify: "do", risk: "do", commitment: "do", test: "do",
   external: "wait", received: "wait",
 };
 const boards: { key: Board; title: string; note: string; empty: string; group: OverviewGroup }[] = [
-  { key: "decide", title: "要我拍板", note: "决定、接收成果、小Pai 候选", empty: "需要你确认或决定的事会出现在这里，目前没有。", group: "attention" },
-  { key: "do", title: "要我干活", note: "我的任务、验证与我答应的", empty: "分派给你的任务、验证和你答应别人的事会出现在这里；加入项目团队并分派后会自动出现。", group: "task" },
-  { key: "wait", title: "等别人", note: "等外部回复、别人答应我的", empty: "你在等别人回复或交付的事会出现在这里，目前没有。", group: "promise" },
+  { key: "decide", title: "要我拍板", note: "审批与小Pai 草案", empty: "暂无待拍板事项", group: "attention" },
+  { key: "do", title: "要我干活", note: "待承接、任务、验证与承诺", empty: "暂无待办任务", group: "task" },
+  { key: "wait", title: "等别人", note: "外部回复与对方承诺", empty: "暂无等待事项", group: "promise" },
 ];
 /** Rows per board, overdue and soonest first; rows without a date keep their order after them. */
 export function boardRows(rows: WorkRow[], placement?: BoardPlacement | null) {
@@ -138,7 +138,7 @@ export function MyWorkOverview({ name, rows, promises, continueItems = [], conti
     return due < today ? `最早一件已逾期（${shortDate(due)}）` : due === today ? "最早一件今天到期" : `最早一件 ${shortDate(due)} 到期`;
   };
   const late = promised.filter(row => row.due && row.due < today).length;
-  const hour = now.getHours(), greeting = hour < 11 ? "早上好" : hour < 13 ? "中午好" : hour < 18 ? "下午好" : "晚上好";
+  const hour = now.getHours(), greeting = hour < 5 ? "夜深了" : hour < 11 ? "早上好" : hour < 13 ? "中午好" : hour < 18 ? "下午好" : "晚上好";
   const days = weekOf(rows.concat(promises), now);
   const pick = (group: OverviewGroup) => onPick ? () => onPick(group) : undefined;
   const board = boardRows([...rows, ...promises], boardPlacement(totals));

@@ -85,7 +85,7 @@ test("overview reads one scoped model and shows missing parts as text, never as 
   const handles = elements(tree, e => e.type === "button" && e.props.className === "handle");
   assert.equal(handles.length, 2); assert.equal(handles[0].props.children[0], "去办理"); assert.equal(handles[1].props.children[0], "查看");
   handles[0].props.onClick(); handles[1].props.onClick();
-  assert.deepEqual(opened, [["gates", null], ["tasks", null]]);
+  assert.deepEqual(opened, [["gates", null], ["tasks", null, id(20)]]);
 });
 
 test("overview rejects a model for another project and keeps a retry instead of an empty page", async () => {
@@ -294,4 +294,12 @@ test("live agent_exceptions (D401) filters cockpit rows and lists rule items in 
   assert.equal(elements(tree, e => e.type?.name === "Row").length, 1);
   assert.match(markup(tree), /合成项目 5/);
   assert.match(markup(tree), /小Pai 例外 2/);
+});
+
+test("empty cockpit renders one sentence instead of empty charts and filter chrome", async () => {
+  const mgr = driver(ProjectManagerCockpit, { api: async () => cockpit([]), principalId: id(10), onOpenProject() {} });
+  mgr.render(); mgr.mount(); await tick();
+  const html = markup(mgr.render());
+  assert.match(html, /还没有进行中的项目/);
+  assert.doesNotMatch(html, /整体状态|健康度分布|本周新立项与最新进展/);
 });

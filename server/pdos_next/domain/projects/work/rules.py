@@ -155,8 +155,13 @@ def transition(
         )
         data["state"] = "accepted"
     elif operation == START:
-        require(current.state == "accepted", "须本人承接后再登记实际开始。")
-        require(current.assignee_id == actor_id, "只有承接人可登记开始。", "FORBIDDEN_SCOPE", 403)
+        require(current.state in {"assigned", "accepted"}, "须先分派或承接后再登记实际开始。")
+        require(
+            current.assignee_id == actor_id,
+            "只有受派人或承接人可登记开始。",
+            "FORBIDDEN_SCOPE",
+            403,
+        )
         data.update(state="in_progress", actual_start=_time(payload, actor_id, at))
     elif operation == SUBMIT:
         require(current.state == "in_progress", "只有进行中的任务可以提交成果。")

@@ -41,12 +41,12 @@ export function MemoryPolicySettings({ api = browserApi }: { api?: Api }) {
     {notice && <p role="status" className={styles.notice}>{notice}</p>}
     <fieldset className={styles.fields} disabled={busy}>
       <legend className="sr-only">记忆开关</legend>
-      <div className={styles.setting}><label><input type="checkbox" checked={draft.notes_enabled} onChange={event => setDraft(old => old && { ...old, notes_enabled: event.target.checked })}/>允许成员使用自由文本记忆条目</label><p className={styles.meta}>关闭后条目不再带入对话、不能新增；成员仍可查看和删除自己的条目。</p></div>
-      <div className={styles.setting}><label><input type="checkbox" checked={draft.proposals_enabled} onChange={event => setDraft(old => old && { ...old, proposals_enabled: event.target.checked })}/>允许小Pai在成员多次纠正后主动提议</label><p className={styles.meta}>成员说“记住……”时的提议不受这项影响；所有提议都须本人确认才写入。</p></div>
+      <div className={styles.setting}><label><input type="checkbox" checked={draft.notes_enabled} onChange={event => setDraft(old => old && { ...old, notes_enabled: event.target.checked })}/>允许成员保存个人记忆</label><p className={styles.meta}>关闭后不再自动带入对话，已有记忆仍可查看和删除。</p></div>
+      <div className={styles.setting}><label><input type="checkbox" checked={draft.proposals_enabled} onChange={event => setDraft(old => old && { ...old, proposals_enabled: event.target.checked })}/>允许小Pai 在多次纠正后主动提议记住偏好</label><p className={styles.meta}>提议经本人确认后才会保存。</p></div>
       <label className={styles.dateLabel}>工作状态闲置多少天后不再自动带入<input type="number" min={1} max={365} step={1} value={draft.work_state_idle_days} onChange={event => setDraft(old => old && { ...old, work_state_idle_days: Math.max(1, Math.min(365, Number(event.target.value) || 1)) })}/></label>
-      <div className={styles.setting}><label className={styles.dateLabel}>团队备忘复核期限（天）<input type="number" min={1} max={365} step={1} value={draft.scope_note_review_days} onChange={event => setDraft(old => old && { ...old, scope_note_review_days: Math.max(1, Math.min(365, Number(event.target.value) || 1)) })}/></label><p className={styles.meta}>缺省 90 天。之后新记或修改的备忘按这个期限起算；已有备忘保持原来的复核日期。到期标“待复核”，照常带入但降为背景。</p></div>
+      <div className={styles.setting}><label className={styles.dateLabel}>团队备忘复核期限（天）<input type="number" min={1} max={365} step={1} value={draft.scope_note_review_days} onChange={event => setDraft(old => old && { ...old, scope_note_review_days: Math.max(1, Math.min(365, Number(event.target.value) || 1)) })}/></label><p className={styles.meta}>默认 90 天，到期后标为「待复核」。</p></div>
     </fieldset>
-    <p className={styles.meta}>情景向量化：{value.episode_vectors.enabled ? "已启用（当前 Embedding 配置勾选了“本人会话记录”）" : "未启用"}。在“模型配置 › Embedding”里勾选或取消“本人会话记录”，每次发送都会留下记录。</p>
+    <p className={styles.meta}>历史会话语义检索：{value.episode_vectors.enabled ? "已开启" : "未开启"}（可在「小Pai与模型 → 语义索引」调整）。</p>
     {error && <p role="alert" className={styles.error}>{error}</p>}
     <div className={styles.actions}><Button type="button" size="sm" disabled={busy} onClick={() => void save()}>{busy ? "正在保存…" : "保存策略"}</Button></div>
   </section>;

@@ -14,7 +14,7 @@ from pdos_next.domain.categories.preproject.access import human, member
 from pdos_next.domain.projects.models import PlanRevision, ProjectTask
 
 from . import g0_sources, owner, plan_sources, rules
-from .constants import ACCEPT, ASSIGN, COMMIT, CREATE, REVISE, STATUS, TASK_OPERATIONS
+from .constants import ACCEPT, ASSIGN, COMMIT, CREATE, REVIEW, REVISE, STATUS, TASK_OPERATIONS
 from .models import (
     ProjectStatusUpdate,
     WorkCommitmentCurrent,
@@ -204,7 +204,23 @@ def validate(s, ctx, command, product, payload):
         rules.require(
             task_row.project_id == project.id, "任务不属于当前项目。", "FORBIDDEN_SCOPE", 403
         )
-        owner.sources_current(s, ctx, product.id, task_row.source_basis)
+        if command.operation != REVIEW:
+            owner.sources_current(s, ctx, product.id, task_row.source_basis)
+        elif task_row.source_basis.get("g0_open_item") or task_row.source_basis.get(
+            "npi_plan_task"
+        ):
+            # P245 (W13-01): reviewing does not inherit the executor's private artifact sources;
+            # keep verifying native G0 / NPI plan anchors.
+            owner.sources_current(
+                s,
+                ctx,
+                product.id,
+                {
+                    key: task_row.source_basis[key]
+                    for key in ("g0_open_item", "npi_plan_task")
+                    if key in task_row.source_basis
+                },
+            )
         if automated:
             from pdos_next.domain.projects.npi.automatic import require_own_unaccepted
 
@@ -299,19 +315,8 @@ def validate(s, ctx, command, product, payload):
                     from pdos_next.domain.projects.npi.automatic import needs_confirmation
 
                     needs_confirmation("自动分派须有唯一负责角色成员和已经具名指定的成果接收人。")
-                if str(payload.assignee_id) not in candidates:
-                    from pdos_next.domain.projects.team import roles as role_catalog
-
-                    name = role_catalog.names(s, ctx.tenant_id).get(role, role)
-                    # The requester may assign; the chosen person does not fit. Reporting
-                    # it as a scope denial made the page drop the draft (walkthrough PJ2).
-                    rules.require(
-                        False,
-                        f"这项任务由“{name}”角色负责，所选执行人还不是担任该角色的项目成员。"
-                        "请先在“团队”里把他加入并设为该角色，或改选已担任该角色的成员。",
-                        "VALIDATION_FAILED",
-                        422,
-                    )
+                # P245 (W13-21): human assignment treats role as a suggestion; team membership
+                # and category write permission are checked immediately below.
         for identity in {payload.assignee_id, payload.recipient_id}:
             grant = _assignment_member(s, ctx, command, identity)
             rules.require(
@@ -364,12 +369,6 @@ def validate(s, ctx, command, product, payload):
         native_basis = task_row.source_basis.get("g0_open_item")
     if task_row is not None:
         plan_basis = task_row.source_basis.get("npi_plan_task")
-    rules.require(
-        bool(refs) or native_basis is not None or plan_basis is not None,
-        "须有实际原件、固定 G0 事项或检查通过的计划任务来源。",
-        "MISSING_REQUIRED_EVIDENCE",
-        422,
-    )
     basis, private = direct_source_basis(s, ctx, product, refs, command.source_read_set)
     rules.require(
         not private or project.visibility == "private",
@@ -379,7 +378,8 @@ def validate(s, ctx, command, product, payload):
     )
     source_basis = {"artifacts": basis}
     if task_row is not None:
-        source_basis = _merge_basis(task_row.source_basis, source_basis)
+        if command.operation != REVIEW:
+            source_basis = _merge_basis(task_row.source_basis, source_basis)
         if task_row.source_basis.get("merge_sources"):
             source_basis["merge_sources"] = deepcopy(task_row.source_basis["merge_sources"])
     if native_basis is not None:
@@ -473,18 +473,12 @@ def validate(s, ctx, command, product, payload):
             rules.require(
                 row.project_id == project.id, "周报不能引用其他项目任务。", "FORBIDDEN_SCOPE", 403
             )
-            owner.sources_current(s, ctx, product.id, row.source_basis)
-            source_basis = _merge_basis(source_basis, row.source_basis)
+            # P245 (W13-01): status updates trace tasks by fixed task_refs without inheriting
+            # private executor artifacts that the project owner cannot read.
             snapshots.append(snapshot)
         plan = rules.status_plan(payload, tasks=tuple(snapshots), actor_id=ctx.requester_id, at=at)
     commitment = None
     if command.operation == ACCEPT and payload.promise is not None:
-        rules.require(
-            bool(refs) or plan_basis is not None,
-            "同时记录承诺时须固定成果来源。可选择日期待定继续承接。",
-            "MISSING_REQUIRED_EVIDENCE",
-            422,
-        )
         grant = member(s, ctx, plan.recipient_id)
         rules.require(grant.can_write, "成果接收者已失去办理权限。", "FORBIDDEN_SCOPE", 403)
         commitment = CommitmentAcceptPayload(
@@ -819,41 +813,8 @@ def finalize_receipt(s, ctx, command, product, payload, subject, receipt):
 
 
 def auto_accept_if_assigned(s, ctx, product, command, payload):
-    """P241: when the assignee directly starts an assigned task, accept it in the same UOW."""
-    from pdos_next.core.contracts import Command
-    from pdos_next.core.service import execute
-
-    try:
-        _, snapshot, _ = owner.task(
-            s, ctx, product.id, payload.task.id, revision=payload.task.revision, lock=True
-        )
-    except Exception:
-        return command, payload
-    if snapshot.state != "assigned" or snapshot.assignee_id != ctx.requester_id:
-        return command, payload
-    accept_id = uuid5(command.command_id, ACCEPT)
-    accept_cmd = Command(
-        command_id=accept_id,
-        idempotency_key=str(accept_id),
-        operation=ACCEPT,
-        category_id=command.category_id,
-        product_id=command.product_id,
-        expected_revision=command.expected_revision,
-        source_read_set=command.source_read_set,
-        payload={
-            "project_id": str(payload.project_id),
-            "sources": [ref.model_dump(mode="json") for ref in payload.sources],
-            "reason": payload.reason,
-            "task": payload.task.model_dump(mode="json"),
-        },
-    )
-    execute(s, ctx, accept_cmd)
-    updated_payload = {
-        **payload.model_dump(mode="json", exclude={"confirmation_token"}),
-        "task": {"id": str(payload.task.id), "revision": payload.task.revision + 1},
-    }
-    updated_command = command.model_copy(update={"payload": updated_payload})
-    return updated_command, PAYLOADS[command.operation].model_validate(updated_payload)
+    """P245: work.task.start natively transitions assigned -> in_progress in one version."""
+    return command, payload
 
 
 def workspace(s, ctx, pid, project_id):

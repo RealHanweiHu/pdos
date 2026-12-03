@@ -27,6 +27,9 @@ class ReportIssue(StrictModel):
     request_key: UUID
     source: Literal["review", "tool_trial", "test", "customer", "supplier", "incoming", "other"]
     description: Text
+    assignee_id: UUID | None = None
+    due_date: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    related_object: str | None = Field(default=None, max_length=200)
 
 
 class CloseIssue(StrictModel):
@@ -104,25 +107,53 @@ def issues(s, ctx, product_id, project_id):
     # so the names are shown here and not just stored.
     from pdos_next.core.models import Principal
 
+    team_ids = {
+        project.owner_id,
+        *s.scalars(
+            select(ProjectMember.principal_id).where(
+                ProjectMember.tenant_id == ctx.tenant_id,
+                ProjectMember.project_id == project.id,
+                ProjectMember.left_at.is_(None),
+            )
+        ),
+    }
+    assignee_ids = {
+        UUID(r.body["assignee_id"])
+        for r in rows
+        if r.kind == "issue" and r.body.get("assignee_id")
+    }
+    person_ids = {r.actor_id for r in rows} | team_ids | assignee_ids
     names = dict(
         s.execute(
             select(Principal.id, Principal.name).where(
                 Principal.tenant_id == ctx.tenant_id,
-                Principal.id.in_({r.actor_id for r in rows}),
+                Principal.id.in_(person_ids),
             )
         ).all()
     )
 
     def person(identity):
-        return {"id": identity, "name": names.get(identity)}
+        if identity is None:
+            return None
+        uid = UUID(str(identity))
+        return {"id": uid, "name": names.get(uid)}
+
+    members = sorted(
+        [{"id": uid, "name": names.get(uid) or "成员"} for uid in team_ids if uid in names],
+        key=lambda item: item["name"],
+    )
 
     return {
         "can_report": _can_write(s, ctx) and _member(s, ctx, project),
+        "members": members,
         "items": [
             {
                 "id": r.id,
                 "source": r.body["source"],
                 "description": r.body["description"],
+                "assignee": person(r.body.get("assignee_id")),
+                "due_date": r.body.get("due_date"),
+                "related_object": r.body.get("related_object"),
                 "created_at": r.created_at,
                 "reporter": person(r.actor_id),
                 "resolution": closures[r.id].body["resolution"] if r.id in closures else None,
@@ -183,6 +214,24 @@ def record(s, ctx, product_id, project_id, data):
     )
     s.add(entry)
     s.flush([entry])
+    if data.kind == "issue":
+        from pdos_next.domain.my_work.notifications import service as notifications
+
+        recipients = {project.owner_id}
+        if data.assignee_id:
+            recipients.add(data.assignee_id)
+        for recipient in recipients:
+            notifications.emit(
+                s,
+                ctx,
+                recipient,
+                "assigned",
+                "issue.reported",
+                project_id=project.id,
+                kind="project",
+                subject_id=project.id,
+                latest={"issue_id": str(entry.id)},
+            )
     return {"id": entry.id}
 
 
@@ -330,7 +379,9 @@ def open_issue_summaries(s, ctx, project_id, people):
             "status": "open",
             "risk": None,
             "risk_label": "未分级",
-            "owner": people(entry.actor_id),
+            "owner": people(entry.body.get("assignee_id") or entry.actor_id),
+            "due_date": entry.body.get("due_date"),
+            "related_object": entry.body.get("related_object"),
             "recorded_at": entry.created_at.isoformat(),
         }
         for entry in entries

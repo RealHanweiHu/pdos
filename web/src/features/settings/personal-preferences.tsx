@@ -84,30 +84,32 @@ export function PersonalPreferences({ api = browserApi }: { api?: Api }) {
   function submit(event: FormEvent) { event.preventDefault(); void save(draft); }
   if (!reading) return <section className={styles.panel} aria-label="个人偏好"><h2>个人偏好</h2>{error ? <><p role="alert">{error}</p><Button variant="outline" onClick={() => setAttempt(n => n + 1)}>重新读取偏好</Button></> : <p role="status">正在读取个人偏好…</p>}</section>;
   return <section className={styles.panel} aria-label="个人偏好">
-    <h2>工作与提醒</h2><p className={styles.note}>仅自己可见，可随时修改或清空。</p>
+    <h2>工作与提醒</h2><p className={styles.note}>仅自己可见，随时可调整。</p>
     <form onSubmit={submit}>
       <fieldset className={styles.rows} disabled={busy}>
         <legend className="sr-only">工作与提醒</legend>
-        <div className={styles.settingRow}><span><strong id="pending-reminders-label">需要我处理的提醒</strong><small>在侧栏“我的工作”旁显示要我决定、接收和验证的事项数。已完成的自动工作进入动态，不计入提醒。</small></span><label className={styles.toggle}><input type="checkbox" aria-labelledby="pending-reminders-label" checked={draft.pending_reminders} onChange={event => setDraft(old => ({ ...old, pending_reminders: event.target.checked }))}/>{draft.pending_reminders ? "开启" : "关闭"}</label></div>
-        <div className={styles.settingRow}><span><strong id="default-home-label">默认首页</strong><small>没有指定页面时打开。默认是“我的工作”，由本人当前责任组织工作。</small></span><select aria-labelledby="default-home-label" value={draft.default_home} onChange={event => setDraft(old => ({ ...old, default_home: event.target.value as Values["default_home"] }))}>{homes.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
+        <div className={styles.settingRow}><span><strong id="pending-reminders-label">需要我处理的提醒</strong><small>在侧栏「我的工作」旁显示待处理数量。</small></span><label className={styles.toggle}><input type="checkbox" aria-labelledby="pending-reminders-label" checked={draft.pending_reminders} onChange={event => setDraft(old => ({ ...old, pending_reminders: event.target.checked }))}/>{draft.pending_reminders ? "开启" : "关闭"}</label></div>
+        <div className={styles.settingRow}><span><strong id="default-home-label">默认首页</strong><small>进入工作区时默认打开的页面。</small></span><select aria-labelledby="default-home-label" value={draft.default_home} onChange={event => setDraft(old => ({ ...old, default_home: event.target.value as Values["default_home"] }))}>{homes.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
       </fieldset>
-      <h2 className={styles.subheading}>小Pai个人偏好</h2>
-      <fieldset className={styles.fields} disabled={busy}>
-        <label>回答语言<select value={draft.answer_language} onChange={event => setDraft(old => ({ ...old, answer_language: event.target.value as Values["answer_language"] }))}><option value="auto">跟随当前提问</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="en">English</option><option value="ja">日本語</option></select></label>
-        <label>回答详略<select value={draft.response_detail} onChange={event => setDraft(old => ({ ...old, response_detail: event.target.value as Values["response_detail"] }))}><option value="brief">简洁</option><option value="balanced">适中</option><option value="detailed">详细</option></select></label>
-        <label>岗位<select value={draft.role ?? ""} onChange={event => setDraft(old => ({ ...old, role: (event.target.value || null) as Values["role"] }))}><option value="">未设置</option>{roles.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
-        <label>部门<input value={draft.department ?? ""} maxLength={80} placeholder="未设置" onChange={event => setDraft(old => ({ ...old, department: event.target.value || null }))}/></label>
-      </fieldset>
-      <p className={styles.note}>用于调整欢迎示例和摘要重点。</p>
-      <FavoriteOptions kind="category" selected={draft.favorite_category_ids} candidates={reading.navigation_candidates} api={api} disabled={busy} onChange={ids => setDraft(old => ({ ...old, favorite_category_ids: ids }))}/>
-      <FavoriteOptions kind="project" selected={draft.favorite_project_ids} candidates={reading.navigation_candidates} api={api} disabled={busy} onChange={ids => setDraft(old => ({ ...old, favorite_project_ids: ids }))}/>
-      <p className={styles.note}>保存后可从欢迎页直接打开这些品类和项目；聊天范围可在会话中选择。</p>
+      <details className="mt-4 rounded-lg border border-border p-3">
+        <summary className="cursor-pointer text-sm font-medium">小Pai 回答偏好、岗位与常用范围</summary>
+        <div className="mt-3 space-y-3">
+          <fieldset className={styles.fields} disabled={busy}>
+            <label>回答语言<select value={draft.answer_language} onChange={event => setDraft(old => ({ ...old, answer_language: event.target.value as Values["answer_language"] }))}><option value="auto">跟随当前提问</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="en">English</option><option value="ja">日本語</option></select></label>
+            <label>回答详略<select value={draft.response_detail} onChange={event => setDraft(old => ({ ...old, response_detail: event.target.value as Values["response_detail"] }))}><option value="brief">简洁</option><option value="balanced">适中</option><option value="detailed">详细</option></select></label>
+            <label>岗位<select value={draft.role ?? ""} onChange={event => setDraft(old => ({ ...old, role: (event.target.value || null) as Values["role"] }))}><option value="">未设置</option>{roles.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+            <label>部门<input value={draft.department ?? ""} maxLength={80} placeholder="未设置" onChange={event => setDraft(old => ({ ...old, department: event.target.value || null }))}/></label>
+          </fieldset>
+          <FavoriteOptions kind="category" selected={draft.favorite_category_ids} candidates={reading.navigation_candidates} api={api} disabled={busy} onChange={ids => setDraft(old => ({ ...old, favorite_category_ids: ids }))}/>
+          <FavoriteOptions kind="project" selected={draft.favorite_project_ids} candidates={reading.navigation_candidates} api={api} disabled={busy} onChange={ids => setDraft(old => ({ ...old, favorite_project_ids: ids }))}/>
+          {!!reading.role_defaults.welcome_examples.length && <div className={styles.saved}><h3>已选岗位的欢迎示例</h3><ul>{reading.role_defaults.welcome_examples.map(example => <li key={example}>{example}</li>)}</ul><p className={styles.note}>摘要建议：{reading.role_defaults.summary_sections.join(" · ")}</p></div>}
+        </div>
+      </details>
       {error && <p role="alert">{error} 填写内容仍保留。</p>}
       {conflict && <Button type="button" variant="outline" disabled={busy} onClick={() => void refreshKeepingDraft()}>读取最新设置并保留填写</Button>}
       {notice && <p role="status">{notice}</p>}
       <div className={styles.actions}><Button type="submit" disabled={busy || conflict}>{busy ? "正在保存…" : "保存偏好"}</Button><Button type="button" variant="outline" disabled={busy || conflict} onClick={() => void save(newPersonalPreferences())}>清空偏好</Button></div>
     </form>
     {!!reading.navigation_candidates.length && <nav className={styles.saved} aria-label="常用范围候选"><h3>已保存的常用范围</h3>{reading.navigation_candidates.map(item => <a key={`${item.kind}:${item.id}`} href={item.href}>{item.label}</a>)}</nav>}
-    {!!reading.role_defaults.welcome_examples.length && <div className={styles.saved}><h3>已选岗位的欢迎示例</h3><ul>{reading.role_defaults.welcome_examples.map(example => <li key={example}>{example}</li>)}</ul><p className={styles.note}>摘要建议：{reading.role_defaults.summary_sections.join(" · ")}</p></div>}
   </section>;
 }

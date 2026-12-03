@@ -108,14 +108,14 @@ BY_CATEGORY = {
         True,
     ),
     "INTERNAL_ERROR": (
-        "系统内部出错，已提交的结果都已保留。",
-        "可以重新发送一次；再失败请把运行编号告诉管理员。",
-        True,
+        "这一步遇到系统错误，已记录给管理员；已提交的结果都已保留。",
+        "可以换个问法或稍后再问；如需排查，请把下方运行编号告诉管理员。",
+        False,
     ),
 }
 DEFAULT = (
     "执行没有完成，已提交的结果都已保留。",
-    "可以重新发送一次；再失败请把运行编号告诉管理员。",
+    "可以换个问法或稍后再试；再失败请把运行编号告诉管理员。",
     True,
 )
 
@@ -136,6 +136,7 @@ def describe(run):
         # The server's own sentence is more specific than the category's.
         cause = message
     return {
+        "run_id": str(run.id) if getattr(run, "id", None) is not None else None,
         "category": run.error_code,
         "reason": reason,
         "stage": stage,

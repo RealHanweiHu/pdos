@@ -9,6 +9,8 @@ import { ArrowUpRight, Cube, MagnifyingGlass, Plus, Sparkle, X } from "@phosphor
 import { Person } from "@/components/ui/list-rows";
 import { ProposalList } from "@/features/categories/proposals/proposal-list";
 import { ProposalCreateForm } from "@/features/categories/proposals/proposal-create-form";
+import { ManualCategoryCreateForm } from "@/features/categories/create/manual-category-create-form";
+import type { CreatedCategory } from "@/features/categories/create/contracts";
 import styles from "./category-home.module.css";
 import { CategoryHome } from "@/features/categories/category-home";
 import { useCreateIntent } from "@/features/shell/use-create-intent";
@@ -29,7 +31,7 @@ function ProductTabs({ current, proposalCategoryId }: { current: "categories" | 
   </nav>;
 }
 
-export function CategoryArea({ area, categories, readableCategories = categories, categoryId, principalId, projectId, onSelectCategory, onStartCategoryGuide, onPaiContext, onOpenPai }: {
+export function CategoryArea({ area, categories, readableCategories = categories, categoryId, principalId, projectId, onSelectCategory, onStartCategoryGuide, onCategoryCreated, onPaiContext, onOpenPai }: {
   area: "category" | "knowledge";
   categories: Category[];
   /** Every category this person can read; 产品 lists only the ones they manage and says so (U17). */
@@ -39,6 +41,7 @@ export function CategoryArea({ area, categories, readableCategories = categories
   projectId: string;
   onSelectCategory: (id: string) => void;
   onStartCategoryGuide: () => void;
+  onCategoryCreated?: (category: CreatedCategory) => void;
   onPaiContext: (context: PaiContext | null) => void;
   onOpenPai: (options: { context?: PaiContext }) => void;
 }) {
@@ -47,13 +50,20 @@ export function CategoryArea({ area, categories, readableCategories = categories
     onOpenPai({ context: { categoryId, productId: "", sources: [], material } });
   }
   const router = useRouter();
+  const categoryDialog = useRef<HTMLDialogElement>(null);
+  const categoryTrigger = useRef<HTMLButtonElement>(null);
+  const [categoryDialogKey, setCategoryDialogKey] = useState(0);
   const proposalDialog = useRef<HTMLDialogElement>(null);
   const proposalTrigger = useRef<HTMLButtonElement>(null);
   const [query, setQuery] = useState("");
   const bench = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("bench") ?? "" : "";
   const proposals = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("focus") === "proposals";
   const category = categories.find(item => item.id === categoryId);
-  useCreateIntent("category", categoryId ? "pending" : "ready", onStartCategoryGuide);
+  const openCreateCategory = useCallback(() => {
+    setCategoryDialogKey(value => value + 1);
+    if (!categoryDialog.current?.open) categoryDialog.current?.showModal();
+  }, []);
+  useCreateIntent("category", categoryId ? "pending" : "ready", openCreateCategory);
   useCreateIntent("proposal", !bench && proposals ? category ? "ready" : "unavailable" : "pending", () => { if (!proposalDialog.current?.open) proposalDialog.current?.showModal(); });
 
   useEffect(() => {
@@ -76,7 +86,7 @@ export function CategoryArea({ area, categories, readableCategories = categories
     const viewOnly = readableCategories.filter(item => !categories.some(managed => managed.id === item.id));
     const visible = categories.filter(item => `${item.name} ${item.purpose}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
     return <>
-      <div className="workspace-page-heading"><div><h1>产品</h1></div><Button size="sm" onClick={onStartCategoryGuide}><Sparkle aria-hidden="true"/>创建品类</Button></div>
+      <div className="workspace-page-heading"><div><h1>产品</h1></div><Button ref={categoryTrigger} size="sm" onClick={openCreateCategory}><Plus aria-hidden="true"/>创建品类</Button></div>
       <ProductTabs current="categories" proposalCategoryId={categories[0]?.id}/>
       <div className={styles.listToolbar}><span>{visible.length} 个品类</span><label className={styles.search}><MagnifyingGlass size={14} aria-hidden="true"/><input type="search" aria-label="搜索品类" placeholder="搜索品类" value={query} onChange={event => setQuery(event.target.value)}/></label></div>
       <ul className={styles.cards} aria-label="品类列表">{visible.map(item => <li key={item.id}><button type="button" className={styles.card} onClick={() => onSelectCategory(item.id)}>
@@ -85,12 +95,31 @@ export function CategoryArea({ area, categories, readableCategories = categories
         <span className={styles.cardPurpose}>{item.purpose || "未填写主要场景"}</span>
         <span className={styles.cardFoot}><span>{item.readable_product_count ?? "—"} 个型号</span>{!!item.my_draft_count && <span>我的草稿 {item.my_draft_count}</span>}<Person name={item.owner_name}/></span>
       </button></li>)}</ul>
-      {visible.length === 0 && <p className={styles.empty}>{query ? "没有匹配的品类" : "这里列出你能管理的品类，目前还没有。可以用「创建品类」让小Pai 帮你建一个；要管理已有品类，请品类负责人为你开通产品管理权限。"}</p>}
+      {visible.length === 0 && <p className={styles.empty}>{query ? "没有匹配的品类" : "这里列出你能管理的品类，目前还没有。点击「创建品类」可以自己填写新建，也可以让小Pai 帮你建一个；要管理已有品类，请品类负责人为你开通产品管理权限。"}</p>}
       {area === "category" && !query.trim() && viewOnly.length > 0 && <p className={styles.empty} role="note">这里只列你有产品管理权限的品类。另有 {viewOnly.length} 个品类你可以查看但不能管理：{viewOnly.map(item => item.name).join("、")}；它们的资料在“知识”里，需要管理请联系品类负责人。</p>}
+      <dialog ref={categoryDialog} aria-label="创建品类" onClose={() => categoryTrigger.current?.focus()}>
+        <div className={styles.dialogHeading}>
+          <h2>创建品类</h2>
+          <Button size="icon" variant="ghost" aria-label="关闭创建品类" onClick={() => categoryDialog.current?.close()}><X/></Button>
+        </div>
+        <button type="button" className={`${styles.paiCreate} mb-4`} onClick={() => { categoryDialog.current?.close(); onStartCategoryGuide(); }}>
+          <Sparkle size={16}/>与小Pai 一起创建品类<ArrowUpRight size={14}/>
+        </button>
+        <ManualCategoryCreateForm
+          key={`${principalId}:${categoryDialogKey}`}
+          api={browserApi}
+          onCreated={created => {
+            categoryDialog.current?.close();
+            onCategoryCreated?.(created);
+            onSelectCategory(created.id);
+          }}
+          onCancel={() => categoryDialog.current?.close()}
+        />
+      </dialog>
     </>;
   }
 
-  if (!bench && proposals && category) return <section aria-label="立项提案"><div className="workspace-page-heading"><div><h1>产品</h1></div><Button ref={proposalTrigger} size="sm" onClick={() => proposalDialog.current?.showModal()}><Plus/>新建提案</Button></div><ProductTabs current="proposals" proposalCategoryId={categoryId}/><ProposalList key={categoryId} categories={categories} categoryId={categoryId} api={browserApi}/><dialog ref={proposalDialog} aria-label="新建提案" onClose={() => proposalTrigger.current?.focus()}><div className={styles.dialogHeading}><h2>新建提案</h2><Button size="icon" variant="ghost" aria-label="关闭新建提案" onClick={() => proposalDialog.current?.close()}><X/></Button></div><button type="button" className={styles.paiCreate} onClick={() => { proposalDialog.current?.close(); askAboutMaterial({ kind: "proposal", title: `${category.name} · 新提案`, draft: { category_name: category.name, purpose: category.purpose }, request: { id: crypto.randomUUID(), prompt: "请根据当前品类的竞品、用户声音和规格字典，起草一份私有立项提案。先读取可用资料并列出待补充问题，提供可编辑候选，确认后保存。" } }); }}><Sparkle size={16}/>与小Pai一起起草<ArrowUpRight size={14}/></button><p className="mb-4 text-sm text-muted-foreground">小Pai 不可用时（未配置模型、预算已用完或服务商故障），可以直接手动创建，之后再让小Pai补全。</p><ProposalCreateForm key={`${principalId}:${categoryId}`} categoryId={categoryId} principalId={principalId} api={browserApi} onCreated={id => { proposalDialog.current?.close(); router.push(`/categories/${categoryId}/proposals/${id}`); }}/></dialog></section>;
+  if (!bench && proposals && category) return <section aria-label="立项提案"><div className="workspace-page-heading"><div><h1>产品</h1></div><Button ref={proposalTrigger} size="sm" onClick={() => proposalDialog.current?.showModal()}><Plus/>新建提案</Button></div><ProductTabs current="proposals" proposalCategoryId={categoryId}/><ProposalList key={categoryId} categories={categories} categoryId={categoryId} api={browserApi}/><dialog ref={proposalDialog} aria-label="新建提案" onClose={() => proposalTrigger.current?.focus()}><div className={styles.dialogHeading}><h2>新建提案</h2><Button size="icon" variant="ghost" aria-label="关闭新建提案" onClick={() => proposalDialog.current?.close()}><X/></Button></div><button type="button" className={`${styles.paiCreate} mb-4`} onClick={() => { proposalDialog.current?.close(); askAboutMaterial({ kind: "proposal", title: `${category.name} · 新提案`, draft: { category_name: category.name, purpose: category.purpose }, request: { id: crypto.randomUUID(), prompt: "请根据当前品类的竞品、用户声音和规格字典，起草一份私有立项提案。先读取可用资料并列出待补充问题，提供可编辑候选，确认后保存。" } }); }}><Sparkle size={16}/>与小Pai一起起草<ArrowUpRight size={14}/></button><ProposalCreateForm key={`${principalId}:${categoryId}`} categoryId={categoryId} principalId={principalId} api={browserApi} onCreated={id => { proposalDialog.current?.close(); router.push(`/categories/${categoryId}/proposals/${id}`); }}/></dialog></section>;
 
   if (!bench && area === "category") {
     return <>

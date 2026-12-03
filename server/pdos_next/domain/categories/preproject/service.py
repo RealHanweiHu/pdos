@@ -244,6 +244,31 @@ def _submission(s, ctx, row, payload):
     return sub
 
 
+def self_review_allowed(s, tenant_id, category_id, owner_id, *, lock=False):
+    """P244: any active human product manager in the category may approve their own proposal."""
+    from pdos_next.core.clock import now
+    from pdos_next.core.models import Grant, Principal
+
+    query = (
+        select(Grant.principal_id)
+        .join(
+            Principal,
+            (Principal.tenant_id == Grant.tenant_id) & (Principal.id == Grant.principal_id),
+        )
+        .where(
+            Grant.tenant_id == tenant_id,
+            Grant.category_id == category_id,
+            Grant.principal_id == owner_id,
+            Grant.product_manager.is_(True),
+            Principal.active.is_(True),
+            Principal.kind == "human",
+            Grant.expires_at.is_(None) | (Grant.expires_at > now()),
+        )
+        .limit(1)
+    )
+    return s.scalar(query.with_for_update(read=True) if lock else query) is not None
+
+
 def _submittable(s, ctx, payload):
     """P138: while a review is undecided the owner may hand the same frozen document to
     another named reviewer. The new submission becomes current, so the earlier reviewer's
@@ -432,12 +457,17 @@ def validate(s, ctx, command, scope, payload):
         if ctx.requester_id != row.owner_id:
             fail("NAMED_DECISION_REQUIRED", "owner_only", "提案由负责人本人提交评审。", 403)
         from pdos_next.agent.domain_bindings.domain_candidates import g0_submission_event
-        from pdos_next.agent.governance.skill_qualification import is_pilot
 
         if event_id := g0_submission_event(s, ctx, command, payload):
             path["g0_candidate_event_id"] = str(event_id)
-        if payload.reviewer_id == row.owner_id and not is_pilot(s, ctx.tenant_id, lock=True):
-            fail("VALIDATION_FAILED", "reviewer_is_owner", "非试点租户须由另一位产品经理评审。")
+        if payload.reviewer_id == row.owner_id and not self_review_allowed(
+            s, ctx.tenant_id, ctx.category_id, row.owner_id, lock=True
+        ):
+            fail(
+                "VALIDATION_FAILED",
+                "reviewer_is_owner",
+                "只有本品类产品经理可自主通过提案。",
+            )
         member(s, ctx, payload.reviewer_id, reviewer=True)
         doc = document(s, row)
         from .derivation import validate_baseline
@@ -464,10 +494,10 @@ def validate(s, ctx, command, scope, payload):
             )
     elif isinstance(payload, G0Decide):
         sub = _submission(s, ctx, row, payload)
-        from pdos_next.agent.governance.skill_qualification import is_pilot
 
         if ctx.requester_id != sub.reviewer_id or (
-            ctx.requester_id == row.owner_id and not is_pilot(s, ctx.tenant_id, lock=True)
+            ctx.requester_id == row.owner_id
+            and not self_review_allowed(s, ctx.tenant_id, ctx.category_id, row.owner_id, lock=True)
         ):
             fail(
                 "NAMED_DECISION_REQUIRED", "reviewer_only", "只有本次具名评审人可作 G0 决定。", 403

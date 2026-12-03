@@ -5,6 +5,7 @@ export type ContextIssue = { field: string; reason: string };
 export type ProcessStep = { id: string; sequence: number; at: string; kind: string; tool: string | null; facade_kind?: string | null; skill: string | null; version: string | null; status: string | null; context_fields?: string[]; context_omitted?: ContextIssue[]; context_issues?: ContextIssue[]; context_metrics?: ContextMetrics };
 /** Why a failed run stopped, written by the server for the person who asked (11-19 P0-02). */
 export type RunFailureView = {
+  run_id?: string | null;
   category: string | null; reason: string | null; stage: string | null; stage_label: string | null;
   cause: string; next_step: string; retry: boolean;
 };

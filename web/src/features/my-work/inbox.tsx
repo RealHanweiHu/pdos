@@ -441,15 +441,28 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
     setNotice("已取消未确认操作的重试，收件箱已恢复可用。");
     void load();
   }
+  const pendingActionLabel = (item: InboxPending): string => {
+    if (item.kind === "create") {
+      const chatTitle = typeof item.body.title === "string" && item.body.title.trim() ? `「${item.body.title.trim().slice(0, 20)}」` : "";
+      return `发起聊天${chatTitle}`;
+    }
+    if (item.kind === "message") {
+      const text = typeof item.body.body === "string" && item.body.body.trim() ? `「${item.body.body.trim().slice(0, 20)}」` : "";
+      return `发送消息${text}`;
+    }
+    return item.body.archived === true ? "归档通知" : item.body.archived === false ? "恢复通知" : "标记已读";
+  };
   const runRows: StreamRow[] = waitingRuns.map(run => {
-    const cleanGoal = run.goal.split("\n\n当前页面资料（")[0].replace(/^(?:引导创建品类|创建品类并调研竞品|创建品类)\n/, "");
+    const cleanGoal = run.goal.split("\n\n当前页面资料（")[0].replace(/^(?:引导创建品类|创建品类并调研竞品|创建品类)\n/, "").trim();
+    const firstLine = (cleanGoal.split("\n")[0] || "").trim();
+    const genericPrompt = !firstLine || /^(?:重新试一下|重试|再试一次|继续|好的|确认|可以)$/.test(firstLine);
+    const title = genericPrompt ? `${run.categoryName || "小Pai"} · 待确认草案` : firstLine;
     return {
       ...lend("run", run.run_id, run.reading_token ?? ""),
       category: "agent", source: "小Pai", icon: <Sparkle />,
-      title: run.goal.split("\n")[0], line: "等你回复或确认草案", project: run.categoryName || "个人工作", at: run.created_at, search: run.goal,
+      title, line: "等你回复或确认草案", project: run.categoryName || "个人工作", at: run.created_at, search: `${title} ${run.goal}`,
       detail: <>
-        <p className={styles.prose}>{cleanGoal || run.goal.split("\n")[0]}</p>
-        <p className={styles.caption}>小Pai 正在等待你的答复或确认草案；点击下方按钮可直接打开对应对话继续处理。</p>
+        <p className={styles.prose}>{genericPrompt ? `小Pai 在「${run.categoryName || "个人对话"}」里生成了待确认内容，点下方按钮直接打开继续处理。` : cleanGoal}</p>
         <dl className={styles.facts}><dt>状态</dt><dd>{labels[run.status] ?? run.status}</dd><dt>范围</dt><dd>{run.categoryName || "个人工作"}</dd><dt>发起</dt><dd>{time(run.created_at)}</dd></dl>
       </>,
       openLabel: "打开小Pai对话", onOpen: () => onOpenRun(run.run_id, run.categoryId),
@@ -552,7 +565,7 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
       )}
       {pending && (
         <div className={styles.recovery}>
-          <span>有一条操作还没确认结果</span>
+          <span>「{pendingActionLabel(pending)}」上次未确认结果</span>
           <Button
             size="xs"
             variant="outline"
@@ -573,8 +586,8 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
       )}
       {group === "notify" ? (
         segment === "mine"
-          ? <WorkNotifications key="mine" api={api} channel="work" lead={segments} query={query} onOpenTarget={onOpenTarget} onUnread={setWorkUnread} extra={mineExtra} extraError={reminders.error} onReadAllExtra={readLent} empty={{ icon: <Check />, title: "没有需要你处理的事。", hint: "有人提及你、分派任务、等你确认，或小Pai需要你回复时，会出现在这里。" }}/>
-          : <WorkNotifications key="other" api={api} channel="automation" lead={segments} query={query} onOpenTarget={onOpenTarget} extra={otherExtra} extraError={reminders.error} onReadAllExtra={readLent} empty={{ icon: <CalendarBlank />, title: "暂时没有其他通知。", hint: "自动化规则提醒、临近的截止日期和跟进时间会出现在这里。" }}/>
+          ? <WorkNotifications key="mine" api={api} channel="work" lead={segments} query={query} onOpenTarget={onOpenTarget} onUnread={setWorkUnread} extra={mineExtra} extraError={reminders.error} onReadAllExtra={readLent} empty={{ icon: <Check />, title: "暂时没有待处理消息", hint: "提及、任务分派和小Pai 待确认会出现在这里。" }}/>
+          : <WorkNotifications key="other" api={api} channel="automation" lead={segments} query={query} onOpenTarget={onOpenTarget} extra={otherExtra} extraError={reminders.error} onReadAllExtra={readLent} empty={{ icon: <CalendarBlank />, title: "暂时没有其他通知", hint: "规则提醒和临近截止日期会出现在这里。" }}/>
       ) : group === "follow" && (followFeed === "changes" || followFeed === "digest") ? (
         <WorkNotifications key={followFeed} api={api} channel="following" digest={followFeed === "digest"} lead={follows} query={query} onOpenTarget={onOpenTarget}/>
       ) : !data ? (

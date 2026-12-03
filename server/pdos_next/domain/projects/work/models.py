@@ -49,7 +49,13 @@ def _scope():
     )
 
 
-def source_constraint(*, g0_task=False, npi=False):
+def source_constraint(*, g0_task=False, npi=False, optional_sources=False):
+    if optional_sources:
+        return (
+            "jsonb_typeof(command)='object' AND jsonb_typeof(body)='object' "
+            "AND jsonb_typeof(source_basis)='object' AND jsonb_typeof(sources)='array' "
+            "AND jsonb_typeof(reads)='array'"
+        )
     source_requirement = "jsonb_array_length(sources)>0 AND jsonb_array_length(reads)>0"
     if g0_task:
         source_requirement = (
@@ -98,12 +104,12 @@ def _fact(*, g0_task=False, npi=False):
         ),
         CheckConstraint("writer_id=actor_id AND revision>0"),
         CheckConstraint(
-            source_constraint(g0_task=g0_task, npi=npi),
+            source_constraint(g0_task=g0_task, npi=npi, optional_sources=True),
             name="work_task_g0_sources"
             if g0_task
             else "work_commitment_versions_check1"
             if npi
-            else None,
+            else "project_status_updates_sources",
         ),
         CheckConstraint(
             "body_sha256 ~ '^[a-f0-9]{64}$' AND request_digest ~ '^[a-f0-9]{64}$' AND intent_digest ~ '^[a-f0-9]{64}$'"

@@ -200,14 +200,14 @@ test("shell refresh rebinds knowledge to the current identity and authorized cat
   assert.deepEqual(fresh.props.categories.map(c => c.id),[id(2)]);
 });
 
-test("project timeline opens the formal plan tab and ordinary project navigation returns to tasks", async t => {
+test("project timeline opens the formal plan tab and ordinary project navigation returns to overview", async t => {
   const env = environment(t, "?area=projects"); await env.flush();
   env.nodes("ProjectList")[0].props.onOpenPlan(id(1), id(30)); await env.flush();
   assert.equal(env.location().projectId, id(30));
   assert.equal(env.nodes("ProjectCockpit")[0].props.initialView, "plan");
   env.nodes("ProjectCockpit")[0].props.onOpenOverview(); await env.flush();
   env.nodes("ProjectList")[0].props.onOpenProject(id(1), id(30)); await env.flush();
-  assert.equal(env.nodes("ProjectCockpit")[0].props.initialView, "tasks");
+  assert.equal(env.nodes("ProjectCockpit")[0].props.initialView, "now");
 });
 
 test("starting a proposal is shown only with product management capability", async t => {

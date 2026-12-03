@@ -102,21 +102,21 @@ test("actual preparation card uses native preview/confirm then one Human request
     assert.equal(native.expected_revision, 6); assert.deepEqual(native.source_read_set, [source, authoritySource]);
     assert.equal(native.payload.prepared_event_id, undefined); assert.equal(native.payload.prepared_by_run_id, undefined);
     assert.match(view.text(), /打开复验请求/); assert.ok(p.calls.every(row => !row.route.includes("agent-runs") || row.body === undefined));
-    await view.click("刷新材料"); assert.equal(p.posts.length, 2); assert.equal(storage.size, 0);
+    await view.click("刷新"); assert.equal(p.posts.length, 2); assert.equal(storage.size, 0);
     assert.equal(view.nodes(node => text(node.props?.children) === "创建复验请求")[0].props.disabled, true);
   } finally { view.unmount(); }
 });
 test("lost preparation response is recovered from the actual candidate receipt without reposting", async () => {
   storage.clear(); const p = port({ preparationMode: "after_commit" }), view = panel(p.api);
-  try { await adopt(view); assert.equal(p.posts.length, 1); assert.equal(storage.size, 1); await view.click("刷新材料"); assert.equal(p.posts.length, 1); assert.equal(storage.size, 0); assert.match(view.text(), /已保存 v1/); } finally { view.unmount(); }
+  try { await adopt(view); assert.equal(p.posts.length, 1); assert.equal(storage.size, 1); await view.click("刷新"); assert.equal(p.posts.length, 1); assert.equal(storage.size, 0); assert.match(view.text(), /已保存 v1/); } finally { view.unmount(); }
 });
 test("lost request response reads the actual saved request, clears the original journal and never calls a model or posts twice", async () => {
   storage.clear(); const p = port({ requestMode: "after_commit" }), view = panel(p.api);
-  try { await adopt(view); await view.click("创建复验请求"); assert.equal(p.posts.length, 2); assert.equal(storage.size, 1); await view.click("刷新材料"); assert.equal(p.posts.length, 2); assert.equal(storage.size, 0); assert.match(view.text(), /已读回复验请求|打开复验请求/); } finally { view.unmount(); }
+  try { await adopt(view); await view.click("创建复验请求"); assert.equal(p.posts.length, 2); assert.equal(storage.size, 1); await view.click("刷新"); assert.equal(p.posts.length, 2); assert.equal(storage.size, 0); assert.match(view.text(), /已读回复验请求|打开复验请求/); } finally { view.unmount(); }
 });
 test("request recovery selects its original logical request even when another request uses the same preparation", async () => {
   storage.clear(); const p = port({ requestMode: "after_commit", unrelatedRequest: true }), view = panel(p.api);
-  try { await adopt(view); await view.click("创建复验请求"); assert.equal(storage.size, 1); await view.click("刷新材料"); assert.equal(p.posts.length, 2); assert.equal(storage.size, 0); assert.match(view.text(), /已读回复验请求/); } finally { view.unmount(); }
+  try { await adopt(view); await view.click("创建复验请求"); assert.equal(storage.size, 1); await view.click("刷新"); assert.equal(p.posts.length, 2); assert.equal(storage.size, 0); assert.match(view.text(), /已读回复验请求/); } finally { view.unmount(); }
 });
 test("an uncommitted native request is replayed only by explicit click with exactly the same original body", async () => {
   storage.clear(); const p = port({ requestMode: "before_commit" }), view = panel(p.api);

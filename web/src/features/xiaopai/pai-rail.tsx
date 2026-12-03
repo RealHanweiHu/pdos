@@ -16,10 +16,11 @@ export type PaiSource = { id: string; title: string; revision: number; status: s
 export type PaiContext = { categoryId: string; categoryName?: string; productId: string; projectId?: string; projectName?: string; sources: PaiSource[]; material?: MaterialContext; promptRevision?: number };
 
 /** 全局入口是个人对话；只有用户选择的对象或历史运行提供业务范围。 */
-export function PaiRail({ open, onClose, categoryName, paiContext, focusRun, session, onCreated, categoryGuide, standalone = false }: {
+export function PaiRail({ open, onClose, onExpandWorkspace, categoryName, paiContext, focusRun, session, onCreated, categoryGuide, standalone = false }: {
   standalone?: boolean;
   categoryGuide?: boolean;
   open: boolean; onClose: () => void;
+  onExpandWorkspace?: () => void;
   categoryName: string;
   paiContext: PaiContext | null;
   focusRun: { runId: string; categoryId: string } | null;
@@ -41,7 +42,7 @@ export function PaiRail({ open, onClose, categoryName, paiContext, focusRun, ses
   const composeOpen = compose.scope === scope && compose.open;
 
   const contextControl = <ContextPicker key={pageScope} linked={!!selectedCategoryId} projectId={inContext?.projectId} onChange={value => setSelection({ pageScope, value })}/>;
-  const headerActions = standalone ? null : <><Button size="icon" variant="ghost" aria-label={expanded ? "缩回小Pai 工作栏" : "展开小Pai 对话工作区"} aria-pressed={expanded} onClick={() => setExpanded(value => !value)}>{expanded ? <ArrowsInSimple/> : <ArrowsOutSimple/>}</Button><Button size="icon" variant="ghost" aria-label="关闭小Pai 工作栏" onClick={onClose}><X/></Button></>;
+  const headerActions = standalone ? null : <><Button size="icon" variant="ghost" aria-label={expanded ? "缩回小Pai 工作栏" : "展开小Pai 对话工作区"} aria-pressed={expanded} onClick={() => { if (onExpandWorkspace) onExpandWorkspace(); else setExpanded(value => !value); }}>{expanded ? <ArrowsInSimple/> : <ArrowsOutSimple/>}</Button><Button size="icon" variant="ghost" aria-label="关闭小Pai 工作栏" onClick={onClose}><X/></Button></>;
   return <aside className={`workspace-pai-rail ${styles.rail}${expanded ? ` ${styles.expanded}` : ""}${standalone ? ` ${styles.standalone}` : ""}`} aria-label={expanded ? "小Pai 对话工作区" : "小Pai 工作栏"} hidden={!open}>
     <div className={`workspace-pai-rail-body ${styles.railBody}`}>
       {transport

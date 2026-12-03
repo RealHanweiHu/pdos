@@ -21,8 +21,8 @@ const reviewCodes: Record<string, string> = {
   EXTERNAL_OUTCOME_UNKNOWN: "上次外部操作的结果需要核对",
   SOURCE_UNAVAILABLE: "模型服务暂不可用，可在对话中重试",
 };
-const separate: Record<string, string> = { separate_entry: "需在对话中逐步办理", named_decision: "须本人签批，要单独办理" };
-const effect = (review: Record<string, unknown>) => typeof review.effect === "string" && review.effect.trim() ? review.effect : "核对本次保存范围。";
+const separate: Record<string, string> = { separate_entry: "在对话里处理", named_decision: "需本人单独签批" };
+const effect = (review: Record<string, unknown>) => typeof review.effect === "string" && review.effect.trim() ? review.effect : "请核对即将保存的内容。";
 const candidateTitle = (item: RunDecision["candidates"][number]) => {
   const payload = item.command?.payload ?? {};
   // Platform links differ by platform and reason; show both so same-named items can be told apart.
@@ -95,34 +95,34 @@ function RunCard({ api, item, focusEvent, asideDisabled, onAside, onOpenRun, onC
       <Button size="xs" variant="outline" onClick={() => onOpenRun(item.run_id, categoryId)}>回答问题</Button>
     </section>}
     {item.needs_review && <p className={styles.note}>{reviewCodes[item.error_code ?? ""] ?? "运行在等待你查看"}，请在对话中处理。</p>}
-    {item.candidates.length > 0 && <section className={styles.block} aria-label="待确认候选">
-      <h4>待确认候选 <span>{item.candidates.length}</span></h4>
+    {item.candidates.length > 0 && <section className={styles.block} aria-label="待确认草案">
+      <h4>待确认草案 <span>{item.candidates.length}</span></h4>
       <ul className={styles.candidates}>{(showAll || item.candidates.length <= 5 || item.candidates.slice(4).some(entry => entry.event_id === focusEvent) ? item.candidates : item.candidates.slice(0, 4)).map(entry => {
         const title = candidateTitle(entry);
         return <li key={entry.event_id} data-preselected={focusEvent === entry.event_id || undefined}>
           {entry.package
-            ? <label><input type="checkbox" checked={selected.includes(entry.event_id)} disabled={busy} onChange={() => toggle(entry.event_id)}/><span><strong>{candidateName(entry)}</strong>{title && <em>{title}</em>}</span><small>{entry.write_tier === "T1" ? "一次确认" : "小Pai 起草"}</small></label>
-            : <div><span><strong>{candidateName(entry)}</strong>{title && <em>{title}</em>}</span><small>{separate[entry.separate_reason ?? ""] ?? "须单独办理"}</small></div>}
+            ? <label><input type="checkbox" checked={selected.includes(entry.event_id)} disabled={busy} onChange={() => toggle(entry.event_id)}/><span><strong>{candidateName(entry)}</strong>{title && <em>{title}</em>}</span><small>{entry.write_tier === "T1" ? "待确认" : "小Pai 起草"}</small></label>
+            : <div><span><strong>{candidateName(entry)}</strong>{title && <em>{title}</em>}</span><small>{separate[entry.separate_reason ?? ""] ?? "需单独确认"}</small></div>}
         </li>;
       })}</ul>
       {!showAll && item.candidates.length > 5 && !item.candidates.slice(4).some(entry => entry.event_id === focusEvent) && <button type="button" className={styles.more} onClick={() => setShowAll(true)}>展开其余 {item.candidates.length - 4} 项{selected.filter(id => item.candidates.slice(4).some(entry => entry.event_id === id)).length ? `（已选 ${selected.filter(id => item.candidates.slice(4).some(entry => entry.event_id === id)).length} 项）` : ""}</button>}
-      {item.more_candidates && <p className={styles.note}>此运行的候选较多，只列出前 200 条，其余请在对话中查看。</p>}
+      {item.more_candidates && <p className={styles.note}>内容较多，仅显示前 200 条，其余请在对话中查看。</p>}
       {eligible.length > 0 && <div className={styles.actions}>
-        <Button ref={trigger} size="sm" disabled={busy || !selected.length} onClick={() => void review()}>{stage?.kind === "previewing" ? "正在核对…" : `核对整包（${selected.length} 项）`}</Button>
-        <span>{focusEvent && eligible.some(entry => entry.event_id === focusEvent) ? "已按链接预选这一版本，其他候选可自行勾选。" : selected.length < eligible.length ? `已取消 ${eligible.length - selected.length} 项，取消的候选保留在原运行中。` : "默认全选，可取消单条。"}</span>
+        <Button ref={trigger} size="sm" disabled={busy || !selected.length} onClick={() => void review()}>{stage?.kind === "previewing" ? "正在核对…" : `确认所选（${selected.length} 项）`}</Button>
+        <span>{focusEvent && eligible.some(entry => entry.event_id === focusEvent) ? "已为你预选这一条，其他项可按需勾选。" : selected.length < eligible.length ? `已取消 ${eligible.length - selected.length} 项，未选的会留在原对话里。` : "默认全选，可取消单条。"}</span>
       </div>}
     </section>}
     {error && <p role="alert" className={styles.error}>{error}</p>}
-    <dialog ref={dialog} className={styles.dialog} aria-label="核对整包确认" onCancel={event => { event.preventDefault(); if (!busy) close(); }}>
+    <dialog ref={dialog} className={styles.dialog} aria-label="确认保存" onCancel={event => { event.preventDefault(); if (!busy) close(); }}>
       {stage && <div className={styles.dialogBody}>
-        <header><h3>{stage.kind === "result" ? "整包确认结果" : "核对整包确认"}</h3><Button size="icon-xs" variant="ghost" aria-label="关闭" disabled={busy} onClick={close}><X/></Button></header>
+        <header><h3>{stage.kind === "result" ? "保存结果" : "确认以下内容"}</h3><Button size="icon-xs" variant="ghost" aria-label="关闭" disabled={busy} onClick={close}><X/></Button></header>
         <p className={styles.dialogScope}>{decisionTitle(item)} · {item.category?.name}</p>
-        {stage.kind === "previewing" && <p role="status">正在逐条生成预览…</p>}
+        {stage.kind === "previewing" && <p role="status">正在准备预览…</p>}
         {stage.kind === "review" && <>
-          {stage.previews.length > 0 && <ol className={styles.previewList}>{stage.previews.map((preview, index) => <li key={preview.eventId}><strong>{label(preview.eventId, preview.operation)}</strong><p>{effect(preview.review)}</p><details className={styles.review} open={stage.previews.length === 1 || undefined}><summary>核对第 {index + 1} 项的原值、新值、来源与未定项</summary><CandidateReviewBody preview={{ command: preview.command, review: preview.review, expires_at: preview.expiresAt ?? "" }}/></details></li>)}</ol>}
-          {stage.failures.length > 0 && <div className={styles.failures} role="alert"><p>以下 {stage.failures.length} 项未能生成预览，不进入本次整包：</p><ul>{stage.failures.map(failure => <li key={failure.eventId}>{label(failure.eventId, failure.operation)}：{failure.message}</li>)}</ul></div>}
-          <p className={styles.note}>每项各自保存、各有记录；某一项失败不影响其他项，结果逐条列出。核对内容 10 分钟内有效。</p>
-          <div className={styles.actions}><Button disabled={!stage.previews.length} onClick={() => void save(stage.previews)}><CheckCircle/>确认整包（{stage.previews.length} 项）</Button><Button variant="outline" onClick={close}>返回</Button></div>
+          {stage.previews.length > 0 && <ol className={styles.previewList}>{stage.previews.map((preview, index) => <li key={preview.eventId}><strong>{label(preview.eventId, preview.operation)}</strong><p>{effect(preview.review)}</p><details className={styles.review} open={stage.previews.length === 1 || undefined}><summary>查看第 {index + 1} 项明细</summary><CandidateReviewBody preview={{ command: preview.command, review: preview.review, expires_at: preview.expiresAt ?? "" }}/></details></li>)}</ol>}
+          {stage.failures.length > 0 && <div className={styles.failures} role="alert"><p>以下 {stage.failures.length} 项暂时无法预览：</p><ul>{stage.failures.map(failure => <li key={failure.eventId}>{label(failure.eventId, failure.operation)}：{failure.message}</li>)}</ul></div>}
+          <p className={styles.note}>逐条保存，单条失败不影响其他项。</p>
+          <div className={styles.actions}><Button disabled={!stage.previews.length} onClick={() => void save(stage.previews)}><CheckCircle/>确认保存（{stage.previews.length} 项）</Button><Button variant="outline" onClick={close}>返回</Button></div>
         </>}
         {stage.kind === "saving" && <p role="status">正在逐条保存 {stage.previews.length} 项…</p>}
         {stage.kind === "result" && <>

@@ -34,6 +34,20 @@ export function ProjectManagerCockpit({ api, principalId, onOpenProject }: Props
   if (!current) return <p role="status" className={s.muted}>正在读取驾驶舱…</p>;
   if (!current.data) return <div role="alert" className="workspace-read-error"><p>{current.error}</p><button type="button" className={s.chip} onClick={() => setReload(value => value + 1)}>重新读取</button></div>;
   const data = current.data;
+  if (!data.items.length) {
+    return <section className={s.cockpit} aria-label="管理者驾驶舱">
+      <div className="flex flex-wrap items-center justify-between gap-3 py-6">
+        <div className="space-y-2">
+          <p className={s.empty} style={{ margin: 0, padding: 0, textAlign: "left" }}>
+            还没有进行中的项目，立项提案通过 G0 评审后会自动出现在这里。
+            {data.unavailable_count > 0 ? `（另有 ${data.unavailable_count} 个项目的资料暂不可读）` : ""}
+          </p>
+          <a href="?area=category&focus=proposals" className={s.chip}>去立项提案<ArrowUpRight size={12} aria-hidden="true"/></a>
+        </div>
+        <button type="button" className={s.iconButton} aria-label="刷新驾驶舱" title="刷新" onClick={() => setReload(value => value + 1)}><ArrowClockwise size={14} aria-hidden="true"/></button>
+      </div>
+    </section>;
+  }
   const options = filterOptions(data.items);
   const shown = filterRows(data.items, view);
   const weekly = weeklyProjectChanges(shown, data.as_of);
@@ -67,7 +81,7 @@ export function ProjectManagerCockpit({ api, principalId, onOpenProject }: Props
         <h3>健康度</h3>
         <div className={s.panelBody}>
           <Donut label="健康度分布" segments={healthCounts.map(tier => ({ key: tier.label, value: tier.count, tone: toneOf(tier.state) }))} center={<><b>{shown.length}</b><small>个项目</small></>}/>
-          <div className={s.legend}>{healthCounts.map(tier => <button type="button" key={tier.state} className={s.count} aria-pressed={view.focus === `health:${tier.state}`} onClick={() => focus(`health:${tier.state}`)}><span className={s.dot} data-tone={toneOf(tier.state)} aria-hidden="true"/>{tier.label}<b>{tier.count}</b></button>)}</div>
+          <div className={s.legend}>{healthCounts.map(tier => <button type="button" key={tier.state} className={s.count} title={tier.state === "risk" ? "整体健康度为有风险的项目（阻塞或待完善项目归入对应状态）" : undefined} aria-pressed={view.focus === `health:${tier.state}`} onClick={() => focus(`health:${tier.state}`)}><span className={s.dot} data-tone={toneOf(tier.state)} aria-hidden="true"/>{tier.label}<b>{tier.count}</b></button>)}</div>
         </div>
       </div>
       <div className={s.panel}>
@@ -180,7 +194,7 @@ function Row({ row, principalId, onOpenProject }: { row: CockpitRow; principalId
       {!row.exit_outcomes.available && <p className={s.muted}>出口成果：{row.exit_outcomes.label}</p>}
     </details>
     <div className={s.tail}>
-      <span className={s.risk} data-has={row.risk_count > 0 || undefined}>风险 <b>{row.risk_count}</b></span>
+      <span className={s.risk} data-has={row.risk_count > 0 || undefined}>开放风险 <b>{row.risk_count}</b></span>
       {row.status_update_missing && <span className={s.decide}>状态更新缺失</span>}
       {row.resource_conflict && <span className={s.muted}>资源冲突</span>}
       {!!row.agent_exceptions && <span className={s.decide} title="承诺到期提醒与外部等待升级规则当前触发的事项">小Pai 例外 {row.agent_exceptions}</span>}

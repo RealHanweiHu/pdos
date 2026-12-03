@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Literal
 from uuid import UUID, uuid4
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from sqlalchemy import select, text
 
 from pdos_next.core.schema_base import StrictModel
@@ -22,8 +22,15 @@ class DraftPayload(StrictModel):
     project_type: ProjectType
     expected_framework_revision: int = Field(ge=0, strict=True)
     framework: Framework
-    reason: str = Field(min_length=3, max_length=2000)
+    reason: str = Field(default="保存品类 NPI 框架草稿", min_length=1, max_length=2000)
     confirmation_token: str | None = Field(default=None, min_length=20, max_length=128)
+
+    @field_validator("reason", mode="before")
+    @classmethod
+    def _default_reason(cls, value):
+        if value is None or (isinstance(value, str) and not value.strip()):
+            return "保存品类 NPI 框架草稿"
+        return value
 
 
 class PublishPayload(StrictModel):
@@ -31,8 +38,15 @@ class PublishPayload(StrictModel):
     expected_framework_revision: int = Field(ge=1, strict=True)
     framework_id: UUID
     action: Literal["publish", "retire"]
-    reason: str = Field(min_length=3, max_length=2000)
+    reason: str = Field(default="发布品类 NPI 框架", min_length=1, max_length=2000)
     approval_token: str | None = Field(default=None, min_length=20, max_length=128)
+
+    @field_validator("reason", mode="before")
+    @classmethod
+    def _default_reason(cls, value):
+        if value is None or (isinstance(value, str) and not value.strip()):
+            return "发布品类 NPI 框架"
+        return value
 
 
 def versions(s, ctx, project_type):
@@ -97,8 +111,6 @@ def validate(s, ctx, command, scope, payload):
     human(s, ctx)
     if scope.id is not None or not _administrator(s, ctx):
         raise DomainError("FORBIDDEN_SCOPE", "框架由具名租户管理员在所属品类维护。", 403)
-    if command.expected_revision != scope.revision:
-        raise DomainError("VERSION_CONFLICT", "品类版本已变化。")
     if s.info.get("read_snapshot") is not True:
         s.execute(
             text("SELECT pg_advisory_xact_lock(hashtextextended(:key,0))"),

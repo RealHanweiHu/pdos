@@ -33,15 +33,15 @@ export function PersonalPreferenceWelcome({ api, onSuggest, principalId }: { api
   }, [api]);
   const baseExamples = reading?.role_defaults.welcome_examples ?? [];
   const candidates = reading?.navigation_candidates ?? [];
-  // D795 (P237): what waits on the person and where their projects stand, shown before they ask and without a model.
-  const status = principalId ? <QuickStatus api={api} principalId={principalId}/> : null;
+  // D795 (P237): what waits on the person and where their projects stand, folded behind one toggle so empty chat stays focused.
+  const status = principalId ? <details className="w-full max-w-xl text-left text-xs text-muted-foreground"><summary className="cursor-pointer text-center hover:text-foreground">查看当前待办与项目</summary><div className="mt-3"><QuickStatus api={api} principalId={principalId}/></div></details> : null;
   if (!baseExamples.length && !candidates.length && !guidePrompt) return <PaiWelcome onSuggest={onSuggest} extra={status}/>;
   const source = baseExamples.length ? baseExamples : welcomeExamples;
   const examples = guidePrompt ? [guidePrompt, ...source.filter(item => item !== guidePrompt)].slice(0, 3) : source;
   return <div className={styles.empty}>
-    <Sparkle size={25} aria-hidden="true"/><h1>有什么想一起解决的？</h1><p>从一个问题、一个想法，或一份资料开始。</p>
+    <Sparkle size={22} aria-hidden="true"/><h1>有什么想一起解决的？</h1>
     <div className={styles.suggestions}>{examples.map(text => <button key={text} type="button" onClick={() => onSuggest(text)}>{text}<ArrowUpRight size={12} aria-hidden="true"/></button>)}</div>
-    {!!candidates.length && <nav aria-label="常用范围候选" className={`${styles.suggestions} ${preferencesStyles.welcomeNavigation}`}>{candidates.map(item => <a key={`${item.kind}:${item.id}`} href={item.href}>{item.label}<ArrowUpRight size={12} aria-hidden="true"/></a>)}</nav>}
+    {!!candidates.length && <nav aria-label="常用范围" className={`${styles.suggestions} ${preferencesStyles.welcomeNavigation}`}>{candidates.map(item => <a key={`${item.kind}:${item.id}`} href={item.href}>{item.label}<ArrowUpRight size={12} aria-hidden="true"/></a>)}</nav>}
     {status}
   </div>;
 }

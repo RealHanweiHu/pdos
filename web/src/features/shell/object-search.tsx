@@ -38,7 +38,7 @@ async function readSignals(api: WorkspaceTransport): Promise<{ signals: PaletteS
   return { signals: { productManagement: categories.status === "fulfilled" ? managedCategories(categories.value) : [], project }, incomplete };
 }
 
-export function ObjectSearch({ api, onNavigate, previewCategorySetup = false }: { api: WorkspaceTransport; previewCategorySetup?: boolean; onNavigate: (href: string) => void }) {
+export function ObjectSearch({ api, onNavigate, previewCategorySetup = false, canCreateCategory = false }: { api: WorkspaceTransport; previewCategorySetup?: boolean; canCreateCategory?: boolean; onNavigate: (href: string) => void }) {
   const dialog = useRef<HTMLDialogElement>(null), input = useRef<HTMLInputElement>(null);
   const opener = useRef<HTMLElement | null>(null), generation = useRef(0), busy = useRef(false), signalGeneration = useRef(0);
   const [query, setQuery] = useState(""), [kind, setKind] = useState<SearchKind>("all");
@@ -50,7 +50,7 @@ export function ObjectSearch({ api, onNavigate, previewCategorySetup = false }: 
   const [signals, setSignals] = useState<PaletteSignals>(noSignals);
   const [signalState, setSignalState] = useState<"loading" | "ready" | "incomplete">("loading");
   const [active, setActive] = useState(-1);
-  const commands = filterCommands(paletteCommands(signals, previewCategorySetup && signalState === "ready"), query);
+  const commands = filterCommands(paletteCommands(signals, previewCategorySetup && signalState === "ready", canCreateCategory && signalState === "ready"), query);
   const groups = (["create", "navigate"] as const).map(group => ({ group, items: commands.filter(command => command.group === group) })).filter(entry => entry.items.length);
   const ordered = groups.flatMap(entry => entry.items);
   const activeCommand = active >= 0 ? ordered[active] : undefined;
@@ -165,7 +165,7 @@ export function ObjectSearch({ api, onNavigate, previewCategorySetup = false }: 
 
   const groupLabels = { create: "快速创建", navigate: "跳转" } as const;
   return <>
-    <Button variant="ghost" aria-label="搜索或执行命令" aria-keyshortcuts="Meta+K Control+K" title="搜索或执行命令（⌘K / Ctrl K）" onClick={open}><MagnifyingGlass/><span className="hidden sm:inline">搜索</span></Button>
+    <Button variant="ghost" aria-label="搜索或执行命令" aria-keyshortcuts="Meta+K Control+K" title="搜索或执行命令（⌘K / Ctrl+K）" onClick={open}><MagnifyingGlass/><span className="hidden sm:inline">搜索</span></Button>
     <dialog ref={dialog} className="m-auto w-[min(42rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] max-h-[85dvh] overflow-auto max-sm:p-4" aria-label="搜索与命令" onCancel={event => { event.preventDefault(); close(); }}>
       <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-semibold">搜索与命令</h2><Button size="icon" variant="ghost" aria-label="关闭搜索" onClick={close}><X/></Button></div>
       <p className="subtle mt-2">按名称查找你能看到的项目、型号、品类和立项提案；也可以选择下方命令。</p>

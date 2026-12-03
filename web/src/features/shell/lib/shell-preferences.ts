@@ -7,6 +7,7 @@ export const defaultShellPreferences: ShellPreferences = { default_home: "work",
 type Api = <T>(path: string) => Promise<T>;
 
 const homes = new Set(["work", "inbox", "projects", "cockpit"]);
+const roles = new Set(["product", "engineering", "quality", "manufacturing", "supply", "management", "other"]);
 /** A missing or unexpected value falls back to the app default instead of failing the shell. */
 export function shellPreferences(value: unknown): ShellPreferences {
   const preferences = value && typeof value === "object" ? (value as { preferences?: Record<string, unknown> }).preferences ?? value : null;
@@ -15,6 +16,14 @@ export function shellPreferences(value: unknown): ShellPreferences {
     default_home: typeof record.default_home === "string" && homes.has(record.default_home) ? record.default_home as ShellPreferences["default_home"] : "work",
     pending_reminders: typeof record.pending_reminders === "boolean" ? record.pending_reminders : true,
   };
+}
+/** P243: read the person's declared role without changing ShellPreferences' shape. */
+export function preferenceRole(value: unknown): "product" | "engineering" | "quality" | "manufacturing" | "supply" | "management" | "other" | null {
+  const preferences = value && typeof value === "object" ? (value as { preferences?: Record<string, unknown> }).preferences ?? value : null;
+  const record = preferences && typeof preferences === "object" ? preferences as Record<string, unknown> : {};
+  return typeof record.role === "string" && roles.has(record.role)
+    ? record.role as "product" | "engineering" | "quality" | "manufacturing" | "supply" | "management" | "other"
+    : null;
 }
 
 /** A bare entry names no page, category or project; only it opens the chosen home. */

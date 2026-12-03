@@ -92,7 +92,7 @@ export function EmbeddingReview({ preview }: { preview: EmbeddingPreview }) {
 }
 
 export function ConnectedEmbeddingSettings({ api, categoryId, principalId }: { api: WorkspaceTransport; categoryId: string; principalId: string }) {
-  const [reading, setReading] = useState<EmbeddingReading | null>(null), [selected, setSelected] = useState("");
+  const [reading, setReading] = useState<EmbeddingReading | null>(null), [selected, setSelected] = useState(""), [editorOpen, setEditorOpen] = useState(false);
   const [preview, setPreview] = useState<EmbeddingPreview | null>(null), [pending, setPending] = useState<EmbeddingCommand | null>(null);
   const [busy, setBusy] = useState(true), [broken, setBroken] = useState(false), [error, setError] = useState(""), [notice, setNotice] = useState("");
   const epoch = useRef(0), locked = useRef(false), dialog = useRef<HTMLDialogElement>(null), noticeFocus = useRef<HTMLParagraphElement>(null);
@@ -150,14 +150,21 @@ export function ConnectedEmbeddingSettings({ api, categoryId, principalId }: { a
   const disabled = busy || !reading || !!pending || !!preview || broken;
   const profile = reading?.profiles.find(item => item.profile_id === selected) ?? null;
   return <section className={boxClass} aria-label="独立 Embedding 索引设置">
-    <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-base font-semibold">企业资料 Embedding</h2><Button size="sm" variant="outline" disabled={busy} onClick={() => void run(async current => { await load(current); }).catch(() => {})}>读取配置与费用</Button></div>
-    <p className="text-sm text-muted-foreground">独立配置后台语义索引。当前默认使用关键词检索；打开本页只读取设置与记录。</p>
-    {busy && <p role="status" className="text-sm">正在核对 Embedding 设置…</p>}{error && <p role="alert" className="break-words text-sm text-destructive">{error}</p>}{notice && <p ref={noticeFocus} tabIndex={-1} role="status" className="text-sm">{notice}</p>}
-    {!reading && !busy && <p className="text-sm text-muted-foreground">仅当前本人租户管理员可读取和办理独立 Embedding 配置。</p>}
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div><h2 className="text-base font-semibold">语义索引（可选）</h2><p className="mt-0.5 text-xs text-muted-foreground">默认已启用关键词检索；需要后台语义向量检索时再按需配置。</p></div>
+      <div className="flex flex-wrap items-center gap-2">
+        {reading && !editorOpen && <Button size="sm" variant="outline" disabled={disabled} onClick={() => { setSelected(""); setEditorOpen(true); }}>新增配置</Button>}
+        <Button size="sm" variant="ghost" disabled={busy} onClick={() => void run(async current => { await load(current); }).catch(() => {})}>刷新</Button>
+      </div>
+    </div>
+    {busy && <p role="status" className="text-sm text-muted-foreground">正在读取索引配置…</p>}{error && <p role="alert" className="break-words text-sm text-destructive">{error}</p>}{notice && <p ref={noticeFocus} tabIndex={-1} role="status" className="text-sm">{notice}</p>}
+    {!reading && !busy && <p className="text-xs text-muted-foreground">仅工作区管理员可查看和配置语义索引。</p>}
     {reading && <>
-      <div className="space-y-2"><h3 className="text-sm font-medium">当前配置版本</h3>{reading.profiles.length ? <ul className="divide-y divide-border">{reading.profiles.map(item => <li key={item.profile_id} className="flex min-w-0 flex-wrap items-center justify-between gap-2 py-2"><div className="min-w-0 text-sm"><p className="break-all">{item.metadata.model} · 第 {item.revision} 版 · {item.enabled ? "已启用" : "已停用"}</p><p className="break-all text-xs text-muted-foreground">{item.metadata.base_url} · {item.metadata.dimensions} 维 · 独立凭据{item.credential_status === "bound" ? "已绑定" : "待绑定"}</p></div><Button variant="outline" size="sm" disabled={disabled} onClick={() => setSelected(item.profile_id)}>修改或停用</Button></li>)}</ul> : <p className="text-sm text-muted-foreground">尚未保存独立 Embedding 配置。</p>}{reading.profiles_truncated && <p className="text-sm text-muted-foreground">当前仅显示前 100 份配置，列表未完整。</p>}</div>
-      {selected && <Button variant="ghost" size="sm" disabled={disabled} onClick={() => setSelected("")}>改为新增独立配置</Button>}
-      <EmbeddingProfileEditor key={`${profile?.profile_version_id ?? "new"}:${reading.budget?.revision ?? 0}`} profile={profile} budget={reading.budget} disabled={disabled} onPreview={prepare} api={api}/>
+      <div className="space-y-2">{reading.profiles.length ? <ul className="divide-y divide-border">{reading.profiles.map(item => <li key={item.profile_id} className="flex min-w-0 flex-wrap items-center justify-between gap-2 py-2"><div className="min-w-0 text-sm"><p className="break-all">{item.metadata.model} · 第 {item.revision} 版 · {item.enabled ? "已开启" : "已关闭"}</p><p className="break-all text-xs text-muted-foreground">{item.metadata.base_url} · {item.metadata.dimensions} 维 · 独立凭据{item.credential_status === "bound" ? "已绑定" : "待绑定"}</p></div><Button variant="outline" size="sm" disabled={disabled} onClick={() => { setSelected(item.profile_id); setEditorOpen(true); }}>修改</Button></li>)}</ul> : !editorOpen && <p className="text-sm text-muted-foreground">尚未配置独立语义索引（当前默认使用关键词检索）。</p>}{reading.profiles_truncated && <p className="text-xs text-muted-foreground">当前仅显示前 100 份配置。</p>}</div>
+      {editorOpen && <div className="space-y-2 rounded-lg border border-border p-3">
+        <div className="flex items-center justify-between gap-2">{selected ? <Button variant="ghost" size="sm" disabled={disabled} onClick={() => setSelected("")}>改为新增配置</Button> : <span/>}<Button variant="ghost" size="sm" disabled={disabled} onClick={() => { setEditorOpen(false); setSelected(""); }}>收起配置</Button></div>
+        <EmbeddingProfileEditor key={`${profile?.profile_version_id ?? "new"}:${reading.budget?.revision ?? 0}`} profile={profile} budget={reading.budget} disabled={disabled} onPreview={prepare} api={api}/>
+      </div>}
       <EmbeddingUsage reading={reading} disabled={disabled} onPreview={prepare} onMore={() => void run(async current => { await load(current, reading.next_cursor!); }).catch(() => {})}/>
     </>}
     {pending && <div className="space-y-3 rounded-lg border border-primary/40 p-3 text-sm"><p>原{pending.operation === "embedding.call.reconcile" ? "费用对账" : "配置保存"}结果尚待核对。保留同一请求，重开本页不会自动提交。</p><Button disabled={busy || !reading} onClick={() => void run(current => save(pending, current)).catch(() => {})}>再试一次</Button></div>}

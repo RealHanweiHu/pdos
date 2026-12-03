@@ -194,19 +194,15 @@ def test_product_track_follows_facts_and_reviewer_rule(setup):
     assert after["first_g0_submit"]["action"]["href"] == (
         f"/categories/{setup.category}/proposals/{proposal_id}")
 
+    # P244: disabling pilot admission does not block a PM owner from approving their own proposal.
     with Session(setup.admin) as session, session.begin():
         session.get(TenantPilotAdmission, setup.tenant).active = False
-    blocked = steps(get(setup))["first_g0_submit"]
-    assert blocked["state"] == "waiting" and "另一位有产品管理权限" in blocked["reason"]
-    assert "你是品类负责人" in blocked["reason"] and blocked["action"] is not None
-
-    reviewer = add_category_human(setup, name="合成评审人")
-    _product_manager(setup, reviewer)
     assert steps(get(setup))["first_g0_submit"]["state"] == "ready"
+
     row = read_proposal(setup, proposal_id)
     run_command(setup, "proposal.g0.submit", {
         "proposal_id": proposal_id, "expected_revision": row["revision"],
-        "reviewer_id": str(reviewer),
+        "reviewer_id": str(setup.human),
         "missing_inputs_reason": "合成概念阶段评审，规格与依据在首轮设计评审补齐。",
     }, revision=row["revision"])
     done = get(setup)
@@ -238,7 +234,6 @@ def test_admin_and_management_tracks_follow_workspace_facts(setup):
         "pai_ready": "ready",
         "publish_framework": "ready",
         "invite_colleague": "ready",
-        "g0_reviewer": "waiting",
     }
 
     # Issuing a workspace invite moves invite_colleague to waiting until someone joins.
@@ -259,7 +254,7 @@ def test_admin_and_management_tracks_follow_workspace_facts(setup):
     after_admin = {s["key"]: s for s in get(setup)["tracks"][0]["steps"]}
     assert after_admin["pai_ready"]["state"] == "done"
     assert after_admin["invite_colleague"]["state"] == "done"
-    assert after_admin["g0_reviewer"]["state"] == "done"
+    assert "g0_reviewer" not in after_admin
 
     # Selecting management role surfaces management track; setting cockpit home completes step 1.
     pref = setup.client.post("/v1/personal/preferences", headers=setup.headers, json={

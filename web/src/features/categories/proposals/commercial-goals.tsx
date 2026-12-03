@@ -102,18 +102,21 @@ export function CommercialSummary({ content }: { content: Record<string, unknown
 export function AddCommercialGoals({ hasLaunch, save, busy }: { hasLaunch: boolean; save: (ops: ProposalPatch[]) => Promise<boolean>; busy: boolean }) {
   const [draft, setDraft] = useState(emptyGoals);
   const [error, setError] = useState("");
-  return <form className="panel space-y-2" onSubmit={async event => {
-    event.preventDefault();
-    try {
-      setError("");
-      const ops = goalItems(draft).map(item => ({ ...item, op: "upsert" as const, source_refs: [] }));
-      if (!ops.length) { setError("请至少填写一项目标。"); return; }
-      if (await save(ops)) setDraft(emptyGoals);
-    } catch (failure) { setError((failure as Error).message); }
-  }}><CommercialFields draft={draft} change={setDraft} showLaunch={!hasLaunch}/>
-    {error && <p role="alert">{error}</p>}
-    <Button size="sm" disabled={busy}>保存商业目标</Button>
-  </form>;
+  return <details className="panel">
+    <summary className="cursor-pointer text-sm font-medium">+ 添加商业目标{hasLaunch ? "" : "与上市日期"}</summary>
+    <form className="mt-3 space-y-2" onSubmit={async event => {
+      event.preventDefault();
+      try {
+        setError("");
+        const ops = goalItems(draft).map(item => ({ ...item, op: "upsert" as const, source_refs: [] }));
+        if (!ops.length) { setError("请至少填写一项目标。"); return; }
+        if (await save(ops)) setDraft(emptyGoals);
+      } catch (failure) { setError((failure as Error).message); }
+    }}><CommercialFields draft={draft} change={setDraft} showLaunch={!hasLaunch}/>
+      {error && <p role="alert">{error}</p>}
+      <Button size="sm" variant="outline" disabled={busy}>保存商业目标</Button>
+    </form>
+  </details>;
 }
 
 export function EditCommercialGoals({ item, save }: { item: Item; save: (ops: ProposalPatch[]) => Promise<boolean> }) {

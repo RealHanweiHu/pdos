@@ -82,7 +82,6 @@ export function PaiScope({ scope, skills, hasRun, title, historyOpen, onHistoryT
     {onHistoryToggle && <Button size="sm" variant="ghost" className={styles.historyToggle} aria-label={historyOpen ? "返回对话" : "工作记录"} title={historyOpen ? "返回对话" : "会话记录"} aria-expanded={!!historyOpen} onClick={onHistoryToggle}><SidebarSimple size={16} aria-hidden="true" /></Button>}
     <span className={styles.conversationTitle} title={title || "小Pai"}>{title?.split("\n")[0] || "小Pai"}</span>
     {context}
-    {hasRun && skills.length > 0 && <span className={styles.skillPill} title={skills.map(skill => `${usedSkillName(skill.key)}${skill.version ? ` · ${skill.version}` : ""}`).join("、")}>技能 · {usedSkillName(skills[skills.length - 1].key)}{skills.length > 1 ? ` 等 ${skills.length} 个` : ""}</span>}
     <span className={styles.scopeSpacer} />
     {onAsideToggle && hasRun && <Button size="sm" variant="ghost" className={styles.toolbarButton} aria-label={asideOpen ? "收起运行详情" : "查看运行详情"} title={asideOpen ? "收起运行详情" : "运行详情"} aria-pressed={!!asideOpen} onClick={onAsideToggle}><Info size={16} aria-hidden="true" /></Button>}
     {onNewConversation && <Button size="sm" variant="ghost" className={styles.toolbarButton} aria-label="新建对话" title="新建对话" disabled={disabled} onClick={onNewConversation}><Plus size={16} aria-hidden="true" /></Button>}
@@ -90,7 +89,7 @@ export function PaiScope({ scope, skills, hasRun, title, historyOpen, onHistoryT
       {onBackground && <button type="button" className={styles.backgroundAction} aria-label="后台继续" disabled={disabled} title="收起对话，继续在后台处理" onClick={event => { event.currentTarget.closest("details")?.removeAttribute("open"); onBackground(); }}><Minus size={15} aria-hidden="true"/>后台继续</button>}
       {onViewRecord && <button type="button" className={styles.backgroundAction} onClick={event => { event.currentTarget.closest("details")?.removeAttribute("open"); onViewRecord(); }}>查看运行记录</button>}
       <p>范围：{scope}</p>
-      {hasRun && <><p>已使用的技能</p>{skills.map(skill => <span key={`${skill.key}:${skill.version ?? ""}`} className={styles.skillChip}><Check size={11} aria-hidden="true" />{usedSkillName(skill.key)}{skill.version ? ` · ${skill.version}` : ""}</span>)}{!skills.length && <p>尚无加载记录</p>}</>}
+      {hasRun && <><p>已使用的技能</p>{skills.map(skill => <span key={`${skill.key}:${skill.version ?? ""}`} className={styles.skillChip}><Check size={11} aria-hidden="true" />{usedSkillName(skill.key)}</span>)}{!skills.length && <p>尚无使用记录</p>}</>}
       {children}
       <PaiPolicy />
       {onDeleteSession && <button type="button" className={`${styles.backgroundAction} ${styles.deleteAction}`} disabled={disabled} title="删除这个会话" onClick={event => { event.currentTarget.closest("details")?.removeAttribute("open"); onDeleteSession(); }}><Trash size={15} aria-hidden="true"/>删除会话</button>}
@@ -126,6 +125,7 @@ export function PaiHiddenResponse({ run }: { run: { hidden_message: string; reco
 }
 
 type ResponseRun = {
+  run_id?: string;
   status: string;
   reverted: boolean;
   error_code?: string | null;
@@ -138,11 +138,13 @@ type ResponseRun = {
 };
 
 /** Why a failed run stopped and what to do next: the server's words, not a pointer elsewhere. */
-export function PaiRunFailure({ failure, onRetry }: { failure: RunFailureView; onRetry?: () => void }) {
+export function PaiRunFailure({ failure, runId, onRetry }: { failure: RunFailureView; runId?: string; onRetry?: () => void }) {
+  const id = failure.run_id ?? runId;
   return <div className={styles.failure} role="status">
     <p className={styles.response}>这次没能完成回复：{failure.cause}</p>
     <p className={styles.failureNext}>{failure.next_step}</p>
     {failure.stage_label && <p className={styles.failureMeta}>停在“{failure.stage_label}”这一步</p>}
+    {id && <p className={styles.failureMeta}>运行编号：<code>{id}</code></p>}
     {onRetry && failure.retry && <Button type="button" size="sm" variant="outline" onClick={onRetry}>再试一次</Button>}
   </div>;
 }
@@ -190,7 +192,7 @@ export function PaiResponse({ run, collapsedCitationIds, onRetry }: { run: Respo
     && answer.lookup === "no_match" && answer.notice && !answer.project_basis && !answer.comparison && !answer.task_result
     && !payload?.findings_count && (!Array.isArray(answer.sources) || answer.sources.length === 0)
     && Object.keys(payload ?? {}).every(key => ["scope", "assistant", "findings_count", "searched_sources"].includes(key));
-  if (run.status === "failed" && run.failure && !run.reverted && !summary) return <PaiRunFailure failure={run.failure} onRetry={onRetry} />;
+  if (run.status === "failed" && run.failure && !run.reverted && !summary) return <PaiRunFailure failure={run.failure} runId={run.run_id} onRetry={onRetry} />;
   if (onlyEmptySearch && summary && unfinished.length) return <>
     <p className={styles.response}>{answer.notice}</p>
     <p className={styles.replyPending}><strong>待完成</strong>{unfinished[0]}</p>
@@ -226,7 +228,7 @@ export function PaiRunRecord({ run, dialog, contextHref, actionsRef, children }:
     <header><h2>运行记录</h2><Button size="sm" variant="ghost" aria-label="关闭运行记录" onClick={() => dialog.current?.close()}><X size={16} aria-hidden="true" /></Button></header>
     <div className={styles.recordDialogBody}>
       {!run.reverted && run.status === "completed" && replyLookup(run) === "not_run" && <p className={styles.lookupNote}>未查公司资料</p>}
-      {!run.reverted && run.status === "failed" && run.failure && <PaiRunFailure failure={run.failure} />}
+      {!run.reverted && run.status === "failed" && run.failure && <PaiRunFailure failure={run.failure} runId={run.run_id} />}
       {contextHref && <a className="underline" href={contextHref}>查看关联页面</a>}
       {children}
       <div ref={actionsRef} />
@@ -253,8 +255,8 @@ export function PaiDocumentCard({ title, metadata, action, onOpen, disabled, chi
 }
 
 export function PaiPolicy() {
-  return <details className={styles.policy}><summary>办理方式：自动 / 确认一次 / 本人签批</summary>
-    <p>自动须具备当前资格和授权；一次确认先核对候选再保存；须本人签批的决定由有权限的人在正式入口办理。</p>
+  return <details className={styles.policy}><summary>帮助：确认与签批规则</summary>
+    <p>常规起草在授权内自动保存；小Pai 准备的草案需你确认一次才生效；立项、发布和放行始终由本人签批。</p>
   </details>;
 }
 
@@ -276,5 +278,5 @@ export function PaiContextBar({ scope, control }: { scope: string; control?: Rea
 /** P9: questions 小Pai can answer from the person's own work, instead of generic prompts. */
 export const welcomeExamples = ["我今天有哪些事要处理？", "我的项目现在到哪个阶段，有没有延期？", "帮我起草一份立项提案"];
 export function PaiWelcome({ scope, onSuggest, extra }: { scope?: string; onSuggest: (text: string) => void; extra?: ReactNode }) {
-  return <div className={styles.empty}><Sparkle size={25} aria-hidden="true"/><h1>{scope ? "一起完善当前工作" : "有什么想一起解决的？"}</h1><p>{scope ? `已带入${scope}，从一个问题或一份资料开始。` : "从一个问题、一个想法，或一份资料开始。"}</p><div className={styles.suggestions}>{(scope ? ["帮我梳理当前资料", "有哪些需要补充的内容", "帮我准备下一步工作"] : welcomeExamples).map(text => <button key={text} type="button" onClick={() => onSuggest(text)}>{text}<ArrowUpRight size={12}/></button>)}</div>{extra}</div>;
+  return <div className={styles.empty}><Sparkle size={22} aria-hidden="true"/><h1>{scope ? `处理${scope}` : "有什么想一起解决的？"}</h1><div className={styles.suggestions}>{(scope ? ["帮我梳理当前资料", "有哪些需要补充的内容", "帮我准备下一步工作"] : welcomeExamples).map(text => <button key={text} type="button" onClick={() => onSuggest(text)}>{text}<ArrowUpRight size={12}/></button>)}</div>{extra}</div>;
 }

@@ -106,7 +106,7 @@ export function RunProcess({ value, api, root, presentation = "record", waitingL
     <p className="subtle">已保存 {value.call_counts.completed} 次处理 · 已提交 {value.business_receipt_count} 条动作{value.call_counts.pending > 0 ? ` · ${value.call_counts.pending} 次处理中或待核实` : ""}</p>
     {value.working_state && value.working_state.plan_steps.length > 0 && (
       <div className="space-y-1 text-xs" aria-label="本次执行步骤板">
-        <p className="subtle">执行状态{value.working_state.work_state_revision != null ? ` · 工作状态第 ${value.working_state.work_state_revision} 版` : ""} · 已完成 {value.working_state.plan_steps.filter(s => s.status === "done").length}/{value.working_state.plan_steps.length}</p>
+        <p className="subtle">执行进度 · 已完成 {value.working_state.plan_steps.filter(s => s.status === "done").length}/{value.working_state.plan_steps.length}</p>
         <ol className="space-y-0.5">{value.working_state.plan_steps.map(step => (
           <li key={step.step_id} className="subtle">{step.status === "done" ? "✓" : step.status === "failed" ? "!" : "…"} {actionLabel(step.tool)}</li>
         ))}</ol>

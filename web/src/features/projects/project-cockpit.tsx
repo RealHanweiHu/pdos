@@ -16,7 +16,7 @@ import { writePaiComposerDraft } from "@/features/xiaopai/use-session-draft";
 type Api = typeof browserApi;
 
 
-export function ProjectCockpit({ api, session, location, onOpenProject, onOpenOverview, onOpenWorkbench, onOpenRun, onAskPai, initialView = "tasks" }: {
+export function ProjectCockpit({ api, session, location, onOpenProject, onOpenOverview, onOpenWorkbench, onOpenRun, onAskPai, initialView = "now" }: {
   initialView?: ProjectViewId;
   api: Api; session: { name: string; principal_id: string }; location: GlobalLocation;
   onOpenProject: (categoryId: string, projectId: string) => void;

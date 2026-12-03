@@ -239,7 +239,7 @@ test("手动续读引用使用有界同源页，撤权清正文，卸载后的�
 test("小Pai初次呈现不调用API，实际技能记录才生成chips", () => {
   const api = () => { throw Error("Rendering cannot fetch or execute"); };
   const html = renderToStaticMarkup(React.createElement(Xiaopai, { ...props, api }));
-  for (const text of ["真实品类", "新对话", "会话信息", "自动 / 确认一次 / 本人签批"]) assert.ok(html.includes(text), text);
+  for (const text of ["真实品类", "新对话", "会话信息", "确认与签批规则"]) assert.ok(html.includes(text), text);
   assert.ok(!html.includes("public_research"));
   for (const Component of [Xiaopai, PersonalXiaopai]) {
     const chat = session({ ...props, api, onCreated() {} }, Component);
@@ -253,7 +253,7 @@ test("小Pai初次呈现不调用API，实际技能记录才生成chips", () => 
     { event: { type: "skill_loaded", key: "public_research", version: "v1" } }]);
   assert.deepEqual(skills, [{ key: "public_research", version: "v1" }]);
   const scope = renderToStaticMarkup(React.createElement(PaiScope, { scope: "真实范围", skills, hasRun: true }));
-  assert.match(scope, /公开研究 · v1/); assert.ok(!scope.includes("not-loaded"));
+  assert.match(scope, /公开研究/); assert.doesNotMatch(scope, /公开研究 · v1/); assert.ok(!scope.includes("not-loaded"));
 });
 
 test("转后台只收起同一运行，从历史返回只读原记录", async () => {
