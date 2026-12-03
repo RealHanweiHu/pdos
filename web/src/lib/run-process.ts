@@ -93,7 +93,37 @@ export function mergeProcessSteps(older: ProcessStep[], current: ProcessStep[]):
   return [...new Map([...older, ...current].map(row => [row.sequence, row])).values()].sort((a,b) => a.sequence-b.sequence);
 }
 
-type ProgressEntry = { id: string; text: string; kind: "read" | "search" | "write" | "context" | "skill" | "issue" | "note"; returned: number; pending: number; tool?: string; steps: { id: string; at: string; label: string }[] };
+export type ProgressEntry = { id: string; text: string; kind: "read" | "search" | "write" | "context" | "skill" | "issue" | "note"; returned: number; pending: number; tool?: string; steps: { id: string; at: string; label: string }[] };
+export type ProgressPhase = {
+  id: string;
+  label: string;
+  kind: ProgressEntry["kind"];
+  entries: ProgressEntry[];
+};
+
+const groupableKinds = new Set<ProgressEntry["kind"]>(["read", "search"]);
+
+function summarizePhase(entries: ProgressEntry[]): string {
+  const unique = [...new Set(entries.map(entry => entry.text))];
+  if (unique.length <= 3) return unique.join("、");
+  return `${unique.slice(0, 2).join("、")}等 ${unique.length} 项`;
+}
+
+/** Group consecutive read/search actions into concise phase lines (e.g. "读取项目信息、查找公司资料"). */
+export function conversationPhases(entries: ProgressEntry[]): ProgressPhase[] {
+  const phases: ProgressPhase[] = [];
+  for (const entry of entries) {
+    const last = phases.at(-1);
+    if (last && groupableKinds.has(entry.kind) && groupableKinds.has(last.kind)) {
+      last.entries.push(entry);
+      last.label = summarizePhase(last.entries);
+      if (entry.kind === "search") last.kind = "search";
+      continue;
+    }
+    phases.push({ id: entry.id, label: entry.text, kind: entry.kind, entries: [entry] });
+  }
+  return phases;
+}
 const conversationActions: Record<string, string> = {
   "assistant.search": "查找公司资料", "memory.search": "查找个人记忆",
   "assistant.read": "阅读检索结果", "project.read": "读取项目信息",

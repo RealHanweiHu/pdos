@@ -591,7 +591,7 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
       </div>}
       {!embedded && proposal && documentReady && <aside className={styles.metadata} aria-label="提案属性">
         <dl className={styles.properties}>
-          <dt>状态</dt><dd><span className={styles.status} data-state={proposal.status}>{statuses[proposal.status] ?? proposal.status} · v{proposal.revision}</span></dd>
+          <dt>状态</dt><dd><span className={styles.status} data-state={proposal.status}>{proposal.status === "draft" ? `草稿（已保存 ${proposal.revision} 次）` : `${statuses[proposal.status] ?? proposal.status} · v${proposal.revision}`}</span></dd>
           <dt>负责人</dt><dd><Person name={ownerName}/></dd>
           <dt>评审人</dt><dd>{reviewerName ? <Person name={reviewerName}/> : <span className={styles.unset}>{editable && ownerCanSelfApprove ? "产品经理可直接通过" : editable && owner ? "提交时指定" : "未指定"}</span>}</dd>
           <dt>范围</dt><dd>{owner ? <button type="button" className={styles.propLink} onClick={() => setShareOpen(true)}>{scopeLabel}</button> : scopeLabel}{proposal.private_source_count > 0 && <small>含 {proposal.private_source_count} 个私有来源</small>}</dd>

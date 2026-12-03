@@ -878,7 +878,7 @@
 .dropHint { position:absolute; inset:0; z-index:2; display:none; align-items:center; justify-content:center; padding:12px; border-radius:inherit; background:color-mix(in srgb, var(--background) 88%, var(--primary)); color:var(--primary); font-size:12px; pointer-events:none; text-align:center; }
 .backgroundAction.deleteAction { margin:8px 0 0; color:var(--destructive); }
 
-.composer:has([data-pai-project-picker][open]) { overflow: visible; }
+.composer:has(details[open]) { overflow: visible; }
 
 /* ---- Design A (11-24): title with scope and skill pills, an avatar column for 小Pai, a quieter session list. */
 .scopeBar { gap:8px; height:52px; min-height:52px; padding:0 18px 0 22px; border-bottom-color:var(--border-soft); }
@@ -963,3 +963,109 @@
 .composer { position: relative; }
 .scrollBottomBtn { position: absolute; left: 50%; top: -36px; transform: translateX(-50%); z-index: 10; display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--foreground); font-size: 12px; box-shadow: 0 4px 12px rgb(0 0 0 / .08); cursor: pointer; }
 .scrollBottomBtn:hover { background: var(--muted); }
+
+/* Quiet hierarchical disclosures (2026-12-02): unify all secondary <details> inside chat messages
+   (sources, memory usage, project basis, research excerpts, unfinished items, attached page data)
+   to match RunProcess's clean muted-text + animated right-to-down chevron style. */
+.runDetails,
+.answerGrounding details,
+.user .bubble details,
+.messageBody section[aria-label="研究来源与覆盖"] details {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-subtle);
+}
+
+.runDetails > summary,
+.answerGrounding details > summary,
+.user .bubble details > summary,
+.messageBody section[aria-label="研究来源与覆盖"] details > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 26px;
+  padding: 2px 0;
+  color: var(--text-subtle);
+  font-size: 13px;
+  cursor: pointer;
+  list-style: none;
+  transition: color 140ms ease-out;
+}
+
+.runDetails > summary::-webkit-details-marker,
+.answerGrounding details > summary::-webkit-details-marker,
+.user .bubble details > summary::-webkit-details-marker,
+.messageBody section[aria-label="研究来源与覆盖"] details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.runDetails > summary:hover,
+.runDetails[open] > summary,
+.answerGrounding details > summary:hover,
+.answerGrounding details[open] > summary,
+.user .bubble details > summary:hover,
+.user .bubble details[open] > summary,
+.messageBody section[aria-label="研究来源与覆盖"] details > summary:hover,
+.messageBody section[aria-label="研究来源与覆盖"] details[open] > summary {
+  color: var(--foreground);
+}
+
+.runDetails > summary::after,
+.answerGrounding details > summary::after,
+.user .bubble details > summary::after,
+.messageBody section[aria-label="研究来源与覆盖"] details > summary::after {
+  content: "";
+  flex: none;
+  width: 5.5px;
+  height: 5.5px;
+  margin-top: 0;
+  border-right: 1.35px solid currentColor;
+  border-bottom: 1.35px solid currentColor;
+  opacity: .72;
+  transform: rotate(-45deg);
+  transition: transform 160ms cubic-bezier(.2, .7, .2, 1), opacity 140ms ease-out;
+}
+
+.runDetails[open] > summary::after,
+.answerGrounding details[open] > summary::after,
+.user .bubble details[open] > summary::after,
+.messageBody section[aria-label="研究来源与覆盖"] details[open] > summary::after {
+  margin-top: -2px;
+  opacity: .9;
+  transform: rotate(45deg);
+}
+
+.runDetails[open] > :not(summary),
+.answerGrounding details[open] > :not(summary),
+.user .bubble details[open] > :not(summary),
+.messageBody section[aria-label="研究来源与覆盖"] details[open] > :not(summary) {
+  animation: disclosureReveal 160ms cubic-bezier(.2, .7, .2, 1) both;
+}
+
+.runDetails[open] > ul,
+.answerGrounding details[open] > ul {
+  margin-top: 4px;
+  padding-left: 16px;
+  border-inline-start: 1px solid var(--border-soft);
+}
+
+@keyframes disclosureReveal {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .runDetails > summary::after,
+  .answerGrounding details > summary::after,
+  .user .bubble details > summary::after,
+  .messageBody section[aria-label="研究来源与覆盖"] details > summary::after,
+  .runDetails[open] > :not(summary),
+  .answerGrounding details[open] > :not(summary),
+  .user .bubble details[open] > :not(summary),
+  .messageBody section[aria-label="研究来源与覆盖"] details[open] > :not(summary) {
+    animation: none;
+    transition: none;
+  }
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { formatDay } from "@/lib/format-time";
+import { formatDay, localHour, weekdayText } from "@/lib/format-time";
 import { useEffect, useState, type ReactNode } from "react";
 import { ArrowRight, FileText } from "@phosphor-icons/react";
 import type { browserApi } from "@/lib/browser-api";
@@ -138,7 +138,7 @@ export function MyWorkOverview({ name, rows, promises, continueItems = [], conti
     return due < today ? `最早一件已逾期（${shortDate(due)}）` : due === today ? "最早一件今天到期" : `最早一件 ${shortDate(due)} 到期`;
   };
   const late = promised.filter(row => row.due && row.due < today).length;
-  const hour = now.getHours(), greeting = hour < 5 ? "夜深了" : hour < 11 ? "早上好" : hour < 13 ? "中午好" : hour < 18 ? "下午好" : "晚上好";
+  const hour = localHour(now), greeting = hour < 5 ? "夜深了" : hour < 11 ? "早上好" : hour < 13 ? "中午好" : hour < 18 ? "下午好" : "晚上好";
   const days = weekOf(rows.concat(promises), now);
   const pick = (group: OverviewGroup) => onPick ? () => onPick(group) : undefined;
   const board = boardRows([...rows, ...promises], boardPlacement(totals));
@@ -148,7 +148,7 @@ export function MyWorkOverview({ name, rows, promises, continueItems = [], conti
   const reading = totals === undefined ? pending : totals === null;
 
   return <div className={styles.page}>
-    <p className={styles.greeting}>{formatDay(now, { now })}{now.toLocaleDateString("zh-CN", { weekday: "short" })} · {greeting}，{name}{reading ? <span role="status"> · 正在读取…</span> : null}</p>
+    <p className={styles.greeting}>{formatDay(now, { now })}{weekdayText(now)} · {greeting}，{name}{reading ? <span role="status"> · 正在读取…</span> : null}</p>
     {problems.map(text => <p key={text} role="status" className={styles.problem}>{text}</p>)}
 
     <div className={styles.boards}>

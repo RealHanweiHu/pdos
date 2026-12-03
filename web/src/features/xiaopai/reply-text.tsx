@@ -63,6 +63,11 @@ const options: MarkdownToJSX.Options = {
     },
     img: ({ alt }: { alt?: string }) => <>{alt}</>,
     pre: CodeBlock,
+    table: ({ children }: { children?: ReactNode }) => (
+      <div className="my-2 max-w-full overflow-x-auto rounded-md border border-border">
+        <table className="w-full border-collapse text-xs">{children}</table>
+      </div>
+    ),
   },
 };
 

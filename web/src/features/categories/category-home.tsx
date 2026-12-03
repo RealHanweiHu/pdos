@@ -233,6 +233,6 @@ export function CategoryHome({ categoryId, categoryName, categoryPurpose = "", c
     </>}
     {finding && <DetailSheet title="查找品类提案" onClose={() => setFinding(false)}><h2>{categoryName} · 提案</h2><p>仅显示当前身份可访问的提案。</p><ProposalList categoryId={categoryId} api={api} compact/></DetailSheet>}
     {importOpen && <MarketImportSheet key={`${categoryId}:${importOpen}`} categoryId={categoryId} categoryName={categoryName} initialMode={importOpen} parameters={parameters ?? []} api={api} onClose={() => setImporting(null)} onImported={refresh}/>}
-    {view === "products" && products && <details className={styles.standardMatch}><summary><Info size={15} aria-hidden="true"/><span>先核对现有型号</span><span>已有规格能否满足？展开核对标准品</span></summary><StandardMatch key={categoryId} categoryId={categoryId} products={products} api={api} onOpenProduct={id => onOpenWorkbench("products", id)}/></details>}
+    {view === "products" && products && <details className={styles.standardMatch}><summary><Info size={15} aria-hidden="true"/><span>先核对现有型号</span><span>已有规格能否满足？展开核对标准品</span></summary><StandardMatch embedded key={categoryId} categoryId={categoryId} products={products} api={api} onOpenProduct={id => onOpenWorkbench("products", id)}/></details>}
   </div>;
 }

@@ -109,6 +109,7 @@ function ScopedXiaopai({ api, productId, onComposeChange, initialRunId, category
   const [dropped, setDropped] = useState<DroppedFile | null>(null);
   const [sourceReadVersion, setSourceReadVersion] = useState(0);
   const [historyVersion, setHistoryVersion] = useState(0);
+  const [historyAllCategory, setHistoryAllCategory] = useState(false);
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [restoring, setRestoring] = useState(() => Boolean(initialRunId || !materialContext?.request?.id && openConversation(owner)));
@@ -403,7 +404,11 @@ function ScopedXiaopai({ api, productId, onComposeChange, initialRunId, category
       <aside className={styles.history} aria-label="小Pai会话列表">
         <div className={styles.historyHeading}><strong>会话</strong><button type="button" className={styles.historyBack} onClick={() => setHistoryOpen(false)}>返回对话</button></div>
         <Button variant="ghost" className={styles.newWork} disabled={busy || !!pending} onClick={() => { forgetOpen(owner); clearSelection(); onComposeChange(true); resetHistory(); }}><Plus size={14} aria-hidden="true" />新对话</Button>
-        <SessionHistory api={api} scope={{ categoryId, proposalId, ...(projectId ? { projectId } : {}) }} principalId={principalId} currentSessionId={sessionId} currentRunId={selectedRunId} observedRun={run} refreshVersion={historyVersion} disabled={busy || !!pending} onClearSelection={clearSelection} onPermissionDenied={sourceUnavailable} onSelectRun={(id, sid) => { clearSelection(true); selectedSession.current = sid; setSessionId(sid); resetHistory(); void read(() => readRun(id, sid)); }} />
+        {projectId && <div className="mb-2 flex gap-1 px-1" role="group" aria-label="会话范围">
+          <Button type="button" size="xs" variant={!historyAllCategory ? "default" : "outline"} onClick={() => setHistoryAllCategory(false)}>本项目</Button>
+          <Button type="button" size="xs" variant={historyAllCategory ? "default" : "outline"} onClick={() => setHistoryAllCategory(true)}>本品类全部</Button>
+        </div>}
+        <SessionHistory api={api} scope={{ categoryId, proposalId, ...(projectId && !historyAllCategory ? { projectId } : {}) }} principalId={principalId} currentSessionId={sessionId} currentRunId={selectedRunId} observedRun={run} refreshVersion={historyVersion} disabled={busy || !!pending} onClearSelection={clearSelection} onPermissionDenied={sourceUnavailable} onSelectRun={(id, sid) => { clearSelection(true); selectedSession.current = sid; setSessionId(sid); resetHistory(); void read(() => readRun(id, sid)); }} />
       </aside>
       <div className={styles.conversation}>
     <PaiScope context={<PaiContextBar scope={requestScope} control={contextControl}/>} asideOpen={asideOpen} onAsideToggle={fullPage ? () => setAsideOpen(value => !value) : undefined} onViewRecord={run && run.status !== "hidden" && backgroundRun !== run.run_id ? () => recordDialog.current?.showModal() : undefined} onBackground={active ? () => { if (onBackground) onBackground(); else setBackgroundRun(run.run_id); setNotice("已在后台继续，可从会话记录返回。"); } : undefined} onDeleteSession={run && run.status !== "hidden" ? () => setDeletingSession(run.session_id) : undefined} actions={headerActions} scope={run ? runScope : requestScope} skills={skills} hasRun={!!run && run.status !== "hidden"} title={headerTitle} disabled={busy || !!pending} onNewConversation={() => { forgetOpen(owner); clearSelection(); setGoal(""); resetHistory(); setEditingMaterial(null); onComposeChange(true); }} historyOpen={historyOpen} onHistoryToggle={() => setHistoryOpen(value => !value)}>

@@ -11,6 +11,16 @@ function autoSizeTextarea(el: HTMLTextAreaElement | null) {
   el.style.height = `${Math.min(180, Math.max(48, el.scrollHeight))}px`;
 }
 
+function bindComposerBox(box: HTMLDivElement | null) {
+  if (!box || typeof document === "undefined") return;
+  const dismissOutside = (event: PointerEvent) => {
+    if (!(event.target instanceof Node) || box.contains(event.target)) return;
+    box.querySelectorAll<HTMLDetailsElement>("details[open]").forEach(el => { el.open = false; });
+  };
+  document.addEventListener("pointerdown", dismissOutside);
+  return () => document.removeEventListener("pointerdown", dismissOutside);
+}
+
 export function PaiComposer({
   value,
   onChange,
@@ -67,7 +77,7 @@ export function PaiComposer({
     {recovery}
     {background}
     <form onSubmit={event => { event.preventDefault(); if (!locked && !sendDisabled && value.trim()) onSubmit(); }}>
-      <div className={styles.composerBox}
+      <div ref={bindComposerBox} className={styles.composerBox}
         onKeyDown={event => {
           if (event.key === "Escape") {
             event.currentTarget.querySelectorAll<HTMLDetailsElement>("details[open]").forEach(el => { el.open = false; });

@@ -86,8 +86,34 @@ class LoopBoundScanner:
 
 
 async def local_runtime(store):
-    if os.environ.get("PDOS_FILE_SECURITY_PROFILE") != "local-synthetic-v1" or store is None:
+    profile = os.environ.get("PDOS_FILE_SECURITY_PROFILE")
+    if store is None or profile not in {"local-synthetic-v1", "clamd-tcp-v1"}:
         return None
+    if profile == "clamd-tcp-v1":
+        from pdos_next.evidence_processing.isolation import parse_original
+        from pdos_next.security_runtime import ClamdTcpTransport
+
+        host = os.environ.get("PDOS_CLAMD_HOST", "clamav").strip() or "clamav"
+        try:
+            port = int(os.environ.get("PDOS_CLAMD_PORT", "3310"))
+        except ValueError:
+            return None
+        transport = ClamdTcpTransport(host=host, port=port)
+        policy = ScanPolicy(
+            version="pdos-clamd-tcp-file-policy-v1", limits=ScanLimits(timeout_seconds=60)
+        )
+        configuration = None
+        for attempt in range(3):
+            try:
+                configuration = await transport.observe_configuration(policy)
+                break
+            except SecurityFailure:
+                if attempt < 2:
+                    await asyncio.sleep(2)
+        if configuration is None:
+            return None
+        return SecurityRuntime(configuration, LoopBoundScanner(store, transport), parse_original)
+
     from pdos_next.security_runtime import DockerClamAVTransport, parse_original_container
 
     transport = DockerClamAVTransport()

@@ -131,6 +131,9 @@ services:
       PDOS_TENANT_RUNTIME_CONFIG: /etc/pdos/tenant-runtime.json
       PDOS_METRICS_TOKEN: ${PDOS_METRICS_TOKEN:-}
       PDOS_ANALYSIS_SANDBOX_IMAGE_ID: ${PDOS_ANALYSIS_SANDBOX_IMAGE_ID:-}
+      PDOS_FILE_SECURITY_PROFILE: ${PDOS_FILE_SECURITY_PROFILE:-}
+      PDOS_CLAMD_HOST: ${PDOS_CLAMD_HOST:-clamav}
+      PDOS_CLAMD_PORT: ${PDOS_CLAMD_PORT:-3310}
       # P221 host-vault encrypted secret store (zero-cost pilot KMS backend)
       PDOS_HOST_VAULT_DIR: /etc/pdos/vault
       PDOS_HOST_VAULT_KEY_FILE: /etc/pdos/vault-key/master.key
@@ -188,6 +191,9 @@ services:
       PDOS_METRICS_TOKEN: ${PDOS_METRICS_TOKEN:-}
       PDOS_WORKER_METRICS_ADDRESS: 0.0.0.0:9464
       PDOS_ANALYSIS_SANDBOX_IMAGE_ID: ${PDOS_ANALYSIS_SANDBOX_IMAGE_ID:-}
+      PDOS_FILE_SECURITY_PROFILE: ${PDOS_FILE_SECURITY_PROFILE:-}
+      PDOS_CLAMD_HOST: ${PDOS_CLAMD_HOST:-clamav}
+      PDOS_CLAMD_PORT: ${PDOS_CLAMD_PORT:-3310}
       # P221 host-vault encrypted secret store (read-only mount on worker)
       PDOS_HOST_VAULT_DIR: /etc/pdos/vault
       PDOS_HOST_VAULT_KEY_FILE: /etc/pdos/vault-key/master.key

@@ -3,9 +3,9 @@
 import { formatMoment } from "@/lib/format-time";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { BookOpen, CaretDown, CaretRight, ChatCircleDots, Check, ListChecks, MagnifyingGlass, NotePencil, WarningCircle } from "@phosphor-icons/react";
-import { actionLabel, contextIssueLabel, conversationProgress, mergeProcessSteps, processAge, processStepLabel, progressCounts, progressTitle } from "@/lib/run-process";
-import type { ProcessStep, RunProcessData } from "@/lib/run-process";
+import { CaretRight } from "@phosphor-icons/react";
+import { actionLabel, contextIssueLabel, conversationPhases, conversationProgress, mergeProcessSteps, processAge, processStepLabel, progressCounts, progressTitle } from "@/lib/run-process";
+import type { ProcessStep, ProgressPhase, RunProcessData } from "@/lib/run-process";
 import styles from "./run-progress.module.css";
 import { ContextMetricsDetails } from "./context-metrics";
 
@@ -67,36 +67,43 @@ export function RunProcess({ value, api, root, presentation = "record", waitingL
   if (presentation === "conversation") {
     const entries = conversationProgress(steps);
     if (!entries.length && before === null && value.status === "completed" && !value.reverted && !value.error_code) return null;
-    const icon = { read: BookOpen, search: MagnifyingGlass, write: NotePencil, context: ChatCircleDots, skill: ListChecks, issue: WarningCircle };
-    const activity = (entry: (typeof entries)[number]) => {
-      if (entry.kind === "note") return <li key={entry.id} className={styles.note}>{entry.text}</li>;
-      const Icon = icon[entry.kind];
-      return <li key={entry.id}><details className={styles.activity}><summary>
-        <Icon size={16} aria-hidden="true"/><span>{entry.text}</span><CaretRight size={12} aria-hidden="true"/>
-      </summary><div className={styles.detail}>{entry.steps.map(step =>
-        <p key={step.id}><time dateTime={step.at}>{new Date(step.at).toLocaleTimeString("zh-CN",{hour:"2-digit", minute:"2-digit"})}</time>
-          {entry.kind === "context" ? "已整理此前的对话资料" : step.label}</p>)}
-        {entry.kind !== "context" && <small>{progressCounts(entry, value.status === "running")}</small>}</div></details></li>;
+    const phases = conversationPhases(entries);
+    const renderPhase = (phase: ProgressPhase) => {
+      if (phase.kind === "note") return <li key={phase.id} className={styles.note}>{phase.label}</li>;
+      return <li key={phase.id}><details className={styles.activity} data-kind={phase.kind}><summary>
+        {phase.kind === "issue" && <i className={styles.issueDot} aria-hidden="true" />}
+        <span>{phase.label}</span>
+        <CaretRight size={12} className={styles.chevron} aria-hidden="true" />
+      </summary><div className={styles.detail}>{phase.entries.map(entry => {
+        const count = entry.kind !== "context" ? progressCounts(entry, value.status === "running") : "";
+        return <div key={entry.id} className={styles.detailGroup}>
+          {phase.entries.length > 1 && <p className={styles.detailTitle}>{entry.text}{count && <small>{count}</small>}</p>}
+          {entry.steps.map(step =>
+            <p key={step.id}><time dateTime={step.at}>{new Date(step.at).toLocaleTimeString("zh-CN",{hour:"2-digit", minute:"2-digit"})}</time>
+              <span>{entry.kind === "context" ? "已整理此前的对话资料" : step.label}</span></p>)}
+          {phase.entries.length === 1 && count && <small>{count}</small>}
+        </div>;
+      })}</div></details></li>;
     };
-    const earlier = entries.slice(0,-4);
+    const earlier = phases.slice(0, -4);
     const reading = before !== null && <button type="button" className={styles.more} disabled={busy} onClick={() => void more()}>{busy ? "正在读取…" : "读取更早步骤"}</button>;
     const feed = <>
-      {(earlier.length > 0 || before !== null) && <details className={styles.history}><summary>查看更早步骤<CaretRight size={12} aria-hidden="true"/></summary>
-        {reading}<ol>{earlier.map(activity)}</ol></details>}
+      {(earlier.length > 0 || before !== null) && <details className={styles.history}><summary><span>查看更早步骤</span><CaretRight size={12} className={styles.chevron} aria-hidden="true"/></summary>
+        <div className={styles.historyBody}>{reading}<ol>{earlier.map(renderPhase)}</ol></div></details>}
       {error && <p role="alert">{error}</p>}
-      <ol>{entries.slice(-4).map(activity)}</ol>
+      <ol>{phases.slice(-4).map(renderPhase)}</ol>
     </>;
-    // Once the run has ended, its steps fold into one line above the answer; the steps stay one click away.
+    // Quiet hierarchical disclosure: finished runs fold into one clean line above the answer.
     if (!active && entries.length) {
-      const Mark = value.status === "failed" || value.error_code ? WarningCircle : Check;
-      return <section className={styles.feed} aria-label="小Pai处理进展"><details className={styles.done} data-state={value.status === "failed" || value.error_code ? "failed" : "done"}>
-        <summary><Mark size={13} aria-hidden="true"/><span>{progressTitle(value, steps)} · {entries.filter(entry => entry.kind !== "note").length || entries.length} 步 · {processAge(value, 0)}</span><CaretDown size={11} aria-hidden="true"/></summary>
+      const failed = value.status === "failed" || Boolean(value.error_code);
+      return <section className={styles.feed} aria-label="小Pai处理进展"><details className={styles.done} data-state={failed ? "failed" : "done"}>
+        <summary>{failed && <i className={styles.issueDot} aria-hidden="true" />}<span>{progressTitle(value, steps)} · {processAge(value, 0)}</span><CaretRight size={13} className={styles.chevron} aria-hidden="true"/></summary>
         <div className={styles.doneSteps}>{feed}</div>
       </details></section>;
     }
     return <section className={styles.feed} aria-label="小Pai处理进展">
-      {feed}
       <p className={styles.status} data-active={active || undefined}>{active && <i className={styles.pulseDot} aria-hidden="true" />}<span>{waitingLabel ?? progressTitle(value, steps)}</span><small>{processAge(value, clock.snapshot === value.observed_at ? clock.seconds : 0)}</small></p>
+      {(phases.length > 0 || before !== null || error) && <div className={styles.liveSteps}>{feed}</div>}
     </section>;
   }
   const title = value.reverted ? "撤回已办理，请核对实际结果" : value.status === "failed" ? "执行未完成，记录已保留" : value.status === "cancelled" ? "后续执行已停止" : value.status === "waiting_input" ? value.error_code === "EXTERNAL_OUTCOME_UNKNOWN" ? "原调用结果待核对" : value.error_code ? "等待执行条件恢复" : "等待你的答复或确认" : latest ? processStepLabel(latest) : "已保存，等待执行服务";

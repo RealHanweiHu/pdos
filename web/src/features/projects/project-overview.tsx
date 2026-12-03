@@ -116,8 +116,10 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
         <Button className={own.writeUpdate} size="sm" variant="ghost" onClick={onWriteUpdate}><PencilSimpleLine aria-hidden="true"/>写状态更新</Button>
       </div>
       <h2 className={own.headline}>{headline}</h2>
-      {launchSlipDays > 0 && <p role="status" className={own.warn}>上市窗口冲突：计划预测完工（{dateText(forecastIso)}）晚于目标上市窗口（{dateText(launchIso)}），超出 {launchSlipDays} 天</p>}
-      {!latest && <Quiet>还没有状态更新</Quiet>}
+      {launchSlipDays > 0
+        ? <p role="status" className={own.warn}>上市窗口冲突：计划预测完工（{dateText(forecastIso)}）晚于目标上市窗口（{dateText(launchIso)}），超出 {launchSlipDays} 天</p>
+        : launchIso && <Quiet>目标上市窗口：{dateText(launchIso)}{forecastIso ? ` · 计划预测完工：${dateText(forecastIso)}` : ""}</Quiet>}
+      {!latest && <Quiet>{available(data.status_update.cycle) && data.status_update.cycle.configured ? "本周期尚未发布状态更新" : "还没有状态更新（尚未设定更新周期，不计入周期缺失）"}</Quiet>}
       {available(data.status_update.cycle) && data.status_update.cycle.cadence && (
         data.status_update.cycle.cadence.missing
           ? <p role="status" className={own.warn}>状态更新缺失（已过宽限期 {dateText(data.status_update.cycle.cadence.missing_since)}）</p>

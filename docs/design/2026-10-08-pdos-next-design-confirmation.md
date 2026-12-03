@@ -3571,3 +3571,29 @@ P206 将主循环固定在标准档，日常问答和跨资料分析因而争用
 - 不改变：不可协商项 1–7、所有 T2 具名审批/发布/外发红线、AI 对业务表零直写、私有来源受众隔离、数据库审计与回执原子性。
 - 影响：`server/pdos_next/{domain/change/implementation_owner.py,domain/projects/{work/{owner.py,views.py},tracking.py},domain/my_work/{boards.py,notifications/service.py},domain/categories/preproject/materialize.py,agent/domain_bindings/{private_drafts.py,execution.py}}`、`web/src/{app/not-found.tsx,features/...}` 及新增专项单测。
 - 判据：Ruff/ESLint/TypeScript 0 错，后端契约、P246 专项单测与既有单测通过，前端受影响与全量单测及 `pnpm build` 通过。
+
+<a id="p247"></a>
+
+### P247 2026-12-02 走查双报告产品余项全量收口（2026-12-02 定）
+
+- 起因：P245–P246 上线后复盘 29 项问题清单，仍有 10 项部分完成的产品细节未完全收口（SSR/UTC 时区问候错位、G0 遗留项在标准计划编译中重复生成任务、状态更新“未设周期”与“缺失 0”口径误解、展开小Pai 工作区丢失项目上下文与会话历史、窄栏 Markdown 表格溢出、误报“检索尚未完成”、手录 BOM 被文件导入区压低、任务抽屉多按钮与 11 字段平铺、新建提案/品类弹窗截断、草稿页显示 `vN` 引发版本号焦虑、模型连接卡片直露端点 URL）。
+- 决定：
+  1. **时区、G0 去重与状态口径（P0-7）**：`format-time.ts` 新增 `viewerTimeZone`（SSR/UTC 回退 `Asia/Shanghai`）、`localHour`、`weekdayText`，`my-work-overview.tsx` 改用其生成本地问候与星期；`npi/planning.py:_open_items()` 过滤已关闭或已关联有效执行任务的 `ProjectOpenItem`，消除计划重复项；`project-overview.tsx` 标明未设周期时不计入周期缺失。
+  2. **小Pai 项目历史与窄栏输出（P1-4 / P2-7）**：`app-shell.tsx` 展开小Pai 工作区时保留 `categoryId` / `projectId`；`xiaopai.tsx` 在项目内提供“本项目 / 本品类全部”会话范围一键切换；`reply-text.tsx` 为 Markdown `<table>` 加横向滚动外框；`assistant_answer.py` 仅在确实未命中且无成功检索时给出温和提示。
+  3. **Build、概览、任务抽屉与提案/设置减负（P1-10 / P2-1 ~ P2-5）**：`build-preparation.tsx` 折叠文件导入并突出手工录入 BOM、去掉残留 `UTC` 字样；`project-overview.tsx` 常驻展示目标上市窗口与预测完工对照；`project-work.tsx` 抽屉模式收敛为单一状态主按钮 + 4 关键字段（其余收入“更多任务属性”与溢出菜单），提交成果表单增加直达产品文件上传入口；`category-workspace.tsx` 新建品类/提案弹窗增加 `max-h-[85vh] overflow-y-auto`；`proposal-document.tsx` 草稿态显示“已保存 N 次”；`connected-settings.tsx` 将模型服务端点 URL 收入“高级与审计”。
+- 不改变：不可协商项 1–7、全部安全/权限/RLS 契约、后端乐观并发 `revision` 语义与冻结系统提示词前缀。
+- 影响：`server/pdos_next/{domain/projects/npi/planning.py,agent/enterprise_search/assistant_answer.py}`、`web/src/{lib/format-time.ts,features/{my-work/my-work-overview.tsx,shell/app-shell.tsx,xiaopai/{xiaopai.tsx,reply-text.tsx},builds/build-preparation.tsx,projects/{project-overview.tsx,project-work.tsx},categories/{category-workspace.tsx,preproject/proposal-document.tsx},settings/model-configuration/connected-settings.tsx}}`。
+- 判据：Ruff/ESLint/TypeScript 0 错，后端契约与单测通过，前端全量 `.test.mjs` 与 `pnpm build` 通过。
+
+<a id="p248"></a>
+
+### P248 生产文件安全扫描服务（`clamd-tcp-v1` 内网独立 ClamAV 容器，2026-12-02 定）
+
+- 起因：现网走查 `W13-03`（`P0-3`）暴露 ECS `pdos-live` 未部署文件安全扫描服务，所有上传原件无法完成扫描、下载与引用。既有 `local-synthetic-v1` 依赖宿主机 Docker socket 运行 `clamscan`，不适合在生产应用容器内挂载。
+- 决定：
+  1. 在 `infra/docker/clamav.Dockerfile` 构建独立非 root ClamAV 守护镜像（Debian Bookworm `clamav-daemon` + `clamav-freshclam`，仅绑定私有内网 `3310`、不暴露公网端口，持久化 `/var/lib/clamav` 病毒库卷并由 `freshclam` 定期更新）。
+  2. 在 `server/pdos_next/security_runtime/clamd_tcp.py` 新增严格失败关闭的 `ClamdTcpTransport`（通过 `zVERSION` 实查真实引擎与病毒库版本，通过 `zINSTREAM` 分片流式扫描，仅 `stream: OK` 判清洁，`... FOUND` 判感染，其余任何异常/截断/超时/版本漂移/哈希不匹配均失败关闭）。
+  3. 在 `server/pdos_next/bootstrap/security.py` 支持 `PDOS_FILE_SECURITY_PROFILE=clamd-tcp-v1`（配 `PDOS_CLAMD_HOST` / `PDOS_CLAMD_PORT`），解析器沿用 `evidence_processing/isolation.py:parse_original`（资源受限独立子进程，零 Docker socket 暴露）。
+- 不改变：不可协商项 1–7、未配置或扫描不可用永远失败关闭（绝不伪造清洁）、既有 `local-synthetic-v1` 行为与测试。
+- 影响：`infra/docker/clamav.Dockerfile`、`infra/compose.pilot.yaml`、`server/pdos_next/{security_runtime/{clamd_tcp.py,__init__.py},bootstrap/security.py}`、`server/tests/core/test_clamd_tcp.py` 及 ECS `/etc/pdos/pdos-live/` 扫描容器配置。
+- 判据：Ruff 与 `test_clamd_tcp.py` 通过；ECS `pdos-live` 实测清洁文件扫描返回 `clean`、EICAR 标准测试串扫描返回 `infected`（`MALWARE_DETECTED`）。

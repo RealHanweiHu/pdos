@@ -1,28 +1,259 @@
-.feed { min-width: 0; margin: 2px 0 13px; font-size: 13px; line-height: 1.6; color: var(--text-subtle); }
-.feed ol { margin: 0; padding: 0; list-style: none; }
-.note { margin: 9px 0; color: var(--foreground); font-size: 14px; }
-.activity > summary, .history > summary { display: flex; width: fit-content; max-width: 100%; align-items: center; gap: 8px; min-height: 31px; padding: 3px 0; cursor: pointer; list-style: none; }
-.feed summary::-webkit-details-marker { display: none; }
-.activity summary > svg, .history summary > svg { flex: none; }
-.activity > summary > svg:last-child { opacity: .65; }
-.activity[open] > summary, .activity summary:hover, .history summary:hover { color: var(--foreground); }
-.activity[open] > summary > svg:last-child, .history[open] > summary > svg { transform: rotate(90deg); }
-.detail { margin: 0 0 6px 7px; padding: 2px 0 3px 16px; border-inline-start: 1px solid var(--border); color: var(--text-subtle); font-size: 12px; overflow-wrap: anywhere; }
-.detail time { margin-right: 9px; font-variant-numeric: tabular-nums; }
-.status { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
-.pulseDot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--primary); animation: statusPulse 1.4s ease-in-out infinite; }
-@keyframes statusPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.8); } }
-.status span { font-weight: 500; color: var(--foreground); }
-.status small,.history > summary,.more { font-size: 12px; color: var(--text-subtle); }
-.more { padding: 4px 0; text-decoration: underline; cursor: pointer; }
-.feed summary:focus-visible,.more:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 4px; }
+.feed {
+  min-width: 0;
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-subtle);
+}
 
-/* Design A (11-24): a finished run's steps fold into one quiet pill above the answer. */
-.done > summary { display:inline-flex; align-items:center; gap:6px; max-width:100%; height:26px; padding:0 10px; border-radius:999px; background:var(--surface-2); color:var(--text-subtle); font-size:12px; cursor:pointer; list-style:none; }
-.done > summary > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.done > summary > svg { flex:none; }
-.done > summary > svg:first-child { color:#16a34a; }
-.done > summary:hover { color:var(--foreground); }
-.done[open] > summary > svg:last-child { transform:rotate(180deg); }
-.doneSteps { margin-top:8px; padding-left:4px; }
-.done[data-state="failed"] > summary > svg:first-child { color:#d97706; }
+.feed ol {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feed summary::-webkit-details-marker {
+  display: none;
+}
+
+.feed summary:focus-visible,
+.more:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.chevron {
+  flex: none;
+  opacity: .72;
+  transition: transform 160ms cubic-bezier(.2, .7, .2, 1), opacity 140ms ease-out;
+}
+
+/* Top-level quiet trigger: "处理完成 · 12 秒 ›" -> rotates to ⌄ when open. */
+.done > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  min-height: 26px;
+  padding: 2px 0;
+  color: var(--text-subtle);
+  font-size: 13.5px;
+  font-weight: 450;
+  cursor: pointer;
+  list-style: none;
+  transition: color 140ms ease-out;
+}
+
+.done > summary > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.done > summary:hover,
+.done[open] > summary {
+  color: var(--foreground);
+}
+
+.done[open] > summary > .chevron {
+  transform: rotate(90deg);
+  opacity: .9;
+}
+
+/* Second-level indented phase list: clean left indent, generous breathing room. */
+.doneSteps,
+.liveSteps {
+  margin-top: 6px;
+  padding-left: 16px;
+  animation: stepReveal 160ms cubic-bezier(.2, .7, .2, 1) both;
+}
+
+.activity > summary,
+.history > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  min-height: 26px;
+  padding: 2px 0;
+  color: var(--text-subtle);
+  font-size: 13px;
+  cursor: pointer;
+  list-style: none;
+  transition: color 140ms ease-out;
+}
+
+.activity > summary > span,
+.history > summary > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.activity > summary:hover,
+.activity[open] > summary,
+.history > summary:hover,
+.history[open] > summary {
+  color: var(--foreground);
+}
+
+.activity[open] > summary > .chevron,
+.history[open] > summary > .chevron {
+  transform: rotate(90deg);
+  opacity: .9;
+}
+
+.history {
+  margin-bottom: 6px;
+}
+
+.historyBody {
+  margin-top: 4px;
+  padding-left: 12px;
+  border-inline-start: 1px solid var(--border-soft);
+  animation: stepReveal 160ms cubic-bezier(.2, .7, .2, 1) both;
+}
+
+/* Third-level step timestamps & return counts. */
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px 0 6px 4px;
+  padding: 2px 0 2px 14px;
+  border-inline-start: 1px solid var(--border-soft);
+  color: var(--text-subtle);
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  animation: stepReveal 160ms cubic-bezier(.2, .7, .2, 1) both;
+}
+
+.detailGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.detailTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.detailTitle > small {
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.detail p {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+}
+
+.detail time {
+  flex: none;
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.detail small {
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.note {
+  margin: 4px 0;
+  color: var(--foreground);
+  font-size: 13.5px;
+}
+
+/* Running status line (no box, subtle breathing dot + elapsed time). */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 26px;
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-subtle);
+}
+
+.status span {
+  font-weight: 450;
+  color: var(--foreground);
+}
+
+.status small {
+  font-size: 12.5px;
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.pulseDot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--primary);
+  animation: statusPulse 1.4s ease-in-out infinite;
+}
+
+.issueDot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: #d97706;
+}
+
+:global(.dark) .issueDot {
+  background: #fbbf24;
+}
+
+.more {
+  padding: 2px 0 6px;
+  color: var(--text-subtle);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.more:hover {
+  color: var(--foreground);
+}
+
+@keyframes statusPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .35; transform: scale(.8); }
+}
+
+@keyframes stepReveal {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron,
+  .doneSteps,
+  .liveSteps,
+  .historyBody,
+  .detail,
+  .pulseDot {
+    animation: none;
+    transition: none;
+  }
+}

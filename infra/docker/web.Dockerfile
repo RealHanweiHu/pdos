@@ -20,6 +20,7 @@ RUN mkdir -p /app/web/public && pnpm build
 FROM node:22-slim AS runner
 ARG NPM_CONFIG_REGISTRY=https://registry.npmjs.org
 ENV NODE_ENV=production \
+    TZ=Asia/Shanghai \
     PNPM_HOME="/pnpm" \
     PATH="$PNPM_HOME:$PATH" \
     COREPACK_NPM_REGISTRY="$NPM_CONFIG_REGISTRY"

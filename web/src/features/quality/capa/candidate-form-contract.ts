@@ -84,7 +84,7 @@ const uuid = (value: string): boolean => typeof value === "string" &&
 const revision = (value: number): boolean => Number.isSafeInteger(value) && value > 0;
 const text = (value: string, maximum = 2000): boolean => typeof value === "string" &&
   value.trim().length > 0 && [...value].length <= maximum;
-const visibility = (value: unknown): boolean => value === "private" || value === "product";
+const visibility = (value: unknown): boolean => value === "private" || value === "category" || value === "audience";
 const unique = (keys: readonly string[]): boolean => new Set(keys).size === keys.length;
 const fixed = (ref: CandidateFixedRef): boolean => !!ref && uuid(ref.id) && revision(ref.revision);
 const exactKeys = (value: object, keys: readonly string[]): boolean =>

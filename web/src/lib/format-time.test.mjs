@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const dir = path.dirname(fileURLToPath(import.meta.url)), ts = createRequire(path.join(dir, "../../package.json"))("typescript");
 const mod = new Module(path.join(dir, "format-time.ts"));
 mod._compile(ts.transpileModule(readFileSync(mod.id, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, mod.id);
-const { formatDay, formatMoment } = mod.exports;
+const { formatDay, formatMoment, localHour, weekdayText } = mod.exports;
 const now = new Date("2026-11-29T16:00:00Z");
 
 test("an instant reads the same wherever it is shown: the viewer's zone, short or long", () => {
@@ -35,4 +35,6 @@ test("missing or unreadable values say so instead of showing Invalid Date; an un
   for (const value of [null, undefined, "", "not a time"]) assert.equal(formatMoment(value, { now }), "未定");
   assert.equal(formatDay(null, { now, empty: "未知" }), "未知");
   assert.match(formatMoment("2026-11-29T10:00:00Z", { timeZone: "Not/AZone", now }), /^11月(29|30)日 \d{2}:\d{2}$/);
+  assert.equal(localHour(new Date("2026-12-02T14:00:00Z"), "Asia/Shanghai"), 22);
+  assert.equal(weekdayText(new Date("2026-12-02T14:00:00Z"), "Asia/Shanghai"), "周三");
 });

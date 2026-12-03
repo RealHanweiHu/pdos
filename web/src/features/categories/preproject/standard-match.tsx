@@ -60,8 +60,8 @@ function observed(check: Check): string {
   return `${display}${value.unit ? ` ${value.unit}` : ""} · ${value.evidence_label}`;
 }
 
-export function StandardMatch({ categoryId, products, api, onOpenProduct }: {
-  categoryId: string; products: Product[]; api: typeof browserApi; onOpenProduct: (id: string) => void;
+export function StandardMatch({ categoryId, products, api, onOpenProduct, embedded = false }: {
+  categoryId: string; products: Product[]; api: typeof browserApi; onOpenProduct: (id: string) => void; embedded?: boolean;
 }) {
   const prefix = useId();
   const [parameters, setParameters] = useState<Parameter[]>([]);
@@ -130,15 +130,11 @@ export function StandardMatch({ categoryId, products, api, onOpenProduct }: {
     finally { if (ticket === generation.current) setBusy(false); }
   }
 
-  return <section className="panel mb-6" aria-label="标准品匹配">
-    <h2 className="font-semibold">先核对现有型号</h2>
-    <p className="subtle mt-2">只核对所选规格。全部满足且确认没有开发活动时，回到 CRM 办理报价与沟通，无需立项。</p>
-    <details className="mt-4">
-      <summary className="cursor-pointer text-sm font-medium">核对标准品规格</summary>
-      {loading ? <p role="status" className="subtle mt-3">正在读取规格字典…</p> : loadError ? <div role="alert" className="mt-3"><p>{loadError}</p><Button variant="outline" onClick={() => setReload(value => value + 1)}>重新读取字典</Button></div>
-        : !parameters.length ? <p className="subtle mt-3">请先在规格字典登记参数，再按同一参数版本核对。</p>
-        : !products.length ? <p className="subtle mt-3">当前品类还没有可核对的型号。</p>
-        : <form className="mt-4 space-y-4" onSubmit={compare}>
+  const body = <>
+    {loading ? <p role="status" className="subtle mt-3">正在读取规格字典…</p> : loadError ? <div role="alert" className="mt-3"><p>{loadError}</p><Button variant="outline" onClick={() => setReload(value => value + 1)}>重新读取字典</Button></div>
+      : !parameters.length ? <p className="subtle mt-3">请先在规格字典登记参数，再按同一参数版本核对。</p>
+      : !products.length ? <p className="subtle mt-3">当前品类还没有可核对的型号。</p>
+      : <form className="mt-4 space-y-4" onSubmit={compare}>
           <fieldset disabled={busy} className="space-y-4">
             <legend className="text-sm font-medium">选择现有型号</legend>
             <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">{products.map(product => <label key={product.id} className="standard-match-product"><input type="checkbox" checked={selected.includes(product.id)} onChange={event => {
@@ -180,6 +176,19 @@ export function StandardMatch({ categoryId, products, api, onOpenProduct }: {
         </article>)}
         <p className="text-sm">若所选规格均满足，请继续确认认证、销售地区、客户特殊要求和交付条件；确认无需开发后，在 CRM 继续办理。存在开发差异时再起草立项提案。</p>
       </div>}
+  </>;
+
+  if (embedded) return <section className="pt-3" aria-label="标准品匹配">
+    <p className="subtle">只核对所选规格。全部满足且确认没有开发活动时，回到 CRM 办理报价与沟通，无需立项。</p>
+    {body}
+  </section>;
+
+  return <section className="panel mb-6" aria-label="标准品匹配">
+    <h2 className="font-semibold">先核对现有型号</h2>
+    <p className="subtle mt-2">只核对所选规格。全部满足且确认没有开发活动时，回到 CRM 办理报价与沟通，无需立项。</p>
+    <details className="mt-4">
+      <summary className="cursor-pointer text-sm font-medium">核对标准品规格</summary>
+      {body}
     </details>
   </section>;
 }

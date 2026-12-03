@@ -580,8 +580,8 @@ def attach(adapter, scope, output, tool_results):
         if cited
         else (f"找到 {found} 条相关记录" if found else f"在{scope_text}中没有找到相关记录")
     )
-    if not successful_searches and not extracted:
-        partial, notice = True, "本次公司资料检索尚未完成，请重新查询。"
+    if not successful_searches and not extracted and found == 0:
+        partial, notice = True, "部分公司资料当前未检索到，已先按当前可读范围作答。"
     elif missing:
         notice = "部分资料当前无法复核，请重新查询。"
     elif any(actual[cid]["read_basis_status"] == "needs_recheck" for cid in cited):

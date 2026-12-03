@@ -484,31 +484,34 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
         <h2 className={styles.detailTitle}>{row.title}</h2></>}
       {actions.length > 0 && <div className={styles.detailActions}>
         {mode === "sheet" && (actions.includes("work.task.submit") || actions.includes("work.task.review")) && <p className={styles.actionNote}>{actions.includes("work.task.review") ? "验收只确认这项任务做完了，不等于专业批准或正式发布。" : "提交后由验收人验收。任务验收不等于专业批准或正式发布。"}</p>}
-        {actions.includes("work.task.start") && <Button type="button" size="sm" disabled={!editable} onClick={() => quickAct("work.task.start", row)}>现在开工</Button>}
-        {actions.includes("work.task.accept") && <Button type="button" size="sm" disabled={!editable} onClick={() => quickAct("work.task.accept", row)}>一键承接</Button>}
-        {(mode === "sheet" ? primary : actions).map((operation, index) => <Button type="button" size="sm" variant={index === 0 && mode === "sheet" && !actions.includes("work.task.start") && !actions.includes("work.task.accept") ? "default" : "outline"} key={operation} disabled={!editable} onClick={act(operation)}>{label(operation)}</Button>)}
-        {onAskPai && !["completed", "cancelled"].includes(row.state) && <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => {
-          inspectTask(null);
-          onAskPai(`请围绕当前任务「${row.title}」（task_id=${row.id}, revision=${row.revision}，目标：${row.goal}，需交付成果：${row.outcomes.map(o => o.text || o.key).join("、")}）协助拆解具体执行检查项、核对已登记原件证据并准备交付初稿。`);
-        }}><Sparkle aria-hidden="true"/>委托小Pai准备</Button>}
-        {mode === "sheet" && secondary.length > 0 && <OverflowMenu label="更多任务操作">{secondary.map(operation => <Button type="button" size="sm" variant="ghost" key={operation} disabled={!editable} onClick={act(operation)}><PencilSimpleLine aria-hidden="true"/>{label(operation)}</Button>)}</OverflowMenu>}
+        {(() => {
+          const hasQuickStart = actions.includes("work.task.start");
+          const hasQuickAccept = actions.includes("work.task.accept");
+          const headAction = mode === "sheet" && !hasQuickStart && !hasQuickAccept ? primary[0] : undefined;
+          const sheetOverflow = mode === "sheet"
+            ? [...primary.filter(op => op !== headAction && !(hasQuickStart && op === "work.task.start") && !(hasQuickAccept && op === "work.task.accept")), ...secondary]
+            : [];
+          return <>
+            {hasQuickStart && <Button type="button" size="sm" disabled={!editable} onClick={() => quickAct("work.task.start", row)}>现在开工</Button>}
+            {hasQuickAccept && <Button type="button" size="sm" variant={hasQuickStart ? "outline" : "default"} disabled={!editable} onClick={() => quickAct("work.task.accept", row)}>一键承接</Button>}
+            {mode === "sheet"
+              ? (headAction && <Button type="button" size="sm" variant="default" key={headAction} disabled={!editable} onClick={act(headAction)}>{label(headAction)}</Button>)
+              : actions.map(operation => <Button type="button" size="sm" variant="outline" key={operation} disabled={!editable} onClick={act(operation)}>{label(operation)}</Button>)}
+            {onAskPai && !["completed", "cancelled"].includes(row.state) && <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => {
+              inspectTask(null);
+              onAskPai(`请围绕当前任务「${row.title}」（task_id=${row.id}, revision=${row.revision}，目标：${row.goal}，需交付成果：${row.outcomes.map(o => o.text || o.key).join("、")}）协助拆解具体执行检查项、核对已登记原件证据并准备交付初稿。`);
+            }}><Sparkle aria-hidden="true"/>委托小Pai准备</Button>}
+            {mode === "sheet" && sheetOverflow.length > 0 && <OverflowMenu label="更多任务操作">{sheetOverflow.map(operation => <Button type="button" size="sm" variant="ghost" key={operation} disabled={!editable} onClick={act(operation)}><PencilSimpleLine aria-hidden="true"/>{label(operation)}</Button>)}</OverflowMenu>}
+          </>;
+        })()}
       </div>}
       {row.goal && <p className={styles.description}>{row.goal}</p>}
       {row.cancellation && <p className={styles.callout}>已取消{row.cancellation.reason ? `：${row.cancellation.reason}` : ""}</p>}
       <dl className={styles.props}>
         <div><dt>状态</dt><dd><TaskStateIcon state={row.state} label={states[row.state]}/>{states[row.state]}</dd></div>
-        <div><dt>负责人</dt><dd>{person(row.owner_id)}</dd></div>
         <div><dt>执行人</dt><dd>{person(row.assignee_id)}</dd></div>
         <div><dt>成果接收人</dt><dd>{person(row.recipient_id)}</dd></div>
-        <div><dt>来源</dt><dd title={row.authorship ? (row.authorship.confirmed_by ? "小Pai 起草，项目负责人已确认" : "小Pai 创建") : undefined}>{sourceLabel(row)}{row.authorship && <span className={styles.unset}>{row.authorship.confirmed_by ? " · 小Pai 起草" : " · 小Pai 创建"}</span>}</dd></div>
-        <div><dt>阶段</dt><dd>{phase || <span className={styles.unset}>未关联</span>}</dd></div>
-        {row.time_basis?.baseline_finish || row.time_basis?.forecast_finish || dated.length > 0 || row.actual_start ? <>
-        <div><dt>基线</dt><dd>{row.time_basis?.baseline_finish ? dayLabel(row.time_basis.baseline_finish, true) : <span className={styles.unset}>{row.time_basis ? "无" : "未知"}</span>}</dd></div>
-        <div><dt>预测</dt><dd title={calendar || undefined}>{row.time_basis?.forecast_finish ? dayLabel(row.time_basis.forecast_finish, true) : <span className={styles.unset}>未知</span>}</dd></div>
-        <div><dt>承诺</dt><dd>{dated[0] ? <span data-overdue={overdue(dated[0], row.state) || undefined} className={styles.dateValue}>{dayLabel(dated[0], true)}</span> : <span className={styles.unset}>{promises.length ? "未知" : "未承诺"}</span>}{promiseLate && <span className={styles.warn}>预测更晚</span>}</dd></div>
-        <div><dt>实际开始</dt><dd>{row.actual_start ? <span title={`${timeLabel(row.actual_start.at)}（${row.actual_start.original_timezone}）`}>{dayLabel(row.actual_start.at, true)}</span> : <span className={styles.unset}>未登记</span>}</dd></div>
-        </> : <div className={styles.wide}><dt>排期</dt><dd>{promises.length ? "承诺日期待定" : "暂无可见日期"} · <a href={projectWorkspaceHref(categoryId, productId, projectId, "plan")}>查看项目计划</a></dd></div>}
-        <div className={styles.wide}><dt>关联计划任务</dt><dd>{row.plan_task ? linkedPlan(row)?.forecast.title ?? "已关联" : <span className={styles.unset}>未关联</span>}</dd></div>
+        <div><dt>承诺</dt><dd>{dated[0] ? <span data-overdue={overdue(dated[0], row.state) || undefined} className={styles.dateValue}>{dayLabel(dated[0], true)}</span> : <span className={styles.unset}>{promises.length ? "承诺日期待定" : (row.time_basis?.baseline_finish || row.time_basis?.forecast_finish || row.actual_start ? "未承诺" : "暂无可见日期")}</span>}{promiseLate && <span className={styles.warn}>预测更晚</span>}</dd></div>
         {(() => {
           const assignNote = [...row.history].reverse().find(h => h.action === "assign" && h.reason && h.reason.trim() && !["页面办理", "项目负责人分派任务"].includes(h.reason.trim()))?.reason?.trim();
           const submitNote = [...row.history].reverse().find(h => h.action === "submit" && h.reason && h.reason.trim() && h.reason.trim() !== "页面办理")?.reason?.trim();
@@ -517,6 +520,25 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
             {(submitNote || row.sources.length > 0) && <div className={styles.wide}><dt>提交说明与依据</dt><dd>{submitNote && <span>{submitNote}</span>}{submitNote && row.sources.length > 0 && " · "}{row.sources.length > 0 && <span>已引用 {row.sources.length} 处登记依据（{row.sources.map(src => `v${src.revision} ${src.position.split(";")[0]}`).join("、")}）</span>}</dd></div>}
           </>;
         })()}
+        {mode === "inline" ? <>
+          <div><dt>负责人</dt><dd>{person(row.owner_id)}</dd></div>
+          <div><dt>来源</dt><dd title={row.authorship ? (row.authorship.confirmed_by ? "小Pai 起草，项目负责人已确认" : "小Pai 创建") : undefined}>{sourceLabel(row)}{row.authorship && <span className={styles.unset}>{row.authorship.confirmed_by ? " · 小Pai 起草" : " · 小Pai 创建"}</span>}</dd></div>
+          <div><dt>阶段</dt><dd>{phase || <span className={styles.unset}>未关联</span>}</dd></div>
+          {row.time_basis?.baseline_finish || row.time_basis?.forecast_finish || dated.length > 0 || row.actual_start ? <>
+            <div><dt>基线</dt><dd>{row.time_basis?.baseline_finish ? dayLabel(row.time_basis.baseline_finish, true) : <span className={styles.unset}>{row.time_basis ? "无" : "未知"}</span>}</dd></div>
+            <div><dt>预测</dt><dd title={calendar || undefined}>{row.time_basis?.forecast_finish ? dayLabel(row.time_basis.forecast_finish, true) : <span className={styles.unset}>未知</span>}</dd></div>
+            <div><dt>实际开始</dt><dd>{row.actual_start ? <span title={`${timeLabel(row.actual_start.at)}（${row.actual_start.original_timezone}）`}>{dayLabel(row.actual_start.at, true)}</span> : <span className={styles.unset}>未登记</span>}</dd></div>
+          </> : <div className={styles.wide}><dt>排期</dt><dd>{promises.length ? "承诺日期待定" : "暂无可见日期"} · <a href={projectWorkspaceHref(categoryId, productId, projectId, "plan")}>查看项目计划</a></dd></div>}
+          <div className={styles.wide}><dt>关联计划任务</dt><dd>{row.plan_task ? linkedPlan(row)?.forecast.title ?? "已关联" : <span className={styles.unset}>未关联</span>}</dd></div>
+        </> : <details className={styles.wide}><summary className="cursor-pointer text-xs text-muted-foreground">更多任务属性（负责人、来源、阶段与排期基线）</summary><dl className={`${styles.props} mt-2`}>
+          <div><dt>负责人</dt><dd>{person(row.owner_id)}</dd></div>
+          <div><dt>来源</dt><dd title={row.authorship ? (row.authorship.confirmed_by ? "小Pai 起草，项目负责人已确认" : "小Pai 创建") : undefined}>{sourceLabel(row)}{row.authorship && <span className={styles.unset}>{row.authorship.confirmed_by ? " · 小Pai 起草" : " · 小Pai 创建"}</span>}</dd></div>
+          <div><dt>阶段</dt><dd>{phase || <span className={styles.unset}>未关联</span>}</dd></div>
+          {row.time_basis?.baseline_finish && <div><dt>基线</dt><dd>{dayLabel(row.time_basis.baseline_finish, true)}</dd></div>}
+          {row.time_basis?.forecast_finish && <div><dt>预测</dt><dd title={calendar || undefined}>{dayLabel(row.time_basis.forecast_finish, true)}</dd></div>}
+          {row.actual_start && <div><dt>实际开始</dt><dd><span title={`${timeLabel(row.actual_start.at)}（${row.actual_start.original_timezone}）`}>{dayLabel(row.actual_start.at, true)}</span></dd></div>}
+          <div className={styles.wide}><dt>关联计划任务</dt><dd>{row.plan_task ? linkedPlan(row)?.forecast.title ?? "已关联" : <span className={styles.unset}>未关联</span>} · <a href={projectWorkspaceHref(categoryId, productId, projectId, "plan")}>查看项目计划</a></dd></div>
+        </dl></details>}
         {related.length > 0 && <div className={styles.wide}><dt>关联任务</dt><dd className={styles.related}>{related}</dd></div>}
       </dl>
       <section className={styles.detailSection} aria-label="成果"><h3>成果<span>{row.outcomes.length}</span></h3><ul className={styles.outcomeList}>{row.outcomes.map(value => {
@@ -637,7 +659,7 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
           {["work.task.start", "work.task.submit", "work.task.review"].includes(local.operation) && <label>实际发生时间（按本机时间）<input type="datetime-local" value={d.actualAt ?? ""} onChange={e => change("actualAt", e.target.value)}/></label>}
           <label>发生地时区<input value={d.timezone ?? ""} onChange={e => change("timezone", e.target.value)}/></label>
         </details>}
-        {local.operation === "work.task.submit" && resultRows.map((row, index) => <div className={styles.result} key={row.key}><h4>{task?.outcomes.find(v => v.key === row.key)?.text ?? row.key}</h4><label>成果内容<textarea placeholder="简述本次交付的核心结论、链接或完成情况" value={row.text} onChange={e => updateResult(index, { text: e.target.value })}/></label><label>提供情况<select value={row.status} onChange={e => updateResult(index, { status: e.target.value as WorkResult["status"] })}><option value="present">已提供</option><option value="partial">部分提供</option><option value="missing">尚缺</option></select></label><p className={styles.note}>成果依据可选；如需关联文档，可在下方“任务依据”直接选择或登记。</p></div>)}
+        {local.operation === "work.task.submit" && resultRows.map((row, index) => <div className={styles.result} key={row.key}><h4>{task?.outcomes.find(v => v.key === row.key)?.text ?? row.key}</h4><label>成果内容<textarea placeholder="简述本次交付的核心结论、链接或完成情况" value={row.text} onChange={e => updateResult(index, { text: e.target.value })}/></label><label>提供情况<select value={row.status} onChange={e => updateResult(index, { status: e.target.value as WorkResult["status"] })}><option value="present">已提供</option><option value="partial">部分提供</option><option value="missing">尚缺</option></select></label><p className={styles.note}>成果依据可选；如需附文件，可直接<a href={projectWorkspaceHref(categoryId, productId, projectId, "prep", "files")} target="_blank" rel="noreferrer" className="underline text-primary mx-1">上传产品文件</a>并在下方“任务依据”中勾选。</p></div>)}
         {local.operation === "work.task.review" && <><label>本次决定<select value={d.decision ?? ""} onChange={e => change("decision", e.target.value)}><option value="" disabled>请选择（不设默认）</option><option value="accepted">验收通过</option><option value="returned">退回修改</option></select></label>{checkRows.map((row, index) => <div className={styles.result} key={row.key}><h4>{task?.outcomes.find(v => v.key === row.key)?.text ?? row.key}</h4><label>逐项核对<select value={row.decision} onChange={e => updateCheck(index, { decision: e.target.value as WorkCheck["decision"] })}><option value="unknown">未知 / 待核实</option><option value="accepted">满足并接收</option><option value="rejected">不满足</option></select></label><label>核对依据与原因<textarea value={row.reason} onChange={e => updateCheck(index, { reason: e.target.value })}/></label></div>)}</>}
         {local.operation === "work.status_update.create" && <><div className={styles.statusDraft} role="group" aria-label="周报起草">
           <Button type="button" size="sm" variant="outline" disabled={!editable || drafting} onClick={() => void draftStatus(false)}>{drafting ? "正在起草…" : "按当前事实起草"}</Button>

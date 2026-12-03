@@ -11,13 +11,35 @@ export type TimeForm = "short" | "long";
 type Options = { form?: TimeForm; timeZone?: string; now?: Date; empty?: string };
 
 const dayOnly = /^(\d{4})-(\d{2})-(\d{2})$/;
+export const DEFAULT_TIME_ZONE = "Asia/Shanghai";
+
+/** Viewer's real IANA zone when available; falls back to Asia/Shanghai on UTC containers (P0-7). */
+export function viewerTimeZone(preferred?: string): string | undefined {
+  if (preferred) return preferred;
+  try {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (zone && zone !== "UTC" && zone !== "Etc/UTC") return zone;
+  } catch { /* fall through */ }
+  return DEFAULT_TIME_ZONE;
+}
+
 function parts(date: Date, timeZone?: string) {
   let format: Intl.DateTimeFormat;
   const fields = { year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" } as const;
   // An unknown zone name falls back to the viewer's zone instead of failing the page.
   try { format = new Intl.DateTimeFormat("zh-CN", { ...fields, timeZone }); } catch { format = new Intl.DateTimeFormat("zh-CN", fields); }
   const found = Object.fromEntries(format.formatToParts(date).map(part => [part.type, part.value]));
-  return { year: Number(found.year), month: Number(found.month), day: Number(found.day), time: `${found.hour}:${found.minute}` };
+  return { year: Number(found.year), month: Number(found.month), day: Number(found.day), hour: Number(found.hour), time: `${found.hour}:${found.minute}` };
+}
+
+export function localHour(date: Date, timeZone?: string): number {
+  return parts(date, viewerTimeZone(timeZone)).hour;
+}
+
+export function weekdayText(date: Date, timeZone?: string): string {
+  const resolved = viewerTimeZone(timeZone);
+  try { return new Intl.DateTimeFormat("zh-CN", { weekday: "short", timeZone: resolved }).format(date); }
+  catch { return new Intl.DateTimeFormat("zh-CN", { weekday: "short" }).format(date); }
 }
 function dayText(year: number, month: number, day: number, form: TimeForm, currentYear: number) {
   return form === "long" || year !== currentYear ? `${year}年${month}月${day}日` : `${month}月${day}日`;

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { actionLabel, contextIssueLabel, mergeProcessSteps, processAge, processStepLabel } from "./run-process";
+import { actionLabel, contextIssueLabel, conversationPhases, conversationProgress, mergeProcessSteps, processAge, processStepLabel } from "./run-process";
 import type { ProcessStep, RunProcessData } from "./run-process";
 
 const step = (sequence:number, kind="model_started"):ProcessStep => ({ id:`event-${sequence}`, sequence, kind, at:"2026-10-16T00:01:00Z", tool:null, skill:null, version:null, status:null });
@@ -37,4 +37,35 @@ test("过程分页保留已读步骤并以最新读取覆盖同一序号，不�
   const result=mergeProcessSteps([step(1),step(2),step(3)],[latest,step(4)]);
   assert.deepEqual(result.map(row=>row.sequence),[1,2,3,4]);
   assert.equal(result[2].kind,"tool_finished");
+});
+
+test("连续读取与搜索步骤合并为简洁阶段摘要，技能/写入/提示保持独立分组", () => {
+  const entries = conversationProgress([
+    { ...step(1, "skill_loaded"), skill: "work_management" },
+    { ...step(2, "tool_started"), tool: "project.read" },
+    { ...step(3, "tool_finished"), tool: "project.read" },
+    { ...step(4, "tool_started"), tool: "assistant.search" },
+    { ...step(5, "tool_finished"), tool: "assistant.search" },
+    { ...step(6, "tool_started"), tool: "work.plan.read" },
+    { ...step(7, "tool_finished"), tool: "work.plan.read" },
+    { ...step(8, "tool_started"), tool: "proposal.create" },
+    { ...step(9, "tool_finished"), tool: "proposal.create" },
+    { ...step(10, "tool_started"), tool: "project.read" },
+    { ...step(11, "tool_finished"), tool: "project.read" },
+    { ...step(12, "tool_started"), tool: "memory.search" },
+    { ...step(13, "tool_finished"), tool: "memory.search" },
+    { ...step(14, "tool_started"), tool: "work.task.read" },
+    { ...step(15, "tool_finished"), tool: "work.task.read" },
+    { ...step(16, "tool_started"), tool: "category.read" },
+    { ...step(17, "tool_finished"), tool: "category.read" },
+  ]);
+  const phases = conversationPhases(entries);
+  assert.deepEqual(phases.map(phase => phase.label), [
+    "使用「项目行动与承诺」",
+    "读取项目信息、查找公司资料、读取项目计划",
+    "准备立项提案",
+    "读取项目信息、查找个人记忆等 4 项",
+  ]);
+  assert.equal(phases[1].entries.length, 3);
+  assert.equal(phases[3].entries.length, 4);
 });

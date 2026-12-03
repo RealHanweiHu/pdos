@@ -69,7 +69,7 @@ export function validMpPayload(v: unknown, kind: MpKind): v is MpPayload { if (!
 }
 /** Editable local material may be incomplete; it is never a valid server command by default. */
 export function validMpDraft(v: unknown, kind: MpKind): v is MpPayload {
-  if (!mpRecord(v) || !mpUuid(v.project_id) || !mpRecord(v.process) || !keys(v.process,["id","revision"]) || !mpUuid(v.process.id) || !mpRevision(v.process.revision) || !bounded(v.title,0,200) || !bounded(v.reason,0,2000) || !["private","product"].includes(String(v.visibility)) || !mpSources(v.sources) || v.confirmation_token !== undefined || !((v.previous_id===null && v.expected_previous_revision===null) || (mpUuid(v.previous_id) && mpRevision(v.expected_previous_revision)))) return false;
+  if (!mpRecord(v) || !mpUuid(v.project_id) || !mpRecord(v.process) || !keys(v.process,["id","revision"]) || !mpUuid(v.process.id) || !mpRevision(v.process.revision) || !bounded(v.title,0,200) || !bounded(v.reason,0,2000) || !["private","category","audience"].includes(String(v.visibility)) || !mpSources(v.sources) || v.confirmation_token !== undefined || !((v.previous_id===null && v.expected_previous_revision===null) || (mpUuid(v.previous_id) && mpRevision(v.expected_previous_revision)))) return false;
   const base=["project_id","process","title","previous_id","expected_previous_revision","visibility","reason","sources"];
   const text=(x:unknown,max=2000)=>x===null || bounded(x,0,max);
   const parameter=(x:unknown)=>mpRecord(x) && keys(x,["key","nominal","lower","upper","unit","sources"]) && bounded(x.key,0,80) && [x.nominal,x.lower,x.upper].every(y=>text(y,128)) && text(x.unit,80) && mpSources(x.sources);

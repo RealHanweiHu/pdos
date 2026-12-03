@@ -352,6 +352,25 @@ def _historical_durations(s, ctx):
 
 
 def _open_items(s, ctx, project):
+    """Return active G0 open items not yet covered by a live execution task (P0-7 dedupe)."""
+    from pdos_next.domain.projects.work.models import WorkTaskCurrent, WorkTaskVersion
+
+    covered_ids = set(
+        s.scalars(
+            select(WorkTaskVersion.g0_open_item_id)
+            .join(
+                WorkTaskCurrent,
+                (WorkTaskCurrent.tenant_id == WorkTaskVersion.tenant_id)
+                & (WorkTaskCurrent.version_id == WorkTaskVersion.id),
+            )
+            .where(
+                WorkTaskCurrent.tenant_id == ctx.tenant_id,
+                WorkTaskCurrent.project_id == project.id,
+                WorkTaskCurrent.state != "cancelled",
+                WorkTaskVersion.g0_open_item_id.is_not(None),
+            )
+        )
+    )
     return [
         {"id": str(row.id), "title": row.title, "note": row.note}
         for row in s.scalars(
@@ -360,9 +379,11 @@ def _open_items(s, ctx, project):
                 ProjectOpenItem.tenant_id == ctx.tenant_id,
                 ProjectOpenItem.project_id == project.id,
                 ProjectOpenItem.g0_decision_id == project.g0_decision_id,
+                ProjectOpenItem.status.notin_(("resolved", "closed", "cancelled")),
             )
             .order_by(ProjectOpenItem.id)
         )
+        if row.id not in covered_ids
     ]
 
 
