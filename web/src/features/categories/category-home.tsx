@@ -7,7 +7,7 @@ import { Person } from "@/components/ui/list-rows";
 import type { VizTone } from "@/components/ui/viz";
 import { ProposalList } from "@/features/categories/proposals/proposal-list";
 import { Button } from "@/components/ui/button";
-import { browserApi } from "@/lib/browser-api";
+import { browserApi, clearBrowserReadCache } from "@/lib/browser-api";
 import { CategoryMatrix } from "@/features/categories/preproject/category-matrix";
 import { CompetitorSegments } from "@/features/categories/preproject/competitor-segments";
 import { StandardMatch } from "@/features/categories/preproject/standard-match";
@@ -101,7 +101,7 @@ export function CategoryHome({ categoryId, categoryName, categoryPurpose = "", c
   const importOpen = importing?.categoryId === categoryId && importing.api === api ? importing.mode : null;
   const panelId = useId();
   useEffect(() => {
-    const saved = (event: Event) => { if ((event as CustomEvent).detail?.categoryId === categoryId) setReload(value => value + 1); };
+    const saved = (event: Event) => { if ((event as CustomEvent).detail?.categoryId === categoryId) { clearBrowserReadCache(); setReload(value => value + 1); } };
     window.addEventListener("pdos:category-material-saved", saved);
     return () => window.removeEventListener("pdos:category-material-saved", saved);
   }, [categoryId]);
@@ -117,7 +117,7 @@ export function CategoryHome({ categoryId, categoryName, categoryPurpose = "", c
     return () => { active = false; };
   }, [api, categoryId, reload, withdrawn]);
 
-  function refresh() { setProducts(null); setKnowledge(null); setParameters(null); setErrors(null); setReload(value => value + 1); }
+  function refresh() { clearBrowserReadCache(); setProducts(null); setKnowledge(null); setParameters(null); setErrors(null); setReload(value => value + 1); }
   const activeView = views.find(item => item.id === view)!;
   const relevant = knowledge?.filter(item => item.kind === view && JSON.stringify(item.content).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())) ?? [];
   const boundary = knowledge?.find(item => item.kind === "boundary" && item.status === "active");

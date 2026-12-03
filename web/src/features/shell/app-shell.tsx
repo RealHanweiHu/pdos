@@ -6,7 +6,7 @@ import { useTheme } from "next-themes";
 import { ArrowClockwise, ArrowLeft, BookOpen, CaretRight, Cube, FolderSimple, Stack, Tray, GearSix, Kanban, List, ListChecks, MagnifyingGlass, Moon, SidebarSimple, SignOut, Sparkle, Sun, X, type Icon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { ListSkeleton } from "@/components/ui/list-states";
-import { browserApi } from "@/lib/browser-api";
+import { browserApi, clearBrowserReadCache } from "@/lib/browser-api";
 import { categoryGuideHref, defaultGlobalLocation, globalAreas, globalHref, normalizeGlobalSearch, productManagementCategories, productManagementHref, projectWorkbenchHref, resolveGlobalLocation, type GlobalArea, type GlobalLocation } from "@/lib/global-navigation";
 import { chooseSettingsSection, settingsSections, useSettingsSection } from "@/features/settings/lib/settings-sections";
 import { SimilarHistoryPaiContext, similarHistoryMaterial } from "@/features/xiaopai/similar-history/similar-history-pai";
@@ -87,12 +87,22 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
   const load = useCallback(async () => {
     const generation = ++loadGeneration.current;
     const read = async () => {
-      const who = await browserApi<Session>("v1/session");
+      // Fire session, categories, navigation projects and preferences in parallel to eliminate
+      // the sequential session -> preferences -> homeReady waterfall on initial page load.
+      const sessionReq = browserApi<Session>("v1/session");
+      const categoriesReq = browserApi<Category[]>("v1/categories");
+      const projectsReq = browserApi<NavigationProjectPage>("v1/personal/projects?page_size=6&view=navigation");
+      // Warm preferences in the browser read cache concurrently; consumed by the preferences effect below.
+      void browserApi<unknown>("v1/personal/preferences").catch(() => undefined);
+      // Avoid unhandled rejections if session fails with 401 before the sibling reads settle.
+      void categoriesReq.catch(() => undefined);
+      void projectsReq.catch(() => undefined);
+      const who = await sessionReq;
       if (generation !== loadGeneration.current) return;
       setSession(who);
       setAuth("ready");
       await Promise.all([
-        browserApi<Category[]>("v1/categories").then(list => {
+        categoriesReq.then(list => {
           if (generation !== loadGeneration.current) return;
           setCategoryReader(who.principal_id);
           setCategories(list);
@@ -103,7 +113,7 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
           setCategories([]);
           setCategoriesError(error.message);
         }),
-        browserApi<NavigationProjectPage>("v1/personal/projects?page_size=6&view=navigation").then(page => {
+        projectsReq.then(page => {
           if (generation !== loadGeneration.current) return;
           setNavigationProjects(page.items);
           setProjectsError("");
@@ -128,11 +138,12 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
     }
   }, [localSession, localPreview]);
   async function signOut() {
+    clearBrowserReadCache();
     try { await browserApi("auth/sign-out", {}); } catch { /* the cookie is cleared by the next sign-in either way */ }
     window.location.replace("/login?reason=signed_out");
   }
   useEffect(() => { let active = true; void Promise.resolve().then(() => { if (active) return load(); }); return () => { active = false; }; }, [load]);
-  useEffect(() => { const refresh = () => { void load(); }; window.addEventListener("pdos:category-metadata-saved", refresh); return () => window.removeEventListener("pdos:category-metadata-saved", refresh); }, [load]);
+  useEffect(() => { const refresh = () => { clearBrowserReadCache(); void load(); }; window.addEventListener("pdos:category-metadata-saved", refresh); return () => window.removeEventListener("pdos:category-metadata-saved", refresh); }, [load]);
 
   useEffect(() => {
     if (runPageId) return;
@@ -378,7 +389,7 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
   let content: ReactNode;
   if (documentMode) content = children;
   else if (!homeReady) content = <ListSkeleton label="正在打开你的首页…" heading rows={5}/>;
-  else if (location.area === "work") content = <MyWork api={browserApi} session={session!} onOpenRun={openRun} onOpenProject={(categoryId, projectId) => navigate("cockpit", { categoryId, projectId })} onAskPai={context => openPai({ context })} />;
+  else if (location.area === "work") content = <MyWork api={browserApi} session={session!} categories={categories} onOpenRun={openRun} onOpenProject={(categoryId, projectId) => navigate("cockpit", { categoryId, projectId })} onAskPai={context => openPai({ context })} />;
   else if (location.area === "inbox") content = <Inbox api={browserApi} principalId={session!.principal_id} onOpenRun={openRun} onOpenProject={(categoryId, projectId) => navigate("cockpit", { categoryId, projectId })} onOpenTarget={pushAndApply}/>;
   else if (location.area === "pai") content = null;
   else if (location.area === "projects") content = <ProjectList api={browserApi} principalId={session!.principal_id} onOpenProject={(categoryId, projectId) => navigate("cockpit", { categoryId, projectId })} onOpenPlan={(categoryId, projectId) => pushAndApply(`${globalHref({ area: "cockpit", categoryId, projectId })}&projectView=plan`)} onStartProposal={managedCategories.length ? () => openProductManagement("proposals") : undefined} />;
@@ -411,7 +422,7 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
       <main id="workspace-content" tabIndex={-1} className={`workspace-content ${styles.content}`}>{content}</main>
     </div>
     {!paiOpen && location.area !== "pai" && !documentMode && <button type="button" className={styles.fab} onClick={showPai} title="打开小Pai日常聊天" aria-label="打开小Pai工作栏"><Sparkle size={22} aria-hidden="true"/></button>}
-    {(paiOpen || location.area === "pai") && <PaiRail key={entry?.key ?? `${session!.principal_id}:${location.area}:${focusRun?.runId ?? (location.guide ? `category-guide-${guideVisit}` : "chat")}`} categoryGuide={!entry && !focusRun && location.guide === "category"} standalone={location.area === "pai"} open onExpandWorkspace={() => { pushAndApply(globalHref({ area: "pai", categoryId: paiContext?.categoryId || location.categoryId, projectId: paiContext?.projectId || location.projectId }, window.location.search)); }} onClose={location.area === "pai" ? () => { setRailOpen(false); navigate("work"); } : () => setRailOpen(false)} categoryName={categories.find(item => item.id === paiCategoryId)?.name ?? ""} paiContext={paiContext} focusRun={focusRun} session={session!} onCreated={created => { setCategories(old => [...old.filter(item => item.id !== created.id), created]); void load(); }} />}
+    {(paiOpen || location.area === "pai") && <PaiRail key={entry?.key ?? `${session!.principal_id}:${location.area === "pai" ? "pai" : "rail"}:${focusRun?.runId ?? (location.guide ? `category-guide-${guideVisit}` : "chat")}`} categoryGuide={!entry && !focusRun && location.guide === "category"} standalone={location.area === "pai"} open onExpandWorkspace={() => { pushAndApply(globalHref({ area: "pai", categoryId: paiContext?.categoryId || location.categoryId, projectId: paiContext?.projectId || location.projectId }, window.location.search)); }} onClose={location.area === "pai" ? () => { setRailOpen(false); navigate("work"); } : () => setRailOpen(false)} categoryName={categories.find(item => item.id === paiCategoryId)?.name ?? ""} paiContext={paiContext} focusRun={focusRun} session={session!} onCreated={created => { setCategories(old => [...old.filter(item => item.id !== created.id), created]); void load(); }} />}
   </div></SimilarHistoryPaiContext.Provider>;
 }
 

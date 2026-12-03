@@ -12,13 +12,22 @@ from .rules import health
 from .service import view
 
 
-def summary(s, ctx, project):
+def summary(s, ctx, project, *, has_events=None):
     from pdos_next.domain.projects.cockpit.rules import exit_outcomes
 
-    present = s.scalar(
-        select(GovernanceEvent.id)
-        .where(GovernanceEvent.tenant_id == ctx.tenant_id, GovernanceEvent.project_id == project.id)
-        .limit(1)
+    present = (
+        has_events
+        if has_events is not None
+        else bool(
+            s.scalar(
+                select(GovernanceEvent.id)
+                .where(
+                    GovernanceEvent.tenant_id == ctx.tenant_id,
+                    GovernanceEvent.project_id == project.id,
+                )
+                .limit(1)
+            )
+        )
     )
     if not present:
         return {

@@ -101,7 +101,7 @@ function Section({ title, note, more, children }: { title: string; note?: string
   </section>;
 }
 
-export function MyWorkOverview({ name, rows, promises, continueItems = [], continueSlot, pending = false, totals, problems = [], now = new Date(), onOpen, onPick, onCalendar, onAllContinue }: {
+export function MyWorkOverview({ name, rows, promises, continueItems = [], continueSlot, pending = false, totals, problems = [], now = new Date(), onOpen, onPick, onCalendar, onAllContinue, onAdvancedToggle }: {
   name: string;
   /**
    * The server's counts (D794/D796), the same ones 小Pai reads. Omitted: count the rows given
@@ -124,6 +124,7 @@ export function MyWorkOverview({ name, rows, promises, continueItems = [], conti
   onPick?: (group: OverviewGroup) => void;
   onCalendar?: () => void;
   onAllContinue?: () => void;
+  onAdvancedToggle?: (open: boolean) => void;
 }) {
   const today = localDay(now);
   // D799: the shared short form ("11月29日"); this page used to write "11-29".
@@ -175,7 +176,7 @@ export function MyWorkOverview({ name, rows, promises, continueItems = [], conti
       })}
     </div>
 
-    <details className={styles.advanced}>
+    <details className={styles.advanced} onToggle={event => onAdvancedToggle?.(event.currentTarget.open)}>
       <summary>更多：分类计数、本周安排、继续提案与承诺</summary>
       <div className={styles.advancedBody}>
     <div className={styles.stats}>
@@ -243,12 +244,16 @@ export function paiRows(decisions: RunDecision[], waiting: ActivityRun[] = []): 
  * The page's mount point: it reads the promises the 待我处理 view does not load,
  * and borrows the page's own 继续提案 section. Everything else comes from the page.
  */
-export function MyWorkOverviewPanel({ api, session, reload, rows, decisionRuns, pending, problems, onOpen, onPick, onCalendar }: {
+export function MyWorkOverviewPanel({ api, session, reload, rows, decisionRuns, waitingRuns, waitingLoaded, waitingError, categories, pending, problems, onOpen, onPick, onCalendar }: {
   api: typeof browserApi;
   session: { name: string; principal_id: string };
   reload: number;
   rows: WorkRow[];
   decisionRuns: RunDecision[];
+  waitingRuns?: ActivityRun[];
+  waitingLoaded?: boolean;
+  waitingError?: string;
+  categories?: { id: string; name: string }[];
   pending?: boolean;
   problems?: string[];
   onOpen: (row: WorkRow) => void;
@@ -258,21 +263,26 @@ export function MyWorkOverviewPanel({ api, session, reload, rows, decisionRuns, 
   const mine = usePersonalProjectWork(api, session.principal_id, reload, "commitments");
   const theirs = usePersonalProjectWork(api, session.principal_id, reload, "received");
   const starts = useMyWorkPromises(api, session.principal_id, reload);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
   const [waiting, setWaiting] = useState<{ key: string; runs: ActivityRun[]; error: string } | null>(null);
   const key = `${session.principal_id}:${reload}`;
+  const externalWaiting = waitingRuns !== undefined;
   useEffect(() => {
+    if (externalWaiting) return;
     let live = true;
     void readRunActivity(api, true).then(runs => { if (live) setWaiting({ key, runs, error: "" }); }, () => { if (live) setWaiting({ key, runs: [], error: "等你回复的小Pai 对话暂不可读。" }); });
     return () => { live = false; };
-  }, [api, key]);
-  const paused = waiting?.key === key ? waiting.runs : null;
+  }, [api, key, externalWaiting]);
+  const paused = externalWaiting ? (waitingLoaded ? waitingRuns : null) : (waiting?.key === key ? waiting.runs : null);
   const boards = usePersonalBoards(api, session.principal_id, reload);
   const loading = mine.status === "loading" || theirs.status === "loading" || (starts.totalRecords === null && !starts.error) || !paused;
-  const failed = [mine.error, theirs.error, starts.error, waiting?.key === key ? waiting.error : ""].filter(Boolean);
+  const pausedError = externalWaiting ? (waitingError ?? "") : (waiting?.key === key ? waiting.error : "");
+  const failed = [mine.error, theirs.error, starts.error, pausedError].filter(Boolean);
   return <MyWorkOverview name={session.name} rows={[...rows, ...paiRows(decisionRuns, paused ?? [])]}
     promises={[...commitmentRows(mine.items, starts.items), ...receivedRows(theirs.items)]}
     pending={pending || loading} problems={[...(problems ?? []), ...failed, ...(boards.error ? [boards.error] : [])]}
     totals={boards.status === "failed" ? undefined : boards.page}
-    continueSlot={<MyWorkContinue api={api} principalId={session.principal_id} reload={reload} />}
+    onAdvancedToggle={open => { if (open) setAdvancedOpen(true); }}
+    continueSlot={<MyWorkContinue api={api} principalId={session.principal_id} reload={reload} enabled={advancedOpen} categories={categories} />}
     onOpen={onOpen} onPick={onPick} onCalendar={onCalendar} />;
 }

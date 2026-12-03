@@ -6,6 +6,7 @@ import { ArrowRight } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import type { browserApi } from "@/lib/browser-api";
 import { isPersonalTestStartPromisePage, mergeTestStartPromises, originalTestStartTime, personalTestStartPromisesPath, testStartWorkbenchHref, type PersonalTestStartPromise } from "@/features/my-work/lib/personal-test-start-promises";
+import { boardsReadKey, peekPersonalBoards } from "@/features/my-work/lib/personal-boards";
 import styles from "./my-work.module.css";
 
 type Queue = { items: PersonalTestStartPromise[]; totalRecords: number | null; nextCursor: string | null; asOf: string | null; loadingMore: boolean; error: string };
@@ -32,7 +33,17 @@ export function useMyWorkPromises(api: typeof browserApi, principalId: string, r
     }
     busy.current = true; usedCursors.current = new Set();
     void (async () => {
-      const value = await api<unknown>(personalTestStartPromisesPath());
+      let value: unknown = null;
+      const boardsReq = peekPersonalBoards(api, principalId, { key: boardsReadKey(reload, retry) });
+      if (boardsReq) {
+        try {
+          const boards = await boardsReq;
+          if (boards.test_start_promises !== undefined && isPersonalTestStartPromisePage(boards.test_start_promises, principalId)) {
+            value = boards.test_start_promises;
+          }
+        } catch { /* Fall back to the dedicated promises endpoint. */ }
+      }
+      if (value === null) value = await api<unknown>(personalTestStartPromisesPath());
       if (!active || generation.current !== own) return;
       if (!isPersonalTestStartPromisePage(value, principalId)) throw new Error("开测承诺记录与当前本人身份不一致，或资料不完整，请重新读取。");
       const items = mergeTestStartPromises([], value.items);
@@ -41,7 +52,7 @@ export function useMyWorkPromises(api: typeof browserApi, principalId: string, r
     })().catch(failure => { if (active && generation.current === own) setResult({ ...empty(), scope, api, error: (failure as Error).message }); })
       .finally(() => { if (active && generation.current === own) busy.current = false; });
     return () => { active = false; generation.current++; };
-  }, [api, principalId, scope, enabled]);
+  }, [api, principalId, reload, retry, scope, enabled]);
 
   function refresh() { generation.current++; setRetry(value => value + 1); }
   async function loadMore() {

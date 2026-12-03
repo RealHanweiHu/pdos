@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { boardsReadKey, peekPersonalBoards } from "./personal-boards";
 
 export type PersonalProjectWorkApi = <T>(path: string, body?: unknown) => Promise<T>;
 export type PersonalWorkQueue = "receive" | "verify" | "tasks" | "commitments" | "received";
@@ -58,11 +59,23 @@ export function usePersonalProjectWork(api: PersonalProjectWorkApi, principalId:
     void Promise.resolve().then(async () => {
       if (!active) return;
       setStored(base());
-      try { const page = parsePersonalProjectWork(await api<unknown>(personalProjectWorkPath(queue)), principalId, queue); if (active && generation === epoch.current) setStored({ ...base(), status: "ready", items: page.items, totalRecords: page.total_records, asOf: page.as_of, nextCursor: page.next_cursor }); }
+      try {
+        let page: PersonalWorkPage | null = null;
+        const boardsReq = peekPersonalBoards(api, principalId, { key: boardsReadKey(reload, attempt) });
+        if (boardsReq) {
+          try {
+            const boards = await boardsReq;
+            const embedded = boards.project_work?.[queue];
+            if (embedded !== undefined) page = parsePersonalProjectWork(embedded, principalId, queue);
+          } catch { /* Fall back to the dedicated queue endpoint (e.g. >20 items or older server). */ }
+        }
+        if (!page) page = parsePersonalProjectWork(await api<unknown>(personalProjectWorkPath(queue)), principalId, queue);
+        if (active && generation === epoch.current) setStored({ ...base(), status: "ready", items: page.items, totalRecords: page.total_records, asOf: page.as_of, nextCursor: page.next_cursor });
+      }
       catch (failure) { if (active && generation === epoch.current) setStored({ ...base(), status: "error", error: failureMessage(failure) }); }
     });
     return () => { active = false; epoch.current = generation + 1; loading.current = false; };
-  }, [api, principalId, reload, queue, base, enabled]);
+  }, [api, principalId, reload, attempt, queue, base, enabled]);
   const loadMore = useCallback(async () => {
     if (!current || current.status !== "ready" || !current.nextCursor || loading.current) return;
     const cursor = current.nextCursor, generation = epoch.current; loading.current = true;

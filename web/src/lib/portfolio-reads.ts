@@ -54,6 +54,26 @@ export function readProjectIndex(api: PortfolioApi, view: "navigation" | "pai" =
   return readProjects<ProjectIndexEntry>(api, view);
 }
 
+export function workPortfolioFromPage(page: unknown): WorkPortfolio | null {
+  if (!page || typeof page !== "object" || Array.isArray(page)) return null;
+  const record = page as Partial<ProjectPage<WorkProject>>;
+  if (!Array.isArray(record.items) || record.next_cursor !== null || typeof record.unavailable_count !== "number") return null;
+  const projects = new Map<string, WorkProject>();
+  const categories = new Map<string, WorkProject["category"]>();
+  for (const entry of record.items) {
+    projects.set(entry.project.id, entry);
+    categories.set(entry.category.id, entry.category);
+  }
+  const unavailable = record.unavailable_count;
+  const withheld = Array.isArray(record.unavailable) ? record.unavailable : [];
+  return {
+    projects: [...projects.values()],
+    categories: [...categories.values()],
+    asOf: record.as_of,
+    readErrors: unavailable ? [{ path: "v1/personal/projects", message: withheldMessage(unavailable, withheld) }] : [],
+  };
+}
+
 export function readWorkPortfolio(api: PortfolioApi) {
   return readProjects<WorkProject>(api, "work");
 }

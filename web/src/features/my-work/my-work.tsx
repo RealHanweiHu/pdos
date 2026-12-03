@@ -11,12 +11,14 @@ import {
   myOpenItems,
   readRunActivity,
   readWorkPortfolio,
+  workPortfolioFromPage,
   type ActivityRun,
   type MyOpenItem,
   type WorkPortfolio,
 } from "@/lib/portfolio-reads";
+import { boardsReadKey, readPersonalBoards } from "@/features/my-work/lib/personal-boards";
 import type { PaiContext } from "@/features/xiaopai/pai-rail";
-import type { browserApi } from "@/lib/browser-api";
+import { clearBrowserReadCache, type browserApi } from "@/lib/browser-api";
 import { useMyWorkPromises } from "./my-work-promises";
 import { usePersonalProjectWork } from "@/features/my-work/lib/personal-project-work";
 import { MyWorkList, type WorkGroup, type WorkListWording, type WorkReading } from "./my-work-list";
@@ -80,18 +82,20 @@ export function taskPeriod(dueDate: string | null, today: string): TaskPeriod {
 export function MyWork({
   api,
   session,
+  categories,
   onOpenRun,
   onOpenProject,
   onAskPai,
 }: {
   api: Api;
   session: { name: string; principal_id: string };
+  categories?: { id: string; name: string }[];
   onOpenRun: (runId: string, categoryId: string) => void;
   onOpenProject: (categoryId: string, projectId: string) => void;
   onAskPai: (context: PaiContext) => void;
 }) {
   const [portfolioResult, setPortfolio] = useState<WorkPortfolio | null>(null);
-  const [waitingRuns, setWaitingRuns] = useState<ActivityRun[]>([]);
+  const [waitingState, setWaitingState] = useState<{ scope: string; api: Api; runs: ActivityRun[]; error: string } | null>(null);
   const [reload, setReload] = useState(0);
   const [readError, setError] = useState("");
   const [readIdentity, setReadIdentity] = useState<{
@@ -125,6 +129,8 @@ export function MyWork({
   const current = readIdentity?.scope === scope && readIdentity.api === api;
   const portfolio = current ? portfolioResult : null;
   const error = current ? readError : "";
+  // Start the shared server boards read first so sibling hooks reuse the same in-flight snapshot.
+  const runDecisions = useRunDecisions(api, session.principal_id, reload);
   const promises = useMyWorkPromises(api, session.principal_id, reload, view === "commitments");
   const taskWork = usePersonalProjectWork(
     api,
@@ -146,9 +152,9 @@ export function MyWork({
     "received",
     view === "commitments",
   );
-  const runDecisions = useRunDecisions(api, session.principal_id, reload);
   // 记忆 M3 (P88; D508): review items assigned to me and routes of my own corrections.
-  const memoryReview = useMemoryReview(api, session.principal_id, reload);
+  // Only shown on the 待我处理 tab, so avoid querying on the default 总览 view.
+  const memoryReview = useMemoryReview(api, session.principal_id, reload, view === "active");
   const decide = usePersonalAttention(
     api,
     session.principal_id,
@@ -178,7 +184,12 @@ export function MyWork({
     let active = true;
     void (async () => {
       try {
-        const next = await readWorkPortfolio(api);
+        let next: WorkPortfolio | null = null;
+        try {
+          const boards = await readPersonalBoards(api, session.principal_id, { key: boardsReadKey(reload) });
+          next = workPortfolioFromPage(boards.work_portfolio);
+        } catch { /* Fall back to the dedicated work-portfolio endpoint. */ }
+        if (!next) next = await readWorkPortfolio(api);
         if (!active) return;
         setPortfolio(next);
         setError("");
@@ -194,7 +205,7 @@ export function MyWork({
     return () => {
       active = false;
     };
-  }, [api, scope, session.principal_id]);
+  }, [api, scope, session.principal_id, reload]);
 
   const items: MyOpenItem[] = portfolio
     ? myOpenItems(portfolio, session.principal_id)
@@ -280,13 +291,24 @@ export function MyWork({
           ]
         : [read("已完成任务", taskWork)];
   const decisionRuns = runDecisions.page?.runs ?? [];
+  const waitingCurrent = waitingState?.scope === scope && waitingState.api === api ? waitingState : null;
+  const waitingRuns = waitingCurrent?.runs ?? [];
   useEffect(() => {
     let active = true;
-    void readRunActivity(api, true)
-      .then((rows) => { if (active) setWaitingRuns(rows); })
-      .catch(() => { if (active) setWaitingRuns([]); });
+    void (async () => {
+      let rows: ActivityRun[] | null = null;
+      try {
+        const boards = await readPersonalBoards(api, session.principal_id, { key: boardsReadKey(reload) });
+        const embedded = boards.waiting_runs as { items?: ActivityRun[]; next_cursor?: string | null } | undefined;
+        if (embedded && Array.isArray(embedded.items) && embedded.next_cursor === null) rows = embedded.items;
+      } catch { /* Fall back to the dedicated run-activity endpoint. */ }
+      if (rows === null) rows = await readRunActivity(api, true);
+      if (active) setWaitingState({ scope, api, runs: rows, error: "" });
+    })().catch(() => {
+      if (active) setWaitingState({ scope, api, runs: [], error: "等你回复的小Pai 对话暂不可读。" });
+    });
     return () => { active = false; };
-  }, [api, session.principal_id, reload]);
+  }, [api, session.principal_id, reload, scope]);
   // P35 four groups (P75: coordination joins 要我决定), then the person's own tasks.
   const groups: WorkGroup[] | undefined =
     view === "active"
@@ -384,7 +406,7 @@ export function MyWork({
       <div className="workspace-page-heading">
         <div>
           <h1>我的工作</h1>
-        </div><div className="workspace-page-actions"><Button size="icon-xs" variant="ghost" aria-label="刷新我的工作" title="刷新我的工作" onClick={() => { setPortfolio(null); setError(""); setReload(value => value + 1); }}><ArrowClockwise/></Button><OverflowMenu><ExportButton exportUrl={exportHref("my-work")} label="导出 Excel"/></OverflowMenu></div>
+        </div><div className="workspace-page-actions"><Button size="icon-xs" variant="ghost" aria-label="刷新我的工作" title="刷新我的工作" onClick={() => { clearBrowserReadCache(); setPortfolio(null); setError(""); setReload(value => value + 1); }}><ArrowClockwise/></Button><OverflowMenu><ExportButton exportUrl={exportHref("my-work")} label="导出 Excel"/></OverflowMenu></div>
       </div>
       <GettingStarted api={api} principalId={session.principal_id} onAskPai={onAskPai}/>
       <HandoverItems api={api} principalId={session.principal_id}/>
@@ -426,7 +448,7 @@ export function MyWork({
         </p>
       ))}
       {view === "commitments" && <p className={styles.queueNote}>对谁 · 交付什么 · 何时兑现</p>}
-      {view === "overview" ? <MyWorkOverviewPanel api={api} session={session} reload={reload} rows={responsibilityRows(attention, taskWork.items, items)} decisionRuns={listedDecisionRuns} pending={[decide, receive, verify, external, taskWork].some(state => state.status === "loading") || runDecisions.status === "loading"} problems={[decide, receive, verify, external, taskWork].flatMap(state => state.error ? [state.error] : [])} onOpen={openRow} onPick={group => setView(group === "promise" ? "commitments" : "active")} onCalendar={() => { setView("active"); setLayout("calendar"); }}/>
+      {view === "overview" ? <MyWorkOverviewPanel api={api} session={session} reload={reload} rows={responsibilityRows(attention, taskWork.items, items)} decisionRuns={listedDecisionRuns} waitingRuns={waitingRuns} waitingLoaded={waitingCurrent !== null} waitingError={waitingCurrent?.error ?? ""} categories={categories} pending={[decide, receive, verify, external, taskWork].some(state => state.status === "loading") || runDecisions.status === "loading"} problems={[decide, receive, verify, external, taskWork].flatMap(state => state.error ? [state.error] : [])} onOpen={openRow} onPick={group => setView(group === "promise" ? "commitments" : "active")} onCalendar={() => { setView("active"); setLayout("calendar"); }}/>
         : layout !== "list" && view !== "completed" ? (layout === "calendar"
         ? <MonthCalendar label="我的工作日历" events={visualRows.map((row): CalendarEvent => ({ id: row.id, date: row.due, title: row.title, tone: workTone(row), meta: `${workKindNames[row.kind]} · ${row.project}`, onOpen: () => openRow(row) }))}/>
         : visualRows.length ? <Swimlanes label="按项目的泳道" laneHeading="项目" lanes={lanesFor(visualRows)}/> : <p className={styles.queueNote}>{view === "commitments" ? "没有在途的承诺。" : "当前没有需要处理的工作。"}</p>) : <MyWorkList

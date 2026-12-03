@@ -122,18 +122,17 @@ def resolve(auth_engine, token: str) -> LoginSession | None:
     token_hash = digest(token)
     with Session(auth_engine) as session:
         login = session.get(LoginSession, token_hash)
-        if login is not None:
-            session.expunge(login)
-    instant = now()
-    if not login or login.revoked or login.expires_at <= instant:
-        return None
-    if login.idle_timeout_seconds is not None:
-        seen = login.last_seen_at or login.issued_at
-        if seen + timedelta(seconds=login.idle_timeout_seconds) <= instant:
+        instant = now()
+        if not login or login.revoked or login.expires_at <= instant:
             return None
-        if seen < instant - TOUCH_AFTER:
-            with auth_engine.begin() as connection:
-                connection.execute(text("SELECT auth_session_touch(:h)"), {"h": token_hash})
+        if login.idle_timeout_seconds is not None:
+            seen = login.last_seen_at or login.issued_at
+            if seen + timedelta(seconds=login.idle_timeout_seconds) <= instant:
+                return None
+            if seen < instant - TOUCH_AFTER:
+                session.execute(text("SELECT auth_session_touch(:h)"), {"h": token_hash})
+                session.commit()
+        session.expunge(login)
     return login
 
 

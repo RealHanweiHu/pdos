@@ -137,7 +137,7 @@ def project_view(entry):
     }
 
 
-def read(engine, ctx, *, with_projects=False):
+def read(engine, ctx, *, with_projects=False, include_sources=False):
     """Counts and rows for the three boards, as of one personal read snapshot.
 
     ``truncated`` names what may be undercounted: a queue beyond QUEUE_PAGE rows or the
@@ -160,7 +160,18 @@ def read(engine, ctx, *, with_projects=False):
     pages = f_attention.result()
     work = f_work.result()
     as_of, starts, waiting, portfolio = f_portfolio.result()
-    return _compose(ctx, as_of, pages, work, starts, waiting, portfolio, decisions, with_projects)
+    return _compose(
+        ctx,
+        as_of,
+        pages,
+        work,
+        starts,
+        waiting,
+        portfolio,
+        decisions,
+        with_projects,
+        include_sources=include_sources,
+    )
 
 
 def _attention_group(engine, ctx):
@@ -202,7 +213,19 @@ def _portfolio_group(engine, ctx, with_projects):
         return as_of, starts, waiting, portfolio
 
 
-def _compose(ctx, as_of, pages, work, starts, waiting, portfolio, decisions, with_projects):
+def _compose(
+    ctx,
+    as_of,
+    pages,
+    work,
+    starts,
+    waiting,
+    portfolio,
+    decisions,
+    with_projects,
+    *,
+    include_sources=False,
+):
     rows, attention_tasks, reviewing = _attention_rows(pages)
     # P236: a task and my promise on it are one responsibility. The task is the row; it
     # carries the promised date, and the promise is not listed a second time.
@@ -309,6 +332,14 @@ def _compose(ctx, as_of, pages, work, starts, waiting, portfolio, decisions, wit
         # run of the same per-category read.
         "run_decisions": decisions,
     }
+    if include_sources:
+        # Reuse already-fetched queues on the MyWork page so opening the page does not
+        # fire 10+ duplicate HTTP reads against the same snapshot.
+        result["attention"] = pages
+        result["project_work"] = work
+        result["test_start_promises"] = starts
+        result["waiting_runs"] = waiting
+        result["work_portfolio"] = portfolio
     if with_projects:
         result["projects"] = [project_view(entry) for entry in portfolio["items"]]
         result["unavailable_projects"] = portfolio["unavailable_count"]

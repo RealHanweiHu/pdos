@@ -220,17 +220,21 @@ export function GettingStarted({ api, principalId, onAskPai }: { api: Api; princ
 
 /** One-time contextual operating hint inside a workspace page (design §6.3); silent on error. */
 export function OnboardingHint({ api = browserApi, hintKey }: { api?: (path: string, body?: unknown) => Promise<unknown>; hintKey: GuideHintKey }) {
-  const [view, setView] = useState<GuideView | null>(null);
+  const [view, setView] = useState<Pick<GuideView, "revision" | "seen_hints"> | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => {
     if (api === browserApi && typeof window === "undefined") return;
     let active = true;
     function read() {
-      void api("v1/personal/getting-started").then(raw => {
-        const value = raw as GuideView | null;
-        if (active && Array.isArray(value?.seen_hints)) setView(value);
-      }).catch(() => { /* An optional hint never blocks the host page. */ });
+      // Lightweight 1-query endpoint avoids recomputing all 5 onboarding tracks on every page;
+      // falls back to the full endpoint for older servers or custom test stubs.
+      void api("v1/personal/getting-started/hints")
+        .catch(() => api("v1/personal/getting-started"))
+        .then(raw => {
+          const value = raw as Pick<GuideView, "revision" | "seen_hints"> | null;
+          if (active && Array.isArray(value?.seen_hints)) setView(value);
+        }).catch(() => { /* An optional hint never blocks the host page. */ });
     }
     read();
     window.addEventListener("pdos-guide-restored", read);

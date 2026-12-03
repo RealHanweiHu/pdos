@@ -46,6 +46,25 @@ class _People:
     def __init__(self, s, ctx):
         self.s, self.ctx, self.cache = s, ctx, {}
 
+    def preload(self, identities):
+        missing = set()
+        for identity in identities:
+            if identity is None:
+                continue
+            key = UUID(str(identity))
+            if key not in self.cache:
+                missing.add(key)
+        if not missing:
+            return
+        rows = self.s.execute(
+            select(Principal.id, Principal.name).where(
+                Principal.tenant_id == self.ctx.tenant_id, Principal.id.in_(missing)
+            )
+        ).all()
+        found = {row.id: row.name for row in rows}
+        for key in missing:
+            self.cache[key] = found.get(key)
+
     def __call__(self, identity):
         if identity is None:
             return None
@@ -361,6 +380,39 @@ def overview(s, ctx, product_id, project_id):
     task_by_id = {task["task_id"]: task for task in tasks}
     wait_rows = waits.get("waits", []) if waits.get("available") is not False else []
     promise_rows = promises if isinstance(promises, list) else []
+
+    g0_preload = work.get("g0_open_items", []) if work.get("available") is not False else ()
+    updates_preload = work.get("updates", [])[:1] if work.get("available") is not False else ()
+    # Batch-preload all principal names referenced by tasks, promises, waits, G0 items and updates.
+    people.preload(
+        [
+            *(
+                uid
+                for task in tasks
+                for uid in (task.get("assignee_id"), task.get("recipient_id"), task.get("owner_id"))
+            ),
+            *(
+                uid
+                for wait in wait_rows
+                for uid in (
+                    wait.get("responsible_id"),
+                    (wait.get("transfer") or {}).get("to_id"),
+                )
+            ),
+            *(
+                uid
+                for promise in promise_rows
+                for uid in (promise.get("promisor_id"), promise.get("recipient_id"))
+            ),
+            *(
+                uid
+                for change in work.get("change_requests", ())
+                for uid in change.get("required_actors", ())
+            ),
+            *(item.get("owner_id") for item in g0_preload),
+            *(update.get("actor_id") for update in updates_preload),
+        ]
+    )
 
     # 需要办理 (B11): blocked, to receive, to decide — each with its named owner.
     actions = []

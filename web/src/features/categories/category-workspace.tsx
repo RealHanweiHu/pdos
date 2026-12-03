@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { ModelWorkspace } from "@/features/categories/model-workspace";
-import { Workspace } from "@/features/shell/workspace";
+import { ListSkeleton } from "@/components/ui/list-states";
 import { ArrowUpRight, Cube, MagnifyingGlass, Plus, Sparkle, X } from "@phosphor-icons/react";
 import { Person } from "@/components/ui/list-rows";
 import { ProposalList } from "@/features/categories/proposals/proposal-list";
@@ -18,6 +18,16 @@ import { browserApi } from "@/lib/browser-api";
 import { productManagementHref } from "@/lib/global-navigation";
 import type { MaterialContext } from "./category-material-editor";
 import type { PaiContext } from "@/features/xiaopai/pai-rail";
+
+// Keep the deep engineering/manufacturing workbench (~1.8 MB) out of the category list and home chunk.
+const Workspace = dynamic(
+  () => import("@/features/shell/workspace").then(module => module.Workspace),
+  { loading: () => <ListSkeleton label="正在打开品类工作台…" heading rows={5}/> },
+);
+const ModelWorkspace = dynamic(
+  () => import("@/features/categories/model-workspace").then(module => module.ModelWorkspace),
+  { loading: () => <ListSkeleton label="正在打开型号工作区…" heading rows={5}/> },
+);
 
 type Category = { id: string; name: string; purpose: string; owner_name?: string | null; readable_product_count?: number; my_draft_count?: number };
 

@@ -74,7 +74,7 @@ export function firstReadyPrompt(view: GuideView | null | undefined): string | n
 
 /** A second tab may acknowledge a different hint against the same revision. */
 export async function saveGuideHint(
-  api: (path: string, body?: unknown) => Promise<unknown>, view: GuideView, hint: GuideHintKey,
+  api: (path: string, body?: unknown) => Promise<unknown>, view: Pick<GuideView, "revision" | "seen_hints">, hint: GuideHintKey,
 ): Promise<GuideView> {
   const path = "v1/personal/getting-started";
   const save = (revision: number) => api(path, { expected_revision: revision, action: "hint_seen", hint });

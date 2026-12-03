@@ -6,7 +6,7 @@ import { ListSkeleton } from "@/components/ui/list-states";
 import { Dot } from "@/components/ui/list-rows";
 import { readPortfolio, readProjectIndex, type ProjectIndexEntry, type Portfolio } from "@/lib/portfolio-reads";
 import { projectForecast, projectOwner } from "@/features/projects/lib/project-presentation";
-import type { browserApi } from "@/lib/browser-api";
+import { clearBrowserReadCache, type browserApi } from "@/lib/browser-api";
 import { ProjectDirectoryView, directoryView, type ProjectDirectoryEntry } from "./project-directory-view";
 import { ProjectManagerCockpit } from "./project-manager-cockpit";
 import { ProjectTimeline } from "./project-timeline";
@@ -35,15 +35,25 @@ export function ProjectList({ api, principalId = "", onOpenProject, onOpenPlan =
     let active = true;
     if (!needsDirectory) return;
     async function load() {
+      let portfolioDone = false;
+      // Start the fast index and full portfolio reads in parallel so full stage/plan details
+      // do not wait for an extra round-trip after the quick project list arrives.
+      const indexReq = readProjectIndex(api);
+      const portfolioReq = readPortfolio(api);
+      void portfolioReq.catch(() => undefined);
       try {
-        const index = await readProjectIndex(api);
+        const index = await indexReq;
         if (!active) return;
         if (!index.projects.length) {
+          portfolioDone = true;
           setReading({ api, scope, portfolio: { ...index, categories: [], projects: [] }, index: null, error: "" });
           return;
         }
-        setReading({ api, scope, portfolio: null, index: index.projects, error: "" });
-        const portfolio = await readPortfolio(api);
+        if (!portfolioDone) {
+          setReading({ api, scope, portfolio: null, index: index.projects, error: "" });
+        }
+        const portfolio = await portfolioReq;
+        portfolioDone = true;
         if (active) setReading({ api, scope, portfolio, index: null, error: "" });
       } catch (failure) {
         if (active) setReading({ api, scope, portfolio: null, index: null, error: (failure as Error).message });
@@ -78,7 +88,7 @@ export function ProjectList({ api, principalId = "", onOpenProject, onOpenPlan =
     const entry = source.find(item => item.project.id === id);
     if (entry) action(entry.category.id, entry.project.id);
   }
-  const retry = <Button size="sm" variant="outline" onClick={() => setReload(value => value + 1)}>重新读取</Button>;
+  const retry = <Button size="sm" variant="outline" onClick={() => { clearBrowserReadCache(); setReload(value => value + 1); }}>重新读取</Button>;
   return <ProjectDirectoryView entries={entries}
     onOpenProject={id => open(id, onOpenProject)} onOpenPlan={id => open(id, onOpenPlan)} onStartProposal={onStartProposal}
     timeline={<ProjectTimeline entries={source} onOpen={entry => onOpenProject(entry.category.id, entry.project.id)} onOpenPlan={entry => onOpenPlan(entry.category.id, entry.project.id)}/>}

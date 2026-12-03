@@ -410,13 +410,27 @@ def create_app(
             requester_id=ctx.requester_id,
             category_id=ctx.category_id,
         ) as s:
-            actor = s.get(Principal, ctx.actor_id)
-            if not actor or not actor.active or actor.kind != "human":
-                raise DomainError("UNAUTHENTICATED", "当前会话身份不可用。", 401)
-            if ctx.category_id is not None:
+            if ctx.category_id is None:
+                actor = s.get(Principal, ctx.actor_id)
+                if not actor or not actor.active or actor.kind != "human":
+                    raise DomainError("UNAUTHENTICATED", "当前会话身份不可用。", 401)
+            else:
+                from sqlalchemy import exists
+
                 from pdos_next.core.models import Category
 
-                if s.get(Category, ctx.category_id) is None:
+                row = s.execute(
+                    select(
+                        Principal.active,
+                        Principal.kind,
+                        exists(select(Category.id).where(Category.id == ctx.category_id)).label(
+                            "has_category"
+                        ),
+                    ).where(Principal.id == ctx.actor_id)
+                ).one_or_none()
+                if not row or not row.active or row.kind != "human":
+                    raise DomainError("UNAUTHENTICATED", "当前会话身份不可用。", 401)
+                if not row.has_category:
                     raise DomainError("FORBIDDEN_SCOPE", "品类不在当前授权范围。", 403)
         return ctx
 

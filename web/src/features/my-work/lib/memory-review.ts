@@ -123,11 +123,12 @@ function message(failure: unknown) {
 
 export type MemoryReviewState = { status: "loading" | "ready" | "error"; page: ReviewPage | null; error: string; retry: () => void };
 
-export function useMemoryReview(api: MemoryReviewApi, principalId: string, reload: number): MemoryReviewState {
+export function useMemoryReview(api: MemoryReviewApi, principalId: string, reload: number, enabled = true): MemoryReviewState {
   const [attempt, setAttempt] = useState(0);
   const scope = JSON.stringify([principalId, reload, attempt]);
   const [stored, setStored] = useState<{ scope: string; api: MemoryReviewApi; page: ReviewPage | null; error: string } | null>(null);
   useEffect(() => {
+    if (!enabled) return;
     let live = true;
     api<unknown>(memoryReviewPath).then(value => {
       if (!live) return;
@@ -135,7 +136,7 @@ export function useMemoryReview(api: MemoryReviewApi, principalId: string, reloa
       setStored({ scope, api, page, error: page ? "" : "记忆复核的返回格式无法识别。" });
     }).catch(failure => { if (live) setStored({ scope, api, page: null, error: message(failure) }); });
     return () => { live = false; };
-  }, [api, scope]);
+  }, [api, scope, enabled]);
   const retry = useCallback(() => setAttempt(value => value + 1), []);
   const current = stored?.scope === scope && stored.api === api ? stored : null;
   return { status: !current ? "loading" : current.error ? "error" : "ready", page: current?.page ?? null, error: current?.error ?? "", retry };

@@ -21,10 +21,28 @@ def _semantic_custom_plan(cursor, statement, parameters, context):
     return None
 
 
-def engine_for(url: str):
+def engine_for(url: str, *, pool_size: int | None = None, max_overflow: int | None = None):
     if not url.startswith("postgresql+psycopg://"):
         raise RuntimeError("Explicit PostgreSQL psycopg URL required; no environment fallback")
-    engine = create_engine(url, pool_pre_ping=True, hide_parameters=True)
+    resolved_pool_size = max(
+        2,
+        pool_size if pool_size is not None else int(os.environ.get("PDOS_DB_POOL_SIZE", "12")),
+    )
+    resolved_overflow = max(
+        4,
+        max_overflow
+        if max_overflow is not None
+        else int(os.environ.get("PDOS_DB_MAX_OVERFLOW", "18")),
+    )
+    pool_recycle = max(60, int(os.environ.get("PDOS_DB_POOL_RECYCLE", "1800")))
+    engine = create_engine(
+        url,
+        pool_pre_ping=True,
+        pool_size=resolved_pool_size,
+        max_overflow=resolved_overflow,
+        pool_recycle=pool_recycle,
+        hide_parameters=True,
+    )
     event.listen(engine, "do_execute", _semantic_custom_plan)
     event.listen(engine, "connect", _oltp_session)
     return engine
@@ -44,7 +62,16 @@ def _oltp_session(connection, _record):
 
 
 def configured_engines():
-    return engine_for(os.environ["DATABASE_URL"]), engine_for(os.environ["AUTH_DATABASE_URL"])
+    auth_pool_size = int(os.environ.get("PDOS_AUTH_DB_POOL_SIZE", "6"))
+    auth_max_overflow = int(os.environ.get("PDOS_AUTH_DB_MAX_OVERFLOW", "10"))
+    return (
+        engine_for(os.environ["DATABASE_URL"]),
+        engine_for(
+            os.environ["AUTH_DATABASE_URL"],
+            pool_size=auth_pool_size,
+            max_overflow=auth_max_overflow,
+        ),
+    )
 
 
 @contextmanager

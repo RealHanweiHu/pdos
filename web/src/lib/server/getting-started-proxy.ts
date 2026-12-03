@@ -4,13 +4,13 @@ const responseHeaders = { "Cache-Control": "no-store", "X-Content-Type-Options":
 export const guideError = (message: string, status: number, code = "VALIDATION_FAILED") => Response.json({ code, message }, { status, headers: responseHeaders });
 
 /** Same-session proxy for the self-owned cold-start guide (D90); no identity or scope is forwarded. */
-export async function guideProxy(body?: unknown) {
+export async function guideProxy(body?: unknown, suffix: "" | "/hints" = "") {
   const token = (await cookies()).get("pdos-next-session")?.value;
   if (!token) return guideError("请进入有效会话。", 401, "UNAUTHENTICATED");
   const base = process.env.PDOS_NEXT_API_URL;
   if (!base) return guideError("服务尚未配置。", 503, "SOURCE_UNAVAILABLE");
   try {
-    const response = await fetch(`${base}/v1/personal/getting-started`, {
+    const response = await fetch(`${base}/v1/personal/getting-started${suffix}`, {
       method: body === undefined ? "GET" : "POST",
       headers: { Authorization: `Bearer ${token}`, ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
       body: body === undefined ? undefined : JSON.stringify(body),

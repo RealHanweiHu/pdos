@@ -4,7 +4,7 @@ from sqlalchemy.exc import OperationalError
 
 from pdos_next.core.database import tenant_session
 from pdos_next.core.service import Context
-from pdos_next.domain.my_work.getting_started import OnboardingAction, read, save
+from pdos_next.domain.my_work.getting_started import OnboardingAction, read, read_hints, save
 from pdos_next.errors import DomainError
 
 
@@ -22,6 +22,10 @@ def register_routes(app, engine, auth_dependency):
     @app.get("/v1/personal/getting-started")
     def getting_started(ctx: Context = auth_dependency):
         return perform(ctx, lambda session: read(session, ctx))
+
+    @app.get("/v1/personal/getting-started/hints")
+    def getting_started_hints(ctx: Context = auth_dependency):
+        return perform(ctx, lambda session: read_hints(session, ctx))
 
     @app.post("/v1/personal/getting-started")
     def getting_started_save(data: OnboardingAction, ctx: Context = auth_dependency):

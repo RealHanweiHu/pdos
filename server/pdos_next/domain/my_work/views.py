@@ -27,7 +27,7 @@ from pdos_next.domain.projects.models import (
 )
 from pdos_next.domain.projects.work_summaries import latest as latest_work_updates
 from pdos_next.errors import DomainError
-from pdos_next.originals.security import source_status
+from pdos_next.originals.security import preload_source_statuses, source_status
 
 
 def _personal(session, ctx):
@@ -321,9 +321,26 @@ def projects(session, ctx, *, cursor=None, page_size=50, project_id=None, catego
             [row.id for row in rows],
             {pid: u["created_at"] for pid, u in updates.items() if u and u.get("created_at")},
         )
+        preload_source_statuses(session, artifacts.values())
         source_states = {
             identity: source_status(session, row) for identity, row in artifacts.items()
         }
+        from pdos_next.domain.projects.governance.models import GovernanceEvent
+
+        governance_present = (
+            set(
+                session.scalars(
+                    select(GovernanceEvent.project_id)
+                    .where(
+                        GovernanceEvent.tenant_id == ctx.tenant_id,
+                        GovernanceEvent.project_id.in_(project_ids),
+                    )
+                    .distinct()
+                )
+            )
+            if project_ids
+            else set()
+        )
     for row, product, category, definition, refs in visible:
         if view != "full":
             entry = {
@@ -377,7 +394,9 @@ def projects(session, ctx, *, cursor=None, page_size=50, project_id=None, catego
                     "latest_status_update": updates.get(row.id),
                     "status_cadence_configured": row.id in cadences,
                     "status_update_missing": bool(cadences.get(row.id, {}).get("missing")),
-                    "governance": governance_summary(session, ctx, row),
+                    "governance": governance_summary(
+                        session, ctx, row, has_events=row.id in governance_present
+                    ),
                     "source_status": state,
                     "definition": {
                         "id": str(definition.id),
@@ -595,7 +614,7 @@ def register_routes(app, engine, auth_dependency):
         """
         from pdos_next.domain.my_work.boards import read
 
-        return read(engine, ctx, with_projects=projects)
+        return read(engine, ctx, with_projects=projects, include_sources=not projects)
 
     @app.get("/v1/personal/run-activity")
     def activity(page: Annotated[ActivityPage, Query()], ctx: Context = auth_dependency):

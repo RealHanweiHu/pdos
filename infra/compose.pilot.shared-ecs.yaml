@@ -16,9 +16,15 @@ services:
       - -c
       - shared_buffers=256MB
       - -c
-      - work_mem=8MB
+      - effective_cache_size=768MB
       - -c
-      - max_connections=100
+      - work_mem=12MB
+      - -c
+      - random_page_cost=1.1
+      - -c
+      - jit=off
+      - -c
+      - max_connections=150
 
   temporal:
     mem_limit: 768m
@@ -28,6 +34,12 @@ services:
 
   api:
     mem_limit: 768m
+    environment:
+      PDOS_API_WORKERS: "${PDOS_API_WORKERS:-2}"
+      PDOS_DB_POOL_SIZE: "${PDOS_DB_POOL_SIZE:-10}"
+      PDOS_DB_MAX_OVERFLOW: "${PDOS_DB_MAX_OVERFLOW:-15}"
+      PDOS_AUTH_DB_POOL_SIZE: "${PDOS_AUTH_DB_POOL_SIZE:-4}"
+      PDOS_AUTH_DB_MAX_OVERFLOW: "${PDOS_AUTH_DB_MAX_OVERFLOW:-6}"
 
   worker:
     mem_limit: 1024m

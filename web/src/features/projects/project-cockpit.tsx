@@ -5,7 +5,8 @@ import { ArrowClockwise, ArrowLeft } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { findProject, readPortfolio, type Portfolio } from "@/lib/portfolio-reads";
 import type { GlobalLocation } from "@/lib/global-navigation";
-import type { browserApi } from "@/lib/browser-api";
+import { clearBrowserReadCache, type browserApi } from "@/lib/browser-api";
+import { readProjectOverview } from "@/lib/project-cockpit";
 import type { ProjectViewId } from "@/lib/project-workspace-navigation";
 import { ProjectWorkspace } from "./project-workspace";
 import { ProjectList } from "./project-list";
@@ -41,11 +42,20 @@ export function ProjectCockpit({ api, session, location, onOpenProject, onOpenOv
   useEffect(() => {
     let active = true;
     if (!location.projectId) return;
+    // If product is already in the URL and we are opening the overview tab, warm overview in parallel
+    // so ProjectOverviewView hits the in-flight browserApi cache instead of waiting sequentially.
+    if (initialView === "now" && location.categoryId && typeof window !== "undefined") {
+      const productId = new URLSearchParams(window.location.search).get("product");
+      if (productId && /^[a-f0-9-]{36}$/i.test(productId)) {
+        void readProjectOverview(api, { categoryId: location.categoryId, productId, projectId: location.projectId }).catch(() => undefined);
+      }
+    }
     void readPortfolio(api, location.projectId).then(next => { if (active) setReading({ scope, place, api, portfolio: next, error: "" }); }).catch(failure => { if (active) setReading({ scope, place, api, portfolio: null, error: (failure as Error).message }); });
     return () => { active = false; };
-  }, [api, location.projectId, scope, place]);
+  }, [api, location.projectId, location.categoryId, initialView, scope, place]);
 
-  const refresh = <Button variant="outline" className="mb-4" onClick={() => setReload(value => value + 1)}><ArrowClockwise/>刷新</Button>;
+  const triggerRefresh = () => { clearBrowserReadCache(); setReload(value => value + 1); };
+  const refresh = <Button variant="outline" className="mb-4" onClick={triggerRefresh}><ArrowClockwise/>刷新</Button>;
   if (!location.projectId) return <ProjectList api={api} principalId={session.principal_id} onOpenProject={onOpenProject} initialView="驾驶舱"/>;
   if (error) return <><div className="workspace-page-heading flex-col sm:flex-row"><div className="min-w-0"><h1>项目驾驶舱</h1><p>读取失败。</p></div></div><p role="alert" className="workspace-read-error">{error}</p>{refresh}</>;
   if (!portfolio) return <p role="status" className="subtle">正在读取项目经营总览…</p>;
@@ -58,6 +68,6 @@ export function ProjectCockpit({ api, session, location, onOpenProject, onOpenOv
       writePaiComposerDraft(session.principal_id, `${entry.category.id}:${entry.product.id}::${entry.project.id}`, null, prompt.trim());
     }
     onAskPai({ categoryId: entry.category.id, productId: entry.product.id, projectId: entry.project.id, projectName: entry.project.name, sources: [], ...(typeof prompt === "string" && prompt.trim() ? { promptRevision: Date.now() } : {}) });
-  } : undefined} entry={entry} api={api} session={session} today={today} onBack={onOpenOverview} onOpenWorkbench={onOpenWorkbench} onOpenRun={onOpenRun} readAt={portfolio.asOf} readVersion={reload} onRefresh={() => setReload(value => value + 1)} />;
+  } : undefined} entry={entry} api={api} session={session} today={today} onBack={onOpenOverview} onOpenWorkbench={onOpenWorkbench} onOpenRun={onOpenRun} readAt={portfolio.asOf} readVersion={reload} onRefresh={triggerRefresh} />;
   return null;
 }

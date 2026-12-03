@@ -342,6 +342,46 @@ def view(s, original, ctx=None, store=None):
     }
 
 
+def preload_source_statuses(s, artifacts):
+    """Batch-load originals, security rows, and scan records for source_status() checks."""
+    from pdos_next.core.request_proof import batch_read, request_proof
+
+    original_ids = sorted(
+        {
+            artifact.original_id
+            for artifact in artifacts
+            if artifact.status == "active" and artifact.original_id is not None
+        },
+        key=str,
+    )
+    if not original_ids:
+        return
+    proof = request_proof(s)
+    originals = list(
+        s.scalars(select(UploadedOriginal).where(UploadedOriginal.id.in_(original_ids)))
+    )
+    # Keep ORM instances referenced on the transaction proof so the weak identity map
+    # retains them until source_status() finishes its loop.
+    proof.read_rows[(UploadedOriginal, ("batch", len(original_ids)))] = originals
+    sec_rows = list(
+        s.scalars(
+            select(OriginalSecurity).where(OriginalSecurity.original_id.in_(original_ids))
+        )
+    )
+    for row in sec_rows:
+        proof.read_rows[(OriginalSecurity, ("original", row.original_id))] = row
+    request_ids = sorted(
+        {row.current_request_id for row in sec_rows if row.current_request_id is not None},
+        key=str,
+    )
+    if request_ids:
+        batch_read(s, OriginalScanRequest, request_ids)
+        for result_row in s.scalars(
+            select(OriginalScanResult).where(OriginalScanResult.request_id.in_(request_ids))
+        ):
+            proof.read_rows[(OriginalScanResult, ("request", result_row.request_id))] = result_row
+
+
 def source_status(s, source):
     if source.status != "active" or not source.original_id:
         return source.status

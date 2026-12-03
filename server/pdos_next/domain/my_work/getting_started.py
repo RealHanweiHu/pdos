@@ -791,6 +791,17 @@ def read(session, ctx):
     return _view(session, ctx, person, _row(session, ctx))
 
 
+def read_hints(session, ctx):
+    """Lightweight read for OnboardingHint: avoids recomputing all 5 onboarding tracks."""
+    _identity(session, ctx)
+    row = _row(session, ctx)
+    return {
+        "revision": row.revision if row else 0,
+        "seen_hints": list(row.seen_hints) if row else [],
+        "updated_at": row.updated_at.isoformat() if row else None,
+    }
+
+
 def readiness_diagnostics(session, ctx):
     """Deterministic workspace & NPI readiness facts under the requester's own RLS (S5)."""
     from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog

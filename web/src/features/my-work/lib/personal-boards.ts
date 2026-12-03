@@ -16,6 +16,12 @@ export type PersonalBoards = {
   boards?: Record<BoardKey, BoardRow[]>;
   /** The 小Pai runs behind `kinds.pai`, as GET v1/personal/run-decisions returns them; absent from an older server. */
   run_decisions?: unknown;
+  /** Already-computed source queues from the same snapshot, so MyWork avoids 10+ duplicate reads. */
+  attention?: Record<string, unknown>;
+  project_work?: Record<string, unknown>;
+  test_start_promises?: unknown;
+  waiting_runs?: unknown;
+  work_portfolio?: unknown;
 };
 export type BoardRow = { key: string; kind: string; title?: string; project?: string | null; due: string | null; late: boolean | null; state: string | null };
 export type BoardPlace = { board: BoardKey; due: string | null; late: boolean };
@@ -72,22 +78,40 @@ export function parsePersonalBoards(value: unknown, principalId: string): Person
  * `key` names a deliberate re-read (the person pressed refresh, or saved something): callers
  * passing the same key share that one read, and a different key never gets an older value.
  */
-const recent = new WeakMap<Api, Map<string, { at: number; key?: string; read: Promise<PersonalBoards> }>>();
+const recent = new WeakMap<Api, Map<string, { at: number; epoch: number; key?: string; read: Promise<PersonalBoards> }>>();
+let boardsEpoch = 0;
+if (typeof window !== "undefined") {
+  window.addEventListener("pdos:read-cache-cleared", () => { boardsEpoch += 1; });
+}
 export const boardsMaxAgeMs = 60000;
 export const boardsReadEvent = "pdos:personal-boards-read";
+export function invalidatePersonalBoards(api?: Api) {
+  boardsEpoch += 1;
+  if (api) recent.delete(api);
+}
+export function peekPersonalBoards(api: Api, principalId: string, options: { key?: string; now?: number } = {}): Promise<PersonalBoards> | null {
+  const now = options.now ?? Date.now();
+  const held = recent.get(api)?.get(principalId);
+  if (held && held.epoch === boardsEpoch && now - held.at < boardsMaxAgeMs && (options.key === undefined || options.key === held.key)) {
+    return held.read;
+  }
+  return null;
+}
+
 export function readPersonalBoards(api: Api, principalId: string, options: { key?: string; now?: number } = {}): Promise<PersonalBoards> {
   const now = options.now ?? Date.now();
+  const epoch = boardsEpoch;
   let people = recent.get(api);
   if (!people) recent.set(api, people = new Map());
   const held = people.get(principalId);
-  if (held && now - held.at < boardsMaxAgeMs && (options.key === undefined || options.key === held.key)) return held.read;
+  if (held && held.epoch === epoch && now - held.at < boardsMaxAgeMs && (options.key === undefined || options.key === held.key)) return held.read;
   const read = api<unknown>(personalBoardsPath).then(value => parsePersonalBoards(value, principalId));
   // A deliberate re-read may have changed the numbers; anything already on screen that shows
   // them (the sidebar badge) hears about it instead of waiting for its own next read.
   if (options.key !== undefined) read.then(page => {
     if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(boardsReadEvent, { detail: { principalId, page } }));
   }, () => undefined);
-  const entry = { at: now, key: options.key, read };
+  const entry = { at: now, epoch, key: options.key, read };
   people.set(principalId, entry);
   // A failed read is not kept: the next caller asks again.
   read.catch(() => { if (people.get(principalId) === entry) people.delete(principalId); });
