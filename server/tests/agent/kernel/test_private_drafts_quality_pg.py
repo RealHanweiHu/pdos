@@ -1,5 +1,5 @@
-"""D725①: P165 exempt private-draft writes obey withdrawal (>5%/20), modification (>30%/50),
-and open quality-hold gates on real PostgreSQL (no model calls).
+"""D725①: exempt T0 draft writes obey the withdrawal (>5%/20) and open quality-hold gates on
+real PostgreSQL (no model calls). P241 dropped the >30% modification step-back.
 """
 
 from types import SimpleNamespace
@@ -121,7 +121,9 @@ def test_unqualified_exempt_writes_step_back_when_withdrawal_exceeds_five_percen
     )
     assert quality.status_code == 200, quality.text
     exemption = quality.json()["private_draft_exemption"]
-    assert exemption["operations"] == [OPERATION]
+    # P241 widened the list: every exempt operation this skill may write is shown.
+    assert OPERATION in exemption["operations"]
+    assert set(exemption["operations"]) <= set(private_drafts.RULES)
     assert exemption["active"] is False
     assert exemption["breach"] == "withdrawal"
     rules = {r["key"]: r for r in exemption["rules"]}
@@ -142,7 +144,7 @@ def test_unqualified_exempt_writes_step_back_when_withdrawal_exceeds_five_percen
     assert _is_exempt(f.setup, scope, skill, model) is False
 
 
-def test_unqualified_exempt_writes_step_back_when_modification_exceeds_thirty_percent(f):
+def test_p241_modification_over_thirty_percent_no_longer_steps_back(f):
     skill = _enable_skill(f)
     scope = _private_draft(f.setup)
     model = _model_version(f.setup)
@@ -156,9 +158,9 @@ def test_unqualified_exempt_writes_step_back_when_modification_exceeds_thirty_pe
         receipt(f.setup, actor=f.setup.human, subject=subject, operation="proposal.item.patch")
     assert _is_exempt(f.setup, scope, skill, model) is True
 
-    # 16th human edit = 32.0% > 30% -> automatic step back to T1 confirmation.
+    # 16th human edit = 32.0% > 30%: P241 keeps the exemption (only withdrawal gates).
     receipt(f.setup, actor=f.setup.human, subject=subjects[15], operation="proposal.item.patch")
-    assert _is_exempt(f.setup, scope, skill, model) is False
+    assert _is_exempt(f.setup, scope, skill, model) is True
     with human_session(f.setup) as s:
         row = s.scalar(
             select(TenantSkillEnablement).where(
@@ -166,9 +168,7 @@ def test_unqualified_exempt_writes_step_back_when_modification_exceeds_thirty_pe
                 TenantSkillEnablement.skill_key == SKILL,
             )
         )
-        assert skill_quality.exempt_breach(s, f.setup.tenant, row, skill.version, model) == (
-            "modification"
-        )
+        assert skill_quality.exempt_breach(s, f.setup.tenant, row, skill.version, model) is None
 
 
 def test_open_quality_hold_also_blocks_private_draft_exemption(f):

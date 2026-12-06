@@ -97,8 +97,8 @@ def test_work_documented_task_is_valid_domain_input_without_model_authority(load
     assert position.group(2) == sha256("请整理噪声复验原件并交付可核对报告。".encode()).hexdigest()
     with pytest.raises(ValidationError):
         PAYLOADS["work.task.create"].model_validate({**value, "qualified": True})
-    with pytest.raises(ValidationError):
-        PAYLOADS["work.task.create"].model_validate({**value, "sources": []})
+    # P245: sources are optional for a new task; any given source is still checked.
+    assert PAYLOADS["work.task.create"].model_validate({**value, "sources": []}).sources == ()
 
 
 def test_work_group_loading_is_monotonic_and_takes_effect_on_next_model_call(loaded, scope):
@@ -124,7 +124,8 @@ def test_work_group_loading_is_monotonic_and_takes_effect_on_next_model_call(loa
     kernel = AgentKernel(host, registry)
     actual = replace(scope, product_id=uuid4())
     result = pure_graph.execute(kernel, actual, goal="项目工作办理", preload=[loaded.key])
-    current = set(disclosed_names(registry, scope=actual)) | {
+    # D792: the run discloses the workspace.inspect/search facades, not the reads behind them.
+    current = set(disclosed_names(registry, scope=actual, facade_primitives=True)) | {
         "work.reference.checklist.read", "work.task.create", "work.status_update.create",
     }
     visible = [{item["name"] for item in tools} for _, tools in host.prefixes]
@@ -133,8 +134,8 @@ def test_work_group_loading_is_monotonic_and_takes_effect_on_next_model_call(loa
     for index, group in enumerate(groups, start=2):
         current.update(name for name, owner in loaded.group_by_tool.items() if owner == group)
         assert visible[index] == current
-    assert visible[-2] == visible[-1] == set(disclosed_names(registry, operations=loaded.operations,
-                                                              scope=actual))
+    assert visible[-2] == visible[-1] == set(disclosed_names(
+        registry, operations=loaded.operations, scope=actual, facade_primitives=True))
     assert [item[0] for item in host.prepared] == ["work.stage.decide"] and not host.writes
     errors = [r["value"]["error"]["code"] for r in result["tool_results"] if "error" in r["value"]]
     assert errors == ["VALIDATION_FAILED", "FORBIDDEN_SCOPE"]
@@ -153,4 +154,6 @@ def test_change_completion_skill_retains_named_prepare_only_boundary():
         assert name in skill.operations
         assert usage()[name].written
         spec = registry.get(name)
-        assert spec.tier == "T2-prepare-only" and spec.operation_key is None
+        # P241 moved both to the simplified set: a T1 card the person confirms, never an
+        # AI write.
+        assert spec.tier == "T1" and not spec.prepare_only and spec.operation_key == name

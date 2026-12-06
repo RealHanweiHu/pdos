@@ -61,8 +61,8 @@ def counts(setup):
 def test_t1_preview_no_business_write_atomic_create_and_exact_replay(setup):
     cmd = request(setup)
     before = counts(setup)
-    denied = post(setup, cmd)
-    assert denied.status_code == 409 and denied.json()["code"] == "CONFIRMATION_REQUIRED"
+    # P241: a person's own direct submission would also be the one confirmation; this
+    # test covers the preview-then-confirm path.
     preview = setup.client.post(
         f"/v1/categories/{setup.category}/commands/preview",
         headers=setup.headers,

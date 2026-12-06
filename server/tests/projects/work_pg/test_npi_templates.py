@@ -82,7 +82,10 @@ def test_template_cannot_forge_phase_or_replace_project_evidence(work):  # noqa:
     assert result.status_code == 409, result.text
     data["npi_template"] = catalog()["items"][0]["reference"]
     data["sources"] = []
-    assert send(work, cmd(work.setup, CREATE, data)).status_code == 422
+    # Direct task creation from an old template is retired; P245 made sources optional, so
+    # the refusal is the retirement itself, never the template standing in for evidence.
+    retired = send(work, cmd(work.setup, CREATE, data))
+    assert retired.status_code == 409 and retired.json()["code"] == "SOURCE_UNAVAILABLE"
     assert (
         work.setup.client.get(
             root(work) + f"/project-work/templates?project_id={uuid4()}", headers=headers(work)

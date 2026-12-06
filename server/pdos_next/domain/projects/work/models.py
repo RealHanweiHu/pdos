@@ -78,7 +78,11 @@ def source_constraint(*, g0_task=False, npi=False, optional_sources=False):
     )
 
 
-def _fact(*, g0_task=False, npi=False):
+def _fact(*, g0_task=False, npi=False, status=False):
+    # P245 (s0_0967) relaxed the source requirement only for tasks, commitments and status
+    # updates. Other tables built on this helper (external waits, risk follow-ups, commitment
+    # reviews) keep the strict, unnamed check their migrations created.
+    optional = g0_task or npi or status
     return (
         *_scope(),
         UniqueConstraint("tenant_id", "id"),
@@ -104,12 +108,14 @@ def _fact(*, g0_task=False, npi=False):
         ),
         CheckConstraint("writer_id=actor_id AND revision>0"),
         CheckConstraint(
-            source_constraint(g0_task=g0_task, npi=npi, optional_sources=True),
+            source_constraint(g0_task=g0_task, npi=npi, optional_sources=optional),
             name="work_task_g0_sources"
             if g0_task
             else "work_commitment_versions_check1"
             if npi
-            else "project_status_updates_sources",
+            else "project_status_updates_sources"
+            if status
+            else None,
         ),
         CheckConstraint(
             "body_sha256 ~ '^[a-f0-9]{64}$' AND request_digest ~ '^[a-f0-9]{64}$' AND intent_digest ~ '^[a-f0-9]{64}$'"
@@ -325,7 +331,7 @@ class ProjectStatusUpdate(_Fact, Base):
         return "recorded"
 
     __table_args__ = (
-        *_fact(),
+        *_fact(status=True),
         CheckConstraint(
             "revision=1 AND operation='work.status_update.create' AND confirmation_id IS NOT NULL AND actor_id=requester_id"
         ),

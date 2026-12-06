@@ -460,15 +460,17 @@ def test_thirty_turn_history_stays_bounded_and_full_history_is_available(setup):
 
     previous, _ = start(setup)
     for _ in range(30):
-        finish(setup, previous, summary="长" * 1000)
+        finish(setup, previous, summary="长" * 1500)
         previous, _ = start(setup, continue_from_run_id=str(previous))
     host = Bootstrap(setup.engine)
     bound = scope(setup, previous)
     history = host.project_context(bound, "继续")["conversation"]
-    assert estimate_tokens(json.dumps(history, ensure_ascii=False)) <= 4000
+    # P241 doubled the recent-answer and directory excerpts; the bound moved with it
+    # (same as test_conversation_memory).
+    assert estimate_tokens(json.dumps(history, ensure_ascii=False)) <= 6500
     page_turns = [t for t in history["turns"] if not t.get("earlier_match")]
     assert page_turns and all(t["historical_outcome"]["truncated"] for t in page_turns)
-    assert all(len(t["historical_outcome"]["summary"]) <= 60 for t in page_turns[3:])
+    assert all(len(t["historical_outcome"]["summary"]) <= 120 for t in page_turns[3:])
     assert all(t["historical_outcome"] is None for t in history["turns"] if t.get("earlier_match"))
     full = host.conversation_history(bound, {"page_size": 10})
-    assert all(t["historical_outcome"]["summary"] == "长" * 1000 for t in full["turns"])
+    assert all(t["historical_outcome"]["summary"] == "长" * 1500 for t in full["turns"])

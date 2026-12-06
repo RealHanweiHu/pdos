@@ -338,7 +338,7 @@ def test_g0_pins_published_framework_and_t1_rejects_redline_gap(setup, engines, 
         "assignee_id": str(setup.peer),
         "recipient_id": str(setup.human),
     }
-    rejected = post(
+    off_role = post(
         setup,
         cmd(
             setup,
@@ -350,8 +350,9 @@ def test_g0_pins_published_framework_and_t1_rejects_redline_gap(setup, engines, 
         ),
         True,
     )
-    # The owner may assign; the person chosen does not hold the role (P229, walkthrough PJ2).
-    assert rejected.status_code == 422, rejected.text
+    # P245 (W13-21): for a person's assignment the plan role is a suggestion; a current team
+    # member outside the role can be chosen. Only the preview ran, so nothing was written.
+    assert off_role.status_code == 200, off_role.text
     assignment, _ = accepted(setup, cmd(setup, "work.task.assign", assign_payload))
     assert assignment["operation"] == "work.task.assign"
     work_route = f"/v1/categories/{setup.category}/products/{setup.product}/project-work"

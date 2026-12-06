@@ -695,8 +695,9 @@ def test_question_creation_and_reassignment_require_confirmation(work):
         },
         revision=row["revision"],
     )
-    assert post(work, replacement).status_code == 409
-    save(work, replacement)
+    # P241: the owner's own direct submission of the dedicated command is the confirmation.
+    created = post(work, replacement)
+    assert created.status_code == 200, created.text
     updated = read(work, proposal_id).json()
     active = [i for i in updated["items"] if i["kind"] == "question"]
     assert len(active) == 1

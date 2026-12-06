@@ -232,17 +232,18 @@ def store_for(case):
     return SimpleNamespace(transaction=transaction)
 
 
-def test_pinned_skill_and_preload_survive_rule_pause_but_not_skill_version_substitution(case):
+def test_pinned_skill_and_preload_survive_rule_pause_and_skill_version_updates(case):
     admit(case)
     case.pointer.state = "paused"
     scope, store = SimpleNamespace(trigger=runtime.TRIGGER), store_for(case)
     selected = case.spec.skill_keys[0]
     assert runtime.preload(store, scope, fallback=("proposal_drafting",)) == ("gap_check",)
     assert runtime.permitted_skill(store, scope, selected)
-    assert not runtime.permitted_skill(store, scope, selected.model_copy(update={"version": "2"}))
-    assert not runtime.permitted_skill(
-        store, scope, selected.model_copy(update={"digest": "b" * 64})
-    )
+    # P241: a saved rule matches its skill by key, so a skill update does not break it.
+    assert runtime.permitted_skill(store, scope, selected.model_copy(update={"version": "2"}))
+    assert runtime.permitted_skill(store, scope, selected.model_copy(update={"digest": "b" * 64}))
+    # A different skill is still refused.
+    assert not runtime.permitted_skill(store, scope, selected.model_copy(update={"key": "jtbd"}))
 
 
 @pytest.mark.parametrize(

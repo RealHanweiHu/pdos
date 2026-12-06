@@ -452,10 +452,12 @@ def test_registered_graph_records_new_claim_adopts_it_and_finishes_without_new_r
             patched = tool_result(kwargs)
             assert "error" not in patched, patched
             assert (patched.get("state") == "candidate") == (drafting == "paused"), patched
+            # D792: reads go through the workspace.inspect facade.
             call = ToolCall(
                 id="read",
-                name="proposal.items.read",
-                arguments={"proposal_id": str(scope.proposal_id)},
+                name="workspace.inspect",
+                arguments={"kind": "proposal_items",
+                           "params": {"proposal_id": str(scope.proposal_id)}},
             )
         else:
             value = tool_result(kwargs)

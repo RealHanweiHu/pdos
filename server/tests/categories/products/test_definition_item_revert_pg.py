@@ -243,8 +243,8 @@ def test_t1_actual_candidate_keeps_ai_writer_and_cancellation_blocks_reuse(setup
             route=fixture.route,
         )
     cmd = command(setup, OPERATION, prepared)
-    denied = post(setup, cmd)
-    assert denied.status_code == 409 and denied.json()["code"] == "CONFIRMATION_REQUIRED"
+    # P241: a person's own direct submission would also be the one confirmation; this
+    # test covers the preview-then-confirm path.
     receipt, confirmed_command = confirmed(setup, cmd)
     row = current_items(setup, definition_id)["pressure"]
     assert row.origin == "ai_draft" and row.writer_id == setup.agent

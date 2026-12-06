@@ -126,7 +126,18 @@ class ScriptedProvider:
         self.requests.append(deepcopy(messages))
         phase, self.calls = self.calls, self.calls + 1
 
+        disclosed = {tool["name"] for tool in tools}
+
         def read(name, arguments):
+            if name not in disclosed:
+                # D792: a superseded read goes through its workspace facade.
+                from pdos_next.agent.domain_bindings.primitive_facades import FACADE_TARGETS
+
+                for facade, kinds in FACADE_TARGETS.items():
+                    kind = next((k for k, target in kinds.items() if target == name), None)
+                    if kind is not None and facade in disclosed:
+                        name, arguments = facade, {"kind": kind, "params": arguments}
+                        break
             return ModelTurn(calls=(ToolCall(id=f"scripted-{phase}", name=name,
                 arguments=arguments),), usage=ProviderUsage(0, 0))
 
@@ -185,7 +196,13 @@ def execute(setup, identity, goal, focus, provider):
     host = BoundHost(owner.store, adapters)
     kernel = AgentKernel(host, owner.registry)
     assert bool(bound.project_id) == provider.project_run
-    provider.expected_tools = disclosure(owner.registry, "main", (), scope=bound)
+    from pdos_next.agent.kernel.prompts import capabilities
+
+    # D792: a prompt with facade primitives discloses workspace.inspect/search instead.
+    provider.expected_tools = disclosure(
+        owner.registry, "main", (), scope=bound,
+        facade_primitives=capabilities(kernel.prompt.version).facade_primitives,
+    )
     provider.expected_schema = reply_channels(
         kernel.catalog.answer_type, version=kernel.prompt.version
     )

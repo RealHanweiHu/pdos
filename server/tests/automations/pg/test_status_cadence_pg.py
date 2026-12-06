@@ -145,11 +145,16 @@ def test_owner_cadence_binds_one_project_drafts_by_t1_and_shows_missing_state(ca
     hidden = setup.client.get(path(setup, rule_id), headers=flow.headers(work, setup.peer))
     assert hidden.status_code == 404, hidden.text
 
-    # One active cadence per project.
-    _, second_receipt = save(setup, DRAFT_SAVE, {"expected_rule_revision": 0, "spec": spec})
+    # One active cadence per project. The second rule must differ from the first, or the
+    # same-intent save returns the first rule; P241 lets the owner's direct activation
+    # through without a preview, so the 409 here is the cadence conflict itself.
+    other = {**deepcopy(spec), "name": spec["name"] + "（第二条）"}
+    _, second_receipt = save(setup, DRAFT_SAVE, {"expected_rule_revision": 0, "spec": other})
+    assert second_receipt["result"]["rule_id"] != rule_id
     second = reading(setup, second_receipt["result"]["rule_id"])["rule"]
     conflict = skills.post(setup, _control(setup, second, ACTIVATE))
     assert conflict.status_code == 409, conflict.text
+    assert conflict.json()["detail"]["rule_id"] == rule_id
 
     # The actual tick admits one queued Run bound to this project; nothing is published.
     assert service_runtime.tick(setup.engine, ref)["state"] == "active"

@@ -278,8 +278,8 @@ def test_claim_withdraw_confirmation_replay_and_source_projection(work):
     proposal_id, _ = create(work)
     linked, before = link_claim(work, proposal_id, claim["subject_id"])
     req = withdraw_request(work, claim["subject_id"])
-    denied = post(work, req)
-    assert denied.status_code == 409 and denied.json()["code"] == "CONFIRMATION_REQUIRED"
+    # P241: a person's own direct submission would also be the one confirmation; this
+    # test covers the preview-then-confirm path.
     receipt, approved = save(work, req)
     assert post(work, approved).json()["id"] == receipt["id"]
     view = claim_read(work, claim["subject_id"]).json()

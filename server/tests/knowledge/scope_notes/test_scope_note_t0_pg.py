@@ -119,11 +119,22 @@ def test_qualified_run_records_an_unverified_observation_signed_by_xiaopai(setup
             ScopeNoteVersion.run_id == fixture.scope.run_id)).all()) == 1
 
 
-def test_without_a_qualification_nothing_is_written_and_a_person_confirms_instead(
-        setup, monkeypatch):
-    """没有“租户 × 技能包 × 模型版本”资格时一律走 T1，不默认放开."""
+def test_p241_without_a_qualification_an_observation_is_still_written(setup, monkeypatch):
+    """P241: an observation is a reversible additive T0 write and needs no qualification."""
     arguments = observation(setup)
     fixture = run_fixture(setup, monkeypatch, arguments, qualified=False)
+    receipt = execute(fixture, arguments)
+    assert receipt["operation"] == OBSERVE and receipt["writer_id"] == str(setup.agent)
+    assert item(setup, receipt["subject_id"])["note"]["generated_by"] == "xiaopai"
+
+
+def test_a_revoked_skill_writes_nothing_and_a_person_confirms_instead(setup, monkeypatch):
+    """The administrator's revocation still stops the T0 lane; a person confirms instead."""
+    arguments = observation(setup)
+    fixture = run_fixture(setup, monkeypatch, arguments, qualified=False)
+    with Session(setup.admin) as session, session.begin():
+        row = session.get(type(fixture.qualification), fixture.qualification.id)
+        row.qualification_revoked = True
     with pytest.raises(DomainError) as refused:
         execute(fixture, arguments)
     assert refused.value.code == "QUALIFICATION_REQUIRED"
@@ -141,6 +152,7 @@ def test_without_a_qualification_nothing_is_written_and_a_person_confirms_instea
                                           key(fixture)).model_dump(mode="json")
     assert command["command_id"] == str(uuid5(NAMESPACE_URL, key(fixture)))
     route = f"/v1/categories/{setup.category}/commands"
+    # A 小Pai-drafted note still needs the person to see the content and audience once.
     unconfirmed = setup.client.post(route, headers=headers(setup), json=command)
     assert unconfirmed.status_code == 409
     assert unconfirmed.json()["code"] == "CONFIRMATION_REQUIRED"

@@ -242,7 +242,9 @@ def unquoted_note_client(marker, note):
             if response.calls:
                 response = replace(response, calls=tuple(
                     call.model_copy(update={"arguments": {**call.arguments, "query": self.marker}})
-                    if call.name == "assistant.search" else call for call in response.calls
+                    # Facade runs search through workspace.search(kind="enterprise") (D792).
+                    if call.name in {"assistant.search", "workspace.search"} else call
+                    for call in response.calls
                 ))
             if response.structured and "status" in response.structured:
                 response = replace(response, structured={
@@ -302,7 +304,8 @@ def test_unquoted_search_candidate_guards_restored_notes_at_admission_and_before
         unquoted = next(source for source in sources if source != quoted)
         with Session(setup.admin) as session:
             search = session.scalar(select(AgentToolCall).where(
-                AgentToolCall.run_id == original.run_id, AgentToolCall.tool == "assistant.search",
+                AgentToolCall.run_id == original.run_id,
+                AgentToolCall.tool.in_(("assistant.search", "workspace.search")),
             ))
             assert {item["source_id"] for item in search.result["items"]} == {
                 str(source) for source in sources}

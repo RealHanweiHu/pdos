@@ -157,6 +157,6 @@ def test_reassigned_commitment_leaves_original_assignees_inbox(work):
     assert len(reminders(work, s.peer)) == 1
     change = flow.payload(work, task=ref, assignee_id=str(s.human), recipient_id=str(s.human))
     request = changes.propose(work, ASSIGN, change)
-    changes.decide(work, request, 1, "accepted", s.peer)
-    flow.execute(work, ASSIGN, {**change, "change_request": request})
+    changes.decide(work, request, 1, "accepted", s.peer)  # P241: auto-applied by the owner
+    assert flow.workspace(work)["change_requests"][0]["state"] == "applied"
     assert not reminders(work, s.peer) and not reminders(work, s.human)

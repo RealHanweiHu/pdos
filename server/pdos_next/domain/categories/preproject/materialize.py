@@ -331,7 +331,10 @@ def approve(s, ctx, row, sub, decision, *, provenance, baseline=None):
         decision=decision,
         variant_id=variant.id if variant else None,
     )
-    audience(s, ctx, "projects", project.id, project.owner_id, read_audience)
+    # P55: a project's audience is exactly its current team (enforced by
+    # require_project_team_audience), so the P246 management readers widen only the
+    # product, definition and variant audiences above, not the project row.
+    audience(s, ctx, "projects", project.id, project.owner_id, people)
     from pdos_next.domain.projects.team.service import register_g0
 
     # P55: the people this decision adds to the project audience become its team.

@@ -620,6 +620,11 @@ def test_history_is_guarded_but_does_not_repeat_current_actions_or_next_owners(w
             return SimpleNamespace(all=lambda: values)
 
     s = ReadSession()
+    # The listing batch-preloads source proofs on a real session (D795/D796); this
+    # pure fake has no transaction to cache them on.
+    from pdos_next.originals import security
+
+    monkeypatch.setattr(security, "preload_read_sources", lambda *_args, **_kw: None)
     ctx = Context(work.request.scope.tenant_id, work.actor, work.actor)
     monkeypatch.setattr(sample_service, "ReadContext", lambda *_: object(), raising=False)
     monkeypatch.setattr(service, "_human", lambda *_: None)

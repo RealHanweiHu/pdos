@@ -1,5 +1,7 @@
-"""P165 / D725: a write into the requester's own private draft needs no qualification,
-and still obeys withdrawal (>5%/20), modification (>30%/50) and quality-hold gates.
+"""P165 / P241 / D725: reversible T0 draft writes need no qualification, and still obey
+the withdrawal (>5%/20) and quality-hold gates. P241 widened the closed list, let an
+owner's draft qualify whatever its visibility or past submissions, and dropped the
+>30% modification step-back for exempt writes.
 """
 
 from types import SimpleNamespace as NS
@@ -87,25 +89,33 @@ def test_own_private_never_submitted_draft_is_exempt_and_locked_at_execution():
     "proposal",
     [
         {"owner_id": uuid4()},
-        {"visibility": "category"},
-        {"visibility": "audience"},
-        {"effective_visibility": "category"},
         {"status": "returned"},
         {"status": "submitted"},
         {"current_submission_id": uuid4()},
         {"category_id": uuid4()},
     ],
 )
-def test_a_draft_someone_else_can_read_is_not_exempt(proposal):
+def test_someone_elses_or_non_draft_proposal_is_not_exempt(proposal):
     scope = _scope()
     session, _ = _world(scope, proposal=proposal)
     assert private_drafts.exempt(session, scope, SKILL, OPERATION, model_version=MODEL) is False
 
 
-def test_a_proposal_that_was_ever_submitted_is_not_exempt():
+@pytest.mark.parametrize(
+    "proposal",
+    [{"visibility": "category"}, {"visibility": "audience"},
+     {"effective_visibility": "category"}],
+)
+def test_p241_owners_shared_draft_is_exempt(proposal):
+    scope = _scope()
+    session, _ = _world(scope, proposal=proposal)
+    assert private_drafts.exempt(session, scope, SKILL, OPERATION, model_version=MODEL) is True
+
+
+def test_p241_a_proposal_returned_to_draft_is_exempt_again():
     scope = _scope()
     session, _ = _world(scope, submitted=True)
-    assert private_drafts.exempt(session, scope, SKILL, OPERATION, model_version=MODEL) is False
+    assert private_drafts.exempt(session, scope, SKILL, OPERATION, model_version=MODEL) is True
 
 
 @pytest.mark.parametrize(
@@ -141,7 +151,7 @@ def test_missing_enablement_row_proposal_or_version_fail_closed():
         (skill_quality.Counts(20, 2, 20, 0, 2), False),
         (skill_quality.Counts(10, 0, 49, 25, 0), True),
         (skill_quality.Counts(10, 0, 50, 15, 0), True),
-        (skill_quality.Counts(10, 0, 50, 16, 0), False),
+        (skill_quality.Counts(10, 0, 50, 16, 0), True),
         (None, False),
     ],
     ids=[
@@ -150,7 +160,7 @@ def test_missing_enablement_row_proposal_or_version_fail_closed():
         "withdrawal_over_five_percent_steps_back",
         "writes_window_not_full_na",
         "modification_at_thirty_percent_ok",
-        "modification_over_thirty_percent_steps_back",
+        "p241_modification_over_thirty_percent_no_longer_steps_back",
         "unreadable_counts_fail_closed",
     ],
 )
@@ -173,14 +183,25 @@ def test_d725_open_quality_hold_stops_exempt_writes(monkeypatch):
 def test_only_listed_operations_and_only_the_main_run_qualify():
     scope = _scope()
     session, _ = _world(scope)
-    for operation in ("proposal.create", "work.task.create", "work.plan.propose",
-                      "work.external_wait.record", "work.status_update.create"):
+    for operation in ("proposal.create", "work.status_update.create", "scope_note.save",
+                      "work.baseline.approve"):
+        assert operation not in private_drafts.RULES
         assert (
             private_drafts.exempt(session, scope, SKILL, operation, model_version=MODEL) is False
         )
+    # Product-bound entries need the run's own product binding.
+    for operation in ("work.task.create", "work.plan.propose", "work.external_wait.record"):
+        assert (
+            private_drafts.exempt(session, scope, SKILL, operation, model_version=MODEL) is False
+        )
+        bound = _scope(product_id=uuid4())
+        bound_session, _ = _world(bound)
+        assert (
+            private_drafts.exempt(bound_session, bound, SKILL, operation, model_version=MODEL)
+            is True
+        )
     child = scope.child("extract")
     assert private_drafts.exempt(session, child, SKILL, OPERATION, model_version=MODEL) is False
-    assert set(private_drafts.RULES) == {OPERATION}
 
 
 def test_every_exempt_operation_is_a_registered_t0_write():

@@ -92,7 +92,9 @@ def ctx01(setup, case, focus):
     old = {turn["run_id"]: turn for turn in historical["turns"]}
     assert ids[2] in old and ids[3] in old
     assert "L-42" in old[ids[2]]["goal"] and "12 kPa" in old[ids[3]]["goal"]
-    assert any(row["tool"] == "conversation.history" for row in checked["reads"])
+    # D792: the history read may be recorded under its workspace.inspect facade.
+    assert any(row["tool"] in {"conversation.history", "workspace.inspect"}
+               for row in checked["reads"])
     assert all(row["execution_binding"]["kind"] == "read" for row in checked["reads"])
     assert sum(run["provider_dispatches"] for run in runs) == 30
     return observation(case, focus, [*runs, checked], {"source_type": "artifact",

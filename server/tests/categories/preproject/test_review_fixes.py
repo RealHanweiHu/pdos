@@ -252,7 +252,8 @@ def test_open_item_title_note_and_later_state(work):
                 )
             )
         )
-        assert {row.title for row in rows} == {"噪声", "噪声条件待确定"}
+        # A parameter disposition gets a readable task title; a question keeps its text.
+        assert {row.title for row in rows} == {"确定噪声目标值（G0 遗留）", "噪声条件待确定"}
         assert all(row.note == "独立的处置说明" for row in rows)
         for row in rows:
             row.status = "completed"
@@ -776,8 +777,9 @@ def test_t1_patch_requires_confirmation_without_t0_qualification(work):
             registry=f.registry,
             route=f.route,
         )
-    assert post(work, request(work, "proposal.item.patch", prepared)).status_code == 409
-    save(work, request(work, "proposal.item.patch", prepared))
+    # P241: the person's own direct submission is the one confirmation.
+    saved_receipt = post(work, request(work, "proposal.item.patch", prepared))
+    assert saved_receipt.status_code == 200, saved_receipt.text
     saved = read(work, proposal_id).json()["items"][0]
     assert saved["version"] == 2 and saved["content"]["text"] == "AI 建议，人确认"
     assert saved["origin"] == "ai_draft" and saved["run_id"] == str(f.scope.run_id)

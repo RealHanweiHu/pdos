@@ -44,11 +44,6 @@ def test_member_saves_a_note_with_one_confirmation_and_a_receipt(setup):
     assert "品类成员都能看到" in review["audience"]["text"] and "不是业务事实" in review["note"]
     # Nothing is written before the person confirms.
     assert listing(setup)["notes"] == []
-    unconfirmed = envelope(setup, SAVE, {"anchor": anchor(setup),
-                                         "body": body("没有确认的备忘")})
-    refused = setup.client.post(f"/v1/categories/{setup.category}/commands",
-                                headers=headers(setup), json=unconfirmed)
-    assert refused.status_code == 409 and refused.json()["code"] == "CONFIRMATION_REQUIRED"
     done = setup.client.post(f"/v1/categories/{setup.category}/commands",
                              headers=headers(setup), json=prepared["command"])
     assert done.status_code == 200, done.text
@@ -69,6 +64,13 @@ def test_member_saves_a_note_with_one_confirmation_and_a_receipt(setup):
             ScopeNoteVersion.note_id == receipt["subject_id"]))
         stored = session.get(Receipt, row.receipt_id)
     assert str(stored.id) == receipt["id"] and row.review_due_at > row.created_at
+    # P241: a member's own direct submission is the one confirmation; no preview round trip.
+    direct = setup.client.post(
+        f"/v1/categories/{setup.category}/commands", headers=headers(setup),
+        json=envelope(setup, SAVE, {"anchor": anchor(setup), "body": body("直接保存的备忘")}))
+    assert direct.status_code == 200, direct.text
+    saved = {entry["note_id"]: entry for entry in listing(setup)["notes"]}
+    assert saved[direct.json()["subject_id"]]["confirmation"] == "member_confirmed"
 
 
 def test_four_kinds_and_only_a_convention_constrains(setup):

@@ -363,10 +363,13 @@ def test_unknown_field_to_real_change_impact_and_retained_response(knowledge_wor
             },
         ),
     )
+    # P241: a person's own direct submission is the one confirmation; the preview the page
+    # shows first issues a token and writes no business row.
     before_confirmation = state(work)
-    unconfirmed = send(work, locate)
-    assert unconfirmed.status_code == 409 and unconfirmed.json()["code"] == "CONFIRMATION_REQUIRED"
-    assert state(work) == before_confirmation
+    assert send(work, locate, preview=True).status_code == 200
+    after_preview = state(work)
+    assert {key: value for key, value in after_preview.items() if key != "confirmations"} == {
+        key: value for key, value in before_confirmation.items() if key != "confirmations"}
     signed, located_receipt = confirmed(work, locate)
     located_body = common_group(work, signed, located_receipt, FieldFeedbackVersion, EVENTS[LOCATE])
     fixed = {"id": feedback_id, "revision": 2}

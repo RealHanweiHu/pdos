@@ -76,8 +76,11 @@ def test_pd01_task_start_needs_the_task_id_not_its_version_id(work):
         return bootstrap.prepare_candidate(
             f.scope, f.registry.get(OPERATION), deepcopy(arguments), key)
 
-    # PD-01's exact shape: the version id where the task id belongs is refused.
+    # PD-01's exact shape: the version id where the task id belongs. Since W12 (11-30)
+    # the domain adapter's _project_work_task_refs maps a same-run, same-revision version
+    # id to its task id, so the card targets the task itself.
+    card = attempt({"id": task["version_id"], "revision": task["revision"]})
+    assert card["command"]["payload"]["task"] == {"id": task["id"], "revision": task["revision"]}
+    # A second start of the same task revision is the same target: one card only.
     with pytest.raises(DomainError):
-        attempt({"id": task["version_id"], "revision": task["revision"]})
-    # The same start with the task's own id becomes a candidate.
-    assert attempt({"id": task["id"], "revision": task["revision"]}) is not None
+        attempt({"id": task["id"], "revision": task["revision"]})

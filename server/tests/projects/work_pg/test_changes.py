@@ -136,23 +136,20 @@ def test_reassignment_requires_current_assignee_and_keeps_promise_history(work):
         response.status_code == 409
         and response.json()["detail"]["reason"] == "CONFIRMATION_REQUIRED"
     )
+    # P241: the last affected assignee's acceptance applies the change as the owner.
     decide(work, request, 1, "accepted", setup.peer)
-    ready = read_overview(setup, setup.product, work.project_id, setup.human)
-    assert next(item for item in ready["actions"]["items"]
-                if item["type"] == "task_change")["responsible"]["id"] == str(setup.human)
-    assert workspace(work)["change_requests"][0]["state"] == "ready"
-    tampered = deepcopy(apply)
-    tampered["recipient_id"] = str(setup.peer)
-    denied = send(work, cmd(setup, ASSIGN, tampered, source=work.source["id"]), preview=True)
-    assert denied.status_code == 409
-    _, receipt = execute(work, ASSIGN, apply)
     current = task(work, "assigned")
     result = workspace(work)
+    assert result["change_requests"][0]["state"] == "applied"
+    receipt_id = result["change_requests"][0]["applied_receipt_id"]
     original = next(row for row in result["commitments"] if row["id"] == before["id"])
     assert original["status"] == "released_by_reassignment"
     assert original["promised_at"] == before["promised_at"]
-    assert original["release"]["receipt_id"] == receipt["id"]
-    assert result["change_requests"][0]["state"] == "applied"
+    assert original["release"]["receipt_id"] == receipt_id
+    assert not [item for item in read_overview(setup, setup.product, work.project_id, setup.human)
+                ["actions"]["items"] if item["type"] == "task_change"]
+    again = send(work, cmd(setup, ASSIGN, apply, source=work.source["id"]), preview=True)
+    assert again.status_code == 409
     execute(work, ACCEPT, payload(work, task=current))
     assert len(workspace(work)["commitments"]) == 1
 
@@ -176,8 +173,7 @@ def test_merge_requires_both_accepted_scopes_and_atomic_source_cancellation(work
     request = propose(work, REVISE, change)
     decide(work, request, 1, "accepted", setup.human)
     assert workspace(work)["change_requests"][0]["state"] == "pending"
-    decide(work, request, 2, "accepted", setup.peer)
-    _, receipt = execute(work, REVISE, {**change, "change_request": request})
+    decide(work, request, 2, "accepted", setup.peer)  # P241: applied by the owner here
     result = workspace(work)
     retained = next(row for row in result["tasks"] if row["id"] == target["id"])
     cancelled = next(row for row in result["tasks"] if row["id"] == source["id"])
@@ -187,7 +183,8 @@ def test_merge_requires_both_accepted_scopes_and_atomic_source_cancellation(work
     assert cancelled["state"] == "cancelled"
     assert cancelled["cancellation"]["superseded_by"]["id"] == target["id"]
     assert any(row["status"] == "released_by_cancellation" for row in result["commitments"])
-    assert result["change_requests"][0]["applied_receipt_id"] == receipt["id"]
+    assert result["change_requests"][0]["state"] == "applied"
+    assert result["change_requests"][0]["applied_receipt_id"]
 
 
 @pytest.mark.parametrize("decision", ["returned", "withdrawn", "changed_task"])
@@ -234,18 +231,23 @@ def test_database_preserves_pending_consent_if_application_check_is_faulty(work,
     assert task(work, "accepted") == ref
 
 
-def test_revoked_assignee_permission_invalidates_an_accepted_request(work):  # noqa: F811
+def test_revoked_assignee_permission_invalidates_an_accepted_request(work, monkeypatch):  # noqa: F811
     from sqlalchemy import select
     from sqlalchemy.orm import Session
 
     from pdos_next.core.models import Grant
+    from pdos_next.domain.projects.work import changes
     from projects.test_project_first_plan import cmd
 
     setup = work.setup
     ref = accepted_task(work, "Current consent authority", setup.peer)
     change = payload(work, task=ref, assignee_id=str(setup.human), recipient_id=str(setup.human))
     request = propose(work, ASSIGN, change)
+    # P241 auto-apply can fail and leave the request ready; the owner's later apply must
+    # still re-check the assignee's current authority.
+    monkeypatch.setattr(changes, "auto_apply_ready", lambda *_args: None)
     decide(work, request, 1, "accepted", setup.peer)
+    assert workspace(work)["change_requests"][0]["state"] == "ready"
     with Session(setup.admin) as session, session.begin():
         grant = session.scalar(
             select(Grant).where(
