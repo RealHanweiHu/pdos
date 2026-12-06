@@ -33,9 +33,9 @@ Adding an operation needs a P250 note with its reason and a test.
 
 from sqlalchemy import func, select
 
-from pdos_next.agent.session.models import AgentRun, AgentToolCall
+from pdos_next.agent.session.models import AgentEvent, AgentRun, AgentToolCall
 from pdos_next.core.contracts import Command
-from pdos_next.core.models import Principal
+from pdos_next.core.models import Principal, RequestKey
 from pdos_next.errors import DomainError
 
 OPERATIONS = frozenset({"scope_note.save", "work.task.accept", "work.task.start"})
@@ -60,11 +60,32 @@ def _outside_content_read(session, run):
 
 
 def adopted_count(session, run):
+    """Generic candidates of this Run already adopted by the requester's own command.
+
+    A T1 candidate has no tool-call ledger row (only reads and T0 writes do), so the count
+    comes from the Run's candidate events: one is adopted once the requester's request key
+    for its frozen command has a receipt, the same lookup the candidate projection uses. A
+    card the requester confirmed on the page while the Run was still going counts too, which
+    only keeps the cap tighter.
+    """
+    from .generic_candidates import KIND
+
+    keys = session.scalars(
+        select(AgentEvent.body["command"]["idempotency_key"].astext).where(
+            AgentEvent.tenant_id == run.tenant_id,
+            AgentEvent.run_id == run.id,
+            AgentEvent.body["type"].astext == "domain_candidate",
+            AgentEvent.body["kind"].astext == KIND,
+        )
+    ).all()
+    keys = [key for key in keys if key]
+    if not keys:
+        return 0
     return session.scalar(
-        select(func.count()).where(
-            AgentToolCall.tenant_id == run.tenant_id,
-            AgentToolCall.run_id == run.id,
-            AgentToolCall.result["state"].astext == ADOPTED,
+        select(func.count()).select_from(RequestKey).where(
+            RequestKey.tenant_id == run.tenant_id,
+            RequestKey.actor_id == run.requester_id,
+            RequestKey.key.in_(keys),
         )
     )
 

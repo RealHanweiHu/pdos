@@ -21,6 +21,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from pdos_next.agent.domain_bindings import instructed_direct
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.kernel.bindings import execution_key
 from pdos_next.agent.session.models import AgentRun, AgentToolCall
 from pdos_next.core.models import now
 from pdos_next.core.safety import verify_test_target
@@ -29,6 +31,7 @@ from pdos_next.domain.projects.work.constants import ACCEPT, ASSIGN
 from tests.agent.kernel.test_domain_candidates_pg import read
 from tests.agent.kernel.test_generic_candidates_batch2_pg import _created, _feed, _prepare, _run
 from tests.agent.kernel.test_generic_candidates_pg import scope_note_candidate
+from tests.agent.kernel.test_snapshot_proof_transactions import model_for
 from tests.categories.products.test_definition_item_commands_pg import confirmed
 from tests.projects.work_pg.test_step_back_pg import _step_back
 
@@ -117,25 +120,18 @@ def test_acceptance_with_a_promise_keeps_the_card(work):
     assert flow.task(work, "assigned")
 
 
-@pytest.mark.parametrize("case", ["outside_read", "limit"])
-def test_card_is_kept_when_a_fact_is_missing(work, case):
+def test_card_is_kept_after_outside_content_was_read(work):
     verify_test_target(work.setup.admin)
     assigned = _assigned(work)
     f = _run(work, ACCEPT)
     setup = work.setup
 
-    def call(s, tool, result):
+    def change(s, run):
         s.add(AgentToolCall(
             id=uuid4(), tenant_id=setup.tenant, run_id=f.scope.run_id, call_key=str(uuid4()),
-            input_digest="0" * 64, tool=tool, state="completed", result=result,
+            input_digest="0" * 64, tool="research.search", state="completed",
+            result={"items": []},
         ))
-
-    def change(s, run):
-        if case == "outside_read":
-            call(s, "research.search", {"items": []})
-        else:
-            for _ in range(instructed_direct.LIMIT):
-                call(s, "scope_note.save", {"state": instructed_direct.ADOPTED})
 
     _change_run(work, f, change)
     kept = _prepare(work, f, ACCEPT, flow.payload(work, task=assigned, reason="我来接"))
@@ -143,6 +139,32 @@ def test_card_is_kept_when_a_fact_is_missing(work, case):
     assert flow.task(work, "assigned")
     [item] = _feed(work, f)
     assert item["state"] == "pending"
+
+
+def test_the_per_run_limit_counts_real_adoptions(work, monkeypatch):
+    """A T1 candidate has no tool-call ledger row: the cap reads the Run's own adoptions.
+
+    Before the fix the count read tool-call rows only, found none in production, and the
+    cap of ``LIMIT`` direct writes per Run never applied.
+    """
+    verify_test_target(work.setup.admin)
+    assigned = _assigned(work)
+    f = _run(work, ACCEPT)
+    arguments = flow.payload(work, task=assigned, reason="我来接")
+    key = execution_key(f.scope.run_id, model_for(f, ACCEPT, arguments).model_call_id, 0)
+    done = _prepare(work, f, ACCEPT, arguments, key=key)
+    assert done["state"] == "adopted"
+    owner = Bootstrap(work.setup.engine)
+    owner.route = lambda *_: f.route
+    spec, command = f.registry.get(ACCEPT), {"payload": arguments}
+    with flow.scoped(work) as session:
+        run = session.get(AgentRun, f.scope.run_id)
+        assert instructed_direct.adopted_count(session, run) == 1
+        # The same facts, one more adoption allowed: still eligible; at the cap: a card.
+        monkeypatch.setattr(instructed_direct, "LIMIT", 2)
+        assert instructed_direct.eligible(owner, session, f.scope, spec, key, command)
+        monkeypatch.setattr(instructed_direct, "LIMIT", 1)
+        assert not instructed_direct.eligible(owner, session, f.scope, spec, key, command)
 
 
 class _Runs:
