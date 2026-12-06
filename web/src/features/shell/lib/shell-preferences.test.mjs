@@ -49,3 +49,26 @@ test("pending count is the server's reminder number, read once with GET and shar
   await assert.rejects(readPendingCount(flaky, me));
   assert.equal(await readPendingCount(flaky, me), 9);
 });
+
+test("outside 我的工作 the badge waits for the page to settle; on 我的工作 or with a recent read it does not", async () => {
+  const { boardsPage } = load(path.join(dir, "shell-preferences.ts"));
+  assert.equal(boardsPage(""), true);
+  assert.equal(boardsPage("?area=work"), true);
+  for (const search of ["?area=projects", "?area=cockpit&project=p", "?area=knowledge"]) assert.equal(boardsPage(search), false, search);
+  const person = "33333333-3333-4333-8333-333333333333";
+  const page = { version: "personal-boards/v1", principal_id: person, as_of: "2026-12-06T00:00:00Z", counts: { decide: 1, do: 0, wait: 0, reminder: 4, late: 0 },
+    kinds: { decide: 1, receive: 0, pai: 3, task: 0, verify: 0, risk: 0, commitment: 0, test: 0, external: 0, received: 0 }, truncated: [], unavailable_runs: 0 };
+  const order = [];
+  const api = async () => { order.push("read"); return page; };
+  let settled = 0;
+  const settle = async () => { settled += 1; order.push("settled"); };
+  assert.equal(await readPendingCount(api, person, { search: "?area=projects", settle }), 4);
+  assert.deepEqual(order, ["settled", "read"]);
+  // A read already held (in flight or within the minute) is shared at once.
+  assert.equal(await readPendingCount(api, person, { search: "?area=projects", settle }), 4);
+  assert.equal(settled, 1);
+  const other = "44444444-4444-4444-8444-444444444444", workCalls = [];
+  const work = async () => { workCalls.push("read"); return { ...page, principal_id: other }; };
+  assert.equal(await readPendingCount(work, other, { search: "?area=work", settle: async () => { throw new Error("must not wait"); } }), 4);
+  assert.deepEqual(workCalls, ["read"]);
+});

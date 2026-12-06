@@ -1,4 +1,4 @@
-import { readPersonalBoards } from "@/features/my-work/lib/personal-boards";
+import { peekPersonalBoards, readPersonalBoards } from "@/features/my-work/lib/personal-boards";
 import type { GlobalArea } from "@/lib/global-navigation";
 
 /** The two interface settings the shell uses (D40); everything else stays in settings. */
@@ -45,8 +45,34 @@ export const homeWaitMs = 1500;
  * with the 我的工作 boards (D796), so the badge and the page show the same number and a
  * page change reuses the recent read instead of starting four new ones.
  */
-export async function readPendingCount(api: Api, principalId: string): Promise<number> {
+export async function readPendingCount(
+  api: Api, principalId: string,
+  options: { search?: string; settle?: () => Promise<void> } = {},
+): Promise<number> {
+  const search = options.search ?? (typeof window === "undefined" ? undefined : window.location.search);
+  // The boards read is the heaviest on the server (~1 s of database work). Started with
+  // the page, it competed with the page's own first reads and made a 0.1 s project read
+  // take ~1 s (12-06 measurement). Outside 我的工作, which reads it anyway and shares this
+  // read, the badge waits until the page's first data is in and the browser is idle.
+  if (search !== undefined && !boardsPage(search) && !peekPersonalBoards(api, principalId)) {
+    await (options.settle ?? pageSettled)();
+  }
   return (await readPersonalBoards(api, principalId)).counts.reminder;
+}
+
+/** Pages that read the 我的工作 boards themselves: a bare entry opens 我的工作 by default. */
+export function boardsPage(search: string): boolean {
+  const area = new URLSearchParams(search).get("area");
+  return area === "work" || bareEntry(search);
+}
+export const badgeSettleMs = 2000;
+function pageSettled(): Promise<void> {
+  return new Promise(resolve => {
+    setTimeout(() => {
+      if (typeof requestIdleCallback === "function") requestIdleCallback(() => resolve(), { timeout: badgeSettleMs });
+      else resolve();
+    }, badgeSettleMs);
+  });
 }
 
 export const countText = (count: number) => count > 99 ? "99+" : String(count);

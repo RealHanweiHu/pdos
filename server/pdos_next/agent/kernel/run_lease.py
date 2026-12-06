@@ -16,6 +16,7 @@ import time
 from contextlib import contextmanager
 from contextvars import ContextVar
 from threading import Event, Lock, Thread
+from weakref import WeakKeyDictionary
 
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
@@ -76,35 +77,65 @@ class RunLease:
             return not self._lost
 
 
+_UNLOCK = text("SELECT pg_advisory_unlock(hashtextextended(:key, 0))")
+_LEASE_ENGINES = WeakKeyDictionary()
+_LEASE_ENGINES_GUARD = Lock()
+# A busy lease is usually the previous node of the same run handing over: retry soon,
+# then back off to the caller's interval.
+_FIRST_RETRY = 0.05
+
+
+def _lease_engine(engine):
+    """One NullPool engine per business engine: every lease still gets its own
+    connection, closed afterwards, without re-running dialect setup per node (~11 ms)."""
+    with _LEASE_ENGINES_GUARD:
+        found = _LEASE_ENGINES.get(engine)
+        if found is None:
+            found = _LEASE_ENGINES[engine] = create_engine(
+                engine.url,
+                poolclass=NullPool,
+                isolation_level="AUTOCOMMIT",
+                hide_parameters=True,
+                connect_args=_KEEPALIVE,
+            )
+        return found
+
+
 @contextmanager
 def run_lease(engine, run_id, *, waiting=None, interval=2.0):
     """Hold the run's session advisory lock while this attempt works on it.
 
-    With ``waiting`` given, a busy lease is retried every ``interval`` seconds and
-    ``waiting()`` runs between tries (the Activity heartbeats there). Without it, a busy
-    lease raises RunBusy at once. The lock lives on its own autocommit connection, so no
-    transaction stays open, and the connection is discarded afterwards: session locks
-    outlive a pooled connection, and closing the session releases the lock whatever
-    interrupted the attempt, including the worker process dying.
+    With ``waiting`` given, a busy lease is retried, first after 50 ms and then backing
+    off to every ``interval`` seconds, and ``waiting()`` runs between tries (the Activity
+    heartbeats there). Without it, a busy lease raises RunBusy at once. The lock lives on
+    its own autocommit connection, so no transaction stays open, and the connection is
+    discarded afterwards: session locks outlive a pooled connection, and closing the
+    session releases the lock whatever interrupted the attempt, including the worker
+    process dying. On a normal exit the lock is also released explicitly first, so the
+    run's next node does not race the server's cleanup of the closed session.
 
     Yields the RunLease, whose ``held()`` the attempt probes while it works.
     """
     # A long-running lease must not reserve a slot in the business transaction pool.
-    lease_engine = create_engine(
-        engine.url,
-        poolclass=NullPool,
-        isolation_level="AUTOCOMMIT",
-        hide_parameters=True,
-        connect_args=_KEEPALIVE,
-    )
-    with lease_engine.connect() as connection:
+    with _lease_engine(engine).connect() as connection:
         key = {"key": _KEY + str(run_id)}
+        delay = _FIRST_RETRY
         while not connection.scalar(_TRY, key):
             if waiting is None:
                 raise RunBusy(str(run_id))
             waiting()
-            time.sleep(interval)
-        yield RunLease(connection, key)
+            time.sleep(min(delay, interval))
+            delay *= 2
+        lease = RunLease(connection, key)
+        try:
+            yield lease
+        finally:
+            # Under the probe's lock: a lease_watch thread may still be probing.
+            with lease._probe:
+                try:
+                    connection.scalar(_UNLOCK, key)
+                except SQLAlchemyError:
+                    pass  # The connection is gone, and with it the lock.
 
 
 @contextmanager
