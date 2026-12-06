@@ -253,8 +253,9 @@ def test_category_run_records_adopts_reads_and_replays_product_source(work, huma
         from migrations.schema_s0_0762 import DOWNGRADE_SQL
 
         # Pin the full current definition, including the fixed search path,
-        # definer, and the three source identity lookups installed by s0_0964.
-        expected_digest = "61214e087ee8f1e75b1b3499b9e94e04742b905609ed975d73cdc2fd1f55bed2"
+        # definer, and the three source identity lookups installed by s0_0964,
+        # plus the generic plan setting from s0_0975 (body unchanged).
+        expected_digest = "dab1a65a606723face72f10b994c4d031612d50d7ac3914334d69b827efe1b65"
 
         with pytest.raises(DBAPIError, match="history requires s0_0762"):
             with work.admin.begin() as connection:

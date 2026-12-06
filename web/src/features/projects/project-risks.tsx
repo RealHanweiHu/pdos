@@ -11,7 +11,7 @@ import styles from "./project-risks.module.css";
 
 type Props = { api: ProjectWorkApi; scope: WorkScope; onRefresh: () => void; readVersion?: number };
 const json = (v: unknown) => JSON.stringify(v, null, 2);
-const taskStates = { proposed: "待分派", assigned: "待承接", accepted: "已承接", in_progress: "进行中", submitted: "待成果验收", completed: "任务已验收" };
+const taskStates = { proposed: "待开始", assigned: "待开始", accepted: "待开始", in_progress: "进行中", submitted: "待验收", completed: "已完成" };
 const states = { open: "跟进中", closed: "已关闭", unknown: "状态未知" };
 
 export function ProjectRisks(props: Props) { const s = props.scope; return <ScopedProjectRisks key={json([s.principalId, s.categoryId, s.productId, s.projectId])} {...props}/>; }
@@ -65,7 +65,7 @@ function ScopedProjectRisks({ api, scope, onRefresh, readVersion = 0 }: Props) {
   function confirm() { if (!prepared || busy || !preparedCurrent) return; if (!riskPreviewCurrent(prepared)) { setError("确认已过期，请重新提交。"); return; } const pending: RiskPending = { stage: "execute", command: prepared.command }; if (saveEvent({ ...localRef.current, pending, receipt: null, completed: null })) { setPrepared(null); void run(pending); } }
   return <section className={styles.root} aria-label="风险跟进">
     <header className={styles.listHead}><h3>风险跟进</h3>{data && <span>{data.risks.length} 项{data.risks.some(row => row.state === "open") ? ` · ${data.risks.filter(row => row.state === "open").length} 项跟进中` : ""}</span>}<Button variant="ghost" size="xs" disabled={busy} aria-label="刷新风险跟进" onClick={() => setAttempt(value => value + 1)}><ArrowClockwise aria-hidden="true"/>刷新</Button></header>
-    {!!data?.risks.length && <p className={styles.hint}>关闭跟进不等于接受风险或放行；任务验收后风险也不会自动关闭。</p>}
+    {!!data?.risks.length && <p className={styles.hint}>关闭跟进不等于接受风险或放行；任务完成后风险也不会自动关闭。</p>}
     {notice && <p className={styles.notice} role="status">{notice}</p>}{error && <p className={styles.error} role="alert">{error}</p>}
     {!data && !readError && !denied && <p role="status">正在加载…</p>}
     {readError && <p className={styles.error} role="alert">风险加载失败：{readError}。请刷新重试。</p>}

@@ -14,7 +14,17 @@ from pdos_next.domain.categories.preproject.access import human, member
 from pdos_next.domain.projects.models import PlanRevision, ProjectTask
 
 from . import g0_sources, owner, plan_sources, rules
-from .constants import ACCEPT, ASSIGN, COMMIT, CREATE, REVIEW, REVISE, STATUS, TASK_OPERATIONS
+from .constants import (
+    ACCEPT,
+    ASSIGN,
+    COMMIT,
+    CREATE,
+    REVIEW,
+    REVISE,
+    STATUS,
+    STEP_BACK,
+    TASK_OPERATIONS,
+)
 from .models import (
     ProjectStatusUpdate,
     WorkCommitmentCurrent,
@@ -136,6 +146,37 @@ def _assignment_member(s, ctx, command, identity):
     if grant is None or (grant.expires_at is not None and grant.expires_at <= now()):
         grant = grants[identity] = member(s, ctx, identity)
     return grant
+
+
+def _last_step(s, ctx, task_row):
+    """P250 / D816: the task's newest step and the version before it, for `step_back`.
+
+    Returns (operation, actor, body before the step). Taking back an acceptance is refused while
+    the person's own commitment on this task still stands: it promises from an accepted task.
+    """
+    if task_row is None or task_row.previous_id is None:
+        return None
+    before = s.scalar(
+        select(WorkTaskVersion).where(
+            WorkTaskVersion.tenant_id == ctx.tenant_id,
+            WorkTaskVersion.id == task_row.previous_id,
+        )
+    )
+    if before is None:
+        return None
+    if before.state not in {"accepted", "in_progress"}:
+        promised = s.scalar(
+            select(WorkCommitmentCurrent.series_id).where(
+                WorkCommitmentCurrent.tenant_id == ctx.tenant_id,
+                WorkCommitmentCurrent.task_id == task_row.task_id,
+            ).limit(1)
+        )
+        rules.require(
+            promised is None,
+            "这项任务已有本人的个人承诺，先调整或撤回承诺，再撤回承接。",
+            "VERSION_CONFLICT",
+        )
+    return task_row.operation, task_row.actor_id, before.body
 
 
 def validate(s, ctx, command, product, payload):
@@ -395,6 +436,13 @@ def validate(s, ctx, command, product, payload):
         from .changes import authorize
 
         consented = authorize(s, ctx, project, command, payload)
+    elif command.operation == ASSIGN and not automated and ctx.requester_id == project.owner_id:
+        # P253 step 4: the project owner reassigns a started task directly; the previous
+        # assignee is told (notify.after_task). No change request round trip any more.
+        consented = True
+    step = None
+    if command.operation == REVISE and payload.action == STEP_BACK:
+        step = _last_step(s, ctx, task_row)
     if command.operation in TASK_OPERATIONS:
         previous = task_row
         plan = rules.transition(
@@ -406,6 +454,7 @@ def validate(s, ctx, command, product, payload):
             task_id=uuid4(),
             recorded_by=ctx.actor_id,
             consented=consented,
+            step=step,
         )
         if command.operation == REVISE:
             from .merge import prepare as prepare_merge
@@ -461,7 +510,7 @@ def validate(s, ctx, command, product, payload):
     else:
         rules.require(
             command.operation == STATUS and ctx.requester_id == project.owner_id,
-            "具名项目状态更新由本项目负责人发布。",
+            "具名项目周报由本项目负责人发布。",
             "FORBIDDEN_SCOPE",
             403,
         )

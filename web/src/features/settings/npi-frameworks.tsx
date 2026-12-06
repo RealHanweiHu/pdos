@@ -34,6 +34,7 @@ type Reading = {
   presets?: FrameworkPreset[];
   builtin_attributes?: AttributeOption[];
   roles?: RoleOption[];
+  recommended?: { key: string; name: string; reason: string; matched: string[] } | null;
 };
 const kindNames: Record<Kind, string> = { new_product: "新品", derivative: "派生" };
 type Command = {
@@ -272,13 +273,14 @@ export function NpiFrameworkSettings({ api, categoryId, principalId }: {
   const stageFreezePoints = currentStage ? doc.freeze_points.filter(fp => fp.stage === currentStage.key) : [];
   const stageBlueprints = currentStage ? doc.task_blueprints.filter(bp => bp.stage === currentStage.key) : [];
   const presets = reading?.presets ?? [];
-  const recommendedPreset = presets.find(p => p.name.includes("充气泵") || p.name.includes("开模")) ?? presets[0] ?? null;
+  // P254: the server's rule picks the preset from this category's own name and purpose.
+  const recommendedPreset = presets.find(p => p.key === reading?.recommended?.key) ?? presets[0] ?? null;
   const otherPresets = recommendedPreset ? presets.filter(p => p.key !== recommendedPreset.key) : [];
 
-  return <section className="space-y-4 pt-4" aria-label="NPI 框架设置">
+  return <section className="space-y-4 pt-4" aria-label="研发流程模板设置">
     <header className="flex flex-wrap items-center justify-between gap-2">
       <div>
-        <h2 className="font-semibold">品类 NPI 流程与框架</h2>
+        <h2 className="font-semibold">本品类研发流程模板</h2>
         <p className="text-xs text-muted-foreground">按品类定义阶段门禁、条件裁剪特征、红线成果与标准任务工期蓝图；立项后按框架自动排出计划，并按门禁逐级解锁。</p>
       </div>
       <Button size="sm" variant="outline" disabled={disabled} onClick={() => { setError(""); setAttempt(v => v + 1); }}>刷新框架</Button>
@@ -314,6 +316,7 @@ export function NpiFrameworkSettings({ api, categoryId, principalId }: {
               </span>
             </div>
             <p className="text-[13px] leading-relaxed text-muted-foreground">{recommendedPreset.description}</p>
+            {reading.recommended?.key === recommendedPreset.key && <p className="text-xs text-muted-foreground">小Pai 推荐：{reading.recommended.reason}</p>}
             <div className="flex flex-wrap gap-2 pt-1">
               <Button size="sm" disabled={disabled} onClick={() => void publishPresetNow(recommendedPreset)}>
                 {busy ? "正在发布…" : "发布这个流程"}

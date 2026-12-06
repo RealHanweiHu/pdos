@@ -45,7 +45,7 @@ def register_routes(app, engine, auth_dependency):
     def status_cadence(
         request: Request, product_id: UUID, project_id: UUID, ctx: Context = auth_dependency
     ):
-        """P34-6/P65: the cadence timing and "状态更新缺失", for anyone who sees the project."""
+        """P34-6/P65: the cadence timing and "项目周报缺失", for anyone who sees the project."""
         from .status_cadence import cadence_view
 
         _query(request, {"project_id"})

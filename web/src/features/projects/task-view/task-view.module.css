@@ -88,5 +88,6 @@
 :global(.dark) .stateIcon { --task-success: #4ade80; --task-warning: #fbbf24; }
 .stateIcon[data-state="accepted"], .stateIcon[data-state="in_progress"] { color: var(--primary); }
 .stateIcon[data-state="submitted"] { color: var(--task-warning); }
+.stateIcon[data-state="blocked"] { color: var(--task-danger, var(--danger, #dc2626)); }
 .stateIcon[data-state="completed"] { color: var(--task-success); }
 .stateIcon[data-state="cancelled"] { color: var(--text-tertiary); opacity: .8; }

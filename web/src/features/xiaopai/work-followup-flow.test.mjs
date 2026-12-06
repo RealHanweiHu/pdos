@@ -142,7 +142,7 @@ test("task creation and selected-person assignment use their original independen
     assert.match(ui.text(), /执行人：资料执行人；成果接收人：项目负责人/);
     assert.ok(p.calls.some(value => value.route.endsWith("/commands/preview")));
     await ui.click("确认分派"); assert.equal(p.count(), 2);
-    assert.match(ui.text(), /已分派，待本人承接/);
+    assert.match(ui.text(), /当前状态：待开始/);
     const assigned = p.calls.filter(value => value.route.endsWith("/commands"))[1].body;
     assert.equal(assigned.operation, "work.task.assign"); assert.equal(assigned.payload.assignee_id, peer);
     assert.equal(assigned.payload.recipient_id, principal); assert.equal(assigned.payload.promised_at, undefined);

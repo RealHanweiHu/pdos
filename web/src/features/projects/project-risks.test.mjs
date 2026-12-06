@@ -46,7 +46,7 @@ test("risk read failure remains a failure; only an actual empty response renders
 });
 test("task completion and original due date do not imply risk closure or personal commitment", async t => {
   const env = environment(t), value = view(); value.risks.push({ ...structuredClone(value.risks[0]), id: id(40), responsible_id: id(41), can_record: false }); await ready(env, value);
-  assert.match(env.html(), /任务已验收/); assert.match(env.html(), /跟进中/); assert.match(env.html(), /跟进期限/); assert.match(env.html(), /任务验收后风险也不会自动关闭/); assert.match(env.html(), /关闭跟进不等于接受风险或放行/);
+  assert.match(env.html(), /已完成/); assert.match(env.html(), /跟进中/); assert.match(env.html(), /跟进期限/); assert.match(env.html(), /任务完成后风险也不会自动关闭/); assert.match(env.html(), /关闭跟进不等于接受风险或放行/);
   assert.equal(nodes(env.tree(), node => words(node.props?.children) === "关闭跟进" && typeof node.props?.onClick === "function").length, 1); assert.ok(env.calls.every(call => call.body === undefined));
 });
 test("unknown and blocked facts stay visible and cannot become editable open records", async t => {

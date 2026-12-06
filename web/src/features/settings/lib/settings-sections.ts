@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 export function settingsSections(administrator: boolean): { group: string; items: (readonly [string, string])[] }[] {
   return [
     { group: "我自己", items: [["preferences", "个人偏好"]] },
-    { group: "工作区", items: [...(administrator ? [["accounts", "账户与邀请"] as const] : []), ["members", "成员与范围"], ["roles", "项目角色"], ["calendar", "工作日历"], ["frameworks", "NPI 框架"], ["pai", "小Pai与模型"], ["integrations", "集成与治理"]] },
+    { group: "工作区", items: [...(administrator ? [["accounts", "账户与邀请"] as const] : []), ["members", "成员与范围"], ["roles", "项目角色"], ["calendar", "工作日历"], ["frameworks", "研发流程模板"], ["pai", "小Pai与模型"], ["integrations", "集成与治理"]] },
   ];
 }
 /** The open section lives in the URL (`?settings=`), so the sidebar and the page stay in step and a reload keeps it. */

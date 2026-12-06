@@ -178,7 +178,7 @@ test("workspace retains Build and commitments, separates maturity, and all execu
   assert.equal(overview.props.api, props.api); assert.equal(overview.props.readVersion, 3); assert.equal(overview.props.principalId, "me");
   overview.props.onOpen("plan", "commitments"); tree = component.render();
   assert.equal(elements(tree, e => e.props?.id === "project-tab-plan")[0].props["aria-selected"], true);
-  assert.equal(elements(tree, e => e.type === "button" && e.props["aria-pressed"] === true && e.props.children === "承诺与外部等待").length, 1);
+  assert.equal(elements(tree, e => e.type === "button" && e.props["aria-pressed"] === true && e.props.children === "外部等待与风险").length, 1);
   overview.props.onOpen("unknown-view"); tree = component.render();
   assert.equal(elements(tree, e => e.props?.id === "project-tab-tasks")[0].props["aria-selected"], true);
   for (const anchor of elements(tree, e => e.type === "a")) {
@@ -197,7 +197,7 @@ test("one real activity stream occupies the overview main column and leaves when
   const overview = elements(tree, e => e.type?.name === "ProjectOverviewView")[0];
   assert.equal(elements(overview.props.children, e => e.type === ProjectActivity).length, 1);
   overview.props.onWriteUpdate(); tree = component.render();
-  assert.equal(elements(tree, e => e.props?.["aria-label"] === "写项目状态更新").length, 1);
+  assert.equal(elements(tree, e => e.props?.["aria-label"] === "写项目周报").length, 1);
   assert.equal(activity[0].props.api, props.api); assert.equal(activity[0].props.readVersion, 5); assert.deepEqual(activity[0].props.scope, { categoryId: "cat", productId: "model", projectId: "one", principalId: "me" });
   assert.doesNotMatch(markup(tree), /项目已建立|更早的更新可进入工作与计划查看/);
   elements(tree, e => e.props?.id === "project-tab-plan")[0].props.onClick(); tree = component.render(); assert.equal(elements(tree, e => e.type === ProjectActivity).length, 0);
@@ -289,7 +289,7 @@ test("plan milestones tab does not eagerly mount ProjectWork until commitments o
   let tree = component.render();
   assert.equal(elements(tree, e => e.type?.name === "ConnectedProjectPlanning").length, 1);
   assert.equal(elements(tree, e => e.type?.name === "ProjectWork").length, 0);
-  elements(tree, e => e.type === "button" && e.props.children === "承诺与外部等待")[0].props.onClick();
+  elements(tree, e => e.type === "button" && e.props.children === "外部等待与风险")[0].props.onClick();
   tree = component.render();
   assert.equal(elements(tree, e => e.type?.name === "ProjectWork" && e.props.planSection === "commitments").length, 1);
   // Switching back to milestones retains ProjectWork without losing state.

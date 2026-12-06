@@ -41,6 +41,18 @@ def open_lane(s, ctx, payload):
         handover.open_lane(s, ctx, payload.project_id, "work_task", task.id)
 
 
+def _previous(s, ctx, row):
+    from .models import WorkTaskVersion
+
+    if not getattr(row, "previous_id", None):
+        return None
+    return s.scalar(
+        select(WorkTaskVersion).where(
+            WorkTaskVersion.tenant_id == ctx.tenant_id, WorkTaskVersion.id == row.previous_id
+        )
+    )
+
+
 def after_task(s, ctx, operation, row):
     project_id, task_id = row.project_id, row.task_id
     body = row.body or {}
@@ -118,6 +130,27 @@ def after_task(s, ctx, operation, row):
                 latest=latest,
             )
         exclude.append(assignee)
+        # P253 step 4: a started task reassigned straight away tells the person it left.
+        previous = _previous(s, ctx, row)
+        before = (previous.body or {}).get("assignee_id") if previous is not None else None
+        if (
+            previous is not None
+            and previous.state in {"accepted", "in_progress"}
+            and before
+            and UUID(before) != assignee
+        ):
+            notifications.emit(
+                s,
+                ctx,
+                UUID(before),
+                "follow",
+                "task.reassigned",
+                project_id=project_id,
+                kind="work_task",
+                subject_id=task_id,
+                latest=latest,
+            )
+            exclude.append(UUID(before))
     if operation == SUBMIT and recipient:
         notifications.follow(s, ctx, recipient, "work_task", task_id, project_id, "assigned")
         notifications.emit(

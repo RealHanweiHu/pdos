@@ -243,7 +243,8 @@ def test_personal_work_read_aggregates_tasks_promises_attention_and_isolates_pee
         revision=submitted_prop["revision"],
     )
 
-    # Peer sees active tasks (t1 + t3), receive (t2), commitments (t1), and decide (G0).
+    # Peer sees active tasks (t1 + t3), receive (t2), and decide (G0); P253 step 3: no
+    # promise buckets any more.
     peer_all = peer_port.call(peer_scope, {})
     assert peer_all["principal_id"] == str(work.setup.peer)
     assert peer_all["summary"]["tasks"] == 2
@@ -253,22 +254,17 @@ def test_personal_work_read_aggregates_tasks_promises_attention_and_isolates_pee
     }
     assert peer_all["summary"]["receive"] == 1
     assert peer_all["buckets"]["receive"]["items"][0]["source"]["id"] == str(t2_id)
-    assert peer_all["summary"]["commitments"] == 1
-    assert peer_all["buckets"]["commitments"]["items"][0]["task"]["id"] == str(t1_id)
-    assert peer_all["summary"]["received"] == 0
+    assert "commitments" not in peer_all["summary"] and "received" not in peer_all["summary"]
     assert peer_all["summary"]["decide"] == 1
     assert peer_all["buckets"]["decide"]["items"][0]["source"]["id"] == prop_id
     assert peer_all["private_items_excluded"] is False
 
-    # Human sees only own queues (received t1, verify t3), never peer's tasks or G0 reviews.
+    # Human sees only own queues (verify t3), never peer's tasks or G0 reviews.
     human_scope, human_port = _open_run(work, requester_id=work.setup.human)
     human_all = human_port.call(human_scope, {})
     assert human_all["principal_id"] == str(work.setup.human)
     assert human_all["summary"]["tasks"] == 0
     assert human_all["summary"]["receive"] == 0
-    assert human_all["summary"]["commitments"] == 0
-    assert human_all["summary"]["received"] == 1
-    assert human_all["buckets"]["received"]["items"][0]["task"]["id"] == str(t1_id)
     assert human_all["summary"]["verify"] == 1
     assert human_all["buckets"]["verify"]["items"][0]["source"]["id"] == str(t3_id)
     assert human_all["summary"]["decide"] == 0
@@ -285,8 +281,8 @@ def test_personal_work_read_aggregates_tasks_promises_attention_and_isolates_pee
     }
     assert set(human_all["overview"]["counts"]) == {"decide", "do", "wait", "late"}
     assert human_all["overview"]["kinds"] == page["kinds"]
-    assert page["kinds"]["verify"] == 1 and page["kinds"]["received"] == 1
-    assert page["counts"]["do"] == 1 and page["counts"]["wait"] == 1
+    assert page["kinds"]["verify"] == 1 and page["kinds"]["received"] == 0
+    assert page["counts"]["do"] == 1 and page["counts"]["wait"] == 0
     assert page["counts"]["reminder"] == 1
     assert [item["id"] for item in human_all["projects"]["items"]] == [
         item["id"] for item in page["projects"]

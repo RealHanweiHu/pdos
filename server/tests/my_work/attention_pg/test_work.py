@@ -89,7 +89,7 @@ def test_actual_task_receipt_and_promise_fulfillment_disappear_independently(wor
     assert page(work, "receive")["total_records"] == 0
     accepted = step(ACCEPT, task=fulfillment._task_ref(assigned), actor=work.setup.peer)
     assert page(work, "receive", actor=work.setup.peer)["total_records"] == 0
-    promised = step(
+    step(
         COMMIT,
         task=fulfillment._task_ref(accepted),
         actor=work.setup.peer,
@@ -109,8 +109,9 @@ def test_actual_task_receipt_and_promise_fulfillment_disappear_independently(wor
     assert doing["counts"]["do"] == 1 and doing["kinds"]["commitment"] == 0
     assert [row["kind"] for row in doing["boards"]["do"]] == ["task"]
     assert doing["boards"]["do"][0]["key"].startswith("task:")
+    # P253 step 3: what someone once promised me is no longer listed as something I wait on.
     waiting = board(work, work.setup.human)
-    assert waiting["kinds"]["received"] == 1 and waiting["counts"]["wait"] == 1
+    assert waiting["kinds"]["received"] == 0 and waiting["counts"]["wait"] == 0
     # A second submitted task keeps two things in the recipient's queue for the cursor checks.
     other = step(
         CREATE,
@@ -170,31 +171,17 @@ def test_actual_task_receipt_and_promise_fulfillment_disappear_independently(wor
     assert rest["total_records"] == 2 and rest["next_cursor"] is None
     assert len({current["items"][0]["id"], rest["items"][0]["id"]}) == 2
     page(work, "receive", cursor=current["next_cursor"], status=422)
-    completed = step(
+    step(
         REVIEW,
         task=fulfillment._task_ref(submitted),
         decision="accepted",
         **flow.clock_fields(),
         checks=fulfillment._checks("drawing"),
     )
-    # Once the task is decided, the promise on it is what remains to be reviewed.
+    # P253 step 3: once the task is decided nothing about the old promise remains to review.
     pending = page(work, "verify")
-    assert pending["total_records"] == 2
-    (review,) = [item for item in pending["items"] if item["kind"] == "promise_review"]
-    assert review["source"]["version_id"] == promised["subject_id"]
-    assert review["due_at"] is None
-    # The promise is mine to review, so it is not also something I wait on.
+    assert [item["kind"] for item in pending["items"]] == ["task"]
     assert board(work, work.setup.human)["kinds"]["received"] == 0
-    fulfillment._save(
-        work,
-        fulfillment._declaration(
-            work,
-            fulfillment._ref(promised),
-            fulfillment._task_ref(completed),
-            fulfillment._ref(submitted),
-            checks=fulfillment._checks("drawing"),
-        ),
-    )
     assert [item["kind"] for item in page(work, "verify")["items"]] == ["task"]
     page(work, "verify", cursor=current["next_cursor"], status=403)
 

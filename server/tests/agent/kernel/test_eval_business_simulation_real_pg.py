@@ -620,7 +620,7 @@ def _scenarios(w: dict) -> list[dict]:
             "sources": [{"artifact_id": w["intake_artifact_id"], "expected_revision": 1}],
             "goal": (
                 "请读取当前项目的任务进展、外部等待、供方承诺现状以及本次绑定的晨会纪要原件，"
-                "加载工作管理技能并引用该晨会原件起草一条本周项目状态更新（含整体进展摘要与当前待关注事项），"
+                "加载工作管理技能并引用该晨会原件起草一条本周项目周报（含整体进展摘要与当前待关注事项），"
                 "生成周报候选供我确认。"
             ),
             "expect_decision_operation": "work.status_update.create",

@@ -215,3 +215,35 @@ test("swimlanes on 待我处理 include waiting Xiaopai decision runs instead of
   swimlanes.props.lanes[0].items[0].onOpen();
   assert.deepEqual(opened, [[waitingRun.run_id, ""]]);
 });
+
+test("P252: the weekly status prompt opens the project's drafted status-update editor", () => {
+  const { personalAttentionHref } = load(path.join(directory, "lib", "personal-attention.ts"));
+  const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+  const href = personalAttentionHref({ kind: "status_update_due", target: "project", source: { id: id(3) }, category: { id: id(1) }, project: { id: id(3), name: "合成项目" }, details: { view: "updates" } });
+  const query = new URLSearchParams(href.split("?")[1]);
+  assert.equal(query.get("area"), "cockpit");
+  assert.equal(query.get("project"), id(3));
+  assert.equal(query.get("panel"), "status_update");
+  assert.equal(query.get("projectView"), null);
+});
+
+test("P253: due-date reminders open the task itself", () => {
+  const { personalAttentionHref } = load(path.join(directory, "lib", "personal-attention.ts"));
+  const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+  for (const kind of ["my_task_due", "task_overdue"]) {
+    const href = personalAttentionHref({ kind, target: "project", source: { id: id(7) }, category: { id: id(1) }, project: { id: id(3), name: "合成项目" }, details: { view: "tasks" } });
+    const query = new URLSearchParams(href.split("?")[1]);
+    assert.equal(query.get("projectView"), "tasks");
+    assert.equal(query.get("task"), id(7));
+  }
+});
+
+test("P254: a category without a process template opens its template settings", () => {
+  const { personalAttentionHref } = load(path.join(directory, "lib", "personal-attention.ts"));
+  const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+  const href = personalAttentionHref({ kind: "process_template_missing", target: "category", source: { id: id(1) }, category: { id: id(1), name: "便携充气泵" }, project: null, details: { view: "process_template" } });
+  const query = new URLSearchParams(href.split("?")[1]);
+  assert.equal(query.get("area"), "settings");
+  assert.equal(query.get("settings"), "frameworks");
+  assert.equal(query.get("category"), id(1));
+});

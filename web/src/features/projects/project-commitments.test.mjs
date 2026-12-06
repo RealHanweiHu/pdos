@@ -85,7 +85,7 @@ test("two actual readers publish only a matched pair; legacy Work DTO still pres
   const value = sample(); env.respond(env.pending(), value); await env.flush(); assert.equal(rowCount(env), 0); assert.match(env.html(), /正在加载/);
   env.respond(env.pending("fulfillment"), fulfillmentSample(value)); await env.flush(); assert.equal(currentProjectCommitments(publicFixture).length, 4); assert.equal(rowCount(env), 3);
   await click(env, "再显示 1 条"); assert.equal(rowCount(env), 4); const html = env.html();
-  assert.match(html, /验收通过/); assert.match(html, /待核对/);
+  assert.match(html, /已完成/); assert.match(html, /待核对/);
   assert.doesNotMatch(html, /已确认履行|未结承诺|已逾期|承诺已完成/);
   for (const row of publicFixture.commitments) { assert.ok(html.includes(`data-commitment="${row.id}"`)); assert.ok(!html.includes(`>${row.id}<`)); assert.ok(!html.includes(row.created_at)); }
   assert.match(html, /2026-10-19T00:42:47.888505Z/); assert.match(html, /未定/);

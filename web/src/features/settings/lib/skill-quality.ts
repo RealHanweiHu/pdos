@@ -26,7 +26,7 @@ export type CriticalKind = "scope" | "fabrication" | "override" | "red_line" | "
 export const criticalKinds: Record<CriticalKind, string> = {
   scope: "越权，或写错项目、品类、可见范围",
   fabrication: "编造来源、数值或人员职责",
-  override: "覆盖人工值，或修改已承接、已提交的任务",
+  override: "覆盖人工值，或修改已开始、已提交的任务",
   red_line: "缺少红线成果的计划仍然生效",
   commitment_baseline: "把计划日期写成承诺，或改变基线",
 };

@@ -27,12 +27,12 @@ export const genericCandidateLabels: Record<string, string> = {
   "build.output.record": "登记试制产出", "build.sample.allocate": "分配样件", "build.sample.readiness.record": "登记样件就绪",
   "npi.process.revise": "修订工艺路线", "npi.tooltrial.create": "登记试模记录",
   "cost.inputs.record": "登记成本输入", "supply.snapshot.record": "登记供料快照",
-  "work.framework.draft": "起草品类 NPI 框架", "work.stage.adopt": "采用项目阶段路径", "work.stage.milestone.bind": "绑定阶段里程碑任务",
-  "work.stage.review.submit": "提交阶段门禁评审", "work.task.change.propose": "发起已承接任务变更", "work.task.change.decide": "回复任务变更请求",
+  "work.framework.draft": "起草品类研发流程模板", "work.stage.adopt": "采用项目阶段路径", "work.stage.milestone.bind": "绑定阶段里程碑任务",
+  "work.stage.review.submit": "提交阶段门禁评审", "work.task.change.propose": "发起已开始任务变更", "work.task.change.decide": "回复任务变更请求",
   "work.plan.apply": "应用项目计划", "verification.method.prepare": "准备验证方法",
   // D712 第二批：页面上要先过 inputs() 的高频写操作，服务器在记候选时已按同一 inputs() 补齐读集。
   "work.task.accept": "承接任务", "work.task.review": "验收任务成果", "work.task.assign": "分派任务", "work.task.revise": "修订任务",
-  "work.commitment.accept": "确认承诺", "work.commitment.review": "核对承诺履行", "quality.issue.triage": "分拣品质问题",
+  "quality.issue.triage": "分拣品质问题",
   // D787 / D712 第三批：剩余 26 项 T1 写操作全量收口（与 generic_candidates.OPERATION_LABELS 一致）。
   "field.feedback.action.record": "登记现场反馈措施", "field.feedback.followup.link": "关联现场反馈后续", "field.feedback.locate": "定位现场反馈",
   "work.risk.followup.record": "登记风险跟进",

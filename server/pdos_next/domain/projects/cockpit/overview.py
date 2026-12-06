@@ -124,15 +124,12 @@ def _health(gov, at):
         for check in checks
         if check["state"] != "READY"
     ]
-    overdue = [
-        c["id"]
-        for c in gov["commitments"]
-        if not c["fulfilled"] and rules.overdue(at, c["promised_at"])
-    ]
+    # P253 step 3: lateness is open tasks past their due date (own, else once-promised).
+    overdue = [item["task_id"] for item in gov.get("overdue_tasks") or ()]
     health["basis"] = {
         "gate_state": gov["gate"]["state"],
         "conditions": basis,
-        "overdue_commitments": overdue,
+        "overdue_tasks": overdue,
         "review_pending": bool(gov["gate"].get("review_current")),
         "stage_adopted": bool(gov["stages"]),
     }
@@ -497,7 +494,7 @@ def overview(s, ctx, product_id, project_id):
                     "receive",
                     "task_assigned",
                     task["title"],
-                    "任务已分派，等待承接人承接。",
+                    "任务已分派，等待执行人承接。",
                     people(task["assignee_id"]),
                     view="tasks",
                     source=source,
@@ -537,9 +534,9 @@ def overview(s, ctx, product_id, project_id):
         for person in responsible:
             actions.append(
                 _action(
-                    "decide", "task_change", "已承接任务变更待办理",
-                    "全部承接人已确认，请负责人应用。" if change["state"] == "ready"
-                    else "请受影响的承接人核对固定范围。", person,
+                    "decide", "task_change", "已开始任务变更待办理",
+                    "全部执行人已确认，请负责人应用。" if change["state"] == "ready"
+                    else "请受影响的执行人核对固定范围。", person,
                     view="tasks", source={"type": "work_task_change", "id": change["id"],
                                           "revision": change["revision"]},
                 )
@@ -686,7 +683,7 @@ def overview(s, ctx, product_id, project_id):
             ],
             "vacant_roles": [names.get(key, key) for key in team["vacant_roles"]],
             "roles_without_lead": [names.get(key, key) for key in team["roles_without_lead"]],
-            "load_note": "负载按本项目中承接人未完成的任务计数；工时未知，不合计。",
+            "load_note": "负载按本项目中执行人未完成的任务计数；工时未知，不合计。",
         }
 
     updates = work.get("updates", []) if work.get("available") is not False else []
@@ -719,8 +716,8 @@ def overview(s, ctx, product_id, project_id):
             _action(
                 "decide",
                 "status_update_missing",
-                "项目状态更新缺失",
-                "已过设定周期的发布宽限期（1 个工作日），请确认起草候选或具名发布状态更新。",
+                "项目周报缺失",
+                "已过设定周期的发布宽限期（1 个工作日），请确认起草候选或具名发布项目周报。",
                 owner,
                 due_at=cadence_info.get("missing_since"),
                 view="tasks",

@@ -113,24 +113,24 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
       <div className={own.statusTop}>
         <span className={own.status} data-tone={health ? healthTone(health.state) : "neutral"}><i aria-hidden="true"/>{health?.label ?? "健康度暂不可读"}</span>
         {latest && <span className={own.byline}>{who(latest.actor, principalId, latest.actor?.id)} · {dateText(latest.created_at)}</span>}
-        <Button className={own.writeUpdate} size="sm" variant="ghost" onClick={onWriteUpdate}><PencilSimpleLine aria-hidden="true"/>写状态更新</Button>
+        <Button className={own.writeUpdate} size="sm" variant="ghost" onClick={onWriteUpdate}><PencilSimpleLine aria-hidden="true"/>写项目周报</Button>
       </div>
       <h2 className={own.headline}>{headline}</h2>
       {launchSlipDays > 0
         ? <p role="status" className={own.warn}>上市窗口冲突：计划预测完工（{dateText(forecastIso)}）晚于目标上市窗口（{dateText(launchIso)}），超出 {launchSlipDays} 天</p>
         : launchIso && <Quiet>目标上市窗口：{dateText(launchIso)}{forecastIso ? ` · 计划预测完工：${dateText(forecastIso)}` : ""}</Quiet>}
-      {!latest && <Quiet>{available(data.status_update.cycle) && data.status_update.cycle.configured ? "本周期尚未发布状态更新" : "还没有状态更新（尚未设定更新周期，不计入周期缺失）"}</Quiet>}
+      {!latest && <Quiet>{available(data.status_update.cycle) && data.status_update.cycle.configured ? "本周期尚未发布项目周报" : "还没有项目周报（尚未设定更新周期，不计入周期缺失）"}</Quiet>}
       {available(data.status_update.cycle) && data.status_update.cycle.cadence && (
         data.status_update.cycle.cadence.missing
-          ? <p role="status" className={own.warn}>状态更新缺失（已过宽限期 {dateText(data.status_update.cycle.cadence.missing_since)}）</p>
+          ? <p role="status" className={own.warn}>项目周报缺失（已过宽限期 {dateText(data.status_update.cycle.cadence.missing_since)}）</p>
           : data.status_update.cycle.cadence.status === "awaiting_publication"
-            ? <Quiet>本期状态更新待发布（截止 {dateText(data.status_update.cycle.cadence.current_deadline_at)}）</Quiet>
+            ? <Quiet>本期项目周报待发布（截止 {dateText(data.status_update.cycle.cadence.current_deadline_at)}）</Quiet>
             : data.status_update.cycle.cadence.next_slot_at
-              ? <Quiet>下次状态更新起草：{dateText(data.status_update.cycle.cadence.next_slot_at)}</Quiet>
+              ? <Quiet>下次项目周报起草：{dateText(data.status_update.cycle.cadence.next_slot_at)}</Quiet>
               : null
       )}
-      {health && (health.basis.review_pending || !!health.basis.overdue_commitments.length || !!health.basis.conditions.length) && <details className={own.basis}><summary>健康度依据</summary>
-        {(health.basis.review_pending || !!health.basis.overdue_commitments.length) && <p>{[health.basis.review_pending && "阶段评审待决定", health.basis.overdue_commitments.length && `逾期承诺 ${health.basis.overdue_commitments.length} 项`].filter(Boolean).join("；")}</p>}
+      {health && (health.basis.review_pending || !!health.basis.overdue_tasks.length || !!health.basis.conditions.length) && <details className={own.basis}><summary>健康度依据</summary>
+        {(health.basis.review_pending || !!health.basis.overdue_tasks.length) && <p>{[health.basis.review_pending && "阶段评审待决定", health.basis.overdue_tasks.length && `逾期任务 ${health.basis.overdue_tasks.length} 项`].filter(Boolean).join("；")}</p>}
         {!!health.basis.conditions.length && <ul>{health.basis.conditions.map(c => <li key={c.key}>{c.label}：{conditionStateLabel[c.state] ?? c.state}</li>)}</ul>}
       </details>}
     </section>

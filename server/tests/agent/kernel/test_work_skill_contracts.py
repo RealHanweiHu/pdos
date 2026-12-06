@@ -19,7 +19,11 @@ from pdos_next.core.contracts import PAYLOADS
 from pdos_next.domain.quality.execution.evidence import POSITION
 from pdos_next.errors import DomainError
 
-WORK = {name for name in PAYLOADS if name.startswith("work.")}
+# P253 step 3: the retired internal-commitment commands stay human-only, outside the skill.
+WORK = {
+    name for name in PAYLOADS
+    if name.startswith("work.") and name not in {"work.commitment.accept", "work.commitment.review"}
+}
 
 
 @pytest.fixture
@@ -130,7 +134,7 @@ def test_work_group_loading_is_monotonic_and_takes_effect_on_next_model_call(loa
     }
     visible = [{item["name"] for item in tools} for _, tools in host.prefixes]
     assert visible[0] == visible[1] == current
-    assert len(loaded.group_by_tool) == 25 and set(loaded.group_by_tool.values()) == set(groups)
+    assert len(loaded.group_by_tool) == 23 and set(loaded.group_by_tool.values()) == set(groups)
     for index, group in enumerate(groups, start=2):
         current.update(name for name, owner in loaded.group_by_tool.items() if owner == group)
         assert visible[index] == current

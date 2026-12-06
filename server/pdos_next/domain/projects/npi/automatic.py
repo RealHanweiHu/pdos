@@ -82,7 +82,7 @@ def require_own_unaccepted(session, ctx, project, task):
     if pending_reference(session, ctx.tenant_id, project.id, task.task_id, task.revision):
         needs_confirmation("此版任务正在具名变更核对中，请由负责人办理原请求。")
     if task.state not in {"proposed", "assigned"}:
-        needs_confirmation("任务已经承接，请由承接人本人确认范围或日期变更。")
+        needs_confirmation("任务已经承接，请由执行人本人确认范围或日期变更。")
     created = session.scalar(
         select(WorkTaskVersion).where(
             WorkTaskVersion.tenant_id == project.tenant_id,

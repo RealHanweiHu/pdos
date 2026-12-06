@@ -11,6 +11,7 @@ from pdos_next.core import models
 from pdos_next.domain.my_work.views import _personal
 from pdos_next.domain.projects.fulfillment.models import WorkCommitmentReviewCurrent
 from pdos_next.domain.projects.models import Project
+from pdos_next.domain.projects.work import effective_due
 from pdos_next.domain.projects.work.models import (
     WorkCommitmentCurrent,
     WorkCommitmentVersion,
@@ -107,6 +108,8 @@ def _records(ctx, queue):
             task.body["revision"].astext.label("snapshot_revision"),
             task.body["state"].astext.label("snapshot_state"),
             task.body["title"].astext.label("task_title"),
+            # P253 step 3: the task's effective due date (own, else its once-promised date).
+            effective_due.due_at(task).label("task_due_at"),
             body_assignee.label("assignee_id"),
             recipient_id.label("recipient_id"),
         )
@@ -393,6 +396,7 @@ def _entry(row, ctx, queue, as_of, names=None):
             "revision": row["task_revision"],
             "state": row["task_state"],
             "title": row["task_title"],
+            "due_at": _aware(row["task_due_at"]).isoformat() if row.get("task_due_at") else None,
         },
         "assignee": assignee,
         "recipient": recipient,

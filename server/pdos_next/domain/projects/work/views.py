@@ -83,6 +83,7 @@ def task_view(row, history):
             link.model_dump(mode="json") for link in snapshot.merged_outcome_links
         ],
         "sources": row.sources,
+        "due_at": snapshot.due_at.isoformat() if snapshot.due_at else None,
         "actual_start": _time(snapshot.actual_start),
         "submission": None
         if snapshot.submission is None
@@ -190,6 +191,91 @@ def _assignment_roles(s, ctx, project_id, members, tasks):
     }
 
 
+def _blocked(s, ctx, pid, project_id, rows):
+    """P253 step 2: tasks held up by an open blocking external wait.
+
+    A wait is pinned to a step of the project plan (its milestone); every task carried out for
+    that step, in any plan revision, shows as blocked while the wait is open and blocking.
+    Read only, derived each time: no task fact changes when a wait opens or closes.
+    """
+    from pdos_next.domain.projects.external_wait.models import (
+        ExternalWaitCurrent,
+        ExternalWaitVersion,
+    )
+    from pdos_next.domain.projects.models import ProjectTask
+
+    waits = s.execute(
+        select(ExternalWaitVersion.wait_id, ExternalWaitVersion.body)
+        .join(
+            ExternalWaitCurrent,
+            (ExternalWaitCurrent.tenant_id == ExternalWaitVersion.tenant_id)
+            & (ExternalWaitCurrent.version_id == ExternalWaitVersion.id),
+        )
+        .where(
+            ExternalWaitCurrent.tenant_id == ctx.tenant_id,
+            ExternalWaitCurrent.product_id == pid,
+            ExternalWaitCurrent.project_id == project_id,
+            ExternalWaitCurrent.state == "open",
+        )
+    ).all()
+    pinned, linked = pinned_waits(waits)
+    if not pinned and not linked:
+        return {}
+    keys = (
+        dict(
+            s.execute(
+                select(ProjectTask.id, ProjectTask.key).where(
+                    ProjectTask.tenant_id == ctx.tenant_id,
+                    ProjectTask.project_id == project_id,
+                    ProjectTask.id.in_([UUID(value) for value in pinned]),
+                )
+            ).all()
+        )
+        if pinned
+        else {}
+    )
+    return match_blocked(pinned, {str(k): v for k, v in keys.items()}, rows, linked)
+
+
+def pinned_waits(waits):
+    """Open blocking waits: by the plan step (milestone id) and by the task they name."""
+    pinned, linked = {}, {}
+    for wait_id, body in waits:
+        body = body or {}
+        if not body.get("blocking"):
+            continue
+        found = {"wait_id": str(wait_id), "title": body.get("title")}
+        milestone = body.get("milestone") or {}
+        if milestone.get("id"):
+            pinned.setdefault(str(milestone["id"]), found)
+        task = body.get("task") or {}
+        if task.get("id"):
+            linked.setdefault(str(task["id"]), found)
+    return pinned, linked
+
+
+def match_blocked(pinned, plan_keys, rows, linked=None):
+    """Open tasks a blocking wait names, or that carry out a pinned plan step (by id or key)."""
+    linked = linked or {}
+    by_key = {
+        plan_keys[identity]: wait for identity, wait in pinned.items() if identity in plan_keys
+    }
+    blocked = {}
+    for row in rows:
+        if row is None or row.state in {"submitted", "completed", "cancelled"}:
+            continue
+        plan_task = (row.body or {}).get("plan_task") or {}
+        key = ((row.source_basis or {}).get("npi_plan_task") or {}).get("key")
+        found = (
+            linked.get(str(row.task_id))
+            or pinned.get(str(plan_task.get("id")))
+            or (by_key.get(key) if key else None)
+        )
+        if found:
+            blocked[str(row.task_id)] = found
+    return blocked
+
+
 def workspace(s, ctx, pid, project_id):
     from .g0_sources import workspace_items
 
@@ -294,6 +380,10 @@ def workspace(s, ctx, pid, project_id):
         ):
             verified_receipts[rec.id] = rec
 
+    blocked = _blocked(s, ctx, pid, project_id, current_rows)
+    from .effective_due import fallback_dates
+
+    promised = fallback_dates(s, ctx, pid, project_id, current_rows)
     tasks = []
     for row in current_rows:
         history = history_by_task.get(row.task_id, [])
@@ -311,6 +401,14 @@ def workspace(s, ctx, pid, project_id):
             {
                 **task_view(row, history),
                 "time_basis": times.get(str(row.task_id)),
+                "blocked": blocked.get(str(row.task_id)),
+                # P253 step 3: a task without its own due date shows its assignee's promised
+                # date as the due date; the first task edit makes it the task's own.
+                **(
+                    {"due_at": promised[row.task_id].isoformat(), "due_from": "commitment"}
+                    if row.task_id in promised and row.state != "cancelled"
+                    else {}
+                ),
                 **({"authorship": authorship} if authorship else {}),
             }
         )

@@ -368,6 +368,47 @@ def gate(s, ctx, pid, project, body, *, stage=None, reference=None, include_foll
     }
 
 
+def overdue_tasks(s, ctx, pid, project_id):
+    """P253 step 3: open tasks past their effective due date (own, else once-promised)."""
+    from sqlalchemy import func
+
+    from pdos_next.domain.projects.work.effective_due import due_at
+    from pdos_next.domain.projects.work.models import WorkTaskCurrent, WorkTaskVersion
+
+    due = due_at(WorkTaskVersion)
+    rows = s.execute(
+        select(
+            WorkTaskVersion.task_id,
+            WorkTaskVersion.body["title"].astext,
+            WorkTaskVersion.body["assignee_id"].astext,
+            due,
+        )
+        .select_from(WorkTaskCurrent)
+        .join(
+            WorkTaskVersion,
+            (WorkTaskVersion.tenant_id == WorkTaskCurrent.tenant_id)
+            & (WorkTaskVersion.id == WorkTaskCurrent.version_id),
+        )
+        .where(
+            WorkTaskCurrent.tenant_id == ctx.tenant_id,
+            WorkTaskCurrent.product_id == pid,
+            WorkTaskCurrent.project_id == project_id,
+            WorkTaskCurrent.state.in_(("assigned", "accepted", "in_progress")),
+            due < func.transaction_timestamp(),
+        )
+        .order_by(due, WorkTaskVersion.task_id)
+    ).all()
+    return [
+        {
+            "task_id": str(task_id),
+            "title": title,
+            "assignee_id": assignee,
+            "due_at": at.isoformat(),
+        }
+        for task_id, title, assignee, at in rows
+    ]
+
+
 def promise_facts(s, ctx, pid, project_id):
     from pdos_next.domain.projects.fulfillment.models import WorkCommitmentReviewCurrent
     from pdos_next.domain.projects.work.models import (
@@ -508,16 +549,8 @@ def view(s, ctx, pid, project_id, *, summary_only=False):
         else None
     )
     promises = promise_facts(s, ctx, pid, project.id)
-    from datetime import datetime
-
-    overdue = sum(
-        bool(
-            p["promised_at"]
-            and datetime.fromisoformat(p["promised_at"].replace("Z", "+00:00")) < now()
-            and not p["fulfilled"]
-        )
-        for p in promises
-    )
+    late_tasks = overdue_tasks(s, ctx, pid, project.id)
+    overdue = len(late_tasks)
     valid_review = bool(
         review
         and review["stage_id"] == result["stage_id"]
@@ -571,6 +604,8 @@ def view(s, ctx, pid, project_id, *, summary_only=False):
         timeline["actual"] = latest_decision.created_at.isoformat() if latest_decision else None
     summary = {
         "timeline": timeline,
+        # P253 step 3: what makes health "有风险" for lateness: open tasks past their date.
+        "overdue_tasks": late_tasks,
         "template": body["template"],
         "stages": [
             {

@@ -787,7 +787,7 @@ SOURCES = (
         "project_status_update",
         ("work.status_update.create",),
         "plan",
-        "具名项目状态更新",
+        "具名项目周报",
         columns={
             "summary": ProjectStatusUpdate.fact_summary,
             "next_steps": ProjectStatusUpdate.next_steps,
@@ -891,7 +891,7 @@ OPERATION_LABELS = MappingProxyType(
         "work.task.review": "验收了成果",
         "work.commitment.accept": "做出了承诺",
         "work.commitment.review": "核对了承诺",
-        "work.status_update.create": "发布了状态更新",
+        "work.status_update.create": "发布了项目周报",
         "work.risk.followup.record": "跟进了风险",
     }
 )

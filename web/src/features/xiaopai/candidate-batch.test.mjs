@@ -90,7 +90,7 @@ test("对话候选区：两项以上才出现一次核对入口，只有一项�
 
 const { refreshBatch, lapsedItems, mergeRetry } = load(path.join(directory, "candidate-batch.ts"));
 const { reviewChanges, refreshPreview, confirmationLapsed, previewLapsed } = load(path.join(directory, "preview-refresh.ts"));
-const { undoCommand, undoNote } = load(path.join(directory, "candidate-undo.tsx"));
+const { undoCommand, undoNote, taskUndoCommand } = load(path.join(directory, "candidate-undo.tsx"));
 const product = id(7);
 function intake(n, operation = "scope_note.observation.record", state = "pending") {
   const event = id(500 + n), sealed = `line:${n};quote_sha256:${"a".repeat(64)}`;
@@ -160,6 +160,18 @@ test("D713：只有项目观察有单条撤回命令（scope_note.retire，撤�
   assert.deepEqual(command.payload, { note: { id: id(801), revision: 1 }, action: "withdraw", reason: "保存后本人就地撤回" });
   assert.equal(undoCommand("scope_note.observation.record", { ...receipt, subject_revision: undefined }, category, product), null);
   assert.equal(undoCommand("work.external_wait.record", { ...receipt, operation: "work.external_wait.record" }, category, product), null);
+  // P250 / D816: a team memo saved on the person's own instruction has the same one undo.
+  const memo = undoCommand("scope_note.save", { ...receipt, operation: "scope_note.save" }, category, product);
+  assert.equal(memo.operation, "scope_note.retire"); assert.equal(memo.payload.action, "withdraw");
+  assert.equal(undoCommand("scope_note.save", receipt, category, product), null);
+  // P250 / D816: the person's own task accept/start steps back through work.task.revise.
+  const accepted = { id: id(810), operation: "work.task.accept", subject_type: "work_task", subject_id: id(811), subject_revision: 3, product_id: product, result: { task_id: id(812), project_id: id(8) } };
+  const back = taskUndoCommand("work.task.accept", accepted, category, 7);
+  assert.equal(back.operation, "work.task.revise"); assert.equal(back.expected_revision, 7); assert.equal(back.product_id, product);
+  assert.deepEqual(back.payload, { project_id: id(8), task: { id: id(812), revision: 3 }, action: "step_back", reason: "保存后本人就地撤回" });
+  assert.equal(taskUndoCommand("work.task.submit", { ...accepted, operation: "work.task.submit" }, category, 7), null);
+  assert.equal(taskUndoCommand("work.task.start", accepted, category, 7), null);
+  assert.equal(taskUndoCommand("work.task.accept", { ...accepted, result: {} }, category, 7), null);
   assert.match(undoNote("work.external_wait.record"), /不能单条撤回/);
   assert.match(undoNote("research.snapshot.register"), /不能单条撤回/);
 });

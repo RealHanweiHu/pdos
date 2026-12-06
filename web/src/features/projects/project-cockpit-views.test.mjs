@@ -55,17 +55,17 @@ function overview(changes = {}) {
     version: "project-overview/v1", as_of: "2026-11-09T08:00:00Z", rules: [{ id: "cockpit.actions", version: 1, text: "需要办理规则" }],
     project: { id: scope.projectId, revision: 1, name: "合成项目", status: "active", visibility: "category", owner: person(10, "合成负责人"), product: { id: scope.productId, name: "合成型号" } },
     stage: { available: true, reason: null, stages: [{ key: "concept", name: "概念", status: "passed" }, { key: "planning", name: "计划", status: "current" }], current: { key: "planning", name: "计划" }, completed: false },
-    health: { state: "pending_approval", label: "待批准", reason: "出口条件已具备，等待阶段决定", rule: { id: "project.health.pending_approval", version: 1 }, basis: { gate_state: "READY", conditions: [], overdue_commitments: [], review_pending: true, stage_adopted: true } },
+    health: { state: "pending_approval", label: "待批准", reason: "出口条件已具备，等待阶段决定", rule: { id: "project.health.pending_approval", version: 1 }, basis: { gate_state: "READY", conditions: [], overdue_tasks: [], review_pending: true, stage_adopted: true } },
     next_node: { name: "计划出口", times: { task_key: null, baseline: null, forecast: null, commitments: [], actual: null }, slip: { state: "unknown", reason: "关联门禁里程碑没有可读预测" }, exit_conditions: [{ key: "baseline", label: "当前计划的批准基线", state: "UNKNOWN", state_label: "未知" }], exit_outcomes: { available: false, label: "阶段节点未建", reason: "阶段节点与框架出口成果尚未建立（W6 ④ D36）" } },
     actions: { available: true, partial_reasons: [], items: [
       { kind: "decide", kind_label: "待决定", type: "stage_review", title: "阶段评审待决定：计划", reason: "只由项目负责人办理", responsible: person(10, "合成负责人"), due_at: null, target: { view: "gates", panel: null }, source: { type: "stage_review", id: null, revision: null } },
-      { kind: "receive", kind_label: "待接收", type: "task_assigned", title: "合成图纸交付", reason: "等待承接人承接", responsible: person(11, "合成承接人"), due_at: null, target: { view: "tasks", panel: null }, source: { type: "task", id: id(20), revision: 2 } },
+      { kind: "receive", kind_label: "待接收", type: "task_assigned", title: "合成图纸交付", reason: "等待执行人承接", responsible: person(11, "合成执行人"), due_at: null, target: { view: "tasks", panel: null }, source: { type: "task", id: id(20), revision: 2 } },
     ] },
     next_build: { available: true, build: null, not_started: 0, unavailable_count: 0 },
     key_commitments: [],
     risks: { risks: [], issues: unavailable("品质问题暂不可读"), overdue_waits: [], due_soon: [], window_days: 7 },
-    team: { available: true, members: [{ principal_id: id(10), name: "合成负责人", is_owner: true, roles: ["项目经理"], lead_roles: [], open_tasks: 0 }], vacant_roles: ["品质"], roles_without_lead: [], load_note: "负载按本项目中承接人未完成的任务计数；工时未知，不合计。" },
-    status_update: { latest: null, cycle: unavailable("状态更新周期尚未接入（由自动化规则提供）") },
+    team: { available: true, members: [{ principal_id: id(10), name: "合成负责人", is_owner: true, roles: ["项目经理"], lead_roles: [], open_tasks: 0 }], vacant_roles: ["品质"], roles_without_lead: [], load_note: "负载按本项目中执行人未完成的任务计数；工时未知，不合计。" },
+    status_update: { latest: null, cycle: unavailable("项目周报周期尚未接入（由自动化规则提供）") },
     agent_duty: { available: true, window_days: 7, items: [], total: 0, revocable: false, revocation_note: "当前这些写入不能按运行撤回。", counts_as_todo: false },
     ...changes,
   };
@@ -78,8 +78,8 @@ test("overview reads one scoped model and shows missing parts as text, never as 
   component.mount(); await tick(); const tree = component.render(); const html = markup(tree);
   assert.deepEqual(calls, [`v1/categories/${scope.categoryId}/products/${scope.productId}/projects/${scope.projectId}/overview`]);
   assert.doesNotMatch(html, /空缺 \d+ 个角色/);
-  for (const text of ["待批准", "阶段节点未建", "品质问题暂不可读", "还没有状态更新", "近 7 天没有改动", "合成承接人", "合成负责人（本人）"]) assert.ok(html.includes(text), text);
-  assert.doesNotMatch(html, /状态更新周期尚未接入|只读，不计入待办|P0\/P1 分级未建|计算规则/);
+  for (const text of ["待批准", "阶段节点未建", "品质问题暂不可读", "还没有项目周报", "近 7 天没有改动", "合成执行人", "合成负责人（本人）"]) assert.ok(html.includes(text), text);
+  assert.doesNotMatch(html, /项目周报周期尚未接入|只读，不计入待办|P0\/P1 分级未建|计算规则/);
   assert.doesNotMatch(html, /%|完成率|任务完成/);
   // 直接办理入口 locate the original record; the owner's own item says 去办理.
   const handles = elements(tree, e => e.type === "button" && e.props.className === "handle");
@@ -113,7 +113,7 @@ test("the weekly view uses the viewer's Monday and the cockpit snapshot time", (
   project.project.created_at = new Date(2026, 10, 9).toISOString();
   project.latest_update.created_at = asOf;
   assert.deepEqual(lib.weeklyProjectChanges([project], asOf).map(change => change.label),
-    ["最新状态更新", "立项"]);
+    ["最新项目周报", "立项"]);
   project.project.created_at = new Date(2026, 10, 8, 23, 59).toISOString();
   project.latest_update.created_at = new Date(2026, 10, 11, 14, 1).toISOString();
   assert.deepEqual(lib.weeklyProjectChanges([project], asOf), []);
@@ -242,7 +242,7 @@ test("live status_updates_missing and resource_conflicts filter cockpit rows and
   const ov = driver(ProjectOverviewView, { api: async () => model, scope, principalId: id(10), onOpen() {}, onWriteUpdate() {} });
   ov.render(); ov.mount(); await tick();
   const ovHtml = markup(ov.render());
-  assert.match(ovHtml, /状态更新缺失/);
+  assert.match(ovHtml, /项目周报缺失/);
   assert.doesNotMatch(ovHtml, /%|完成率|任务完成/);
 
   const rows = [
@@ -261,7 +261,7 @@ test("live status_updates_missing and resource_conflicts filter cockpit rows and
   mgr.render(); mgr.mount(); await tick();
   let tree = mgr.render();
   assert.equal(elements(tree, e => e.props?.className === "unavailable").length, 1); // agent_exceptions unavailable in this fixture
-  elements(tree, e => e.type === "button" && String(e.props.children).includes("状态更新缺失"))[0].props.onClick();
+  elements(tree, e => e.type === "button" && String(e.props.children).includes("项目周报缺失"))[0].props.onClick();
   tree = mgr.render();
   assert.equal(elements(tree, e => e.type?.name === "Row").length, 1);
   assert.match(markup(tree), /合成项目 3/);

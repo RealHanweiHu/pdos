@@ -412,7 +412,7 @@ def _pending_visible(session, ctx, run, command, event):
             fail(
                 "NAMED_DECISION_REQUIRED",
                 "owner_only",
-                "具名项目状态更新由项目负责人本人发布。",
+                "具名项目周报由项目负责人本人发布。",
                 403,
             )
         return {"title": command.payload["fact_summary"][:80]}

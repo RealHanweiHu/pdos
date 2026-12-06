@@ -16,7 +16,7 @@ type Command = {
 type Pending = { stage:"inputs"|"preview"|"execute";command:Command };
 type Prepared = { command:Command;review:Record<string,unknown>;expires_at:string };
 type Props = { api:ProjectWorkApi;scope:WorkScope;data:ProjectWorkView;disabled:boolean;onSaved:()=>void };
-const states = {pending:"待承接人确认",ready:"待负责人应用",returned:"已退回",withdrawn:"已撤回",invalid:"需重新提议",applied:"已应用"};
+const states = {pending:"待执行人确认",ready:"待负责人应用",returned:"已退回",withdrawn:"已撤回",invalid:"需重新提议",applied:"已应用"};
 const decisions:Record<string,string> = {accepted:"接受",returned:"退回",withdrawn:"撤回"};
 
 export function TaskChanges(props:Props) {
@@ -27,7 +27,8 @@ function Changes({api,scope,data,disabled,onSaved}:Props) {
   const transport=useMemo(()=>categoryTransport(scope.categoryId,api),[api,scope.categoryId]);
   const storageKey=`pdos:task-changes:${scope.principalId}:${scope.categoryId}:${scope.productId}:${scope.projectId}`;
   const [targetId,setTargetId]=useState("");
-  const [operation,setOperation]=useState<"work.task.assign"|"work.task.revise">("work.task.assign");
+  // P253 step 4: reassigning is done directly on the task; only merges go through a request here.
+  const [operation]=useState<"work.task.assign"|"work.task.revise">("work.task.revise");
   const [assignee,setAssignee]=useState("");
   const [recipient,setRecipient]=useState("");
   const [mergeIds,setMergeIds]=useState<string[]>([]);
@@ -147,8 +148,8 @@ function Changes({api,scope,data,disabled,onSaved}:Props) {
     },row.reads)});
   }
 
-  return <section className={styles.panel} aria-label="已承接任务变更">
-    <h3>已承接任务变更</h3>
+  return <section className={styles.panel} aria-label="已开始任务变更">
+    <h3>已开始任务变更</h3>
     {error && <p role="alert" className={styles.error}>{error}</p>}
     {notice && <p role="status">{notice}</p>}
     {pending && <div className={styles.notice}><p>上次提交的结果未确认。</p>
@@ -157,22 +158,21 @@ function Changes({api,scope,data,disabled,onSaved}:Props) {
     </div>}
     <fieldset disabled={disabled || busy || !!pending || !!prepared}>
       {canDecide && <label>说明<textarea value={reason} onChange={event=>setReason(event.target.value)} maxLength={4000}/></label>}
-      {owner && <details><summary>提出改派或合并</summary>
+      {owner && <details><summary>提出合并</summary>
         {!canDecide && <label>说明<textarea value={reason} onChange={event=>setReason(event.target.value)} maxLength={4000}/></label>}
-        <label>变更方式<select value={operation} onChange={event=>setOperation(event.target.value as typeof operation)}><option value="work.task.assign">改派</option><option value="work.task.revise">合并</option></select></label>
         <label>保留任务<select value={targetId} onChange={event=>{setTargetId(event.target.value);setMergeIds([]);}}><option value="">选择任务</option>{tasks.map(task=><option key={task.id} value={task.id}>{task.title}</option>)}</select></label>
         {operation==="work.task.assign" ? <>
           <label>新执行人<select value={assignee} onChange={event=>setAssignee(event.target.value)}><option value="">选择成员</option>{data.members.filter(person=>person.can_write).map(person=><option key={person.id} value={person.id}>{person.name}</option>)}</select></label>
           <label>成果接收人<select value={recipient} onChange={event=>setRecipient(event.target.value)}><option value="">选择成员</option>{data.members.filter(person=>person.can_write).map(person=><option key={person.id} value={person.id}>{person.name}</option>)}</select></label>
         </> : <fieldset><legend>合并来源</legend>{tasks.filter(task=>task.id!==targetId).map(task=><label key={task.id} className={styles.inline}><input type="checkbox" checked={mergeIds.includes(task.id)} onChange={event=>setMergeIds(event.target.checked?[...mergeIds,task.id]:mergeIds.filter(id=>id!==task.id))}/>{task.title}</label>)}</fieldset>}
-        <p className={styles.note}>相关承接人确认后由你应用。改派后原承诺日期解除。</p>
+        <p className={styles.note}>相关执行人确认后由你应用。改派不用在这里提：直接在任务上点“分派任务”，原执行人会收到通知。</p>
         <Button size="sm" onClick={propose}>提出变更</Button>
       </details>}
       {(data.change_requests??[]).map(row=><article className={styles.statement} key={row.id}>
         <h4>{row.tasks.map(task=>task.title).join("、")} · {states[row.state]}</h4>
         <p>{row.change.reason}</p>
         {row.operation==="work.task.assign" ? <p>改派给 {name(row.change.assignee_id!)} · 成果接收人 {name(row.change.recipient_id!)}</p> : <ul>{row.change.outcomes?.map(item=><li key={item.key}>{item.text}{item.required?" · 必需":""}</li>)}</ul>}
-        <p>需确认的承接人 {row.required_actors.map(name).join("、")}</p>
+        <p>需确认的执行人 {row.required_actors.map(name).join("、")}</p>
         {row.invalid_reason && <p>{row.invalid_reason}</p>}
         {row.history.map(item=><p key={item.revision}>{name(item.actor_id)} · {decisions[item.decision]??item.decision} · {item.reason}</p>)}
         {row.state==="pending" && row.required_actors.includes(scope.principalId) && !row.history.some(item=>item.actor_id===scope.principalId) && <><Button size="sm" onClick={()=>decide(row,"accepted")}>接受</Button><Button size="sm" variant="outline" onClick={()=>decide(row,"returned")}>退回</Button></>}
@@ -200,7 +200,7 @@ function ReviewMaterial({prepared,name}:{prepared:Prepared;name:(id:string)=>str
     {tasks.map(task=><p key={task.id}>{task.title}</p>)}
     {change.assignee_id && <p>新执行人 {name(change.assignee_id)} · 接收人 {name(change.recipient_id!)}</p>}
     {change.outcomes && <ul>{change.outcomes.map(item=><li key={item.key}>{item.text}{item.required?" · 必需":""}</li>)}</ul>}
-    {!!actors.length && <p>需确认的承接人 {actors.map(name).join("、")}</p>}
+    {!!actors.length && <p>需确认的执行人 {actors.map(name).join("、")}</p>}
     {declaration.decision!=null && <p>意见 {decisions[String(declaration.decision)]}</p>}
   </>;
 }

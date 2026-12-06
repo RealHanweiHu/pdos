@@ -1,8 +1,9 @@
 """Deterministic rule templates as the project owner's attention (D75, P77, P57).
 
 Two of the three minimal templates need no model and no stored run:
-- 承诺到期提醒 (`commitment_due`): a promise in the owner's project is due within one
-  working day or already past due, and its outcome is not yet submitted.
+- 任务到期提醒 (`task_due`, P253 step 3 in place of the retired 承诺到期提醒): the owner's
+  item is `task_overdue` and the assignee's `my_task_due` (`projects.work.due_dates`); this
+  module only counts open tasks due within a working day or past due for the cockpit.
 - 外部等待升级 (`external_wait_overdue`): an open external wait passed its internal check
   one working day ago and no reply has been recorded since that check. This sits on
   the existing wait clock (check point, recorded reply); the responsible person's own
@@ -11,31 +12,27 @@ Two of the three minimal templates need no model and no stored run:
 The rule owner is the project owner (P57 item 2 pattern), and each read is under the
 owner's own access, so the scope is always “owner's current scope ∩ that project”
 (P57 item 1). Escalating to oneself is skipped. Nothing is written; an item goes away
-when the promise is submitted, the wait gets a reply or a new check, or it closes.
+when the task is submitted, the wait gets a reply or a new check, or it closes.
 Working days are the Monday-to-Friday estimate (P41-10).
 """
 
 from uuid import UUID
 
-from sqlalchemy import DateTime, String, and_, case, cast, func, literal, select
+from sqlalchemy import DateTime, String, and_, cast, func, literal, select
 
 from pdos_next.core import models as registered_models  # noqa: F401 -- registry first
 from pdos_next.domain.my_work.attention_common import columns
 from pdos_next.domain.projects.external_wait.models import ExternalWaitCurrent, ExternalWaitVersion
-from pdos_next.domain.projects.work import business_days
+from pdos_next.domain.projects.work import business_days, due_dates
 from pdos_next.domain.projects.work.followup import QUEUE, blocked, grant_join, weekday_add
 from pdos_next.domain.projects.work.models import (
     BINDING,
-    WorkCommitmentCurrent,
-    WorkCommitmentVersion,
-    WorkTaskCurrent,
-    WorkTaskVersion,
 )
 
 WORKDAYS = 1
 COMMITMENT_REASON = (
-    "承诺将在 1 个工作日内到期或已过期，成果尚未提交（按周一至周五估算，未扣节假日与停线）。"
-    "承诺到期提醒规则，未经模型；可询问进展、协助或与接收人商定新日期。"
+    "承诺已到期，成果尚未提交；承诺人已提前 1 个工作日收到提醒（按周一至周五估算，"
+    "未扣节假日与停线）。承诺到期提醒规则，未经模型；可询问进展、协助或与接收人商定新日期。"
 )
 WAIT_REASON = (
     "外部等待过内部检查点 1 个工作日仍未登记回复（按周一至周五估算，未扣节假日与停线）。"
@@ -45,99 +42,6 @@ WAIT_REASON = (
 
 def _same(left, right, keys):
     return and_(*(getattr(left, key) == getattr(right, key) for key in keys))
-
-
-def _commitments(ctx, *, owner_only=True, project_ids=None):
-    promise, pointer = WorkCommitmentVersion, WorkCommitmentCurrent
-    task, current = WorkTaskVersion, WorkTaskCurrent
-    now = func.transaction_timestamp()
-    soon = weekday_add(now, WORKDAYS, promise.original_timezone)
-    query = (
-        select(
-            *columns(
-                key=literal("commitment_due:") + cast(promise.series_id, String),
-                kind="commitment_due",
-                queue=QUEUE,
-                tenant_id=promise.tenant_id,
-                source_id=promise.series_id,
-                version_id=promise.id,
-                revision=promise.revision,
-                category_id=promise.category_id,
-                product_id=promise.product_id,
-                project_id=promise.project_id,
-                owner_id=promise.owner_id,
-                visibility=promise.visibility,
-                recorded_at=promise.promised_at,
-                title=task.body["title"].astext,
-                reason=COMMITMENT_REASON,
-                state=task.state,
-                responsible_id=ctx.requester_id,
-                responsibility="project_owner_followup",
-                target="project",
-                due_at=promise.promised_at,
-                details=func.jsonb_build_object(
-                    "view",
-                    "tasks",
-                    "rule",
-                    "commitment_due",
-                    "rule_label",
-                    "承诺到期提醒",
-                    "phase",
-                    case((promise.promised_at <= now, "overdue"), else_="due_soon"),
-                    "promisor_id",
-                    promise.promisor_id,
-                    "recipient_id",
-                    promise.recipient_id,
-                    "work_task_id",
-                    promise.task_id,
-                    "workdays",
-                    WORKDAYS,
-                    "basis",
-                    business_days.BASIS,
-                    "basis_label",
-                    business_days.BASIS_LABEL,
-                    "timezone",
-                    promise.original_timezone,
-                    "model_calls",
-                    False,
-                ),
-                **blocked(),
-            )
-        )
-        .select_from(pointer)
-        .join(
-            promise,
-            and_(
-                _same(
-                    promise,
-                    pointer,
-                    (*BINDING, "task_id", "promisor_id", "recipient_id", "series_id", "revision"),
-                ),
-                promise.id == pointer.version_id,
-            ),
-        )
-        .join(current, _same(current, promise, (*BINDING, "task_id")))
-        .join(
-            task,
-            and_(
-                _same(task, current, (*BINDING, "task_id", "revision", "state")),
-                task.id == current.version_id,
-            ),
-        )
-        .where(
-            promise.tenant_id == ctx.tenant_id,
-            promise.promisor_id != promise.owner_id,
-            promise.promised_at.is_not(None),
-            promise.promised_at <= soon,
-            task.state.in_(("accepted", "in_progress")),
-            task.body["assignee_id"].astext == cast(promise.promisor_id, String),
-        )
-    )
-    if owner_only:
-        query = query.where(promise.owner_id == ctx.requester_id)
-    if project_ids is not None:
-        query = query.where(promise.project_id.in_(list(project_ids)))
-    return grant_join(query, promise, ctx)
 
 
 def _waits(ctx, *, owner_only=True, project_ids=None):
@@ -227,19 +131,19 @@ def queries(ctx, queue=None):
     """Deterministic template attention for the project owner, in “要我决定”."""
     if queue is not None and queue != QUEUE:
         return ()
-    return (_commitments(ctx), _waits(ctx))
+    return (_waits(ctx),)
 
 
-EXCEPTION_KINDS = ("commitment_due", "external_wait_overdue")
+EXCEPTION_KINDS = ("task_due", "external_wait_overdue")
 EXCEPTION_SOURCE = (
-    "小Pai 自动化规则例外：承诺到期提醒与外部等待升级两条确定性规则当前触发的事项，"
+    "小Pai 自动化规则例外：任务到期提醒与外部等待升级两条确定性规则当前触发的事项，"
     "按读者本人当前可见范围逐项目计数，未经模型、不写入（D401）。"
 )
 
 
 def _exception_queries(ctx, project_ids):
     return (
-        _commitments(ctx, owner_only=False, project_ids=project_ids).subquery(),
+        due_dates.exceptions(ctx, project_ids).subquery(),
         _waits(ctx, owner_only=False, project_ids=project_ids).subquery(),
     )
 

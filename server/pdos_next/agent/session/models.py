@@ -284,6 +284,15 @@ class AgentEvent(KernelRow, Base):
                 "('domain_candidate','snapshot_candidate','verification_candidate')"
             ),
         ),
+        # Project activity's run branch (12-06): each event row pays the run-visibility
+        # policy, so only the run-state events are visited (~39 -> ~3 rows per run).
+        Index(
+            "ix_agent_run_events_run_states", "tenant_id", "run_id", "sequence",
+            postgresql_where=text(
+                "body->>'type' IN ('accepted','needs_input','model_unavailable',"
+                "'reconciliation_required','run_reconciled','finished','run_state')"
+            ),
+        ),
         UniqueConstraint("tenant_id", "run_id", "sequence"),
         ForeignKeyConstraint(["tenant_id", "run_id"], ["agent_runs.tenant_id", "agent_runs.id"]),
     )

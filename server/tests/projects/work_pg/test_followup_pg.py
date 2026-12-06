@@ -16,7 +16,7 @@ from sqlalchemy import text
 
 from pdos_next.core.models import now
 from pdos_next.domain.projects.work import business_days
-from pdos_next.domain.projects.work.constants import ACCEPT, ASSIGN, COMMIT, CREATE, START
+from pdos_next.domain.projects.work.constants import ACCEPT, ASSIGN, COMMIT, CREATE, START, STATUS
 from projects.external_wait_pg import test_workflow as waits
 from projects.fulfillment_pg import test_workflow as fulfillment
 from projects.work_pg import test_workflow as flow
@@ -153,10 +153,13 @@ def test_unanswered_and_not_progressed_are_separate_owner_clocks(work):
         calendar_id=None,
         replaces=None,
     )
-    promise = next(i for k, i in decide(work).items() if k.startswith("commitment_due:"))
-    assert promise["details"]["phase"] == "due_soon"
-    assert promise["details"]["promisor_id"] == str(setup.peer)
-    assert abs(datetime.fromisoformat(promise["due_at"]) - due) < timedelta(seconds=1)
+    # P252 item 1 / P253 step 3: the promised date is the task's due date; its holder hears
+    # first (my_task_due), the owner only two working days after it.
+    assert not any(key.startswith("task_overdue:") for key in decide(work))
+    mine = next(
+        i for k, i in decide(work, actor=setup.peer).items() if k.startswith("my_task_due:")
+    )
+    assert abs(datetime.fromisoformat(mine["due_at"]) - due) < timedelta(seconds=1)
 
     step(
         work,
@@ -167,8 +170,10 @@ def test_unanswered_and_not_progressed_are_separate_owner_clocks(work):
     )
     items = decide(work)
     assert not_progressed not in items and unanswered not in items
-    # Starting is progress, but the promise is still due and unsubmitted.
-    assert any(key.startswith("commitment_due:") for key in items)
+    # Starting is progress, but the task is still due and unsubmitted: still the holder's
+    # prompt, not yet an escalation to the owner.
+    assert not any(key.startswith("task_overdue:") for key in items)
+    assert any(k.startswith("my_task_due:") for k in decide(work, actor=setup.peer))
 
 
 def test_owner_is_not_escalated_to_themself(work):
@@ -218,4 +223,25 @@ def test_external_wait_past_its_check_without_reply_escalates_to_the_owner(work)
         wait=waits.reference(row),
         actor=setup.peer,
     )
+    assert key not in decide(work)
+
+
+def test_owner_gets_the_weekly_status_prompt_until_an_update_is_published(work):
+    """P252 item 2: every project gets a weekly status prompt without setting a cadence."""
+    key = f"status_update_due:{work.project_id}"
+    # A project created just now is not due yet.
+    assert key not in decide(work)
+
+    backdate(work, "projects", "id", work.project_id, days=10)
+    item = decide(work)[key]
+    assert item["kind"] == "status_update_due" and item["target"] == "project"
+    assert item["title"] == "本周项目周报" and LABEL in item["reason"]
+    assert item["responsibility"] == "project_owner_status" and item["blocked"] is None
+    details = item["details"]
+    assert details["view"] == "updates" and details["workdays"] == 5
+    assert details["model_calls"] is False
+    # Only the owner publishes, so only the owner is prompted.
+    assert key not in decide(work, actor=work.setup.peer)
+
+    step(work, STATUS, fact_summary="合成本期进展", next_steps="合成下一步", task_refs=[])
     assert key not in decide(work)

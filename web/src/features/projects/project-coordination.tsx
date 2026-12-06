@@ -13,7 +13,7 @@ export function ProjectCoordination({data,principalId,disabled,onAction}:{data:P
   const rows=tasks.map(task=>{
     const promise=promises.find(row=>row.task_id===task.id&&row.promisor_id===task.assignee_id);
     const sameDay=promise?.promised_at?promises.filter(row=>row.promisor_id===promise.promisor_id&&row.promised_at&&row.original_timezone===promise.original_timezone&&day(row.promised_at,row.original_timezone)===day(promise.promised_at!,promise.original_timezone)).length:0;
-    const need=!task.assignee_id?"待分派":sameDay>1?`同日 ${sameDay} 项交付`:task.state==="assigned"?"待接受":null;
+    const need=!task.assignee_id?"待分派":sameDay>1?`同日 ${sameDay} 项交付`:task.state==="assigned"?"待开始":null;
     const actions=taskActions(task,principalId,data.project.owner_id);
     const operation=actions.includes("work.task.assign")?"work.task.assign":actions.includes("work.commitment.accept")?"work.commitment.accept":actions[0];
     return {task,promise,need,operation};

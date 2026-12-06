@@ -5,7 +5,7 @@ from uuid import UUID
 from sqlalchemy import select
 
 from pdos_next.core.database import category_transaction, tenant_session
-from pdos_next.core.models import Grant
+from pdos_next.core.models import Category, Grant
 from pdos_next.core.service import Context, require_access
 from pdos_next.errors import DomainError
 
@@ -34,6 +34,7 @@ def register_routes(app, engine, auth_dependency):
         from pdos_next.core.category_scope import category_scope
 
         from .npi import catalog as framework_catalog
+        from .npi.recommend import recommend as framework_recommend
         from .npi.rules import BUILTIN_ATTRIBUTES
         from .npi.starter import presets as framework_presets
         from .npi.starter import starter as framework_starter
@@ -65,6 +66,15 @@ def register_routes(app, engine, auth_dependency):
                 # P137 / P152: offer category presets and visual role/attribute catalog.
                 "starter": None if items else framework_starter(project_type),
                 "presets": framework_presets(project_type),
+                # P254: the preset this category's own name and purpose point to.
+                "recommended": framework_recommend(
+                    category.name,
+                    s.scalar(
+                        select(Category.purpose).where(
+                            Category.tenant_id == ctx.tenant_id, Category.id == ctx.category_id
+                        )
+                    ),
+                ),
                 "builtin_attributes": [
                     {"key": key, "name": label, "affects_full_path": full}
                     for key, label, full in BUILTIN_ATTRIBUTES

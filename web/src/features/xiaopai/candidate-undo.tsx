@@ -3,8 +3,14 @@
 /* D713 就地撤回：保存结果旁的“撤回这一项”。
    Only an operation with its own inverse command gets the button, and that command runs with
    its usual preview and one confirmation (T1). Checked 11-24 against the server registry:
-   - 项目观察 (scope_note.observation.record) → scope_note.retire, action withdraw: the note is
-     marked 不成立 and leaves everyone's 小Pai context; its versions and the reason stay.
+   - 项目观察 (scope_note.observation.record) and 团队备忘 (scope_note.save, P250 / D816: also the
+     one undo after 小Pai saved it on the person's own instruction) → scope_note.retire, action
+     withdraw: the note is marked 不成立 and leaves everyone's 小Pai context; its versions and the
+     reason stay.
+   - 本人承接 / 开工 (work.task.accept / work.task.start, P250 / D816) → work.task.revise, action
+     step_back: the assignee's own latest step is taken back and the task returns exactly to the
+     step before it. Only while that step is still the task's newest version; it reads the
+     project's current product revision first, since work commands carry it.
    - the rest have no single-item undo. 外部等待/供方承诺 only close or revise (a business
      result, not an undo); task start/submit, sample readiness and 周报 have no inverse; 按运行撤回
      covers a run's own writes, not one confirmed item. Those say so instead of offering a button. */
@@ -17,15 +23,16 @@ export const UNDO_REASON = "保存后本人就地撤回";
 const notes: Record<string, string> = {
   "work.external_wait.record": "外部等待登记后不能单条撤回；登记有误，请到项目的外部等待里修改或关闭。",
   "supply.commitment.record": "供方承诺登记后不能单条撤回；登记有误，请到供方承诺里修订或关闭。",
-  "work.task.start": "开工已生效，不能单条撤回。",
   "work.task.submit": "已提交评审，不能单条撤回。",
   "build.sample.readiness.record": "样件就绪不能单条撤回；情况变化时重新登记一次。",
   "work.status_update.create": "项目周报保存后不能撤回。",
 };
 
+const UNDOABLE = new Set(["scope_note.observation.record", "scope_note.save"]);
+
 /** The inverse command for this saved item, or null when the operation has none. */
 export function undoCommand(operation: string, receipt: CandidateReceipt, categoryId: string, productId: string | null): DomainCommand | null {
-  if (operation !== "scope_note.observation.record" || receipt.operation !== operation || receipt.subject_type !== "scope_note"
+  if (!UNDOABLE.has(operation) || receipt.operation !== operation || receipt.subject_type !== "scope_note"
     || !receipt.subject_id || !Number.isSafeInteger(receipt.subject_revision) || (receipt.subject_revision ?? 0) < 1) return null;
   return {
     command_id: crypto.randomUUID(), idempotency_key: crypto.randomUUID(), category_id: categoryId, product_id: productId,
@@ -33,6 +40,32 @@ export function undoCommand(operation: string, receipt: CandidateReceipt, catego
     payload: { note: { id: receipt.subject_id, revision: receipt.subject_revision }, action: "withdraw", reason: UNDO_REASON },
   };
 }
+const TASK_STEPS = new Set(["work.task.accept", "work.task.start"]);
+type TaskView = { product_revision?: unknown; tasks?: { id?: unknown; revision?: unknown }[] };
+
+/** The step-back command for the person's own task accept/start, or null when it is not one. */
+export function taskUndoCommand(operation: string, receipt: CandidateReceipt, categoryId: string, productRevision: number): DomainCommand | null {
+  const taskId = receipt.result?.task_id, projectId = receipt.result?.project_id, revision = receipt.subject_revision;
+  if (!TASK_STEPS.has(operation) || receipt.operation !== operation || receipt.subject_type !== "work_task" || !receipt.product_id
+    || typeof taskId !== "string" || typeof projectId !== "string" || !Number.isSafeInteger(revision) || (revision ?? 0) < 2
+    || !Number.isSafeInteger(productRevision) || productRevision < 1) return null;
+  return {
+    command_id: crypto.randomUUID(), idempotency_key: crypto.randomUUID(), category_id: categoryId, product_id: receipt.product_id,
+    operation: "work.task.revise", expected_revision: productRevision, source_read_set: [],
+    payload: { project_id: projectId, task: { id: taskId, revision }, action: "step_back", reason: UNDO_REASON },
+  };
+}
+
+async function taskUndo(api: WorkspaceTransport, operation: string, receipt: CandidateReceipt, categoryId: string): Promise<DomainCommand> {
+  const projectId = String(receipt.result?.project_id ?? "");
+  const view = await api<TaskView>(`v1/categories/${categoryId}/products/${receipt.product_id}/project-work?project_id=${encodeURIComponent(projectId)}`);
+  const current = view?.tasks?.find(task => task.id === receipt.result?.task_id);
+  if (!current || current.revision !== receipt.subject_revision) throw new Error("这项任务之后已有新的办理，不能再撤回这一步；请到任务上调整。");
+  const command = taskUndoCommand(operation, receipt, categoryId, Number(view?.product_revision));
+  if (!command) throw new Error("任务资料未完整取得，请刷新后再试。");
+  return command;
+}
+
 export const undoNote = (operation: string) => notes[operation] ?? "这一项不能单条撤回。";
 
 const failureText = (failure: unknown) => {
@@ -44,21 +77,22 @@ type Props = { api: WorkspaceTransport; categoryId: string; operation: string; r
 
 export function CandidateUndo({ api, categoryId, operation, receipt, disabled, onUndone }: Props) {
   const [command] = useState(() => undoCommand(operation, receipt, categoryId, receipt.product_id ?? null));
+  const taskStep = TASK_STEPS.has(operation) && receipt.operation === operation && receipt.subject_type === "work_task";
   const [done, setDone] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState("");
   const lock = useRef(false);
-  if (!command) return <p className="subtle text-xs" data-candidate-undo="unsupported">{undoNote(operation)}</p>;
-  const inverse = command;
+  if (!command && !taskStep) return <p className="subtle text-xs" data-candidate-undo="unsupported">{undoNote(operation)}</p>;
   const undoNow = async () => {
     if (lock.current || disabled) return;
     lock.current = true; setBusy(true); setError("");
     try {
       // P241: one-click direct undo without redundant preview step.
+      const inverse = command ?? await taskUndo(api, operation, receipt, categoryId);
       const result = await api<CandidateReceipt>("v1/commands", inverse);
-      if (!result?.id || result.operation !== "scope_note.retire") throw new Error("撤回结果尚未核对，请刷新后查看。");
+      if (!result?.id || result.operation !== inverse.operation) throw new Error("撤回结果尚未核对，请刷新后查看。");
       setDone(true); onUndone?.();
     } catch (failure) { setError(failureText(failure)); } finally { lock.current = false; setBusy(false); }
   };
-  if (done) return <p role="status" className="text-sm" data-candidate-undo="done">已撤回这一项：标为不成立，不再带入小Pai 上下文，记录和原因保留。</p>;
+  if (done) return <p role="status" className="text-sm" data-candidate-undo="done">{taskStep ? "已撤回这一步：任务回到办理之前的状态，记录和原因保留。" : "已撤回这一项：标为不成立，不再带入小Pai 上下文，记录和原因保留。"}</p>;
   return <div className="space-y-2" data-candidate-undo="idle">
     <Button size="sm" variant="ghost" disabled={disabled || busy} onClick={() => void undoNow()}>{busy ? "正在撤回…" : "撤回这一项"}</Button>
     {error && <p role="alert" className="break-words text-sm">{error}</p>}

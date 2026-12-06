@@ -1,0 +1,183 @@
+"""P250 / D816 on real PostgreSQL: “说了就办” for the requester's own T1 work.
+
+A team memo, or accepting a task assigned to the requester, asked for in their own
+conversation is saved at once through the page's own command path (one receipt, candidate
+reads back as adopted, no card), and the requester can take it back alone with the chat's
+“撤回这一项” (memo withdraw; task step_back). Any missing fact keeps the ordinary candidate
+card: outside content read in the Run or the per-Run limit (on PostgreSQL); an automation,
+DingTalk or follow-up-action Run, or a T2 / unlisted operation (Run facts the database will
+not let a test rewrite, checked on ``eligible`` directly).
+"""
+
+from datetime import timedelta
+from types import SimpleNamespace
+from uuid import UUID, uuid4
+
+import pytest
+from projects.work_pg import test_workflow as flow
+from projects.work_pg.test_workflow import original_security_work  # noqa: F401
+from projects.work_pg.test_workflow import work as work  # noqa: F401
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from pdos_next.agent.domain_bindings import instructed_direct
+from pdos_next.agent.session.models import AgentRun, AgentToolCall
+from pdos_next.core.models import now
+from pdos_next.core.safety import verify_test_target
+from pdos_next.domain.knowledge.scope_notes.models import ScopeNoteVersion
+from pdos_next.domain.projects.work.constants import ACCEPT, ASSIGN
+from tests.agent.kernel.test_domain_candidates_pg import read
+from tests.agent.kernel.test_generic_candidates_batch2_pg import _created, _feed, _prepare, _run
+from tests.agent.kernel.test_generic_candidates_pg import scope_note_candidate
+from tests.categories.products.test_definition_item_commands_pg import confirmed
+from tests.projects.work_pg.test_step_back_pg import _step_back
+
+
+def _assigned(work):
+    setup = work.setup
+    proposed = _created(work)
+    flow.execute(work, ASSIGN, flow.payload(
+        work, task=proposed, assignee_id=str(setup.human), recipient_id=str(setup.peer),
+        reason="分派给本人",
+    ))
+    return flow.task(work, "assigned")
+
+
+def _change_run(work, f, change):
+    with Session(work.setup.admin) as s, s.begin():
+        change(s, s.get(AgentRun, f.scope.run_id))
+
+
+def test_team_memo_asked_for_in_conversation_is_saved_and_can_be_withdrawn(setup):
+    verify_test_target(setup.admin)
+    f, done = scope_note_candidate(setup, trigger="conversation")
+    assert done["state"] == "adopted" and done["requires_human"] is False
+    assert done["adopted_by_instruction"] is True and done["undo"]
+    [item] = read(setup, f).json()["items"]
+    assert item["state"] == "adopted" and item["receipt"]["id"] == done["receipt"]["id"]
+    receipt = done["receipt"]
+    with Session(setup.admin) as s:
+        version = s.scalar(
+            select(ScopeNoteVersion).where(ScopeNoteVersion.receipt_id == UUID(receipt["id"]))
+        )
+        assert version.generated_by == "xiaopai_drafted" and version.run_id == f.scope.run_id
+    # The one undo the chat offers (candidate-undo.tsx): withdraw it, as the requester alone.
+    withdrawn, _ = confirmed(setup, {
+        "command_id": str(uuid4()), "idempotency_key": str(uuid4()),
+        "category_id": str(setup.category), "product_id": None,
+        "operation": "scope_note.retire", "expected_revision": 1, "source_read_set": [],
+        "payload": {
+            "note": {"id": receipt["subject_id"], "revision": receipt["subject_revision"]},
+            "action": "withdraw", "reason": "保存后本人就地撤回",
+        },
+    })
+    assert withdrawn["operation"] == "scope_note.retire"
+
+
+def test_team_memo_in_a_page_run_keeps_the_card(setup):
+    verify_test_target(setup.admin)
+    _, kept = scope_note_candidate(setup, trigger="page")
+    assert kept["state"] == "candidate" and kept["requires_human"] is True
+
+
+def test_own_task_accept_in_conversation_is_adopted_like_the_page_and_steps_back(work):
+    verify_test_target(work.setup.admin)
+    assigned = _assigned(work)
+    f = _run(work, ACCEPT)
+    done = _prepare(work, f, ACCEPT, flow.payload(work, task=assigned, reason="我来接"))
+    assert done["state"] == "adopted" and done["requires_human"] is False
+    assert done["adopted_by_instruction"] is True and done["write_tier"] == "T1"
+    assert done["operation"] == ACCEPT and done["undo"]
+    accepted = flow.task(work, "accepted")
+    [item] = _feed(work, f)
+    assert item["state"] == "adopted" and item["receipt"]["id"] == done["receipt"]["id"]
+    receipt = item["receipt"]
+    assert receipt["subject_type"] == "work_task"
+    assert receipt["result"]["task_id"] == accepted["id"]
+    assert receipt["subject_revision"] == accepted["revision"]
+    # The chat's “撤回这一项” (candidate-undo.tsx taskUndoCommand) takes it back.
+    response = _step_back(work, accepted)
+    assert response.status_code == 200, response.text
+    assert flow.task(work, "assigned")
+
+
+def test_acceptance_with_a_promise_keeps_the_card(work):
+    """It would also write a commitment, which step_back does not take back."""
+    verify_test_target(work.setup.admin)
+    assigned = _assigned(work)
+    f = _run(work, ACCEPT)
+    promise = {
+        "promised_at": (now() + timedelta(days=2)).isoformat(),
+        "original_timezone": flow.TIMEZONE, "calendar_id": None,
+    }
+    kept = _prepare(work, f, ACCEPT, flow.payload(
+        work, task=assigned, reason="我来接，周五前交", promise=promise,
+    ))
+    assert kept["state"] == "candidate" and kept["requires_human"] is True
+    assert flow.task(work, "assigned")
+
+
+@pytest.mark.parametrize("case", ["outside_read", "limit"])
+def test_card_is_kept_when_a_fact_is_missing(work, case):
+    verify_test_target(work.setup.admin)
+    assigned = _assigned(work)
+    f = _run(work, ACCEPT)
+    setup = work.setup
+
+    def call(s, tool, result):
+        s.add(AgentToolCall(
+            id=uuid4(), tenant_id=setup.tenant, run_id=f.scope.run_id, call_key=str(uuid4()),
+            input_digest="0" * 64, tool=tool, state="completed", result=result,
+        ))
+
+    def change(s, run):
+        if case == "outside_read":
+            call(s, "research.search", {"items": []})
+        else:
+            for _ in range(instructed_direct.LIMIT):
+                call(s, "scope_note.save", {"state": instructed_direct.ADOPTED})
+
+    _change_run(work, f, change)
+    kept = _prepare(work, f, ACCEPT, flow.payload(work, task=assigned, reason="我来接"))
+    assert kept["state"] == "candidate" and kept["requires_human"] is True
+    assert flow.task(work, "assigned")
+    [item] = _feed(work, f)
+    assert item["state"] == "pending"
+
+
+class _Runs:
+    def __init__(self, run):
+        self.run = run
+
+    def get(self, model, _):
+        return self.run if model is AgentRun else None
+
+
+@pytest.mark.parametrize("facts", [
+    {"trigger": "automation_service"},
+    {"trigger": "page"},
+    {"versions": {"dingtalk": {"conversation": "synthetic"}}},
+    {"versions": {"work_followup_action": "synthetic"}},
+    {"state": "cancelled"},
+])
+def test_run_facts_outside_the_requesters_own_conversation_keep_the_card(facts):
+    run = SimpleNamespace(**{
+        "trigger": "conversation", "versions": {}, "reverted_at": None, "state": "running",
+        **facts,
+    })
+    spec = SimpleNamespace(name="scope_note.save", tier="T1", prepare_only=False)
+    scope = SimpleNamespace(isolation="main", run_id=uuid4())
+    owner = SimpleNamespace(engine=object())
+    assert instructed_direct.eligible(owner, _Runs(run), scope, spec, "k") is False
+
+
+@pytest.mark.parametrize("spec", [
+    SimpleNamespace(name="work.baseline.approve", tier="T2", prepare_only=False),
+    SimpleNamespace(name="work.commitment.accept", tier="T1", prepare_only=False),
+    SimpleNamespace(name="work.task.submit", tier="T1", prepare_only=False),
+    SimpleNamespace(name="scope_note.save", tier="T1", prepare_only=True),
+])
+def test_only_the_closed_list_of_t1_operations_qualifies(spec):
+    scope = SimpleNamespace(isolation="main", run_id=uuid4())
+    owner = SimpleNamespace(engine=object())
+    assert instructed_direct.eligible(owner, None, scope, spec, "k") is False

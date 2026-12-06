@@ -1,4 +1,4 @@
-"""Status-update cadence: drafting slots, publication deadlines and "状态更新缺失".
+"""Status-update cadence: drafting slots, publication deadlines and "项目周报缺失".
 
 P34-6 and P65: the project owner sets a cadence; on each slot 小Pai drafts a status
 update as a one-confirmation (T1) candidate for the owner, who publishes it under
@@ -6,7 +6,7 @@ their own name (P18). The cadence is the owner's active `status_update_draft`
 automation rule; its schedule slots are the drafting times. The owner then has one
 working day to publish (the deadline). After a deadline passes with no named status
 update published since the previous deadline (or since the cadence was switched on),
-the project shows "状态更新缺失" until the next update is published.
+the project shows "项目周报缺失" until the next update is published.
 
 Deadlines use the weekday estimate (P41-10, D17) and say so. Nothing here writes,
 drafts or publishes; it only reads the cadence timing and the latest update.

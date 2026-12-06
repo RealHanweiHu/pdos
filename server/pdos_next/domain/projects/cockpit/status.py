@@ -18,26 +18,23 @@ ISSUE_LIMIT = 20
 # The first real-model ask (2026-11-29) read this, then went on to read commitments,
 # tasks, the plan and the specification for a question this result already answered.
 GUIDANCE = (
-    "阶段、健康度及依据、逾期承诺、下一节点与延期天数、概念成本、未关问题都已在本结果内。"
-    "只问这些时直接据此回答，不必再读计划、任务、承诺、规格或产品基线。"
+    "阶段、健康度及依据、逾期任务、下一节点与延期天数、概念成本、未关问题都已在本结果内。"
+    "只问这些时直接据此回答，不必再读计划、任务、规格或产品基线。"
     "值为空或状态为未知，表示尚未登记或无法比较，如实说明，不代表读取失败。"
 )
 
 
 def _overdue(gov, health, people):
-    late = set(health["basis"]["overdue_commitments"])
+    """P253 step 3: open tasks past their due date (own, else the once-promised date)."""
     return [
         {
-            "id": c["id"],
-            "task_id": c["task_id"],
-            "promised_at": c["promised_at"],
-            "promisor": people(c["promisor_id"]),
-            "recipient": people(c["recipient_id"]),
+            "task_id": item["task_id"],
+            "title": item["title"],
+            "due_at": item["due_at"],
+            "assignee": people(item["assignee_id"]) if item.get("assignee_id") else None,
         }
-        for c in gov["commitments"]
-        if c["id"] in late
+        for item in gov.get("overdue_tasks") or ()
     ]
-
 
 def _open_issues(s, ctx, project_id, people, *, include_private):
     from pdos_next.domain.quality.execution.models import QualityIssueVersion
@@ -101,7 +98,7 @@ def status(s, ctx, product, project, *, include_private=False):
         },
         "stage": stage,
         "health": health,
-        "overdue_commitments": overdue,
+        "overdue_tasks": overdue,
         "next_node": next_node,
         "concept_cost": cost,
         "open_issues": _section(

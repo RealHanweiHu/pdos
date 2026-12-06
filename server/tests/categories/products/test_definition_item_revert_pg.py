@@ -50,6 +50,7 @@ def agent_fixture(
     proposal_id=None,
     parent_id=None,
     goal="Synthetic definition item regression",
+    trigger="page",
 ):
     fixture = ledger()
     fixture.scope = replace(
@@ -70,7 +71,7 @@ def agent_fixture(
         "writer_id",
     ):
         setattr(fixture.run, name, getattr(fixture.scope, name))
-    fixture.run.trigger, fixture.run.goal = "page", goal
+    fixture.run.trigger, fixture.run.goal = trigger, goal
     fixture.run.intent_key, fixture.run.intent_digest = str(uuid4()), digest(str(uuid4()))
     skill = fixture.catalog._skills[skill_key]
     assert operation in skill.operations

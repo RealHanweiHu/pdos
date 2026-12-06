@@ -46,6 +46,11 @@ def governance(line):
             {"id": "c3", "task_id": "t3", "promisor_id": UUID(int=8), "recipient_id": UUID(int=3),
              "promised_at": "2027-01-20T10:00:00+00:00", "fulfilled": False},
         ],
+        # P253 step 3: lateness is open tasks past their due date (own or once-promised).
+        "overdue_tasks": [
+            {"task_id": "t1", "title": "泵测报告", "assignee_id": UUID(int=8),
+             "due_at": "2026-11-20T10:00:00+00:00"},
+        ],
         "timeline": line,
         "exit_outcomes": [],
         "next_gate_name": "概念出口",
@@ -121,10 +126,10 @@ def test_status_carries_the_overview_numbers_and_drops_page_affordances(reads):
     assert result["next_node"]["slip"]["state"] == "late"
     assert result["concept_cost"]["delta"] == "2.70" and "can_edit" not in result["concept_cost"]
     assert result["open_issues"]["total"] == 1 and not result["open_issues"]["truncated"]
-    # Only the unfulfilled promise already past its time, named, so no second read is needed.
-    assert result["health"]["basis"]["overdue_commitments"] == ["c1"]
-    assert [item["id"] for item in result["overdue_commitments"]["items"]] == ["c1"]
-    assert result["overdue_commitments"]["items"][0]["promisor"]["name"] == "张工"
+    # Only the open task already past its due date, named, so no second read is needed.
+    assert result["health"]["basis"]["overdue_tasks"] == ["t1"]
+    assert [item["task_id"] for item in result["overdue_tasks"]["items"]] == ["t1"]
+    assert result["overdue_tasks"]["items"][0]["assignee"]["name"] == "张工"
     assert "不必再读" in result["guidance"]
 
 
@@ -143,7 +148,7 @@ def test_unreadable_governance_is_stated_not_shown_as_empty(reads, monkeypatch):
 
     monkeypatch.setattr(module, "_governance", refuse)
     result = module.status(reads.session, CTX, PRODUCT, PROJECT)
-    for key in ("stage", "health", "next_node", "overdue_commitments"):
+    for key in ("stage", "health", "next_node", "overdue_tasks"):
         assert result[key]["available"] is False and result[key]["reason"] == "阶段依据暂不可读。"
     assert result["open_issues"]["available"] is True
 

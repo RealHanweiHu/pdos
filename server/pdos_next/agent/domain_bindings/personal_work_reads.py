@@ -31,7 +31,8 @@ from pdos_next.errors import DomainError
 from .execution import check_run_binding
 
 PROJECTION = "personal-work-read/v1"
-PROJECT_WORK_QUEUES = ("tasks", "commitments", "received")
+# P253 step 3: internal commitments are retired, so only the task list is read here.
+PROJECT_WORK_QUEUES = ("tasks",)
 ATTENTION_QUEUES = ("decide", "receive", "verify", "external")
 ALL_QUEUES = (*PROJECT_WORK_QUEUES, *ATTENTION_QUEUES)
 PersonalWorkQueue = Literal[
@@ -41,8 +42,6 @@ PersonalWorkQueue = Literal[
     "tasks",
     "receive",
     "verify",
-    "commitments",
-    "received",
     "decide",
     "external",
 ]
@@ -57,14 +56,13 @@ class PersonalWorkReadInput(StrictModel):
     queue: PersonalWorkQueue = Field(
         default="all",
         description=(
-            "读取分组：all（默认，跨项目汇总本人全部进行中任务、待承接/待验收、承诺与注意项；"
+            "读取分组：all（默认，跨项目汇总本人全部进行中任务、待开始/待验收与注意项；"
             "个人对话中同时返回与“我的工作”页一致的三块看板数字和本人可读项目的阶段与健康度）、"
             "projects（仅个人对话：本人可读项目的阶段、健康度、下一门禁与计划状态）、"
             "readiness（仅个人对话：诊断工作区与首次立项/NPI 缺口——"
             "NPI 框架发布、同事与 G0 评审人、品类及小Pai 授权、资料库计数、技能开关与起步项）、"
-            "tasks（承接中/进行中/已提交任务）、receive（待承接任务与接收注意项）、"
-            "verify（待本人验收与履约核对）、commitments（本人向他人的时间承诺）、"
-            "received（他人向本人的时间承诺）、decide（待本人评审/决策/到期提醒）、"
+            "tasks（待开始/进行中/待验收任务）、receive（待开始任务与接收注意项）、"
+            "verify（待本人验收）、decide（待本人评审/决策/到期提醒）、"
             "external（外部等待与供应承诺）。"
         ),
     )
@@ -101,24 +99,23 @@ SCHEMAS = {
 # and never part of the prompt prefix.
 WORDING = {
     "note": (
-        "对用户说明时使用这里的中文叫法，不要写出 tasks、received、in_progress 这类内部名称；"
+        "对用户说明时使用这里的中文叫法，不要写出 tasks、verify、in_progress 这类内部名称；"
         "时间写成“11月29日 10:00”这样的形式。"
     ),
     "queues": {
         "decide": "要我决定", "receive": "要我接收", "verify": "要我验证", "tasks": "我的任务",
-        "commitments": "我答应的", "received": "别人答应我的", "external": "等外部回复",
+        "external": "等外部回复",
         "projects": "我的项目", "readiness": "工作区与立项就绪度",
     },
     "boards": {"decide": "要我拍板", "do": "要我干活", "wait": "等别人"},
     "kinds": {
         "decide": "待决定", "receive": "待接收", "pai": "小Pai 的候选或提问", "task": "任务",
         "submitted": "已提交、等对方验收的任务", "verify": "待验证", "risk": "风险",
-        "commitment": "我答应的", "test": "开测承诺", "external": "等外部回复",
-        "received": "别人答应我的",
+        "test": "开测承诺", "external": "等外部回复",
     },
     "states": {
-        "proposed": "待分派", "assigned": "待接受", "accepted": "已承接", "in_progress": "进行中",
-        "submitted": "待验收", "completed": "已验收", "cancelled": "已取消",
+        "proposed": "待开始", "assigned": "待开始", "accepted": "待开始", "in_progress": "进行中",
+        "submitted": "待验收", "completed": "已完成", "cancelled": "已取消",
         "waiting_decision": "等你决定", "waiting_reply": "等你回复", "open": "未办",
         "overdue": "已逾期", "pending": "未到期",
     },

@@ -28,7 +28,7 @@ export async function readToolingProgress(api: ToolingApi, path: string): Promis
   return value;
 }
 
-export const taskStates: Record<string, string> = { proposed: "待分派", assigned: "待接受", accepted: "已承接", in_progress: "进行中", submitted: "待验收", completed: "已验收", cancelled: "已取消" };
+export const taskStates: Record<string, string> = { proposed: "待开始", assigned: "待开始", accepted: "待开始", in_progress: "进行中", submitted: "待验收", completed: "已完成", cancelled: "已取消" };
 export const stageStates = { passed: "已通过", current: "进行中", upcoming: "未开始" } as const;
 export const roundResults = { accepted: "已接受", rejected: "未接受", unknown: "未处置" } as const;
 export const waitMatches = { milestone: "关联了模具节点", build: "关联了有试模记录的试制轮次", text: "标题或对象里写明了模具" } as const;

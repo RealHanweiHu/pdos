@@ -5,7 +5,7 @@ from datetime import UTC
 from pdos_next.domain.manufacturing.release.rules import digest as digest
 from pdos_next.errors import DomainError
 
-from .constants import ACCEPT, ASSIGN, CREATE, REVIEW, REVISE, START, SUBMIT
+from .constants import ACCEPT, ASSIGN, CREATE, REVIEW, REVISE, START, STEP_BACK, SUBMIT
 from .schemas import (
     PAYLOADS,
     Cancellation,
@@ -57,6 +57,7 @@ def transition(
     task_id=None,
     recorded_by=None,
     consented=False,
+    step=None,
 ):
     """Return one new snapshot, never mutate the old plan or create a commitment."""
     payload = PAYLOADS[operation].model_validate(payload)
@@ -73,6 +74,7 @@ def transition(
             plan_task=payload.plan_task,
             npi_template=payload.npi_template,
             g0_open_item=payload.g0_open_item,
+            due_at=payload.due_at,
         )
     current = TaskSnapshot.model_validate(current)
     require(
@@ -86,11 +88,13 @@ def transition(
         require(
             current.state in {"proposed", "assigned"}
             or (consented and current.state in {"accepted", "in_progress"}),
-            "已承接的责任须先经承接人核对改派。",
+            "已开始的任务只能由项目负责人本人改派。",
         )
         data.update(
             state="assigned", assignee_id=payload.assignee_id, recipient_id=payload.recipient_id
         )
+        if payload.due_at is not None:
+            data["due_at"] = payload.due_at
         if current.state in {"accepted", "in_progress"}:
             data["actual_start"] = None
     elif operation == REVISE:
@@ -98,15 +102,30 @@ def transition(
             current.state in {"proposed", "assigned", "accepted", "in_progress"},
             "已提交、已完成或已取消的任务保留原记录。",
         )
+        if payload.action == STEP_BACK:
+            # P250 / D816: the assignee takes back their own latest accept or start while it is
+            # still the task's newest step; the task returns exactly to the step before it.
+            operation, actor, before = step or (None, None, None)
+            require(
+                operation in {ACCEPT, START}
+                and actor == actor_id
+                and current.assignee_id == actor_id
+                and before is not None,
+                "只能撤回本人刚办的承接或开工；之后已有新的办理，请在任务上另行调整。",
+                "VERSION_CONFLICT",
+            )
+            before = TaskSnapshot.model_validate(before)
+            data.update(state=before.state, actual_start=before.actual_start)
+            return TaskSnapshot.model_validate(data)
         if payload.action == "merge":
             require(
                 current.state in {"proposed", "assigned"} or consented,
-                "合并须先核对受影响的承接人。",
+                "合并须先核对受影响的执行人。",
             )
         if current.state in {"accepted", "in_progress"}:
             require(
                 current.assignee_id == actor_id or consented,
-                "已承接任务的范围变更或取消须承接人本人确认。",
+                "已开始任务的范围变更或取消须执行人本人确认。",
                 "FORBIDDEN_SCOPE",
                 403,
             )
@@ -125,7 +144,7 @@ def transition(
             data.update(
                 {
                     key: getattr(payload, key)
-                    for key in ("title", "goal", "outcomes")
+                    for key in ("title", "goal", "outcomes", "due_at")
                     if getattr(payload, key) is not None
                 }
             )
@@ -134,7 +153,7 @@ def transition(
                 or any(
                     getattr(payload, key) is not None
                     and getattr(payload, key) != getattr(current, key)
-                    for key in ("title", "goal", "outcomes")
+                    for key in ("title", "goal", "outcomes", "due_at")
                 ),
                 "本次没有任务内容变化。",
                 "VALIDATION_FAILED",
@@ -158,14 +177,14 @@ def transition(
         require(current.state in {"assigned", "accepted"}, "须先分派或承接后再登记实际开始。")
         require(
             current.assignee_id == actor_id,
-            "只有受派人或承接人可登记开始。",
+            "只有受派人或执行人可登记开始。",
             "FORBIDDEN_SCOPE",
             403,
         )
         data.update(state="in_progress", actual_start=_time(payload, actor_id, at))
     elif operation == SUBMIT:
         require(current.state == "in_progress", "只有进行中的任务可以提交成果。")
-        require(current.assignee_id == actor_id, "只有承接人可提交成果。", "FORBIDDEN_SCOPE", 403)
+        require(current.assignee_id == actor_id, "只有执行人可提交成果。", "FORBIDDEN_SCOPE", 403)
         require(
             current.actual_start is not None
             and current.actual_start.actual_at <= payload.actual_at,
@@ -186,8 +205,19 @@ def transition(
             "VALIDATION_FAILED",
             422,
         )
+        # P253 step 2: submitting is finishing. Only a task that names someone else to check
+        # its outcomes waits for that check; the assignee's own task is completed at once and
+        # every required outcome must then be present.
+        own = current.recipient_id == current.assignee_id
+        if own:
+            present = {value.key for value in payload.results if value.status == "present"}
+            require(
+                {value.key for value in current.outcomes if value.required} <= present,
+                "必需成果还没有齐，不能完成任务。",
+                "MISSING_REQUIRED_EVIDENCE",
+            )
         data.update(
-            state="submitted",
+            state="completed" if own else "submitted",
             submission=Submission(time=_time(payload, actor_id, at), results=payload.results),
             review=None,
         )
@@ -242,7 +272,7 @@ def commitment_plan(payload, *, task, actor_id, previous=None, at):
         "任务版本已变化。",
         "VERSION_CONFLICT",
     )
-    require(task.assignee_id == actor_id, "只有已承接的本人可作出承诺。", "FORBIDDEN_SCOPE", 403)
+    require(task.assignee_id == actor_id, "只有已开始的本人可作出承诺。", "FORBIDDEN_SCOPE", 403)
     require(
         task.state in {"accepted", "in_progress", "submitted"},
         "先承接责任；已完成任务不新增未结承诺。",
@@ -292,7 +322,7 @@ def status_plan(payload, *, tasks=(), actor_id, at):
     require(
         {(value.task_id, value.revision) for value in tasks}
         == {(value.id, value.revision) for value in payload.task_refs},
-        "状态更新须引用实际读取的固定任务版本。",
+        "项目周报须引用实际读取的固定任务版本。",
         "VERSION_CONFLICT",
     )
     return StatusPlan(

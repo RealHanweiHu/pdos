@@ -238,7 +238,7 @@ def _stopped(setup, rule_id, ref, *, admitted_count):
     assert _state(setup) == frozen
 
 
-def test_promise_event_storm_keeps_one_current_attention_item_and_one_cooldown_run(relative_work):
+def test_promise_event_storm_keeps_one_cooldown_run(relative_work):
     work, setup = relative_work, relative_work.setup
     wallet = _ready(setup)
     accepted = _accepted(work)
@@ -252,14 +252,8 @@ def test_promise_event_storm_keeps_one_current_attention_item_and_one_cooldown_r
     due = now() - timedelta(hours=1)
     promise = _promise(work, accepted, setup.human, due.isoformat())
 
-    def attention():
-        return [
-            row for row in page(work, "decide")["items"]
-            if row["kind"] == "commitment_due"
-            and row["details"]["work_task_id"] == str(work.task_id)
-        ]
-
-    original, = attention()
+    # P253 step 3: the owner's promise reminder is retired; the storm and cooldown behaviour
+    # of the automation itself is what this test keeps checking.
     versions = [promise["subject_id"]]
     for minutes in (1, 2, 3):
         promise = _promise(
@@ -285,11 +279,10 @@ def test_promise_event_storm_keeps_one_current_attention_item_and_one_cooldown_r
     assert [a["state"] for a in attempts].count("admitted") == 1
     assert sum(a["run_id"] is not None for a in attempts) == 1
     assert reading(setup, rule_id)["rule"]["admitted_count"] == 1
-    current, = attention()
-    assert current["id"] == original["id"]
-    assert current["source"]["id"] == original["source"]["id"]
-    assert current["source"]["version_id"] == promise["subject_id"]
-    assert current["source"]["revision"] == promise["subject_revision"] == 4
+    assert promise["subject_revision"] == 4
+    assert not [
+        row for row in page(work, "decide")["items"] if row["kind"] == "commitment_due"
+    ]
 
 
 def test_actual_recipient_goal_stops_queued_current_and_sql_rejects_superseded_source(

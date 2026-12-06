@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { adoptRecommendedTemplates, templateNotice } from "@/lib/default-process-template";
 import { personalApi, type Api, type CategoryCreateDTO, type CreatedCategory, type Groups } from "./contracts";
 
 export type CategorySeedKey = "auto-tire-inflator" | "bicycle-pump";
@@ -125,11 +126,15 @@ export function ManualCategoryCreateForm({
       };
       const receipt = await api<{ id: string; subject_id: string }>("v1/categories", payload);
       if (!activeRef.current) return;
+      // P254: the recommended process template comes with the category (best effort).
+      const notice = await adoptRecommendedTemplates(api, receipt.subject_id).then(templateNotice, () => "研发流程模板没有启用成功，可在设置 → 研发流程模板里一键启用。");
+      if (!activeRef.current) return;
       onCreated({
         id: receipt.subject_id,
         name: normalizedName,
         purpose: normalizedPurpose,
         receiptId: receipt.id,
+        templateNotice: notice,
       });
     } catch (failure) {
       if (activeRef.current) setError(failure instanceof Error ? failure.message : "创建品类未完成，请重试。");
@@ -239,6 +244,7 @@ export function ManualCategoryCreateForm({
 
       <div className="flex items-center justify-end gap-2 pt-1">
         {onCancel && <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={onCancel}>取消</Button>}
+        <span className="text-xs text-muted-foreground">创建后会同时启用小Pai 按品类推荐的研发流程模板，之后可在设置里更换。</span>
         <Button type="submit" size="sm" disabled={!canCreate}>{busy ? "正在创建…" : "创建品类"}</Button>
       </div>
     </form>

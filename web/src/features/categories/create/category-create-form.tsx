@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { PencilSimple } from "@phosphor-icons/react";
 import { PaiComposer } from "@/features/xiaopai/composer";
+import { adoptRecommendedTemplates, templateNotice } from "@/lib/default-process-template";
 import { CategoryMetadataEditor } from "../category-metadata-editor";
 import { cleanChanges } from "./draft-fields";
 import { DraftMaterials, SourceList } from "./draft-materials";
@@ -129,6 +130,11 @@ export function CategoryCreateForm({ candidate, runId, disabled = false, api = p
       if (!result.subject_id) throw new Error("没能确认是否创建成功，请再试一次，不会重复创建。");
       const category = { id: result.subject_id, name: request.current.human_edits?.name ?? request.current.name, purpose: request.current.human_edits?.purpose ?? request.current.purpose,
         ...(result.id ? { receiptId: result.id } : {}), ...(result.continuation_state ? { continuationState: result.continuation_state } : {}) };
+      // P254: the recommended process template comes with the category; best effort, the
+      // administrators' reminder covers a miss.
+      const notice = await adoptRecommendedTemplates(api, category.id).then(templateNotice, () => "研发流程模板没有启用成功，可在设置 → 研发流程模板里一键启用。");
+      if (!active.current) return;
+      Object.assign(category, { templateNotice: notice });
       setCreated(category);
       if (storageKey) try { sessionStorage.removeItem(storageKey); } catch { /* Category is already saved. */ }
       onDraftChange?.(null);
@@ -166,7 +172,7 @@ export function CategoryCreateForm({ candidate, runId, disabled = false, api = p
   }
 
   if (created) return <section className="panel space-y-3">
-    <p role="status">品类「{created.name}」已创建。{created.continuationState === "awaiting_delivery" ? "品类已创建，小Pai 的后续通知稍后送达。" : ""}</p>
+    <p role="status">品类「{created.name}」已创建。{created.continuationState === "awaiting_delivery" ? "品类已创建，小Pai 的后续通知稍后送达。" : ""}{created.templateNotice ? ` ${created.templateNotice}` : ""}</p>
     <CategoryMetadataEditor key={created.id} categoryId={created.id} api={api} embedded/>
     {created.receiptId && <details className="text-xs text-muted-foreground"><summary>创建记录</summary><p className="break-all">{created.receiptId}</p></details>}
     <Button asChild variant="outline"><a href={`/?area=category&category=${created.id}`}>进入已创建品类</a></Button>
@@ -216,6 +222,7 @@ export function CategoryCreateForm({ candidate, runId, disabled = false, api = p
       <p>你的权限：创建后你是品类负责人，可管理本品类的型号与立项提案，并为同事授权。</p>
       <p>小Pai权限：{preview.allow_xiaopai ? "随创建一并授予（可随时收回）" : "不授予"}</p>
       {preview.candidate && preview.candidate.sources.length > 0 && <><h4>随草案保存的来源</h4><SourceList sources={preview.candidate.sources}/></>}
+      <p className={styles.muted}>确认后会同时启用小Pai 按品类推荐的研发流程模板（新品与派生，需租户管理员身份），之后可在设置里更换。</p>
       <p className={styles.muted}>请在 {formatMoment(preview.expires_at)} 前确认。</p>
     </section>}
     {!archived && <div className={styles.actions}>{preview

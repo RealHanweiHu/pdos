@@ -243,7 +243,7 @@ STEP_HOW: dict[str, tuple[str, ...]] = {
         "执行人点「承接」并给出预计日期后，才形成正式承诺。",
     ),
     "project_cadence": (
-        "打开本项目的「概览」页，在状态更新区设定每周几、时刻与时区。",
+        "打开本项目的「概览」页，在项目周报区设定每周几、时刻与时区。",
         "在周报表单可按当前事实起草；启用周期起草规则后，小Pai 会按期准备候选。",
         "负责人核对后「一次确认」发布，驾驶舱即可同步本周变化。",
     ),
@@ -589,7 +589,7 @@ def project_owner_track(session, ctx, person, access, *, administrator=False):
                            action={"href": tasks_href, "label": "打开任务"}))
 
     steps.append(_step(
-        "project_cadence", "设状态更新周期",
+        "project_cadence", "设项目周报周期",
         "定好周报周期后，到期前小Pai 可起草进展，负责人一次确认发布。",
         "done" if has_cadence else "ready",
         action={

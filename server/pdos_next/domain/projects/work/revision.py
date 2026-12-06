@@ -20,7 +20,7 @@ def validate_revision(s, ctx, project, before, after, *, removed_task_ids=(), so
     require(
         ctx.requester_id == project.owner_id
         or (before.state in {"accepted", "in_progress"} and ctx.requester_id == before.assignee_id),
-        "未承接任务由项目负责人维护，已承接任务由承接人确认。",
+        "未承接任务由项目负责人维护，已开始任务由执行人确认。",
         "FORBIDDEN_SCOPE",
         403,
     )

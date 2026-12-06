@@ -16,12 +16,12 @@ from .provenance import Provenance
 from .workbook import Column, ExportView, Sheet, SheetRow
 
 TASK_STATES = {
-    "proposed": "待分派",
-    "assigned": "待本人承接",
-    "accepted": "已承接",
-    "in_progress": "实际进行中",
-    "submitted": "待成果验收",
-    "completed": "成果已验收",
+    "proposed": "待开始",
+    "assigned": "待开始",
+    "accepted": "待开始",
+    "in_progress": "进行中",
+    "submitted": "待验收",
+    "completed": "已完成",
 }
 RUN_STATES = {
     "planned": "已固定测试计划",
@@ -286,7 +286,7 @@ def project(s, ctx, product_id, project_id) -> ExportView:
                 tuple(commitments),
             ),
             Sheet(
-                "状态更新",
+                "项目周报",
                 (
                     Column("created_at", "时间", 24),
                     Column("author", "发布人", 12),
@@ -312,7 +312,7 @@ def project(s, ctx, product_id, project_id) -> ExportView:
             ),
         ),
         notes=(
-            "任务、风险、承诺与状态更新取自项目工作页同一读取；无权查看的项目或记录不会出现。",
+            "任务、风险、承诺与项目周报取自项目工作页同一读取；无权查看的项目或记录不会出现。",
             "讨论与评论按读者当前受众过滤：看不到的对象下的评论不导出；撤回的内容只导出“已撤回”；"
             "讨论不构成决定、承诺或批准（P34、P41 第 7 项）。",
         ),

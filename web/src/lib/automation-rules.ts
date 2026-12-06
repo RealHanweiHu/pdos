@@ -60,8 +60,8 @@ export function parseAutomationSpec(v: unknown): AutomationSpec {
   if (!automationRecord(v) || !fields(v, ["name", "goal", "purpose", "stop_condition", "personal_summary", "trigger_kind", "trigger_config", "conditions", "max_cascade_depth", "external_sources_enabled", "product_id", "skill_keys", "validation_budget_id", "token_limit", "budget", "cooldown_seconds", "max_runs", "allow_network", "mcp_tools", "cross_object_write", "template"]) || !text(v.name) || !text(v.goal) || !text(v.purpose) || !text(v.stop_condition) || !triggerKinds.includes(String(v.trigger_kind)) || !triggerConfig(v.trigger_kind, v.trigger_config) || !conditions(v.conditions) || !(v.max_cascade_depth === undefined || integer(v.max_cascade_depth, 0)) || !(v.external_sources_enabled === undefined || v.external_sources_enabled === false) || !(v.product_id === null || uuid(v.product_id)) || v.trigger_kind === "relative_milestone" && v.product_id === null || !Array.isArray(v.skill_keys) || (!v.skill_keys.length && !summary) || !v.skill_keys.every(row => skill(row) && fields(row, ["key", "version", "digest"])) || !unique(v.skill_keys.map(row => row.key)) || !(walletless ? v.skill_keys.length === 0 && v.token_limit === 1 && automationRecord(v.budget) && ["limit_micro_usd", "input_token_limit", "output_token_limit", "call_limit"].every(key => v.budget && automationRecord(v.budget) && v.budget[key] === 0) : uuid(v.validation_budget_id) && limits(v.budget)) || !integer(v.token_limit) || !automationRecord(v.budget) || !fields(v.budget, ["limit_micro_usd", "input_token_limit", "output_token_limit", "call_limit"]) || !integer(v.cooldown_seconds, 0) || !integer(v.max_runs) || v.allow_network !== false || !Array.isArray(v.mcp_tools) || v.mcp_tools.length !== 0 || v.cross_object_write !== false) throw new Error("规则须明确触发设置、实际范围、固定技能与预算；当前未开放外部来源、联网、MCP 或业务写入。");
   if (v.personal_summary != null) { parseSummarySelection(v.personal_summary); if (v.trigger_kind === "manual") throw new Error("结构摘要须使用本人已确认的自动规则。"); }
   const project = v.trigger_kind === "schedule" && automationRecord(v.trigger_config) ? v.trigger_config.project_id : undefined;
-  if (v.template !== undefined && (v.template !== STATUS_UPDATE_TEMPLATE || v.trigger_kind !== "schedule" || project === undefined || v.product_id === null || v.personal_summary != null)) throw new Error("状态更新周期须是绑定一个项目的定时规则。");
-  if (v.template === undefined && project !== undefined) throw new Error("只有状态更新周期把定时规则绑定到项目。");
+  if (v.template !== undefined && (v.template !== STATUS_UPDATE_TEMPLATE || v.trigger_kind !== "schedule" || project === undefined || v.product_id === null || v.personal_summary != null)) throw new Error("项目周报周期须是绑定一个项目的定时规则。");
+  if (v.template === undefined && project !== undefined) throw new Error("只有项目周报周期把定时规则绑定到项目。");
   return structuredClone(v) as AutomationSpec;
 }
 function version(v: unknown): v is AutomationVersion { if (!automationRecord(v) || !uuid(v.id) || !integer(v.revision)) return false; try { parseAutomationSpec(v.spec); return true; } catch { return false; } }
@@ -133,14 +133,14 @@ export const automationTemplatesPath = (scope: AutomationScope) => `v1/categorie
 export function parseAutomationTemplates(v: unknown): AutomationTemplate[] {
   if (!automationRecord(v) || v.version !== "automation-templates/v1" || !Array.isArray(v.templates) || !v.templates.length || !v.templates.every(row => automationRecord(row) && text(row.key) && text(row.name) && text(row.summary) && ["deterministic", "model"].includes(String(row.mode)) && typeof row.model_calls === "boolean" && typeof row.always_on === "boolean" && typeof row.instantiable === "boolean" && text(row.queue) && text(row.scope) && text(row.basis_label)) || !unique(v.templates.map(row => String((row as Record<string, unknown>).key)))) throw new Error("规则模板目录未完整取得。");
   const cadence = v.templates.find(row => automationRecord(row) && row.key === STATUS_UPDATE_TEMPLATE) as Record<string, unknown> | undefined, d = cadence?.defaults;
-  if (!cadence || !automationRecord(d) || !text(d.name) || !text(d.goal) || !text(d.purpose) || !text(d.stop_condition) || !integer(d.interval_seconds) || !zone(d.original_timezone) || !integer(d.cooldown_seconds, 0)) throw new Error("状态更新模板缺少固定预填内容。");
+  if (!cadence || !automationRecord(d) || !text(d.name) || !text(d.goal) || !text(d.purpose) || !text(d.stop_condition) || !integer(d.interval_seconds) || !zone(d.original_timezone) || !integer(d.cooldown_seconds, 0)) throw new Error("项目周报模板缺少固定预填内容。");
   return structuredClone(v.templates) as AutomationTemplate[];
 }
 /** Prefill only; the owner reviews every field, and activation is still one confirmation. */
 export function statusUpdateFormPatch(template: AutomationTemplate, skills: AutomationList["skills"], now = Date.now()): Partial<AutomationForm> {
   const d = template.defaults;
-  if (template.key !== STATUS_UPDATE_TEMPLATE || !d) throw new Error("所选模板不是状态更新周期。");
-  if (!skills.some(row => row.key === "work_management")) throw new Error("当前目录中没有项目工作技能，不能设置状态更新起草。");
+  if (template.key !== STATUS_UPDATE_TEMPLATE || !d) throw new Error("所选模板不是项目周报周期。");
+  if (!skills.some(row => row.key === "work_management")) throw new Error("当前目录中没有项目工作技能，不能设置项目周报起草。");
   let firstAt = "";
   if (d.interval_seconds === 7 * 86400) {
     try { firstAt = weeklySlotSchedule(4, d.original_timezone, "17:00", now); } catch { firstAt = ""; }

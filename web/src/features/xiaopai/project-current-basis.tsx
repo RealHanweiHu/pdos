@@ -2,7 +2,7 @@
 
 type Reference = { kind: string; id: string; revision: number | null; receipt_id: string | null; url: string };
 type Basis = { version: "project-current-facts/v1" | "project-current-facts/v2"; as_of: string; currentness: "current" | "updated"; complete: boolean; missing: string[]; references: Reference[]; notice?: string };
-const labels: Record<string, string> = { project: "项目", definition: "固定定义", release_package: "发布包", plan: "计划", plan_task: "计划任务", work_task: "任务", project_open_item: "项目事项", project_status_update: "状态更新", project_governance: "阶段与门禁", work_commitment: "承诺", release_decision: "专业签核", release_exception: "例外决定" };
+const labels: Record<string, string> = { project: "项目", definition: "固定定义", release_package: "发布包", plan: "计划", plan_task: "计划任务", work_task: "任务", project_open_item: "项目事项", project_status_update: "项目周报", project_governance: "阶段与门禁", work_commitment: "承诺", release_decision: "专业签核", release_exception: "例外决定" };
 const object = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 export function projectBasisHref(value: unknown): string | null {

@@ -96,13 +96,13 @@ def test_draft_states_the_period_and_publishes_through_the_owner_s_own_command(w
         line.startswith("已提交、等验收 1 项：合成结构 3D 设计（等 ") and line.endswith(" 验收）。")
         for line in lines
     )
-    assert any(line.startswith("已分派、待接受 1 项：合成模具 T1 样品（分派给 ") for line in lines)
+    assert any(line.startswith("待开始 1 项：合成模具 T1 样品（分派给 ") for line in lines)
     assert value["next_steps"].split("\n")[:2] == [
         next(line for line in lines if line.startswith("已提交")).replace(
             "已提交、等验收 1 项：", "待验收："
         ),
-        next(line for line in lines if line.startswith("已分派")).replace(
-            "已分派、待接受 1 项：", "待接受："
+        next(line for line in lines if line.startswith("待开始")).replace(
+            "待开始 1 项：", "待开始："
         ),
     ]
     # The tasks named are referenced at the revision just read, and their own sources are offered.
@@ -131,4 +131,4 @@ def test_draft_states_the_period_and_publishes_through_the_owner_s_own_command(w
     assert following["first"] is False and following["since"] > value["since"]
     facts, steps = following["fact_summary"].split("\n"), following["next_steps"].split("\n")
     assert any(line.startswith("已提交、等验收 1 项") for line in facts)
-    assert any(line.startswith("待接受：合成模具 T1 样品") for line in steps)
+    assert any(line.startswith("待开始：合成模具 T1 样品") for line in steps)

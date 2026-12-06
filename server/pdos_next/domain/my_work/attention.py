@@ -29,7 +29,10 @@ def records(ctx, queue=None):
     )
     from pdos_next.domain.my_work import attention_verification as personal_attention_verification
     from pdos_next.domain.my_work import attention_work as personal_attention_work
+    from pdos_next.domain.projects.npi import missing_template as process_template_missing
+    from pdos_next.domain.projects.work import due_dates as task_due_dates
     from pdos_next.domain.projects.work import followup as project_owner_followup
+    from pdos_next.domain.projects.work import status_prompt as project_owner_status_prompt
 
     adapter_queue = queue if isinstance(queue, str) else None
     # Many attention rows share a project. Read its authorized header once, then
@@ -60,6 +63,11 @@ def records(ctx, queue=None):
                 personal_attention_supply_commitment,
                 # D71/D190 and D75: deterministic escalations to the project owner.
                 project_owner_followup,
+                # P252 item 2: weekly status update by default, unless a cadence is set.
+                project_owner_status_prompt,
+                task_due_dates,
+                # P254: categories still without a process template, to administrators.
+                process_template_missing,
                 automation_template_attention,
                 # D689/D446: deterministic due prompts to the person holding the fact.
                 personal_attention_due_prompts,
@@ -142,7 +150,7 @@ def entry(row, ctx, queue):
         row["tenant_id"] != ctx.tenant_id
         or row["responsible_id"] != ctx.requester_id
         or row["queue"] != queue
-        or row["target"] not in {"proposal", "project"}
+        or row["target"] not in {"proposal", "project", "category"}
     ):
         _invalid()
     for field in ("key", "kind", "title", "reason", "state", "responsibility"):

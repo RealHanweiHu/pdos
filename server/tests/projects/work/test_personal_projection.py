@@ -46,7 +46,7 @@ def head(ctx, queue="receive", ordinal=1, **changes):
         snapshot_state=state,
         task_title=f"实际任务 {ordinal}",
         assignee_id=str(assignee),
-        assignee_name="可读承接人",
+        assignee_name="可读执行人",
         recipient_id=str(recipient),
         recipient_name="可读接收人",
     )
@@ -136,6 +136,16 @@ def world():
             return state.total
 
         def execute(self, query):
+            if "principals.name" in str(query):
+                # D795/D796: people's names are read once per page in a separate query; answer
+                # it from the names the synthetic rows carry, and keep it out of the page queries.
+                assert query.is_select and query._for_update_arg is None
+                names = {}
+                for row in state.rows:
+                    for key, value in row.items():
+                        if key.endswith("_id") and row.get(key[:-3] + "_name") and value:
+                            names[UUID(str(value))] = row[key[:-3] + "_name"]
+                return NS(all=lambda: list(names.items()))
             self.check(query)
             return NS(
                 mappings=lambda: NS(

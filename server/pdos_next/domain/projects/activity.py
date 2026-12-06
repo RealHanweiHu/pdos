@@ -6,7 +6,19 @@ import json
 from datetime import UTC, datetime
 from uuid import UUID
 
-from sqlalchemy import String, and_, case, cast, func, literal, or_, select, tuple_, union_all
+from sqlalchemy import (
+    String,
+    and_,
+    case,
+    cast,
+    func,
+    literal,
+    or_,
+    select,
+    text,
+    tuple_,
+    union_all,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import aliased
 from sqlalchemy.types import NullType
@@ -29,6 +41,13 @@ RUN_EVENTS = {
     "finished": "完成了工作",
     "run_state": "更新了进度",
 }
+# Literal, matching partial index ix_agent_run_events_run_states, so the index is used
+# under generic (prepared) plans as well; bound values cannot prove the index predicate.
+RUN_EVENT_PREDICATE = text(
+    "agent_run_events.body->>'type' IN ("
+    + ",".join(f"'{key}'" for key in RUN_EVENTS)
+    + ")"
+)
 RUN_STATES = {"queued", "running", "waiting_input", "completed", "partial", "cancelled", "failed"}
 LINK_LABELS = {
     "plan": "打开工作与计划",
@@ -420,7 +439,7 @@ def activity_records(
             AgentRun.product_id == product_id,
             AgentRun.project_id == project_id,
             AgentRun.requester_id == ctx.requester_id,
-            kind.in_(RUN_EVENTS),
+            RUN_EVENT_PREDICATE,
         )
     )
     if include_people:

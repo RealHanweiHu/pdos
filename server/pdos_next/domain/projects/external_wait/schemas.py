@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import AwareDatetime, Field, field_validator, model_validator
+from pydantic import AwareDatetime, Field, field_validator, model_serializer, model_validator
 
 from pdos_next.domain.projects.work.schemas import DTO, Text, VersionRef
 from pdos_next.schemas.verification.contracts import SourceRef
@@ -56,6 +56,15 @@ class Create(Schedule):
     milestone: VersionRef | None = None
     build: VersionRef | None = None
     replaces: VersionRef | None = None
+    # P253 step 3: the project task this wait holds up (that task's version as read).
+    task: VersionRef | None = None
+
+    @model_serializer(mode="wrap")
+    def omit_task(self, handler):
+        value = handler(self)
+        if self.task is None:
+            value.pop("task", None)
+        return value
 
 
 class Details(Schedule):
@@ -214,6 +223,7 @@ class Snapshot(Schedule):
     milestone: VersionRef | None = None
     build: VersionRef | None = None
     replaces: VersionRef | None = None
+    task: VersionRef | None = None
     created_at: AwareDatetime
     initiation: Entry | None = None
     delivery: DeliveryEntry | None = None
@@ -221,6 +231,13 @@ class Snapshot(Schedule):
     reply: ReplyEntry | None = None
     last_closure: Closure | None = None
     transfer: Transfer | None = None
+
+    @model_serializer(mode="wrap")
+    def omit_task(self, handler):
+        value = handler(self)
+        if self.task is None:
+            value.pop("task", None)
+        return value
 
 
 PAYLOADS = {OPERATION: Payload}

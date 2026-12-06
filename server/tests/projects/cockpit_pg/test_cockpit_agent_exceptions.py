@@ -101,6 +101,7 @@ def test_due_commitment_is_counted_as_a_rule_exception_per_reader(work):
     assert exceptions["available"] is True and exceptions["count"] == 1
     assert exceptions["counts_as_todo"] is False
     [item] = exceptions["items"]
-    assert item["rule"] == "commitment_due" and item["rule_label"] == "承诺到期提醒"
+    # P253 step 3: the once-promised date is the task's due date; the rule is task_due.
+    assert item["rule"] == "task_due" and item["rule_label"] == "任务到期"
     assert item["phase"] == "due_soon" and item["title"] == "Synthetic pump drawing"
     assert item["rule_owner_id"] == str(setup.human)

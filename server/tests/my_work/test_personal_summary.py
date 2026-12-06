@@ -13,7 +13,6 @@ from sqlalchemy.dialects import postgresql
 from pdos_next.core.service import Context
 from pdos_next.domain.my_work import summary as summary
 from pdos_next.domain.my_work.summary_schemas import Coverage, Selection
-from pdos_next.domain.projects.work.models import WorkCommitmentCurrent, WorkCommitmentVersion
 from pdos_next.errors import DomainError
 
 
@@ -214,27 +213,6 @@ def test_supply_unknown_quantity_time_and_external_responsible_remain_unknown(ca
     assert item.facts["commitment_as_recorded"]["expected_at"] is None
     assert item.facts["source_basis_status"] == "needs_recheck"
     assert item.facts["fulfillment_status"] == "not_assessed"
-
-
-def test_waiting_promise_binds_actual_recipient_promisor_scope_and_current_version(case):
-    query = summary.waiting_promises(case.ctx)
-    sql = str(query.compile(dialect=postgresql.dialect(), compile_kwargs={"literal_binds": True}))
-    table, pointer = WorkCommitmentVersion.__tablename__, WorkCommitmentCurrent.__tablename__
-    assert f"{table}.tenant_id = '{case.ctx.tenant_id}'" in sql
-    assert f"{table}.recipient_id = '{case.ctx.requester_id}'" in sql
-    assert f"{table}.promisor_id != '{case.ctx.requester_id}'" in sql
-    for field in (
-        *summary.BINDING,
-        "task_id",
-        "promisor_id",
-        "recipient_id",
-        "series_id",
-        "revision",
-    ):
-        assert f"{table}.{field} = {pointer}.{field}" in sql
-    assert f"{table}.id = {pointer}.version_id" in sql
-    assert "fulfilled" in sql and "NOT (EXISTS" in sql
-    assert "role" not in sql.lower() and "security definer" not in sql.lower()
 
 
 def test_supply_read_uses_actual_owner_current_authority_and_category_narrowing(case):

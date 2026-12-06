@@ -78,7 +78,7 @@ def change_payload(operation, change):
     )
     require(
         operation == "work.task.assign" or value.action == "merge",
-        "此确认流程适用于已承接任务的改派或合并。",
+        "此确认流程适用于已开始任务的改派或合并。",
         "VALIDATION_FAILED",
         422,
     )
@@ -147,7 +147,7 @@ def current_material(s, ctx, project, row, *, lock=True):
     for identity in row.body["required_actors"]:
         require(
             member(s, ctx, UUID(identity), lock=lock).can_write,
-            "承接人的当前办理权限已变化。",
+            "执行人的当前办理权限已变化。",
             "FORBIDDEN_SCOPE",
             403,
         )
@@ -169,14 +169,14 @@ def authorize(s, ctx, project, command, payload):
     human(s, ctx)
     require(
         ctx.requester_id == project.owner_id,
-        "承接人确认后由项目负责人应用变更。",
+        "执行人确认后由项目负责人应用变更。",
         "FORBIDDEN_SCOPE",
         403,
     )
     row = proposal(s, ctx, project, ref.id)
     require(ref.revision == row.revision, "变更请求版本已变化。", "VERSION_CONFLICT")
     status, _ = state(s, row)
-    require(status == "ready", "尚缺受影响承接人的当前版确认。", "CONFIRMATION_REQUIRED")
+    require(status == "ready", "尚缺受影响执行人的当前版确认。", "CONFIRMATION_REQUIRED")
     declaration = semantic(payload)
     declaration.pop("change_request", None)
     if getattr(payload, "superseded_by", None) is not None:
@@ -202,7 +202,7 @@ def authorize(s, ctx, project, command, payload):
             and declaration == row.body["change"]
             and [item.model_dump(mode="json") for item in command.source_read_set]
             == row.body["reads"],
-            "应用内容或来源与承接人核对的提议不一致。",
+            "应用内容或来源与执行人核对的提议不一致。",
             "VERSION_CONFLICT",
         )
     return True
@@ -243,7 +243,7 @@ def validate(s, ctx, command, product, payload):
         for identity in actors:
             require(
                 member(s, ctx, UUID(identity)).can_write,
-                "须由当前可办理的承接人确认。",
+                "须由当前可办理的执行人确认。",
                 "FORBIDDEN_SCOPE",
                 403,
             )
@@ -272,7 +272,7 @@ def validate(s, ctx, command, product, payload):
     else:
         require(
             str(ctx.requester_id) in row.body["required_actors"],
-            "须由受影响的承接人本人确认。",
+            "须由受影响的执行人本人确认。",
             "FORBIDDEN_SCOPE",
             403,
         )

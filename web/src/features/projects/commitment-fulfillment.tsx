@@ -14,7 +14,7 @@ type Props = { api: ProjectWorkApi; scope: WorkScope; onRefresh: () => void; rea
 // D799: every time on this page is shown in the viewer's own zone, in the shared long form.
 const at = (value: string | null | undefined) => formatMoment(value, { form: "long" });
 const json = (v: unknown) => JSON.stringify(v, null, 2);
-const taskStates = { proposed: "待分派", assigned: "待接受", accepted: "已接受", in_progress: "进行中", submitted: "待验收", completed: "验收通过", cancelled: "已取消" };
+const taskStates = { proposed: "待开始", assigned: "待开始", accepted: "待开始", in_progress: "进行中", submitted: "待验收", completed: "已完成", cancelled: "已取消" };
 const resultStates = { present: "已提供", partial: "部分提供", missing: "缺失" };
 const checkStates = { accepted: "满足", rejected: "不满足", unknown: "待确认" };
 

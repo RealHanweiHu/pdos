@@ -21,7 +21,7 @@ export function InboxFollowing({ api, states, query, disabled, onChange, onOpenP
   const chosen = rows.find(p => p.project.id === selected);
   const now = new Date();
   return <>
-    <div className={s.actions}><Button size="xs" variant="ghost" aria-expanded={manage} onClick={() => setManage(!manage)}><Star/>管理关注项目</Button><span className={s.muted}>所关注项目的最新状态更新</span></div>
+    <div className={s.actions}><Button size="xs" variant="ghost" aria-expanded={manage} onClick={() => setManage(!manage)}><Star/>管理关注项目</Button><span className={s.muted}>所关注项目的最新项目周报</span></div>
     {current?.error && <p role="alert" className={s.notice}>{current.error}</p>}
     {manage && <div className={s.pickerList}>{current?.items.filter(matches).map(p => <label key={p.project.id}><input type="checkbox" disabled={disabled} checked={!!stateFor(p.project.id)?.followed} onChange={() => onChange(p.project.id,p.project.latest_status_update?.id ?? "none","follow")}/>{p.project.name}<small>{p.category.name}</small></label>)}{!current?.items.length && <p className={s.notice}>暂无可关注的项目。</p>}</div>}
     {!current ? <ListSkeleton label="正在读取项目动态…" rows={3}/> : <div className={inbox.split} data-selected={!!chosen}>
@@ -37,13 +37,13 @@ export function InboxFollowing({ api, states, query, disabled, onChange, onOpenP
           </button>
         </li>; })}</ul>
           : query ? <EmptyState icon={<MagnifyingGlass/>} title="没有匹配的项目动态" hint="换个关键词再看看。"/>
-          : <EmptyState icon={<Eye/>} title="关注的项目还没有新进展" hint="在“管理关注项目”里选几个项目，它们发布状态更新时会出现在这里。"/>}
+          : <EmptyState icon={<Eye/>} title="关注的项目还没有新进展" hint="在“管理关注项目”里选几个项目，它们发布项目周报时会出现在这里。"/>}
       </div>
       <section className={inbox.detail} aria-label="项目动态">{chosen ? <>
         <header className={inbox.detailHead}>
           <div className={inbox.detailBar}>
             <Button className={inbox.back} size="icon-xs" variant="ghost" aria-label="返回关注动态" onClick={() => select("")}><ArrowLeft/></Button>
-            <p className={inbox.detailMeta}><span className={inbox.sourceTag}><Eye/>状态更新</span><time dateTime={chosen.project.latest_status_update!.created_at}>{relativeTime(chosen.project.latest_status_update!.created_at, now)}</time></p>
+            <p className={inbox.detailMeta}><span className={inbox.sourceTag}><Eye/>项目周报</span><time dateTime={chosen.project.latest_status_update!.created_at}>{relativeTime(chosen.project.latest_status_update!.created_at, now)}</time></p>
             <div className={inbox.detailActions}><Button size="sm" onClick={() => onOpenProject?.(chosen.category.id,chosen.project.id)}>打开项目<ArrowRight/></Button></div>
           </div>
           <h2>{chosen.project.name}</h2>

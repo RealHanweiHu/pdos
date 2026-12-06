@@ -35,7 +35,7 @@ export type ProjectOverview = {
   version: "project-overview/v1"; as_of: string; rules: Rule[];
   project: { id: string; revision: number; name: string; status: string; visibility: string; owner: Person; product: { id: string; name: string } };
   stage: { available: boolean; reason: string | null; template?: { id: string; name: string } | null; stages: { key?: string; name: string; status: "passed" | "current" | "upcoming" }[]; current?: { key: string; name: string } | null; completed?: boolean };
-  health: (Health & { basis: { gate_state: string; conditions: { key: string; label: string; state: string }[]; overdue_commitments: string[]; review_pending: boolean; stage_adopted: boolean } }) | Unavailable;
+  health: (Health & { basis: { gate_state: string; conditions: { key: string; label: string; state: string }[]; overdue_tasks: string[]; review_pending: boolean; stage_adopted: boolean } }) | Unavailable;
   next_node: { name: string | null; times: { task_key: string | null; baseline: string | null; forecast: { earliest: string | null; latest: string | null } | null; commitments: { id: string; promised_at: string | null; fulfilled: boolean; promisor: Person | null; recipient: Person | null }[]; actual: string | null }; slip: Slip; exit_conditions: ExitCondition[]; exit_outcomes: ExitOutcomes } | Unavailable;
   actions: { available: boolean; items: OverviewAction[]; partial_reasons: string[] };
   next_build: { available: true; build: { id: string; name: string; type: string; purpose: string; planned_quantity: string; unit: string; planned_start: string | null; planned_end: string | null; verification_objectives: string; source_status: string; engineering_configuration: { name: string; revision: number }; manufacturing_configuration: { name: string; revision: number } } | null; not_started: number; unavailable_count: number } | Unavailable;
@@ -66,7 +66,7 @@ export type ProjectOverview = {
   /** D401: open automation-rule exceptions of this project under the reader's own access. */
   agent_exceptions?: { available: true; count: number; source: string; counts_as_todo: false; items: AgentException[] } | Unavailable;
 };
-export type AgentException = { key: string; rule: "commitment_due" | "external_wait_overdue"; rule_label: string | null; phase: string | null; source_id: string; title: string; at: string | null; rule_owner_id: string | null };
+export type AgentException = { key: string; rule: "task_due" | "external_wait_overdue"; rule_label: string | null; phase: string | null; source_id: string; title: string; at: string | null; rule_owner_id: string | null };
 
 export type CockpitRow = {
   project: { id: string; name: string; created_at?: string | null; status: string; visibility: string; owner: Person; category: { id: string; name: string }; product: { id: string; name: string }; set: { id: string; name: string | null } | null };
@@ -92,7 +92,7 @@ export function weeklyProjectChanges(rows: CockpitRow[], asOf: string) {
   for (const row of rows) {
     if (row.project.created_at) changes.push({ row, at: row.project.created_at, label: "立项" });
     if (row.latest_update) changes.push({
-      row, at: row.latest_update.created_at, label: "最新状态更新", summary: row.latest_update.first_sentence,
+      row, at: row.latest_update.created_at, label: "最新项目周报", summary: row.latest_update.first_sentence,
     });
   }
   return changes.filter(({ at }) => Date.parse(at) >= start.getTime() && Date.parse(at) <= end.getTime())

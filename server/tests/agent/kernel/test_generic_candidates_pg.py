@@ -279,8 +279,8 @@ def test_generic_product_definition_update_enforces_cancel_tamper_and_unverified
     assert read(setup, f2).json()["items"][0]["state"] == "adopted"
 
 
-def test_generic_scope_note_save_retains_xiaopai_drafted_provenance(setup):
-    """D503 / D581: scope_note.save via generic candidate previews, saves, and stamps run_id."""
+def scope_note_candidate(setup, *, trigger="page"):
+    """小Pai proposes one team memo (scope_note.save) in a Run with this trigger."""
     from dataclasses import replace
 
     from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
@@ -305,6 +305,7 @@ def test_generic_scope_note_save_retains_xiaopai_drafted_provenance(setup):
         operation="proposal.create",
         skill_key="proposal_drafting",
         product_bound=False,
+        trigger=trigger,
     )
     base_skill = f.catalog._skills["proposal_drafting"]
     extended_skill = replace(
@@ -384,6 +385,12 @@ def test_generic_scope_note_save_retains_xiaopai_drafted_provenance(setup):
         arguments,
         intent_key,
     )
+    return f, prepared
+
+
+def test_generic_scope_note_save_retains_xiaopai_drafted_provenance(setup):
+    """D503 / D581: scope_note.save via generic candidate previews, saves, and stamps run_id."""
+    f, prepared = scope_note_candidate(setup)
     assert prepared["event_id"]
     [item] = read(setup, f).json()["items"]
     assert item["kind"] == generic_candidates.KIND and item["state"] == "pending"

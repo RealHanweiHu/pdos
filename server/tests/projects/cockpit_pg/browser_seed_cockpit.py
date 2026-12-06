@@ -118,7 +118,7 @@ def test_seed_cockpit_walk(work):
         STATUS,
         flow.payload(
             work,
-            fact_summary="样机结构图纸已分派，噪声复测方案已承接并承诺三天内交付。概念评审已提交。",
+            fact_summary="样机结构图纸已分派，噪声复测方案已开始并承诺三天内交付。概念评审已提交。",
             next_steps="负责人完成概念阶段具名决定；同事承接结构图纸。",
             task_refs=[flow.task(work, "accepted")],
         ),

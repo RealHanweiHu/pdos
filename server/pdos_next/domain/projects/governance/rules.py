@@ -58,8 +58,9 @@ def aggregate(states):
 
 
 # Project health (P17, P61, revised by P141): five tiers, deterministic rule-only projection.
-# Gate readiness stays strict on exit checks; execution health surfaces overdue commitments
-# and milestone slip ahead of in-progress stage outcomes.
+# Gate readiness stays strict on exit checks; execution health surfaces overdue tasks (P253
+# step 3: past their due date, never a gate block) and milestone slip ahead of in-progress
+# stage outcomes.
 HEALTH_RULES = (
     {
         "id": "project.health.blocked",
@@ -77,11 +78,11 @@ HEALTH_RULES = (
     },
     {
         "id": "project.health.risk",
-        "version": 2,
+        "version": 3,
         "state": "risk",
         "label": "有风险",
         "when": (
-            "当前承诺已逾期且未确认履行、下一阶段节点预测晚于基线或承诺，"
+            "有任务过了截止日期仍未完成、下一阶段节点预测晚于基线或承诺，"
             "或出口带固定例外条件（READY_WITH_CONDITIONS）"
         ),
     },
@@ -94,10 +95,10 @@ HEALTH_RULES = (
     },
     {
         "id": "project.health.normal",
-        "version": 2,
+        "version": 3,
         "state": "normal",
         "label": "正常",
-        "when": "阶段在途正常推进，核心固定依据与基线有效且无阻塞、逾期承诺或节点滑期",
+        "when": "阶段在途正常推进，核心固定依据与基线有效且无阻塞、逾期任务或节点滑期",
     },
 )
 _RULES = {rule["state"]: rule for rule in HEALTH_RULES}
@@ -114,12 +115,12 @@ def _tier(state, reason):
 
 
 def health(*, gate_state, overdue, pending, adopted, slipped=False, setup_incomplete=None):
-    # P141: overdue commitments and milestone slip are never masked by uncompleted in-stage
+    # P141: overdue tasks and milestone slip are never masked by uncompleted in-stage
     # exit outcomes, and healthy mid-stage execution is Normal rather than permanently Unknown.
     if gate_state == "BLOCKED":
         return _tier("blocked", "当前出口存在硬阻塞")
     if overdue:
-        return _tier("risk", f"{overdue} 项当前承诺已逾期且未确认履行")
+        return _tier("risk", f"{overdue} 项任务过了截止日期仍未完成")
     if slipped:
         return _tier("risk", "下一阶段节点预测晚于基线或未履行承诺")
     if gate_state == "READY_WITH_CONDITIONS":
@@ -134,7 +135,7 @@ def health(*, gate_state, overdue, pending, adopted, slipped=False, setup_incomp
         setup_incomplete = gate_state == "UNKNOWN"
     if setup_incomplete:
         return _tier("unknown", "当前必需依据不完整、已失效或尚无批准基线")
-    return _tier("normal", "阶段在途正常推进，无已知阻塞、逾期承诺或节点滑期")
+    return _tier("normal", "阶段在途正常推进，无已知阻塞、逾期任务或节点滑期")
 
 
 def stable(value):

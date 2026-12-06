@@ -15,7 +15,7 @@ export type PersonalAttentionItem = {
   responsible: { id: string; name: string | null }; responsibility: string;
   recorded_at: string; due_at: string | null; valid_until: string | null;
   blocked: { code: string; message: string } | null;
-  target: "proposal" | "project"; details: { [key: string]: AttentionDetail };
+  target: "proposal" | "project" | "category"; details: { [key: string]: AttentionDetail };
 };
 export type PersonalAttentionPage = {
   version: "personal-attention/v1"; principal_id: string; queue: AttentionQueue;
@@ -54,7 +54,7 @@ function item(value: unknown, principalId: string, queue: AttentionQueue): value
     || !record(value.responsible) || value.responsible.id !== principalId || !(value.responsible.name === null || text(value.responsible.name))
     || !timestamp(value.recorded_at) || !(value.due_at === null || timestamp(value.due_at)) || !(value.valid_until === null || timestamp(value.valid_until))
     || !(value.blocked === null || (record(value.blocked) && text(value.blocked.code) && text(value.blocked.message)))
-    || !["proposal", "project"].includes(String(value.target)) || (value.target === "project" && (!named(value.product) || !named(value.project)))
+    || !["proposal", "project", "category"].includes(String(value.target)) || (value.target === "project" && (!named(value.product) || !named(value.project)))
     || !record(value.details) || !detail(value.details)) return false;
   return true;
 }
@@ -75,18 +75,23 @@ export function personalAttentionPath(queue: AttentionQueue, cursor?: string) {
 /** Navigation only. Original domain pages recheck authority and current versions. */
 export function personalAttentionHref(value: PersonalAttentionItem) {
   if (value.target === "proposal") return `/categories/${encodeURIComponent(value.category.id)}/proposals/${encodeURIComponent(value.source.id)}`;
+  // P254: a category without a process template opens that category's template settings.
+  if (value.target === "category") return `/?${new URLSearchParams({ area: "settings", settings: "frameworks", category: value.category.id })}`;
   if (!value.project) return null;
   // A task item opens that task's detail, not just the project; a commitment to check
   // opens 计划 → 承诺与外部等待, where the fulfilment is recorded.
   const linkedTaskId = typeof value.details.task_id === "string" && uuid(value.details.task_id) ? value.details.task_id : null;
   const place: Record<string, string> =
-    value.kind === "task" || value.kind.startsWith("task_") || linkedTaskId
+    value.kind === "task" || value.kind.startsWith("task_") || value.kind === "my_task_due" || linkedTaskId
       ? { projectView: "tasks", task: linkedTaskId ?? value.source.id }
       : value.kind === "promise_review" || value.kind === "my_commitment_due" || value.kind === "external_wait"
         ? { projectView: "plan", panel: "commitments" }
         : value.kind === "supply_commitment_check"
           ? { projectView: "builds", panel: "supply" }
-          : {};
+          // P252: the weekly prompt opens the status-update editor, already drafted from facts.
+          : value.kind === "status_update_due"
+            ? { panel: "status_update" }
+            : {};
   return `/?${new URLSearchParams({ area: "cockpit", category: value.category.id, project: value.project.id, ...place })}`;
 }
 const failureMessage = (failure: unknown) => failure instanceof Error ? failure.message : "注意项读取失败，请重试。";

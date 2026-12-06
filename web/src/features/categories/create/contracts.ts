@@ -27,7 +27,7 @@ export type CategoryCreateDTO = CategoryInput & {
   idempotency_key: string;
   confirmation_token?: string;
 };
-export type CreatedCategory = { id: string; name: string; purpose: string; receiptId?: string; continuationState?: string };
+export type CreatedCategory = { id: string; name: string; purpose: string; receiptId?: string; continuationState?: string; templateNotice?: string };
 export type CategoryAdopted = {
   type: "category_adopted"; proof_version: 1; run_id: string; category_id: string;
   receipt_id: string; candidate_digest: string; candidate_event_id: string; input_ref: string; cancel_epoch: number;

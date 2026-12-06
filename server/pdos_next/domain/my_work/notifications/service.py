@@ -52,8 +52,9 @@ REASON_LABELS = {
     "task.reviewed": "验收了任务",
     "task.returned": "退回了成果，请补齐后重新提交",
     "task.revised": "修改了任务",
+    "task.reassigned": "把你负责的任务改派给了别人，你不用再做了",
     "commitment.accepted": "作出了承诺",
-    "project.status_updated": "发布了状态更新",
+    "project.status_updated": "发布了项目周报",
     "member.deactivated": "账号已停用，有待接事项",
     # 小Pai's proactive mentions (P34-5, D37 ⑥).
     "agent.needs_info": "需要你补充信息",

@@ -3,9 +3,9 @@ import type { NamedProjectUpdate } from "@/lib/project-status-update";
 import styles from "./project-status-summary.module.css";
 
 export function ProjectStatusSummary({ update }: { update: NamedProjectUpdate | null | undefined }) {
-  if (update === undefined) return <p className={styles.empty}>状态更新还没有读取。</p>;
+  if (update === undefined) return <p className={styles.empty}>项目周报还没有读取。</p>;
   if (update === null) return <p className={styles.empty}>负责人还没有更新过状态。</p>;
-  return <article className={styles.summary} aria-label="负责人最近的状态更新">
+  return <article className={styles.summary} aria-label="负责人最近的项目周报">
     <p className={styles.body}>{update.fact_summary}</p>
     <p className={styles.meta}><span>{update.actor.name ?? "姓名暂不可读"}</span><time dateTime={update.created_at}>{formatMoment(update.created_at)}</time></p>
     <details><summary>下一步与固定引用</summary>

@@ -14,7 +14,7 @@ type Props = WorkScope & { api: ProjectWorkApi; readVersion: number };
 type FixedCommitment = WorkCommitment & { task_revision: number; recorded_at: string };
 type PairedCommitment = { commitment: FixedCommitment; projection: FulfillmentCommitment };
 type CommitmentReading = { view: ProjectWorkView; fulfillment: FulfillmentView; commitments: PairedCommitment[] };
-const taskStates: Record<string, string> = { proposed: "待分派", assigned: "待接受", accepted: "已接受", in_progress: "进行中", submitted: "待验收", completed: "验收通过", cancelled: "已取消" };
+const taskStates: Record<string, string> = { proposed: "待开始", assigned: "待开始", accepted: "待开始", in_progress: "进行中", submitted: "待验收", completed: "已完成", cancelled: "已取消" };
 const rawInstant = (value: unknown): value is string => typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) && Number.isFinite(Date.parse(value));
 
 /** The shared readers preserve these Snapshot fields beyond their older TS declarations. */

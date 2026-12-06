@@ -143,7 +143,7 @@ def test_project_export_matches_page_for_two_roles_and_hides_private_project(wor
         assert len(audits(setup)) == before + 1
         # D279: discussions and comments follow the reader's audience like the page.
         assert workbook.sheetnames == [
-            "说明", "任务", "风险与待决项", "承诺", "状态更新", "讨论与评论"
+            "说明", "任务", "风险与待决项", "承诺", "项目周报", "讨论与评论"
         ]
         tasks = data_rows(workbook["任务"])
         assert len(tasks) == len(page.json()["tasks"]) == 1
@@ -383,7 +383,9 @@ def test_ai_drafted_rows_and_fields_reach_the_workbook(work, monkeypatch):
     part = rows[human["result"]["task_id"]]
     assert whole["来源"] == AI_LABEL and whole["AI 起草字段"] is None
     assert part["来源"] == "部分 AI 起草"
-    assert set(part["AI 起草字段"].split("、")) == {"状态", "执行人", "验收人"}
+    # P253 step 2: before and after the AI assignment the exported status reads 待开始, so the
+    # status cell is unchanged and is not marked as AI-written.
+    assert set(part["AI 起草字段"].split("、")) == {"执行人", "验收人"}
     column = header.index("执行人") + 1
     row = 2 + [r[header.index("任务编号")] for r in data_rows(sheet)].index(
         human["result"]["task_id"]
@@ -392,9 +394,9 @@ def test_ai_drafted_rows_and_fields_reach_the_workbook(work, monkeypatch):
     assert sheet.cell(row, header.index("任务") + 1).comment is None
     total = sum(len(data_rows(workbook[n])) for n in workbook.sheetnames[1:])
     audit = checked_audit(setup, response, actor=setup.human, view="project", rows=total)
-    assert audit.contains_ai is True and audit.ai_row_count == 1 and audit.ai_cell_count == 3
+    assert audit.contains_ai is True and audit.ai_row_count == 1 and audit.ai_cell_count == 2
     props = {p.name: p.value for p in workbook.custom_doc_props.props}
-    assert json.loads(props["AIGC"])["Label"] == "1" and props["PDOS.AIDraftCells"] == 3
+    assert json.loads(props["AIGC"])["Label"] == "1" and props["PDOS.AIDraftCells"] == 2
     assert workbook["说明"].cell(1, 1).value.startswith("本文件含 AI 生成内容")
     # Unstubbed: the real agent principal of this tenant is recognised; a human is not.
     with tenant_session(

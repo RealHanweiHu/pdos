@@ -55,12 +55,12 @@ export type WorkRow = {
     | { runId: string; categoryId: string };
 };
 const stateNames: Record<string, string> = {
-  proposed: "待分派",
-  assigned: "待承接",
-  accepted: "已承接",
+  proposed: "待开始",
+  assigned: "待开始",
+  accepted: "待开始",
   in_progress: "进行中",
   submitted: "待验收",
-  completed: "已验收",
+  completed: "已完成",
   in_review: "待审阅",
   open: "待办理",
   running: "进行中",

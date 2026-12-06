@@ -116,7 +116,7 @@ def _page(work, queue, *, actor=None, cursor=None, page_size=20, expected=200):
             "timing",
             "promisor",
         }
-        assert set(item["task"]) == {"id", "version_id", "revision", "state", "title"}
+        assert set(item["task"]) == {"id", "version_id", "revision", "state", "title", "due_at"}
         assert all(set(item[key]) == {"id", "name"} for key in ("category", "product", "project"))
         assert datetime.fromisoformat(item["recorded_at"]).utcoffset() is not None
         assert item["timing"] in {None, "unknown", "pending", "overdue"}

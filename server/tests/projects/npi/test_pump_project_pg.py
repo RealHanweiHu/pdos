@@ -443,7 +443,7 @@ def test_g0_pins_published_framework_and_t1_rejects_redline_gap(setup, engines, 
     accepted_source = deepcopy(merge_payload)
     accepted_source["merge_from"] = [{"id": generated["id"], "revision": 3}]
     refused = post(setup, cmd(setup, "work.task.revise", accepted_source), True)
-    assert refused.status_code == 409 and "已承接" in refused.json()["message"]
+    assert refused.status_code == 409 and "已开始" in refused.json()["message"]
     missing_result = deepcopy(merge_payload)
     missing_result["outcomes"] = kept["outcomes"]
     assert post(setup, cmd(setup, "work.task.revise", missing_result), True).status_code == 422

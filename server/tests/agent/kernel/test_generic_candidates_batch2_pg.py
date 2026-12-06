@@ -39,10 +39,10 @@ GROUPS = {
 }
 
 
-def _run(work, operation):
+def _run(work, operation, trigger="conversation"):
     f = fixture(
         work.setup, project_id=work.project_id, skill_key="work_management",
-        tool_groups=GROUPS[operation],
+        tool_groups=GROUPS[operation], trigger=trigger,
     )
     f.store = KernelStore(work.setup.engine)
     return f
@@ -76,8 +76,14 @@ def _events(work, f):
 
 
 def _adopt(work, operation, arguments):
-    """Draft as 小Pai, compare with the page's own inputs, then confirm once as the person."""
-    f = _run(work, operation)
+    """Draft as 小Pai, compare with the page's own inputs, then confirm once as the person.
+
+    Operations 小Pai may do directly on the person's instruction (P250 / D816) are drafted in a
+    page-triggered Run here, where they still become a card.
+    """
+    from pdos_next.agent.domain_bindings.instructed_direct import OPERATIONS as DIRECT
+
+    f = _run(work, operation, "page" if operation in DIRECT else "conversation")
     prepared = _prepare(work, f, operation, arguments)
     assert prepared["state"] == "candidate" and prepared["requires_human"] is True
     command = prepared["command"]
@@ -138,14 +144,8 @@ def test_task_assign_revise_accept_and_review_candidates_save_like_the_page(work
     # 承接 as a candidate.
     _adopt(work, ACCEPT, flow.payload(work, task=revised, reason="本人承接泵测报告"))
     accepted = flow.task(work, "accepted")
-    # 个人承诺确认 as a candidate: the assignee promises the report to the peer.
-    _adopt(work, "work.commitment.accept", flow.payload(
-        work, task=accepted, recipient_id=str(setup.peer), outcome_keys=["report"],
-        promised_at=(now() + timedelta(days=2)).isoformat(), original_timezone=flow.TIMEZONE,
-        calendar_id=None, replaces=None, reason="本人承诺两天内交报告",
-    ))
-    assert len(flow.workspace(work)["commitments"]) == 1
-    accepted = flow.task(work, "accepted")
+    # P253 step 3: internal commitments are retired; 小Pai is not offered the command.
+    _retired("work.commitment.accept")
     # Start and submit go through the page here (progress-intake candidates cover those);
     # acceptance by the recipient is the next test.
     flow.execute(work, START, flow.payload(work, task=accepted, **flow.clock_fields()))
@@ -156,7 +156,7 @@ def test_task_assign_revise_accept_and_review_candidates_save_like_the_page(work
     assert flow.task(work, "submitted")
 
 
-def test_task_review_and_commitment_review_are_separate_candidates_and_receipts(work):
+def test_task_review_is_a_candidate_and_promise_review_is_retired(work):
     verify_test_target(work.setup.admin)
     setup = work.setup
     proposed = _created(work)
@@ -191,51 +191,14 @@ def test_task_review_and_commitment_review_are_separate_candidates_and_receipts(
         work, task=submitted, decision="accepted", **flow.clock_fields(), checks=checks,
         reason="报告与原件一致，验收通过",
     ))
-    completed = flow.task(work, "completed")
-    view = setup.client.get(
-        flow.root(work) + f"/project-work/fulfillment?project_id={work.project_id}",
-        headers=flow.headers(work),
-    )
-    assert view.status_code == 200, view.text
-    [row] = view.json()["commitments"]
-    assert row["recipient_id"] == str(setup.human) and row["fulfillment"]["state"] == "open"
-    assert row["task"]["revision"] == completed["revision"]
-    receipt = _adopt_fulfillment(work, {
-        "project_id": str(work.project_id),
-        "commitment": {"id": row["id"], "revision": row["revision"]},
-        "task": {"id": row["task"]["id"], "revision": row["task"]["revision"]},
-        "submission": {"id": row["submission"]["id"], "revision": row["submission"]["revision"]},
-        "expected_review_revision": row["fulfillment"]["revision"],
-        "decision": "accepted",
-        "checks": checks,
-        "sources": row["sources"] or [work.source],
-        "reason": "随任务验收确认承诺已履行",
-    })
-    after = setup.client.get(
-        flow.root(work) + f"/project-work/fulfillment?project_id={work.project_id}",
-        headers=flow.headers(work),
-    ).json()["commitments"][0]
-    assert after["fulfillment"]["state"] == "fulfilled"
-    assert after["fulfillment"]["review"]["receipt_id"] == receipt["id"]
+    assert flow.task(work, "completed")
+    # P253 step 3: a promise review is no longer something 小Pai drafts.
+    _retired("work.commitment.review")
 
 
-def _adopt_fulfillment(work, arguments):
-    operation = "work.commitment.review"
-    f = _run(work, operation)
-    prepared = _prepare(work, f, operation, arguments)
-    command = prepared["command"]
-    page = flow.cmd(work.setup, operation, deepcopy(arguments))
-    response = work.setup.client.post(
-        flow.root(work) + "/project-work/fulfillment/inputs", headers=flow.headers(work), json=page,
-    )
-    assert response.status_code == 200, response.text
-    assert command["source_read_set"] == response.json()["required_source_read_set"]
-    assert command["payload"] == response.json()["payload"]
-    [item] = _feed(work, f)
-    assert item["kind"] == "generic" and item["summary"]["label"] == "核对承诺履行"
-    confirmed = flow.preview(work, command)
-    saved = flow.send(work, confirmed)
-    assert saved.status_code == 200, saved.text
-    [after] = _feed(work, f)
-    assert after["state"] == "adopted"
-    return saved.json()
+def _retired(operation):
+    from pdos_next.agent.domain_bindings.tools import HUMAN_ONLY, default_registry
+
+    assert operation in HUMAN_ONLY and operation in generic_candidates.RETIRED
+    assert operation not in generic_candidates.OPERATIONS
+    assert default_registry().get(operation).exposure == "human_only"

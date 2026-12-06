@@ -27,7 +27,7 @@ export function ProjectMeetings({ onOpenOverview, onOpenTasks, onWriteUpdate }: 
       <h3>现在可以先用</h3>
       <button type="button" onClick={onOpenOverview}><ChatCircleText size={15} aria-hidden="true"/><span><strong>项目讨论</strong>在概览的「讨论」里记录会上的结论</span><ArrowRight size={13} aria-hidden="true"/></button>
       <button type="button" onClick={onOpenTasks}><ListChecks size={15} aria-hidden="true"/><span><strong>新建任务</strong>把会上定下的行动项建成任务并分派</span><ArrowRight size={13} aria-hidden="true"/></button>
-      <button type="button" onClick={onWriteUpdate}><NotePencil size={15} aria-hidden="true"/><span><strong>写状态更新</strong>把会议结论同步给项目成员</span><ArrowRight size={13} aria-hidden="true"/></button>
+      <button type="button" onClick={onWriteUpdate}><NotePencil size={15} aria-hidden="true"/><span><strong>写项目周报</strong>把会议结论同步给项目成员</span><ArrowRight size={13} aria-hidden="true"/></button>
     </div>
   </section>;
 }

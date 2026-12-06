@@ -137,7 +137,9 @@ test("guided candidate supplies the key and accepts name and purpose edits befor
   await click(component, "确认创建品类");
   assert.equal(calls[1].path, "v1/categories"); assert.equal(calls[1].dto.confirmation_token, "server-token");
   assert.equal(calls[0].dto.idempotency_key, calls[1].dto.idempotency_key);
-  assert.deepEqual(created, [{ id: "new-category", name: "人工品类", purpose: "人工用途" }]);
+  // P254: the recommended process template is tried right after; this person may not manage it.
+  assert.equal(calls[2].path, "v1/categories/new-category/npi-frameworks/new_product/settings");
+  assert.deepEqual(created, [{ id: "new-category", name: "人工品类", purpose: "人工用途", templateNotice: "研发流程模板需要租户管理员确认，已提醒管理员。" }]);
 });
 test("only the owner's own tick sends the 小Pai grant with the request (P125)", async () => {
   const calls = [];

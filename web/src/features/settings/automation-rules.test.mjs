@@ -106,8 +106,8 @@ test("status_update cadence provides visual weekday and clock selector convertin
  env.respond(env.pending("automation-templates"), {
    version: "automation-templates/v1",
    templates: [{
-     key: "status_update_draft", name: "状态更新起草", summary: "周期起草", mode: "model", model_calls: true, always_on: false, instantiable: true, queue: "decide", scope: "本项目", basis_label: "按周一至周五估算",
-     defaults: { name: "项目状态更新起草", goal: "起草状态更新", purpose: "周期起草", stop_condition: "已准备", interval_seconds: 604800, original_timezone: "Asia/Shanghai", cooldown_seconds: 3600 },
+     key: "status_update_draft", name: "项目周报起草", summary: "周期起草", mode: "model", model_calls: true, always_on: false, instantiable: true, queue: "decide", scope: "本项目", basis_label: "按周一至周五估算",
+     defaults: { name: "项目周报起草", goal: "起草项目周报", purpose: "周期起草", stop_condition: "已准备", interval_seconds: 604800, original_timezone: "Asia/Shanghai", cooldown_seconds: 3600 },
    }],
  });
  await env.flush();

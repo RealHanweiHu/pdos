@@ -64,7 +64,7 @@ test("产品经理：只在本人有产品管理权的品类里出现新建立�
   assert.ok(nav(signals).includes("品类") && nav(signals).includes("立项提案"));
 });
 
-test("项目成员：只有服务器读回本人可写时才出现新建任务与写状态更新", () => {
+test("项目成员：只有服务器读回本人可写时才出现新建任务与写项目周报", () => {
   assert.deepEqual(ops({ productManagement: [], project: member(false) }), []);
   const writable = { productManagement: [], project: member(true) };
   assert.deepEqual(ops(writable), ["work.status_update.create", "work.task.create"]);

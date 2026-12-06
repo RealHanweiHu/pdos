@@ -10,7 +10,7 @@ import { newWorkCommand, runProjectWorkRequest, workPreviewCurrent, type WorkPay
 import { ObjectComments } from "@/features/projects/discussion-thread";
 import styles from "./handover-items.module.css";
 
-const STATES: Record<string, string> = { assigned: "待本人承接", accepted: "已承接", in_progress: "进行中", submitted: "待成果验收" };
+const STATES: Record<string, string> = { assigned: "待开始", accepted: "待开始", in_progress: "进行中", submitted: "待验收" };
 type Task = HandoverEntry["tasks"][number];
 
 function timezone() {
@@ -37,7 +37,7 @@ function TaskActions({ api, entry, task, principalId, onDone }: { api: typeof br
     setBusy(true); setError("");
     try {
       const sources = (task.sources ?? []) as WorkPayload["sources"];
-      const base = { project_id: entry.project.id, sources, reason: operation === "work.task.start" ? "交接期本人登记实际开始" : "交接期本人提交已承接任务的成果", task: { id: task.task_id, revision: task.revision }, actual_at: new Date().toISOString(), original_timezone: timezone(), calendar_id: null };
+      const base = { project_id: entry.project.id, sources, reason: operation === "work.task.start" ? "交接期本人登记实际开始" : "交接期本人提交已开始任务的成果", task: { id: task.task_id, revision: task.revision }, actual_at: new Date().toISOString(), original_timezone: timezone(), calendar_id: null };
       const payload = (operation === "work.task.start" ? base : { ...base, results: task.outcomes.map(item => ({ key: item.key, text: results[item.key]?.text.trim() || item.text, status: results[item.key]?.status ?? "present", sources })) }) as unknown as WorkPayload;
       const command = newWorkCommand(scope, entry.project.product_revision, operation, payload, task as unknown as WorkTask);
       const result = await runProjectWorkRequest(api, { stage: "inputs", command }, scope, () => undefined, () => active.current);

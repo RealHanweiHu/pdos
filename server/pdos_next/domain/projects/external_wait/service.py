@@ -72,6 +72,22 @@ def _anchors(s, ctx, pid, project_id, plan):
             "Build须为本项目实际固定版本。",
             "VERSION_CONFLICT",
         )
+    if getattr(plan, "task", None):
+        from pdos_next.domain.projects.work.models import WorkTaskVersion
+
+        held = s.scalar(
+            select(WorkTaskVersion.id).where(
+                WorkTaskVersion.tenant_id == ctx.tenant_id,
+                WorkTaskVersion.category_id == ctx.category_id,
+                WorkTaskVersion.product_id == pid,
+                WorkTaskVersion.project_id == project_id,
+                WorkTaskVersion.task_id == plan.task.id,
+                WorkTaskVersion.revision == plan.task.revision,
+            )
+        )
+        rules.require(
+            held is not None, "关联的任务须为本项目实际任务的当前版本。", "VERSION_CONFLICT"
+        )
     if plan.replaces:
         old, _, _ = owner.waiting(
             s, ctx, pid, plan.replaces.id, revision=plan.replaces.revision, fixed=True

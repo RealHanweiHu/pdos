@@ -32,13 +32,9 @@ from pdos_next.domain.my_work.summary_schemas import (
     SummaryGroup,
 )
 from pdos_next.domain.my_work.views import _personal
-from pdos_next.domain.projects.fulfillment.models import WorkCommitmentReviewCurrent
 from pdos_next.domain.projects.models import Project
 from pdos_next.domain.projects.work.models import (
-    BINDING,
-    WorkCommitmentCurrent,
     WorkCommitmentVersion,
-    WorkTaskCurrent,
     WorkTaskVersion,
 )
 from pdos_next.domain.projects.work_summaries import latest as latest_named_updates
@@ -240,7 +236,7 @@ def _task(row, person_id):
             kind="named_promisor" if promise else "named_assignee",
             text="你是这条已登记承诺的承诺人；履行仍须独立核对。"
             if promise
-            else "你是当前任务版本具名指定的承接人。",
+            else "你是当前任务版本具名指定的执行人。",
         ),
         next_step=NextStep(
             kind="navigation",
@@ -257,105 +253,6 @@ def _task(row, person_id):
         ),
         url=_url(row["category"]["id"], row["project"]["id"]),
         facts={"task": task, "commitment_as_recorded": promise},
-    )
-
-
-def waiting_promises(ctx):
-    """Actual recipient/promise heads, with exact scope and fulfillment joins."""
-    p, pc, task, tc = (
-        WorkCommitmentVersion,
-        WorkCommitmentCurrent,
-        WorkTaskVersion,
-        WorkTaskCurrent,
-    )
-    return (
-        select(
-            p.id,
-            p.series_id,
-            p.revision,
-            p.category_id,
-            p.product_id,
-            p.project_id,
-            p.task_id,
-            p.promisor_id,
-            p.promised_at,
-            p.outcome_keys,
-            p.created_at,
-            Principal.name.label("promisor_name"),
-            task.body["title"].astext.label("title"),
-        )
-        .select_from(pc)
-        .join(
-            p,
-            and_(
-                _same(
-                    p,
-                    pc,
-                    (*BINDING, "task_id", "promisor_id", "recipient_id", "series_id", "revision"),
-                ),
-                p.id == pc.version_id,
-            ),
-        )
-        .join(tc, _same(tc, p, (*BINDING, "task_id")))
-        .join(
-            task,
-            and_(
-                _same(task, tc, (*BINDING, "task_id", "revision", "state")),
-                task.id == tc.version_id,
-            ),
-        )
-        .outerjoin(
-            Principal, and_(Principal.tenant_id == p.tenant_id, Principal.id == p.promisor_id)
-        )
-        .where(
-            p.tenant_id == ctx.tenant_id,
-            task.state != "cancelled",
-            p.recipient_id == ctx.requester_id,
-            p.promisor_id != ctx.requester_id,
-            ~select(WorkCommitmentReviewCurrent.id)
-            .where(
-                _same(WorkCommitmentReviewCurrent, p, BINDING),
-                WorkCommitmentReviewCurrent.commitment_id == p.id,
-                WorkCommitmentReviewCurrent.state == "fulfilled",
-            )
-            .exists(),
-        )
-    )
-
-
-def _waiting_promise(row):
-    return _item(
-        identity="waiting_promise:" + str(row["series_id"]),
-        kind="waiting_promise",
-        group="waiting",
-        title=row["title"],
-        source=ObjectRef(
-            kind="work_commitment",
-            id=row["series_id"],
-            version_id=row["id"],
-            revision=row["revision"],
-            category_id=row["category_id"],
-            product_id=row["product_id"],
-            project_id=row["project_id"],
-        ),
-        recorded_at=row["created_at"],
-        state="fulfillment_not_confirmed",
-        relationship=Relationship(
-            kind="named_promise_recipient", text="你是这条承诺的具名接收人。"
-        ),
-        next_step=NextStep(
-            kind="navigation",
-            text="在原承诺核对具名承诺人的提交和履行情况。",
-            responsible=Person(id=row["promisor_id"], name=row["promisor_name"]),
-        ),
-        url=_url(row["category_id"], row["project_id"]),
-        facts={
-            "task_id": str(row["task_id"]),
-            "outcome_keys": row["outcome_keys"],
-            "promised_at_as_recorded": row["promised_at"].isoformat()
-            if row["promised_at"]
-            else None,
-        },
     )
 
 
@@ -379,7 +276,7 @@ def _project(row, update):
         relationship=Relationship(kind="subscriber", text="这是你显式选择关注的项目。"),
         next_step=NextStep(
             kind="recorded" if update else "unknown",
-            text=update["next_steps"] if update else "尚无最新具名状态更新。",
+            text=update["next_steps"] if update else "尚无最新具名项目周报。",
             # A recorder is not automatically the next action owner.
             recorded_by=Person.model_validate(update["actor"]) if update else None,
         ),
@@ -525,7 +422,7 @@ def read(
     if not principal or not principal.active or principal.kind != "human":
         _deny()
     as_of = session.scalar(select(func.transaction_timestamp()))
-    rows, coverage, attention_tasks, attention_promises = [], [], set(), set()
+    rows, coverage, attention_tasks = [], [], set()
     for queue in ("decide", "receive", "verify", "external"):
         if ("waiting" if queue == "external" else "action") not in selection.groups:
             continue
@@ -534,15 +431,13 @@ def read(
         )
         rows.extend(_attention(row) for row in items)
         attention_tasks.update(row["source"]["id"] for row in items if row["kind"] == "task")
-        attention_promises.update(
-            row["source"]["id"] for row in items if row["kind"] == "promise_review"
-        )
         coverage.append(
             Coverage(
                 source="attention:" + queue, returned=len(items), available=total, has_more=has_more
             )
         )
-    for queue in ("tasks", "commitments"):
+    # P253 step 3: internal commitments are retired; own work is the task list only.
+    for queue in ("tasks",):
         if not set(selection.groups) & {"action", "waiting"}:
             break
         items, (total, has_more) = _work_page(
@@ -551,7 +446,7 @@ def read(
         rows.extend(
             _task(row, ctx.requester_id)
             for row in items
-            if queue == "commitments" or row["task"]["id"] not in attention_tasks
+            if row["task"]["id"] not in attention_tasks
         )
         coverage.append(
             Coverage(
@@ -562,33 +457,6 @@ def read(
         from pdos_next.agent.enterprise_search.sources import prepare_read
 
         prepare_read(session, ("supply",))
-        promises = (
-            session.execute(
-                _categories(
-                    waiting_promises(ctx), WorkCommitmentVersion.category_id, selection,
-                    product=WorkCommitmentVersion.product_id, product_id=product_id,
-                )
-                .order_by(
-                    WorkCommitmentVersion.created_at.desc(),
-                    WorkCommitmentVersion.id.desc(),
-                )
-                .limit(LIMIT + 1)
-            )
-            .mappings()
-            .all()
-        )
-        rows.extend(
-            _waiting_promise(row)
-            for row in promises[:LIMIT]
-            if str(row["series_id"]) not in attention_promises
-        )
-        coverage.append(
-            Coverage(
-                source="waiting_promises",
-                returned=min(len(promises), LIMIT),
-                has_more=len(promises) > LIMIT,
-            )
-        )
         source = supply_sources(ctx).subquery("personal_summary_supply")
         snapshots = (
             session.execute(

@@ -42,6 +42,7 @@ class CommandBindings:
             candidate = prepare(self, scope, spec, arguments, intent_key, source=source)
             if candidate is not None:
                 return candidate
+        direct = False
         with self.commands.transaction(scope) as session:
             self.store.authority(session, scope)
             if spec.name == "project.create":
@@ -118,9 +119,14 @@ class CommandBindings:
                 event_id = record_generic(
                     self, session, scope, spec, command, arguments, intent_key
                 )
+                if event_id is not None:
+                    from .instructed_direct import eligible
+
+                    # P250 / D816: decided from stored facts before this transaction ends.
+                    direct = eligible(self, session, scope, spec, intent_key, command)
             from .proposal_tool_results import checked
 
-            return checked(spec.name, {
+            candidate = checked(spec.name, {
                 "command": command.model_dump(mode="json"),
                 "requires_human": True,
                 "write_tier": "T2" if spec.tier == "T2-prepare-only" else "T1",
@@ -129,6 +135,12 @@ class CommandBindings:
                 "state": "candidate",
                 **({"event_id": str(event_id)} if event_id else {}),
             })
+        if direct:
+            from .instructed_direct import adopt
+
+            # The candidate event is committed; the requester's own command adopts it.
+            return adopt(self, scope, candidate)
+        return candidate
 
     def recover_call(self, ctx, run_id, call_id):
         with tenant_session(

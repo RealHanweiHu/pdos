@@ -139,7 +139,7 @@ def test_owner_cadence_binds_one_project_drafts_by_t1_and_shows_missing_state(ca
     assert cadence["status"] == "awaiting_publication" and not cadence["missing"]
     assert cadence["interval_seconds"] == 7 * 86400 and cadence["basis_label"] == LABEL
     assert cadence["grace_workdays"] == 1 and cadence["current_deadline_at"]
-    # Members see the timing and “状态更新缺失”; the rule itself stays the owner's.
+    # Members see the timing and “项目周报缺失”; the rule itself stays the owner's.
     member_view = _cadence(work, actor=setup.peer)
     assert {k: v for k, v in member_view["cadence"].items()} == {k: v for k, v in cadence.items()}
     hidden = setup.client.get(path(setup, rule_id), headers=flow.headers(work, setup.peer))

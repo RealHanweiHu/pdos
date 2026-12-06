@@ -31,7 +31,7 @@ from tests.agent.kernel.test_execution_binding import ledger
 
 def fixture(
     setup, *, artifact_id=None, proposal_id=None, project_id=None, skill_key="public_research",
-    tool_groups=(),
+    tool_groups=(), trigger="conversation",
 ):
     verify_test_target(setup.admin)
     f = ledger()
@@ -44,6 +44,7 @@ def fixture(
         product_id=setup.product,
         proposal_id=proposal_id,
         project_id=project_id,
+        trigger=trigger,
     )
     skill = f.catalog._skills[skill_key]
     bound = SkillBinding(

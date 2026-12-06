@@ -58,7 +58,7 @@ def prepare(s, ctx, project, before, after, payload, basis, target_row, *, conse
         require(
             snapshot.state in {"proposed", "assigned"}
             or (consented and snapshot.state in {"accepted", "in_progress"}),
-            "合并来源须保留提交记录，已承接范围须先经本人核对。",
+            "合并来源须保留提交记录，已开始范围须先经本人核对。",
         )
         owner.sources_current(s, ctx, project.product_id, row.source_basis)
         source_plan = row.source_basis.get("npi_plan_task")

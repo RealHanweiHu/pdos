@@ -135,6 +135,10 @@ HUMAN_ONLY = frozenset(
         "mcp.tool.grant",
         "model.configuration.save",
         "provider.agreement.register",
+        # P253 step 3: internal commitments are retired; the commands stay only for existing
+        # records and are no longer offered to 小Pai.
+        "work.commitment.accept",
+        "work.commitment.review",
     }
 )
 # These contracts are implemented by M3. Their execution port remains absent until the

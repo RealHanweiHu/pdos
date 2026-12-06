@@ -6,6 +6,7 @@ from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import (
+    AfterValidator,
     AwareDatetime,
     BaseModel,
     ConfigDict,
@@ -21,6 +22,8 @@ from .constants import ACCEPT, ASSIGN, COMMIT, CREATE, REVIEW, REVISE, START, ST
 
 Text = Annotated[str, Field(min_length=1, max_length=4000)]
 Key = Annotated[str, Field(min_length=1, max_length=120)]
+# P253: a task's own due date, stored in UTC; absent means none was set.
+DueAt = Annotated[AwareDatetime, AfterValidator(lambda value: value.astimezone(UTC))]
 State = Literal[
     "proposed", "assigned", "accepted", "in_progress", "submitted", "completed", "cancelled"
 ]
@@ -93,12 +96,15 @@ class TaskCreatePayload(Payload):
     plan_task: VersionRef | None = None
     npi_template: NpiTemplateRef | None = None
     g0_open_item: G0OpenItemRef | None = None
+    due_at: DueAt | None = None
 
     @model_serializer(mode="wrap")
     def serialize(self, handler):
         value = handler(self)
         if self.npi_template is None:
             value.pop("npi_template", None)
+        if self.due_at is None:
+            value.pop("due_at", None)
         return value
 
     @field_validator("outcomes")
@@ -114,12 +120,15 @@ class TaskAssignPayload(ConfirmedPayload):
     assignee_id: UUID
     recipient_id: UUID
     change_request: VersionRef | None = None
+    due_at: DueAt | None = None
 
     @model_serializer(mode="wrap")
     def omit_change_request(self, handler):
         value = handler(self)
         if self.change_request is None:
             value.pop("change_request", None)
+        if self.due_at is None:
+            value.pop("due_at", None)
         return value
 
 
@@ -131,7 +140,7 @@ class MergeOutcomeLink(DTO):
 
 class TaskRevisePayload(ConfirmedPayload):
     task: VersionRef
-    action: Literal["edit", "cancel", "merge", "split"]
+    action: Literal["edit", "cancel", "merge", "split", "step_back"]
     title: Annotated[str, Field(min_length=1, max_length=200)] | None = None
     goal: Text | None = None
     outcomes: tuple[Outcome, ...] | None = Field(default=None, min_length=1)
@@ -140,10 +149,13 @@ class TaskRevisePayload(ConfirmedPayload):
     superseded_by: VersionRef | None = None
     change_request: VersionRef | None = None
     outcome_links: tuple[MergeOutcomeLink, ...] = ()
+    due_at: DueAt | None = None
 
     @model_serializer(mode="wrap")
     def omit_absent_links(self, handler):
         value = handler(self)
+        if self.due_at is None:
+            value.pop("due_at", None)
         if not self.merge_from:
             value.pop("merge_from", None)
         if not self.split_into:
@@ -184,12 +196,18 @@ class TaskRevisePayload(ConfirmedPayload):
             self.action != "cancel" or self.superseded_by.id == self.task.id
         ):
             raise ValueError("Only a cancelled source may link to a distinct retained task")
+        if self.action == "step_back" and any(
+            value is not None for value in (self.title, self.goal, self.outcomes, self.due_at)
+        ):
+            raise ValueError("撤回上一步只恢复本人上一步之前的状态，不改任务内容")
         if self.action in {"cancel", "split"} and any(
-            value is not None for value in (self.title, self.goal, self.outcomes)
+            value is not None for value in (self.title, self.goal, self.outcomes, self.due_at)
         ):
             raise ValueError("Cancellation preserves the original task scope")
+        if self.action == "merge" and self.due_at is not None:
+            raise ValueError("合并不改截止日期；合并后再修改任务")
         if self.action == "edit" and all(
-            value is None for value in (self.title, self.goal, self.outcomes)
+            value is None for value in (self.title, self.goal, self.outcomes, self.due_at)
         ):
             raise ValueError("A revision needs an explicit change")
         if self.outcomes is not None and not unique_keys(self.outcomes):
@@ -385,10 +403,14 @@ class TaskSnapshot(DTO):
     cancellation: Cancellation | None = None
     merged_from: tuple[VersionRef, ...] = ()
     merged_outcome_links: tuple[MergeOutcomeLink, ...] = ()
+    # P253: absent on tasks that never had one, so their stored bodies are unchanged.
+    due_at: DueAt | None = None
 
     @model_serializer(mode="wrap")
     def omit_absent_cancellation(self, handler):
         result = handler(self)
+        if self.due_at is None:
+            result.pop("due_at", None)
         if self.cancellation is None:
             result.pop("cancellation", None)
         if not self.merged_from:

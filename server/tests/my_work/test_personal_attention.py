@@ -89,15 +89,13 @@ def world():
 def test_current_leaf_sql_does_not_project_frozen_documents():
     ctx = Context(uuid4(), uuid4(), uuid4())
     compiled = [str(q.compile(dialect=postgresql.dialect())) for q in queries(ctx)]
-    assert len(compiled) == 3
+    # P253 step 3: no promise-review leaf any more; tasks to receive and to verify remain.
+    assert len(compiled) == 2
     for sql in compiled:
         assert "work_task_currents" in sql and "version_id" in sql
         assert "transaction_timestamp" in sql and "grants" in sql
         assert " FOR UPDATE" not in sql and "INSERT " not in sql
-    assert "attention_newer_submission" in compiled[-1]
-    assert "work_commitment_review_currents" in compiled[-1]
-    assert "fulfilled" in str(queries(ctx)[-1].compile(compile_kwargs={"literal_binds": True}))
-    assert "work_commitment_currents" in compiled[-1]
+        assert "work_commitment_currents" not in sql
 
 
 @pytest.mark.parametrize(
@@ -106,7 +104,7 @@ def test_current_leaf_sql_does_not_project_frozen_documents():
         # D71/D190 and D75 put the project owner's follow-up escalations in “要我决定”.
         ("decide", "proposal_submissions", "external_handoff_currents"),
         ("external", "external_handoff_currents", "verification_formal_requests"),
-        ("verify", "work_commitment_currents", "external_handoff_currents"),
+        ("verify", "work_task_currents", "external_handoff_currents"),
         ("receive", "verification_current_formal_requests", "work_commitment_currents"),
     ],
 )
@@ -284,13 +282,11 @@ def test_due_prompts_target_fact_holders_deterministically_without_llm():
         str(q.compile(dialect=postgresql.dialect(), compile_kwargs={"literal_binds": True}))
         for q in due_prompts.queries(ctx, "decide")
     ]
-    assert len(compiled) == 2
+    # P253 step 3: the personal commitment prompt is retired (dates reach people as my_task_due).
+    assert len(compiled) == 1
     # 1) Task progress prompt targets assignee_id on accepted / in_progress tasks past 1 workday.
     assert "task_progress_prompt:" in compiled[0]
     assert "assignee_id" in compiled[0] and str(ctx.requester_id) in compiled[0]
     assert "work_weekday_add" in compiled[0] and "'due_prompt', true" in compiled[0].lower()
-    # 2) Personal commitment due prompt targets promisor_id (closing D446).
-    assert "my_commitment_due:" in compiled[1]
-    assert "promisor_id" in compiled[1] and "work_commitment_currents" in compiled[1]
-    assert "'model_calls', false" in compiled[1].lower()
+    assert "my_commitment_due" not in compiled[0]
 

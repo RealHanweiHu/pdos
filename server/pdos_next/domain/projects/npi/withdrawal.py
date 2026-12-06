@@ -99,7 +99,7 @@ def prepare(s, ctx, command, run, receipts):
             continue
         reason = None
         if row.state not in {"proposed", "assigned"}:
-            reason = "任务已承接、提交、完成或取消，保留实际记录。"
+            reason = "任务已开始、提交、完成或取消，保留实际记录。"
         elif row.actor_id != run.writer_id and not _candidate_task(s, ctx, row, run.writer_id):
             reason = "任务已经由人维护。"
         elif pending_reference(s, ctx.tenant_id, project.id, row.task_id, row.revision):

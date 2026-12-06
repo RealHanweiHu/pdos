@@ -1,4 +1,4 @@
-"""Status-update cadence: drafting slots, one working day to publish, "状态更新缺失"."""
+"""Status-update cadence: drafting slots, one working day to publish, "项目周报缺失"."""
 
 from datetime import UTC, datetime, timedelta
 

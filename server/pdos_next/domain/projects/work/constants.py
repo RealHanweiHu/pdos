@@ -9,6 +9,8 @@ SUBMIT = "work.task.submit"
 REVIEW = "work.task.review"
 REVISE = "work.task.revise"
 STATUS = "work.status_update.create"
+# P250 / D816: work.task.revise action by which the assignee takes back their own accept/start.
+STEP_BACK = "step_back"
 OPERATIONS = {
     CREATE: ("T0", "task.created"),
     ASSIGN: ("T1", "task.assigned"),

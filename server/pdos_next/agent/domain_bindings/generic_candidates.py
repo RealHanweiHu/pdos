@@ -68,11 +68,11 @@ OPERATION_LABELS: dict[str, str] = {
     "npi.tooltrial.create": "登记试模记录",
     "cost.inputs.record": "登记成本输入",
     "supply.snapshot.record": "登记供料快照",
-    "work.framework.draft": "起草品类 NPI 框架",
+    "work.framework.draft": "起草品类研发流程模板",
     "work.stage.adopt": "采用项目阶段路径",
     "work.stage.milestone.bind": "绑定阶段里程碑任务",
     "work.stage.review.submit": "提交阶段门禁评审",
-    "work.task.change.propose": "发起已承接任务变更",
+    "work.task.change.propose": "发起已开始任务变更",
     "work.task.change.decide": "回复任务变更请求",
     "work.plan.apply": "应用项目计划",
     "verification.method.prepare": "准备验证方法",
@@ -81,8 +81,8 @@ OPERATION_LABELS: dict[str, str] = {
     "work.task.review": "验收任务成果",
     "work.task.assign": "分派任务",
     "work.task.revise": "修订任务",
-    "work.commitment.accept": "确认承诺",
-    "work.commitment.review": "核对承诺履行",
+    # P253 step 3: work.commitment.accept / .review are no longer offered (internal
+    # commitments retired); their commands stay only for existing records.
     "quality.issue.triage": "分拣品质问题",
     # Batch 3 (D787 / D712 ratchet 45 -> 19): remaining 26 T1 commands across families.
     "field.feedback.action.record": "登记现场反馈措施",
@@ -113,6 +113,9 @@ OPERATION_LABELS: dict[str, str] = {
     "npi.work_instruction.record": "登记作业指导书",
 }
 OPERATIONS = frozenset(OPERATION_LABELS)
+# P253 step 3: internal commitments are retired. Their commands stay in the catalog only for
+# existing records and are human-only, so they are neither offered nor owed a candidate.
+RETIRED = frozenset({"work.commitment.accept", "work.commitment.review"})
 
 # Normalization modes before rollback-subtransaction dry-run preview (D712 / D787):
 # - "payload": inputs(s, ctx, pid, command) -> {payload, required_source_read_set}
@@ -124,8 +127,6 @@ NORMALIZED_OPERATIONS: dict[str, str] = {
     "work.task.review": "payload",
     "work.task.assign": "payload",
     "work.task.revise": "payload",
-    "work.commitment.accept": "payload",
-    "work.commitment.review": "payload",
     "quality.issue.triage": "reads",
     "field.feedback.action.record": "payload",
     "field.feedback.followup.link": "payload",

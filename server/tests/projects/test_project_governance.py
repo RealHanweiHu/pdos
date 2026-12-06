@@ -128,7 +128,7 @@ def test_fixed_health_priority():
     )
     conditional = health(gate_state="READY_WITH_CONDITIONS", overdue=0, pending=True, adopted=True)
     assert (conditional["state"], conditional["label"]) == ("risk", "有风险")
-    assert conditional["rule"] == {"id": "project.health.risk", "version": 2}
+    assert conditional["rule"] == {"id": "project.health.risk", "version": 3}
     blocked = health(gate_state="BLOCKED", overdue=0, pending=False, adopted=True)
     assert (blocked["label"], blocked["rule"]["id"]) == ("有阻塞", "project.health.blocked")
     assert health(gate_state="READY", overdue=0, pending=False, adopted=False)["label"] == "待核对"

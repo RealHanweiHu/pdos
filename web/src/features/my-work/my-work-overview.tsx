@@ -35,7 +35,7 @@ export const boardOf: Record<WorkKind, Board> = {
 };
 const boards: { key: Board; title: string; note: string; empty: string; group: OverviewGroup }[] = [
   { key: "decide", title: "要我拍板", note: "审批与小Pai 草案", empty: "暂无待拍板事项", group: "attention" },
-  { key: "do", title: "要我干活", note: "待承接、任务、验证与承诺", empty: "暂无待办任务", group: "task" },
+  { key: "do", title: "要我干活", note: "待开始、进行中与待验收", empty: "暂无待办任务", group: "task" },
   { key: "wait", title: "等别人", note: "外部回复与对方承诺", empty: "暂无等待事项", group: "promise" },
 ];
 /** Rows per board, overdue and soonest first; rows without a date keep their order after them. */

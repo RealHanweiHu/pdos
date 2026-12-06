@@ -31,9 +31,9 @@ const html = data => renderToStaticMarkup(React.createElement(ToolingProgressVie
 test("每个摘要先取已发生的事实，其次计划日期，都没有就写未记录", () => {
   assert.deepEqual(stepText({ at: "2027-01-06T02:00:00Z", basis: "wait", planned: "2027-01-05T09:00:00Z", state: null }, now), { value: "1月6日", note: "向模具厂发出 · 计划 1月5日", done: true });
   assert.deepEqual(stepText({ at: "2027-02-11T03:00:00Z", basis: "trial", planned: null, state: null }, now), { value: "2月11日", note: "试模记录", done: true });
-  assert.deepEqual(stepText({ at: null, basis: null, planned: "2027-02-24T09:00:00Z", state: "accepted" }, now), { value: "2月24日", note: "计划日期 · 已承接", done: false });
+  assert.deepEqual(stepText({ at: null, basis: null, planned: "2027-02-24T09:00:00Z", state: "accepted" }, now), { value: "2月24日", note: "计划日期 · 待开始", done: false });
   assert.deepEqual(stepText({ at: null, basis: null, planned: "2027-02-24T09:00:00Z", state: null }, now), { value: "2月24日", note: "计划日期 · 尚未建任务", done: false });
-  assert.deepEqual(stepText({ ...none, state: "proposed" }, now), { value: "未排期", note: "已建任务 · 待分派", done: false });
+  assert.deepEqual(stepText({ ...none, state: "proposed" }, now), { value: "未排期", note: "已建任务 · 待开始", done: false });
   assert.deepEqual(stepText(none, now), { value: "未记录", note: "计划和记录里都没有", done: false });
 });
 
@@ -72,9 +72,9 @@ test("节点、模具轮次与在途等待各自写明执行人、问题对策�
   assert.match(page, /开模 · 已通过（T0 首样评审 2月3日 通过）/);
   assert.match(page, /试模 · 进行中（T1 签样评审）/);
   assert.match(page, /模具节点 · 3/);
-  assert.match(page, /模具 T1 样品<small>试模<\/small>.*合成工程师<\/td><td>待接受/);
+  assert.match(page, /模具 T1 样品<small>试模<\/small>.*合成工程师<\/td><td>待开始/);
   assert.match(page, /开模 3D 与图纸放行<small>开模<\/small>.*尚未建任务/);
-  assert.match(page, /跟模具厂要 T0 首样<small>手建任务<\/small><\/td><td>未排期<small>执行人承诺 1月30日<\/small><\/td><td>未分派<\/td><td>已验收<\/td><td>2月1日 验收/);
+  assert.match(page, /跟模具厂要 T0 首样<small>手建任务<\/small><\/td><td>未排期<small>执行人承诺 1月30日<\/small><\/td><td>未分派<\/td><td>已完成<\/td><td>2月1日 验收/);
   assert.match(page, /SYN-HOUSING · 模具版本 A1/);
   assert.match(page, /供方编号 SUP-TOOL-001 · 2 穴 · 已试模 2 轮 · 修模 1 次 · 模具版本改过 1 次/);
   assert.match(page, /<strong>T0<\/strong>.*模具版本 A0 · 合成试模轮次 · 未接受/);

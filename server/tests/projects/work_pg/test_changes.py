@@ -214,21 +214,26 @@ def test_return_withdrawal_or_task_change_invalidates_consent(work, decision):  
     assert denied.status_code == 409
 
 
-def test_database_preserves_pending_consent_if_application_check_is_faulty(work, monkeypatch):  # noqa: F811
+def test_owner_reassignment_no_longer_waits_for_a_pending_request(work, monkeypatch):  # noqa: F811
+    """P253 step 4: the project owner reassigns a started task directly.
+
+    Even with the consent check forced, a pending request is not what lets it through: the
+    owner's own act is (database guard `s0_0976`); a non-owner stays refused, see
+    `test_direct_reassignment_pg`.
+    """
     from pdos_next.domain.projects.work import changes
 
     setup = work.setup
     ref = accepted_task(work, "Pending consent SQL guard", setup.peer)
     change = payload(work, task=ref, assignee_id=str(setup.human), recipient_id=str(setup.human))
     request = propose(work, ASSIGN, change)
-    # This deliberate application fault must still fail the installed SQL owner guard.
     with monkeypatch.context() as patch:
         patch.setattr(changes, "authorize", lambda *_args: True)
         command, _ = inputs(work, ASSIGN, {**change, "change_request": request})
         prepared = preview(work, command)
-        refused = send(work, prepared)
-        assert refused.status_code == 422, refused.text
-    assert task(work, "accepted") == ref
+        applied = send(work, prepared)
+        assert applied.status_code == 200, applied.text
+    assert task(work, "assigned")
 
 
 def test_revoked_assignee_permission_invalidates_an_accepted_request(work, monkeypatch):  # noqa: F811

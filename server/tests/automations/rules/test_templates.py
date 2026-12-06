@@ -57,7 +57,7 @@ def test_catalog_lists_three_d75_templates_and_the_two_followups():
     assert keys == [
         "followup_unanswered",
         "followup_not_progressed",
-        "commitment_due",
+        "task_due",
         "external_wait_overdue",
         STATUS_UPDATE,
     ]

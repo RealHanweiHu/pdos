@@ -6,9 +6,14 @@ owner first). It is a read-only attention projection (v1.1 AttentionItem): nothi
 stored, it appears once the time has passed and disappears as soon as the work moves.
 
 Two separate clocks (DC-12 Q10/Q14):
-- 未回复: assigned and still not accepted one working day after the assignment.
-- 未推进: accepted (“收到”) and still not started one working day after acceptance.
+- 未回复: assigned and still not accepted two working days after the assignment.
+- 未推进: accepted (“收到”) and still not started two working days after acceptance.
   Accepting answers the assignment but is not progress.
+
+P252 item 1: the person holding the task hears first. The assignee already has the task
+in their own queue and, once accepted, a progress prompt after one working day
+(`attention_due_prompts`, WORKDAYS); the owner is escalated to one working day later
+(ESCALATION_WORKDAYS), so the owner is no longer the first reminder.
 
 Working days are the Monday-to-Friday estimate (P41-10); every item says so. The
 owner reads under their own access, so a project they can no longer see yields
@@ -25,7 +30,10 @@ from pdos_next.domain.my_work.attention_common import columns
 from . import business_days
 from .models import BINDING, WorkTaskCurrent, WorkTaskVersion
 
+# Prompts to the person holding the fact (attention_due_prompts imports this).
 WORKDAYS = 1
+# P252 item 1: escalation to the project owner comes one working day after that prompt.
+ESCALATION_WORKDAYS = 2
 QUEUE = "decide"
 RULES = {
     "followup_unanswered": {
@@ -33,8 +41,8 @@ RULES = {
         "action": "assign",
         "label": "分派未回复",
         "reason": (
-            "分派后超过 1 个工作日仍未承接（按周一至周五估算，未扣节假日与停线）。"
-            "确定性跟进规则，未经模型；可催办或改派。"
+            "分派后超过 2 个工作日仍未承接（按周一至周五估算，未扣节假日与停线），"
+            "执行人已先在自己的待办里看到这项任务。确定性跟进规则，未经模型；可催办或改派。"
         ),
     },
     "followup_not_progressed": {
@@ -42,8 +50,9 @@ RULES = {
         "action": "accept",
         "label": "承接未推进",
         "reason": (
-            "承接后超过 1 个工作日仍未开始；“收到”不算推进（按周一至周五估算，"
-            "未扣节假日与停线）。确定性跟进规则，未经模型；可询问进展或协助排除阻塞。"
+            "承接后超过 2 个工作日仍未开始；“收到”不算推进（按周一至周五估算，"
+            "未扣节假日与停线），执行人已先收到一天的进展提醒。确定性跟进规则，未经模型；"
+            "可询问进展或协助排除阻塞。"
         ),
     },
 }
@@ -85,7 +94,7 @@ def queries(ctx, queue=None):
     zone = business_days.DEFAULT_TIMEZONE
     result = []
     for kind, rule in RULES.items():
-        escalated = weekday_add(task.created_at, WORKDAYS, zone)
+        escalated = weekday_add(task.created_at, ESCALATION_WORKDAYS, zone)
         query = (
             select(
                 *columns(
@@ -122,7 +131,7 @@ def queries(ctx, queue=None):
                         "escalated_at",
                         escalated,
                         "workdays",
-                        WORKDAYS,
+                        ESCALATION_WORKDAYS,
                         "basis",
                         business_days.BASIS,
                         "basis_label",

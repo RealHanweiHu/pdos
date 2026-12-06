@@ -90,22 +90,6 @@ def _attention_rows(pages):
     return rows, tasks, reviewing
 
 
-def _promise_rows(kind, page, covered=()):
-    """One row per promise, except those whose task is already a row of the same person."""
-    rows = []
-    for item in page["items"]:
-        commitment = item.get("commitment")
-        if not commitment or item["task"]["id"] in covered:
-            continue
-        rows.append(_row(
-            kind, commitment["id"], item["task"]["title"],
-            project=item["project"]["name"], category=item["category"]["name"],
-            due=commitment.get("promised_at"), state=item.get("timing"),
-            late=item.get("timing") == "overdue",
-        ))
-    return rows
-
-
 def project_view(entry):
     from pdos_next.domain.projects.cockpit.rules import delay_days
 
@@ -194,7 +178,8 @@ def _work_group(engine, ctx):
         _personal(session, ctx)
         return {
             queue: project_work.read(session, ctx, queue, page_size=QUEUE_PAGE)
-            for queue in ("tasks", "commitments", "received")
+            # P253 step 3: internal commitments are retired; only the tasks queue remains.
+            for queue in ("tasks",)
         }
 
 
@@ -247,29 +232,24 @@ def _compose(
     *,
     include_sources=False,
 ):
-    rows, attention_tasks, reviewing = _attention_rows(pages)
-    # P236: a task and my promise on it are one responsibility. The task is the row; it
-    # carries the promised date, and the promise is not listed a second time.
-    promised = {
-        item["task"]["id"]: item
-        for item in work["commitments"]["items"] if item.get("commitment")
-    }
-    task_ids, listed_tasks = set(), set()
+    rows, attention_tasks, _ = _attention_rows(pages)
+    # P236 / P253 step 3: a task is one responsibility with one date, its effective due date
+    # (own, else the date its assignee once promised); promises are not listed any more.
+    task_ids = set()
     for item in work["tasks"]["items"]:
         task_ids.add(item["task"]["id"])
         # A task waiting on my acceptance is one responsibility, already an attention row.
         if item["task"]["state"] == "completed" or item["task"]["id"] in attention_tasks:
             continue
-        listed_tasks.add(item["task"]["id"])
-        promise = promised.get(item["task"]["id"]) or {}
+        due = item["task"].get("due_at")
         rows.append(_row(
             "submitted" if item["task"]["state"] == "submitted" else "task",
             item["id"], item["task"]["title"], project=item["project"]["name"],
             category=item["category"]["name"], state=item["task"]["state"],
-            due=(promise.get("commitment") or {}).get("promised_at"),
+            due=due,
             # Handed in: whether the date was kept is the recipient's review, not lateness.
             late=False if item["task"]["state"] == "submitted"
-            else True if promise.get("timing") == "overdue" else None,
+            else None,
             key=f"task:{item['id']}",
         ))
     for entry in portfolio["items"]:
@@ -286,9 +266,6 @@ def _compose(
                 project=entry["project"]["name"], category=entry["category"]["name"],
                 due=item.get("due_date"), state=item["status"], key=f"plan:{item['id']}",
             ))
-    rows += _promise_rows("commitment", work["commitments"], listed_tasks)
-    # What someone promised me is not "waiting on them" once their submission is mine to review.
-    rows += _promise_rows("received", work["received"], reviewing)
     for item in starts["items"]:
         rows.append(_row(
             "test", item["id"], f"{item['build']['name']} · 开始测试",

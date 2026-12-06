@@ -6,7 +6,7 @@ export type ExternalWaitAction = typeof externalWaitActions[number];
 export type ExternalCalendarRef = WorkRef & { kind: "project_plan" | "build_resource"; calendar_key: string; calendar_version: string; resource_id?: string | null };
 type Schedule = { original_timezone: string; next_check_at: string | null; calendar?: ExternalCalendarRef | null };
 export type ExternalWaitRecord =
-  | (Schedule & { action: "create"; title: string; target: string; request_content: string; closure_condition: string; blocking: boolean; milestone?: WorkRef | null; build?: WorkRef | null; replaces?: WorkRef | null })
+  | (Schedule & { action: "create"; title: string; target: string; request_content: string; closure_condition: string; blocking: boolean; milestone?: WorkRef | null; build?: WorkRef | null; replaces?: WorkRef | null; task?: WorkRef })
   | (Schedule & { action: "details"; title: string; closure_condition: string; blocking: boolean })
   | { action: "initiate"; at: string | null; text: string; original_timezone: string }
   | { action: "delivery"; at: string | null; text: string; original_timezone: string; status: "effective" | "unverified" | "conflict" }
@@ -25,7 +25,7 @@ export type ExternalWaitEvent = { at: string | null; text: string; time_basis: "
 export type ExternalWaitSnapshot = WorkRef & Schedule & {
   wait_id: string; version_id: string; state: "open" | "closed"; responsible_id: string;
   title: string; target: string; request_content: string; closure_condition: string; blocking: boolean;
-  milestone: WorkRef | null; build: WorkRef | null; replaces: WorkRef | null; created_at: string;
+  milestone: WorkRef | null; build: WorkRef | null; replaces: WorkRef | null; task?: WorkRef; created_at: string;
   initiation: ExternalWaitEvent | null;
   delivery: (ExternalWaitEvent & { status: "effective" | "unverified" | "conflict" }) | null;
   counterparty_commitment: { promised_at: string | null; text: string; actor_id: string; requester_id: string; recorded_at: string; sources: WorkSource[]; original_timezone: string } | null;
@@ -59,7 +59,7 @@ function record(v: unknown): v is ExternalWaitRecord {
   const action = v.action;
   if (["create", "details"].includes(String(action))) {
     if (!zone(v.original_timezone) || !nullableInstant(v.next_check_at) || !(v.calendar == null || isExternalCalendarRef(v.calendar)) || !text(v.title) || v.title.length > 200 || !text(v.closure_condition) || typeof v.blocking !== "boolean") return false;
-    return action === "create" ? exact(v, ["action", "title", "target", "request_content", "closure_condition", "blocking", "milestone", "build", "replaces", "next_check_at", "calendar", "original_timezone"]) && text(v.target) && text(v.request_content) && nullableRef(v.milestone) && nullableRef(v.build) && nullableRef(v.replaces) : exact(v, ["action", "title", "closure_condition", "blocking", "next_check_at", "calendar", "original_timezone"]);
+    return action === "create" ? exact(v, ["action", "title", "target", "request_content", "closure_condition", "blocking", "milestone", "build", "replaces", "task", "next_check_at", "calendar", "original_timezone"]) && text(v.target) && text(v.request_content) && (v.task === undefined || ref(v.task)) && nullableRef(v.milestone) && nullableRef(v.build) && nullableRef(v.replaces) : exact(v, ["action", "title", "closure_condition", "blocking", "next_check_at", "calendar", "original_timezone"]);
   }
   if (["initiate", "delivery", "reply"].includes(String(action))) {
     if (!exact(v, ["action", "at", "text", "original_timezone", ...(action === "initiate" ? [] : ["status"])]) || !zone(v.original_timezone) || !nullableInstant(v.at) || !text(v.text)) return false;
@@ -118,7 +118,7 @@ export async function runExternalWaitRequest(api: ProjectWorkApi, pending: Exter
 }
 function event(v: unknown): v is ExternalWaitEvent { return workRecord(v) && nullableInstant(v.at) && text(v.text) && ["human_recorded", "source_claim"].includes(String(v.time_basis)) && zone(v.original_timezone) && workUuid(v.actor_id) && workUuid(v.requester_id) && instant(v.recorded_at) && sources(v.sources); }
 function snapshot(v: unknown): v is ExternalWaitSnapshot {
-  if (!ref(v) || !workRecord(v) || v.id !== v.wait_id || !workUuid(v.version_id) || !["open", "closed"].includes(String(v.state)) || !workUuid(v.responsible_id) || !text(v.title) || !text(v.target) || !text(v.request_content) || !text(v.closure_condition) || typeof v.blocking !== "boolean" || !nullableRef(v.milestone) || !nullableRef(v.build) || !nullableRef(v.replaces) || !instant(v.created_at) || !nullableInstant(v.next_check_at) || !zone(v.original_timezone) || !(v.calendar == null || isExternalCalendarRef(v.calendar))) return false;
+  if (!ref(v) || !workRecord(v) || v.id !== v.wait_id || !workUuid(v.version_id) || !["open", "closed"].includes(String(v.state)) || !workUuid(v.responsible_id) || !text(v.title) || !text(v.target) || !text(v.request_content) || !text(v.closure_condition) || typeof v.blocking !== "boolean" || !nullableRef(v.milestone) || !nullableRef(v.build) || !nullableRef(v.replaces) || !(v.task === undefined || ref(v.task)) || !instant(v.created_at) || !nullableInstant(v.next_check_at) || !zone(v.original_timezone) || !(v.calendar == null || isExternalCalendarRef(v.calendar))) return false;
   if (!(v.initiation === null || event(v.initiation)) || !(v.delivery === null || (event(v.delivery) && ["effective", "unverified", "conflict"].includes(String((v.delivery as Record<string, unknown>).status)) && ((v.delivery as Record<string, unknown>).status !== "effective" || instant(v.delivery.at)))) || !(v.reply === null || (event(v.reply) && ["partial", "received", "conflict", "unknown"].includes(String((v.reply as Record<string, unknown>).status))))) return false;
   const claim = v.counterparty_commitment, closed = v.last_closure, transfer = v.transfer, clock = v.clock;
   if (claim !== null && (!workRecord(claim) || !nullableInstant(claim.promised_at) || !text(claim.text) || !zone(claim.original_timezone) || !workUuid(claim.actor_id) || !workUuid(claim.requester_id) || !instant(claim.recorded_at) || !sources(claim.sources))) return false;

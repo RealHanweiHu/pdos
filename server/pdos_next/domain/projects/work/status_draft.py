@@ -22,8 +22,6 @@ from pdos_next.core.service import require_access
 from . import business_days, owner
 from .models import (
     ProjectStatusUpdate,
-    WorkCommitmentCurrent,
-    WorkCommitmentVersion,
     WorkTaskCurrent,
     WorkTaskVersion,
 )
@@ -101,7 +99,7 @@ def compose(facts, zone=None):
 
     def promised(item):
         due = item.get("promised_at")
-        return item["title"] + (f"（承诺 {day(due)}）" if due else "")
+        return item["title"] + (f"（截止 {day(due)}）" if due else "")
 
     def to_recipient(item):
         return f"{item['title']}（等 {_person(item.get('recipient'))} 验收）"
@@ -111,17 +109,17 @@ def compose(facts, zone=None):
 
     def late(item):
         who = _person(item.get("promisor"))
-        return f"{item['title']}（承诺 {day(item['promised_at'])}，承诺人 {who}）"
+        return f"{item['title']}（截止 {day(item['promised_at'])}，执行人 {who}）"
 
     done, handed, started = tasks["accepted"], tasks["submitted"], tasks["started"]
     assigned, returned, ongoing = tasks["assigned"], tasks["returned"], tasks["ongoing"]
     unassigned = tasks.get("unassigned") or []
     summary = [
-        _line("已完成并验收", take(done)),
+        _line("已完成", take(done)),
         _line("已提交、等验收", take(handed), to_recipient),
         _line("本期开工", take(started), promised),
         _line("进行中", take(ongoing), promised),
-        _line("已分派、待接受", take(assigned), to_assignee),
+        _line("待开始", take(assigned), to_assignee),
         _line("退回修改", take(returned)),
         _line("尚未分派", take(unassigned)),
     ]
@@ -167,14 +165,14 @@ def compose(facts, zone=None):
         summary.append(f"问题：未关 {issues['total']} 项{high}。")
     overdue = facts.get("overdue") or []
     if overdue:
-        summary.append(_line("逾期承诺", overdue, late))
+        summary.append(_line("逾期", overdue, late))
 
     soon = [item for item in [*started, *ongoing] if item.get("due_soon")]
     steps = []
     if handed:
         steps.append(f"待验收：{_titles(handed, to_recipient)}。")
     if assigned:
-        steps.append(f"待接受：{_titles(assigned, to_assignee)}。")
+        steps.append(f"待开始：{_titles(assigned, to_assignee)}。")
     if returned:
         steps.append(f"待重新提交：{_titles(returned)}。")
     if unassigned:
@@ -182,7 +180,7 @@ def compose(facts, zone=None):
     if soon:
         steps.append(f"7 天内到期：{_titles(soon, promised)}。")
     if overdue:
-        steps.append(f"逾期承诺：{_titles(overdue)}，请承诺人更新日期或由接收人核对履行。")
+        steps.append(f"逾期：{_titles(overdue)}，请执行人更新进展或调整截止日期。")
     if node.get("name"):
         forecast = f"（预测 {day(node['forecast'])}）" if node.get("forecast") else ""
         steps.append(f"下一节点：{node['name']}{forecast}。")
@@ -242,22 +240,11 @@ def read(s, ctx, pid, project_id, timezone=None):
         .order_by(WorkTaskVersion.created_at, WorkTaskVersion.revision)
     ):
         events.setdefault(task_id, []).append((action, decision))
-    promises = {
-        row.task_id: row
-        for row in s.scalars(
-            select(WorkCommitmentVersion)
-            .join(
-                WorkCommitmentCurrent,
-                (WorkCommitmentCurrent.tenant_id == WorkCommitmentVersion.tenant_id)
-                & (WorkCommitmentCurrent.version_id == WorkCommitmentVersion.id),
-            )
-            .where(
-                WorkCommitmentCurrent.tenant_id == ctx.tenant_id,
-                WorkCommitmentCurrent.product_id == pid,
-                WorkCommitmentCurrent.project_id == project.id,
-            )
-        )
-    }
+    # P253 step 3: one date per task, its effective due date (own, else its assignee's
+    # once-promised date); there are no separate commitment dates any more.
+    from .effective_due import fallback_dates
+
+    promised = fallback_dates(s, ctx, pid, project.id, current)
     names = {}
 
     def person(identity):
@@ -270,12 +257,16 @@ def read(s, ctx, pid, project_id, timezone=None):
         return {"id": str(identity), "name": names[identity]}
 
     groups = {key: [] for key in GROUPS}
-    sources, titles = [], {}
+    late_tasks = []
+    sources = []
     for row in current:
         happened = events.get(row.task_id, ())
         actions = {action for action, _ in happened}
-        promise = promises.get(row.task_id)
-        promised_at = promise.promised_at if promise is not None else None
+        promised_at = promised.get(row.task_id)
+        # P253: the task's own due date wins over the once-promised date.
+        due = row.body.get("due_at")
+        if due:
+            promised_at = datetime.fromisoformat(due.replace("Z", "+00:00"))
         item = {
             "id": str(row.task_id),
             "revision": row.revision,
@@ -284,10 +275,19 @@ def read(s, ctx, pid, project_id, timezone=None):
             "assignee": person(row.body.get("assignee_id")),
             "recipient": person(row.body.get("recipient_id")),
             "promised_at": promised_at.isoformat() if promised_at else None,
+            "date_label": "截止",
             "due_soon": bool(promised_at and at <= promised_at <= at + SOON),
         }
-        titles[item["id"]] = item["title"]
-        if row.state == "completed" and ("review", "accepted") in happened:
+        if promised_at and row.state in (*ACTIVE, "assigned") and promised_at < at:
+            late_tasks.append({
+                "id": str(row.task_id),
+                "title": item["title"],
+                "promised_at": item["promised_at"],
+                "promisor": item["assignee"],
+                "date_label": "截止",
+            })
+        # P253 step 2: an own task completes on submit, a checked one on acceptance.
+        if row.state == "completed" and (("review", "accepted") in happened or "submit" in actions):
             group = "accepted"
         elif row.state == "submitted":
             group = "submitted"
@@ -308,6 +308,7 @@ def read(s, ctx, pid, project_id, timezone=None):
         for source in row.sources or ():
             if source not in sources:
                 sources.append(source)
+
 
     from pdos_next.domain.projects.cockpit.status import status
 
@@ -344,15 +345,7 @@ def read(s, ctx, pid, project_id, timezone=None):
                 1 for item in issues.get("items") or () if item.get("risk") in HIGH_RISK
             ),
         } if issues.get("available") is not False else {},
-        "overdue": [
-            {
-                "id": item["task_id"],
-                "title": titles.get(str(item["task_id"])) or "未命名任务",
-                "promised_at": item["promised_at"],
-                "promisor": item["promisor"],
-            }
-            for item in (standing["overdue_commitments"].get("items") or ())
-        ],
+        "overdue": late_tasks,
     }
     return {
         "version": VERSION,

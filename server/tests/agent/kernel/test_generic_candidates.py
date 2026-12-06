@@ -231,6 +231,7 @@ def test_d712_candidate_delivery_ratchet_only_decreases():
         op
         for op in business_writes
         if op not in DEDICATED_CANDIDATES and op not in generic_candidates.OPERATIONS
+        and op not in generic_candidates.RETIRED
     ]
     assert len(uncovered) <= generic_candidates.PENDING_CANDIDATE_LIMIT, (
         f"{len(uncovered)} business T0/T1 commands lack durable candidate delivery "

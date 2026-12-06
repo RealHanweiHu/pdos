@@ -32,6 +32,7 @@ def test_d712_t1_ratchet_reaches_19_with_zero_uncovered_t1_commands():
         and tier_of(op) == "T1"
         and op not in DEDICATED_CANDIDATES
         and op not in generic_candidates.OPERATIONS
+        and op not in generic_candidates.RETIRED
     )
     assert remaining_t1 == []
 

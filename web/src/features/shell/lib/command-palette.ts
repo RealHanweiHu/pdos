@@ -73,7 +73,7 @@ function quickCreate(signals: PaletteSignals, previewCategorySetup: boolean, can
   if (project?.canWrite && uuid.test(project.categoryId) && uuid.test(project.projectId)) {
     const scope = { area: "cockpit", category: project.categoryId, project: project.projectId };
     items.push({ id: `create:task:${project.projectId}`, group: "create", operation: "work.task.create", label: `新建任务 · ${project.name}`, hint: "打开新建任务表单，填写后由你保存", keywords: "新建 创建 任务 task", href: href({ ...scope, projectView: "tasks", [createIntentParam]: "task" }) });
-    items.push({ id: `create:status:${project.projectId}`, group: "create", operation: "work.status_update.create", label: `写状态更新 · ${project.name}`, hint: "打开周报，本人确认后才发布", keywords: "状态更新 周报 动态 status update", href: href({ ...scope, projectView: "now", [createIntentParam]: "status_update" }) });
+    items.push({ id: `create:status:${project.projectId}`, group: "create", operation: "work.status_update.create", label: `写项目周报 · ${project.name}`, hint: "打开周报，本人确认后才发布", keywords: "项目周报 周报 动态 status update", href: href({ ...scope, projectView: "now", [createIntentParam]: "status_update" }) });
   }
   const managed = signals.productManagement.filter(item => uuid.test(item.id));
   for (const category of managed) items.push({ id: `create:proposal:${category.id}`, group: "create", operation: "proposal.create", label: `新建立项提案 · ${category.name}`, hint: confirmHint, keywords: `新建 创建 立项 提案 proposal ${category.name}`, href: href({ area: "category", category: category.id, focus: "proposals", [createIntentParam]: "proposal" }) });
