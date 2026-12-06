@@ -1,0 +1,197 @@
+"""D833: row policies work out category access once per query instead of once per row.
+
+`category_access(tenant, category[, writing])` sits in 497 row policies (872 calls) and ran
+for every row they filter: about 7,100 calls for one 我的工作 read. What it answers does not
+depend on the row except through the category, so it is now split in two:
+
+- `category_access_scope([writing])`, security definer: the categories the scoped actor,
+  and the requester when it is someone else, hold a current grant on, narrowed to the
+  scoped category when one is set. A policy calls it as `(SELECT ...)`, so PostgreSQL
+  evaluates it once per query (an InitPlan). PL/pgSQL with a generic plan, so the plan is
+  kept per connection; as a SQL function it was re-planned on every call (0.38 ms).
+- `category_access_in(tenant, category, scope)`, plain SQL that the planner inlines: the
+  row's tenant is the scoped tenant and its category is in that set.
+
+Every policy call `category_access(a, b[, w])` becomes
+`category_access_in(a, b, (SELECT category_access_scope([w])))`; downgrade turns it back.
+`category_access` itself stays for functions; new policies should use the new form
+(tests/core/test_rls_helper_plans_pg.py checks). Policies are re-created from their
+deparsed text, which PostgreSQL normalises (cast placement, redundant parentheses) in 14
+of them without changing meaning.
+
+Same answers: for the scoped tenant the grant conditions are the old function's, word for
+word. The only difference is when no tenant is scoped: the old function could return NULL
+where this returns false. No call sits under NOT, CASE, COALESCE or IS (checked over all
+872), and a policy rejects a row on NULL and on false alike.
+"""
+
+import re
+
+from alembic import op
+from sqlalchemy import text
+
+from migrations.versions.s0_0778_native_pilot import ordinary_owner
+
+revision = "s0_0977"
+down_revision = "s0_0976"
+branch_labels = depends_on = None
+
+SCOPE = """
+CREATE FUNCTION public.category_access_scope(writing boolean DEFAULT false) RETURNS uuid[]
+LANGUAGE plpgsql STABLE SECURITY DEFINER
+SET search_path=pg_catalog,public,pg_temp SET plan_cache_mode=force_generic_plan AS $$
+BEGIN
+ RETURN (SELECT coalesce(array_agg(DISTINCT g.category_id), '{}')
+ FROM public.principals p JOIN public.grants g
+   ON g.tenant_id=p.tenant_id AND g.principal_id=p.id
+ WHERE p.tenant_id=nullif(current_setting('pdos.tenant_id',true),'')::uuid
+   AND p.id=public.scope_actor() AND p.active
+   AND (g.expires_at IS NULL OR g.expires_at>statement_timestamp())
+   AND (NOT writing OR g.can_write)
+   AND (nullif(current_setting('pdos.category_id',true),'') IS NULL
+     OR g.category_id=nullif(current_setting('pdos.category_id',true),'')::uuid)
+   AND ((public.scope_actor()=public.scope_requester()) IS TRUE OR EXISTS(
+     SELECT 1 FROM public.principals q JOIN public.grants h
+       ON h.tenant_id=q.tenant_id AND h.principal_id=q.id
+     WHERE q.tenant_id=p.tenant_id AND q.id=public.scope_requester() AND q.active
+       AND h.category_id=g.category_id
+       AND (h.expires_at IS NULL OR h.expires_at>statement_timestamp())
+       AND (NOT writing OR h.can_write))));
+END $$
+"""
+
+# No SECURITY DEFINER, no SET, one expression: the planner inlines it into the policy.
+MEMBER = """
+CREATE FUNCTION public.category_access_in(tid uuid, cid uuid, scope uuid[]) RETURNS boolean
+LANGUAGE sql STABLE AS $$
+ SELECT tid=nullif(current_setting('pdos.tenant_id',true),'')::uuid
+   AND coalesce(cid=ANY(scope), false)
+$$
+"""
+
+OLD = re.compile(r"(?<![\w.])(?:public\.)?category_access\(")
+NEW = re.compile(r"(?<![\w.])(?:public\.)?category_access_in\(")
+SCOPE_CALL = re.compile(
+    r"^\(\s*SELECT\s+(?:public\.)?category_access_scope\((true|false)?\)"
+    r"(?:\s+AS\s+category_access_scope)?\s*\)$"
+)
+
+
+def _calls(expr, pattern):
+    """Each call's span and top-level arguments; quotes and nesting respected."""
+    found, start = [], 0
+    while (match := pattern.search(expr, start)) is not None:
+        depth, quoted, args, arg_start, k = 1, False, [], match.end(), match.end()
+        while depth:
+            ch = expr[k]
+            if ch == "'":
+                quoted = not quoted
+            elif not quoted:
+                if ch == "(":
+                    depth += 1
+                elif ch == ")":
+                    depth -= 1
+                    if depth == 0:
+                        args.append(expr[arg_start:k].strip())
+                elif ch == "," and depth == 1:
+                    args.append(expr[arg_start:k].strip())
+                    arg_start = k + 1
+            k += 1
+        found.append((match.start(), k, args))
+        start = k
+    return found
+
+
+def _replace(expr, pattern, render):
+    out, last = [], 0
+    for begin, end, args in _calls(expr, pattern):
+        out += [expr[last:begin], render(args)]
+        last = end
+    return "".join(out + [expr[last:]])
+
+
+def to_scoped(expr):
+    def render(args):
+        if len(args) not in (2, 3) or len(args) == 3 and args[2] not in ("true", "false"):
+            raise RuntimeError(f"Unexpected category_access call: {args}")
+        writing = args[2] if len(args) == 3 else ""
+        # Nested calls inside an argument are rewritten too.
+        tid, cid = (to_scoped(arg) for arg in args[:2])
+        return f"category_access_in({tid}, {cid}, (SELECT category_access_scope({writing})))"
+
+    return _replace(expr, OLD, render)
+
+
+def to_per_row(expr):
+    def render(args):
+        scope = SCOPE_CALL.match(args[2]) if len(args) == 3 else None
+        if scope is None:
+            raise RuntimeError(f"Unexpected category_access_in call: {args}")
+        tid, cid = (to_per_row(arg) for arg in args[:2])
+        return f"category_access({tid}, {cid}" + (f", {scope.group(1)})" if scope.group(1) else ")")
+
+    return _replace(expr, NEW, render)
+
+
+def _policies(bind, name):
+    return bind.execute(text("""
+        SELECT n.nspname, c.relname, p.polname,
+               pg_get_expr(p.polqual, p.polrelid) AS qual,
+               pg_get_expr(p.polwithcheck, p.polrelid) AS checked
+        FROM pg_policy p JOIN pg_class c ON c.oid=p.polrelid
+        JOIN pg_namespace n ON n.oid=c.relnamespace
+        WHERE pg_get_expr(p.polqual, p.polrelid) ~ :pattern
+           OR pg_get_expr(p.polwithcheck, p.polrelid) ~ :pattern
+        ORDER BY 1, 2, 3
+    """), {"pattern": rf"(^|[^\w.])(public\.)?{name}\("}).all()
+
+
+def _rewrite(bind, name, change):
+    count = 0
+    for schema, table, policy, qual, checked in _policies(bind, name):
+        clauses = []
+        if qual is not None:
+            clauses.append(f"USING ({change(qual)})")
+        if checked is not None:
+            clauses.append(f"WITH CHECK ({change(checked)})")
+        op.execute(
+            f'ALTER POLICY "{policy}" ON "{schema}"."{table}" ' + " ".join(clauses)
+        )
+        count += 1
+    return count
+
+
+def upgrade():
+    ordinary_owner()
+    bind = op.get_bind()
+    op.execute(SCOPE)
+    op.execute(MEMBER)
+    for signature in ("category_access_scope(boolean)", "category_access_in(uuid,uuid,uuid[])"):
+        op.execute(f"REVOKE ALL ON FUNCTION public.{signature} FROM PUBLIC")
+    # Whoever may call category_access may call its replacement.
+    roles = bind.scalars(text("""
+        SELECT DISTINCT pg_get_userbyid(a.grantee)
+        FROM pg_proc p, aclexplode(p.proacl) a
+        WHERE p.oid='public.category_access(uuid,uuid,boolean)'::regprocedure
+          AND a.privilege_type='EXECUTE' AND a.grantee<>p.proowner
+    """)).all()
+    if roles:
+        grantees = ",".join(f'"{role}"' for role in roles)
+        op.execute(
+            "GRANT EXECUTE ON FUNCTION public.category_access_scope(boolean),"
+            f"public.category_access_in(uuid,uuid,uuid[]) TO {grantees}"
+        )
+    if _rewrite(bind, "category_access", to_scoped) == 0:
+        raise RuntimeError("No row policy calls category_access; nothing to rewrite")
+    if _policies(bind, "category_access"):
+        raise RuntimeError("A row policy still calls category_access per row")
+    op.execute("SET LOCAL ROLE NONE")
+
+
+def downgrade():
+    ordinary_owner()
+    bind = op.get_bind()
+    _rewrite(bind, "category_access_in", to_per_row)
+    op.execute("DROP FUNCTION public.category_access_in(uuid,uuid,uuid[])")
+    op.execute("DROP FUNCTION public.category_access_scope(boolean)")
+    op.execute("SET LOCAL ROLE NONE")
