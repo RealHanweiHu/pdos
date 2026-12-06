@@ -63,6 +63,41 @@ BY_REASON = {
         "请联系租户管理员在「设置 → 小Pai与模型」设置预算。",
         False,
     ),
+    "MODEL_BUDGET_EXCEEDED": (
+        "本轮查找或思考步骤已达上限。",
+        "可以缩小问题范围后继续追问，或换个更具体的对象再问。",
+        True,
+    ),
+    "MODEL_REPLY_UNAVAILABLE": (
+        "模型这次没有返回可用回复。",
+        "请重新发送一次；若多次出现，请联系管理员检查模型连接。",
+        True,
+    ),
+    "CONTEXT_INCOMPLETE": (
+        "本次携带的对话历史或资料超出了单轮上下文容量。",
+        "建议新开一段对话，或精简附带资料后再试。",
+        True,
+    ),
+    "CONVERSATION_HISTORY_REVOKED": (
+        "这段对话早期引用的部分资料权限已变化，无法继续沿用旧上下文。",
+        "请新开一段对话重新提问。",
+        False,
+    ),
+    "PROVIDER_OUTPUT_TRUNCATED": (
+        "模型回复过长，在输出中途被截断。",
+        "可以请小Pai 分段输出，或把问题拆小一点再试。",
+        True,
+    ),
+    "PROVIDER_REFUSAL": (
+        "当前模型拒绝回答这个请求。",
+        "请调整提问表述后再试，或联系管理员确认模型策略。",
+        False,
+    ),
+    "EXTERNAL_OUTCOME_UNKNOWN": (
+        "上一次调用结果尚待系统核对，为避免重复提交已暂停。",
+        "请先核对当前结果或稍后刷新状态，不要重复提交。",
+        False,
+    ),
 }
 
 # public category -> (cause, next step, retry helps), for runs without a stored reason

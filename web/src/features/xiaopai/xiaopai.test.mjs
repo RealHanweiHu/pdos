@@ -43,6 +43,15 @@ function load(filename) {
   if (cache.has(filename)) return cache.get(filename).exports;
   const loaded = new Module(filename); cache.set(filename, loaded);
   loaded.require = specifier => specifier === "react" ? shim
+    : specifier === "next/dynamic" ? { __esModule: true, default: loader => {
+      const src = String(loader);
+      const reqMatch = src.match(/require\(["']([^"']+)["']\)/);
+      const propMatch = src.match(/\.([A-Za-z0-9_$]+)\s*\)\s*;?\s*\}?$/);
+      if (!reqMatch) return () => null;
+      const target = reqMatch[1].startsWith("@/") ? path.join(webRoot, "src", reqMatch[1].slice(2)) : path.resolve(path.dirname(filename), reqMatch[1]);
+      const mod = load(target);
+      return propMatch ? mod[propMatch[1]] : mod.default;
+    } }
     : specifier === "@phosphor-icons/react" ? new Proxy({}, { get: () => () => React.createElement("svg") })
     : specifier.endsWith(".module.css") ? { __esModule: true, default: new Proxy({}, { get: (_target, key) => String(key) }) }
     : specifier.startsWith("@/") ? load(path.join(webRoot, "src", specifier.slice(2)))
@@ -59,7 +68,6 @@ const { SourcePicker, RunSourceBindings, sourcePickerScope } = load(path.join(di
 const { RunContinuation } = load(path.join(directory, "run-continuation.tsx"));
 const { SessionHistory } = load(path.join(directory, "session-history.tsx"));
 const { PaiRail } = load(path.join(directory, "pai-rail.tsx"));
-const { ContextPicker } = load(path.join(directory, "context-picker.tsx"));
 const { SkillPicker } = load(path.join(directory, "skill-picker.tsx"));
 const { AnswerSources, SourceSnippet, sourceObjectHref } = load(path.join(directory, "answer-sources.tsx"));
 const { AnswerComparison } = load(path.join(directory, "answer-comparison.tsx"));
@@ -476,20 +484,32 @@ test("manual methods stay pinned across an unknown start and exact original retr
   assert.deepEqual(calls[1], calls[0]);
 });
 
-test("personal rail explicitly selects a project without inference, then resets on identity/page change", () => {
-  const component = session({ open: true, onClose() {}, categoryId: "", categoryName: "", paiContext: null, focusRun: null,
+test("unified rail auto-carries current page context, opens any historical conversation seamlessly, and resets on identity change", () => {
+  const pageContext = { categoryId: "category", categoryName: "品类", productId: "product", projectId: "project", projectName: "真实项目", sources: [] };
+  const component = session({ open: true, onClose() {}, categoryName: "", paiContext: null, pageContext, focusRun: null,
     session: { name: "本人", principal_id: "person" }, onCreated() {} }, PaiRail);
-  const choice = { categoryId: "category", categoryName: "品类", productId: "product", projectId: "project", projectName: "真实项目" };
-  elements(component.render(), e => e.type === ContextPicker)[0].props.onChange(choice);
   const bound = elements(component.render(), e => e.type === Xiaopai)[0];
-  assert.equal(bound.props.projectId, choice.projectId); assert.equal(bound.props.productId, choice.productId);
-  assert.equal(bound.props.categoryId, choice.categoryId); assert.equal(bound.props.initialRunId, undefined);
-  elements(component.render(), e => e.type === ContextPicker)[0].props.onChange(null);
-  assert.equal(elements(component.render(), e => e.type === PersonalXiaopai).length, 1);
-  elements(component.render(), e => e.type === ContextPicker)[0].props.onChange(choice);
-  component.render({ session: { name: "另一人", principal_id: "peer" } });
+  assert.equal(bound.props.projectId, pageContext.projectId); assert.equal(bound.props.productId, pageContext.productId);
+  assert.equal(bound.props.categoryId, pageContext.categoryId); assert.equal(bound.props.unifiedHistory, true);
+  // Clearing the auto-carried page context returns seamlessly to general chat without a modal picker.
+  bound.props.contextControl.props.onClick();
+  const personal = elements(component.render(), e => e.type === PersonalXiaopai)[0];
+  assert.equal(personal.props.unifiedHistory, true);
+  // Picking any scoped conversation from the unified history opens it right in place.
+  personal.props.onSelectConversation({
+    session_id: "s-1", revision: 1, created_at: "2026-12-04T00:00:00Z", run_count: 1,
+    scope: { category_id: "category", product_id: "product", proposal_id: null, project_id: "project" },
+    context_label: "真实项目",
+    latest_run: { run_id: "run-9", goal: "查进度", status: "completed", error_code: null, created_at: "2026-12-04T00:00:00Z", continued_from_id: null, reverted: false },
+    matched_run: null,
+    presentation: { id: null, revision: 0, title: null, pinned: false, archived: false, created_at: null },
+  });
+  const reopened = elements(component.render(), e => e.type === Xiaopai)[0];
+  assert.equal(reopened.props.initialRunId, "run-9"); assert.equal(reopened.props.categoryId, "category");
+  // Switching principal drops prior selection cleanly.
+  component.render({ session: { name: "另一人", principal_id: "peer" }, pageContext: null });
   assert.equal(elements(component.render(), e => e.type === Xiaopai).length, 0);
-  assert.equal(elements(component.render(), e => e.type === ContextPicker)[0].props.linked, false);
+  assert.equal(elements(component.render(), e => e.type === PersonalXiaopai).length, 1);
 });
 
 test("material editor survives folding and continuation; denied reads clear it and fresh authorized reads recover", async () => {

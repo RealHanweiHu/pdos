@@ -1,7 +1,8 @@
 import type { PaiSessionApi, PaiSessionScope, PaiSessionItem, PaiRunHead } from "@/lib/pai-sessions";
 export type PaiPresentation = { id: string | null; revision: number; title: string | null; pinned: boolean; archived: boolean; created_at: string | null };
-export type PaiConversation = Omit<PaiSessionItem, "scope"> & { scope: { category_id: string | null; product_id: string | null; proposal_id: string | null; project_id: string | null }; presentation: PaiPresentation };
+export type PaiConversation = Omit<PaiSessionItem, "scope"> & { scope: { category_id: string | null; product_id: string | null; proposal_id: string | null; project_id: string | null }; presentation: PaiPresentation; first_goal?: string | null; context_label?: string | null };
 export type PaiConversationList = { version: "agent-conversation-list/v1"; principal_id: string; scope: PageScope; as_of: string; items: PaiConversation[]; next_cursor: string | null };
+export type UnifiedPaiConversationList = { version: "agent-unified-conversation-list/v1"; principal_id: string; as_of: string; items: PaiConversation[]; has_more: boolean };
 export type PresentationAction = "rename" | "pin" | "unpin" | "archive" | "restore";
 export type PresentationBody = { expected_revision: number; request_key: string; action: PresentationAction; title?: string | null };
 export type PresentationRequest = { sessionId: string; body: PresentationBody };
@@ -159,4 +160,16 @@ export async function writePresentation(api: PaiSessionApi, scope: PaiSessionSco
 export async function recoverPresentation(api: PaiSessionApi, scope: PaiSessionScope, request: PresentationRequest): Promise<PresentationReceipt> {
   const expected = scopeInput(scope); if (!uuid(request.sessionId)) invalid(); validatePresentationBody(request.body);
   return receipt(await api<unknown>(withProposal(expected, `agent-sessions/${request.sessionId}/presentation/requests/${request.body.request_key}`)), scope, expected, request);
+}
+/** P249: read all readable conversations across personal and category scopes as one continuous list. */
+export async function readUnifiedConversations(api: PaiSessionApi, principalId: string, options: { q?: string; pageSize?: number; view?: "active" | "archived" } = {}): Promise<UnifiedPaiConversationList> {
+  if (!uuid(principalId)) invalid();
+  const { view = "active", q = "", pageSize = 40 } = options;
+  if (view !== "active" && view !== "archived") invalid();
+  if (!integer(pageSize) || pageSize > 50 || [...q].length > 160) invalid();
+  const query = new URLSearchParams({ view, page_size: String(pageSize) });
+  if (q.trim()) query.set("q", q.trim());
+  const value = await api<unknown>(`v1/personal/agent-conversations/unified?${query}`);
+  if (!object(value) || value.version !== "agent-unified-conversation-list/v1" || !sameId(value.principal_id, principalId) || !timestamp(value.as_of) || !Array.isArray(value.items) || typeof value.has_more !== "boolean") invalid();
+  return value as unknown as UnifiedPaiConversationList;
 }

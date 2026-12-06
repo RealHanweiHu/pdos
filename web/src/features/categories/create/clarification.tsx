@@ -1,6 +1,6 @@
 "use client";
 
-import { ChatCircleDots, PencilSimple, X } from "@phosphor-icons/react";
+import { ArrowLeft, ChatCircleDots, PencilSimple, X } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import styles from "./question-card.module.css";
 
@@ -19,8 +19,10 @@ export function panelVisible(panel: HTMLElement | null): boolean {
     && rect.top < view.innerHeight && rect.left < view.innerWidth;
 }
 
-export function QuestionCardHeading({ onClose, progress }: { onClose: () => void; progress?: string }) {
-  return <div className={styles.heading}><ChatCircleDots size={16} aria-hidden="true"/>提问
+export function QuestionCardHeading({ onClose, onBack, progress }: { onClose: () => void; onBack?: () => void; progress?: string }) {
+  return <div className={styles.heading}>
+    {onBack && <button type="button" className={styles.close} aria-label="上一题" title="上一题" onClick={onBack}><ArrowLeft size={15} aria-hidden="true"/></button>}
+    <ChatCircleDots size={16} aria-hidden="true"/>提问
     {progress && <small>{progress}</small>}
     <button type="button" className={styles.close} aria-label="稍后回答" onClick={onClose}><X size={16} aria-hidden="true"/></button>
   </div>;
@@ -57,14 +59,21 @@ export function QuestionCard({ questions, answers, open, disabled, onAnswer, onS
   }
   return <div className={styles.dock}>
     <section role="dialog" aria-label={question.question} className={styles.card} onKeyDown={event => {
-      if (event.key === "Escape" && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) {
-        event.stopPropagation(); onClose();
+      if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+      if (event.key === "Escape") {
+        event.stopPropagation(); onClose(); return;
+      }
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      if (target && ["INPUT", "TEXTAREA"].includes(target.tagName)) return;
+      if (!event.metaKey && !event.ctrlKey && !event.altKey && /^[1-9]$/.test(event.key)) {
+        const picked = options[Number(event.key) - 1];
+        if (picked) { event.preventDefault(); confirm(picked.value); }
       }
     }}>
-      <QuestionCardHeading onClose={onClose} progress={questions.length > 1 ? `${index + 1} / ${questions.length}` : undefined}/>
+      <QuestionCardHeading onClose={onClose} onBack={index > 0 ? () => { setIndex(index - 1); setText(""); title.current?.focus({ preventScroll: true }); } : undefined} progress={questions.length > 1 ? `${index + 1} / ${questions.length}` : undefined}/>
       <h3 ref={title} tabIndex={-1} className={styles.title}>{question.question}</h3>
       <div className={styles.choices}>{options.map((option, i) =>
-        <button type="button" key={option.value} className={styles.choice} disabled={disabled} onClick={() => confirm(option.value)}>
+        <button type="button" key={option.value} className={styles.choice} aria-pressed={answers[question.id] === option.value} disabled={disabled} onClick={() => confirm(option.value)}>
           <span className={styles.number} aria-hidden="true">{i + 1}</span><span>{option.label}</span>
           {option.value === question.recommended?.value && <small>推荐</small>}
         </button>)}</div>

@@ -35,11 +35,14 @@ _DAILY_FLUSH_MARKERS = ("\n", "。", "！", "？", ". ", "! ", "? ")
 _CANCEL_CHECK_INTERVAL_SECONDS = 1.0
 
 
-class _DailyDeltaCoalescer:
-    """Batch rapid daily_text_delta tokens to avoid a DB transaction per token."""
+class _TextDeltaCoalescer:
+    """Batch rapid streaming text deltas to avoid a DB transaction per token."""
 
-    def __init__(self, emit):
+    def __init__(self, emit, *, event_type="daily_text_delta", min_chars=24, interval_seconds=0.08):
         self._emit = emit
+        self._event_type = event_type
+        self._min_chars = min_chars
+        self._interval_seconds = interval_seconds
         self._buf: list[str] = []
         self._length = 0
         self._last_flush = monotonic()
@@ -50,10 +53,10 @@ class _DailyDeltaCoalescer:
             self._buf.clear()
             self._length = 0
             self._last_flush = monotonic()
-            self._emit({"type": "daily_text_delta", "text": text})
+            self._emit({"type": self._event_type, "text": text})
 
     def __call__(self, event):
-        if event.get("type") != "daily_text_delta":
+        if event.get("type") != self._event_type:
             self.flush()
             return self._emit(event)
         chunk = event.get("text")
@@ -63,12 +66,15 @@ class _DailyDeltaCoalescer:
         self._length += len(chunk)
         now = monotonic()
         if (
-            self._length >= 24
-            or now - self._last_flush >= 0.08
+            self._length >= self._min_chars
+            or now - self._last_flush >= self._interval_seconds
             or any(marker in chunk for marker in _DAILY_FLUSH_MARKERS)
         ):
             self.flush()
         return None
+
+
+_DailyDeltaCoalescer = _TextDeltaCoalescer
 
 
 class _ThrottledCancel:
@@ -130,13 +136,15 @@ class AgentGateway:
         self.rate_card_for, self.cost_required = rate_card_for, cost_required
         self.egress_for = egress_for
         self.failover_for = failover_for
+        self._owns_client = client is None
         self.client = client or AgentProviderClient(egress_for=egress_for)
         self.context_guard = context_guard
         self.data_categories_for = data_categories_for
         self.context_admitter = context_admitter
 
     def close(self):
-        self.client.close()
+        if self._owns_client:
+            self.client.close()
 
     def _egress_via(self, target):
         """D614: name the proxy host a call leaves through; no field on a direct call."""
@@ -591,21 +599,27 @@ class AgentGateway:
                     self._recheck_dispatch(scope, route, provider_key, decision, pricing,
                                            cache_sensitive=cache_sensitive)
                 dispatch_started = True
-                daily_coalescer = _DailyDeltaCoalescer(emit) if emit and scope.daily_reply else None
+                delta_coalescer = None
+                if emit and scope.daily_reply:
+                    delta_coalescer = _TextDeltaCoalescer(
+                        emit, event_type="daily_text_delta", min_chars=24, interval_seconds=0.08
+                    )
+                elif emit and scope.isolation == "main":
+                    delta_coalescer = _TextDeltaCoalescer(
+                        emit, event_type="answer_text_delta", min_chars=48, interval_seconds=0.1
+                    )
 
-                def forward_event(event):
+                def forward_event(event, *, _coalescer=delta_coalescer):
                     kind = event.get("type")
                     if kind == "text_delta":
                         return None
                     if kind == "answer_text_delta" and scope.isolation != "main":
                         return None
+                    if _coalescer is not None:
+                        return _coalescer(event)
                     return emit(event)
 
-                effective_emit = (
-                    daily_coalescer if daily_coalescer is not None else (
-                        forward_event if emit else None
-                    )
-                )
+                effective_emit = forward_event if emit else None
                 cancelled_probe = _ThrottledCancel(lambda: self._cancelled(scope))
 
                 with prompt_cache_policy(cache_allowed):
@@ -620,8 +634,8 @@ class AgentGateway:
                             cancelled=cancelled_probe,
                         )
                     finally:
-                        if daily_coalescer is not None:
-                            daily_coalescer.flush()
+                        if delta_coalescer is not None:
+                            delta_coalescer.flush()
             except ProviderError as error:
                 usage = error.usage
                 unknown = error.unknown or bool(

@@ -1,5 +1,8 @@
 """Human-owned Session presentation, independent of Run and business facts."""
 
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
+from dataclasses import replace
 from typing import Literal
 from uuid import UUID
 
@@ -7,6 +10,8 @@ from pydantic import Field, model_validator
 from sqlalchemy import and_, func, or_, select, text
 
 from pdos_next.agent.domain_bindings.project_scope import require_project
+from pdos_next.core.database import tenant_session
+from pdos_next.core.models import Category
 from pdos_next.core.schema_base import StrictModel
 from pdos_next.core.service import digest, require_access
 from pdos_next.errors import DomainError
@@ -31,6 +36,12 @@ class ConversationPage(StrictModel):
     page_size: int = Field(default=20, ge=1, le=50)
     proposal_id: UUID | None = None
     project_id: UUID | None = None
+    q: str = Field(default="", max_length=160)
+    view: Literal["active", "archived"] = "active"
+
+
+class UnifiedConversationPage(StrictModel):
+    page_size: int = Field(default=40, ge=1, le=50)
     q: str = Field(default="", max_length=160)
     view: Literal["active", "archived"] = "active"
 
@@ -341,3 +352,194 @@ def read_request(session, ctx, session_id, key, proposal_id=None):
     if row is None or row.session_id != target.id:
         raise DomainError("NOT_FOUND", "当前会话中没有该操作请求。", 404)
     return _response(ctx, row, target, proposal_id)
+
+
+def _first_goals(session, ctx, session_ids):
+    if not session_ids:
+        return {}
+    rows = session.execute(
+        select(AgentRun.session_id, AgentRun.goal)
+        .where(
+            AgentRun.tenant_id == ctx.tenant_id,
+            AgentRun.requester_id == ctx.requester_id,
+            AgentRun.session_id.in_(session_ids),
+        )
+        .distinct(AgentRun.session_id)
+        .order_by(AgentRun.session_id, AgentRun.created_at.asc(), AgentRun.id.asc())
+    ).all()
+    return {str(sid): goal for sid, goal in rows if isinstance(goal, str) and goal.strip()}
+
+
+def _context_labels(session, ctx, items, category_name):
+    from pdos_next.domain.categories.preproject.models import Proposal
+    from pdos_next.domain.projects.models import Project
+
+    project_ids = {
+        UUID(item["scope"]["project_id"])
+        for item in items
+        if item["scope"].get("project_id")
+    }
+    proposal_ids = {
+        UUID(item["scope"]["proposal_id"])
+        for item in items
+        if item["scope"].get("proposal_id")
+    }
+    project_names = {}
+    if project_ids:
+        project_names = {
+            str(pid): name
+            for pid, name in session.execute(
+                select(Project.id, Project.name).where(
+                    Project.tenant_id == ctx.tenant_id, Project.id.in_(project_ids)
+                )
+            ).all()
+        }
+    proposal_titles = {}
+    if proposal_ids:
+        proposal_titles = {
+            str(pid): title
+            for pid, title in session.execute(
+                select(Proposal.id, Proposal.title).where(
+                    Proposal.tenant_id == ctx.tenant_id, Proposal.id.in_(proposal_ids)
+                )
+            ).all()
+        }
+    labels = {}
+    for item in items:
+        scope = item["scope"]
+        sid = item["session_id"]
+        if scope.get("project_id") and scope["project_id"] in project_names:
+            labels[sid] = project_names[scope["project_id"]]
+        elif scope.get("proposal_id") and scope["proposal_id"] in proposal_titles:
+            labels[sid] = proposal_titles[scope["proposal_id"]]
+        elif category_name:
+            labels[sid] = category_name
+        else:
+            labels[sid] = None
+    return labels
+
+
+def _enrich_unified(session, ctx, items, category_name=None):
+    if not items:
+        return []
+    session_ids = [UUID(item["session_id"]) for item in items]
+    first_goals = _first_goals(session, ctx, session_ids)
+    labels = _context_labels(session, ctx, items, category_name) if category_name else {}
+    return [
+        {
+            **item,
+            "first_goal": first_goals.get(item["session_id"]) or item["latest_run"]["goal"],
+            "context_label": labels.get(item["session_id"]),
+        }
+        for item in items
+    ]
+
+
+def _category_unified(engine, ctx, category_name, page):
+    try:
+        with tenant_session(
+            engine,
+            ctx.tenant_id,
+            actor_id=ctx.actor_id,
+            requester_id=ctx.requester_id,
+            category_id=ctx.category_id,
+            read_snapshot=True,
+        ) as session:
+            result = read_list(
+                session,
+                ctx,
+                ConversationPage(page_size=page.page_size, q=page.q, view=page.view),
+            )
+            return _enrich_unified(session, ctx, result["items"], category_name), bool(
+                result["next_cursor"]
+            )
+    except DomainError:
+        return [], False
+
+
+def _last_active(item):
+    latest = item["latest_run"]
+    return latest.get("created_at") or latest.get("recorded_at") or item["created_at"]
+
+
+def read_unified_list(engine, ctx, page: UnifiedConversationPage):
+    """P249: merge personal and all readable category conversations into one continuous list."""
+    from pdos_next.agent.memory.session_deletion import not_deleted
+    from pdos_next.domain.my_work.views import _heads
+
+    with tenant_session(
+        engine,
+        ctx.tenant_id,
+        actor_id=ctx.actor_id,
+        requester_id=ctx.requester_id,
+        category_id=None,
+        read_snapshot=True,
+    ) as session:
+        _human(session, ctx, None)
+        as_of = session.scalar(select(func.transaction_timestamp())).isoformat()
+        personal = read_list(
+            session,
+            ctx,
+            ConversationPage(page_size=page.page_size, q=page.q, view=page.view),
+        )
+        items = _enrich_unified(session, ctx, personal["items"], None)
+        has_more = bool(personal["next_cursor"])
+        category_ids = set(
+            session.scalars(
+                select(AgentSession.category_id)
+                .where(
+                    AgentSession.tenant_id == ctx.tenant_id,
+                    AgentSession.owner_id == ctx.requester_id,
+                    AgentSession.category_id.is_not(None),
+                    not_deleted(AgentSession.id, AgentSession.tenant_id),
+                )
+                .distinct()
+            )
+        )
+        categories = {
+            key: row.name
+            for key, row in _heads(session, ctx, Category, category_ids, ("name",)).items()
+        }
+
+    ordered = sorted(categories, key=str)
+    if len(ordered) > 1:
+        with ThreadPoolExecutor(max_workers=min(4, len(ordered))) as pool:
+            tasks = [
+                pool.submit(
+                    copy_context().run,
+                    _category_unified,
+                    engine,
+                    replace(ctx, category_id=key),
+                    categories[key],
+                    page,
+                )
+                for key in ordered
+            ]
+            parts = [task.result() for task in tasks]
+    else:
+        parts = [
+            _category_unified(engine, replace(ctx, category_id=key), categories[key], page)
+            for key in ordered
+        ]
+    for found, more in parts:
+        items.extend(found)
+        has_more = has_more or more
+
+    items.sort(
+        key=lambda item: (
+            bool(item["presentation"]["pinned"]),
+            _last_active(item),
+            item["session_id"],
+        ),
+        reverse=True,
+    )
+    if len(items) > page.page_size:
+        has_more = True
+        items = items[: page.page_size]
+    return {
+        "version": "agent-unified-conversation-list/v1",
+        "principal_id": str(ctx.requester_id),
+        "as_of": as_of,
+        "items": items,
+        "has_more": has_more,
+    }

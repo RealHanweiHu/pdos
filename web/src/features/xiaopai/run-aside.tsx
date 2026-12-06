@@ -1,6 +1,8 @@
 "use client";
 
-import { FileText } from "@phosphor-icons/react";
+import { useEffect, useState } from "react";
+import { FileText, X } from "@phosphor-icons/react";
+import { Button } from "@/components/ui/button";
 import { conversationProgress, processAge, progressCounts, progressTitle, usedSkillName, type RunProcessData } from "@/lib/run-process";
 import type { LoadedSkill } from "./pai-conversation";
 import styles from "./pai-conversation.module.css";
@@ -12,17 +14,29 @@ const ended = ["completed", "partial", "failed", "cancelled"];
  * the sources bound to it and its steps. It reads nothing and runs no command; earlier steps,
  * more sources and the receipts stay in the run record.
  */
-export function RunAside({ process, skills }: { process?: RunProcessData | null; skills: LoadedSkill[] }) {
+export function RunAside({ process, skills, onClose }: { process?: RunProcessData | null; skills: LoadedSkill[]; onClose?: () => void }) {
+  const [clock, setClock] = useState({ snapshot: "", seconds: 0 });
+  const active = !!process && !ended.includes(process.status) && !process.reverted;
+  useEffect(() => {
+    if (!process || !active) return;
+    const snapshot = process.observed_at;
+    const started = Date.now();
+    const timer = setInterval(() => setClock({ snapshot, seconds: Math.max(0, (Date.now() - started) / 1000) }), 1000);
+    return () => clearInterval(timer);
+  }, [active, process]);
   if (!process) return null;
-  const active = !ended.includes(process.status) && !process.reverted;
   const entries = conversationProgress(process.steps).filter(entry => entry.kind !== "note");
   const shown = entries.slice(-8);
   const state = process.reverted || process.status === "failed" || process.error_code ? "issue" : process.status === "waiting_input" ? "waiting" : active ? "running" : "done";
+  const elapsed = clock.snapshot === process.observed_at ? clock.seconds : 0;
   return <aside className={styles.runAside} aria-label="本次运行">
     <section>
-      <h3>本次运行</h3>
+      <div className={styles.runAsideHead}>
+        <h3>本次运行</h3>
+        {onClose && <Button type="button" size="sm" variant="ghost" className={styles.toolbarButton} aria-label="关闭运行详情" onClick={onClose}><X size={14} aria-hidden="true" /></Button>}
+      </div>
       <p className={styles.runState} data-state={state}><i aria-hidden="true" />{progressTitle(process, process.steps)}</p>
-      <small title="从受理起算，含等你答复的时间">{active ? "已用" : "历时"} {processAge(process)}</small>
+      <small title="从受理起算，含等你答复的时间">{active ? "已用" : "历时"} {processAge(process, elapsed)}</small>
     </section>
     {skills.length > 0 && <section>
       <h3>用到的技能</h3>

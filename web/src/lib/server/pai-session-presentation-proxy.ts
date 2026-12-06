@@ -62,6 +62,12 @@ export async function paiConversationsRead(request: NextRequest, categoryId?: st
   const auth = await authentication(); if (auth.failure) return auth.failure;
   return forward(auth.base!, auth.token!, `${scope(categoryId)}/agent-conversations${suffix(query)}`);
 }
+export async function paiUnifiedConversationsRead(request: NextRequest) {
+  if (request.method !== "GET") return new Response(null, { status: 405, headers: { ...headers, Allow: "GET" } });
+  const query = queryFor(request, undefined, true); if (query instanceof Response) return query;
+  const auth = await authentication(); if (auth.failure) return auth.failure;
+  return forward(auth.base!, auth.token!, `personal/agent-conversations/unified${suffix(query)}`);
+}
 export async function paiPresentation(request: NextRequest, categoryId: string | undefined, sessionId: string, requestKey?: string) {
   const method = requestKey === undefined ? "POST" : "GET";
   if (request.method !== method) return new Response(null, { status: 405, headers: { ...headers, Allow: method } });

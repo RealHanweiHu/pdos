@@ -11,7 +11,8 @@ import { categoryGuideHref, defaultGlobalLocation, globalAreas, globalHref, norm
 import { chooseSettingsSection, settingsSections, useSettingsSection } from "@/features/settings/lib/settings-sections";
 import { SimilarHistoryPaiContext, similarHistoryMaterial } from "@/features/xiaopai/similar-history/similar-history-pai";
 import { projectView } from "@/lib/project-workspace-navigation";
-import { CategoryArea, Inbox, KnowledgeIndex, MyWork, PaiRail, PlatformSettings, ProjectCockpit, ProjectList, ProjectSets } from "@/features/shell/area-entries";
+import { CategoryArea, Inbox, KnowledgeIndex, MyWork, PaiRail, PlatformSettings, prefetchArea, ProjectCockpit, ProjectList, ProjectSets } from "@/features/shell/area-entries";
+import { rememberProjectProduct } from "@/lib/portfolio-reads";
 import type { PaiContext } from "@/features/xiaopai/pai-rail";
 import { ObjectSearch } from "@/features/shell/object-search";
 import { bareEntry, countText, defaultHomeArea, homeWaitMs, preferenceRole, readPendingCount, shellPreferences, type ShellPreferences } from "@/features/shell/lib/shell-preferences";
@@ -27,7 +28,7 @@ type PaiEntry = {
   context?: PaiContext;
   run?: { runId: string; categoryId: string };
 };
-type NavigationProject = { category: { id: string }; project: { id: string; name: string; status: string } };
+type NavigationProject = { category: { id: string }; product?: { id: string }; project: { id: string; name: string; status: string } };
 type NavigationProjectPage = { items: NavigationProject[]; next_cursor: string | null };
 
 /** The width below which the 小Pai rail is a full-screen layer (same breakpoint as the stylesheet). */
@@ -56,6 +57,7 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
   const [projectsError, setProjectsError] = useState("");
   const [entryError, setEntryError] = useState("");
   const [location, setLocation] = useState<GlobalLocation>(runPageId ? { area: "pai", categoryId: runPage?.categoryId ?? "", projectId: "" } : defaultGlobalLocation);
+  const [openedProduct, setOpenedProduct] = useState<{ projectId: string; productId: string } | null>(null);
   const [collapsed, setCollapsed] = useState(false);
   const [shortcutKey, setShortcutKey] = useState("⌘K");
   const [paiOpen, setPaiOpen] = useState(false);
@@ -99,30 +101,33 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
       void projectsReq.catch(() => undefined);
       const who = await sessionReq;
       if (generation !== loadGeneration.current) return;
+      // Settle categories alongside session so the sidebar "产品" entry renders on frame 1 without layout shift.
+      await categoriesReq.then(list => {
+        if (generation !== loadGeneration.current) return;
+        setCategoryReader(who.principal_id);
+        setCategories(list);
+        setCategoriesError("");
+      }, error => {
+        if (generation !== loadGeneration.current) return;
+        setCategoryReader(who.principal_id);
+        setCategories([]);
+        setCategoriesError(error.message);
+      });
+      if (generation !== loadGeneration.current) return;
       setSession(who);
       setAuth("ready");
-      await Promise.all([
-        categoriesReq.then(list => {
-          if (generation !== loadGeneration.current) return;
-          setCategoryReader(who.principal_id);
-          setCategories(list);
-          setCategoriesError("");
-        }, error => {
-          if (generation !== loadGeneration.current) return;
-          setCategoryReader(who.principal_id);
-          setCategories([]);
-          setCategoriesError(error.message);
-        }),
-        projectsReq.then(page => {
-          if (generation !== loadGeneration.current) return;
-          setNavigationProjects(page.items);
-          setProjectsError("");
-        }, error => {
-          if (generation !== loadGeneration.current) return;
-          setNavigationProjects([]);
-          setProjectsError(error.message);
-        }),
-      ]);
+      await projectsReq.then(page => {
+        if (generation !== loadGeneration.current) return;
+        for (const item of page.items) {
+          if (item.product?.id) rememberProjectProduct(item.project.id, item.product.id);
+        }
+        setNavigationProjects(page.items);
+        setProjectsError("");
+      }, error => {
+        if (generation !== loadGeneration.current) return;
+        setNavigationProjects([]);
+        setProjectsError(error.message);
+      });
     };
     // A local development server may hold a session for this machine; that session decides who is
     // signed in, so a cookie left by another local environment on the same host cannot win.
@@ -145,6 +150,7 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
   useEffect(() => { let active = true; void Promise.resolve().then(() => { if (active) return load(); }); return () => { active = false; }; }, [load]);
   useEffect(() => { const refresh = () => { clearBrowserReadCache(); void load(); }; window.addEventListener("pdos:category-metadata-saved", refresh); return () => window.removeEventListener("pdos:category-metadata-saved", refresh); }, [load]);
 
+  const expandingToPai = useRef(false);
   useEffect(() => {
     if (runPageId) return;
     if (documentCategoryId) { void Promise.resolve().then(() => setLocation({ area: "category", categoryId: documentCategoryId, projectId: "" })); return; }
@@ -154,7 +160,12 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
       const next = normalizeGlobalSearch(window.location.search);
       if (next.changed) window.history.replaceState(null, "", next.search);
       const destination = resolveGlobalLocation(next.search);
-      if (lastArea.current !== destination.area && (destination.area === "work" || destination.area === "pai")) setPaiEntry(null);
+      // P249 (P0-2): preserve active PaiRail context/conversation when expanding to full ?area=pai.
+      if (expandingToPai.current && destination.area === "pai") {
+        expandingToPai.current = false;
+      } else if (lastArea.current !== destination.area && (destination.area === "work" || destination.area === "pai")) {
+        setPaiEntry(null);
+      }
       lastArea.current = destination.area;
       // U21: on a phone the 小Pai rail covers the page, so going to another page puts the rail away. The saved choice is kept.
       if (phoneWidth()) setPaiOpen(false);
@@ -164,6 +175,26 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
     window.addEventListener("popstate", read);
     return () => window.removeEventListener("popstate", read);
   }, [documentCategoryId, runPageId]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return;
+      if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "j") {
+        if (location.area === "pai" || documentMode) return;
+        event.preventDefault();
+        if (paiOpen) setRailOpen(false); else openPai();
+        return;
+      }
+      if (event.key === "Escape" && paiOpen && location.area !== "pai") {
+        const target = event.target instanceof HTMLElement ? event.target : null;
+        if (target?.closest("dialog[open], details[open], [role='dialog']")) return;
+        setRailOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
 
   useEffect(() => {
     if (typeof navigator === "undefined") return;
@@ -220,19 +251,25 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
   const reminders = !!principalId && !!interfacePreferences?.pending_reminders;
   useEffect(() => {
     if (!reminders) { void Promise.resolve().then(() => setPendingCount(null)); return; }
-    let active = true, last = 0;
+    let active = true, last = 0, latestUpdate = 0;
     const read = () => {
       if (Date.now() - last < 60000) return;
       last = Date.now();
+      const token = ++latestUpdate;
       // An unreadable queue shows no number rather than a wrong or zero count.
-      readPendingCount(browserApi, principalId).then(count => { if (active) setPendingCount(count); }).catch(() => { if (active) setPendingCount(null); });
+      readPendingCount(browserApi, principalId)
+        .then(count => { if (active && token === latestUpdate) setPendingCount(count); })
+        .catch(() => { if (active && token === latestUpdate) setPendingCount(null); });
     };
     read();
     window.addEventListener("focus", read);
     // D798: after the person refreshes 我的工作 or sets a package aside, the badge follows that read.
     const refreshed = (event: Event) => {
       const detail = (event as CustomEvent<{ principalId: string; page: PersonalBoards }>).detail;
-      if (active && detail?.principalId === principalId) setPendingCount(detail.page.counts.reminder);
+      if (active && detail?.principalId === principalId) {
+        latestUpdate += 1;
+        setPendingCount(detail.page.counts.reminder);
+      }
     };
     window.addEventListener(boardsReadEvent, refreshed);
     return () => { active = false; window.removeEventListener("focus", read); window.removeEventListener(boardsReadEvent, refreshed); };
@@ -262,17 +299,15 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
     window.dispatchEvent(new PopStateEvent("popstate"));
     requestAnimationFrame(() => window.scrollTo({ top: 0 }));
   }
-  function navigate(area: GlobalArea, extras: { categoryId?: string; projectId?: string } = {}) {
+  function navigate(area: GlobalArea, extras: { categoryId?: string; projectId?: string; productId?: string } = {}) {
     if (area === "pai") setPaiEntry(null);
-    const keepCategory = area === "category" || area === "knowledge" || area === "cockpit" || area === "settings";
+    if (extras.projectId && extras.productId) {
+      setOpenedProduct({ projectId: extras.projectId, productId: extras.productId });
+    }
+    const keepCategory = area === "category" || area === "cockpit" || area === "settings";
     const categoryId = extras.categoryId ?? (keepCategory ? location.categoryId : "");
     const projectId = extras.projectId ?? "";
-    let href = globalHref({ area, categoryId, projectId }, window.location.search);
-    if (area === "knowledge" && categoryId) {
-      const params = new URLSearchParams(href);
-      if (!params.get("bench")) { params.set("bench", "knowledge"); params.set("view", "sources"); }
-      href = `?${params.toString()}`;
-    }
+    const href = globalHref({ area, categoryId, projectId }, window.location.search);
     pushAndApply(href);
     closeMobile();
   }
@@ -356,6 +391,27 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
   const knowledgeWorkbench = location.area === "knowledge" && search.get("bench") === "knowledge" && Boolean(search.get("product"));
   const previewCategoryDirectory = (previewCategorySetup || productRoleCategorySetup) && !location.categoryId && !proposalFocus && !projectWorkbench && !search.has("bench");
   const activeProject = navigationProjects.find(entry => entry.project.id === location.projectId);
+  const currentPageContext: PaiContext | null = (location.area === "cockpit" || projectWorkbench) && location.categoryId && location.projectId
+    ? {
+        categoryId: location.categoryId,
+        categoryName: category?.name ?? "",
+        productId: openedProduct?.projectId === location.projectId ? openedProduct.productId : activeProject?.product?.id ?? "",
+        projectId: location.projectId,
+        projectName: activeProject?.project?.name,
+        sources: [],
+      }
+    : (location.area === "category" && location.categoryId && !proposalFocus)
+      ? { categoryId: location.categoryId, categoryName: category?.name ?? "", productId: "", sources: [] }
+      : (location.area === "pai" && location.categoryId)
+        ? {
+            categoryId: location.categoryId,
+            categoryName: category?.name ?? "",
+            productId: location.projectId ? (activeProject?.product?.id ?? "") : "",
+            projectId: location.projectId || undefined,
+            projectName: activeProject?.project?.name,
+            sources: [],
+          }
+        : null;
   function navigation(mobile = false) {
     return <>
       <div className="workspace-brand"><span className={styles.brandMark} aria-hidden="true">P</span><span className="workspace-nav-label font-bold">PDOS</span><Button size="icon" variant="ghost" className="workspace-brand-toggle" aria-label={mobile ? "关闭导航" : collapsed ? "展开侧栏" : "收起侧栏"} onClick={mobile ? closeMobile : toggleSidebar}>{mobile ? <X/> : <SidebarSimple/>}</Button></div>
@@ -365,22 +421,22 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
         {globalAreas.filter(item => item.group === "main").map(item => {
           const Icon = areaIcons[item.id];
           return <div key={item.id}>
-            <a href={pageHref(globalHref({ area: item.id, categoryId: item.id === "knowledge" ? location.categoryId : "", projectId: "" }, window.location.search))} className={`workspace-nav-item ${styles.primaryLink}`} aria-current={location.area === item.id ? "page" : item.id === "projects" && (location.area === "cockpit" || projectWorkbench) ? "location" : undefined} aria-label={item.id === "work" && pendingCount ? `${item.label}，需要我处理 ${pendingCount} 项` : item.label} title={item.id === "work" && pendingCount ? `${item.label} · 需要我处理 ${pendingCount} 项` : item.label} onClick={event => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); navigate(item.id); }}><Icon size={17} weight="regular" aria-hidden="true"/><span className="workspace-nav-label">{item.label}</span>{item.planned && <span className="workspace-nav-label subtle ml-auto text-[10px]">尚未接入</span>}{item.id === "work" && !!pendingCount && <span className="workspace-nav-count" aria-hidden="true">{countText(pendingCount)}</span>}</a>
+            <a href={pageHref(globalHref({ area: item.id, categoryId: "", projectId: "" }, window.location.search))} className={`workspace-nav-item ${styles.primaryLink}`} aria-current={location.area === item.id ? "page" : item.id === "projects" && (location.area === "cockpit" || projectWorkbench) ? "location" : undefined} aria-label={item.id === "work" && pendingCount ? `${item.label}，需要我处理 ${pendingCount} 项` : item.label} title={item.id === "work" && pendingCount ? `${item.label} · 需要我处理 ${pendingCount} 项` : item.label} onMouseEnter={() => prefetchArea(item.id)} onFocus={() => prefetchArea(item.id)} onClick={event => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); navigate(item.id); }}><Icon size={17} weight="regular" aria-hidden="true"/><span className="workspace-nav-label">{item.label}</span>{item.planned && <span className="workspace-nav-label subtle ml-auto text-[10px]">尚未接入</span>}{item.id === "work" && !!pendingCount && <span className="workspace-nav-count" aria-hidden="true">{countText(pendingCount)}</span>}</a>
 
           </div>;
         })}
         {(managedCategories.length > 0 || previewCategorySetup || productRoleCategorySetup) && <div>
           {previewCategorySetup && !productRoleCategorySetup && <p className="workspace-nav-group workspace-nav-label">本地预览</p>}
-          <a href={pageHref(productManagementHref())} className="workspace-nav-item" title="产品：品类与立项提案" aria-label="产品" aria-current={location.area === "category" && !projectWorkbench ? "page" : undefined} onClick={event => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); openProductManagement(proposalFocus ? "proposals" : "categories"); }}><Cube size={17} aria-hidden="true"/><span className="workspace-nav-label">产品</span></a>
+          <a href={pageHref(productManagementHref())} className="workspace-nav-item" title="产品：品类与立项提案" aria-label="产品" aria-current={location.area === "category" && !projectWorkbench ? "page" : undefined} onMouseEnter={() => prefetchArea("category")} onFocus={() => prefetchArea("category")} onClick={event => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); openProductManagement(proposalFocus ? "proposals" : "categories"); }}><Cube size={17} aria-hidden="true"/><span className="workspace-nav-label">产品</span></a>
         </div>}
             {<div className={`workspace-project-shortcuts ${styles.projects}`} aria-label="最近的在办项目"><p className="workspace-nav-group workspace-nav-label">常用项目</p>
-              {navigationProjects.filter(entry => entry.project.status === "active").map(entry => <a key={entry.project.id} href={pageHref(globalHref({ area: "cockpit", categoryId: entry.category.id, projectId: entry.project.id }))} className={styles.projectLink} aria-current={location.projectId === entry.project.id ? "page" : undefined} title={entry.project.name} onClick={event => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); navigate("cockpit", { categoryId: entry.category.id, projectId: entry.project.id }); }}><span className={styles.projectMark} aria-hidden="true">{Array.from(entry.project.name.trim()).slice(0, 2).join("")}</span><span className={`workspace-nav-label ${styles.projectName}`}>{entry.project.name}</span></a>)}
+              {navigationProjects.filter(entry => entry.project.status === "active").map(entry => <a key={entry.project.id} href={pageHref(globalHref({ area: "cockpit", categoryId: entry.category.id, projectId: entry.project.id }))} className={styles.projectLink} aria-current={location.projectId === entry.project.id ? "page" : undefined} title={entry.project.name} onMouseEnter={() => prefetchArea("cockpit")} onFocus={() => prefetchArea("cockpit")} onClick={event => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); navigate("cockpit", { categoryId: entry.category.id, projectId: entry.project.id, productId: entry.product?.id }); }}><span className={styles.projectMark} aria-hidden="true">{Array.from(entry.project.name.trim()).slice(0, 2).join("")}</span><span className={`workspace-nav-label ${styles.projectName}`}>{entry.project.name}</span></a>)}
               {projectsError && <div className={styles.readNotice}><p role="status">项目导航暂不可读</p><button type="button" onClick={() => void load()} className={styles.retry} title={projectsError}>重新读取</button></div>}
             </div>}
         {managementError && <div className={styles.readNotice}><p className="workspace-nav-label" role="status">品类权限读取未完成</p><button type="button" className={`workspace-nav-item w-full ${styles.retry}`} title={managementError} aria-label="重新读取品类权限" onClick={() => void load()}><ArrowClockwise size={16} aria-hidden="true"/><span className="workspace-nav-label">重新读取</span></button></div>}
       </>}</nav>
       <div className="workspace-sidebar-bottom">
-        <a href={pageHref(globalHref({ area: "settings", categoryId: location.categoryId, projectId: "" }, window.location.search))} className="workspace-nav-item" aria-label="设置" title="设置" aria-current={location.area === "settings" ? "page" : undefined} onClick={event => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); navigate("settings"); }}><GearSix size={17} aria-hidden="true"/><span className="workspace-nav-label">设置</span></a>
+        <a href={pageHref(globalHref({ area: "settings", categoryId: location.categoryId, projectId: "" }, window.location.search))} className="workspace-nav-item" aria-label="设置" title="设置" aria-current={location.area === "settings" ? "page" : undefined} onMouseEnter={() => prefetchArea("settings")} onFocus={() => prefetchArea("settings")} onClick={event => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); navigate("settings"); }}><GearSix size={17} aria-hidden="true"/><span className="workspace-nav-label">设置</span></a>
         <div className="workspace-profile"><span className="workspace-avatar" aria-hidden="true" style={avatarStyle(session?.name)}>{session?.name.slice(0, 1) ?? "P"}</span><div className="workspace-nav-label min-w-0"><p className="truncate text-xs font-medium">{session?.name}</p><p className="workspace-environment">{localSession || localPreview ? "本地开发环境" : session?.login_name ?? ""}</p></div>{!localPreview && <Button size="icon" variant="ghost" className="workspace-nav-label ml-auto" aria-label="退出登录" title="退出登录" onClick={() => void signOut()}><SignOut/></Button>}</div>
       </div>
     </>;
@@ -393,7 +449,7 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
   else if (location.area === "inbox") content = <Inbox api={browserApi} principalId={session!.principal_id} onOpenRun={openRun} onOpenProject={(categoryId, projectId) => navigate("cockpit", { categoryId, projectId })} onOpenTarget={pushAndApply}/>;
   else if (location.area === "pai") content = null;
   else if (location.area === "projects") content = <ProjectList api={browserApi} principalId={session!.principal_id} onOpenProject={(categoryId, projectId) => navigate("cockpit", { categoryId, projectId })} onOpenPlan={(categoryId, projectId) => pushAndApply(`${globalHref({ area: "cockpit", categoryId, projectId })}&projectView=plan`)} onStartProposal={managedCategories.length ? () => openProductManagement("proposals") : undefined} />;
-  else if (location.area === "cockpit") content = <ProjectCockpit key={`${session?.principal_id}:${location.categoryId}:${location.projectId}`} initialView={projectView(search.get("projectView"))} api={browserApi} session={session!} location={location} onOpenProject={(categoryId, projectId) => navigate("cockpit", { categoryId, projectId })} onOpenOverview={() => navigate("projects")} onOpenWorkbench={openWorkbench} onOpenRun={openRun} onAskPai={context => openPai({ context })} />;
+  else if (location.area === "cockpit") content = <ProjectCockpit key={`${session?.principal_id}:${location.categoryId}:${location.projectId}`} initialView={projectView(search.get("projectView"))} hintProductId={openedProduct?.projectId === location.projectId ? openedProduct.productId : activeProject?.product?.id} api={browserApi} session={session!} location={location} onOpenProject={(categoryId, projectId) => navigate("cockpit", { categoryId, projectId })} onOpenOverview={() => navigate("projects")} onOpenWorkbench={openWorkbench} onOpenRun={openRun} onAskPai={context => openPai({ context })} />;
   else if (location.area === "programs") content = <ProjectSets api={browserApi} principalId={session!.principal_id} onOpenProject={(categoryId, projectId) => navigate("cockpit", { categoryId, projectId })}/>;
   else if ((location.area === "category" || location.area === "knowledge") && categoriesError) content = <section className="workspace-empty"><p role="alert">品类范围与产品管理权限暂未读取完成：{categoriesError}</p><Button variant="outline" onClick={() => void load()}><ArrowClockwise/>重新读取</Button></section>;
   else if (location.area === "knowledge" && !knowledgeWorkbench) content = <KnowledgeIndex key={`${session!.principal_id}:knowledge`} api={browserApi} categories={categories} principalId={session!.principal_id}/>;
@@ -413,7 +469,7 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
     <div className="workspace-body">
       <header className="workspace-header">
         <Button ref={mobileTrigger} size="icon" variant="ghost" className="workspace-mobile-trigger" aria-label="打开导航" onClick={() => mobileDialog.current?.showModal()}><List/></Button>
-        <div className="workspace-breadcrumb"><span>工作空间</span><CaretRight size={12} aria-hidden="true"/>{(location.area === "cockpit" && location.projectId || projectWorkbench) && <><a href={pageHref(globalHref({ area: "projects", categoryId: "", projectId: "" }))} onClick={event => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); navigate("projects"); }}>项目</a><CaretRight size={12} aria-hidden="true"/></>}<span className="font-medium truncate">{projectWorkbench || location.area === "cockpit" && location.projectId ? activeProject?.project.name ?? "项目工作区" : proposalFocus ? "立项提案" : location.area === "category" ? "产品" : areaEntry.label}</span>{category && (location.area === "category" && !projectWorkbench && !proposalFocus || location.area === "knowledge") && <><CaretRight size={12} aria-hidden="true"/><span className="truncate">{category.name}</span></>}</div>
+        <div className="workspace-breadcrumb"><span>工作空间</span><CaretRight size={12} aria-hidden="true"/>{(location.area === "cockpit" && location.projectId || projectWorkbench) && <><a href={pageHref(globalHref({ area: "projects", categoryId: "", projectId: "" }))} onClick={event => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); navigate("projects"); }}>项目</a><CaretRight size={12} aria-hidden="true"/></>}<span className="font-medium truncate">{projectWorkbench || location.area === "cockpit" && location.projectId ? activeProject?.project.name ?? "项目工作区" : proposalFocus ? "立项提案" : location.area === "category" ? "产品" : areaEntry.label}</span>{category && (location.area === "category" && !projectWorkbench && !proposalFocus || knowledgeWorkbench) && <><CaretRight size={12} aria-hidden="true"/><span className="truncate">{category.name}</span></>}</div>
         <div className="workspace-header-actions">
           <Button size="icon" variant="ghost" aria-label="切换明暗主题" title="切换明暗主题" onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>{resolvedTheme === "dark" ? <Sun/> : <Moon/>}</Button>
           <div ref={searchControl} className={styles.searchAction}><ObjectSearch api={browserApi} previewCategorySetup={previewCategorySetup} canCreateCategory={productRoleCategorySetup} onNavigate={href => { pushAndApply(href); requestAnimationFrame(() => document.getElementById("workspace-content")?.focus()); }} /></div>
@@ -421,8 +477,8 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
       </header>
       <main id="workspace-content" tabIndex={-1} className={`workspace-content ${styles.content}`}>{content}</main>
     </div>
-    {!paiOpen && location.area !== "pai" && !documentMode && <button type="button" className={styles.fab} onClick={showPai} title="打开小Pai日常聊天" aria-label="打开小Pai工作栏"><Sparkle size={22} aria-hidden="true"/></button>}
-    {(paiOpen || location.area === "pai") && <PaiRail key={entry?.key ?? `${session!.principal_id}:${location.area === "pai" ? "pai" : "rail"}:${focusRun?.runId ?? (location.guide ? `category-guide-${guideVisit}` : "chat")}`} categoryGuide={!entry && !focusRun && location.guide === "category"} standalone={location.area === "pai"} open onExpandWorkspace={() => { pushAndApply(globalHref({ area: "pai", categoryId: paiContext?.categoryId || location.categoryId, projectId: paiContext?.projectId || location.projectId }, window.location.search)); }} onClose={location.area === "pai" ? () => { setRailOpen(false); navigate("work"); } : () => setRailOpen(false)} categoryName={categories.find(item => item.id === paiCategoryId)?.name ?? ""} paiContext={paiContext} focusRun={focusRun} session={session!} onCreated={created => { setCategories(old => [...old.filter(item => item.id !== created.id), created]); void load(); }} />}
+    {!paiOpen && location.area !== "pai" && !documentMode && <button type="button" className={styles.fab} onMouseEnter={() => prefetchArea("pai")} onFocus={() => prefetchArea("pai")} onClick={showPai} title={`打开小Pai（${shortcutKey.replace("K", "J")}）`} aria-label="打开小Pai工作栏"><Sparkle size={22} aria-hidden="true"/></button>}
+    {(paiOpen || location.area === "pai") && <PaiRail key={entry?.key ?? `${session!.principal_id}:pai:${focusRun?.runId ?? (location.guide ? `category-guide-${guideVisit}` : "chat")}`} categoryGuide={!entry && !focusRun && location.guide === "category"} standalone={location.area === "pai"} open onExpandWorkspace={() => { expandingToPai.current = true; pushAndApply(globalHref({ area: "pai", categoryId: paiContext?.categoryId || currentPageContext?.categoryId || location.categoryId, projectId: paiContext?.projectId || currentPageContext?.projectId || location.projectId }, window.location.search)); }} onClose={location.area === "pai" ? () => { setRailOpen(false); navigate("work"); } : () => setRailOpen(false)} categoryName={categories.find(item => item.id === paiCategoryId)?.name ?? currentPageContext?.categoryName ?? ""} paiContext={paiContext} pageContext={currentPageContext} focusRun={focusRun} session={session!} onCreated={created => { setCategories(old => [...old.filter(item => item.id !== created.id), created]); void load(); }} />}
   </div></SimilarHistoryPaiContext.Provider>;
 }
 

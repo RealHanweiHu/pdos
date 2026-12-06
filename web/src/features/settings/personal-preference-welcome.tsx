@@ -14,12 +14,12 @@ import preferencesStyles from "./personal-preferences.module.css";
 export function PersonalPreferenceWelcome({ api, onSuggest, principalId }: { api: typeof browserApi; onSuggest: (text: string) => void; principalId?: string }) {
   const [reading, setReading] = useState<PreferenceView | null>(null);
   const [guidePrompt, setGuidePrompt] = useState<string | null>(null);
+  const [statusOpen, setStatusOpen] = useState(false);
   useEffect(() => {
+    // Focus always rechecks; browserApi's 60s cache for v1/personal/preferences keeps this cheap.
     let active = true, sequence = 0;
     const refresh = () => {
       const request = ++sequence;
-      setReading(null);
-      setGuidePrompt(null);
       void api<PreferenceView>("v1/personal/preferences").then(value => {
         if (active && request === sequence && Array.isArray(value?.role_defaults?.welcome_examples) && Array.isArray(value.navigation_candidates)) setReading(value);
       }).catch(() => { /* Optional personalization must not block chat. */ });
@@ -34,7 +34,7 @@ export function PersonalPreferenceWelcome({ api, onSuggest, principalId }: { api
   const baseExamples = reading?.role_defaults.welcome_examples ?? [];
   const candidates = reading?.navigation_candidates ?? [];
   // D795 (P237): what waits on the person and where their projects stand, folded behind one toggle so empty chat stays focused.
-  const status = principalId ? <details className="w-full max-w-xl text-left text-xs text-muted-foreground"><summary className="cursor-pointer text-center hover:text-foreground">查看当前待办与项目</summary><div className="mt-3"><QuickStatus api={api} principalId={principalId}/></div></details> : null;
+  const status = principalId ? <details className="w-full max-w-xl text-left text-xs text-muted-foreground" onToggle={event => { if (event.currentTarget.open) setStatusOpen(true); }}><summary className="cursor-pointer text-center hover:text-foreground">查看当前待办与项目</summary><div className="mt-3">{statusOpen && <QuickStatus api={api} principalId={principalId}/>}</div></details> : null;
   if (!baseExamples.length && !candidates.length && !guidePrompt) return <PaiWelcome onSuggest={onSuggest} extra={status}/>;
   const source = baseExamples.length ? baseExamples : welcomeExamples;
   const examples = guidePrompt ? [guidePrompt, ...source.filter(item => item !== guidePrompt)].slice(0, 3) : source;

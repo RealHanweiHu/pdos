@@ -15,7 +15,7 @@ import type { RequestedSkill } from "@/lib/run-start-intent";
 import { AnswerKnowledgeActions } from "../knowledge/answer-knowledge";
 import { AnswerFollowupActions } from "./answer-followup-actions";
 import type { CorrectionWorkState } from "@/lib/answer-corrections";
-import type { AnswerExclusions } from "@/lib/answer-followup";
+import { deeperLookupRequest, type AnswerExclusions } from "@/lib/answer-followup";
 import { clearPaiComposerDrafts, useSessionDraft } from "./use-session-draft";
 import styles from "./pai-conversation.module.css";
 import type { PaiSteer } from "./pai-conversation";
@@ -224,12 +224,15 @@ export function RunContinuation({
       }
     }
   };
+  const [sendingPreview, setSendingPreview] = useState("");
   const send = async (supplied?: ContinuationRequest, bubble = false, keepDraft = false) => {
     if (lock.current || !reading || disabled) { if (bubble) throw new Error("请先核对当前对话状态。"); return; }
     lock.current = true;
     setBusy(true);
     setError("");
     setNotice("");
+    const previewGoal = (supplied?.goal ?? goal).trim();
+    if (previewGoal) setSendingPreview(previewGoal);
     const own = generation.current;
     try {
       const request = original.current ?? {
@@ -295,6 +298,7 @@ export function RunContinuation({
       if (own === generation.current) {
         lock.current = false;
         setBusy(false);
+        setSendingPreview("");
       }
     }
   };
@@ -308,6 +312,7 @@ export function RunContinuation({
     if (lock.current || disabled || !text) return;
     lock.current = true;
     setBusy(true);
+    setSendingPreview(text);
     setError("");
     setNotice("");
     const own = generation.current;
@@ -336,6 +341,7 @@ export function RunContinuation({
       if (own === generation.current) {
         lock.current = false;
         setBusy(false);
+        setSendingPreview("");
         // The box was locked while sending; the person may want to add another line.
         if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => composerInput.current?.focus());
       }
@@ -391,6 +397,7 @@ export function RunContinuation({
       {answerActions && correctionState && canSend && !pending && <AnswerFollowupActions key={`answer-actions:${run.run_id}`} api={api} context={{ root, run, workState: correctionState }} disabled={disabled || busy} additionalSources={additionalSources.map(({ artifact_id, expected_revision }) => ({ artifact_id, expected_revision }))} onContinue={body => send(body, true)} onState={state => { setCorrectionState(state); setCarryRefresh(value => value + 1); }} onSnapshot={onAnswerExclusions} onUnavailable={onUnavailable}/> }
     </>;
     return <div className={styles.chatContinuation}>
+      {sendingPreview && <p role="status" className={styles.sendingPreview}>正在发送：{sendingPreview.split("\n")[0].slice(0, 60)}</p>}
       {error && <p role="alert" className={styles.composerError}>{error}</p>}
       {notice && <p role="status" className={styles.composerHint}>{notice}</p>}
       {answerActions && recordActionsTarget && createPortal(recordActions, recordActionsTarget)}
@@ -410,6 +417,7 @@ export function RunContinuation({
           placeholder={run.reverted ? "此对话已撤回，请新建对话" : !terminal ? run.status === "waiting_input" ? waitingLabel ?? "小Pai 在等你答复：在上方选一项，或在提问卡里直接输入" : "小Pai正在处理，可以继续补充…" : busy ? "正在读取对话…" : reading && !canSend ? "当前对话暂不能继续，请刷新状态或新建对话" : "发消息给小Pai…"}
           hint={canStop && run.status === "waiting_input" ? "小Pai 在等你答复上方的提问；不想继续可以点右侧结束本次任务，也可以稍后再回来" : canStop ? goal.trim() ? "Enter 发送补充，小Pai下一步会读到 · Shift Enter 换行" : "小Pai正在处理，可以继续补充，也可以先去忙别的" : "Enter 发送 · Shift Enter 换行"}
           tools={<>{sourceTools}<MemoryModeToggle api={api} root={root} sessionId={run.session_id} disabled={disabled || busy} turnOff={turnOff} onTurnOffChange={pending ? undefined : setTurnOff}/>
+            {answerActions && correctionState && canSend && !pending && <button type="button" className={styles.quickDeepBtn} title="深入核对更多资料与业务记录" disabled={disabled || busy} onClick={() => void send(deeperLookupRequest(run.run_id, "", crypto.randomUUID(), additionalSources.map(({ artifact_id, expected_revision }) => ({ artifact_id, expected_revision }))), true).catch(() => {})}>深入查</button>}
             {terminal && !run.reverted && !canSend && <Button type="button" variant="ghost" size="sm" className={styles.toolbarButton} aria-label="读取后续记录" title="刷新对话状态" disabled={busy || disabled || !terminal || run.reverted} onClick={() => void load()}><ArrowClockwise size={14} aria-hidden="true"/></Button>}</>} />}
     </div>;
   }

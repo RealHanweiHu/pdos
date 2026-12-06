@@ -517,10 +517,13 @@ def runtime_ports(engine=None):
                 mcp = mcp_ports(engine, config, host)
             except OSError:
                 mcp = {}  # Missing MCP storage only disables the corresponding read path.
+    from pdos_next.providers.agent_client import AgentProviderClient
+
     return RuntimePorts(
         secrets=host,
         subtask_model_for=host.subtask_model_for,
         routing_configuration=host.configuration,
+        provider_client=AgentProviderClient(egress_for=host.egress_for),
         provider_for=host.provider_for,
         rate_card_for=host.rate_card_for,
         output_limit_for=host.output_limit_for,

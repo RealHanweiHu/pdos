@@ -17,6 +17,7 @@ import type { LoadedSkill } from "@/features/xiaopai/pai-conversation";
 import { ConversationHistory } from "@/features/xiaopai/conversation-history";
 import { RunAside } from "@/features/xiaopai/run-aside";
 import { useHistoryRail } from "@/features/xiaopai/use-history-rail";
+import type { PaiConversation } from "@/features/xiaopai/lib/pai-session-presentation";
 import { SessionHistory } from "@/features/xiaopai/session-history";
 import { SkillPicker } from "@/features/xiaopai/skill-picker";
 import type { AgentSkill } from "@/lib/agent-skills";
@@ -34,6 +35,7 @@ import { QuestionCard, QuestionCardHeading, panelVisible } from "./clarification
 import cardStyles from "./question-card.module.css";
 import type { Question } from "./clarification";
 import { adoptedCategory, asCandidate, candidateCard, personalApi } from "./contracts";
+import { browserApi } from "@/lib/browser-api";
 import { PersonalRunMaterials } from "./personal-run-materials";
 import { forgetOpen, openConversation, rememberOpen } from "./open-conversation";
 import { PaiAnswers, type RunAnswer } from "@/features/xiaopai/run-answers";
@@ -66,7 +68,7 @@ const root = "v1/personal/agent-runs";
 const labels: Record<string, string> = { queued: "已保存，等待执行", running: "正在执行", waiting_input: "等待你的答复", completed: "已完成", partial: "已有部分结果", cancelled: "已取消", failed: "执行未完成" };
 
 /** Opening or refreshing this panel only reads durable runs and events. */
-type Props = { categoryGuide?: boolean; fullPage?: boolean; contextControl?: ReactNode; headerActions?: ReactNode; api?: Api; principalId?: string; onCreated: (category: CreatedCategory) => void; initialRunId?: string; initialPrompt?: { id: string; prompt: string }; onBackground?: () => void };
+type Props = { categoryGuide?: boolean; fullPage?: boolean; unifiedHistory?: boolean; onSelectConversation?: (item: PaiConversation) => void; contextControl?: ReactNode; headerActions?: ReactNode; api?: Api; principalId?: string; onCreated: (category: CreatedCategory) => void; initialRunId?: string; initialPrompt?: { id: string; prompt: string }; onBackground?: () => void };
 export function PersonalXiaopai(props: Props) {
   const api = props.api ?? personalApi;
   const [binding, setBinding] = useState({ api, revision: 0 });
@@ -90,7 +92,7 @@ function PersonalIdentity(props: Props & { api: Api }) {
   if (!principalId) return <section className={styles.workspace} aria-label="个人小 Pai"><p role={identity.error ? "alert" : "status"}>{identity.error || "正在核对当前身份…"}</p><p>执行需要已配置的模型和运行授权。</p>{identity.error && <Button variant="outline" onClick={() => { setIdentity({}); setAttempt(value => value + 1); }}>重新核对身份</Button>}</section>;
   return <ScopedPersonalXiaopai key={principalId} {...props} principalId={principalId} />;
 }
-function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, initialPrompt, onBackground, categoryGuide, fullPage = false, contextControl, headerActions }: Props & { api: Api; principalId: string }) {
+function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, initialPrompt, onBackground, categoryGuide, fullPage = false, unifiedHistory = false, onSelectConversation, contextControl, headerActions }: Props & { api: Api; principalId: string }) {
   const [answerExclusions, setAnswerExclusions] = useState<AnswerExclusions | null>(null);
   const materialDialog = useRef<HTMLDialogElement>(null);
   const [draftChatTarget, setDraftChatTarget] = useState<HTMLDivElement | null>(null);
@@ -200,7 +202,7 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, init
   const lock = useRef(false);
   const request = useRef<Pending | null>(null);
   const panel = useRef<HTMLElement | null>(null);
-  const scroll = usePaiScroll(panel, run ? `${run.run_id}:${candidates.length}:${adoptions.length}` : undefined);
+  const scroll = usePaiScroll(panel, run?.run_id);
   const composer = useRef<HTMLTextAreaElement | null>(null);
   const answerAnchor = useRef<HTMLDivElement | null>(null);
   const questionIdentity = useRef<string | null>(null);
@@ -210,11 +212,12 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, init
 
   const selectedSession = useRef<string | null>(null);
   const current = useRef<string | null>(null);
+  const eventCache = useRef<{ api: typeof api; principalId: string; runId: string; events: Event[]; cursor: number; questionSequence?: number | null } | null>(null);
   const clearSelection = useCallback((opening = false) => {
     setSwitchingSession(opening);
     if (!opening) setRestoring(false);
     setMobileView("chat"); setMaterial(null); materialDialog.current?.close(); setSavedCategory(null); savedDialog.current?.close();
-    generation.current++; current.current = null; selectedSession.current = null;
+    generation.current++; current.current = null; selectedSession.current = null; eventCache.current = null;
     background.current = null; setBackgroundRun(null); setSelectedRunId(null); setSessionId(null);
     setRun(null); setSkills([]); setCandidates([]); setAdoptions([]); setQuestionSet(null); setAnswers({});
     setQuestionDialog(false); questionIdentity.current = null;
@@ -255,6 +258,7 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, init
       if (value.run_id !== id || typeof value.session_id !== "string" || !value.session_id || expected && value.session_id !== expected) throw new Error("读取结果与所选个人会话或运行不一致，请重新选择。");
       if (value.status === "hidden") {
         assertHiddenRun(value);
+        eventCache.current = null;
         selectedSession.current = value.session_id; setSessionId(value.session_id); setRun(value);
         setRestoring(false); setSwitchingSession(false);
         setSkills([]); setCandidates([]); setAdoptions([]); setQuestionSet(null); setAnswers({});
@@ -263,18 +267,30 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, init
         savedDialog.current?.close(); background.current = null; setBackgroundRun(null);
         return value;
       }
-      const events: Event[] = [];
-      let after = 0;
-      let questionSequence: number | null | undefined;
+      const cached = eventCache.current && eventCache.current.api === api && eventCache.current.principalId === principalId && eventCache.current.runId === id && eventCache.current.cursor > 0
+        ? eventCache.current : null;
+      const events: Event[] = cached ? [...cached.events] : [];
+      const seenSequences = new Set(events.map(item => item.sequence));
+      let after = cached ? cached.cursor : 0;
+      let questionSequence: number | null | undefined = cached?.questionSequence;
       while (value.versions?.reply_profile !== "daily-text/v1") {
         if (generation.current !== own) return;
         const page = await api<EventPage>(`${root}/${id}/events?after=${after}&page_size=200`);
-        questionSequence = page.question_sequence;
-        events.push(...page.items);
-        if (page.items.length < 200 || page.next_cursor <= after) break;
+        if (generation.current !== own) return;
+        if (page.question_sequence !== undefined) questionSequence = page.question_sequence;
+        for (const item of page.items) {
+          if (!seenSequences.has(item.sequence)) { seenSequences.add(item.sequence); events.push(item); }
+        }
+        const advanced = Math.max(after, page.next_cursor ?? 0, events.at(-1)?.sequence ?? 0);
+        if (page.items.length < 200 || page.next_cursor <= after) { after = advanced; break; }
         after = page.next_cursor;
       }
       if (generation.current !== own) return;
+      if (value.versions?.reply_profile !== "daily-text/v1") {
+        eventCache.current = { api, principalId, runId: id, events, cursor: after, questionSequence };
+      } else {
+        eventCache.current = null;
+      }
       lastEvent.current = events.at(-1)?.sequence ?? 0;
       selectedSession.current = value.session_id; setSessionId(value.session_id);
       setRun(value);
@@ -319,7 +335,7 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, init
       }
       setQuestionSet(identity && latestInput ? { id: identity, sequence: latestInput.sequence, questions: currentQuestions } : null);
       return value;
-    } catch (failure) { if (generation.current === own) { setRestoring(false); setSwitchingSession(false); if ([401, 403].includes((failure as { status?: number }).status ?? 0)) sourceUnavailable(); setMaterial(null); materialDialog.current?.close(); setSavedCategory(null); savedDialog.current?.close(); setRun(null); setSkills([]); setCandidates([]); setAdoptions([]); setQuestionSet(null); setAnswers({}); setQuestionDialog(false); questionIdentity.current = null; throw failure; } }
+    } catch (failure) { if (generation.current === own) { eventCache.current = null; setRestoring(false); setSwitchingSession(false); if ([401, 403].includes((failure as { status?: number }).status ?? 0)) sourceUnavailable(); setMaterial(null); materialDialog.current?.close(); setSavedCategory(null); savedDialog.current?.close(); setRun(null); setSkills([]); setCandidates([]); setAdoptions([]); setQuestionSet(null); setAnswers({}); setQuestionDialog(false); questionIdentity.current = null; throw failure; } }
   }, [api, principalId, sourceUnavailable, observeResume, resumeWaiting, clearResumes]);
 
   useEffect(() => {
@@ -474,7 +490,15 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, init
   const active = !!run && run.status !== "hidden" && !run.reverted && (["queued", "running"].includes(run.status) || resumingRunId === run.run_id);
   const settleLiveRun = useCallback(() => {
     const id = current.current;
-    if (!id || lock.current) return;
+    if (!id) return;
+    if (lock.current) {
+      setTimeout(() => {
+        if (mounted.current && current.current === id && !lock.current) {
+          void readRun(id, "live").catch(() => {});
+        }
+      }, 300);
+      return;
+    }
     void readRun(id, "live").catch(() => {});
   }, [readRun]);
   return <section ref={panel} className={styles.workspace} data-history-open={historyOpen} data-full-page={fullPage} data-mobile-view={mobileView} data-editor-open={!!(savedCategory || material || workProducts.openProduct)} aria-label="小Pai工作区">
@@ -505,6 +529,7 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, init
       disabled={busy || !!pending || !materialRun || materialRun.reverted || materialRun.status === "hidden"}
       archived={!!materialRun && (["failed","cancelled"].includes(materialRun.status) || material.candidate.cancel_epoch !== materialRun.cancel_epoch)}
       onSavedEdits={copy => {
+        eventCache.current = null;
         const revised = { ...material.candidate, working_copy: copy };
         setMaterial({ ...material, candidate: revised });
         setCandidates(old => old.map(c => c.candidate_digest === revised.candidate_digest ? revised : c));
@@ -513,16 +538,20 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, init
       <aside className={styles.history} aria-label="小Pai会话列表">
         <div className={styles.historyHeading}><strong>会话</strong><button type="button" className={styles.historyBack} onClick={() => setHistoryOpen(false)}>返回对话</button></div>
         <Button variant="ghost" className={styles.newWork} disabled={busy || !!pending} onClick={() => { forgetOpen(principalId); setGuiding(false); clearSelection(); resetAttachments(); resetHistory(); composer.current?.focus(); }}><Plus size={14} aria-hidden="true" />新对话</Button>
-        <SessionHistory api={api} scope={{ categoryId: null }} principalId={principalId} currentSessionId={sessionId} currentRunId={selectedRunId} observedRun={run} refreshVersion={historyVersion} disabled={busy || !!pending} onClearSelection={clearSelection} onPermissionDenied={sourceUnavailable} onSelectRun={(id, sid) => { setGuiding(false); clearSelection(true); resetAttachments(); selectedSession.current = sid; setSessionId(sid); resetHistory(); void read(() => readRun(id, "restore", sid)); }} />
+        <SessionHistory unified={unifiedHistory} onSelectConversation={onSelectConversation} api={api} scope={{ categoryId: null }} principalId={principalId} currentSessionId={sessionId} currentRunId={selectedRunId} observedRun={run} refreshVersion={historyVersion} disabled={busy || !!pending} onClearSelection={clearSelection} onPermissionDenied={sourceUnavailable} onSelectRun={(id, sid) => { setGuiding(false); clearSelection(true); resetAttachments(); selectedSession.current = sid; setSessionId(sid); resetHistory(); void read(() => readRun(id, "restore", sid)); }} />
       </aside>
       <div className={styles.conversation}>
-    <PaiScope context={<PaiContextBar scope={guiding || guideRun ? "创建品类" : "日常聊天"}/>} asideOpen={asideOpen} onAsideToggle={fullPage ? () => setAsideOpen(value => !value) : undefined} onViewRecord={run && run.status !== "hidden" && backgroundRun !== run.run_id ? () => recordDialog.current?.showModal() : undefined} onBackground={active ? () => { if (onBackground) onBackground(); else { background.current = run.run_id; setBackgroundRun(run.run_id); } setQuestionDialog(false); setNotice("已在后台继续，可从会话记录返回。"); } : undefined} onDeleteSession={run && run.status !== "hidden" ? () => setDeletingSession(run.session_id) : undefined} actions={headerActions} scope="个人工作" skills={skills} hasRun={!!run && run.status !== "hidden"} title={headerTitle} disabled={busy || !!pending} onNewConversation={() => { forgetOpen(principalId); setGuiding(false); clearSelection(); resetAttachments(); setGoal(""); resetHistory(); composer.current?.focus(); }} historyOpen={historyOpen} onHistoryToggle={() => setHistoryOpen(value => !value)}>
+    <PaiScope context={guiding || guideRun ? <PaiContextBar scope="创建品类"/> : undefined} asideOpen={asideOpen} onAsideToggle={fullPage ? () => setAsideOpen(value => !value) : undefined} onViewRecord={run && run.status !== "hidden" && backgroundRun !== run.run_id ? () => recordDialog.current?.showModal() : undefined} onBackground={active ? () => { if (onBackground) onBackground(); else { background.current = run.run_id; setBackgroundRun(run.run_id); } setQuestionDialog(false); setNotice("已在后台继续，可从会话记录返回。"); } : undefined} onDeleteSession={run && run.status !== "hidden" ? () => setDeletingSession(run.session_id) : undefined} actions={headerActions} scope="小Pai 对话" skills={skills} hasRun={!!run && run.status !== "hidden"} title={headerTitle} disabled={busy || !!pending} onNewConversation={() => { forgetOpen(principalId); setGuiding(false); clearSelection(); resetAttachments(); setGoal(""); resetHistory(); composer.current?.focus(); }} historyOpen={historyOpen} onHistoryToggle={() => setHistoryOpen(value => !value)}>
       {!run ? !guiding && <SkillPicker api={api} resource="v1/personal/agent-skills" value={requestedSkills} onChange={setRequestedSkills} disabled={busy || !!pending}/> : run.status !== "hidden" && <div ref={setSessionOptionsTarget} />}
     </PaiScope>
         {(savedCategory || material || workProducts.openProduct) && <PaiMobileWorkspaceSwitch view="editor" onClick={() => setMobileView("editor")} />}
-        <div className={styles.thread} aria-label="小Pai 对话线程">
-          {notice && <p role="status" className="text-xs">{notice}</p>}{error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        {(error || notice || (run && deletingSession === run.session_id)) && <div className={styles.feedbackStrip}>
+          {error && <div className={styles.feedbackBanner} data-kind="error"><p role="alert" className="text-sm text-destructive">{error}</p><button type="button" className={styles.feedbackDismiss} aria-label="关闭提示" onClick={() => setError("")}>×</button></div>}
+          {notice && <div className={styles.feedbackBanner} data-kind="notice"><p role="status" className="text-xs">{notice}</p><button type="button" className={styles.feedbackDismiss} aria-label="关闭提示" onClick={() => setNotice("")}>×</button></div>}
           {run && deletingSession === run.session_id && <SessionDeleteConfirm api={api} categoryId={null} sessionId={run.session_id} title={headerTitle?.split("\n")[0] || "当前会话"} disabled={busy || !!pending} onCancel={() => setDeletingSession(null)} onDeleted={() => { forgetOpen(principalId, run.session_id); setDeletingSession(null); clearSelection(); setHistoryVersion(value => value + 1); setNotice("会话已删除。"); }}/>}
+        </div>}
+        <div className={styles.threadFrame}>
+        <div className={styles.thread} aria-label="小Pai 对话线程">
           {pending && run?.status !== "hidden" && !busy && <div className="flex flex-wrap gap-2"><Button variant="outline" disabled={busy} onClick={() => { if (request.current) void send(request.current); }}>重试同一请求</Button><Button variant="ghost" disabled={busy} onClick={() => { request.current = null; setPending(null); setError(""); setNotice(""); }}>放弃重发</Button></div>}
           {!run && selectedRunId && !busy && <Button variant="outline" disabled={busy || !!pending} onClick={() => void read(() => readRun(selectedRunId))}>刷新实际结果</Button>}
           {!run && optimisticGoal && <><PaiMessage from="user"><PaiGoal value={optimisticGoal} /></PaiMessage><PaiMessage from="pai"><p className={styles.response} role="status">正在发送…</p></PaiMessage></>}
@@ -533,7 +562,7 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, init
             {guiding && !guideSkill && !guideError && <p role="status" className="mt-2 text-xs text-muted-foreground">正在准备品类引导…</p>}
             {guiding && guideError && <div className="mt-3 space-y-2"><p role="status">{guideError}</p><Button size="sm" variant="outline" onClick={() => { setGuideError(""); setGuideAttempt(value => value + 1); }}>重试品类引导</Button></div>}
           </PaiMessage>}
-          {!guiding && !run && !optimisticGoal && !selectedRunId && !restoring && !switchingSession && <PersonalPreferenceWelcome api={api} principalId={principalId} onSuggest={value => { setGoal(value); composer.current?.focus(); }}/>}
+          {!guiding && !run && !optimisticGoal && !selectedRunId && !restoring && !switchingSession && <PersonalPreferenceWelcome api={api === personalApi ? browserApi : api} principalId={principalId} onSuggest={value => { setGoal(value); composer.current?.focus(); }}/>}
           {run && backgroundRun === run.run_id && <div className="rounded-lg border p-3 text-sm"><p>正在后台处理 · {waitingLabel ?? labels[run.status] ?? "处理中"}</p><Button className="mt-2" size="sm" variant="outline" onClick={() => { background.current = null; setBackgroundRun(null); }}>返回当前对话</Button></div>}
     {run?.status === "hidden" && <><PaiMessage from="user"><PaiGoal value={run.goal}/></PaiMessage><PaiMessage from="pai"><PaiHiddenResponse run={run}/></PaiMessage></>}
     {run && run.status !== "hidden" && backgroundRun !== run.run_id && <>
@@ -547,7 +576,7 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, init
       {active && !run.result?.summary && !run.reconciliation && run.versions?.reply_profile === "daily-text/v1" && <DailyReplyStream key={`${run.run_id}:daily`} runId={run.run_id} categoryId={null} onEnd={settleLiveRun} />}
       <RunProcess key={`progress:${run.run_id}`} value={run.process} api={api} root={root} presentation="conversation" waitingLabel={waitingLabel} onUnavailable={sourceUnavailable} />
       {active && !run.result?.summary && !run.reconciliation && run.versions?.reply_profile !== "daily-text/v1" && <DailyReplyStream key={`${run.run_id}:live`} runId={run.run_id} categoryId={null} mode="live" onEnd={settleLiveRun} onProcessEvent={settleLiveRun} />}
-      {!waitingLabel && (!active || !run.process || run.result?.summary) && <PaiResponse run={run} collapsedCitationIds={collapsedAnswerCitations(run.result?.result?.assistant, answerExclusions, run.run_id)} onRetry={runGoal ? () => setRetry({ text: runGoal, nonce: Date.now(), runId: run.run_id }) : undefined} />}
+      {!waitingLabel && (!active || !run.process || run.result?.summary) && <PaiResponse run={run} collapsedCitationIds={collapsedAnswerCitations(run.result?.result?.assistant, answerExclusions, run.run_id)} onRetry={runGoal ? () => setRetry({ text: guideRun ? runGoal.slice(categoryGuidePrefix.length) : runGoal, nonce: Date.now(), runId: run.run_id }) : undefined} />}
       {!run.reverted && <MemoryUsage api={api} root={root} runId={run.run_id} status={run.status} />}
       {!run.reverted && <MemoryCandidates api={api} root={root} runId={run.run_id} status={run.status} />}
 
@@ -573,13 +602,14 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, init
     {run && backgroundRun !== run.run_id && adoptions.map(({ proof, category }) => <PaiDocumentCard key={proof.receipt_id} title={category.name} metadata="品类 · 已保存" action="返回编辑" onOpen={() => { setMobileView("editor"); setSavedCategory(category); requestAnimationFrame(() => savedDialog.current?.show()); }}><details className="px-3 pb-3 text-xs text-muted-foreground"><summary className="cursor-pointer">保存记录</summary><p>品类创建已完成，原候选已采用。</p><p className="break-all">创建记录编号：{proof.receipt_id}</p><p className="break-all">个人运行：{proof.run_id}</p><p className="break-all">候选摘要：{proof.candidate_digest}</p><p className="break-all">采用输入：{proof.input_ref}</p></details></PaiDocumentCard>)}
     {run && backgroundRun !== run.run_id && candidates.map(candidate => <PaiDocumentCard key={candidate.candidate_digest} title={candidate.working_copy?.edits.name ?? candidate.input.name} {...candidateCard(["failed", "cancelled"].includes(run.status), !!run.reverted)} onOpen={() => { setMobileView("editor"); setMaterial({ runId: run.run_id, candidate, sourceRun: run }); requestAnimationFrame(() => materialDialog.current?.show()); }} />)}
         </div>
+        {scroll && <PaiScrollToBottom visible={scroll.showJump} onClick={scroll.jumpToBottom} />}
+        </div>
         {run && backgroundRun !== run.run_id && questionSet && !resumingRunId && <QuestionCard key={questionSet.id}
           {...answerProps} open={questionDialog} onClose={() => {
             setQuestionDialog(false);
             requestAnimationFrame(() => answerAnchor.current?.querySelector("button")?.focus({ preventScroll: true }));
           }}/>}
         <div className={styles.composer}>
-          {scroll && <PaiScrollToBottom visible={scroll.showJump} onClick={scroll.jumpToBottom} />}
           {!draftChatOpen && candidates.length > 0 && !adoptions.length && run && !run.reverted && !["cancelled", "failed"].includes(run.status) && backgroundRun !== run.run_id && (
             <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/40 bg-background/95 px-3 py-2.5 text-sm shadow-sm backdrop-blur" role="region" aria-label="请确认这条品类草案">
               <div className="min-w-0">
@@ -615,7 +645,7 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, init
             tools={<>{!guiding && contextControl}<PersonalAttachments api={api} principalId={principalId} value={carried} onChange={setCarried} open={attachOpen} onOpenChange={setAttachOpen} dropped={dropped} disabled={busy || !!pending}/><MemoryOffStart checked={memoryOff} onChange={setMemoryOff} turnOff={turnOff} onTurnOffChange={setTurnOff} disabled={busy || !!pending}/></>} /></div>}
         </div>
       </div>
-      {fullPage && asideOpen && run && run.status !== "hidden" && backgroundRun !== run.run_id && <RunAside process={run.process} skills={skills} />}
+      {fullPage && asideOpen && run && run.status !== "hidden" && backgroundRun !== run.run_id && <RunAside process={run.process} skills={skills} onClose={() => setAsideOpen(false)} />}
     </div>
   </section>;
 }

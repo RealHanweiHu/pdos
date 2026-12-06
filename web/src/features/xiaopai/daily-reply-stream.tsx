@@ -17,6 +17,9 @@ const PROCESS_REFRESH_TYPES = new Set([
   "run_state",
   "claim_candidate",
   "category_candidate",
+  "domain_candidate",
+  "snapshot_candidate",
+  "verification_candidate",
 ]);
 
 export function DailyReplyStream({
@@ -84,6 +87,8 @@ export function DailyReplyStream({
         received = "";
         setText("");
         setFinishing(false);
+        // P249 (P0-6): still refresh process steps when a new model turn begins.
+        if (event.type === "model_started") triggerProcessRefresh();
         return;
       }
       if (event.type === deltaType && typeof event.text === "string") {
@@ -135,8 +140,8 @@ export function DailyReplyStream({
       }
       callbacks.current.onEnd?.();
     });
-    // Native reconnection sends Last-Event-ID. Hide the partial answer until
-    // a fresh event page confirms the run can still show a partial answer.
+    // Native reconnection sends Last-Event-ID. Hide the partial answer while disconnected
+    // until the server's ready frame confirms access and restores buffered text (P249).
     stream.onerror = () => { setText(""); };
     return () => {
       if (processTimer) clearTimeout(processTimer);

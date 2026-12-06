@@ -3597,3 +3597,22 @@ P206 将主循环固定在标准档，日常问答和跨资料分析因而争用
 - 不改变：不可协商项 1–7、未配置或扫描不可用永远失败关闭（绝不伪造清洁）、既有 `local-synthetic-v1` 行为与测试。
 - 影响：`infra/docker/clamav.Dockerfile`、`infra/compose.pilot.yaml`、`server/pdos_next/{security_runtime/{clamd_tcp.py,__init__.py},bootstrap/security.py}`、`server/tests/core/test_clamd_tcp.py` 及 ECS `/etc/pdos/pdos-live/` 扫描容器配置。
 - 判据：Ruff 与 `test_clamd_tcp.py` 通过；ECS `pdos-live` 实测清洁文件扫描返回 `clean`、EICAR 标准测试串扫描返回 `infected`（`MALWARE_DETECTED`）。
+
+<a id="p249"></a>
+
+### P249 小Pai 统一连续对话体验与系统性速度/交互优化（2026-12-04 定，按用户明确要求）
+
+- 起因：系统性前后端走查与用户反馈暴露四类核心体验问题：① 小Pai 在界面与会话历史上按「个人日常聊天 / 品类 / 项目」硬拆成多套隔离聊天世界并要求手动「关联项目」，破坏单一 Agent 的连续对话心智；② 手动状态问答耗时 27–30s（远高于 10s 目标），源于 `my_work.read(queue="all")` 双重查询 7 个队列、P235 `fast` 档路由正则过严（连内置欢迎语也命中失败）、Worker 无 HTTP/TLS 连接池、`start()` 同步事务阻塞事件循环与 `answer_text_delta` 逐块同步写库；③ SSE `live` 模式重连不发 `ready` 导致已流正文被永久清空、`model_started` 漏刷新步骤；④ 前端存在 9 项高感知交互缺陷（「回到底部」被裁切、展开全屏丢上下文、错误与删除确认滚出视口、`RunAside` 按钮在 1100–1324px 无反应、`ContextPicker` 溢出且重复渲染、续聊零乐观反馈、Markdown 表格被 `display: block` 破坏、`QuestionCard` 缺返回与数字快捷键、缺少全局快捷键与聚焦/防抖打磨）。
+- 决定：
+  1. **统一连续对话体验（零聊天分类，后台自动代入记忆与上下文）**：
+     - 后端新增 `GET /v1/personal/agent-conversations/unified`（严格沿用 `run_decisions.py` 的分品类并发只读快照模式，零放宽 PG RLS），合并返回本人个人对话与全部当前可读品类/提案/项目下的历史对话，并附带首轮稳定标题 `first_goal` 与展示上下文标签；既有 `/v1/personal/agent-conversations` 与 `/v1/categories/{id}/agent-conversations` 契约保持不变。
+     - 前端侧栏与全屏小Pai 统一接入全量「全部对话」历史，点击任意历史会话无缝按其绑定作用域原地打开并继续，不再把聊天割裂成个人/品类/项目多个孤岛；用户从项目/品类页打开小Pai 时后台静默自动代入当前页面上下文（可一键清除），主界面移除「关联项目 / 更换关联对象 / 解除关联」选单摩擦；侧栏展开至 `?area=pai` 保留当前会话与上下文、不再卸载重挂载。
+  2. **后端速度与流式链路优化（P235 路由扩展 + 消除双重查询与冷握手）**：
+     - `personal_work_reads.py` 中 `queue="all"` 复用 `boards.read()` 并发快照单次取数，不再串行+并发查两遍全部 7 个队列，且默认仅在 `queue="readiness"` 或 `getting_started` 未完成时附带完整 `readiness`；
+     - `task_routing.py` 扩展 P235 `_is_status_lookup()`（仍保持零 LLM、确定性、含写动词/分析动词/多来源即回退 `standard`/`reasoning`），使自然措辞的个人待办、项目阶段/风险/任务/承诺状态查询稳定命中 `fast` 档；
+     - `model_configuration/host.py` / `node_host.py` 在 Worker 生命周期内复用共享 `AgentProviderClient`（HTTP/TLS 连接池）；`session/api.py:start()` 同步事务移入 `asyncio.to_thread`；SSE `stream()` 复用首页并向 `live` 模式发出 `event: ready`；`gateway.py` 将 `answer_text_delta` 纳入时间/字符合并（`_TextDeltaCoalescer`）；`run_failure.py` 补全常见 Agent 失败码的白话说明。
+  3. **前端 P0/P1 交互缺陷全量修复与人体工学打磨**：
+     - 修复「回到底部」裁切、错误/通知/删除确认吸顶可见、`RunAside` 窄屏抽屉、`DailyReplyStream` `model_started` 刷新与重连不丢正文、`RunContinuation` 乐观发送反馈、`ReplyText` 表格与有序列表块切分及时间缓存、`QuestionCard` 上一题与 `1–9` 快捷键、`usePaiScroll` 手动上滚防抢拉、`SessionHistory` 防抖搜索与 Safari 菜单点击、`PersonalPreferenceWelcome` 焦点防闪烁与懒加载 `QuickStatus`、动态导入骨架屏与预热、`Cmd/Ctrl+J` 全局呼出与 `Esc` 关闭、自动聚焦与 IME 保护、高频「深入查」/复制/重试前置、移动端顶栏偏移与 iOS 16px 防缩放、暗黑模式适配。
+- 不改变：不可协商项 1–7（AI 写入 T0/T1/T2 档位、品类 RLS 底层数据安全边界、模型传参不作政策事实、前缀冻结、Temporal+LangGraph 插件主路径、零凭据进工作流历史、既有契约与测试向后兼容）。
+- 影响：`server/pdos_next/agent/{domain_bindings/{personal_work_reads.py,node_host.py,host.py},governance/{task_routing.py,gateway.py},model_configuration/host.py,session/{api.py,session_presentation.py,session_presentation_api.py,run_failure.py}}`、`web/src/{app/globals.css,features/{shell/{app-shell.tsx,area-entries.tsx},xiaopai/*,categories/create/{personal-xiaopai.tsx,clarification.tsx},settings/personal-preference-welcome.tsx}}` 及对应前后端测试。
+- 判据：后端 Ruff 0 错、`validate_contracts.py` 通过、受影响 pytest 全过；前端 `pnpm typecheck`、`pnpm lint`、全量 `.test.mjs` 与 `pnpm build` 通过。

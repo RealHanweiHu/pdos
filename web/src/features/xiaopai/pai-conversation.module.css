@@ -660,7 +660,7 @@
   }
 }
 
-.rail.standalone { left: var(--sidebar-width, 0px); top: 48px; width: auto; height: calc(100dvh - 48px); border-left: 0; box-shadow: none; }
+.rail.standalone { left: var(--sidebar-width, 0px); top: var(--header-height, 48px); width: auto; height: calc(100dvh - var(--header-height, 48px)); border-left: 0; box-shadow: none; }
 
 .runDetails { font-size: 12px; color: var(--text-secondary); }
 .runDetails > summary { min-height: 30px; padding: 6px 0; cursor: pointer; }
@@ -792,9 +792,12 @@
 .replyText code { font-family:var(--font-geist-mono),monospace; font-size:.9em; }
 .replyText :not(pre) > code { padding:.08em .25em; border-radius:3px; background:var(--muted); }
 .replyText pre { max-width:100%; overflow:auto; padding:10px; border-radius:6px; background:var(--muted); white-space:pre; }
-.replyText table { display:block; max-width:100%; overflow:auto; border-collapse:collapse; }
-.replyText :is(td,th) { padding:4px 8px; border:1px solid var(--border); text-align:start; }
-.replyText blockquote { padding-inline-start:10px; color:var(--text-subtle); border-inline-start:1px solid var(--border); }
+.replyText table { width:100%; border-collapse:collapse; }
+.replyText :is(td,th) { padding:6px 10px; border-bottom:1px solid var(--border); border-right:1px solid var(--border-soft); text-align:start; }
+.replyText tr:last-child td { border-bottom:0; }
+.replyText :is(td,th):last-child { border-right:0; }
+.replyText hr { margin:.9em 0; border:0; border-top:1px solid var(--border); }
+.replyText blockquote { padding:.2em 0 .2em 12px; color:var(--text-subtle); border-inline-start:2px solid var(--border); }
 .replyPending { display:flex; align-items:baseline; gap:8px; overflow-wrap:anywhere; }
 .replyPending > strong { flex:none; font-size:12px; font-weight:550; color:var(--text-subtle); }
 .response { white-space:pre-wrap; overflow-wrap:anywhere; font-size:13px; line-height:1.75; }
@@ -902,13 +905,15 @@
 
 @container(max-width:660px) { .skillPill { display:none; } .conversationTitle { max-width:60%; } }
 
-/* 本次运行: a third column on the full page only, when there is room for it. */
-.runAside { display:none; }
+/* 本次运行: third column on wide screens; overlay drawer on narrow full-page screens so toggle always works (P0-4). */
+.layout { position:relative; }
+.runAside { display:flex; position:absolute; inset:0 0 0 auto; z-index:40; width:min(300px, 86vw); background:var(--surface); box-shadow:var(--shadow); }
+.runAsideHead { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 @container(min-width:661px) { .workspace[data-full-page="true"][data-history-open="true"] .layout { grid-template-columns:240px minmax(0, 1fr); } }
 @container(min-width:1101px) {
   .workspace[data-full-page="true"] .layout:has(> .runAside) { grid-template-columns:minmax(0, 1fr) 264px; }
   .workspace[data-full-page="true"][data-history-open="true"] .layout:has(> .runAside) { grid-template-columns:240px minmax(0, 1fr) 264px; }
-  .workspace[data-full-page="true"] .runAside { display:flex; }
+  .workspace[data-full-page="true"] .runAside { position:static; width:auto; box-shadow:none; }
 }
 .runAside { flex-direction:column; gap:22px; min-width:0; min-height:0; overflow:auto; padding:18px; border-left:1px solid var(--border-soft); font-size:12.5px; line-height:1.55; }
 .runAside section { display:flex; flex-direction:column; gap:6px; min-width:0; }
@@ -917,9 +922,11 @@
 .runAside small { color:var(--text-tertiary); font-size:11.5px; }
 .runState { display:inline-flex; align-items:center; gap:7px; font-weight:600; }
 .runState > i { flex:none; width:9px; height:9px; border-radius:50%; background:#16a34a; }
+:global(.dark) .runState > i { background:#4ade80; }
 .runState[data-state="running"] > i { background:transparent; box-shadow:inset 0 0 0 1.5px var(--primary); background-image:conic-gradient(var(--primary) 0 50%, transparent 0); }
 .runState[data-state="waiting"] > i { background:var(--primary); }
 .runState[data-state="issue"] > i { background:#d97706; }
+:global(.dark) .runState[data-state="issue"] > i { background:#fbbf24; }
 .runSource { display:flex; align-items:center; gap:6px; }
 .runSource > svg { flex:none; color:var(--text-subtle); }
 .runSource > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -927,9 +934,11 @@
 .runSteps { display:flex; flex-direction:column; gap:0; margin:0; padding:0; list-style:none; }
 .runSteps > li { position:relative; display:flex; flex-direction:column; padding:0 0 12px 20px; }
 .runSteps > li::before { content:""; position:absolute; left:2px; top:6px; width:9px; height:9px; border-radius:50%; background:#16a34a; }
+:global(.dark) .runSteps > li::before { background:#4ade80; }
 .runSteps > li:not(:last-child)::after { content:""; position:absolute; left:6px; top:17px; bottom:0; width:1px; background:var(--border-soft); }
 .runSteps > li[data-state="running"]::before { background:var(--primary); }
 .runSteps > li[data-state="issue"]::before { background:#d97706; }
+:global(.dark) .runSteps > li[data-state="issue"]::before { background:#fbbf24; }
 
 /* 2026-11-25 design: your messages as soft bubbles, the composer as one rounded box with a round send key. */
 .user .bubble { padding: 10px 14px; border: 0; border-radius: 16px 16px 4px 16px; background: var(--muted); font-size: 14px; }
@@ -961,8 +970,24 @@
 @keyframes paiSpin { to { transform: rotate(360deg); } }
 .runState[data-state="running"] > i { animation: paiSpin 1.1s linear infinite; }
 .composer { position: relative; }
-.scrollBottomBtn { position: absolute; left: 50%; top: -36px; transform: translateX(-50%); z-index: 10; display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--foreground); font-size: 12px; box-shadow: 0 4px 12px rgb(0 0 0 / .08); cursor: pointer; }
+.threadFrame { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.threadFrame > .thread { flex: 1; min-height: 0; }
+.scrollBottomBtn { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 15; display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--foreground); font-size: 12px; box-shadow: var(--shadow); cursor: pointer; }
 .scrollBottomBtn:hover { background: var(--muted); }
+.feedbackStrip { flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; padding: 8px 16px; border-bottom: 1px solid var(--border-soft); background: var(--surface); z-index: 10; }
+.feedbackBanner { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 8px; background: var(--surface-2); }
+.feedbackBanner[data-kind="error"] { background: color-mix(in srgb, var(--destructive) 8%, var(--surface)); }
+.feedbackDismiss { flex: none; width: 20px; height: 20px; border: 0; border-radius: 4px; background: transparent; color: var(--text-subtle); font-size: 14px; line-height: 1; cursor: pointer; }
+.feedbackDismiss:hover { background: var(--muted); color: var(--foreground); }
+.sendingPreview { margin: 0 0 6px; padding: 6px 10px; border-radius: 8px; background: var(--surface-2); color: var(--text-subtle); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.autoContextClear { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; margin-left: 2px; border: 0; border-radius: 999px; background: transparent; color: var(--text-subtle); cursor: pointer; }
+.autoContextClear:hover { background: var(--muted); color: var(--foreground); }
+.quickDeepBtn { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--text-subtle); font-size: 11.5px; cursor: pointer; }
+.quickDeepBtn:hover:not(:disabled) { background: var(--muted); color: var(--foreground); }
+.quickDeepBtn:disabled { opacity: .5; cursor: default; }
+@media (max-width: 767px) {
+  .inputRow textarea { font-size: 16px; }
+}
 
 /* Quiet hierarchical disclosures (2026-12-02): unify all secondary <details> inside chat messages
    (sources, memory usage, project basis, research excerpts, unfinished items, attached page data)

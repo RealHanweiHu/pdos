@@ -153,7 +153,9 @@ def router(engine, *, context_dependency, ports: ApiPorts):
     from .session_presentation_api import router as presentation_router
 
     result.include_router(
-        presentation_router(transaction=transaction, context_dependency=run_dependency)
+        presentation_router(
+            transaction=transaction, context_dependency=run_dependency, engine=engine
+        )
     )
 
     from .source_views import router as source_router
@@ -220,188 +222,197 @@ def router(engine, *, context_dependency, ports: ApiPorts):
                 ),
             }
         )
-        requested_for_event = data.requested_skills
-        # This host callback binds proposal audience/source taint, not a boolean from the client.
-        with transaction(ctx) as s:
-            lock_key = f"xiaopai-start:{ctx.tenant_id}:{ctx.requester_id}:{data.idempotency_key}"
-            s.execute(
-                text("SELECT pg_advisory_xact_lock(hashtextextended(:key,0))"), {"key": lock_key}
-            )
-            row = s.scalar(
-                select(AgentRun).where(
-                    AgentRun.requester_id == ctx.requester_id,
-                    AgentRun.intent_key == data.idempotency_key,
+        def _admit():
+            requested_for_event = data.requested_skills
+            # Host callback binds proposal audience/source taint, not a client boolean.
+            with transaction(ctx) as s:
+                lock_key = (
+                    f"xiaopai-start:{ctx.tenant_id}:{ctx.requester_id}:{data.idempotency_key}"
                 )
-            )
-            if row is not None:
-                if row.intent_digest != request_digest:
-                    raise DomainError("DUPLICATE_INTENT_CONFLICT", "请求编号对应不同目标。")
-                if ctx.category_id is not None:
-                    require_access(s, ctx, row.product_id)
-                visible_run(s, ctx, row)
-            else:
-                from .conversation import merge_binding, prepare
-
-                restart = None
-                if data.restart_from_run_id is not None:
-                    from .context_restart import prepare as prepare_restart
-
-                    effective, restart = prepare_restart(s, ctx, data)
-                    parent = None
+                s.execute(
+                    text("SELECT pg_advisory_xact_lock(hashtextextended(:key,0))"),
+                    {"key": lock_key},
+                )
+                row = s.scalar(
+                    select(AgentRun).where(
+                        AgentRun.requester_id == ctx.requester_id,
+                        AgentRun.intent_key == data.idempotency_key,
+                    )
+                )
+                if row is not None:
+                    if row.intent_digest != request_digest:
+                        raise DomainError("DUPLICATE_INTENT_CONFLICT", "请求编号对应不同目标。")
+                    if ctx.category_id is not None:
+                        require_access(s, ctx, row.product_id)
+                    visible_run(s, ctx, row)
                 else:
-                    effective, parent = prepare(s, ctx, data)
-                from pdos_next.agent.enterprise_search.assistant_depth import starting_profile
+                    from .conversation import merge_binding, prepare
 
-                depth_profile = starting_profile(data.lookup_depth, parent)
-                from pdos_next.agent.domain_bindings.requested_skills import (
-                    validate as validate_skills,
-                )
+                    restart = None
+                    if data.restart_from_run_id is not None:
+                        from .context_restart import prepare as prepare_restart
 
-                validate_skills(s, ctx, data.requested_skills)
-                from pdos_next.agent.enterprise_search.verification_actions import prepare_start
+                        effective, restart = prepare_restart(s, ctx, data)
+                        parent = None
+                    else:
+                        effective, parent = prepare(s, ctx, data)
+                    from pdos_next.agent.enterprise_search.assistant_depth import starting_profile
 
-                effective, action, requested_for_event = prepare_start(
-                    s, ctx, effective, parent, data.verification_action,
-                )
-                work_action = None
-                if data.work_followup_action is not None:
-                    from pdos_next.agent.enterprise_search.work_followup_actions import (
-                        prepare_start,
+                    depth_profile = starting_profile(data.lookup_depth, parent)
+                    from pdos_next.agent.domain_bindings.requested_skills import (
+                        validate as validate_skills,
                     )
 
-                    effective, work_action, requested_for_event = prepare_start(
-                        s, ctx, effective, parent, data.work_followup_action,
+                    validate_skills(s, ctx, data.requested_skills)
+                    from pdos_next.agent.enterprise_search.verification_actions import prepare_start
+
+                    effective, action, requested_for_event = prepare_start(
+                        s, ctx, effective, parent, data.verification_action,
                     )
-                from pdos_next.agent.domain_bindings.requested_skills import validate_start
-
-                merged_skills = validate_start(
-                    s, ctx, requested_for_event, parent=restart.parent if restart else parent,
-                    excluded=data.excluded_continued_skills,
-                )
-                if restart is not None:
-                    requested_for_event = merged_skills
-                binding = merge_binding(
-                    ports.binding_for(s, ctx, effective), restart.parent if restart else parent,
-                )
-                if data.category_revision:
-                    prepare_revision(s, ctx, data, parent=parent)
-                row = create_run(
-                    s,
-                    ctx,
-                    goal=data.goal,
-                    writer_id=ports.writer_for(s, ctx),
-                    intent_key=data.idempotency_key,
-                    session_id=effective.session_id,
-                    product_id=effective.product_id,
-                    proposal_id=effective.proposal_id,
-                    project_id=effective.project_id,
-                    continued_from_id=parent.id if parent else None,
-                    private_context=binding.private_context,
-                    data_categories=binding.data_categories,
-                    customer_identities=binding.customer_identities,
-                    read_sources=binding.read_sources,
-                    outbound_context=getattr(binding, "outbound_context", None),
-                    token_limit=getattr(binding, "token_limit", 100000),
-                    validation_budget_id=getattr(binding, "validation_budget_id", None),
-                    request_digest=request_digest,
-                )
-                from pdos_next.agent.kernel.daily_reply import PROFILE, eligible
-
-                row.versions = {**row.versions, "assistant_depth": depth_profile}
-                if eligible(data, row, parent=parent):
-                    row.versions = {**row.versions, "reply_profile": PROFILE}
-                from pdos_next.agent.domain_bindings.category_interview import run_requires_research
-
-                draft_origin = (
-                    s.get(AgentRun, data.category_revision.run_id)
-                    if data.category_revision
-                    else None
-                )
-                if any(
-                    run_requires_research(origin)
-                    for origin in (draft_origin, parent)
-                    if origin is not None
-                ):
-                    row.versions = {**row.versions, "category_research_required": True}
-                if data.category_revision:
-                    row.versions = {
-                        **row.versions,
-                        "category_revision": data.category_revision.model_dump(mode="json"),
-                    }
-                    if data.session_id:
-                        # A draft can stay pending confirmation while its owner discusses it.
-                        # Keep the display link separate from a completed-run continuation.
-                        row.versions["draft_discussion_from_id"] = str(
-                            data.category_revision.run_id
+                    work_action = None
+                    if data.work_followup_action is not None:
+                        from pdos_next.agent.enterprise_search.work_followup_actions import (
+                            prepare_start,
                         )
-                if action is not None:
-                    row.versions = {**row.versions, "verification_action": action}
-                if work_action is not None:
-                    row.versions = {**row.versions, "work_followup_action": work_action}
-                from .search_preferences import configure_start
 
-                configure_start(s, ctx, row, data.search_preferences)
-                from .context_corrections import configure_start as configure_context_start
+                        effective, work_action, requested_for_event = prepare_start(
+                            s, ctx, effective, parent, data.work_followup_action,
+                        )
+                    from pdos_next.agent.domain_bindings.requested_skills import validate_start
 
-                configure_context_start(s, ctx, row, data, effective, parent)
-                from pdos_next.agent.memory.mode import configure_start as configure_memory
-
-                configure_memory(
-                    s, ctx, row, data.memory_off,
-                    new_session=data.session_id is None and data.continue_from_run_id is None
-                    and data.restart_from_run_id is None,
-                )
-                from pdos_next.agent.memory.mode import configure_turn
-                from pdos_next.agent.memory.session_deletion import require_startable
-
-                configure_turn(row, data.memory_turn_off)
-                if data.session_id is not None or data.continue_from_run_id is not None \
-                        or data.restart_from_run_id is not None:
-                    require_startable(s, ctx, row, origin_run_ids=(
-                        data.continue_from_run_id, data.restart_from_run_id))
-                if restart is not None:
-                    from .context_restart import install
-
-                    install(s, row, restart)
-                from pdos_next.agent.governance.task_routing import freeze_at_start
-
-                freeze_at_start(s, row, ports)
-            ref = reference(row, ctx)
-            value = {
-                "run_id": str(row.id),
-                "session_id": str(row.session_id),
-                "status": row.state,
-                "continued_from_id": (
-                    str(row.continued_from_id) if row.continued_from_id else None
-                ),
-                **({"restarted_from_id": row.versions["work_state_restart"]["source_run_id"]}
-                   if "work_state_restart" in row.versions else {}),
-            }
-            if not s.scalar(select(AgentEvent.id).where(AgentEvent.run_id == row.id)):
-                s.add(
-                    AgentEvent(
-                        tenant_id=ctx.tenant_id,
-                        run_id=row.id,
-                        sequence=1,
-                        body={
-                            "type": "accepted",
-                            "status": "queued",
-                            **(
-                                {
-                                    "requested_skills": [
-                                        item.model_dump(mode="json")
-                                        for item in requested_for_event
-                                    ]
-                                }
-                                if requested_for_event
-                                else {}
-                            ),
-                            **({"excluded_continued_skills": data.excluded_continued_skills}
-                               if data.excluded_continued_skills
-                               and data.restart_from_run_id is None else {}),
-                        },
+                    merged_skills = validate_start(
+                        s, ctx, requested_for_event, parent=restart.parent if restart else parent,
+                        excluded=data.excluded_continued_skills,
                     )
-                )
+                    if restart is not None:
+                        requested_for_event = merged_skills
+                    binding = merge_binding(
+                        ports.binding_for(s, ctx, effective), restart.parent if restart else parent,
+                    )
+                    if data.category_revision:
+                        prepare_revision(s, ctx, data, parent=parent)
+                    row = create_run(
+                        s,
+                        ctx,
+                        goal=data.goal,
+                        writer_id=ports.writer_for(s, ctx),
+                        intent_key=data.idempotency_key,
+                        session_id=effective.session_id,
+                        product_id=effective.product_id,
+                        proposal_id=effective.proposal_id,
+                        project_id=effective.project_id,
+                        continued_from_id=parent.id if parent else None,
+                        private_context=binding.private_context,
+                        data_categories=binding.data_categories,
+                        customer_identities=binding.customer_identities,
+                        read_sources=binding.read_sources,
+                        outbound_context=getattr(binding, "outbound_context", None),
+                        token_limit=getattr(binding, "token_limit", 100000),
+                        validation_budget_id=getattr(binding, "validation_budget_id", None),
+                        request_digest=request_digest,
+                    )
+                    from pdos_next.agent.kernel.daily_reply import PROFILE, eligible
+
+                    row.versions = {**row.versions, "assistant_depth": depth_profile}
+                    if eligible(data, row, parent=parent):
+                        row.versions = {**row.versions, "reply_profile": PROFILE}
+                    from pdos_next.agent.domain_bindings.category_interview import (
+                        run_requires_research,
+                    )
+
+                    draft_origin = (
+                        s.get(AgentRun, data.category_revision.run_id)
+                        if data.category_revision
+                        else None
+                    )
+                    if any(
+                        run_requires_research(origin)
+                        for origin in (draft_origin, parent)
+                        if origin is not None
+                    ):
+                        row.versions = {**row.versions, "category_research_required": True}
+                    if data.category_revision:
+                        row.versions = {
+                            **row.versions,
+                            "category_revision": data.category_revision.model_dump(mode="json"),
+                        }
+                        if data.session_id:
+                            # A draft can stay pending confirmation while its owner discusses it.
+                            # Keep the display link separate from a completed-run continuation.
+                            row.versions["draft_discussion_from_id"] = str(
+                                data.category_revision.run_id
+                            )
+                    if action is not None:
+                        row.versions = {**row.versions, "verification_action": action}
+                    if work_action is not None:
+                        row.versions = {**row.versions, "work_followup_action": work_action}
+                    from .search_preferences import configure_start
+
+                    configure_start(s, ctx, row, data.search_preferences)
+                    from .context_corrections import configure_start as configure_context_start
+
+                    configure_context_start(s, ctx, row, data, effective, parent)
+                    from pdos_next.agent.memory.mode import configure_start as configure_memory
+
+                    configure_memory(
+                        s, ctx, row, data.memory_off,
+                        new_session=data.session_id is None and data.continue_from_run_id is None
+                        and data.restart_from_run_id is None,
+                    )
+                    from pdos_next.agent.memory.mode import configure_turn
+                    from pdos_next.agent.memory.session_deletion import require_startable
+
+                    configure_turn(row, data.memory_turn_off)
+                    if data.session_id is not None or data.continue_from_run_id is not None \
+                            or data.restart_from_run_id is not None:
+                        require_startable(s, ctx, row, origin_run_ids=(
+                            data.continue_from_run_id, data.restart_from_run_id))
+                    if restart is not None:
+                        from .context_restart import install
+
+                        install(s, row, restart)
+                    from pdos_next.agent.governance.task_routing import freeze_at_start
+
+                    freeze_at_start(s, row, ports)
+                ref = reference(row, ctx)
+                value = {
+                    "run_id": str(row.id),
+                    "session_id": str(row.session_id),
+                    "status": row.state,
+                    "continued_from_id": (
+                        str(row.continued_from_id) if row.continued_from_id else None
+                    ),
+                    **({"restarted_from_id": row.versions["work_state_restart"]["source_run_id"]}
+                       if "work_state_restart" in row.versions else {}),
+                }
+                if not s.scalar(select(AgentEvent.id).where(AgentEvent.run_id == row.id)):
+                    s.add(
+                        AgentEvent(
+                            tenant_id=ctx.tenant_id,
+                            run_id=row.id,
+                            sequence=1,
+                            body={
+                                "type": "accepted",
+                                "status": "queued",
+                                **(
+                                    {
+                                        "requested_skills": [
+                                            item.model_dump(mode="json")
+                                            for item in requested_for_event
+                                        ]
+                                    }
+                                    if requested_for_event
+                                    else {}
+                                ),
+                                **({"excluded_continued_skills": data.excluded_continued_skills}
+                                   if data.excluded_continued_skills
+                                   and data.restart_from_run_id is None else {}),
+                            },
+                        )
+                    )
+            return ref, value
+
+        ref, value = await asyncio.to_thread(_admit)
         # A crash here leaves a stable queued Run. Repeating the same request starts the same
         # workflow ID; unavailable Temporal never falls back to local inference.
         try:
@@ -859,7 +870,9 @@ def router(engine, *, context_dependency, ports: ApiPorts):
                 if initial["daily_reply"] and (page["reverted"] or not readable_text):
                     yield 'event: unavailable\ndata: {}\n\n'
                     return
-                if first_page and initial["daily_reply"]:
+                if first_page:
+                    # P249: emit ready for both daily and live runs so SSE reconnects
+                    # restore buffered streaming text instead of staying blank.
                     yield "event: ready\ndata: {}\n\n"
                 first_page = False
                 for item in page["items"]:

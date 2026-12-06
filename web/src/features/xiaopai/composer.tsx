@@ -7,8 +7,10 @@ import styles from "./pai-conversation.module.css";
 
 function autoSizeTextarea(el: HTMLTextAreaElement | null) {
   if (!el || typeof window === "undefined") return;
+  if (el.dataset.lastSizedValue === el.value) return;
+  el.dataset.lastSizedValue = el.value;
   el.style.height = "auto";
-  el.style.height = `${Math.min(180, Math.max(48, el.scrollHeight))}px`;
+  el.style.height = `${Math.min(160, Math.max(48, el.scrollHeight))}px`;
 }
 
 function bindComposerBox(box: HTMLDivElement | null) {
@@ -79,7 +81,7 @@ export function PaiComposer({
     <form onSubmit={event => { event.preventDefault(); if (!locked && !sendDisabled && value.trim()) onSubmit(); }}>
       <div ref={bindComposerBox} className={styles.composerBox}
         onKeyDown={event => {
-          if (event.key === "Escape") {
+          if (event.key === "Escape" && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) {
             event.currentTarget.querySelectorAll<HTMLDetailsElement>("details[open]").forEach(el => { el.open = false; });
           }
         }}

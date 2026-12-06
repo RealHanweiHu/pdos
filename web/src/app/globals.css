@@ -172,7 +172,7 @@ dialog::backdrop { background: rgb(0 0 0 / .35); }
 @media (min-width: 1600px) { .workspace-content { padding-inline: 32px; } }
 @media (max-width: 1023px) { .workspace-content { padding: 20px 20px 64px; } .workspace-overview-columns { gap: 24px; } .workspace-tabs { gap: 16px; } }
 @media (max-width: 767px) {
-  .workspace-frame { --sidebar-width: 0px; }
+  .workspace-frame { --sidebar-width: 0px; --header-height: 56px; }
   .workspace-sidebar { display: none; }
   .workspace-header { min-height: 56px; height: auto; padding: 6px 12px; gap: 8px; }
   .workspace-mobile-trigger { display: inline-flex; min-width: 36px; min-height: 44px; }

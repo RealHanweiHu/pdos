@@ -10,31 +10,54 @@ import styles from "./pai-conversation.module.css";
 
 export type LoadedSkill = { key: string; version?: string };
 
-/** Follow new replies, while leaving someone reading earlier messages in place. */
+/** Follow new replies, while immediately yielding when the user scrolls up to read earlier messages. */
 export function usePaiScroll(panel: RefObject<HTMLElement | null>, turnKey?: string) {
   const follow = useRef(true);
   const lastHeight = useRef(0);
+  const touchStartY = useRef<number | null>(null);
   const [showJump, setShowJump] = useState(false);
   useEffect(() => {
     if (typeof MutationObserver === "undefined") return;
     const thread = panel.current?.querySelector<HTMLDivElement>('[aria-label="小Pai 对话线程"]');
     if (!thread) return;
     lastHeight.current = thread.scrollHeight;
+    const onWheel = (event: WheelEvent) => {
+      if (event.deltaY < 0) follow.current = false;
+    };
+    const onTouchStart = (event: TouchEvent) => {
+      touchStartY.current = event.touches[0]?.clientY ?? null;
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      const y = event.touches[0]?.clientY;
+      if (touchStartY.current !== null && y !== undefined && y > touchStartY.current + 6) {
+        follow.current = false;
+      }
+    };
     const scroll = () => {
       const distance = thread.scrollHeight - thread.clientHeight - thread.scrollTop;
-      follow.current = distance < 64;
+      if (distance < 32) follow.current = true;
+      else if (distance > 64) follow.current = false;
       setShowJump(distance > 120);
     };
     const observer = new MutationObserver(() => {
       const nextHeight = thread.scrollHeight;
-      if (follow.current && nextHeight !== lastHeight.current) {
+      if (follow.current && nextHeight > lastHeight.current) {
         thread.scrollTop = nextHeight;
       }
       lastHeight.current = nextHeight;
     });
     observer.observe(thread, { childList: true, subtree: true, characterData: true });
     thread.addEventListener("scroll", scroll, { passive: true });
-    return () => { observer.disconnect(); thread.removeEventListener("scroll", scroll); };
+    thread.addEventListener("wheel", onWheel, { passive: true });
+    thread.addEventListener("touchstart", onTouchStart, { passive: true });
+    thread.addEventListener("touchmove", onTouchMove, { passive: true });
+    return () => {
+      observer.disconnect();
+      thread.removeEventListener("scroll", scroll);
+      thread.removeEventListener("wheel", onWheel);
+      thread.removeEventListener("touchstart", onTouchStart);
+      thread.removeEventListener("touchmove", onTouchMove);
+    };
   }, [panel]);
   useEffect(() => {
     follow.current = true;
@@ -66,6 +89,16 @@ export function loadedSkillFacts(events: { event: { type: string; key?: string; 
     ? [[`${event.key}:${event.version ?? ""}`, { key: event.key, version: event.version }] as const] : [])).values()];
 }
 
+function bindScopeMenu(el: HTMLDetailsElement | null) {
+  if (!el || typeof document === "undefined") return;
+  const dismiss = (event: PointerEvent) => {
+    if (!el.open) return;
+    if (!(event.target instanceof Node) || !el.contains(event.target)) el.open = false;
+  };
+  document.addEventListener("pointerdown", dismiss);
+  return () => document.removeEventListener("pointerdown", dismiss);
+}
+
 export function PaiScope({ scope, skills, hasRun, title, historyOpen, onHistoryToggle, asideOpen, onAsideToggle, onNewConversation, onBackground, onDeleteSession, onViewRecord, disabled, actions, context, children }: {
   actions?: ReactNode; children?: ReactNode;
   /** Design A: the conversation's scope sits beside its title instead of on a row of its own. */
@@ -85,7 +118,7 @@ export function PaiScope({ scope, skills, hasRun, title, historyOpen, onHistoryT
     <span className={styles.scopeSpacer} />
     {onAsideToggle && hasRun && <Button size="sm" variant="ghost" className={styles.toolbarButton} aria-label={asideOpen ? "收起运行详情" : "查看运行详情"} title={asideOpen ? "收起运行详情" : "运行详情"} aria-pressed={!!asideOpen} onClick={onAsideToggle}><Info size={16} aria-hidden="true" /></Button>}
     {onNewConversation && <Button size="sm" variant="ghost" className={styles.toolbarButton} aria-label="新建对话" title="新建对话" disabled={disabled} onClick={onNewConversation}><Plus size={16} aria-hidden="true" /></Button>}
-    <details className={styles.conversationInfo} onKeyDown={event => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }}><summary aria-label="会话信息" title="更多"><DotsThree size={18} aria-hidden="true"/></summary><div>
+    <details ref={bindScopeMenu} className={styles.conversationInfo} onKeyDown={event => { if (event.key === "Escape" && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }}><summary aria-label="会话信息" title="更多"><DotsThree size={18} aria-hidden="true"/></summary><div>
       {onBackground && <button type="button" className={styles.backgroundAction} aria-label="后台继续" disabled={disabled} title="收起对话，继续在后台处理" onClick={event => { event.currentTarget.closest("details")?.removeAttribute("open"); onBackground(); }}><Minus size={15} aria-hidden="true"/>后台继续</button>}
       {onViewRecord && <button type="button" className={styles.backgroundAction} onClick={event => { event.currentTarget.closest("details")?.removeAttribute("open"); onViewRecord(); }}>查看运行记录</button>}
       <p>范围：{scope}</p>
@@ -151,12 +184,28 @@ export function PaiRunFailure({ failure, runId, onRetry }: { failure: RunFailure
 
 function ReplyActions({ text, onRetry }: { text: string; onRetry?: () => void }) {
   const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   const copy = () => {
-    if (typeof navigator === "undefined" || !navigator.clipboard) return;
-    void navigator.clipboard.writeText(text).then(() => {
+    const done = () => {
       setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    }).catch(() => {});
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(() => setCopied(false), 1500);
+    };
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      void navigator.clipboard.writeText(text).then(done).catch(() => {});
+      return;
+    }
+    if (typeof document !== "undefined") {
+      const el = document.createElement("textarea");
+      el.value = text;
+      el.style.position = "fixed";
+      el.style.opacity = "0";
+      document.body.appendChild(el);
+      el.select();
+      try { if (document.execCommand("copy")) done(); } catch { /* noop */ }
+      document.body.removeChild(el);
+    }
   };
   return <div className={styles.replyActions} aria-label="消息操作">
     <button type="button" className={styles.replyActionBtn} onClick={copy} aria-label={copied ? "已复制" : "复制回复"} title={copied ? "已复制" : "复制回复"}>
@@ -201,6 +250,7 @@ export function PaiResponse({ run, collapsedCitationIds, onRetry }: { run: Respo
       {unfinished.length > 1 && <ul className="list-disc space-y-1 pl-4">{unfinished.slice(1).map(item => <li key={item}>{item}</li>)}</ul>}
       <AnswerSources answer={answer} collapsedCitationIds={collapsedCitationIds} showNotice={false} />
     </details>
+    <ReplyActions text={summary} onRetry={onRetry} />
   </>;
   return <>
     {summary ? <ReplyText>{summary}</ReplyText>

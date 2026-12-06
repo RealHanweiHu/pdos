@@ -146,6 +146,10 @@ def _overview(engine, ctx, *, projects_only, category_id, project_id):
         return None, _project_counts([boards.project_view(row) for row in page["items"]],
                                      page["unavailable_count"], bool(page["next_cursor"]))
     page = boards.read(engine, ctx, with_projects=True)
+    return _format_overview(page)
+
+
+def _format_overview(page):
     return {
         # `reminder` is the sidebar badge (a sum over these same rows). Given to the model
         # it was reported as 31 further items on top of the 30 it had already listed.
@@ -163,6 +167,60 @@ def _overview(engine, ctx, *, projects_only, category_id, project_id):
     }, _project_counts(
         page["projects"], page["unavailable_projects"], "projects" in page["truncated"]
     )
+
+
+def _bucket_from_board_page(page, limit):
+    items = list((page or {}).get("items") or ())
+    visible = items[:limit]
+    has_more = len(items) > limit or bool((page or {}).get("next_cursor"))
+    return {
+        "total_records": len(items) if not has_more else max(len(items), limit),
+        "has_more": has_more,
+        "next_cursor": (page or {}).get("next_cursor") if has_more else None,
+        "items": visible,
+    }
+
+
+def _any_private_in_board_sources(session, ctx, page):
+    """Lightweight single-query privacy check for items already loaded by boards.read()."""
+    if any(item.get("private") for item in page.get("projects") or ()):
+        return True
+    project_ids, proposal_ids = set(), set()
+    for queue_page in (page.get("project_work") or {}).values():
+        for item in queue_page.get("items") or ():
+            pid = (item.get("project") or {}).get("id")
+            if pid:
+                project_ids.add(UUID(str(pid)))
+    for queue_page in (page.get("attention") or {}).values():
+        for item in queue_page.get("items") or ():
+            pid = (item.get("project") or {}).get("id")
+            if pid:
+                project_ids.add(UUID(str(pid)))
+            if item.get("target") == "proposal":
+                sid = (item.get("source") or {}).get("id")
+                if sid:
+                    proposal_ids.add(UUID(str(sid)))
+    if project_ids and session.scalar(
+        select(
+            exists().where(
+                Project.tenant_id == ctx.tenant_id,
+                Project.id.in_(project_ids),
+                Project.visibility != "category",
+            )
+        )
+    ):
+        return True
+    if proposal_ids and session.scalar(
+        select(
+            exists().where(
+                Proposal.tenant_id == ctx.tenant_id,
+                Proposal.id.in_(proposal_ids),
+                Proposal.effective_visibility != "category",
+            )
+        )
+    ):
+        return True
+    return False
 
 
 def _project_counts(items, unavailable_count, has_more):
@@ -542,52 +600,96 @@ class PersonalWorkReads:
                 }
             elif payload.queue == "all":
                 limit = min(payload.page_size, OVERVIEW_BUCKET_LIMIT)
-                buckets, summary = {}, {}
-                private_excluded = False
-                for queue in PROJECT_WORK_QUEUES:
-                    bucket, excluded = _read_project_work(
-                        session,
-                        ctx,
-                        queue,
-                        category_id=category_id,
-                        product_id=product_id,
-                        project_id=project_id,
-                        allow_private=allow_private,
-                        mark_private=mark_private,
-                        cursor=None,
-                        page_size=limit,
-                        as_of=as_of,
+                use_board_fast_path = (
+                    personal
+                    and all(value is None for value in scope_view.values())
+                    and _overview is _DEFAULT_OVERVIEW
+                    and _read_project_work is _DEFAULT_READ_PROJECT_WORK
+                    and _read_attention is _DEFAULT_READ_ATTENTION
+                )
+                if use_board_fast_path:
+                    from pdos_next.domain.my_work import boards
+
+                    board_page = boards.read(
+                        self.store.engine, ctx, with_projects=True, include_sources=True
                     )
-                    buckets[queue] = bucket
-                    summary[queue] = bucket["total_records"]
-                    private_excluded = private_excluded or excluded
-                for queue in ATTENTION_QUEUES:
-                    bucket, excluded = _read_attention(
-                        session,
-                        ctx,
-                        queue,
-                        category_id=category_id,
-                        product_id=product_id,
-                        project_id=project_id,
-                        allow_private=allow_private,
-                        mark_private=mark_private,
-                        cursor=None,
-                        page_size=limit,
+                    buckets, summary = {}, {}
+                    for queue in PROJECT_WORK_QUEUES:
+                        bucket = _bucket_from_board_page(
+                            (board_page.get("project_work") or {}).get(queue), limit
+                        )
+                        buckets[queue] = bucket
+                        summary[queue] = bucket["total_records"]
+                    for queue in ATTENTION_QUEUES:
+                        bucket = _bucket_from_board_page(
+                            (board_page.get("attention") or {}).get(queue), limit
+                        )
+                        buckets[queue] = bucket
+                        summary[queue] = bucket["total_records"]
+                    private_seen = (
+                        _any_private_in_board_sources(session, ctx, board_page)
+                        if mark_private
+                        else False
                     )
-                    buckets[queue] = bucket
-                    summary[queue] = bucket["total_records"]
-                    private_excluded = private_excluded or excluded
-                result = {
-                    "projection": PROJECTION,
-                    "principal_id": str(ctx.requester_id),
-                    "as_of": as_of.isoformat(),
-                    "queue": "all",
-                    "scope": scope_view,
-                    "summary": summary,
-                    "buckets": buckets,
-                    "private_items_excluded": private_excluded and not allow_private,
-                    "_private_seen": private_excluded and allow_private,
-                }
+                    result = {
+                        "projection": PROJECTION,
+                        "principal_id": str(ctx.requester_id),
+                        "as_of": as_of.isoformat(),
+                        "queue": "all",
+                        "scope": scope_view,
+                        "summary": summary,
+                        "buckets": buckets,
+                        "private_items_excluded": False,
+                        "_private_seen": private_seen,
+                        "_board_page": board_page,
+                    }
+                else:
+                    buckets, summary = {}, {}
+                    private_excluded = False
+                    for queue in PROJECT_WORK_QUEUES:
+                        bucket, excluded = _read_project_work(
+                            session,
+                            ctx,
+                            queue,
+                            category_id=category_id,
+                            product_id=product_id,
+                            project_id=project_id,
+                            allow_private=allow_private,
+                            mark_private=mark_private,
+                            cursor=None,
+                            page_size=limit,
+                            as_of=as_of,
+                        )
+                        buckets[queue] = bucket
+                        summary[queue] = bucket["total_records"]
+                        private_excluded = private_excluded or excluded
+                    for queue in ATTENTION_QUEUES:
+                        bucket, excluded = _read_attention(
+                            session,
+                            ctx,
+                            queue,
+                            category_id=category_id,
+                            product_id=product_id,
+                            project_id=project_id,
+                            allow_private=allow_private,
+                            mark_private=mark_private,
+                            cursor=None,
+                            page_size=limit,
+                        )
+                        buckets[queue] = bucket
+                        summary[queue] = bucket["total_records"]
+                        private_excluded = private_excluded or excluded
+                    result = {
+                        "projection": PROJECTION,
+                        "principal_id": str(ctx.requester_id),
+                        "as_of": as_of.isoformat(),
+                        "queue": "all",
+                        "scope": scope_view,
+                        "summary": summary,
+                        "buckets": buckets,
+                        "private_items_excluded": private_excluded and not allow_private,
+                        "_private_seen": private_excluded and allow_private,
+                    }
             elif payload.queue in PROJECT_WORK_QUEUES:
                 bucket, private_excluded = _read_project_work(
                     session,
@@ -637,6 +739,7 @@ class PersonalWorkReads:
                 }
 
             included = bool(result.pop("_private_seen", False)) and mark_private
+            board_page = result.pop("_board_page", None)
             if (
                 personal
                 and payload.queue == "all"
@@ -645,14 +748,19 @@ class PersonalWorkReads:
                 guide = _getting_started(session, ctx)
                 if guide is not None:
                     result["getting_started"] = guide
-                # P242: include live system readiness gaps in default personal reads so
-                # 小Pai directly answers what is missing for the first NPI/G0.
-                result["readiness"] = _readiness(session, ctx)
+                    # P242/P249: include live readiness gaps in default personal reads during
+                    # cold-start onboarding; once setup is complete, use queue="readiness".
+                    result["readiness"] = _readiness(session, ctx)
         if personal and payload.queue in {"all", "projects"}:
-            overview, project_list = _overview(
-                self.store.engine, ctx, projects_only=payload.queue == "projects",
-                category_id=category_id, project_id=project_id,
-            )
+            if board_page is not None:
+                overview, project_list = _format_overview(
+                    {**board_page, "projects": [dict(item) for item in board_page["projects"]]}
+                )
+            else:
+                overview, project_list = _overview(
+                    self.store.engine, ctx, projects_only=payload.queue == "projects",
+                    category_id=category_id, project_id=project_id,
+                )
             if overview is not None:
                 result["overview"] = overview
             if matched_projects is not None:
@@ -713,3 +821,8 @@ class PersonalWorkReads:
 
     def restores(self):
         return {name: partial(self.restore, name=name) for name in SCHEMAS}
+
+
+_DEFAULT_OVERVIEW = _overview
+_DEFAULT_READ_PROJECT_WORK = _read_project_work
+_DEFAULT_READ_ATTENTION = _read_attention
