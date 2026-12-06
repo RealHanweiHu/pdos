@@ -95,7 +95,7 @@ export function ProjectDirectoryView({ entries, phaseOrder = [], onOpenProject, 
   return <div className={s.page}>
     <header className={s.heading}>
       <div><h1>项目</h1></div>
-      {onStartProposal && <Button variant="outline" onClick={onStartProposal}><Plus aria-hidden="true"/>从提案开始</Button>}
+      {onStartProposal && <Button size="sm" variant="outline" onClick={onStartProposal}><Plus aria-hidden="true"/>从提案开始</Button>}
     </header>
     <div className={s.tabs} role="group" aria-label="项目视图">
       {views.map(name => <button type="button" key={name} aria-pressed={view === name} onClick={() => { setView(name); onViewChange?.(name); }}>{name}</button>)}
