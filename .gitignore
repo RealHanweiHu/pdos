@@ -65,3 +65,6 @@ web/*.tsbuildinfo
 **/.env.local
 server/openapi.json
 web/.next-mainline-a/
+
+# Image-generation tool output (not project assets)
+/generated_images/
