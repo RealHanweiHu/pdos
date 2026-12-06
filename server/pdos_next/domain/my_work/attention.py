@@ -18,7 +18,7 @@ from pdos_next.domain.projects.models import Project
 from pdos_next.errors import DomainError
 
 
-def records(ctx, queue):
+def records(ctx, queue=None):
     from pdos_next.domain.automations import template_attention as automation_template_attention
     from pdos_next.domain.my_work import attention_decisions as personal_attention_decisions
     from pdos_next.domain.my_work import attention_due_prompts as personal_attention_due_prompts
@@ -31,6 +31,7 @@ def records(ctx, queue):
     from pdos_next.domain.my_work import attention_work as personal_attention_work
     from pdos_next.domain.projects.work import followup as project_owner_followup
 
+    adapter_queue = queue if isinstance(queue, str) else None
     # Many attention rows share a project. Read its authorized header once, then
     # reuse it for both the G0 risk binding and the final projection.
     projects = (
@@ -63,11 +64,23 @@ def records(ctx, queue):
                 # D689/D446: deterministic due prompts to the person holding the fact.
                 personal_attention_due_prompts,
             )
-            for query in adapter.queries(ctx, queue)
+            for query in adapter.queries(ctx, adapter_queue)
         ),
-        *personal_attention_project_risk.queries(ctx, queue, project=aliased(Project, projects)),
+        *personal_attention_project_risk.queries(
+            ctx, adapter_queue, project=aliased(Project, projects)
+        ),
     ).subquery("attention_sources")
     c = sources.c
+    where_clauses = [
+        c.tenant_id == ctx.tenant_id,
+        c.responsible_id == ctx.requester_id,
+        or_(c.product_id.is_(None), Product.id.is_not(None)),
+        or_(c.project_id.is_(None), projects.c.id.is_not(None)),
+    ]
+    if isinstance(queue, str):
+        where_clauses.append(c.queue == queue)
+    elif queue is not None:
+        where_clauses.append(c.queue.in_(tuple(queue)))
     return (
         select(
             *c,
@@ -110,13 +123,7 @@ def records(ctx, queue):
                 Principal.id == c.responsible_id,
             ),
         )
-        .where(
-            c.tenant_id == ctx.tenant_id,
-            c.responsible_id == ctx.requester_id,
-            c.queue == queue,
-            or_(c.product_id.is_(None), Product.id.is_not(None)),
-            or_(c.project_id.is_(None), projects.c.id.is_not(None)),
-        )
+        .where(*where_clauses)
     )
 
 
@@ -189,6 +196,23 @@ def _watermark(row):
 
 def _cursor(ctx, queue, row):
     data = [VERSION, str(ctx.tenant_id), str(ctx.requester_id), queue, row["key"], _watermark(row)]
+    return (
+        base64.urlsafe_b64encode(json.dumps(data, separators=(",", ":")).encode())
+        .decode()
+        .rstrip("=")
+    )
+
+
+def cursor_for_item(ctx, queue, item):
+    """Build the exact same pagination cursor from a projected attention entry."""
+    source = item["source"]
+    watermark = [
+        source["version_id"],
+        source["revision"],
+        source["epoch"],
+        item["recorded_at"],
+    ]
+    data = [VERSION, str(ctx.tenant_id), str(ctx.requester_id), queue, item["id"], watermark]
     return (
         base64.urlsafe_b64encode(json.dumps(data, separators=(",", ":")).encode())
         .decode()
@@ -272,3 +296,75 @@ def read(s, ctx, queue, cursor=None, page_size=20):
         "total_records": total,
         "next_cursor": _cursor(ctx, queue, selected[-1]) if len(rows) > page_size else None,
     }
+
+
+def read_queues(s, ctx, queues, *, page_size=20):
+    """Read first page of multiple attention queues in one CTE + UNION ALL query."""
+    _personal(s, ctx)
+    if (
+        s.info.get("read_snapshot") is not True
+        or s.info.get("scope") != (ctx.tenant_id, ctx.actor_id, ctx.requester_id, None)
+        or ctx.agent_run_id is not None
+        or ctx.run_id is not None
+    ):
+        raise DomainError("FORBIDDEN_SCOPE", "注意项须使用本人只读快照事务。", 403)
+    requested = tuple(queues)
+    if (
+        not requested
+        or any(q not in QUEUES for q in requested)
+        or type(page_size) is not int
+        or not 1 <= page_size <= 100
+    ):
+        raise DomainError("VALIDATION_FAILED", "注意项分组或每页数量无效。", 422)
+    as_of = _time(s.scalar(select(func.transaction_timestamp())))
+    base_header = {
+        "version": VERSION,
+        "principal_id": str(ctx.requester_id),
+        "as_of": as_of,
+    }
+    if (
+        s.scalar(select(Category.id).where(Category.tenant_id == ctx.tenant_id).limit(1))
+        is None
+    ):
+        return {
+            q: {**base_header, "queue": q, "items": [], "total_records": 0, "next_cursor": None}
+            for q in requested
+        }
+    page = records(ctx, None if set(requested) == QUEUES else requested).subquery(
+        "current_attention"
+    )
+    ranked = select(
+        page,
+        func.row_number()
+        .over(
+            partition_by=page.c.queue,
+            order_by=(page.c.recorded_at.desc(), page.c.key.desc()),
+        )
+        .label("_rn"),
+        func.count().over(partition_by=page.c.queue).label("total_records"),
+    ).subquery("ranked_attention")
+    rows = list(
+        s.execute(
+            select(ranked)
+            .where(ranked.c._rn <= page_size + 1)
+            .order_by(ranked.c.queue, ranked.c._rn)
+        ).mappings()
+    )
+    by_queue: dict[str, list] = {q: [] for q in requested}
+    for row in rows:
+        bucket = by_queue.get(row["queue"])
+        if bucket is not None:
+            bucket.append(row)
+    result = {}
+    for q in requested:
+        q_rows = by_queue[q]
+        total = q_rows[0]["total_records"] if q_rows else 0
+        selected = q_rows[:page_size]
+        result[q] = {
+            **base_header,
+            "queue": q,
+            "items": [entry(row, ctx, q) for row in selected],
+            "total_records": total,
+            "next_cursor": _cursor(ctx, q, selected[-1]) if len(q_rows) > page_size else None,
+        }
+    return result

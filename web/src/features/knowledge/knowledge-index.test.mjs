@@ -17,6 +17,7 @@ const same = (a, b) => !!a && !!b && a.length === b.length && a.every((v, i) => 
 /* eslint-disable react-hooks/rules-of-hooks, react-hooks/exhaustive-deps -- Isolated hook/event harness for KnowledgeIndex. */
 const react = {
   ...React,
+  useDeferredValue(value) { return hooks ? value : React.useDeferredValue(value); },
   useState(initial) {
     if (!hooks) return React.useState(initial);
     const own = hooks, index = own.index++;
@@ -48,6 +49,7 @@ function load(filename) {
   const loaded = new Module(filename);
   modules.set(filename, loaded);
   loaded.require = name => name === "react" ? react
+    : name === "next/dynamic" ? { __esModule: true, default: () => () => null }
     : name === "./knowledge-library" ? { KnowledgeCandidateReading: () => null, KnowledgeLibrary: () => null, KnowledgeRuleReading: () => null }
     : name === "./verified-answers" ? { VerifiedAnswers: () => null, KnowledgeReviewReminders: () => null }
     : name === "@/components/ui/button" ? { Button: props => React.createElement("button", props) }

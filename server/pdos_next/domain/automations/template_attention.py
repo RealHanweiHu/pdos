@@ -269,11 +269,12 @@ def project_exception_counts(s, ctx, project_ids):
     return found
 
 
-def project_exception_items(s, ctx, project_id, *, limit=20):
-    """The reader-visible rule exceptions of one project, earliest first (D401 overview)."""
+def project_exceptions_with_count(s, ctx, project_id, *, limit=20):
+    """Reader-visible rule exceptions and exact total count for one project in a single pass."""
     items = []
+    total = 0
     for sub in _exception_queries(ctx, [UUID(str(project_id))]):
-        items.extend(
+        rows = list(
             s.execute(
                 select(
                     sub.c.key,
@@ -283,13 +284,17 @@ def project_exception_items(s, ctx, project_id, *, limit=20):
                     sub.c.recorded_at,
                     sub.c.owner_id,
                     sub.c.details,
+                    func.count().over().label("_total"),
                 )
                 .order_by(sub.c.recorded_at, sub.c.key)
                 .limit(limit)
             ).mappings()
         )
+        if rows:
+            total += int(rows[0]["_total"])
+            items.extend(rows)
     items.sort(key=lambda row: (row["recorded_at"] is None, row["recorded_at"], row["key"]))
-    return [
+    return total, [
         {
             "key": row["key"],
             "rule": row["kind"],
@@ -302,3 +307,9 @@ def project_exception_items(s, ctx, project_id, *, limit=20):
         }
         for row in items[:limit]
     ]
+
+
+def project_exception_items(s, ctx, project_id, *, limit=20):
+    """The reader-visible rule exceptions of one project, earliest first (D401 overview)."""
+    _, items = project_exceptions_with_count(s, ctx, project_id, limit=limit)
+    return items

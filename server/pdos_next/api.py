@@ -740,9 +740,15 @@ def create_app(
     @app.get("/v1/personal/recent-access")
     def personal_recent_access(ctx: Context = auth_dependency):
         """D667: categories someone else gave me access to in the last two weeks."""
+        from concurrent.futures import ThreadPoolExecutor
+        from contextvars import copy_context
+
+        from sqlalchemy import or_
+
         from pdos_next.core.category_members import recent_access_for
         from pdos_next.core.models import Grant
 
+        at = now()
         with tenant_session(
             engine,
             ctx.tenant_id,
@@ -753,12 +759,16 @@ def create_app(
             category_ids = list(
                 s.scalars(
                     select(Grant.category_id).where(
-                        Grant.tenant_id == ctx.tenant_id, Grant.principal_id == ctx.requester_id
+                        Grant.tenant_id == ctx.tenant_id,
+                        Grant.principal_id == ctx.requester_id,
+                        or_(Grant.expires_at.is_(None), Grant.expires_at > at),
                     )
                 )
             )
-        items = []
-        for category_id in category_ids:
+        if not category_ids:
+            return {"items": []}
+
+        def _read_category(category_id):
             with tenant_session(
                 engine,
                 ctx.tenant_id,
@@ -772,9 +782,22 @@ def create_app(
                         Grant.category_id == category_id, Grant.principal_id == ctx.requester_id
                     )
                 )
-                found = grant and recent_access_for(s, ctx, grant)
-                if found:
-                    items.append(found)
+                return grant and recent_access_for(s, ctx, grant)
+
+        items = []
+        if len(category_ids) == 1:
+            found = _read_category(category_ids[0])
+            if found:
+                items.append(found)
+        else:
+            with ThreadPoolExecutor(max_workers=min(4, len(category_ids))) as pool:
+                futures = [
+                    pool.submit(copy_context().run, _read_category, cid) for cid in category_ids
+                ]
+                for fut in futures:
+                    found = fut.result()
+                    if found:
+                        items.append(found)
         items.sort(key=lambda item: item["granted_at"], reverse=True)
         return {"items": items}
 
@@ -997,7 +1020,7 @@ def create_app(
 
     @app.get("/v1/categories/{category_id}/products/{product_id}/workspace")
     def workspace(product_id: UUID, ctx: Context = auth_dependency):
-        from pdos_next.originals.security import source_status
+        from pdos_next.originals.security import preload_source_statuses, source_status
 
         with tenant_session(
             engine,
@@ -1005,6 +1028,7 @@ def create_app(
             actor_id=ctx.actor_id,
             requester_id=ctx.requester_id,
             category_id=ctx.category_id,
+            read_snapshot=True,
         ) as s:
             require_access(s, ctx, product_id)
             p = s.get(Product, product_id)
@@ -1018,7 +1042,18 @@ def create_app(
                 )
             )
             source_ids = {a.id for a in sources}
+            preload_source_statuses(s, sources)
             source_states = {a.id: source_status(s, a) for a in sources}
+            originals = list(
+                s.scalars(
+                    select(UploadedOriginal)
+                    .where(
+                        UploadedOriginal.product_id == product_id,
+                    )
+                    .order_by(UploadedOriginal.created_at)
+                )
+            )
+            originals_by_id = {row.id: row for row in originals}
             claims = list(
                 s.scalars(
                     select(Claim)
@@ -1056,23 +1091,18 @@ def create_app(
                     "purpose": p.purpose,
                     "revision": p.revision,
                 },
-                "originals": [
-                    original_view(s, row, ctx, object_store)
-                    for row in s.scalars(
-                        select(UploadedOriginal)
-                        .where(
-                            UploadedOriginal.product_id == product_id,
-                        )
-                        .order_by(UploadedOriginal.created_at)
-                    )
-                ],
+                "originals": [original_view(s, row, ctx, object_store) for row in originals],
                 "sources": [
                     {
                         "id": str(a.id),
                         "title": a.title,
                         "source_label": a.source_label,
                         "original_id": str(a.original_id) if a.original_id else None,
-                        "locator_map": s.get(UploadedOriginal, a.original_id).locator_map
+                        "locator_map": (
+                            originals_by_id[a.original_id].locator_map
+                            if a.original_id in originals_by_id
+                            else s.get(UploadedOriginal, a.original_id).locator_map
+                        )
                         if a.original_id
                         else [],
                         "content": a.content,
@@ -1163,6 +1193,7 @@ def create_app(
             actor_id=ctx.actor_id,
             requester_id=ctx.requester_id,
             category_id=ctx.category_id,
+            read_snapshot=True,
         ) as s:
             require_access(s, ctx, product_id)
             return list_definitions(s, ctx, product_id)
@@ -1177,6 +1208,7 @@ def create_app(
             actor_id=ctx.actor_id,
             requester_id=ctx.requester_id,
             category_id=ctx.category_id,
+            read_snapshot=True,
         ) as s:
             return list_variants(s, ctx, product_id)
 
@@ -1303,6 +1335,7 @@ def create_app(
             actor_id=ctx.actor_id,
             requester_id=ctx.requester_id,
             category_id=ctx.category_id,
+            read_snapshot=True,
         ) as s:
             return list_configurations(s, ctx, product_id)
 
@@ -1424,6 +1457,7 @@ def create_app(
             actor_id=ctx.actor_id,
             requester_id=ctx.requester_id,
             category_id=ctx.category_id,
+            read_snapshot=True,
         ) as s:
             return list_supply(s, ctx, product_id)
 
@@ -1454,6 +1488,7 @@ def create_app(
             actor_id=ctx.actor_id,
             requester_id=ctx.requester_id,
             category_id=ctx.category_id,
+            read_snapshot=True,
         ) as s:
             return list_costs(s, ctx, product_id)
 

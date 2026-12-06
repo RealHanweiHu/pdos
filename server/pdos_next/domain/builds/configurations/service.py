@@ -794,7 +794,12 @@ def list_configurations(s, ctx, product_id):
             .limit(101)
         ).all()
         result["has_more"] |= len(rows) > 100
-        for row in rows[:100]:
+        visible = rows[:100]
+        if visible:
+            from pdos_next.originals.security import preload_read_sources
+
+            preload_read_sources(s, ctx, visible)
+        for row in visible:
             try:
                 result[key].append(getter(s, ctx, product_id, row.id)[1])
             except DomainError as error:

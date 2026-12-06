@@ -129,6 +129,7 @@ def approve(s, ctx, row, sub, decision, *, provenance, baseline=None):
     # newly approved projects without ever widening private source visibility.
     read_audience = set(people)
     if getattr(row, "private_source_count", 0) == 0:
+        from pdos_next.agent.session.models import TenantAdministrator
         from pdos_next.core.models import Category, Grant, Principal, now
 
         category = s.get(Category, ctx.category_id)
@@ -140,12 +141,17 @@ def approve(s, ctx, row, sub, decision, *, provenance, baseline=None):
                 Principal,
                 (Principal.tenant_id == Grant.tenant_id) & (Principal.id == Grant.principal_id),
             )
+            .join(
+                TenantAdministrator,
+                (TenantAdministrator.tenant_id == Grant.tenant_id)
+                & (TenantAdministrator.principal_id == Grant.principal_id),
+            )
             .where(
                 Grant.tenant_id == ctx.tenant_id,
                 Grant.category_id == ctx.category_id,
                 Principal.kind == "human",
                 Principal.active.is_(True),
-                Principal.administrator.is_(True),
+                TenantAdministrator.active.is_(True),
                 (Grant.expires_at.is_(None) | (Grant.expires_at > now())),
             )
         ):

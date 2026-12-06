@@ -300,6 +300,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
   const proposalView = proposalViewPaths.test(pathname);
   const categoryKnowledge = categoryKnowledgePaths.test(pathname);
   const categoryMetadata = pathname === "v1/metadata";
+  const categoryHome = Boolean(categoryId) && pathname === "v1/home";
   const categoryParticipants = pathname === "v1/participants";
   const platform = platformPaths.test(pathname);
   const standardMatch = pathname === "v1/standard-match";
@@ -341,7 +342,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
   const automation = automationPaths.test(pathname);
   const factPath = capaFactPaths.test(pathname);
   const qualityFollowup = qualityFollowupPaths.test(pathname) || capaCandidatePaths.test(pathname) || factPath;
-  if (!categoryRoot && !categoryPreview && !categorySeed && !categoryMembers && !categoryMemberRevoke && !categoryMemberImpact && !categoryXiaopaiAccess && !paths.test(pathname) && !qualityChange && !qualityFollowup && !manufacturingPreparation && !manufacturingPublication && !nativePilot && !release && !externalHandoff && !releaseException && !projectWork && !knowledgeExperience && !answerKnowledge && !knowledgeReminders && !fieldFeedback && !automation && !resourceInspect && !projectPlanning && !npiFrameworks && !supplyCommitments && !exportView && !preproject && !proposalView && !proposalClaim && !agent && !modelConfiguration && !modelConnections && !providerAgreement && !mcpManagement && !agentSkill && !skillQualification && !agentBudget && !categoryKnowledge && !categoryMetadata && !categoryParticipants && !standardMatch && !marketImportPreview && !categoryOriginalScan && !platform && !personalView && !knowledgeReminders && !personalWorkProducts && !workState && !memory && !enterpriseSearch && !assistantSource && !inbox && !notifications && !projectSets && !roleCatalog && !projectTeam && !projectTracking && !toolingProgress && !discussion && !scopeNotes) return Response.json({ code: "NOT_FOUND", message: "此入口不可用。" }, { status: 404 });
+  if (!categoryRoot && !categoryPreview && !categorySeed && !categoryMembers && !categoryMemberRevoke && !categoryMemberImpact && !categoryXiaopaiAccess && !paths.test(pathname) && !qualityChange && !qualityFollowup && !manufacturingPreparation && !manufacturingPublication && !nativePilot && !release && !externalHandoff && !releaseException && !projectWork && !knowledgeExperience && !answerKnowledge && !knowledgeReminders && !fieldFeedback && !automation && !resourceInspect && !projectPlanning && !npiFrameworks && !supplyCommitments && !exportView && !preproject && !proposalView && !proposalClaim && !agent && !modelConfiguration && !modelConnections && !providerAgreement && !mcpManagement && !agentSkill && !skillQualification && !agentBudget && !categoryKnowledge && !categoryMetadata && !categoryHome && !categoryParticipants && !standardMatch && !marketImportPreview && !categoryOriginalScan && !platform && !personalView && !knowledgeReminders && !personalWorkProducts && !workState && !memory && !enterpriseSearch && !assistantSource && !inbox && !notifications && !projectSets && !roleCatalog && !projectTeam && !projectTracking && !toolingProgress && !discussion && !scopeNotes) return Response.json({ code: "NOT_FOUND", message: "此入口不可用。" }, { status: 404 });
   const query = new URLSearchParams();
   if (assistantSource) {
     if (request.method !== "GET") return Response.json({ code: "VALIDATION_FAILED", message: "资料片段只支持读取。" }, { status: 405, headers: { Allow: "GET" } });
@@ -590,6 +591,12 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
       if (!["proposal_id", "parameter_ids"].includes(key) || !uuid.test(value)) return Response.json({ code: "VALIDATION_FAILED", message: "请仅提供提案与有效参数编号。" }, { status: 422 });
       // Preserve every parameter occurrence and its order; comparison belongs to the API.
       query.append(key, value);
+    }
+  } else if (categoryHome) {
+    if (request.method !== "GET") return Response.json({ code: "VALIDATION_FAILED", message: "品类概览仅用于读取。" }, { status: 405, headers: { Allow: "GET" } });
+    for (const [key, value] of request.nextUrl.searchParams) {
+      if (key !== "status" || !["active", "withdrawn"].includes(value) || query.has(key)) return Response.json({ code: "VALIDATION_FAILED", message: "品类概览筛选条件无效。" }, { status: 422 });
+      query.set(key, value);
     }
   } else if (categoryMetadata || categoryParticipants) {
     const methods = categoryMetadata ? ["GET", "POST"] : ["GET"];

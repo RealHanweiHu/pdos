@@ -2,21 +2,16 @@
 
 import { formatMoment } from "@/lib/format-time";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Dialog } from "radix-ui";
 import { ArrowLeft, ArrowUpRight, ArrowClockwise, Sparkle, CheckCircle, WarningCircle, PencilSimple, Plus, FileText } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Person } from "@/components/ui/list-rows";
 import { ProposalViews } from "@/features/categories/preproject/proposal-views";
-import { ProposalShare } from "@/features/categories/preproject/proposal-share";
 import type { MaterialContext } from "@/features/categories/category-material-editor";
-import { ProposalPai } from "@/features/categories/preproject/proposal-pai";
-import { ProposalHandoff } from "@/features/categories/preproject/proposal-handoff";
-import { ProposalSourceInspector } from "@/features/categories/preproject/proposal-source-inspector";
-import { ProposalVoices } from "@/features/categories/preproject/proposal-voices";
 import { ScopeNotesSection } from "@/features/scope-notes/scope-notes-section";
 import { ProposalItemTable, type NewQuestion } from "./proposal-item-table";
-import { ProposalSpecEditor } from "./proposal-spec-editor";
 import { proposalDraftPatches } from "@/lib/proposal-spec-editor";
 import type { ProposalPatch, ProposalRowDraft, ProposalDrafts } from "@/lib/proposal-spec-editor";
 import styles from "./proposal-document.module.css";
@@ -25,6 +20,14 @@ import type { ProposalShareReceipt } from "@/features/categories/preproject/prop
 import { AddCommercialGoals, CommercialSummary, EditCommercialGoals, IsoDateInput } from "../proposals/commercial-goals";
 import { isProposalViewResponse, matchesProposalDocument } from "@/features/categories/preproject/proposal-view-contracts";
 import type { ProposalViewDocument, ProposalViewName, ProposalViewResponse } from "@/features/categories/preproject/proposal-view-contracts";
+
+// Keep heavy non-default tabs, drawers, and the Xiaopai assistant (~350 KiB) out of the initial proposal chunk.
+const ProposalPai = dynamic(() => import("@/features/categories/preproject/proposal-pai").then(m => m.ProposalPai));
+const ProposalShare = dynamic(() => import("@/features/categories/preproject/proposal-share").then(m => m.ProposalShare));
+const ProposalHandoff = dynamic(() => import("@/features/categories/preproject/proposal-handoff").then(m => m.ProposalHandoff));
+const ProposalSourceInspector = dynamic(() => import("@/features/categories/preproject/proposal-source-inspector").then(m => m.ProposalSourceInspector));
+const ProposalVoices = dynamic(() => import("@/features/categories/preproject/proposal-voices").then(m => m.ProposalVoices));
+const ProposalSpecEditor = dynamic(() => import("./proposal-spec-editor").then(m => m.ProposalSpecEditor));
 
 type Item = { item_id: string; version: number; kind: string; content: Record<string, unknown>; source_refs: unknown[]; origin: string };
 type Person = { id: string; name: string; reviewer_eligible: boolean; solo_self_review?: boolean; can_write: boolean; can_read_proposal?: boolean };

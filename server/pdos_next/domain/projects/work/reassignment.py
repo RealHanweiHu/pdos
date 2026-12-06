@@ -15,17 +15,32 @@ def after_promise(tenant, project, task, revision):
     )
 
 
+def _release_payload(row):
+    if row is None:
+        return None
+    reason = getattr(row, "reason", None)
+    if reason is None:
+        reason = row.command["envelope"]["payload"]["reason"]
+    return {
+        "reason": reason,
+        "actor_id": str(row.actor_id),
+        "recorded_at": row.created_at.isoformat(),
+        "receipt_id": str(row.receipt_id),
+    }
+
+
+def release_from_history(history, promise):
+    """Find the earliest reassignment after ``promise`` from an already-loaded task history."""
+    for row in history:
+        if row.revision > promise.task_revision and row.action == "assign":
+            return _release_payload(row)
+    return None
+
+
 def release(s, promise):
     row = s.scalar(
         after_promise(promise.tenant_id, promise.project_id, promise.task_id, promise.task_revision)
         .order_by(WorkTaskVersion.revision)
         .limit(1)
     )
-    if row is None:
-        return None
-    return {
-        "reason": row.command["envelope"]["payload"]["reason"],
-        "actor_id": str(row.actor_id),
-        "recorded_at": row.created_at.isoformat(),
-        "receipt_id": str(row.receipt_id),
-    }
+    return _release_payload(row)

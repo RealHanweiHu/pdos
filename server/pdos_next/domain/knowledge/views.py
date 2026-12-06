@@ -99,20 +99,51 @@ def workspace(s, ctx, pid, project_id=None):
             if pointers
             else {}
         )
-        for pointer in pointers:
-            row = owner.retained(s, ctx, s.get(version_model, pointer.version_id))
-            histories = list(
-                s.scalars(
-                    select(version_model)
-                    .where(
+        versions_by_id = (
+            {
+                ver.id: ver
+                for ver in s.scalars(
+                    select(version_model).where(
                         version_model.tenant_id == ctx.tenant_id,
                         version_model.category_id == ctx.category_id,
-                        getattr(version_model, key) == getattr(row, key),
+                        version_model.id.in_([pointer.version_id for pointer in pointers]),
                     )
-                    .order_by(version_model.revision)
                 )
-            )
-            author = s.get(Principal, row.actor_id)
+            }
+            if pointers
+            else {}
+        )
+        key_col = getattr(version_model, key)
+        key_ids = [getattr(ver, key) for ver in versions_by_id.values()]
+        histories_by_key: dict = {}
+        if key_ids:
+            for ver in s.scalars(
+                select(version_model)
+                .where(
+                    version_model.tenant_id == ctx.tenant_id,
+                    version_model.category_id == ctx.category_id,
+                    key_col.in_(key_ids),
+                )
+                .order_by(key_col, version_model.revision)
+            ):
+                histories_by_key.setdefault(getattr(ver, key), []).append(ver)
+        actor_ids = {ver.actor_id for ver in versions_by_id.values()}
+        authors_by_id = (
+            {
+                person.id: person
+                for person in s.scalars(
+                    select(Principal).where(
+                        Principal.tenant_id == ctx.tenant_id, Principal.id.in_(actor_ids)
+                    )
+                )
+            }
+            if actor_ids
+            else {}
+        )
+        for pointer in pointers:
+            row = owner.retained(s, ctx, versions_by_id.get(pointer.version_id))
+            histories = histories_by_key.get(getattr(row, key), [])
+            author = authors_by_id.get(row.actor_id)
             value = {
                 **row.body,
                 "id": str(getattr(row, key)),

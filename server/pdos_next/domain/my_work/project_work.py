@@ -38,12 +38,10 @@ def _same(left, right, fields):
 
 def _records(ctx, queue):
     """Select current identity/configuration heads, never full frozen documents."""
-    Category, Principal, Product = models.Category, models.Principal, models.Product
+    Category, Product = models.Category, models.Product
     task, pointer = WorkTaskVersion, WorkTaskCurrent
     reassigned = aliased(WorkTaskVersion, name="reassigned_work")
     commitment, commitment_pointer = WorkCommitmentVersion, WorkCommitmentCurrent
-    assignee, recipient = aliased(Principal, name="assignee"), aliased(Principal, name="recipient")
-    promisor = aliased(Principal, name="promisor")
     committed = queue in COMMITMENT_QUEUES
     body_assignee = task.body["assignee_id"].astext
     recipient_id = (
@@ -110,10 +108,7 @@ def _records(ctx, queue):
             task.body["state"].astext.label("snapshot_state"),
             task.body["title"].astext.label("task_title"),
             body_assignee.label("assignee_id"),
-            assignee.name.label("assignee_name"),
             recipient_id.label("recipient_id"),
-            recipient.name.label("recipient_name"),
-            *((promisor.name.label("promisor_name"),) if committed else ()),
         )
         .select_from(pointer)
         .join(
@@ -142,10 +137,6 @@ def _records(ctx, queue):
                 ),
                 Project.id == task.project_id,
             ),
-        )
-        .outerjoin(
-            assignee,
-            and_(assignee.tenant_id == task.tenant_id, cast(assignee.id, String) == body_assignee),
         )
     )
     if committed:
@@ -177,14 +168,11 @@ def _records(ctx, queue):
                     commitment.id == commitment_pointer.version_id,
                 ),
             )
-            .outerjoin(
-                promisor,
-                and_(
-                    promisor.tenant_id == commitment.tenant_id,
-                    promisor.id == commitment.promisor_id,
-                ),
-            )
             .where(
+                commitment_pointer.tenant_id == ctx.tenant_id,
+                getattr(commitment_pointer, side) == ctx.requester_id,
+                pointer.tenant_id == ctx.tenant_id,
+                pointer.state != "cancelled",
                 task.state != "cancelled",
                 ~select(reassigned.id).where(
                     reassigned.tenant_id == commitment.tenant_id,
@@ -204,15 +192,14 @@ def _records(ctx, queue):
             )
         )
     else:
-        query = query.where(task.state.in_(TASK_STATES[queue]))
         query = query.where(
+            pointer.tenant_id == ctx.tenant_id,
+            pointer.state.in_(TASK_STATES[queue]),
+            task.state.in_(TASK_STATES[queue]),
             (task.body["recipient_id"].astext if queue == "verify" else body_assignee)
-            == str(ctx.requester_id)
+            == str(ctx.requester_id),
         )
-    return query.outerjoin(
-        recipient,
-        and_(recipient.tenant_id == task.tenant_id, cast(recipient.id, String) == recipient_id),
-    ).where(task.tenant_id == ctx.tenant_id)
+    return query.where(task.tenant_id == ctx.tenant_id)
 
 
 def _invalid():
@@ -245,7 +232,29 @@ def _person(identity, name):
     return {"id": str(_uuid(identity)), "name": name}
 
 
-def _entry(row, ctx, queue, as_of):
+def _principal_names(s, ctx, rows, queue):
+    """Batch-load principal names by UUID after LIMIT, avoiding CAST(id AS TEXT) joins."""
+    Principal = models.Principal
+    person_ids: set[UUID] = set()
+    for row in rows:
+        for key in ("assignee_id", "recipient_id"):
+            raw = row.get(key)
+            if raw is not None:
+                person_ids.add(_uuid(raw))
+        if queue in COMMITMENT_QUEUES and row.get("commitment_promisor_id") is not None:
+            person_ids.add(_uuid(row["commitment_promisor_id"]))
+    if not person_ids:
+        return {}
+    return dict(
+        s.execute(
+            select(Principal.id, Principal.name).where(
+                Principal.tenant_id == ctx.tenant_id, Principal.id.in_(person_ids)
+            )
+        ).all()
+    )
+
+
+def _entry(row, ctx, queue, as_of, names=None):
     binding = {key: row[f"task_{key}"] for key in BINDING}
     if binding["tenant_id"] != ctx.tenant_id or row["task_revision"] < 1:
         _invalid()
@@ -289,9 +298,16 @@ def _entry(row, ctx, queue, as_of):
         or not row["task_title"].strip()
     ):
         _invalid()
+    def _name_for(identity, fallback_key):
+        if identity is None:
+            return None
+        if names is not None:
+            return names.get(_uuid(identity))
+        return row.get(fallback_key)
+
     assignee, recipient = (
-        _person(row["assignee_id"], row["assignee_name"]),
-        _person(row["recipient_id"], row["recipient_name"]),
+        _person(row["assignee_id"], _name_for(row["assignee_id"], "assignee_name")),
+        _person(row["recipient_id"], _name_for(row["recipient_id"], "recipient_name")),
     )
     commitment, timing, promisor = None, None, None
     recorded = row["task_created_at"]
@@ -355,7 +371,10 @@ def _entry(row, ctx, queue, as_of):
         # Date status alone cannot establish fulfillment, even after task completion.
         timing = "unknown" if promised is None else "overdue" if promised < as_of else "pending"
         identity, recorded = row["commitment_id"], row["commitment_created_at"]
-        promisor = _person(row["commitment_promisor_id"], row["promisor_name"])
+        promisor = _person(
+            row["commitment_promisor_id"],
+            _name_for(row["commitment_promisor_id"], "promisor_name"),
+        )
     elif (
         row["task_state"] not in TASK_STATES[queue]
         or (recipient if queue == "verify" else assignee) is None
@@ -415,7 +434,7 @@ def read(s, ctx, queue, cursor=None, page_size=20):
         anchor = s.execute(records.where(identity == cursor)).mappings().first()
         if anchor is None:
             raise DomainError("FORBIDDEN_SCOPE", "分页位置已不属于当前可读队列，请刷新。", 403)
-        _entry(anchor, ctx, queue, as_of)
+        _entry(anchor, ctx, queue, as_of, names=_principal_names(s, ctx, [anchor], queue))
         total = s.scalar(select(func.count()).select_from(records.subquery()))
         anchor_created = anchor[
             "commitment_created_at" if queue in COMMITMENT_QUEUES else "task_created_at"
@@ -432,7 +451,8 @@ def read(s, ctx, queue, cursor=None, page_size=20):
     )
     if cursor is None:
         total = rows[0]["total_records"] if rows else 0
-    entries = [_entry(row, ctx, queue, as_of) for row in rows]
+    names = _principal_names(s, ctx, rows, queue)
+    entries = [_entry(row, ctx, queue, as_of, names=names) for row in rows]
     visible = entries[:page_size]
     return {
         "version": VERSION,

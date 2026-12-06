@@ -1755,6 +1755,10 @@ def list_launch(s, ctx, product_id, *, build_id=None):
     run_rows = s.scalars(
         runs_query.order_by(VerificationRunVersion.created_at, VerificationRunVersion.id)
     ).all()
+    if rows or run_rows:
+        from pdos_next.originals.security import preload_read_sources
+
+        preload_read_sources(s, ctx, [*rows, *run_rows])
     resource_views = resources.list_resources(s, ctx, product_id, build_id=build_id)[
         "resource_facts"
     ]

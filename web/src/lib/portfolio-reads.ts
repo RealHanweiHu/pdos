@@ -28,6 +28,22 @@ export type ProjectIndexEntry = {
   product: Pick<PortfolioProduct, "id" | "name">;
   project: Pick<PortfolioProject["project"], "id" | "name" | "owner_id" | "status">;
 };
+const projectProducts = new Map<string, string>();
+const MAX_KNOWN_PRODUCTS = 500;
+if (typeof window !== "undefined") {
+  window.addEventListener("pdos:read-cache-cleared", () => { projectProducts.clear(); });
+}
+export function rememberProjectProduct(projectId: string, productId: string): void {
+  if (!projectId || !productId) return;
+  if (projectProducts.size >= MAX_KNOWN_PRODUCTS && !projectProducts.has(projectId)) {
+    const oldest = projectProducts.keys().next().value;
+    if (oldest !== undefined) projectProducts.delete(oldest);
+  }
+  projectProducts.set(projectId, productId);
+}
+export function knownProjectProduct(projectId: string): string | undefined {
+  return projectProducts.get(projectId);
+}
 type WorkProject = ProjectIndexEntry & { project: { can_ask_pai?: boolean }; openItems: OpenItem[] };
 export type WorkPortfolio = ProjectCollection<WorkProject>;
 export type Portfolio = ProjectCollection<PortfolioProject>;
@@ -50,8 +66,12 @@ export async function readPortfolio(api: PortfolioApi, projectId?: string): Prom
   return readProjects<PortfolioProject>(api, "full", projectId);
 }
 
-export function readProjectIndex(api: PortfolioApi, view: "navigation" | "pai" = "navigation") {
-  return readProjects<ProjectIndexEntry>(api, view);
+export function readProjectIndex(
+  api: PortfolioApi,
+  view: "navigation" | "pai" = "navigation",
+  onPage?: (partial: ProjectCollection<ProjectIndexEntry>) => void,
+) {
+  return readProjects<ProjectIndexEntry>(api, view, undefined, onPage);
 }
 
 export function workPortfolioFromPage(page: unknown): WorkPortfolio | null {
@@ -92,13 +112,20 @@ function withheldMessage(count: number, withheld: Withheld[]): string {
 }
 
 async function readProjects<T extends ProjectIndexEntry>(
-  api: PortfolioApi, view: "full" | "navigation" | "work" | "pai", projectId?: string,
+  api: PortfolioApi,
+  view: "full" | "navigation" | "work" | "pai",
+  projectId?: string,
+  onPage?: (partial: ProjectCollection<T>) => void,
 ): Promise<ProjectCollection<T>> {
   const projects = new Map<string, T>();
   const categories = new Map<string, T["category"]>();
   const seen = new Set<string>();
   let cursor: string | null = null, unavailable = 0, asOf: string | undefined;
   const withheld: Withheld[] = [];
+  const snapshot = (): ProjectCollection<T> => ({
+    projects: [...projects.values()], categories: [...categories.values()], asOf,
+    readErrors: unavailable ? [{ path: "v1/personal/projects", message: withheldMessage(unavailable, withheld) }] : [],
+  });
   do {
     const path: string = projectId ? `v1/personal/projects/${projectId}`
       : `v1/personal/projects?page_size=100${view === "full" ? "" : `&view=${view}`}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`;
@@ -107,17 +134,16 @@ async function readProjects<T extends ProjectIndexEntry>(
     for (const entry of page.items) {
       projects.set(entry.project.id, entry);
       categories.set(entry.category.id, entry.category);
+      if (entry.product?.id) rememberProjectProduct(entry.project.id, entry.product.id);
     }
     unavailable += page.unavailable_count;
     withheld.push(...(page.unavailable ?? []));
     cursor = projectId ? null : page.next_cursor;
     if (cursor && seen.has(cursor)) throw new Error("项目分页位置未推进，请刷新重试。");
     if (cursor) seen.add(cursor);
+    if (onPage && cursor && projects.size) onPage(snapshot());
   } while (cursor);
-  return {
-    projects: [...projects.values()], categories: [...categories.values()], asOf,
-    readErrors: unavailable ? [{ path: "v1/personal/projects", message: withheldMessage(unavailable, withheld) }] : [],
-  };
+  return snapshot();
 }
 
 /** 最近运行取明确的前 12 次；等待答复连续翻页，不会被最近记录挤掉。 */

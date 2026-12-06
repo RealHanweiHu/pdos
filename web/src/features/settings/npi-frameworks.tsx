@@ -281,11 +281,11 @@ export function NpiFrameworkSettings({ api, categoryId, principalId }: {
         <h2 className="font-semibold">品类 NPI 流程与框架</h2>
         <p className="text-xs text-muted-foreground">按品类定义阶段门禁、条件裁剪特征、红线成果与标准任务工期蓝图；立项后按框架自动排出计划，并按门禁逐级解锁。</p>
       </div>
-      <Button size="sm" variant="ghost" disabled={disabled} onClick={() => { setError(""); setAttempt(v => v + 1); }}>刷新框架</Button>
+      <Button size="sm" variant="outline" disabled={disabled} onClick={() => { setError(""); setAttempt(v => v + 1); }}>刷新框架</Button>
     </header>
-    <label>项目类型<select disabled={disabled} value={kind} onChange={event => {
+    <div className={styles.scope}><label>项目类型<select disabled={disabled} value={kind} onChange={event => {
       setKind(event.target.value as Kind); setReading(null); setEditing(false); setError("");
-    }}><option value="new_product">新品</option><option value="derivative">派生</option></select></label>
+    }}><option value="new_product">新品</option><option value="derivative">派生</option></select></label></div>
     {error && <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-2.5 text-xs text-destructive">{error}</p>}
     {notice && <p role="status" className="rounded-md border border-border bg-muted/40 p-2.5 text-xs">{notice}</p>}
     {!reading && !error && <p role="status">正在读取框架版本…</p>}

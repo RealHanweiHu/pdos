@@ -1,26 +1,35 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
+import { ListSkeleton } from "@/components/ui/list-states";
 import { ArrowClockwise, CaretDown, CaretRight, Sparkle } from "@phosphor-icons/react";
 import type { PortfolioProject } from "@/lib/portfolio-reads";
 import { projectOwner } from "@/features/projects/lib/project-presentation";
 import type { browserApi } from "@/lib/browser-api";
 import { categoryTransport } from "@/lib/category-transport";
-import { ProjectGovernance } from "./project-governance";
-import { ProjectPlanResources } from "./project-plan-resources";
-import { ProjectWork } from "./project-work";
 import { useCreateIntent } from "@/features/shell/use-create-intent";
-import { ConnectedProjectPlanning } from "./connected-project-planning";
 import { ProjectActivity } from "./project-activity";
 import { ProjectDiscussions, ProjectNotificationSettings } from "./project-discussions";
 import { OverviewFeed, ProjectOverviewView } from "./project-overview";
-import { ProjectProfessional } from "./project-professional";
-import { ProjectTeam } from "./project-team";
-import { ProjectMeetings } from "./project-meetings";
 import { ScopeNotesSection } from "@/features/scope-notes/scope-notes-section";
 import { projectViews as tabs, isProfessionalView, type ProjectViewId, type ProfessionalView } from "@/lib/project-workspace-navigation";
 import styles from "./project-views.module.css";
+
+const tabLoading = () => <ListSkeleton label="正在载入视图…" rows={4}/>;
+
+// Keep heavy non-overview tabs and professional engineering/build/release views out of the project overview chunk.
+const ProjectProfessional = dynamic(
+  () => import("./project-professional").then(module => module.ProjectProfessional),
+  { loading: () => <ListSkeleton label="正在载入专业工作区…" rows={4}/> },
+);
+const ProjectGovernance = dynamic(() => import("./project-governance").then(m => m.ProjectGovernance), { loading: tabLoading });
+const ProjectPlanResources = dynamic(() => import("./project-plan-resources").then(m => m.ProjectPlanResources), { loading: tabLoading });
+const ProjectWork = dynamic(() => import("./project-work").then(m => m.ProjectWork), { loading: tabLoading });
+const ConnectedProjectPlanning = dynamic(() => import("./connected-project-planning").then(m => m.ConnectedProjectPlanning), { loading: tabLoading });
+const ProjectTeam = dynamic(() => import("./project-team").then(m => m.ProjectTeam), { loading: tabLoading });
+const ProjectMeetings = dynamic(() => import("./project-meetings").then(m => m.ProjectMeetings), { loading: tabLoading });
 
 type Props = {
   initialView?: ProjectViewId;
@@ -57,6 +66,13 @@ export function ProjectWorkspace({ entry, api, session, onOpenRun, onAskPai, onR
     }
   }
   const [planView, setPlanView] = useState<"milestones" | "resources" | "commitments">(() => typeof window !== "undefined" && initialView === "plan" && new URLSearchParams(window.location.search).get("panel") === "commitments" ? "commitments" : "milestones");
+  const [visitedMilestones, setVisitedMilestones] = useState(() => planView === "milestones");
+  const [visitedPlanWork, setVisitedPlanWork] = useState(() => planView !== "milestones");
+  function choosePlanView(next: "milestones" | "resources" | "commitments") {
+    setPlanView(next);
+    if (next === "milestones") setVisitedMilestones(true);
+    else setVisitedPlanWork(true);
+  }
   const { project, category, product } = entry;
   const scoped = useMemo(() => categoryTransport(category.id, api), [category.id, api]);
   const governance = project.governance;
@@ -72,7 +88,7 @@ export function ProjectWorkspace({ entry, api, session, onOpenRun, onAskPai, onR
   // 概览的“去办理/查看”只定位到原记录所在的视图，不在概览执行命令；若带 taskId 则直达对应任务抽屉。
   function openFromOverview(view: string, panel?: string | null, taskId?: string | null) {
     const next = tabs.find(item => item.id === view)?.id ?? "tasks";
-    if (next === "plan") setPlanView(panel === "commitments" ? "commitments" : panel === "resources" ? "resources" : "milestones");
+    if (next === "plan") choosePlanView(panel === "commitments" ? "commitments" : panel === "resources" ? "resources" : "milestones");
     chooseTab(next, { panel, taskId });
   }
 
@@ -105,7 +121,7 @@ export function ProjectWorkspace({ entry, api, session, onOpenRun, onAskPai, onR
       {tab === "meetings" && <ProjectMeetings onOpenOverview={() => chooseTab("now")} onOpenTasks={() => chooseTab("tasks")} onWriteUpdate={() => setWritingUpdate(true)}/>}
       {tab === "team" && <ProjectTeam api={api} categoryId={category.id} productId={product.id} projectId={project.id} principalId={session.principal_id} readVersion={readVersion}/>}
       {tab === "gates" && <ProjectGovernance api={api} categoryId={category.id} productId={product.id} projectId={project.id} principalId={session.principal_id} readVersion={readVersion} onSaved={onRefresh} onAskPai={onAskPai}/>}
-      {tab === "plan" && <div className={styles.planView}><nav className="workspace-view-tabs" aria-label="计划视图">{([["milestones","里程碑"],["resources","资源需求"],["commitments","承诺与外部等待"]] as const).map(([id,label]) => <button key={id} aria-pressed={planView === id} onClick={() => setPlanView(id)}>{label}</button>)}</nav><div hidden={planView !== "milestones"}><ConnectedProjectPlanning compact api={api} categoryId={category.id} productId={product.id} projectId={project.id} principalId={session.principal_id} onSaved={() => onRefresh?.()}/></div><div hidden={planView === "milestones"}>{planView === "resources" && <ProjectPlanResources api={scoped} productId={product.id} projectId={project.id} readVersion={readVersion}/>}<ProjectWork view="plan" planSection={planView === "resources" ? "resources" : "commitments"} api={api} categoryId={category.id} productId={product.id} projectId={project.id} principalId={session.principal_id} productRevision={0} readVersion={readVersion} onRefresh={onRefresh}/></div></div>}
+      {tab === "plan" && <div className={styles.planView}><nav className="workspace-view-tabs" aria-label="计划视图">{([["milestones","里程碑"],["resources","资源需求"],["commitments","承诺与外部等待"]] as const).map(([id,label]) => <button key={id} aria-pressed={planView === id} onClick={() => choosePlanView(id)}>{label}</button>)}</nav>{visitedMilestones && <div hidden={planView !== "milestones"}><ConnectedProjectPlanning compact api={api} categoryId={category.id} productId={product.id} projectId={project.id} principalId={session.principal_id} onSaved={() => onRefresh?.()}/></div>}{visitedPlanWork && <div hidden={planView === "milestones"}>{planView === "resources" && <ProjectPlanResources api={scoped} productId={product.id} projectId={project.id} readVersion={readVersion}/>}<ProjectWork view="plan" planSection={planView === "resources" ? "resources" : "commitments"} api={api} categoryId={category.id} productId={product.id} projectId={project.id} principalId={session.principal_id} productRevision={0} readVersion={readVersion} onRefresh={onRefresh}/></div>}</div>}
       {lastProfessional && <div hidden={!isProfessionalView(tab)} className={styles.professionalSlot}><ProjectProfessional canCreateBuild={project.owner_id === session.principal_id} onSaved={onRefresh} onAskPai={onAskPai} productName={product.name} view={lastProfessional} categoryId={category.id} productId={product.id} projectId={project.id} principalId={session.principal_id} api={api} readVersion={readVersion} initialPanel={typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("panel") ?? ""}/></div>}
 
     </div>

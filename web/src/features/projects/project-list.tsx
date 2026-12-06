@@ -26,37 +26,56 @@ export function ProjectList({ api, principalId = "", onOpenProject, onOpenPlan =
   // U12: a refresh or a shared link reopens the view named in the address.
   const [initialView] = useState(() => givenView ?? (typeof window === "undefined" ? undefined : directoryView(window.location.search)));
   const [needsDirectory, setNeedsDirectory] = useState(initialView !== "驾驶舱");
-  const [reading, setReading] = useState<{ api: typeof browserApi; scope: string; portfolio: Portfolio | null; index: ProjectIndexEntry[] | null; error: string } | null>(null);
+  const [reading, setReading] = useState<{ api: typeof browserApi; scope: string; portfolio: Portfolio | null; index: ProjectIndexEntry[] | null; error: string; portfolioError: string } | null>(null);
   const [reload, setReload] = useState(0);
   const scope = JSON.stringify([principalId, reload]);
   const current = reading?.api === api && reading.scope === scope ? reading : null;
-  const portfolio = current?.portfolio ?? null, error = current?.error ?? "";
+  const portfolio = current?.portfolio ?? null, error = current?.error ?? "", portfolioError = current?.portfolioError ?? "";
   useEffect(() => {
     let active = true;
     if (!needsDirectory) return;
     async function load() {
       let portfolioDone = false;
+      let loadedIndex: ProjectIndexEntry[] | null = null;
       // Start the fast index and full portfolio reads in parallel so full stage/plan details
-      // do not wait for an extra round-trip after the quick project list arrives.
-      const indexReq = readProjectIndex(api);
+      // do not wait for an extra round-trip after the quick project list arrives, and render
+      // each index page as soon as it arrives so large lists are clickable immediately.
+      const indexReq = readProjectIndex(api, "navigation", partial => {
+        if (!active || portfolioDone) return;
+        loadedIndex = partial.projects;
+        setReading({ api, scope, portfolio: null, index: partial.projects, error: "", portfolioError: "" });
+      });
       const portfolioReq = readPortfolio(api);
       void portfolioReq.catch(() => undefined);
+      let indexError: Error | null = null;
       try {
         const index = await indexReq;
         if (!active) return;
         if (!index.projects.length) {
           portfolioDone = true;
-          setReading({ api, scope, portfolio: { ...index, categories: [], projects: [] }, index: null, error: "" });
+          setReading({ api, scope, portfolio: { ...index, categories: [], projects: [] }, index: null, error: "", portfolioError: "" });
           return;
         }
+        loadedIndex = index.projects;
         if (!portfolioDone) {
-          setReading({ api, scope, portfolio: null, index: index.projects, error: "" });
+          setReading({ api, scope, portfolio: null, index: index.projects, error: "", portfolioError: "" });
         }
+      } catch (failure) {
+        indexError = failure as Error;
+      }
+      try {
         const portfolio = await portfolioReq;
         portfolioDone = true;
-        if (active) setReading({ api, scope, portfolio, index: null, error: "" });
+        if (active) setReading({ api, scope, portfolio, index: null, error: "", portfolioError: "" });
       } catch (failure) {
-        if (active) setReading({ api, scope, portfolio: null, index: null, error: (failure as Error).message });
+        if (!active) return;
+        const message = (failure as Error).message;
+        if (loadedIndex?.length) {
+          // Keep already-loaded clickable index rows on screen instead of wiping the list on 503.
+          setReading({ api, scope, portfolio: null, index: loadedIndex, error: "", portfolioError: message });
+        } else {
+          setReading({ api, scope, portfolio: null, index: null, error: indexError?.message || message, portfolioError: "" });
+        }
       }
     }
     void load();
@@ -96,7 +115,9 @@ export function ProjectList({ api, principalId = "", onOpenProject, onOpenPlan =
     {error && <div className="workspace-read-error" role="alert"><p>{error}</p>{retry}</div>}
     {!current && <ListSkeleton label="正在读取项目…" rows={3}/>}
     {current?.index && <div>
-      <p className="subtle" role="status">正在读取项目阶段和计划…</p>
+      {portfolioError
+        ? <div className="workspace-read-error" role="status"><p>项目阶段和计划暂不可读（{portfolioError}），仍可直接打开下列项目。</p>{retry}</div>
+        : <p className="subtle" role="status">正在读取项目阶段和计划…</p>}
       <ul className="workspace-rows" aria-label="项目列表">{current.index.map(entry => <li key={entry.project.id}><button type="button" className="workspace-row" onClick={() => onOpenProject(entry.category.id, entry.project.id)}>
         <span className="workspace-row-lead"><Dot tone="hollow"/></span>
         <span className="workspace-row-main"><span className="workspace-row-title">{entry.project.name}</span><span className="workspace-row-sub">{entry.product.name === entry.project.name ? entry.category.name : `${entry.category.name} / ${entry.product.name}`}</span></span>

@@ -1,32 +1,54 @@
 "use client";
 
 import { Fragment, useEffect, useId, useState } from "react";
+import dynamic from "next/dynamic";
 import { ArrowClockwise, ArrowLeft, ArrowRight, ArrowUpRight, Cube, FileArrowUp, Info, MagnifyingGlass, Sparkle, Plus } from "@phosphor-icons/react";
 import { DetailSheet } from "@/components/ui/detail-sheet";
 import { Person } from "@/components/ui/list-rows";
 import type { VizTone } from "@/components/ui/viz";
-import { ProposalList } from "@/features/categories/proposals/proposal-list";
 import { Button } from "@/components/ui/button";
 import { browserApi, clearBrowserReadCache } from "@/lib/browser-api";
-import { CategoryMatrix } from "@/features/categories/preproject/category-matrix";
-import { CompetitorSegments } from "@/features/categories/preproject/competitor-segments";
-import { StandardMatch } from "@/features/categories/preproject/standard-match";
 import { CompetitorCharts, RegulationCharts, VoiceCharts, competitorCoverage } from "@/features/categories/preproject/material-charts";
-import { MarketImportSheet } from "@/features/categories/preproject/market-import-sheet";
 import type { MarketImportMode } from "@/lib/market-import";
-import { CategoryMetadataEditor } from "./category-metadata-editor";
+import { CategoryMetadataEditor, type CategoryMetadataReading } from "./category-metadata-editor";
 import { XiaopaiAccessRow, type XiaopaiAccess } from "./xiaopai-access";
-import { CategoryMembersRow } from "./category-members";
+import { CategoryMembersRow, type CategoryMembersReading } from "./category-members";
 import { ScopeNotesSection } from "@/features/scope-notes/scope-notes-section";
-import { CategoryMaterialEditor, type MaterialContext } from "./category-material-editor";
+import type { ScopeNotesView } from "@/lib/scope-notes";
+import type { MaterialContext } from "./category-material-editor";
 import type { MaterialKind, CategoryParameter } from "@/lib/category-materials";
 import styles from "./category-home.module.css";
+
+// Keep heavy non-overview tabs and modals out of the default CategoryHome overview chunk.
+const ProposalList = dynamic(() => import("@/features/categories/proposals/proposal-list").then(m => m.ProposalList));
+const CategoryMatrix = dynamic(() => import("@/features/categories/preproject/category-matrix").then(m => m.CategoryMatrix));
+const CompetitorSegments = dynamic(() => import("@/features/categories/preproject/competitor-segments").then(m => m.CompetitorSegments));
+const StandardMatch = dynamic(() => import("@/features/categories/preproject/standard-match").then(m => m.StandardMatch));
+const MarketImportSheet = dynamic(() => import("@/features/categories/preproject/market-import-sheet").then(m => m.MarketImportSheet));
+const CategoryMaterialEditor = dynamic(() => import("./category-material-editor").then(m => m.CategoryMaterialEditor));
 
 type Api = typeof browserApi;
 type Product = { id: string; name: string; purpose: string };
 type KnowledgeItem = { id?: string; lineage_id?: string; version?: number; kind: string; content: Record<string, unknown>; origin: string; status: string; regions?: string[]; source_refs?: import("@/lib/category-materials").MaterialRef[]; direct_source_refs?: import("@/lib/category-materials").MaterialRef[]; source_changes?: unknown[] };
 type ParameterItem = CategoryParameter;
 type Page<T> = { items: T[]; next_cursor?: string | null };
+type CategoryHomeExtras = {
+  metadata?: CategoryMetadataReading | null;
+  members?: CategoryMembersReading | null;
+  xiaopai_access?: XiaopaiAccess | null;
+  scope_notes?: ScopeNotesView | null;
+};
+type CategoryHomeSnapshot = CategoryHomeExtras & {
+  version: "category-home/v1";
+  category_id: string;
+  products: Product[];
+  knowledge: Page<KnowledgeItem>;
+  parameters: Page<ParameterItem>;
+};
+function isCategoryHomeSnapshot(value: unknown, categoryId: string): value is CategoryHomeSnapshot {
+  if (!record(value) || value.version !== "category-home/v1" || value.category_id !== categoryId) return false;
+  return Array.isArray(value.products) && record(value.knowledge) && Array.isArray(value.knowledge.items) && record(value.parameters) && Array.isArray(value.parameters.items);
+}
 type ReadErrors = Partial<Record<"products" | "knowledge" | "parameters", string>>;
 type ScopedRead<T> = { categoryId: string; api: Api; readVersion: number; value: T };
 const views = [{ id: "overview", label: "概览" }, { id: "products", label: "型号" }, { id: "competitor", label: "竞品库" }, { id: "voice", label: "用户声音" }, { id: "regulation", label: "法规认证" }, { id: "parameters", label: "规格字典" }, { id: "matrix", label: "品类矩阵" }] as const;
@@ -48,9 +70,11 @@ function Prop({ label, link, children }: { label: string; link?: React.ReactNode
   return <div className={styles.prop}><div className={styles.propHead}><span>{label}</span>{link}</div><div className={styles.propValue}>{children}</div></div>;
 }
 
-async function readPages<T>(api: Api, root: string, active: () => boolean): Promise<T[]> {
-  const result: T[] = [], seen = new Set<string>();
-  let cursor: string | null = null;
+async function readPages<T>(api: Api, root: string, active: () => boolean, initial?: Page<T>): Promise<T[]> {
+  const result: T[] = initial ? [...initial.items] : [], seen = new Set<string>();
+  let cursor: string | null = initial ? initial.next_cursor ?? null : null;
+  if (initial && !cursor) return result;
+  if (cursor) seen.add(cursor);
   do {
     const page: Page<T> = await api(`${root}${root.includes("?") ? "&" : "?"}page_size=200${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`);
     if (!active()) return [];
@@ -72,16 +96,18 @@ function CompetitorSpecs({ item, parameters }: { item: KnowledgeItem; parameters
   })}</div>;
 }
 
-export function CategoryHome({ categoryId, categoryName, categoryPurpose = "", categoryOwner, api, onOpenWorkbench, onOpenPai, onPaiContext, onBack }: {
+export function CategoryHome({ categoryId, categoryName, categoryPurpose = "", categoryOwner, api, onOpenWorkbench, onOpenPai, onPaiContext, onBack, useCompositeHome = api === browserApi }: {
   onBack?: () => void;
   categoryId: string; categoryName: string; categoryPurpose?: string; categoryOwner?: string | null; api: Api;
   onOpenWorkbench: (bench: "products" | "knowledge", productId?: string) => void;
   onOpenPai: (context?: MaterialContext) => void; onPaiContext?: (context: MaterialContext | undefined) => void;
+  useCompositeHome?: boolean;
 }) {
   const [storedProducts, setProducts] = useState<ScopedRead<Product[]> | null>(null);
   const [storedKnowledge, setKnowledge] = useState<ScopedRead<KnowledgeItem[]> | null>(null);
   const [storedParameters, setParameters] = useState<ScopedRead<ParameterItem[]> | null>(null);
   const [storedErrors, setErrors] = useState<ScopedRead<ReadErrors> | null>(null);
+  const [storedHomeExtras, setHomeExtras] = useState<ScopedRead<CategoryHomeExtras | null> | null>(null);
   const [editing, setEditing] = useState<{ categoryId: string; api: Api; entryId: string } | null>(null);
   const [reload, setReload] = useState(0);
   const [inspection, setInspection] = useState<{ categoryId: string; api: Api; id: string } | null>(null);
@@ -89,6 +115,9 @@ export function CategoryHome({ categoryId, categoryName, categoryPurpose = "", c
   const [material, setMaterial] = useState<{ categoryId: string; api: Api; kind: MaterialKind; item: KnowledgeItem | ParameterItem | null } | null>(null);
   const inScope = (read: ScopedRead<unknown> | null) => read?.categoryId === categoryId && read.api === api && read.readVersion === reload;
   const products = inScope(storedProducts) ? storedProducts!.value : null, knowledge = inScope(storedKnowledge) ? storedKnowledge!.value : null, parameters = inScope(storedParameters) ? storedParameters!.value : null, errors: ReadErrors = inScope(storedErrors) ? storedErrors!.value : {};
+  const homeExtrasSettled = !useCompositeHome || inScope(storedHomeExtras);
+  const homeExtras = inScope(storedHomeExtras) ? storedHomeExtras!.value : null;
+  const deferChildFetch = !homeExtrasSettled;
   const editedEntryId = editing?.categoryId === categoryId && editing.api === api ? editing.entryId : null;
   const [view, setView] = useState<View>("overview");
   const [query, setQuery] = useState("");
@@ -109,15 +138,63 @@ export function CategoryHome({ categoryId, categoryName, categoryPurpose = "", c
   useEffect(() => {
     let active = true;
     const failures: ReadErrors = {};
-    void Promise.all([
-      api<Product[]>(`v1/categories/${categoryId}/products`).then(value => { if (active) setProducts({ categoryId, api, readVersion: reload, value }); }).catch(failure => { failures.products = (failure as Error).message; }),
-      readPages<KnowledgeItem>(api, `v1/categories/${categoryId}/knowledge${withdrawn ? "?status=withdrawn" : ""}`, () => active).then(value => { if (active) setKnowledge({ categoryId, api, readVersion: reload, value }); }).catch(failure => { failures.knowledge = (failure as Error).message; }),
-      readPages<ParameterItem>(api, `v1/categories/${categoryId}/parameters`, () => active).then(value => { if (active) setParameters({ categoryId, api, readVersion: reload, value }); }).catch(failure => { failures.parameters = (failure as Error).message; }),
-    ]).then(() => { if (active) setErrors({ categoryId, api, readVersion: reload, value: failures }); });
+    const knowledgeRoot = `v1/categories/${categoryId}/knowledge${withdrawn ? "?status=withdrawn" : ""}`;
+    const parametersRoot = `v1/categories/${categoryId}/parameters`;
+    void (async () => {
+      // Try the single-request composite snapshot first (collapses 7 parallel GETs into 1 RTT).
+      let snapshot: CategoryHomeSnapshot | null = null;
+      if (useCompositeHome) {
+        try {
+          const raw = await api<unknown>(`v1/categories/${categoryId}/home${withdrawn ? "?status=withdrawn" : ""}`);
+          if (isCategoryHomeSnapshot(raw, categoryId)) snapshot = raw;
+        } catch {
+          // Older servers or partial errors fall back cleanly to the individual endpoints.
+        }
+      }
+      if (!active) return;
+      if (snapshot) {
+        setHomeExtras({
+          categoryId, api, readVersion: reload,
+          value: { metadata: snapshot.metadata ?? null, members: snapshot.members ?? null, xiaopai_access: snapshot.xiaopai_access ?? null, scope_notes: snapshot.scope_notes ?? null },
+        });
+        setProducts({ categoryId, api, readVersion: reload, value: snapshot.products });
+        if (!snapshot.knowledge.next_cursor) {
+          setKnowledge({ categoryId, api, readVersion: reload, value: snapshot.knowledge.items });
+        }
+        if (!snapshot.parameters.next_cursor) {
+          setParameters({ categoryId, api, readVersion: reload, value: snapshot.parameters.items });
+        }
+        const extraPages: Promise<unknown>[] = [];
+        if (snapshot.knowledge.next_cursor) {
+          extraPages.push(
+            readPages<KnowledgeItem>(api, knowledgeRoot, () => active, snapshot.knowledge)
+              .then(value => { if (active) setKnowledge({ categoryId, api, readVersion: reload, value }); })
+              .catch(failure => { failures.knowledge = (failure as Error).message; }),
+          );
+        }
+        if (snapshot.parameters.next_cursor) {
+          extraPages.push(
+            readPages<ParameterItem>(api, parametersRoot, () => active, snapshot.parameters)
+              .then(value => { if (active) setParameters({ categoryId, api, readVersion: reload, value }); })
+              .catch(failure => { failures.parameters = (failure as Error).message; }),
+          );
+        }
+        if (extraPages.length) await Promise.all(extraPages);
+        if (active) setErrors({ categoryId, api, readVersion: reload, value: failures });
+        return;
+      }
+      setHomeExtras({ categoryId, api, readVersion: reload, value: null });
+      await Promise.all([
+        api<Product[]>(`v1/categories/${categoryId}/products`).then(value => { if (active) setProducts({ categoryId, api, readVersion: reload, value }); }).catch(failure => { failures.products = (failure as Error).message; }),
+        readPages<KnowledgeItem>(api, knowledgeRoot, () => active).then(value => { if (active) setKnowledge({ categoryId, api, readVersion: reload, value }); }).catch(failure => { failures.knowledge = (failure as Error).message; }),
+        readPages<ParameterItem>(api, parametersRoot, () => active).then(value => { if (active) setParameters({ categoryId, api, readVersion: reload, value }); }).catch(failure => { failures.parameters = (failure as Error).message; }),
+      ]);
+      if (active) setErrors({ categoryId, api, readVersion: reload, value: failures });
+    })();
     return () => { active = false; };
-  }, [api, categoryId, reload, withdrawn]);
+  }, [api, categoryId, reload, withdrawn, useCompositeHome]);
 
-  function refresh() { clearBrowserReadCache(); setProducts(null); setKnowledge(null); setParameters(null); setErrors(null); setReload(value => value + 1); }
+  function refresh() { clearBrowserReadCache(); setProducts(null); setKnowledge(null); setParameters(null); setErrors(null); setHomeExtras(null); setReload(value => value + 1); }
   const activeView = views.find(item => item.id === view)!;
   const relevant = knowledge?.filter(item => item.kind === view && JSON.stringify(item.content).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())) ?? [];
   const boundary = knowledge?.find(item => item.kind === "boundary" && item.status === "active");
@@ -177,7 +254,7 @@ export function CategoryHome({ categoryId, categoryName, categoryPurpose = "", c
   return <div className={styles.page}>
     {onBack && <button type="button" className={styles.back} onClick={onBack}><ArrowLeft size={13} aria-hidden="true"/>全部品类</button>}
     <header className={styles.categoryHead}>
-      <div className={styles.title}><div className={styles.titleLine}><h1>{categoryName}</h1><CategoryMetadataEditor key={categoryId} categoryId={categoryId} api={api} iconOnly/></div><p>{categoryPurpose || (boundary ? text(boundary.content.definition) : errors.knowledge ? "品类资料暂不可读" : knowledge === null ? "正在读取品类资料…" : "主要场景尚未填写")}</p></div>
+      <div className={styles.title}><div className={styles.titleLine}><h1>{categoryName}</h1><CategoryMetadataEditor key={`${categoryId}:${reload}`} categoryId={categoryId} api={api} iconOnly initialData={homeExtras?.metadata} deferFetch={deferChildFetch}/></div><p>{categoryPurpose || (boundary ? text(boundary.content.definition) : errors.knowledge ? "品类资料暂不可读" : knowledge === null ? "正在读取品类资料…" : "主要场景尚未填写")}</p></div>
       <div className={styles.actions}><Button variant="ghost" size="sm" onClick={() => setFinding(true)}>查看提案</Button><Button variant="outline" size="sm" onClick={createProposal}>手动新建提案</Button><Button size="sm" onClick={prepareProposal} title="打开小Pai，带上本品类资料起草；发送前你可以改提示"><Sparkle aria-hidden="true"/>让小Pai 起草提案</Button></div>
     </header>
     <div className={styles.tabs} role="group" aria-label="品类知识视图">{views.map(item => <button type="button" key={item.id} aria-pressed={view === item.id} aria-controls={panelId} onClick={() => { setView(item.id); setQuery(""); }}>{item.label}</button>)}<button type="button" className={styles.refresh} onClick={refresh} aria-label="刷新品类资料" title="刷新品类资料"><ArrowClockwise size={14} aria-hidden="true"/></button></div>
@@ -200,12 +277,12 @@ export function CategoryHome({ categoryId, categoryName, categoryPurpose = "", c
             <span className="workspace-row-meta"><ArrowRight size={13} aria-hidden="true"/></span>
           </button></li>)}</ul> : <p className={styles.quiet}>还没有型号。</p>}
         </section>
-        <div className={styles.overviewMemo}><ScopeNotesSection key={categoryId} categoryId={categoryId} anchor={{ kind: "category", id: categoryId }}/></div>
+        <div className={styles.overviewMemo}><ScopeNotesSection key={`${categoryId}:${reload}`} categoryId={categoryId} anchor={{ kind: "category", id: categoryId }} initialView={homeExtras?.scope_notes} deferFetch={deferChildFetch}/></div>
       </div>
       <aside className={styles.side} aria-label="品类属性">
         <Prop label="负责人">{categoryOwner ? <Person name={categoryOwner}/> : <span className={styles.muted}>待确认</span>}</Prop>
-        <Prop label="成员"><CategoryMembersRow key={`members:${categoryId}`} categoryId={categoryId} api={api}/></Prop>
-        <Prop label="小Pai"><XiaopaiAccessRow key={`${categoryId}:${accessVersion}`} categoryId={categoryId} api={api} onChange={setXiaopaiAccess}/></Prop>
+        <Prop label="成员"><CategoryMembersRow key={`members:${categoryId}:${reload}`} categoryId={categoryId} api={api} initialData={homeExtras?.members} deferFetch={deferChildFetch}/></Prop>
+        <Prop label="小Pai"><XiaopaiAccessRow key={`${categoryId}:${reload}:${accessVersion}`} categoryId={categoryId} api={api} onChange={setXiaopaiAccess} initialData={homeExtras?.xiaopai_access} deferFetch={deferChildFetch}/></Prop>
         {grantError && <p role="alert" className="text-xs text-destructive">{grantError}</p>}
         <p className={styles.sideNote}>客户原件仅留在各自提案里。</p>
       </aside>

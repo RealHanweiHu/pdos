@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import type { browserApi } from "@/lib/browser-api";
 import styles from "./category-home.module.css";
 
-type Metadata = {
+export type CategoryMetadataReading = {
   id: string;
   name: string;
   purpose: string;
@@ -24,13 +24,17 @@ export function CategoryMetadataEditor({
   api,
   embedded = false,
   iconOnly = false,
+  initialData,
+  deferFetch = false,
 }: {
   categoryId: string;
   api: typeof browserApi;
   embedded?: boolean;
   iconOnly?: boolean;
+  initialData?: CategoryMetadataReading | null;
+  deferFetch?: boolean;
 }) {
-  const [data, setData] = useState<Metadata | null>(null);
+  const [fetchedData, setData] = useState<CategoryMetadataReading | null>(null);
   const [draft, setDraft] = useState<{ name: string; purpose: string } | null>(
     null,
   );
@@ -40,6 +44,8 @@ export function CategoryMetadataEditor({
   const [notice, setNotice] = useState("");
   const [reload, setReload] = useState(0);
   const [pending, setPending] = useState<Request | null>(null);
+  const hasInitial = reload === 0 && initialData?.id === categoryId;
+  const data = fetchedData ?? (hasInitial ? initialData : null);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (open) dialog.current?.showModal();
@@ -54,8 +60,9 @@ export function CategoryMetadataEditor({
     };
   }, []);
   useEffect(() => {
+    if (reload === 0 && (hasInitial || deferFetch)) return;
     let active = true;
-    void api<Metadata>(`v1/categories/${categoryId}/metadata`)
+    void api<CategoryMetadataReading>(`v1/categories/${categoryId}/metadata`)
       .then((value) => {
         if (value.id !== categoryId) throw new Error("品类范围无法核对。");
         if (active) {
@@ -81,7 +88,7 @@ export function CategoryMetadataEditor({
     return () => {
       active = false;
     };
-  }, [api, categoryId, reload, embedded]);
+  }, [api, categoryId, reload, embedded, hasInitial, deferFetch]);
   async function save() {
     if (!data || !draft || lock.current) return;
     lock.current = true;

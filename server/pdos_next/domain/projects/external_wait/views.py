@@ -68,18 +68,58 @@ def workspace(s, ctx, pid, project_id):
     product = require_access(s, ctx, pid)
     project = owner.project(s, ctx, pid, project_id)
     at = now()
-    waits = []
-    for pointer in s.scalars(
-        select(ExternalWaitCurrent)
-        .where(
-            ExternalWaitCurrent.tenant_id == ctx.tenant_id,
-            ExternalWaitCurrent.category_id == ctx.category_id,
-            ExternalWaitCurrent.product_id == pid,
-            ExternalWaitCurrent.project_id == project_id,
+    pointers = list(
+        s.scalars(
+            select(ExternalWaitCurrent)
+            .where(
+                ExternalWaitCurrent.tenant_id == ctx.tenant_id,
+                ExternalWaitCurrent.category_id == ctx.category_id,
+                ExternalWaitCurrent.product_id == pid,
+                ExternalWaitCurrent.project_id == project_id,
+            )
+            .order_by(ExternalWaitCurrent.created_at, ExternalWaitCurrent.id)
         )
-        .order_by(ExternalWaitCurrent.created_at, ExternalWaitCurrent.id)
-    ):
-        row = s.get(ExternalWaitVersion, pointer.version_id)
+    )
+    version_ids = [pointer.version_id for pointer in pointers]
+    versions_by_id = (
+        {
+            row.id: row
+            for row in s.scalars(
+                select(ExternalWaitVersion).where(
+                    ExternalWaitVersion.tenant_id == ctx.tenant_id,
+                    ExternalWaitVersion.product_id == pid,
+                    ExternalWaitVersion.id.in_(version_ids),
+                )
+            )
+        }
+        if version_ids
+        else {}
+    )
+    wait_ids = [row.wait_id for row in versions_by_id.values()]
+    history_by_wait: dict = {}
+    if wait_ids:
+        for v in s.execute(
+            select(
+                ExternalWaitVersion.id,
+                ExternalWaitVersion.wait_id,
+                ExternalWaitVersion.revision,
+                ExternalWaitVersion.action,
+                ExternalWaitVersion.state,
+                ExternalWaitVersion.actor_id,
+                ExternalWaitVersion.created_at,
+                ExternalWaitVersion.receipt_id,
+            )
+            .where(
+                ExternalWaitVersion.tenant_id == ctx.tenant_id,
+                ExternalWaitVersion.product_id == pid,
+                ExternalWaitVersion.wait_id.in_(wait_ids),
+            )
+            .order_by(ExternalWaitVersion.wait_id, ExternalWaitVersion.revision)
+        ).all():
+            history_by_wait.setdefault(v.wait_id, []).append(v)
+    waits = []
+    for pointer in pointers:
+        row = versions_by_id.get(pointer.version_id)
         snapshot = owner.retained(s, ctx, pid, row)
         calendar, label, unavailable = None, None, False
         if snapshot.calendar:
@@ -98,17 +138,7 @@ def workspace(s, ctx, pid, project_id):
                 }:
                     raise
                 unavailable = True
-        history = list(
-            s.scalars(
-                select(ExternalWaitVersion)
-                .where(
-                    ExternalWaitVersion.tenant_id == ctx.tenant_id,
-                    ExternalWaitVersion.product_id == pid,
-                    ExternalWaitVersion.wait_id == row.wait_id,
-                )
-                .order_by(ExternalWaitVersion.revision)
-            )
-        )
+        history = history_by_wait.get(row.wait_id, ())
         waits.append(
             {
                 **snapshot.model_dump(mode="json"),

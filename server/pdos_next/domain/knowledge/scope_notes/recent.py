@@ -60,13 +60,43 @@ def activity(s, ctx, anchor, *, as_of):
         return product_activity(s, ctx, anchor, as_of=as_of)
     if anchor["kind"] != "project":
         return []
-    from pdos_next.domain.projects.activity import activity_item, activity_records
+    from sqlalchemy import or_
 
-    records = activity_records(ctx, anchor["product_id"], anchor["id"], include_runs=False)
-    rows = s.execute(
-        select(records).where(records.c.recorded_at <= as_of)
-        .order_by(records.c.recorded_at.desc(), records.c.id.desc()).limit(ACTIVITY_LINES)
-    ).mappings().all()
+    from pdos_next.core.models import Receipt
+    from pdos_next.domain.projects.activity import (
+        activity_item,
+        activity_records,
+        hydrate_activity_people,
+        written_activity_operations,
+    )
+
+    ops = written_activity_operations(s, ctx, anchor["product_id"], watermark=as_of)
+    if not ops:
+        return []
+    records = activity_records(
+        ctx,
+        anchor["product_id"],
+        anchor["id"],
+        receipt_filter=(
+            or_(Receipt.product_id == anchor["product_id"], Receipt.product_id.is_(None)),
+            Receipt.created_at <= as_of,
+        ),
+        operations=ops,
+        include_runs=False,
+        include_people=False,
+    )
+    rows = hydrate_activity_people(
+        s,
+        ctx,
+        s.execute(
+            select(records)
+            .where(records.c.recorded_at <= as_of)
+            .order_by(records.c.recorded_at.desc(), records.c.id.desc())
+            .limit(ACTIVITY_LINES)
+        )
+        .mappings()
+        .all(),
+    )
     lines = []
     for row in rows:
         item = activity_item(row)

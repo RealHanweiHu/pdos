@@ -213,6 +213,8 @@ class WorkTaskCurrent(_Scope, Base):
     __table_args__ = (
         *_scope(),
         UniqueConstraint("tenant_id", "product_id", "task_id"),
+        Index("ix_work_task_currents_tenant_state", "tenant_id", "state"),
+        Index("ix_work_task_currents_tenant_project", "tenant_id", "project_id"),
         _fk(
             (*BINDING, "task_id", "version_id", "revision"),
             TASK,
@@ -293,6 +295,8 @@ class WorkCommitmentCurrent(_Scope, Base):
     __table_args__ = (
         *_scope(),
         UniqueConstraint("tenant_id", "product_id", "task_id", "promisor_id", "recipient_id"),
+        Index("ix_work_commitment_currents_tenant_promisor", "tenant_id", "promisor_id"),
+        Index("ix_work_commitment_currents_tenant_recipient", "tenant_id", "recipient_id"),
         _fk(
             (
                 *BINDING,
@@ -327,5 +331,12 @@ class ProjectStatusUpdate(_Fact, Base):
         ),
         CheckConstraint(
             "length(fact_summary)>0 AND length(next_steps)>0 AND jsonb_typeof(task_refs)='array'"
+        ),
+        Index(
+            "ix_project_status_updates_project_created",
+            "tenant_id",
+            "project_id",
+            "created_at",
+            "id",
         ),
     )

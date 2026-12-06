@@ -28,11 +28,65 @@ def workspace(s, ctx, pid, project_id=None):
                 FieldFeedbackCurrent.project_id.is_(None),
             )
         )
+    pointers = list(
+        s.scalars(
+            query.order_by(FieldFeedbackCurrent.created_at.desc(), FieldFeedbackCurrent.id).limit(
+                50
+            )
+        )
+    )
+    version_ids = [pointer.version_id for pointer in pointers]
+    versions_by_id = (
+        {
+            ver.id: ver
+            for ver in s.scalars(
+                select(FieldFeedbackVersion).where(
+                    FieldFeedbackVersion.tenant_id == ctx.tenant_id,
+                    FieldFeedbackVersion.category_id == ctx.category_id,
+                    FieldFeedbackVersion.id.in_(version_ids),
+                )
+            )
+        }
+        if version_ids
+        else {}
+    )
+    feedback_ids = [ver.feedback_id for ver in versions_by_id.values()]
+    history_by_feedback: dict = {}
+    responses_by_feedback: dict = {}
+    if feedback_ids:
+        for version in s.execute(
+            select(
+                FieldFeedbackVersion.id,
+                FieldFeedbackVersion.feedback_id,
+                FieldFeedbackVersion.revision,
+                FieldFeedbackVersion.receipt_id,
+                FieldFeedbackVersion.created_at,
+            )
+            .where(
+                FieldFeedbackVersion.tenant_id == ctx.tenant_id,
+                FieldFeedbackVersion.category_id == ctx.category_id,
+                FieldFeedbackVersion.feedback_id.in_(feedback_ids),
+            )
+            .order_by(FieldFeedbackVersion.feedback_id, FieldFeedbackVersion.revision)
+        ).all():
+            history_by_feedback.setdefault(version.feedback_id, []).append(version)
+        for response in s.scalars(
+            select(FieldResponseRecord)
+            .where(
+                FieldResponseRecord.tenant_id == ctx.tenant_id,
+                FieldResponseRecord.category_id == ctx.category_id,
+                FieldResponseRecord.feedback_id.in_(feedback_ids),
+            )
+            .order_by(
+                FieldResponseRecord.feedback_id,
+                FieldResponseRecord.created_at,
+                FieldResponseRecord.id,
+            )
+        ):
+            responses_by_feedback.setdefault(response.feedback_id, []).append(response)
     feedbacks = []
-    for pointer in s.scalars(
-        query.order_by(FieldFeedbackCurrent.created_at.desc(), FieldFeedbackCurrent.id).limit(50)
-    ):
-        row = owner.retained(s, ctx, s.get(FieldFeedbackVersion, pointer.version_id))
+    for pointer in pointers:
+        row = owner.retained(s, ctx, versions_by_id.get(pointer.version_id))
         value = owner.view(s, ctx, row)
         value["history"] = [
             {
@@ -41,15 +95,7 @@ def workspace(s, ctx, pid, project_id=None):
                 "receipt_id": str(version.receipt_id),
                 "created_at": version.created_at.isoformat(),
             }
-            for version in s.scalars(
-                select(FieldFeedbackVersion)
-                .where(
-                    FieldFeedbackVersion.tenant_id == ctx.tenant_id,
-                    FieldFeedbackVersion.category_id == ctx.category_id,
-                    FieldFeedbackVersion.feedback_id == row.feedback_id,
-                )
-                .order_by(FieldFeedbackVersion.revision)
-            )
+            for version in history_by_feedback.get(row.feedback_id, ())
         ]
         value["responses"] = [
             {
@@ -60,15 +106,7 @@ def workspace(s, ctx, pid, project_id=None):
                 "visibility": response.visibility,
                 "created_at": response.created_at.isoformat(),
             }
-            for response in s.scalars(
-                select(FieldResponseRecord)
-                .where(
-                    FieldResponseRecord.tenant_id == ctx.tenant_id,
-                    FieldResponseRecord.category_id == ctx.category_id,
-                    FieldResponseRecord.feedback_id == row.feedback_id,
-                )
-                .order_by(FieldResponseRecord.created_at, FieldResponseRecord.id)
-            )
+            for response in responses_by_feedback.get(row.feedback_id, ())
         ]
         feedbacks.append(value)
     choices = {}

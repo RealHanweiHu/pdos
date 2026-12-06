@@ -86,31 +86,84 @@ def workspace(s, ctx, pid, project_id):
         and not ctx.agent_run_id
         and not ctx.run_id
     )
-    rows = []
-    for promise in s.scalars(
-        select(WorkCommitmentVersion)
-        .where(
-            WorkCommitmentVersion.tenant_id == ctx.tenant_id,
-            WorkCommitmentVersion.product_id == pid,
-            WorkCommitmentVersion.project_id == project_id,
+    promises = list(
+        s.scalars(
+            select(WorkCommitmentVersion)
+            .where(
+                WorkCommitmentVersion.tenant_id == ctx.tenant_id,
+                WorkCommitmentVersion.product_id == pid,
+                WorkCommitmentVersion.project_id == project_id,
+            )
+            .order_by(WorkCommitmentVersion.created_at, WorkCommitmentVersion.id)
         )
-        .order_by(WorkCommitmentVersion.created_at, WorkCommitmentVersion.id)
-    ):
+    )
+    promise_ids = [p.id for p in promises]
+    task_ids = {p.task_id for p in promises}
+    review_pointers = (
+        {
+            ptr.commitment_id: ptr
+            for ptr in s.scalars(
+                select(WorkCommitmentReviewCurrent).where(
+                    WorkCommitmentReviewCurrent.tenant_id == ctx.tenant_id,
+                    WorkCommitmentReviewCurrent.product_id == pid,
+                    WorkCommitmentReviewCurrent.commitment_id.in_(promise_ids),
+                )
+            )
+        }
+        if promise_ids
+        else {}
+    )
+    reviews_by_promise: dict = {}
+    if promise_ids:
+        for rev in s.scalars(
+            select(WorkCommitmentReview)
+            .where(
+                WorkCommitmentReview.tenant_id == ctx.tenant_id,
+                WorkCommitmentReview.product_id == pid,
+                WorkCommitmentReview.commitment_id.in_(promise_ids),
+            )
+            .order_by(WorkCommitmentReview.commitment_id, WorkCommitmentReview.revision)
+        ):
+            reviews_by_promise.setdefault(rev.commitment_id, []).append(rev)
+    submits_by_task: dict = {}
+    assigns_by_task: dict = {}
+    if task_ids:
+        for ver in s.scalars(
+            select(WorkTaskVersion)
+            .where(
+                WorkTaskVersion.tenant_id == ctx.tenant_id,
+                WorkTaskVersion.product_id == pid,
+                WorkTaskVersion.project_id == project_id,
+                WorkTaskVersion.task_id.in_(task_ids),
+                WorkTaskVersion.action.in_(("submit", "assign")),
+            )
+            .order_by(WorkTaskVersion.task_id, WorkTaskVersion.revision)
+        ):
+            if ver.action == "submit":
+                submits_by_task.setdefault(ver.task_id, []).append(ver)
+            else:
+                assigns_by_task.setdefault(ver.task_id, []).append(ver)
+
+    from pdos_next.domain.projects.work.reassignment import release_from_history
+
+    task_cache: dict = {}
+    rows = []
+    for promise in promises:
         owner.retained(s, ctx, pid, promise)
-        task, snapshot, _ = owner.task(s, ctx, pid, promise.task_id)
+        cached = task_cache.get(promise.task_id)
+        if cached is None:
+            cached = owner.task(s, ctx, pid, promise.task_id)
+            task_cache[promise.task_id] = cached
+        task, snapshot, _ = cached
         submission = None
         if snapshot.submission:
-            submitted = s.scalar(
-                select(WorkTaskVersion)
-                .where(
-                    WorkTaskVersion.tenant_id == ctx.tenant_id,
-                    WorkTaskVersion.product_id == pid,
-                    WorkTaskVersion.task_id == promise.task_id,
-                    WorkTaskVersion.action == "submit",
-                    WorkTaskVersion.body["submission"] == task.body["submission"],
-                )
-                .order_by(WorkTaskVersion.revision.desc())
-                .limit(1)
+            submitted = next(
+                (
+                    ver
+                    for ver in reversed(submits_by_task.get(promise.task_id, ()))
+                    if ver.body.get("submission") == task.body.get("submission")
+                ),
+                None,
             )
             if submitted:
                 owner.retained(s, ctx, pid, submitted)
@@ -122,7 +175,15 @@ def workspace(s, ctx, pid, project_id):
                     "results": [result.model_dump(mode="json") for result in fixed.results],
                     "time": fixed.time.model_dump(mode="json"),
                 }
-        state = fulfillment(s, ctx, pid, promise.id)
+        pointer = review_pointers.get(promise.id)
+        history = [retained(s, ctx, pid, row) for row in reviews_by_promise.get(promise.id, ())]
+        current = next((row for row in history if pointer and row.id == pointer.version_id), None)
+        state = {
+            "state": current.state if current else "open",
+            "revision": current.revision if current else 0,
+            "review": review_view(current) if current else None,
+            "history": [review_view(row) for row in history],
+        }
         source_refs = {
             (ref["id"], ref["revision"], ref["position"]): ref
             for ref in [*promise.sources, *task.sources]
@@ -132,9 +193,7 @@ def workspace(s, ctx, pid, project_id):
                 for ref in result["sources"]:
                     source_refs[(ref["id"], ref["revision"], ref["position"])] = ref
         recorded = commitment_view(promise, promise.id in current_ids)
-        from pdos_next.domain.projects.work.reassignment import release
-
-        reassigned = release(s, promise)
+        reassigned = release_from_history(assigns_by_task.get(promise.task_id, ()), promise)
         if snapshot.cancellation and promise.id in current_ids and state["state"] != "fulfilled":
             recorded.update(
                 status="released_by_cancellation",

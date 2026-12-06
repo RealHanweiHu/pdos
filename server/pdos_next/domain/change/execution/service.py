@@ -1178,18 +1178,26 @@ def prepare_capture(s, ctx, product_id, input: GraphCaptureInput):
 
 
 def _history_sources(s, ctx, pid, reads):
-    from pdos_next.originals.security import source_status
+    from pdos_next.originals.security import preload_source_statuses, source_status
 
-    current = True
-    for read in reads:
-        source = s.scalar(
+    if not reads:
+        return True
+    artifact_ids = {UUID(read["artifact_id"]) for read in reads}
+    sources = {
+        row.id: row
+        for row in s.scalars(
             select(Artifact).where(
                 Artifact.tenant_id == ctx.tenant_id,
                 Artifact.category_id == ctx.category_id,
                 Artifact.product_id.is_(None) | (Artifact.product_id == pid),
-                Artifact.id == UUID(read["artifact_id"]),
+                Artifact.id.in_(artifact_ids),
             )
         )
+    }
+    preload_source_statuses(s, sources.values())
+    current = True
+    for read in reads:
+        source = sources.get(UUID(read["artifact_id"]))
         if source is None or (
             source.visibility == "private" and source.owner_id != ctx.requester_id
         ):

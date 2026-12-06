@@ -15,19 +15,24 @@ export type XiaopaiAccess = {
  * 小Pai 在本品类的授权（确认稿 P125）。授予与收回都是品类负责人本人的具名决定（T2），
  * 这里只在本人点第二次确认后提交；其他成员只看状态。
  */
-export function XiaopaiAccessRow({ categoryId, api, onChange }: { categoryId: string; api: Api; onChange?: (access: XiaopaiAccess) => void }) {
-  const [access, setAccess] = useState<XiaopaiAccess | null>(null);
+export function XiaopaiAccessRow({ categoryId, api, onChange, initialData, deferFetch = false }: { categoryId: string; api: Api; onChange?: (access: XiaopaiAccess) => void; initialData?: XiaopaiAccess | null; deferFetch?: boolean }) {
+  const [fetchedAccess, setAccess] = useState<XiaopaiAccess | null>(null);
   const [failed, setFailed] = useState("");
   const [confirmingRevoke, setConfirmingRevoke] = useState(false);
   const [busy, setBusy] = useState(false);
   const [version, setVersion] = useState(0);
+  const access = fetchedAccess ?? (version === 0 ? initialData ?? null : null);
   useEffect(() => {
+    if (version === 0) {
+      if (initialData) { onChange?.(initialData); return; }
+      if (deferFetch) return;
+    }
     let live = true;
     api<XiaopaiAccess>(`v1/categories/${categoryId}/xiaopai-access`)
       .then(value => { if (live) { setAccess(value); setFailed(""); onChange?.(value); } })
       .catch(failure => { if (live) setFailed(failure instanceof Error ? failure.message : "小Pai 授权状态暂时读不回。"); });
     return () => { live = false; };
-  }, [api, categoryId, version, onChange]);
+  }, [api, categoryId, version, onChange, initialData, deferFetch]);
 
   async function decide(grantNow: boolean) {
     if (!access?.xiaopai_id || busy) return;

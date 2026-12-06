@@ -106,13 +106,16 @@ export function readPersonalBoards(api: Api, principalId: string, options: { key
   const held = people.get(principalId);
   if (held && held.epoch === epoch && now - held.at < boardsMaxAgeMs && (options.key === undefined || options.key === held.key)) return held.read;
   const read = api<unknown>(personalBoardsPath).then(value => parsePersonalBoards(value, principalId));
-  // A deliberate re-read may have changed the numbers; anything already on screen that shows
-  // them (the sidebar badge) hears about it instead of waiting for its own next read.
-  if (options.key !== undefined) read.then(page => {
-    if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(boardsReadEvent, { detail: { principalId, page } }));
-  }, () => undefined);
   const entry = { at: now, epoch, key: options.key, read };
   people.set(principalId, entry);
+  // A deliberate re-read may have changed the numbers; anything already on screen that shows
+  // them (the sidebar badge) hears about it instead of waiting for its own next read.
+  // Only the latest active entry in the current epoch may broadcast, so an older slow response
+  // arriving out of order never overwrites a newer badge value.
+  if (options.key !== undefined) read.then(page => {
+    if (people.get(principalId) !== entry || entry.epoch !== boardsEpoch) return;
+    if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(boardsReadEvent, { detail: { principalId, page } }));
+  }, () => undefined);
   // A failed read is not kept: the next caller asks again.
   read.catch(() => { if (people.get(principalId) === entry) people.delete(principalId); });
   return read;

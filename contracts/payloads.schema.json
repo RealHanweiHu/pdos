@@ -21611,6 +21611,7 @@
           "type": "string"
         },
         "sources": {
+          "default": [],
           "items": {
             "$ref": "#/$defs/SourceRef"
           },
@@ -21618,6 +21619,7 @@
           "type": "array"
         },
         "reason": {
+          "default": "页面办理",
           "maxLength": 4000,
           "minLength": 1,
           "title": "Reason",
@@ -21679,8 +21681,6 @@
       },
       "required": [
         "project_id",
-        "sources",
-        "reason",
         "title",
         "goal",
         "outcomes"
@@ -21758,6 +21758,7 @@
           "type": "string"
         },
         "sources": {
+          "default": [],
           "items": {
             "$ref": "#/$defs/SourceRef"
           },
@@ -21765,6 +21766,7 @@
           "type": "array"
         },
         "reason": {
+          "default": "页面办理",
           "maxLength": 4000,
           "minLength": 1,
           "title": "Reason",
@@ -21811,8 +21813,6 @@
       },
       "required": [
         "project_id",
-        "sources",
-        "reason",
         "task",
         "assignee_id",
         "recipient_id"
@@ -21925,6 +21925,7 @@
           "type": "string"
         },
         "sources": {
+          "default": [],
           "items": {
             "$ref": "#/$defs/SourceRef"
           },
@@ -21932,6 +21933,7 @@
           "type": "array"
         },
         "reason": {
+          "default": "页面办理",
           "maxLength": 4000,
           "minLength": 1,
           "title": "Reason",
@@ -21968,8 +21970,6 @@
       },
       "required": [
         "project_id",
-        "sources",
-        "reason",
         "task"
       ],
       "title": "TaskAcceptPayload",
@@ -22064,6 +22064,7 @@
           "type": "string"
         },
         "sources": {
+          "default": [],
           "items": {
             "$ref": "#/$defs/SourceRef"
           },
@@ -22071,6 +22072,7 @@
           "type": "array"
         },
         "reason": {
+          "default": "页面办理",
           "maxLength": 4000,
           "minLength": 1,
           "title": "Reason",
@@ -22135,8 +22137,6 @@
       "required": [
         "original_timezone",
         "project_id",
-        "sources",
-        "reason",
         "task",
         "recipient_id",
         "outcome_keys",
@@ -22234,6 +22234,7 @@
           "type": "string"
         },
         "sources": {
+          "default": [],
           "items": {
             "$ref": "#/$defs/SourceRef"
           },
@@ -22241,6 +22242,7 @@
           "type": "array"
         },
         "reason": {
+          "default": "页面办理",
           "maxLength": 4000,
           "minLength": 1,
           "title": "Reason",
@@ -22272,8 +22274,6 @@
       "required": [
         "original_timezone",
         "project_id",
-        "sources",
-        "reason",
         "task",
         "actual_at"
       ],
@@ -22307,6 +22307,7 @@
               "type": "string"
             },
             "sources": {
+              "default": [],
               "items": {
                 "$ref": "#/$defs/SourceRef"
               },
@@ -22317,8 +22318,7 @@
           "required": [
             "key",
             "text",
-            "status",
-            "sources"
+            "status"
           ],
           "title": "Result",
           "type": "object"
@@ -22410,6 +22410,7 @@
           "type": "string"
         },
         "sources": {
+          "default": [],
           "items": {
             "$ref": "#/$defs/SourceRef"
           },
@@ -22417,6 +22418,7 @@
           "type": "array"
         },
         "reason": {
+          "default": "页面办理",
           "maxLength": 4000,
           "minLength": 1,
           "title": "Reason",
@@ -22456,8 +22458,6 @@
       "required": [
         "original_timezone",
         "project_id",
-        "sources",
-        "reason",
         "task",
         "actual_at",
         "results"
@@ -22486,6 +22486,7 @@
               "type": "string"
             },
             "reason": {
+              "default": "页面办理",
               "maxLength": 4000,
               "minLength": 1,
               "title": "Reason",
@@ -22494,8 +22495,7 @@
           },
           "required": [
             "key",
-            "decision",
-            "reason"
+            "decision"
           ],
           "title": "ReviewCheck",
           "type": "object"
@@ -22587,6 +22587,7 @@
           "type": "string"
         },
         "sources": {
+          "default": [],
           "items": {
             "$ref": "#/$defs/SourceRef"
           },
@@ -22594,6 +22595,7 @@
           "type": "array"
         },
         "reason": {
+          "default": "页面办理",
           "maxLength": 4000,
           "minLength": 1,
           "title": "Reason",
@@ -22641,8 +22643,6 @@
       "required": [
         "original_timezone",
         "project_id",
-        "sources",
-        "reason",
         "task",
         "actual_at",
         "decision",
@@ -22776,6 +22776,7 @@
           "type": "string"
         },
         "sources": {
+          "default": [],
           "items": {
             "$ref": "#/$defs/SourceRef"
           },
@@ -22783,6 +22784,7 @@
           "type": "array"
         },
         "reason": {
+          "default": "页面办理",
           "maxLength": 4000,
           "minLength": 1,
           "title": "Reason",
@@ -22910,8 +22912,6 @@
       },
       "required": [
         "project_id",
-        "sources",
-        "reason",
         "task",
         "action"
       ],
@@ -22988,14 +22988,15 @@
           "type": "string"
         },
         "sources": {
+          "default": [],
           "items": {
             "$ref": "#/$defs/SourceRef"
           },
-          "minItems": 1,
           "title": "Sources",
           "type": "array"
         },
         "reason": {
+          "default": "页面办理",
           "maxLength": 4000,
           "minLength": 1,
           "title": "Reason",
@@ -23038,8 +23039,6 @@
       },
       "required": [
         "project_id",
-        "sources",
-        "reason",
         "fact_summary",
         "next_steps"
       ],
@@ -24244,6 +24243,7 @@
               "type": "string"
             },
             "reason": {
+              "default": "页面办理",
               "maxLength": 4000,
               "minLength": 1,
               "title": "Reason",
@@ -24252,8 +24252,7 @@
           },
           "required": [
             "key",
-            "decision",
-            "reason"
+            "decision"
           ],
           "title": "ReviewCheck",
           "type": "object"
@@ -24326,6 +24325,7 @@
           "type": "string"
         },
         "sources": {
+          "default": [],
           "items": {
             "$ref": "#/$defs/SourceRef"
           },
@@ -24333,6 +24333,7 @@
           "type": "array"
         },
         "reason": {
+          "default": "页面办理",
           "maxLength": 4000,
           "minLength": 1,
           "title": "Reason",
@@ -24385,8 +24386,6 @@
       },
       "required": [
         "project_id",
-        "sources",
-        "reason",
         "commitment",
         "task",
         "submission",
@@ -24496,6 +24495,7 @@
           "type": "array"
         },
         "reason": {
+          "default": "页面办理",
           "maxLength": 4000,
           "minLength": 1,
           "title": "Reason",
@@ -24546,7 +24546,6 @@
       "required": [
         "project_id",
         "sources",
-        "reason",
         "risk",
         "current",
         "action",
@@ -27103,6 +27102,7 @@
           "type": "string"
         },
         "sources": {
+          "default": [],
           "items": {
             "$ref": "#/$defs/SourceRef"
           },
@@ -27110,6 +27110,7 @@
           "type": "array"
         },
         "reason": {
+          "default": "页面办理",
           "maxLength": 4000,
           "minLength": 1,
           "title": "Reason",
@@ -27150,8 +27151,6 @@
       },
       "required": [
         "project_id",
-        "sources",
-        "reason",
         "request_key",
         "operation",
         "change"
@@ -27229,6 +27228,7 @@
           "type": "string"
         },
         "sources": {
+          "default": [],
           "items": {
             "$ref": "#/$defs/SourceRef"
           },
@@ -27236,6 +27236,7 @@
           "type": "array"
         },
         "reason": {
+          "default": "页面办理",
           "maxLength": 4000,
           "minLength": 1,
           "title": "Reason",
@@ -27275,8 +27276,6 @@
       },
       "required": [
         "project_id",
-        "sources",
-        "reason",
         "request",
         "expected_change_revision",
         "decision"
@@ -29261,8 +29260,9 @@
           "$ref": "#/$defs/Framework"
         },
         "reason": {
+          "default": "保存品类 NPI 框架草稿",
           "maxLength": 2000,
-          "minLength": 3,
+          "minLength": 1,
           "title": "Reason",
           "type": "string"
         },
@@ -29284,8 +29284,7 @@
       "required": [
         "project_type",
         "expected_framework_revision",
-        "framework",
-        "reason"
+        "framework"
       ],
       "title": "DraftPayload",
       "type": "object"
@@ -29320,8 +29319,9 @@
           "type": "string"
         },
         "reason": {
+          "default": "发布品类 NPI 框架",
           "maxLength": 2000,
-          "minLength": 3,
+          "minLength": 1,
           "title": "Reason",
           "type": "string"
         },
@@ -29344,8 +29344,7 @@
         "project_type",
         "expected_framework_revision",
         "framework_id",
-        "action",
-        "reason"
+        "action"
       ],
       "title": "PublishPayload",
       "type": "object"

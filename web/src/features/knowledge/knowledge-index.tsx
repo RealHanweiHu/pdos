@@ -1,17 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useDeferredValue, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { ArrowClockwise, ArrowRight, BookOpen, MagnifyingGlass } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { DetailSheet } from "@/components/ui/detail-sheet";
 import { EmptyState, ListSkeleton } from "@/components/ui/list-states";
 import { StatusChip } from "@/components/ui/list-rows";
+import { clearBrowserReadCache } from "@/lib/browser-api";
 import { readKnowledgeLibrary, readKnowledgeLibraryProducts, type KnowledgeLibraryApi } from "@/features/knowledge/lib/knowledge-library";
 import type { KnowledgeCandidate, KnowledgeRule, KnowledgeView } from "@/lib/knowledge-experience";
-import { KnowledgeCandidateReading, KnowledgeLibrary, KnowledgeRuleReading } from "./knowledge-library";
+import { KnowledgeCandidateReading, KnowledgeRuleReading } from "./knowledge-library";
 import s from "../shell/organization.module.css";
 import k from "./knowledge-index.module.css";
-import { VerifiedAnswers, KnowledgeReviewReminders } from "./verified-answers";
+import { KnowledgeReviewReminders } from "./verified-answers";
+
+// Keep heavy category management and verified-answer views out of the default 已发布 chunk.
+const KnowledgeLibrary = dynamic(() => import("./knowledge-library").then(m => m.KnowledgeLibrary));
+const VerifiedAnswers = dynamic(() => import("./verified-answers").then(m => m.VerifiedAnswers));
 
 type Category = { id: string; name: string };
 type Entry = { scope: Category; product: string; data: KnowledgeView } & ({ kind: "candidate"; value: KnowledgeCandidate } | { kind: "rule"; value: KnowledgeRule });
@@ -127,22 +133,28 @@ function Index({ api, categories, principalId }: Props) {
         });
       }));
     }
-    async function read() {
-      await Promise.all(scopes.map((scope, index) => readScope(scope, index)));
+    const publish = () => {
       if (!active || unauthorized) return;
       const rows = buckets.flatMap(bucket => bucket.dropped ? [] : [...bucket.categoryRows, ...bucket.productRows.flat()]);
       setState({ api, attempt, rows, errors: collectErrors() });
+    };
+    async function read() {
+      await Promise.all(scopes.map((scope, index) => readScope(scope, index).then(() => {
+        if (scopes.length > 1) publish();
+      })));
+      publish();
     }
     void read(); return () => { active = false; };
   }, [api, principalId, categoryKey, attempt]);
+  const deferredQuery = useDeferredValue(query);
   const current = state?.api === api && state.attempt === attempt ? state : null;
   const status = (entry: Entry) => entry.kind === "candidate" ? "candidate" : ["expired", "needs_recheck"].includes(entry.value.usability.state) ? "inactive" : "published";
   const statusLabel = (entry: Entry) => entry.kind === "candidate" ? "候选" : entry.value.usability.state === "not_yet_effective" ? "尚未生效" : status(entry) === "inactive" ? (entry.value.usability.state === "expired" ? "已失效" : "需重核") : "已发布";
-  const rows = current?.rows.filter(row => status(row) === tab && (!category || row.scope.id === category) && `${row.value.title} ${row.scope.name} ${row.product}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())) ?? [];
+  const rows = current?.rows.filter(row => status(row) === tab && (!category || row.scope.id === category) && `${row.value.title} ${row.scope.name} ${row.product}`.toLocaleLowerCase().includes(deferredQuery.trim().toLocaleLowerCase())) ?? [];
   const managing = categories.find(c => c.id === manage);
-  if (managing) return <><Button variant="ghost" size="sm" onClick={() => { setManage(""); refresh(v => v + 1); }}>← 返回知识</Button><VerifiedAnswers api={api} principalId={principalId} categoryId={managing.id} categoryName={managing.name}/><KnowledgeLibrary api={api} principalId={principalId} categoryId={managing.id} categoryName={managing.name}/></>;
+  if (managing) return <><Button variant="ghost" size="sm" onClick={() => { setManage(""); clearBrowserReadCache(); refresh(v => v + 1); }}>← 返回知识</Button><VerifiedAnswers api={api} principalId={principalId} categoryId={managing.id} categoryName={managing.name}/><KnowledgeLibrary api={api} principalId={principalId} categoryId={managing.id} categoryName={managing.name}/></>;
   return <section className={s.page} aria-label="知识">
-    <header className="workspace-page-heading"><div><h1>知识</h1></div><Button size="xs" variant="ghost" aria-label="刷新知识" onClick={() => { select(null); refresh(v => v + 1); }}><ArrowClockwise/></Button></header>
+    <header className="workspace-page-heading"><div><h1>知识</h1></div><Button size="xs" variant="ghost" aria-label="刷新知识" onClick={() => { select(null); clearBrowserReadCache(); refresh(v => v + 1); }}><ArrowClockwise/></Button></header>
     <KnowledgeReviewReminders api={api} categories={categories} onOpen={setManage}/>
     <div className="workspace-toolbar"><nav className="workspace-view-tabs" aria-label="知识状态">{[["answers","核实答案"],["published","已发布"],["candidate","候选"],["inactive","已失效"]].map(([id,label]) => <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}</nav><div className="workspace-toolbar-controls"><select aria-label="筛选知识品类" value={category} onChange={e => setCategory(e.target.value)}><option value="">所有品类</option>{categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select><label className="workspace-toolbar-search"><MagnifyingGlass size={14} aria-hidden="true"/><input type="search" aria-label="搜索知识" placeholder="搜索知识…" value={query} onChange={e => setQuery(e.target.value)}/></label></div></div>
     {tab === "answers" ? <>{categories.filter(scope => !category || scope.id === category).map(scope => <VerifiedAnswers key={scope.id} api={api} categoryId={scope.id} categoryName={scope.name} principalId={principalId} query={query}/>)}</> : <>{!current ? <ListSkeleton label="正在读取知识…" rows={4}/> : <>{current.errors.length > 0 && <div className={s.notice} role="status">{current.errors.join(" ")}<Button variant="ghost" size="xs" onClick={() => refresh(v => v + 1)}>重新读取</Button></div>}{rows.length > 0 && <ul className="workspace-rows" aria-label="知识列表">{rows.map(row => <li key={`${row.kind}:${row.value.id}`}><button type="button" className="workspace-row" onClick={() => select(row)}>

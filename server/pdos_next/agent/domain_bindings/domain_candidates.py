@@ -451,7 +451,7 @@ def read(session, ctx, run, *, after=0, page_size=50):
     }
 
 
-def project_rows(session, ctx, run, page):
+def project_rows(session, ctx, run, page, *, preloaded=None):
     """Share native current-state/receipt checks with readonly work-state metadata."""
     require_access(session, ctx, run.product_id)
     if run.requester_id != ctx.requester_id or run.category_id != ctx.category_id:
@@ -475,16 +475,26 @@ def project_rows(session, ctx, run, page):
             GENERIC_KIND,
         }
     ]
-    candidates = {
-        row.id: row
-        for row in session.scalars(
-            select(PreparedCandidate).where(
-                PreparedCandidate.tenant_id == ctx.tenant_id,
-                PreparedCandidate.run_id == run.id,
-                PreparedCandidate.id.in_(identities),
+    if preloaded is not None:
+        all_candidates = preloaded.get("candidates", {})
+        candidates = {
+            cid: row
+            for cid in identities
+            if (row := all_candidates.get(cid)) is not None and row.run_id == run.id
+        }
+    elif identities:
+        candidates = {
+            row.id: row
+            for row in session.scalars(
+                select(PreparedCandidate).where(
+                    PreparedCandidate.tenant_id == ctx.tenant_id,
+                    PreparedCandidate.run_id == run.id,
+                    PreparedCandidate.id.in_(identities),
+                )
             )
-        )
-    }
+        }
+    else:
+        candidates = {}
     commands = {
         event.id: (
             _snapshot_bound(event, run)
@@ -508,25 +518,47 @@ def project_rows(session, ctx, run, page):
         and isinstance(event.body["command"].get("idempotency_key"), str)
     ]
     all_keys = [*(cmd.idempotency_key for cmd in commands.values() if cmd), *generic_keys]
-    keys = {
-        row.key: row
-        for row in session.scalars(
-            select(RequestKey).where(
-                RequestKey.tenant_id == ctx.tenant_id,
-                RequestKey.actor_id == ctx.actor_id,
-                RequestKey.key.in_(all_keys),
+    if preloaded is not None:
+        all_request_keys = preloaded.get("keys", {})
+        all_receipts = preloaded.get("receipts", {})
+        keys = {
+            k: row
+            for k in all_keys
+            if (row := all_request_keys.get(k)) is not None
+        }
+        receipts = {
+            key.receipt_id: row
+            for key in keys.values()
+            if (row := all_receipts.get(key.receipt_id)) is not None
+        }
+    elif all_keys:
+        keys = {
+            row.key: row
+            for row in session.scalars(
+                select(RequestKey).where(
+                    RequestKey.tenant_id == ctx.tenant_id,
+                    RequestKey.actor_id == ctx.actor_id,
+                    RequestKey.key.in_(all_keys),
+                )
             )
+        }
+        receipt_ids = [key.receipt_id for key in keys.values()]
+        receipts = (
+            {
+                row.id: row
+                for row in session.scalars(
+                    select(Receipt).where(
+                        Receipt.tenant_id == ctx.tenant_id,
+                        Receipt.id.in_(receipt_ids),
+                    )
+                )
+            }
+            if receipt_ids
+            else {}
         )
-    }
-    receipts = {
-        row.id: row
-        for row in session.scalars(
-            select(Receipt).where(
-                Receipt.tenant_id == ctx.tenant_id,
-                Receipt.id.in_([key.receipt_id for key in keys.values()]),
-            )
-        )
-    }
+    else:
+        keys = {}
+        receipts = {}
     items = []
     for event in page:
         if event.body.get("kind") == "work_followup":

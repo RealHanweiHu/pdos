@@ -1393,6 +1393,10 @@ def list_execution(s, ctx, product_id):
             .where(model.tenant_id == ctx.tenant_id, model.product_id == product_id)
             .order_by(model.created_at, model.id)
         ).all()
+        if rows:
+            from pdos_next.originals.security import preload_read_sources
+
+            preload_read_sources(s, ctx, rows)
         for row in rows:
             try:
                 result[key].append(_view(s, ctx, product_id, row))

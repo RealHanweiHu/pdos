@@ -74,6 +74,7 @@ class Project(Row, Base):
             name="m3_project_decision_fk",
         ),
         UniqueConstraint("tenant_id", "product_id", "id"),
+        Index("ix_projects_tenant_created_id", "tenant_id", "created_at", "id"),
         product_fk(),
         ForeignKeyConstraint(["tenant_id", "owner_id"], ["principals.tenant_id", "principals.id"]),
         ForeignKeyConstraint(

@@ -92,8 +92,12 @@ def conversation(s, ctx, identity):
     return row
 
 
-def message_view(s, row):
-    person = s.get(Principal, row.sender_id)
+def message_view(s, row, senders=None):
+    person = (
+        senders.get(row.sender_id)
+        if senders is not None
+        else s.get(Principal, row.sender_id)
+    )
     return {
         "id": str(row.id),
         "sequence": row.sequence,
@@ -178,22 +182,47 @@ def send(s, ctx, identity, data):
 def list_conversations(s, ctx, cursor=None, page_size=50):
     _personal(s, ctx)
     rows, following = _page(s, ctx, Conversation, cursor=cursor, page_size=page_size)
-    items = []
-    for row in rows:
-        latest = s.scalar(
+    if not rows:
+        return {"items": [], "next_cursor": following}
+    conv_ids = [row.id for row in rows]
+    latest_by_conv = {
+        msg.conversation_id: msg
+        for msg in s.scalars(
             select(Message)
-            .where(Message.tenant_id == ctx.tenant_id, Message.conversation_id == row.id)
-            .order_by(Message.sequence.desc())
-            .limit(1)
+            .where(Message.tenant_id == ctx.tenant_id, Message.conversation_id.in_(conv_ids))
+            .distinct(Message.conversation_id)
+            .order_by(Message.conversation_id, Message.sequence.desc())
         )
-        category = s.get(Category, row.category_id)
-        people = list(
-            s.scalars(
-                select(Principal).where(
-                    Principal.tenant_id == ctx.tenant_id, Principal.id.in_(row.member_ids)
-                )
+    }
+    category_ids = {row.category_id for row in rows}
+    categories = {
+        cat.id: cat
+        for cat in s.scalars(
+            select(Category).where(
+                Category.tenant_id == ctx.tenant_id, Category.id.in_(category_ids)
             )
         )
+    }
+    person_ids = {pid for row in rows for pid in row.member_ids} | {
+        msg.sender_id for msg in latest_by_conv.values()
+    }
+    people_by_id = (
+        {
+            person.id: person
+            for person in s.scalars(
+                select(Principal).where(
+                    Principal.tenant_id == ctx.tenant_id, Principal.id.in_(person_ids)
+                )
+            )
+        }
+        if person_ids
+        else {}
+    )
+    items = []
+    for row in rows:
+        latest = latest_by_conv.get(row.id)
+        category = categories.get(row.category_id)
+        people = [people_by_id[pid] for pid in row.member_ids if pid in people_by_id]
         items.append(
             {
                 "id": str(row.id),
@@ -202,7 +231,7 @@ def list_conversations(s, ctx, cursor=None, page_size=50):
                 "category_name": category.name if category else "品类",
                 "members": [{"id": str(p.id), "name": p.name} for p in people],
                 "created_at": row.created_at.isoformat(),
-                "latest": message_view(s, latest) if latest else None,
+                "latest": message_view(s, latest, people_by_id) if latest else None,
             }
         )
     return {"items": items, "next_cursor": following}
@@ -217,9 +246,23 @@ def messages(s, ctx, identity, before=None, page_size=50):
     if before is not None:
         query = query.where(Message.sequence < before)
     rows = list(s.scalars(query.order_by(Message.sequence.desc()).limit(page_size + 1)))
+    visible = list(reversed(rows[:page_size]))
+    sender_ids = {row.sender_id for row in visible}
+    senders = (
+        {
+            person.id: person
+            for person in s.scalars(
+                select(Principal).where(
+                    Principal.tenant_id == ctx.tenant_id, Principal.id.in_(sender_ids)
+                )
+            )
+        }
+        if sender_ids
+        else {}
+    )
     return {
         "conversation_id": str(target.id),
-        "items": [message_view(s, row) for row in reversed(rows[:page_size])],
+        "items": [message_view(s, row, senders) for row in visible],
         "next_before": rows[page_size - 1].sequence if len(rows) > page_size else None,
     }
 

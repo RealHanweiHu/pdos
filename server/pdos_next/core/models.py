@@ -324,6 +324,7 @@ class Grant(Row, Base):
     access_epoch: Mapped[int] = mapped_column(Integer, default=1)
     __table_args__ = (
         UniqueConstraint("tenant_id", "category_id", "principal_id"),
+        Index("ix_grants_tenant_principal", "tenant_id", "principal_id"),
         ForeignKeyConstraint(
             ["tenant_id", "category_id"], ["categories.tenant_id", "categories.id"]
         ),
@@ -656,6 +657,13 @@ class Receipt(Row, Base):
             "subject_id",
             "created_at",
         ),
+        Index(
+            "ix_action_receipts_category_product_created",
+            "tenant_id",
+            "category_id",
+            "product_id",
+            "created_at",
+        ),
     )
 
 
@@ -715,6 +723,7 @@ class Outbox(Row, Base):
             name="ck_outbox_events_tenant_model",
         ),
         UniqueConstraint("tenant_id", "id"),
+        Index("ix_outbox_events_category_receipt", "tenant_id", "category_id", "receipt_id"),
         ForeignKeyConstraint(
             ["tenant_id", "receipt_id"],
             ["action_receipts.tenant_id", "action_receipts.id"],

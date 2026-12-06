@@ -53,6 +53,7 @@ function load(filename) {
   if (modules.has(filename)) return modules.get(filename).exports;
   const loaded = new Module(filename); modules.set(filename, loaded);
   loaded.require = name => name === "react" ? react
+    : name === "next/dynamic" ? { __esModule: true, default: loader => { const m = String(loader).match(/["']([^"']+)["']/); const target = m?.[1]; if (!target) return () => null; const mod = target.startsWith("@/") ? load(path.join(webRoot, "src", target.slice(2))) : load(path.resolve(path.dirname(filename), target)); const exp = String(loader).match(/\.([A-Za-z0-9_]+)\s*\)/)?.[1]; return (exp && mod[exp]) || mod.default || Object.values(mod)[0] || (() => null); } }
     : name === "next/link" ? props => React.createElement("a", { href: props.href }, props.children)
     : name === "@phosphor-icons/react" ? new Proxy({}, { get: () => () => React.createElement("svg") })
     : name === "radix-ui" ? { Dialog: Object.fromEntries(["Root", "Portal", "Overlay", "Content", "Title", "Description"].map(key => [key, container])) }

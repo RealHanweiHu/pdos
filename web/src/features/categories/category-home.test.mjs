@@ -27,6 +27,7 @@ function load(filename) {
   if (cache.has(filename)) return cache.get(filename).exports;
   const loaded = new Module(filename); cache.set(filename, loaded);
   loaded.require = specifier => specifier === "react" ? reactShim
+    : specifier === "next/dynamic" ? { __esModule: true, default: loader => { const m = String(loader).match(/["']([^"']+)["']/); const target = m?.[1]; if (!target) return () => null; const mod = target.startsWith("@/") ? loaded.require(target) : load(path.resolve(path.dirname(filename), target)); const name = String(loader).match(/\.([A-Za-z0-9_]+)\s*\)/)?.[1]; return (name && mod[name]) || mod.default || Object.values(mod)[0] || (() => null); } }
     : specifier === "@phosphor-icons/react" ? new Proxy({}, { get: () => () => React.createElement("svg") })
     : specifier === "@/features/categories/proposals/proposal-list" ? { ProposalList: leaf("ProposalList") }
     : specifier === "@/features/categories/preproject/category-matrix" ? { CategoryMatrix: leaf("CategoryMatrix") }

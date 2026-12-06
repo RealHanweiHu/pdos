@@ -2,6 +2,7 @@
 
 import { formatMoment } from "@/lib/format-time";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import dynamic from "next/dynamic";
 import {
   Archive,
   ArrowClockwise,
@@ -19,6 +20,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { EmptyState, ListSkeleton } from "@/components/ui/list-states";
 import { readRunActivity, type ActivityRun } from "@/lib/portfolio-reads";
+import { peekPersonalBoards } from "@/features/my-work/lib/personal-boards";
 import type { browserApi } from "@/lib/browser-api";
 import { relativeTime, type NotificationView } from "@/lib/notifications";
 import {
@@ -33,10 +35,12 @@ import {
   type MessagePage,
 } from "@/features/my-work/lib/inbox";
 import styles from "./inbox.module.css";
-import { PersonalSummaryInbox } from "./personal-summary-inbox";
 import { describeReminder, reminderDeadline, reminderHref, reminderWhen, useInboxReminders, type Reminder } from "./inbox-reminders";
-import { InboxFollowing } from "./inbox-following";
 import { WorkNotifications, type StreamRow } from "./work-notifications";
+
+// Keep non-default 关注 feeds out of the initial Inbox bundle.
+const PersonalSummaryInbox = dynamic(() => import("./personal-summary-inbox").then(m => m.PersonalSummaryInbox));
+const InboxFollowing = dynamic(() => import("./inbox-following").then(m => m.InboxFollowing));
 
 type Props = {
   api: typeof browserApi;
@@ -157,14 +161,31 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
       }
     }
   }, [api, clearPrivate]);
-  // 小Pai runs waiting on me sit in 需要我处理, so they are read whenever 通知 is open.
+  // 小Pai runs waiting on me sit in 需要我处理: start in parallel with load() and reuse an active boards snapshot when warm.
   useEffect(() => {
-    if (group !== "notify" || !data) return;
+    if (group !== "notify") return;
     let active = true;
-    void readRunActivity(api, true).then(rows => { if (active) setWaitingRuns(rows); })
-      .catch((e: Error) => { if (active) { setWaitingRuns([]); setError(e.message); } });
+    void (async () => {
+      try {
+        let rows: ActivityRun[] | null = null;
+        const boardsReq = peekPersonalBoards(api, principalId);
+        if (boardsReq) {
+          try {
+            const boards = await boardsReq;
+            const embedded = boards.waiting_runs as { items?: ActivityRun[]; next_cursor?: string | null } | undefined;
+            if (embedded && Array.isArray(embedded.items) && embedded.next_cursor === null) {
+              rows = embedded.items;
+            }
+          } catch { /* Fall back to dedicated run-activity read. */ }
+        }
+        if (rows === null) rows = await readRunActivity(api, true);
+        if (active) setWaitingRuns(rows);
+      } catch (e) {
+        if (active) { setWaitingRuns([]); setError((e as Error).message); }
+      }
+    })();
     return () => { active = false; };
-  }, [api, group, data]);
+  }, [api, principalId, group]);
   // Unread count for the 提及与工作 feed, read once on arrival; the feed itself stays live.
   useEffect(() => {
     let alive = true;

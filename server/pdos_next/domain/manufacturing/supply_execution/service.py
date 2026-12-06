@@ -883,17 +883,26 @@ def list_supply(s, ctx, product_id):
             .limit(101)
         ).all()
         result["has_more"] |= len(rows) > 100
-        for row in rows[:100]:
+        visible = rows[:100]
+        if visible:
+            from pdos_next.originals.security import preload_read_sources
+
+            preload_read_sources(s, ctx, visible)
+        for row in visible:
             try:
                 result[key].append(getter(s, ctx, product_id, row.id)[1])
             except DomainError as error:
                 if error.status != 403:
                     raise
                 result["unavailable_count"] += 1
+    current_by_build: dict[str, tuple] = {}
     for snapshot in result["snapshots"]:
-        pointer, current = _current(s, ctx, product_id, UUID(snapshot["build_id"]))
+        bid = snapshot["build_id"]
+        if bid not in current_by_build:
+            current_by_build[bid] = _current(s, ctx, product_id, UUID(bid))
+        pointer, current = current_by_build[bid]
         if current is not None and str(current.id) == snapshot["id"]:
-            result["current_by_build"][snapshot["build_id"]] = {
+            result["current_by_build"][bid] = {
                 "snapshot_id": str(pointer.snapshot_id),
                 "revision": pointer.snapshot_revision,
             }

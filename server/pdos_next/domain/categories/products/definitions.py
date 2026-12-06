@@ -41,6 +41,7 @@ def validate(s, ctx: "Context", command: "Command", product, payload: Definition
         from . import definition_inherit
 
         return definition_inherit.validate(s, ctx, command, product, payload)
+
     from pdos_next.core.service import require_access, source_for
 
     require_access(s, ctx, product.id, write=True, lock=True)
@@ -279,6 +280,8 @@ def difference(previous: dict, current: dict) -> list[dict]:
 
 
 def definition_view(s, ctx, row) -> dict:
+    from uuid import UUID
+
     from sqlalchemy import inspect
     from sqlalchemy.orm import Session, load_only
 
@@ -494,6 +497,8 @@ def definition_view(s, ctx, row) -> dict:
 
 
 def list_definitions(s, ctx, product_id):
+    from uuid import UUID
+
     from pdos_next.core.service import require_access
 
     require_access(s, ctx, product_id)
@@ -506,9 +511,14 @@ def list_definitions(s, ctx, product_id):
         .order_by(DefinitionRevision.revision.desc())
         .limit(101)
     ).all()
+    visible = rows[:100]
+    if visible:
+        from pdos_next.originals.security import preload_read_sources
+
+        preload_read_sources(s, ctx, visible)
     items = []
     unavailable_count = 0
-    for row in rows[:100]:
+    for row in visible:
         try:
             items.append(definition_view(s, ctx, row))
         except DomainError as error:
@@ -516,11 +526,30 @@ def list_definitions(s, ctx, product_id):
                 raise
             unavailable_count += 1
     by_id = {item["id"]: item for item in items}
+    missing_parent_ids = {
+        UUID(item["parent_definition_id"])
+        for item in items
+        if item["parent_definition_id"] and item["parent_definition_id"] not in by_id
+    }
+    parents_by_id = (
+        {
+            str(parent.id): parent
+            for parent in s.scalars(
+                select(DefinitionRevision).where(
+                    DefinitionRevision.tenant_id == ctx.tenant_id,
+                    DefinitionRevision.product_id == product_id,
+                    DefinitionRevision.id.in_(missing_parent_ids),
+                )
+            )
+        }
+        if missing_parent_ids
+        else {}
+    )
     for item in items:
         previous = by_id.get(item["parent_definition_id"])
         if previous is None and item["parent_definition_id"]:
-            parent = s.get(DefinitionRevision, item["parent_definition_id"])
-            if parent and parent.tenant_id == ctx.tenant_id and parent.product_id == product_id:
+            parent = parents_by_id.get(item["parent_definition_id"])
+            if parent is not None:
                 try:
                     previous = definition_view(s, ctx, parent)
                 except DomainError as error:

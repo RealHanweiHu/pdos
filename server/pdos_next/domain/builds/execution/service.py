@@ -813,6 +813,10 @@ def list_execution(s, ctx, product_id):
             )
             .order_by(model.created_at.desc(), model.id)
         ).all()
+        if rows:
+            from pdos_next.originals.security import preload_read_sources
+
+            preload_read_sources(s, ctx, rows)
 
         for row in rows:
             try:

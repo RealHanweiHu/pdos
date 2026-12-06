@@ -1366,18 +1366,30 @@ def list_variants(s, ctx, product_id):
         .order_by(Variant.created_at.desc())
         .limit(101)
     ).all()
-    items, unavailable = [], 0
-    for variant in rows[:100]:
-        revisions = []
-        for row in s.scalars(
+    visible = rows[:100]
+    revisions_by_variant: dict[UUID, list[VariantRevision]] = {}
+    if visible:
+        from pdos_next.originals.security import preload_read_sources
+
+        all_revs: list[VariantRevision] = []
+        for rev in s.scalars(
             select(VariantRevision)
             .where(
                 VariantRevision.tenant_id == ctx.tenant_id,
-                VariantRevision.variant_id == variant.id,
+                VariantRevision.variant_id.in_([variant.id for variant in visible]),
             )
-            .order_by(VariantRevision.revision.desc())
-            .limit(100)
+            .order_by(VariantRevision.variant_id, VariantRevision.revision.desc())
         ):
+            bucket = revisions_by_variant.setdefault(rev.variant_id, [])
+            if len(bucket) < 100:
+                bucket.append(rev)
+                all_revs.append(rev)
+        if all_revs:
+            preload_read_sources(s, ctx, all_revs)
+    items, unavailable = [], 0
+    for variant in visible:
+        revisions = []
+        for row in revisions_by_variant.get(variant.id, ()):
             try:
                 revisions.append(revision_view(s, ctx, row))
             except DomainError as error:

@@ -342,6 +342,62 @@ def view(s, original, ctx=None, store=None):
     }
 
 
+def preload_read_sources(s, ctx, rows, *, extra_ids=()):
+    """Batch-load Artifacts and their original security state into the transaction proof.
+
+    Works with any domain rows carrying ``required_source_read_set``, ``reads``, or
+    ``sources`` (lists of dicts with ``artifact_id`` or artifact ``id``). Respects RLS.
+    """
+    from pdos_next.core.request_proof import request_proof
+
+    proof = request_proof(s)
+    artifact_ids: set[UUID] = set()
+    for identity in extra_ids:
+        if identity is None:
+            continue
+        try:
+            artifact_ids.add(identity if isinstance(identity, UUID) else UUID(str(identity)))
+        except (TypeError, ValueError):
+            continue
+    for row in rows:
+        for attr in ("required_source_read_set", "reads", "sources"):
+            refs = getattr(row, attr, None)
+            if not isinstance(refs, (list, tuple)):
+                continue
+            for ref in refs:
+                if not isinstance(ref, dict):
+                    continue
+                raw = ref.get("artifact_id")
+                if raw is None and ref.get("kind", ref.get("type")) == "artifact":
+                    raw = ref.get("id")
+                if raw is None:
+                    continue
+                try:
+                    artifact_ids.add(raw if isinstance(raw, UUID) else UUID(str(raw)))
+                except (TypeError, ValueError):
+                    continue
+    missing = [aid for aid in artifact_ids if (Artifact, aid) not in proof.read_rows]
+    loaded = []
+    if missing:
+        loaded = list(
+            s.scalars(
+                select(Artifact).where(
+                    Artifact.tenant_id == ctx.tenant_id,
+                    Artifact.id.in_(missing),
+                )
+            )
+        )
+        for art in loaded:
+            proof.read_rows[(Artifact, art.id)] = art
+    all_artifacts = [
+        proof.read_rows[(Artifact, aid)]
+        for aid in artifact_ids
+        if (Artifact, aid) in proof.read_rows
+    ]
+    if all_artifacts:
+        preload_source_statuses(s, all_artifacts)
+
+
 def preload_source_statuses(s, artifacts):
     """Batch-load originals, security rows, and scan records for source_status() checks."""
     from pdos_next.core.request_proof import batch_read, request_proof

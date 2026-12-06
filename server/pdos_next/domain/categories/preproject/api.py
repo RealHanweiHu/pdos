@@ -33,6 +33,70 @@ def register_routes(app, engine, auth_dependency):
         with scope(ctx) as session:
             return read(session, ctx)
 
+    @app.get("/v1/categories/{category_id}/home")
+    def category_home_read(
+        status: str | None = "active",
+        ctx: Context = auth_dependency,
+    ):
+        """Composite read snapshot for the CategoryHome page (replaces 7 parallel GETs)."""
+        from pdos_next.core.category_members import members as read_members
+        from pdos_next.core.category_members import xiaopai_access as read_xiaopai_access
+        from pdos_next.core.clock import now as clock_now
+        from pdos_next.core.models import Grant, Product
+        from pdos_next.domain.knowledge.scope_notes.reads import listing as read_scope_notes
+        from pdos_next.errors import DomainError
+
+        from .access import fail
+        from .category_metadata import read as read_metadata
+        from .category_reads import knowledge as read_knowledge
+        from .category_reads import parameters as read_parameters
+
+        if status not in {None, "active", "withdrawn"}:
+            fail("VALIDATION_FAILED", "knowledge_status_invalid", "资料状态无效。", 422)
+
+        with scope(ctx) as session:
+            metadata_view = read_metadata(session, ctx)
+            product_rows = session.scalars(
+                select(Product)
+                .join(Grant, Grant.category_id == Product.category_id)
+                .where(
+                    Grant.principal_id == ctx.actor_id,
+                    (Grant.expires_at.is_(None) | (Grant.expires_at > clock_now())),
+                )
+                .order_by(Product.created_at)
+            ).all()
+            products_view = [
+                {
+                    "id": str(p.id),
+                    "category_id": str(p.category_id),
+                    "visibility": p.visibility,
+                    "name": p.name,
+                    "purpose": p.purpose,
+                    "revision": p.revision,
+                    "status": p.status,
+                }
+                for p in product_rows
+            ]
+            knowledge_view = read_knowledge(session, ctx, status=status, page_size=200)
+            parameters_view = read_parameters(session, ctx, page_size=200)
+            members_view = read_members(session, ctx)
+            xiaopai_view = read_xiaopai_access(session, ctx)
+            try:
+                notes_view = read_scope_notes(session, ctx, "category", ctx.category_id)
+            except DomainError:
+                notes_view = None
+            return {
+                "version": "category-home/v1",
+                "category_id": str(ctx.category_id),
+                "metadata": metadata_view,
+                "products": products_view,
+                "knowledge": knowledge_view,
+                "parameters": parameters_view,
+                "members": members_view,
+                "xiaopai_access": xiaopai_view,
+                "scope_notes": notes_view,
+            }
+
     @app.post("/v1/categories/{category_id}/metadata")
     def category_metadata_update(data: CategoryMetadata, ctx: Context = auth_dependency):
         from pdos_next.core.database import category_transaction

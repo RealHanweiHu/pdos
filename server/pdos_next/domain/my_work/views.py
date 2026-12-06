@@ -17,7 +17,9 @@ from pdos_next.core.schema_base import StrictModel
 from pdos_next.core.service import Context
 from pdos_next.domain.categories.preproject.models import ProjectOpenItem, Proposal
 from pdos_next.domain.categories.products.models import DefinitionRevision, DefinitionSource
-from pdos_next.domain.projects.governance.projection import summary as governance_summary
+from pdos_next.domain.projects.governance.projection import (
+    summaries_batch as governance_summaries_batch,
+)
 from pdos_next.domain.projects.models import (
     PlanRevision,
     Project,
@@ -341,6 +343,9 @@ def projects(session, ctx, *, cursor=None, page_size=50, project_id=None, catego
             if project_ids
             else set()
         )
+        governance_by_project = governance_summaries_batch(
+            session, ctx, rows, present_ids=governance_present
+        )
     for row, product, category, definition, refs in visible:
         if view != "full":
             entry = {
@@ -394,9 +399,7 @@ def projects(session, ctx, *, cursor=None, page_size=50, project_id=None, catego
                     "latest_status_update": updates.get(row.id),
                     "status_cadence_configured": row.id in cadences,
                     "status_update_missing": bool(cadences.get(row.id, {}).get("missing")),
-                    "governance": governance_summary(
-                        session, ctx, row, has_events=row.id in governance_present
-                    ),
+                    "governance": governance_by_project[row.id],
                     "source_status": state,
                     "definition": {
                         "id": str(definition.id),

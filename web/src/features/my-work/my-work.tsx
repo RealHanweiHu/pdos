@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { ArrowClockwise, CalendarBlank, Rows, ListBullets } from "@phosphor-icons/react";
 import { MonthCalendar, Swimlanes, type CalendarEvent, type Lane, type VizTone } from "@/components/ui/viz";
 import { OverflowMenu } from "@/components/ui/overflow-menu";
@@ -34,14 +35,16 @@ import {
 } from "@/features/my-work/lib/my-work-items";
 import { decideTarget, decisionTitle, listedRun, useRunDecisions } from "@/features/my-work/lib/run-decisions";
 import { useMemoryReview } from "@/features/my-work/lib/memory-review";
-import { MemoryReview } from "@/features/my-work/memory-review";
-import { RunDecisions } from "./run-decisions";
 import { RecentAccess } from "./recent-access";
 import { MyWorkContinue } from "./my-work-continue";
 import styles from "./my-work.module.css";
 import { HandoverItems } from "./handover-items";
 import { GettingStarted } from "./getting-started";
 import { MyWorkOverviewPanel, paiRows } from "./my-work-overview";
+
+// Keep 待我处理-only panels out of the default 总览 chunk.
+const MemoryReview = dynamic(() => import("@/features/my-work/memory-review").then(m => m.MemoryReview));
+const RunDecisions = dynamic(() => import("./run-decisions").then(m => m.RunDecisions));
 
 type Api = typeof browserApi;
 type TaskPeriod = "today" | "week" | "later";

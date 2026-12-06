@@ -12,12 +12,14 @@ from contextvars import copy_context
 from dataclasses import replace
 from uuid import UUID
 
-from sqlalchemy import String, cast, event, func, or_, select
+from sqlalchemy import String, all_, cast, event, func, literal, or_, select, text
+from sqlalchemy.dialects.postgresql import ARRAY
 
 from pdos_next.agent.session.models import AgentEvent, AgentRun
 from pdos_next.core.database import tenant_session
-from pdos_next.core.models import Category, RequestKey
-from pdos_next.domain.categories.preproject.models import Proposal
+from pdos_next.core.models import Artifact, Category, Receipt, RequestKey
+from pdos_next.core.request_proof import request_proof
+from pdos_next.domain.categories.preproject.models import PreparedCandidate, Proposal
 from pdos_next.domain.my_work.views import _heads, _personal
 from pdos_next.errors import DomainError
 
@@ -29,6 +31,12 @@ AGED_DAYS = 14
 SET_ASIDE_LIMIT = 50
 EVENT_LIMIT = 200
 CANDIDATE_TYPES = ("domain_candidate", "snapshot_candidate", "verification_candidate")
+# Literal predicate matching partial index ix_agent_run_events_candidate_decisions so
+# PostgreSQL can use the partial index even under prepared/generic query plans.
+CANDIDATE_TYPE_PREDICATE = text(
+    "agent_run_events.body->>'type' IN "
+    "('domain_candidate','snapshot_candidate','verification_candidate')"
+)
 # waiting_input without a question: reconciliation or an unavailable model, not a question.
 REVIEW_CODES = frozenset({"EXTERNAL_OUTCOME_UNKNOWN", "SOURCE_UNAVAILABLE"})
 # These candidates have their own multi-step entry; they never join a package.
@@ -65,28 +73,35 @@ def _mine(ctx):
     )
 
 
-def _undecided(ctx):
+def _undecided(ctx, known_keys=None):
     """A current-epoch candidate event whose frozen request this person has not sent yet.
 
     Only a prefilter: the projection below decides the actual state.
+    When ``known_keys`` is preloaded in the same read snapshot, pass it directly to avoid
+    evaluating the correlated ``request_keys`` RLS anti-join per run.
     """
-    return (
-        select(AgentEvent.id)
-        .where(
-            AgentEvent.tenant_id == AgentRun.tenant_id,
-            AgentEvent.run_id == AgentRun.id,
-            AgentEvent.body["type"].astext.in_(CANDIDATE_TYPES),
-            AgentEvent.body["cancel_epoch"].astext == cast(AgentRun.cancel_epoch, String),
+    conditions = [
+        AgentEvent.tenant_id == AgentRun.tenant_id,
+        AgentEvent.run_id == AgentRun.id,
+        CANDIDATE_TYPE_PREDICATE,
+        AgentEvent.body["cancel_epoch"].astext == cast(AgentRun.cancel_epoch, String),
+    ]
+    key_expr = AgentEvent.body["command"]["idempotency_key"].astext
+    if known_keys is None:
+        conditions.append(
             ~select(RequestKey.key)
             .where(
                 RequestKey.tenant_id == AgentEvent.tenant_id,
                 RequestKey.actor_id == ctx.actor_id,
-                RequestKey.key == AgentEvent.body["command"]["idempotency_key"].astext,
+                RequestKey.key == key_expr,
             )
-            .exists(),
+            .exists()
         )
-        .exists()
-    )
+    elif known_keys:
+        conditions.append(
+            or_(key_expr.is_(None), key_expr != all_(literal(known_keys, ARRAY(String))))
+        )
+    return select(AgentEvent.id).where(*conditions).exists()
 
 
 def _visible(session, ctx, run):
@@ -185,24 +200,114 @@ def _candidate_events(session, ctx, runs):
         .where(
             AgentEvent.tenant_id == ctx.tenant_id,
             AgentEvent.run_id.in_(by_run),
-            AgentEvent.body["type"].astext.in_(CANDIDATE_TYPES),
+            CANDIDATE_TYPE_PREDICATE,
         )
         .order_by(AgentEvent.run_id, AgentEvent.sequence)
     ):
         if len(by_run[row.run_id]) <= EVENT_LIMIT:
             by_run[row.run_id].append(row)
     identities = []
+    artifact_ids = set()
     for rows in by_run.values():
         for row in rows:
             try:
                 identities.append(UUID(row.body["candidate_id"]))
             except (KeyError, TypeError, ValueError):
-                continue
+                pass
+            command = row.body.get("command")
+            if isinstance(command, dict):
+                for read in command.get("source_read_set") or ():
+                    if isinstance(read, dict) and isinstance(read.get("artifact_id"), str):
+                        try:
+                            artifact_ids.add(UUID(read["artifact_id"]))
+                        except ValueError:
+                            pass
+    if artifact_ids:
+        # Warm both the pinned identity map and read_snapshot proof cache in one query
+        # so source_for() avoids per-candidate Artifact reads.
+        proof = request_proof(session)
+        for artifact in session.scalars(
+            select(Artifact).where(
+                Artifact.tenant_id == ctx.tenant_id,
+                Artifact.id.in_(artifact_ids),
+            )
+        ):
+            proof.read_rows[(Artifact, artifact.id)] = artifact
+    proposal_ids = {run.proposal_id for run in runs if run.proposal_id is not None}
+    if proposal_ids and ctx.category_id is not None:
+        session.scalars(
+            select(Proposal).where(
+                Proposal.tenant_id == ctx.tenant_id,
+                Proposal.category_id == ctx.category_id,
+                Proposal.id.in_(proposal_ids),
+            )
+        ).all()
     preload_saved_receipts(session, identities)
     return by_run
 
 
-def _group(session, ctx, run, category, events=None):
+def _preload_projection(session, ctx, runs, by_run):
+    """Batch-load PreparedCandidate, RequestKey, and Receipt once per category snapshot."""
+    run_ids = [run.id for run in runs]
+    if not run_ids:
+        return {"candidates": {}, "keys": {}, "receipts": {}}
+    candidate_ids = set()
+    idempotency_keys = set()
+    for rows in by_run.values():
+        for row in rows[:EVENT_LIMIT]:
+            try:
+                candidate_ids.add(UUID(row.body["candidate_id"]))
+            except (KeyError, TypeError, ValueError):
+                pass
+            command = row.body.get("command")
+            if isinstance(command, dict) and isinstance(command.get("idempotency_key"), str):
+                idempotency_keys.add(command["idempotency_key"])
+    candidates = (
+        {
+            row.id: row
+            for row in session.scalars(
+                select(PreparedCandidate).where(
+                    PreparedCandidate.tenant_id == ctx.tenant_id,
+                    PreparedCandidate.run_id.in_(run_ids),
+                    PreparedCandidate.id.in_(candidate_ids),
+                )
+            )
+        }
+        if candidate_ids
+        else {}
+    )
+    keys = (
+        {
+            row.key: row
+            for row in session.scalars(
+                select(RequestKey).where(
+                    RequestKey.tenant_id == ctx.tenant_id,
+                    RequestKey.actor_id == ctx.actor_id,
+                    RequestKey.key.in_(idempotency_keys),
+                )
+            )
+        }
+        if idempotency_keys
+        else {}
+    )
+    receipt_ids = [key.receipt_id for key in keys.values()]
+    receipts = (
+        {
+            row.id: row
+            for row in session.scalars(
+                select(Receipt).where(
+                    Receipt.tenant_id == ctx.tenant_id,
+                    Receipt.id.in_(receipt_ids),
+                )
+            )
+        }
+        if receipt_ids
+        else {}
+    )
+    return {"candidates": candidates, "keys": keys, "receipts": receipts}
+
+
+def _group(session, ctx, run, category, events=None, *, preloaded=None):
     from pdos_next.agent.domain_bindings.domain_candidates import project_rows
 
     subject = _visible(session, ctx, run)
@@ -214,7 +319,9 @@ def _group(session, ctx, run, category, events=None):
         more = len(events) > EVENT_LIMIT
         candidates = [
             _candidate(item)
-            for item in project_rows(session, ctx, run, events[:EVENT_LIMIT])
+            for item in project_rows(
+                session, ctx, run, events[:EVENT_LIMIT], preloaded=preloaded
+            )
             if item.get("state") == "pending"
         ]
     questions, question_sequence = _questions(session, run)
@@ -341,6 +448,14 @@ def _category_groups(engine, scoped, category, set_aside=()):
     groups, unavailable, truncated = [], 0, False
     try:
         with _open(engine, scoped, scoped.category_id) as s:
+            known_keys = list(
+                s.scalars(
+                    select(RequestKey.key).where(
+                        RequestKey.tenant_id == scoped.tenant_id,
+                        RequestKey.actor_id == scoped.actor_id,
+                    )
+                )
+            )
             runs = list(
                 s.scalars(
                     select(AgentRun)
@@ -348,7 +463,10 @@ def _category_groups(engine, scoped, category, set_aside=()):
                         *_mine(scoped),
                         AgentRun.category_id == scoped.category_id,
                         AgentRun.id.notin_(set_aside),
-                        or_(AgentRun.state == "waiting_input", _undecided(scoped)),
+                        or_(
+                            AgentRun.state == "waiting_input",
+                            _undecided(scoped, known_keys),
+                        ),
                     )
                     .order_by(AgentRun.created_at.desc(), AgentRun.id.desc())
                     .limit(RUN_LIMIT + 1)
@@ -357,9 +475,10 @@ def _category_groups(engine, scoped, category, set_aside=()):
             truncated = len(runs) > RUN_LIMIT
             runs = runs[:RUN_LIMIT]
             events = _candidate_events(s, scoped, runs)
+            preloaded = _preload_projection(s, scoped, runs, events)
             for run in runs:
                 try:
-                    group = _group(s, scoped, run, category, events[run.id])
+                    group = _group(s, scoped, run, category, events[run.id], preloaded=preloaded)
                 except DomainError:
                     unavailable += 1
                     continue

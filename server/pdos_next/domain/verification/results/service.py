@@ -1701,6 +1701,10 @@ def list_results(s, ctx, product_id, *, build_id=None, run_id=None):
             VerificationRunVersion.created_at.desc(), VerificationRunVersion.id
         )
     ).all()
+    if run_rows:
+        from pdos_next.originals.security import preload_read_sources
+
+        preload_read_sources(s, ctx, run_rows)
     result = {
         "requests": [],
         "runs": [],
@@ -1718,11 +1722,16 @@ def list_results(s, ctx, product_id, *, build_id=None, run_id=None):
         "unavailable_count": 0,
     }
     requests, run_views, sample_keys, owner_keys = {}, {}, set(), set()
+    current_runs_cache: dict = {}
     for row in run_rows:
         try:
             status = launch._read_evidence(s, ctx, product_id, row)
             run, plan = launch._snapshot(row)
-            pointer, current_row = launch._current(s, ctx, product_id, run_id=row.run_id)
+            if row.run_id not in current_runs_cache:
+                current_runs_cache[row.run_id] = launch._current(
+                    s, ctx, product_id, run_id=row.run_id
+                )
+            pointer, current_row = current_runs_cache[row.run_id]
             current = current_row is not None and current_row.id == row.id
             if row.request_id not in requests:
                 request_pointer, request_row = front._current(s, ctx, product_id, row.request_id)

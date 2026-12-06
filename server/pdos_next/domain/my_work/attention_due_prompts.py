@@ -114,6 +114,8 @@ def _task_prompts(ctx):
             ),
         )
         .where(
+            current.tenant_id == ctx.tenant_id,
+            current.state.in_(("accepted", "in_progress")),
             task.tenant_id == ctx.tenant_id,
             task.state.in_(("accepted", "in_progress")),
             task.body["assignee_id"].astext == str(ctx.requester_id),
@@ -217,10 +219,13 @@ def _promise_prompts(ctx):
             ),
         )
         .where(
+            pointer.tenant_id == ctx.tenant_id,
+            pointer.promisor_id == ctx.requester_id,
             promise.tenant_id == ctx.tenant_id,
             promise.promisor_id == ctx.requester_id,
             promise.promised_at.is_not(None),
             promise.promised_at <= soon,
+            current.state.in_(("accepted", "in_progress")),
             task.state.in_(("accepted", "in_progress")),
             task.body["assignee_id"].astext == cast(promise.promisor_id, String),
         )

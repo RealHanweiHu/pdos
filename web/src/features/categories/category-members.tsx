@@ -54,12 +54,13 @@ export function impactLines(name: string, impact: MemberImpact, change: "revoke"
  * 品类成员（确认稿 P136）。授权与收回都是品类负责人本人的具名决定（T2），
  * 每次只在本人点第二次确认后提交；其他成员只读名单。
  */
-export function CategoryMembersRow({ categoryId, api }: { categoryId: string; api: Api }) {
-  const [reading, setReading] = useState<CategoryMembersReading | null>(null);
+export function CategoryMembersRow({ categoryId, api, initialData, deferFetch = false }: { categoryId: string; api: Api; initialData?: CategoryMembersReading | null; deferFetch?: boolean }) {
+  const [fetchedReading, setReading] = useState<CategoryMembersReading | null>(null);
   const [failed, setFailed] = useState("");
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [version, setVersion] = useState(0);
+  const reading = fetchedReading ?? (version === 0 ? initialData ?? null : null);
   const [decision, setDecision] = useState<Decision | null>(null);
   const [person, setPerson] = useState("");
   const [canWrite, setCanWrite] = useState(true);
@@ -82,12 +83,13 @@ export function CategoryMembersRow({ categoryId, api }: { categoryId: string; ap
     else dialog.current?.close();
   }, [open]);
   useEffect(() => {
+    if (version === 0 && (initialData || deferFetch)) return;
     let live = true;
     api<CategoryMembersReading>(`v1/categories/${categoryId}/members`)
       .then(value => { if (live) { setReading(value); setFailed(""); } })
       .catch(failure => { if (live) setFailed(failure instanceof Error ? failure.message : "品类成员暂时读不回。"); });
     return () => { live = false; };
-  }, [api, categoryId, version]);
+  }, [api, categoryId, version, initialData, deferFetch]);
 
   async function decide() {
     if (!reading || !decision || busy) return;

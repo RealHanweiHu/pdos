@@ -121,23 +121,36 @@ def _domain_facts(s: Session, ctx, project, wanted: set[str]) -> dict[str, dict]
                 )
             )
         )
-        for trial in trials:
-            if (
-                getattr(project, "visibility", "category") != "private"
-                and trial.visibility != "category"
-            ):
-                continue
-            action = s.scalar(
-                select(TestResultActionFact)
-                .where(
-                    TestResultActionFact.tenant_id == ctx.tenant_id,
-                    TestResultActionFact.product_id == project.product_id,
-                    TestResultActionFact.request_id == trial.request_id,
-                    TestResultActionFact.operation == "test.disposition.decide",
+        eligible_trials = [
+            trial
+            for trial in trials
+            if getattr(project, "visibility", "category") == "private"
+            or trial.visibility == "category"
+        ]
+        request_ids = {trial.request_id for trial in eligible_trials if trial.request_id}
+        latest_actions = (
+            {
+                action.request_id: action
+                for action in s.scalars(
+                    select(TestResultActionFact)
+                    .where(
+                        TestResultActionFact.tenant_id == ctx.tenant_id,
+                        TestResultActionFact.product_id == project.product_id,
+                        TestResultActionFact.request_id.in_(request_ids),
+                        TestResultActionFact.operation == "test.disposition.decide",
+                    )
+                    .distinct(TestResultActionFact.request_id)
+                    .order_by(
+                        TestResultActionFact.request_id,
+                        TestResultActionFact.created_at.desc(),
+                    )
                 )
-                .order_by(TestResultActionFact.created_at.desc())
-                .limit(1)
-            )
+            }
+            if request_ids
+            else {}
+        )
+        for trial in eligible_trials:
+            action = latest_actions.get(trial.request_id)
             if action and (action.input_snapshot or {}).get("outcome") == "accept":
                 found["mold_t1_samples"] = {
                     "trial_id": str(trial.record_id),
@@ -202,26 +215,33 @@ def _domain_facts(s: Session, ctx, project, wanted: set[str]) -> dict[str, dict]
         )
         if getattr(project, "visibility", "category") != "private":
             query = query.where(ReleasePackageCurrent.visibility == "category")
-        for pkg in s.scalars(query.order_by(ReleasePackageCurrent.revision.desc())):
-            disciplines = set(
-                s.scalars(
-                    select(ReleaseDecision.discipline).where(
-                        ReleaseDecision.tenant_id == ctx.tenant_id,
-                        ReleaseDecision.product_id == project.product_id,
-                        ReleaseDecision.project_id == project.id,
-                        ReleaseDecision.package_id == pkg.version_id,
-                        ReleaseDecision.package_revision == pkg.revision,
-                        ReleaseDecision.status == "approved",
-                    )
+        pkgs = list(s.scalars(query.order_by(ReleasePackageCurrent.revision.desc())))
+        if pkgs:
+            disciplines_by_pkg: dict[tuple[UUID, int], set[str]] = {}
+            for pkg_id, pkg_rev, discipline in s.execute(
+                select(
+                    ReleaseDecision.package_id,
+                    ReleaseDecision.package_revision,
+                    ReleaseDecision.discipline,
+                ).where(
+                    ReleaseDecision.tenant_id == ctx.tenant_id,
+                    ReleaseDecision.product_id == project.product_id,
+                    ReleaseDecision.project_id == project.id,
+                    ReleaseDecision.package_id.in_([pkg.version_id for pkg in pkgs]),
+                    ReleaseDecision.status == "approved",
                 )
-            )
-            if {"engineering", "manufacturing"} <= disciplines:
-                found["first_production_release"] = {
-                    "release_package_id": str(pkg.version_id),
-                    "revision": pkg.revision,
-                    "source": "domain_release_package",
-                }
-                break
+            ):
+                disciplines_by_pkg.setdefault((pkg_id, pkg_rev), set()).add(discipline)
+            for pkg in pkgs:
+                if {"engineering", "manufacturing"} <= disciplines_by_pkg.get(
+                    (pkg.version_id, pkg.revision), set()
+                ):
+                    found["first_production_release"] = {
+                        "release_package_id": str(pkg.version_id),
+                        "revision": pkg.revision,
+                        "source": "domain_release_package",
+                    }
+                    break
 
     report_keys = wanted & {"performance_report", "reliability_report", "software_test_report"}
     if report_keys:

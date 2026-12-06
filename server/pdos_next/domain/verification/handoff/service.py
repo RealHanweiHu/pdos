@@ -1502,6 +1502,10 @@ def list_verification_handoff(s, ctx, product_id, *, build_id=None):
             FormalVerificationRequest.product_id == product_id,
         ).order_by(FormalVerificationRequest.created_at, FormalVerificationRequest.id)
     ).all()
+    if rows:
+        from pdos_next.originals.security import preload_read_sources
+
+        preload_read_sources(s, ctx, rows)
 
     sample_views, owners, included_requests = {}, {}, set()
     for row in rows:

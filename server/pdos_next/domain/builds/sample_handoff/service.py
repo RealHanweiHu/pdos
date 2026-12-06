@@ -1265,6 +1265,25 @@ def list_sample_handoff(s, ctx, product_id, purpose=None, build_id=None):
     if build_id is not None:
         query = query.where(SampleUnit.build_id == build_id)
     samples = s.scalars(query.order_by(SampleUnit.created_at, SampleUnit.id)).all()
+    history_by_sample: dict[UUID, list[SampleReadinessFact]] = {}
+    all_history: list[SampleReadinessFact] = []
+    if samples:
+        from pdos_next.originals.security import preload_read_sources
+
+        all_history = list(
+            s.scalars(
+                select(SampleReadinessFact)
+                .where(
+                    SampleReadinessFact.tenant_id == ctx.tenant_id,
+                    SampleReadinessFact.product_id == product_id,
+                    SampleReadinessFact.sample_id.in_([sample.id for sample in samples]),
+                )
+                .order_by(SampleReadinessFact.sample_id, SampleReadinessFact.revision)
+            )
+        )
+        for row in all_history:
+            history_by_sample.setdefault(row.sample_id, []).append(row)
+        preload_read_sources(s, ctx, [*samples, *all_history])
     for sample in samples:
         try:
             chain = _chain(s, ctx, product_id, sample.id)
@@ -1292,15 +1311,7 @@ def list_sample_handoff(s, ctx, product_id, purpose=None, build_id=None):
                     "readiness_id": view["current_readiness"]["id"],
                     "revision": view["current_readiness"]["revision"],
                 }
-            history = s.scalars(
-                select(SampleReadinessFact)
-                .where(
-                    SampleReadinessFact.tenant_id == ctx.tenant_id,
-                    SampleReadinessFact.product_id == product_id,
-                    SampleReadinessFact.sample_id == sample.id,
-                )
-                .order_by(SampleReadinessFact.revision)
-            ).all()
+            history = history_by_sample.get(sample.id, ())
             for row in history:
                 if _visible(row, ctx):
                     try:

@@ -288,6 +288,20 @@ def list_builds(s, ctx, product_id, *, project_id=None):
         _project(s, ctx, product_id, project_id)
         query = query.where(Build.project_id == project_id)
     rows = s.scalars(query.order_by(Build.created_at.desc(), Build.id)).all()
+    if rows:
+        from pdos_next.originals.security import preload_read_sources
+
+        preload_read_sources(s, ctx, rows)
+    readiness_by_build = (
+        {
+            (entry.build_id, entry.build_revision): entry
+            for entry in s.scalars(
+                select(BuildReadiness).where(BuildReadiness.build_id.in_([r.id for r in rows]))
+            )
+        }
+        if rows
+        else {}
+    )
     items, unavailable = [], 0
     for row in rows:
         try:
@@ -297,12 +311,7 @@ def list_builds(s, ctx, product_id, *, project_id=None):
                 raise
             unavailable += 1
             continue
-        readiness = s.scalar(
-            select(BuildReadiness).where(
-                BuildReadiness.build_id == row.id,
-                BuildReadiness.build_revision == row.revision,
-            )
-        )
+        readiness = readiness_by_build.get((row.id, row.revision))
         current_basis = all(
             view["source_status"] == "current" for view in (engineering, manufacturing)
         )

@@ -107,11 +107,15 @@ def task_view(row, history):
                 "created_at": value.created_at.isoformat(),
                 "receipt_id": str(value.receipt_id),
                 "reason": (
-                    ((value.command or {}).get("envelope") or {}).get("payload")
-                    or (value.command or {}).get("payload")
-                    or {}
-                ).get("reason")
-                or "",
+                    value.reason
+                    if hasattr(value, "reason")
+                    else (
+                        ((value.command or {}).get("envelope") or {}).get("payload")
+                        or (value.command or {}).get("payload")
+                        or {}
+                    ).get("reason")
+                    or ""
+                ),
             }
             for value in history
         ],
@@ -208,16 +212,45 @@ def workspace(s, ctx, pid, project_id):
         )
     )
     times = s.scalar(select(func.work_execution_times(ctx.tenant_id, project_id)))
-    all_versions = list(
-        s.scalars(
-            select(WorkTaskVersion)
+    current_version_ids = [pointer.version_id for pointer in pointers]
+    version_by_id = (
+        {
+            row.id: row
+            for row in s.scalars(
+                select(WorkTaskVersion).where(
+                    *scope, WorkTaskVersion.id.in_(current_version_ids)
+                )
+            )
+        }
+        if current_version_ids
+        else {}
+    )
+    # History rows only need summary metadata + reason; skip large body/sources/command JSONB.
+    history_rows = (
+        s.execute(
+            select(
+                WorkTaskVersion.id,
+                WorkTaskVersion.task_id,
+                WorkTaskVersion.revision,
+                WorkTaskVersion.action,
+                WorkTaskVersion.state,
+                WorkTaskVersion.actor_id,
+                WorkTaskVersion.created_at,
+                WorkTaskVersion.receipt_id,
+                func.coalesce(
+                    WorkTaskVersion.command["envelope"]["payload"]["reason"].astext,
+                    WorkTaskVersion.command["payload"]["reason"].astext,
+                    "",
+                ).label("reason"),
+            )
             .where(*scope)
             .order_by(WorkTaskVersion.task_id, WorkTaskVersion.revision)
-        )
+        ).all()
+        if pointers
+        else []
     )
-    version_by_id = {row.id: row for row in all_versions}
-    history_by_task: dict[UUID, list[WorkTaskVersion]] = {}
-    for row in all_versions:
+    history_by_task: dict[UUID, list] = {}
+    for row in history_rows:
         history_by_task.setdefault(row.task_id, []).append(row)
 
     current_rows = [version_by_id.get(pointer.version_id) for pointer in pointers]
@@ -323,9 +356,9 @@ def workspace(s, ctx, pid, project_id):
                 release={**task["cancellation"], "receipt_id": task["history"][-1]["receipt_id"]},
             )
         elif row.id in currents and row.id not in fulfilled:
-            from .reassignment import release
+            from .reassignment import release_from_history
 
-            reassigned = release(s, row)
+            reassigned = release_from_history(history_by_task.get(row.task_id, ()), row)
             if reassigned:
                 value.update(status="released_by_reassignment", release=reassigned)
         commitments.append(value)
@@ -349,14 +382,20 @@ def workspace(s, ctx, pid, project_id):
         )
     ]
     task_roles = _assignment_roles(s, ctx, project_id, members, tasks)
-    from pdos_next.domain.projects.risk.views import projection as risk_projection
+    from pdos_next.domain.projects.risk.views import projections_batch as risk_projections_batch
 
     native_items = workspace_items(s, ctx, pid, project_id)
-    for item in native_items:
-        if item["kind"] == "risk":
-            item["risk_followup"] = risk_projection(
-                s, ctx, pid, project, UUID(item["id"]), UUID(item["decision_id"])
-            )
+    risk_items = [item for item in native_items if item["kind"] == "risk"]
+    if risk_items:
+        risk_states = risk_projections_batch(
+            s,
+            ctx,
+            pid,
+            project,
+            [(UUID(item["id"]), UUID(item["decision_id"])) for item in risk_items],
+        )
+        for item in risk_items:
+            item["risk_followup"] = risk_states[UUID(item["id"])]
     from .changes import workspace as change_workspace
 
     return {

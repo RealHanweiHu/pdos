@@ -445,18 +445,58 @@ def auto_apply_ready(engine, ctx, data, result):
 
 
 def workspace(s, ctx, project):
-    result = []
-    for row in s.scalars(
+    from .models import WorkTaskVersion
+
+    proposals = list(
+        s.scalars(
+            select(WorkChange)
+            .where(
+                WorkChange.tenant_id == ctx.tenant_id,
+                WorkChange.project_id == project.id,
+                WorkChange.operation == PROPOSE,
+            )
+            .order_by(WorkChange.created_at.desc(), WorkChange.id)
+        )
+    )
+    if not proposals:
+        return []
+    proposal_ids = [row.id for row in proposals]
+    decisions_by_req: dict[UUID, list[WorkChange]] = {}
+    for item in s.scalars(
         select(WorkChange)
         .where(
             WorkChange.tenant_id == ctx.tenant_id,
-            WorkChange.project_id == project.id,
-            WorkChange.operation == PROPOSE,
+            WorkChange.request_id.in_(proposal_ids),
         )
-        .order_by(WorkChange.created_at.desc(), WorkChange.id)
+        .order_by(WorkChange.request_id, WorkChange.revision)
     ):
-        status, history = state(s, row)
-        receipt = applied(s, row)
+        decisions_by_req.setdefault(item.request_id, []).append(item)
+
+    req_id_col = WorkTaskVersion.command["envelope"]["payload"]["change_request"]["id"].astext
+    op_col = WorkTaskVersion.command["envelope"]["operation"].astext
+    applied_by_key: dict[tuple[str, str, UUID], UUID] = {}
+    for req_id_str, op, task_id, receipt_id in s.execute(
+        select(req_id_col, op_col, WorkTaskVersion.task_id, WorkTaskVersion.receipt_id).where(
+            WorkTaskVersion.tenant_id == ctx.tenant_id,
+            WorkTaskVersion.project_id == project.id,
+            req_id_col.in_([str(pid) for pid in proposal_ids]),
+        )
+    ):
+        applied_by_key.setdefault((req_id_str, op, task_id), receipt_id)
+
+    result = []
+    for row in proposals:
+        history = decisions_by_req.get(row.id, [])
+        if any(item.body["decision"] in {"returned", "withdrawn"} for item in history):
+            status = history[-1].body["decision"]
+        else:
+            accepted = {
+                str(item.actor_id) for item in history if item.body["decision"] == "accepted"
+            }
+            status = "ready" if set(row.body["required_actors"]) <= accepted else "pending"
+        receipt = applied_by_key.get(
+            (str(row.id), row.body["operation"], UUID(row.body["change"]["task"]["id"]))
+        )
         reason = None
         if receipt:
             status = "applied"

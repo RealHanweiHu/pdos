@@ -265,15 +265,18 @@ function Row({ api, scope, view, note, onChanged }: { api: Api; scope: Scope; vi
 }
 
 /** 驾驶舱、提案页、品类页共用的“团队备忘”区：查看、保存确认、停用或撤回、历史。 */
-export function ScopeNotesSection({ api = browserApi, categoryId, productId = null, anchor, readVersion = 0, embedded = false }: { api?: Api; categoryId: string; productId?: string | null; anchor: { kind: AnchorKind; id: string }; readVersion?: number; /** Inside a switch that already names it: heading for screen readers only. */ embedded?: boolean }) {
-  const [view, setView] = useState<ScopeNotesView | null>(null);
+export function ScopeNotesSection({ api = browserApi, categoryId, productId = null, anchor, readVersion = 0, embedded = false, initialView, deferFetch = false }: { api?: Api; categoryId: string; productId?: string | null; anchor: { kind: AnchorKind; id: string }; readVersion?: number; /** Inside a switch that already names it: heading for screen readers only. */ embedded?: boolean; initialView?: ScopeNotesView | null; deferFetch?: boolean }) {
+  const [fetchedView, setView] = useState<ScopeNotesView | null>(null);
   const [past, setPast] = useState<ScopeNote[] | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const hasInitial = attempt === 0 && Boolean(initialView && isScopeNotesView(initialView));
+  const view = fetchedView ?? (hasInitial ? initialView! : null);
   const scope: Scope = { categoryId, productId, anchor };
   useEffect(() => {
+    if (attempt === 0 && (hasInitial || deferFetch)) return;
     let live = true;
     api<ScopeNotesView>(listPath(categoryId, anchor.kind, anchor.id)).then(result => {
       if (!live) return;
@@ -281,7 +284,7 @@ export function ScopeNotesSection({ api = browserApi, categoryId, productId = nu
       setView(result); setPast(null); setError("");
     }).catch(failure => { if (live) setError(message(failure, "团队备忘读取失败。")); });
     return () => { live = false; };
-  }, [api, categoryId, anchor.kind, anchor.id, attempt, readVersion]);
+  }, [api, categoryId, anchor.kind, anchor.id, attempt, readVersion, hasInitial, deferFetch]);
   const refresh = (text: string) => { setNotice(text); setAdding(false); setAttempt(n => n + 1); };
   async function showPast() {
     try { setPast(splitNotes((await api<ScopeNotesView>(listPath(categoryId, anchor.kind, anchor.id, true))).notes).past); }

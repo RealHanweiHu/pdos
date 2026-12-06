@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, BookOpen, CheckCircle, Circle, HourglassMedium, Info, Sparkle } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { browserApi } from "@/lib/browser-api";
@@ -144,26 +144,95 @@ export function TrackCard({ track, busy, primary = true, onDismiss, onAskPai, on
   </section>;
 }
 
+const recentGuide = new WeakMap<Api, Map<string, { at: number; epoch: number; view: GuideView }>>();
+let guideEpoch = 0;
+if (typeof window !== "undefined") {
+  window.addEventListener("pdos:read-cache-cleared", () => { guideEpoch += 1; });
+}
+const GUIDE_CACHE_TTL_MS = 60_000;
+
+function readCachedGuide(api: Api, principalId: string): GuideView | null {
+  const entry = recentGuide.get(api)?.get(principalId);
+  if (entry && entry.epoch === guideEpoch && Date.now() - entry.at < GUIDE_CACHE_TTL_MS) return entry.view;
+  return null;
+}
+function writeCachedGuide(api: Api, principalId: string, view: GuideView): void {
+  let people = recentGuide.get(api);
+  if (!people) recentGuide.set(api, people = new Map());
+  people.set(principalId, { at: Date.now(), epoch: guideEpoch, view });
+  try {
+    if (typeof window !== "undefined") {
+      const hasOpen = !view.welcome.seen || view.tracks.some(track => !track.dismissed && !track.completed);
+      window.localStorage.setItem(`pdos:guide-open:${principalId}`, hasOpen ? "1" : "0");
+    }
+  } catch { /* storage optional */ }
+}
+function expectedGuideHeight(principalId: string): number {
+  try {
+    if (typeof window === "undefined") return 0;
+    const raw = window.localStorage.getItem(`pdos:guide-height:${principalId}`);
+    if (raw) {
+      const parsed = Number.parseInt(raw, 10);
+      if (Number.isFinite(parsed) && parsed > 0 && parsed < 900) return parsed;
+    }
+    return window.localStorage.getItem(`pdos:guide-open:${principalId}`) === "1" ? 360 : 0;
+  } catch { return 0; }
+}
+
 /** Welcome once, then the start card; reading failures stay silent so 我的工作 never waits on it. */
 export function GettingStarted({ api, principalId, onAskPai }: { api: Api; principalId: string; onAskPai: (context: PaiContext) => void }) {
-  const [state, setState] = useState<{ owner: string; view: GuideView } | null>(null);
+  const guideRef = useRef<HTMLDivElement>(null);
+  const [state, setState] = useState<{ owner: string; view: GuideView } | null>(() => {
+    const cached = readCachedGuide(api, principalId);
+    return cached ? { owner: principalId, view: cached } : null;
+  });
+  const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [savingPref, setSavingPref] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
   const [error, setError] = useState("");
   const read = useCallback(() => api<GuideView>("v1/personal/getting-started")
-    .then(view => { if (view && Array.isArray(view.tracks)) setState({ owner: principalId, view }); })
-    .catch(() => { /* Optional guidance must not block 我的工作. */ }), [api, principalId]);
+    .then(view => {
+      if (view && Array.isArray(view.tracks)) {
+        writeCachedGuide(api, principalId, view);
+        setState({ owner: principalId, view });
+        setFailed(false);
+      }
+    })
+    .catch(() => { setFailed(true); /* Optional guidance must not block 我的工作. */ }), [api, principalId]);
   useEffect(() => {
-    void read();
+    if (!readCachedGuide(api, principalId)) void read();
     window.addEventListener("focus", read);
     return () => window.removeEventListener("focus", read);
-  }, [read]);
-  const view = state?.owner === principalId ? state.view : null;
-  if (!view) return null;
+  }, [api, principalId, read]);
+  const view = state?.owner === principalId ? state.view : readCachedGuide(api, principalId);
+  const open = view ? view.tracks.filter(track => !track.dismissed && !track.completed) : [];
+  const visible = Boolean(view && (!view.welcome.seen || open.length > 0 || manualOpen));
+  useEffect(() => {
+    if (!view || typeof window === "undefined") return;
+    try {
+      if (!visible) {
+        window.localStorage.setItem(`pdos:guide-height:${principalId}`, "0");
+      } else if (guideRef.current) {
+        const measured = Math.round(guideRef.current.getBoundingClientRect().height);
+        if (measured > 0) window.localStorage.setItem(`pdos:guide-height:${principalId}`, String(measured));
+      }
+    } catch { /* storage optional */ }
+  }, [principalId, view, visible, open.length, manualOpen]);
+  if (!view) {
+    const reserved = !failed ? expectedGuideHeight(principalId) : 0;
+    if (reserved > 0) {
+      return <div className={styles.guide} aria-hidden="true" style={{ minHeight: reserved }}><div className="workspace-skeleton"><div className="workspace-skeleton-row"><i /><i /></div><div className="workspace-skeleton-row"><i /><i /></div></div></div>;
+    }
+    return null;
+  }
   async function act(body: GuideAction) {
     setBusy(true); setError("");
-    try { setState({ owner: principalId, view: await api<GuideView>("v1/personal/getting-started", body) }); }
+    try {
+      const next = await api<GuideView>("v1/personal/getting-started", body);
+      writeCachedGuide(api, principalId, next);
+      setState({ owner: principalId, view: next });
+    }
     catch (failure) {
       setError((failure as { status?: number }).status === 409 ? "起步指引已在别处更新，已重新读取。" : (failure as Error).message);
       void read();
@@ -182,12 +251,11 @@ export function GettingStarted({ api, principalId, onAskPai }: { api: Api; princ
       setError((failure as Error).message || "个人偏好保存失败。");
     } finally { setSavingPref(false); }
   }
-  const open = view.tracks.filter(track => !track.dismissed && !track.completed);
-  if (view.welcome.seen && !open.length && !manualOpen) return null;
+  if (!visible) return null;
   const paiStatus = view.welcome.pai_status;
   const trackKeys = view.tracks.map(track => track.key);
   const accessNote = `${accessSummary(view)}${view.welcome.administrator ? " 你也是本工作区的管理员。" : ""}`;
-  return <div className={styles.guide}>
+  return <div ref={guideRef} className={styles.guide}>
     {!view.welcome.seen && <section className={styles.welcome} aria-labelledby="guide-welcome">
       <h2 id="guide-welcome">欢迎，{view.welcome.name}。</h2>
       <div className={styles.roleBlock}>

@@ -27,21 +27,50 @@ export function projectLine(project: StatusProject, now?: Date): string {
   ].filter(Boolean).join(" · ");
 }
 
+const recentQuickStatus = new WeakMap<Api, Map<string, { at: number; epoch: number; value: QuickStatusValue }>>();
+let quickStatusEpoch = 0;
+if (typeof window !== "undefined") {
+  window.addEventListener("pdos:read-cache-cleared", () => { quickStatusEpoch += 1; });
+}
+const QUICK_STATUS_TTL_MS = 60_000;
+
+function readCachedQuickStatus(api: Api, principalId: string): QuickStatusValue | null {
+  const entry = recentQuickStatus.get(api)?.get(principalId);
+  if (entry && entry.epoch === quickStatusEpoch && Date.now() - entry.at < QUICK_STATUS_TTL_MS) return entry.value;
+  return null;
+}
+
 /**
  * D795 (P237): "我今天有哪些事要处理" and "我的项目到哪个阶段" answered at once from the same
  * read the 我的工作 page and 小Pai's my_work.read use. No model runs for this card; it is shown
  * before the person asks, and a failed read shows nothing rather than blocking the conversation.
  */
 export function QuickStatus({ api, principalId, workHref = "/?area=work" }: { api: Api; principalId: string; workHref?: string }) {
-  const [reading, setReading] = useState<{ key: string; value: QuickStatusValue | null } | null>(null);
   const key = principalId;
+  const [reading, setReading] = useState<{ key: string; value: QuickStatusValue | null } | null>(() => {
+    const cached = readCachedQuickStatus(api, principalId);
+    return cached ? { key, value: cached } : null;
+  });
   useEffect(() => {
+    const cached = readCachedQuickStatus(api, principalId);
+    if (cached) {
+      return;
+    }
     let live = true;
-    void api<unknown>(quickStatusPath).then(value => { if (live) setReading({ key, value: parsePersonalBoards(value, principalId) as QuickStatusValue }); })
-      .catch(() => { if (live) setReading({ key, value: null }); });
+    const epoch = quickStatusEpoch;
+    void api<unknown>(quickStatusPath).then(value => {
+      const parsed = parsePersonalBoards(value, principalId) as QuickStatusValue;
+      if (epoch === quickStatusEpoch) {
+        let people = recentQuickStatus.get(api);
+        if (!people) recentQuickStatus.set(api, people = new Map());
+        people.set(principalId, { at: Date.now(), epoch, value: parsed });
+      }
+      if (live) setReading({ key, value: parsed });
+    }).catch(() => { if (live) setReading({ key, value: null }); });
     return () => { live = false; };
   }, [api, key, principalId]);
-  const current = reading?.key === key ? reading : null;
+  const cached = readCachedQuickStatus(api, principalId);
+  const current = reading?.key === key ? reading : cached ? { key, value: cached } : null;
   if (!current) return <p className={styles.reading} role="status">正在读取你现在的事项…</p>;
   return current.value ? <QuickStatusCard value={current.value} workHref={workHref}/> : null;
 }

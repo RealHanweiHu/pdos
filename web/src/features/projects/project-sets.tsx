@@ -1,9 +1,10 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowClockwise, ArrowLeft, MagnifyingGlass, PencilSimple, Plus, Stack } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { EmptyState, ListSkeleton } from "@/components/ui/list-states";
 import { Person } from "@/components/ui/list-rows";
+import { clearBrowserReadCache } from "@/lib/browser-api";
 import { readPortfolio, type PortfolioApi, type PortfolioProject } from "@/lib/portfolio-reads";
 import { memberHealth, memberStage, setLane, setLaneNames, setLaneOrder, setProgress } from "./lib/project-set-health";
 import s from "../shell/organization.module.css";
@@ -41,18 +42,36 @@ function Sets({ api, principalId, onOpenProject }: Props) {
     catch (e) { if (alive.current) { const failure = e as Error & { status?: number }; setError(failure.message); if (failure.status && failure.status >= 400 && failure.status < 500) { localStorage.removeItem(key); setPending(null); await load(); } } }
     finally { lock.current = false; if (alive.current) setBusy(false); }
   }
-  const active = data?.items.find(item => item.id === selected);
-  const members = (id: string) => data?.projects.filter(p => data.links.some(link => link.project_id === p.project.id && link.set_id === id)) ?? [];
+  const deferredQuery = useDeferredValue(query);
+  const deferredSearch = useDeferredValue(search);
+  const { linksByProject, membersBySet, setsById } = useMemo(() => {
+    const byProject = new Map<string, Link>();
+    const bySet = new Map<string, PortfolioProject[]>();
+    const byId = new Map<string, Set>();
+    if (data) {
+      for (const item of data.items) byId.set(item.id, item);
+      for (const link of data.links) byProject.set(link.project_id, link);
+      for (const project of data.projects) {
+        const setId = byProject.get(project.project.id)?.set_id;
+        if (!setId) continue;
+        const bucket = bySet.get(setId);
+        if (bucket) bucket.push(project); else bySet.set(setId, [project]);
+      }
+    }
+    return { linksByProject: byProject, membersBySet: bySet, setsById: byId };
+  }, [data]);
+  const active = selected ? setsById.get(selected) : undefined;
+  const members = (id: string) => membersBySet.get(id) ?? [];
   const shown = active ? members(active.id) : [];
-  const linkFor = (id: string) => data?.links.find(link => link.project_id === id);
+  const linkFor = (id: string) => linksByProject.get(id);
   function edit(value?: Set) { setEditor(value ?? { id: "", revision: 0, name: "", description: "" }); setName(value?.name ?? ""); setDescription(value?.description ?? ""); }
   function move(ids: string[], target: string | null) { void execute({ path: "v1/project-sets/move", kind: "move", body: { set_id: target, projects: ids.map(id => ({ project_id: id, expected_revision: linkFor(id)?.revision ?? 0 })), request_key: crypto.randomUUID() } }); }
   const disabled = busy || !!pending;
-  const sets = data?.items.filter(item => `${item.name} ${item.description}`.toLocaleLowerCase().includes(query.toLocaleLowerCase())) ?? [];
-  const options = data?.projects.filter(p => linkFor(p.project.id)?.set_id !== selected && `${p.project.name} ${p.category.name}`.toLocaleLowerCase().includes(search.toLocaleLowerCase())) ?? [];
+  const sets = data?.items.filter(item => `${item.name} ${item.description}`.toLocaleLowerCase().includes(deferredQuery.toLocaleLowerCase())) ?? [];
+  const options = data?.projects.filter(p => linkFor(p.project.id)?.set_id !== selected && `${p.project.name} ${p.category.name}`.toLocaleLowerCase().includes(deferredSearch.toLocaleLowerCase())) ?? [];
   return <section className={s.page} aria-label="项目集">
     {active && <Button size="xs" variant="ghost" onClick={() => { select(""); setPicking(false); setEditor(null); }}><ArrowLeft/>项目集</Button>}
-    <header className="workspace-page-heading"><div><h1>{active?.name ?? "项目集"}</h1>{active?.description && <p>{active.description}</p>}</div><div className={s.actions}><Button size="icon-xs" variant="ghost" aria-label="刷新项目集" disabled={disabled} onClick={() => { setError(""); void load(); }}><ArrowClockwise/></Button>{active && <Button size="xs" variant="ghost" disabled={disabled} onClick={() => edit(active)}><PencilSimple/>编辑</Button>}<Button size="xs" variant="outline" disabled={disabled} onClick={() => active ? (setPicking(!picking), setChecked([])) : edit()}><Plus/>{active ? "移入项目" : "新建项目集"}</Button></div></header>
+    <header className="workspace-page-heading"><div><h1>{active?.name ?? "项目集"}</h1>{active?.description && <p>{active.description}</p>}</div><div className={s.actions}><Button size="icon-xs" variant="ghost" aria-label="刷新项目集" disabled={disabled} onClick={() => { setError(""); clearBrowserReadCache(); void load(); }}><ArrowClockwise/></Button>{active && <Button size="xs" variant="ghost" disabled={disabled} onClick={() => edit(active)}><PencilSimple/>编辑</Button>}<Button size="xs" variant="outline" disabled={disabled} onClick={() => active ? (setPicking(!picking), setChecked([])) : edit()}><Plus/>{active ? "移入项目" : "新建项目集"}</Button></div></header>
     {error && <p className={s.notice} role="alert">{error}</p>}{notice && <p className={s.notice} role="status">{notice}</p>}{pending && <div className={s.notice}>保存结果待确认，重试将使用同一个请求。<Button size="xs" variant="outline" disabled={busy} onClick={() => void execute(pending)}>再试一次</Button></div>}
     {editor && <form className={s.editor} onSubmit={e => { e.preventDefault(); if (!name.trim()) return; void execute({ path: "v1/project-sets", kind: "save", body: { set_id: editor.id || null, expected_revision: editor.revision, name: name.trim(), description, request_key: crypto.randomUUID() } }); }}><h2>{editor.id ? "编辑项目集" : "新建项目集"}</h2><fieldset disabled={disabled}><label>名称<input autoFocus required maxLength={80} value={name} onChange={e => setName(e.target.value)} placeholder="例如：便携充气产品线"/></label><label>说明<textarea maxLength={500} value={description} onChange={e => setDescription(e.target.value)} placeholder="这些项目共同要达成什么？（选填）"/></label><div className={s.actions}><Button type="button" size="xs" variant="ghost" onClick={() => setEditor(null)}>取消</Button><Button type="submit" size="xs" disabled={!name.trim()}>保存</Button></div></fieldset></form>}
     {active && picking && <div className={s.picker}><div className={s.filters}><label className={s.search}><MagnifyingGlass size={14}/><input type="search" aria-label="搜索可移入项目" placeholder="搜索项目…" value={search} onChange={e => setSearch(e.target.value)}/></label><Button size="xs" variant="ghost" disabled={disabled} onClick={() => setChecked([...new Set([...checked,...options.map(p => p.project.id)])])}>全选搜索结果</Button><Button size="xs" variant="ghost" onClick={() => setChecked([])}>清空已选</Button></div><div className={s.pickerList}>{options.map(p => <label key={p.project.id}><input type="checkbox" disabled={disabled} checked={checked.includes(p.project.id)} onChange={e => setChecked(ids => e.target.checked ? [...ids,p.project.id] : ids.filter(id => id !== p.project.id))}/>{p.project.name}<small>{data?.items.find(item => item.id === linkFor(p.project.id)?.set_id)?.name ?? "未归类"}</small></label>)}{!options.length && <p className={s.notice}>没有可移入的项目。</p>}</div><div className={s.actions}><span className={s.muted}>已选 {checked.length} 项 · 移入后离开原项目集</span><Button size="xs" variant="ghost" onClick={() => setPicking(false)}>取消</Button><Button size="xs" disabled={disabled || !checked.length} onClick={() => move(checked, active.id)}>移入项目</Button></div></div>}

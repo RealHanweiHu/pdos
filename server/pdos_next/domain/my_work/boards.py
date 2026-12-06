@@ -20,6 +20,7 @@ from pdos_next.domain.my_work.views import _personal, projects, run_activity
 
 VERSION = "personal-boards/v1"
 QUEUE_PAGE = 100
+EMBEDDED_QUEUE_PAGE = 20
 ATTENTION_QUEUES = ("decide", "receive", "verify", "external")
 CLOSED_ITEM_STATUSES = frozenset({"done", "closed", "cancelled"})
 # Which board each kind of row sits on; the page lays its rows out by the same table.
@@ -144,14 +145,15 @@ def read(engine, ctx, *, with_projects=False, include_sources=False):
     run list beyond its own limit. Callers show that instead of presenting a total.
     """
     # P1-9: fan out independent read-only queue groups concurrently across read snapshots.
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=5) as pool:
         f_decisions = pool.submit(copy_context().run, run_decisions.read, engine, ctx)
         f_attention = pool.submit(copy_context().run, _attention_group, engine, ctx)
         f_work = pool.submit(copy_context().run, _work_group, engine, ctx)
-        f_portfolio = pool.submit(
-            copy_context().run, _portfolio_group, engine, ctx, with_projects
+        f_meta = pool.submit(copy_context().run, _portfolio_meta, engine, ctx)
+        f_projects = pool.submit(
+            copy_context().run, _portfolio_projects, engine, ctx, with_projects
         )
-        futures = (f_decisions, f_attention, f_work, f_portfolio)
+        futures = (f_decisions, f_attention, f_work, f_meta, f_projects)
         for fut in futures:
             err = fut.exception()
             if err is not None:
@@ -159,7 +161,8 @@ def read(engine, ctx, *, with_projects=False, include_sources=False):
     decisions = f_decisions.result()
     pages = f_attention.result()
     work = f_work.result()
-    as_of, starts, waiting, portfolio = f_portfolio.result()
+    as_of, starts, waiting = f_meta.result()
+    portfolio = f_projects.result()
     return _compose(
         ctx,
         as_of,
@@ -174,16 +177,13 @@ def read(engine, ctx, *, with_projects=False, include_sources=False):
     )
 
 
-def _attention_group(engine, ctx):
+def _attention_group(engine, ctx, queues=ATTENTION_QUEUES):
     with tenant_session(
         engine, ctx.tenant_id, actor_id=ctx.actor_id, requester_id=ctx.requester_id,
         read_snapshot=True,
     ) as session:
         _personal(session, ctx)
-        return {
-            queue: attention.read(session, ctx, queue, page_size=QUEUE_PAGE)
-            for queue in ATTENTION_QUEUES
-        }
+        return attention.read_queues(session, ctx, queues, page_size=QUEUE_PAGE)
 
 
 def _work_group(engine, ctx):
@@ -198,7 +198,7 @@ def _work_group(engine, ctx):
         }
 
 
-def _portfolio_group(engine, ctx, with_projects):
+def _portfolio_meta(engine, ctx):
     with tenant_session(
         engine, ctx.tenant_id, actor_id=ctx.actor_id, requester_id=ctx.requester_id,
         read_snapshot=True,
@@ -207,10 +207,31 @@ def _portfolio_group(engine, ctx, with_projects):
         as_of = session.scalar(select(func.transaction_timestamp()))
         starts = test_start_promises.read(session, ctx, page_size=QUEUE_PAGE)
         waiting = run_activity(session, ctx, page_size=QUEUE_PAGE, waiting=True)
-        portfolio = projects(
+        return as_of, starts, waiting
+
+
+def _portfolio_projects(engine, ctx, with_projects):
+    with tenant_session(
+        engine, ctx.tenant_id, actor_id=ctx.actor_id, requester_id=ctx.requester_id,
+        read_snapshot=True,
+    ) as session:
+        _personal(session, ctx)
+        return projects(
             session, ctx, page_size=QUEUE_PAGE, view="full" if with_projects else "work"
         )
-        return as_of, starts, waiting, portfolio
+
+
+def _slice_embedded_page(page, cursor_for):
+    """Trim an embedded queue page to the browser's 20-row window with a valid next_cursor."""
+    items = page.get("items") or ()
+    if len(items) <= EMBEDDED_QUEUE_PAGE:
+        return page
+    visible = list(items[:EMBEDDED_QUEUE_PAGE])
+    return {
+        **page,
+        "items": visible,
+        "next_cursor": cursor_for(visible[-1]),
+    }
 
 
 def _compose(
@@ -334,10 +355,20 @@ def _compose(
     }
     if include_sources:
         # Reuse already-fetched queues on the MyWork page so opening the page does not
-        # fire 10+ duplicate HTTP reads against the same snapshot.
-        result["attention"] = pages
-        result["project_work"] = work
-        result["test_start_promises"] = starts
+        # fire 10+ duplicate HTTP reads against the same snapshot. Slice >20-item queues
+        # to the browser's 20-row first-page window with a valid next_cursor so loadMore
+        # continues seamlessly without a duplicate page-1 fetch.
+        result["attention"] = {
+            queue: _slice_embedded_page(
+                page, lambda item, q=queue: attention.cursor_for_item(ctx, q, item)
+            )
+            for queue, page in pages.items()
+        }
+        result["project_work"] = {
+            queue: _slice_embedded_page(page, lambda item: item["id"])
+            for queue, page in work.items()
+        }
+        result["test_start_promises"] = _slice_embedded_page(starts, lambda item: item["id"])
         result["waiting_runs"] = waiting
         result["work_portfolio"] = portfolio
     if with_projects:

@@ -260,6 +260,8 @@ export function MyWorkOverviewPanel({ api, session, reload, rows, decisionRuns, 
   onPick?: (group: OverviewGroup) => void;
   onCalendar?: () => void;
 }) {
+  // Start the shared server boards read before sibling queue hooks so they reuse the same snapshot.
+  const boards = usePersonalBoards(api, session.principal_id, reload);
   const mine = usePersonalProjectWork(api, session.principal_id, reload, "commitments");
   const theirs = usePersonalProjectWork(api, session.principal_id, reload, "received");
   const starts = useMyWorkPromises(api, session.principal_id, reload);
@@ -274,7 +276,6 @@ export function MyWorkOverviewPanel({ api, session, reload, rows, decisionRuns, 
     return () => { live = false; };
   }, [api, key, externalWaiting]);
   const paused = externalWaiting ? (waitingLoaded ? waitingRuns : null) : (waiting?.key === key ? waiting.runs : null);
-  const boards = usePersonalBoards(api, session.principal_id, reload);
   const loading = mine.status === "loading" || theirs.status === "loading" || (starts.totalRecords === null && !starts.error) || !paused;
   const pausedError = externalWaiting ? (waitingError ?? "") : (waiting?.key === key ? waiting.error : "");
   const failed = [mine.error, theirs.error, starts.error, pausedError].filter(Boolean);

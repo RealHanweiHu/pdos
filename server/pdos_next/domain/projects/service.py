@@ -695,8 +695,60 @@ def list_projects(s, ctx, product_id, *, project_id=None):
     rows = s.scalars(query.order_by(Project.created_at.desc()).limit(101)).all()
     if project_id is not None and not rows:
         raise DomainError("NOT_FOUND", "当前项目不可读，请核对范围和权限。", 404)
+    page_rows = rows[:100]
+    page_project_ids = [row.id for row in page_rows]
+    plan_ids = [row.current_plan_id for row in page_rows if row.current_plan_id]
+    plans_by_id = (
+        {
+            plan.id: plan
+            for plan in s.scalars(
+                select(PlanRevision).where(PlanRevision.id.in_(plan_ids))
+            )
+        }
+        if plan_ids
+        else {}
+    )
+    tasks_by_plan: dict[UUID, list[ProjectTask]] = {}
+    packages_by_plan: dict[UUID, list[ProjectWorkPackage]] = {}
+    if plans_by_id:
+        for task in s.scalars(
+            select(ProjectTask).where(ProjectTask.plan_id.in_(plans_by_id))
+        ):
+            tasks_by_plan.setdefault(task.plan_id, []).append(task)
+        for package in s.scalars(
+            select(ProjectWorkPackage).where(ProjectWorkPackage.plan_id.in_(plans_by_id))
+        ):
+            packages_by_plan.setdefault(package.plan_id, []).append(package)
+    proposals_by_project: dict[UUID, list[PlanProposal]] = {}
+    proposals_by_id: dict[UUID, PlanProposal] = {}
+    if page_project_ids:
+        for prop in s.scalars(
+            select(PlanProposal)
+            .where(PlanProposal.project_id.in_(page_project_ids))
+            .order_by(PlanProposal.project_id, PlanProposal.revision.desc())
+        ):
+            proposals_by_id[prop.id] = prop
+            bucket = proposals_by_project.setdefault(prop.project_id, [])
+            if len(bucket) < 100:
+                bucket.append(prop)
+    missing_applied = {
+        plan.proposal_id
+        for plan in plans_by_id.values()
+        if plan.proposal_id not in proposals_by_id
+    }
+    if missing_applied:
+        for prop in s.scalars(
+            select(PlanProposal).where(PlanProposal.id.in_(missing_applied))
+        ):
+            proposals_by_id[prop.id] = prop
+
+    from pdos_next.domain.projects.governance.projection import summary as governance_summary
+
+    from .npi.task_details import fixed as fixed_task_details
+    from .resources import lineage
+
     items, unavailable = [], 0
-    for row in rows[:100]:
+    for row in page_rows:
         try:
             _, link, definition = _project(s, ctx, product_id, row.id)
         except DomainError as error:
@@ -704,30 +756,13 @@ def list_projects(s, ctx, product_id, *, project_id=None):
                 raise
             unavailable += 1
             continue
-        proposals = s.scalars(
-            select(PlanProposal)
-            .where(
-                PlanProposal.project_id == row.id,
-            )
-            .order_by(PlanProposal.revision.desc())
-            .limit(100)
-        ).all()
-        plan = s.get(PlanRevision, row.current_plan_id) if row.current_plan_id else None
+        proposals = proposals_by_project.get(row.id, [])
+        plan = plans_by_id.get(row.current_plan_id) if row.current_plan_id else None
         if project_id is not None and row.current_plan_id and plan is None:
             raise DomainError("SOURCE_UNAVAILABLE", "当前计划暂不可读，请核对权限后刷新。", 403)
-        from pdos_next.domain.projects.governance.projection import summary as governance_summary
-
-        from .resources import lineage
-
-        current_tasks = (
-            list(s.scalars(select(ProjectTask).where(ProjectTask.plan_id == plan.id)))
-            if plan
-            else []
-        )
+        current_tasks = tasks_by_plan.get(plan.id, []) if plan else []
         task_lineage = lineage(s, row.id, current_tasks)
-        from .npi.task_details import fixed as fixed_task_details
-
-        applied_proposal = s.get(PlanProposal, plan.proposal_id) if plan else None
+        applied_proposal = proposals_by_id.get(plan.proposal_id) if plan else None
         display_details = fixed_task_details(applied_proposal) if applied_proposal else {}
         items.append(
             {
@@ -771,8 +806,8 @@ def list_projects(s, ctx, product_id, *, project_id=None):
                     "revision": plan.revision,
                     "status": plan.status,
                     "proposal_id": str(plan.proposal_id),
-                    "input_snapshot": s.get(PlanProposal, plan.proposal_id).input_snapshot,
-                    "resource_demands": s.get(PlanProposal, plan.proposal_id).resource_demands,
+                    "input_snapshot": applied_proposal.input_snapshot,
+                    "resource_demands": applied_proposal.resource_demands,
                     "forecast": plan.forecast,
                 }
                 if plan
@@ -785,9 +820,7 @@ def list_projects(s, ctx, product_id, *, project_id=None):
                 },
                 "work_packages": [
                     {"id": str(package.id), "discipline": package.discipline}
-                    for package in s.scalars(
-                        select(ProjectWorkPackage).where(ProjectWorkPackage.plan_id == plan.id)
-                    )
+                    for package in packages_by_plan.get(plan.id, [])
                 ]
                 if plan
                 else [],

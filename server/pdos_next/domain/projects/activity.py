@@ -6,7 +6,7 @@ import json
 from datetime import UTC, datetime
 from uuid import UUID
 
-from sqlalchemy import String, and_, case, cast, func, literal, select, tuple_, union_all
+from sqlalchemy import String, and_, case, cast, func, literal, or_, select, tuple_, union_all
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import aliased
 from sqlalchemy.types import NullType
@@ -150,14 +150,75 @@ def receipt_binding(source, receipt=Receipt):
     return conditions
 
 
+KNOWN_OPERATIONS = frozenset(op for source in SOURCES for op in source.operations)
+
+
+def written_activity_operations(session, ctx, product_id, *, watermark=None):
+    """Return the subset of activity catalog operations that actually have receipts here."""
+    filters = [
+        Receipt.tenant_id == ctx.tenant_id,
+        Receipt.category_id == ctx.category_id,
+        or_(Receipt.product_id == product_id, Receipt.product_id.is_(None)),
+    ]
+    if watermark is not None:
+        filters.append(Receipt.created_at <= watermark)
+    written = set(session.scalars(select(Receipt.operation).where(*filters).distinct()))
+    return written & KNOWN_OPERATIONS
+
+
+def hydrate_activity_people(session, ctx, rows):
+    """Batch-load actor/requester metadata for the final page rows after LIMIT."""
+    if not rows:
+        return []
+    person_ids = {
+        identity
+        for row in rows
+        for identity in (row["actor_id"], row["requester_id"])
+        if identity is not None
+    }
+    people = (
+        {
+            person.id: person
+            for person in session.scalars(
+                select(Principal).where(
+                    Principal.tenant_id == ctx.tenant_id, Principal.id.in_(person_ids)
+                )
+            )
+        }
+        if person_ids
+        else {}
+    )
+    hydrated = []
+    for row in rows:
+        actor = people.get(row["actor_id"])
+        requester = people.get(row["requester_id"])
+        hydrated.append(
+            {
+                **row,
+                "actor_name": actor.name if actor else None,
+                "actor_kind": actor.kind if actor else None,
+                "requester_name": requester.name if requester else None,
+            }
+        )
+    return hydrated
+
+
 def activity_records(
-    ctx, product_id, project_id, *, receipt_filter=(), operations=None, include_runs=True
+    ctx,
+    product_id,
+    project_id,
+    *,
+    receipt_filter=(),
+    operations=None,
+    include_runs=True,
+    include_people=True,
 ):
     """Never select whole documents, command bodies, source bodies or Run conversations.
 
     ``receipt_filter`` narrows the materialized receipts first (for example to 小Pai's
     recent writes), ``operations`` keeps only the sources that record those operations,
-    and ``include_runs`` drops the requester's own Run events branch.
+    ``include_runs`` drops the requester's own Run events branch, and ``include_people=False``
+    defers Principal lookups until after LIMIT so large UNIONs avoid 2*N Principal joins.
     """
     # The same RLS-protected receipt/outbox metadata is used by every domain
     # branch. Materialize it once per read snapshot instead of repeating those
@@ -191,8 +252,7 @@ def activity_records(
         "type",
         "correlation_id",
     )
-    receipt = aliased(
-        Receipt,
+    receipt_cte = (
         select(*(getattr(Receipt, key) for key in receipt_columns))
         .where(
             Receipt.tenant_id == ctx.tenant_id,
@@ -200,12 +260,17 @@ def activity_records(
             *receipt_filter,
         )
         .cte("activity_receipts")
-        .prefix_with("MATERIALIZED"),
+        .prefix_with("MATERIALIZED")
     )
+    receipt = aliased(Receipt, receipt_cte)
     outbox = aliased(
         Outbox,
         select(*(getattr(Outbox, key) for key in outbox_columns))
-        .where(Outbox.tenant_id == ctx.tenant_id, Outbox.category_id == ctx.category_id)
+        .where(
+            Outbox.tenant_id == ctx.tenant_id,
+            Outbox.category_id == ctx.category_id,
+            Outbox.receipt_id.in_(select(receipt_cte.c.id)),
+        )
         .cte("activity_outbox")
         .prefix_with("MATERIALIZED"),
     )
@@ -213,13 +278,28 @@ def activity_records(
     for source in SOURCES:
         if operations is not None and not set(source.operations) & set(operations):
             continue
-        actor, requester = aliased(Principal), aliased(Principal)
         columns = source.columns
 
         def expression(key, type_, columns=columns):
             return cast(columns[key], type_) if key in columns else cast(literal(None), type_)
 
         expected_event = case(*[(receipt.operation == op, EVENTS[op]) for op in source.operations])
+        if include_people:
+            actor, requester = aliased(Principal), aliased(Principal)
+            person_cols = (
+                actor.name.label("actor_name"),
+                actor.kind.label("actor_kind"),
+                receipt.requester_id.label("requester_id"),
+                requester.name.label("requester_name"),
+            )
+        else:
+            actor = requester = None
+            person_cols = (
+                cast(literal(None), String).label("actor_name"),
+                cast(literal(None), String).label("actor_kind"),
+                receipt.requester_id.label("requester_id"),
+                cast(literal(None), String).label("requester_name"),
+            )
         branch = (
             select(
                 outbox.id.label("id"),
@@ -231,10 +311,7 @@ def activity_records(
                 receipt.subject_id.label("subject_id"),
                 receipt.subject_revision.label("subject_revision"),
                 receipt.actor_id.label("actor_id"),
-                actor.name.label("actor_name"),
-                actor.kind.label("actor_kind"),
-                receipt.requester_id.label("requester_id"),
-                requester.name.label("requester_name"),
+                *person_cols,
                 receipt.agent_run_id.label("run_id"),
                 expression("title", String).label("title"),
                 expression("summary", String).label("summary"),
@@ -265,17 +342,17 @@ def activity_records(
                     == func.coalesce(receipt.agent_run_id, receipt.run_id, receipt.command_id),
                 ),
             )
-            .outerjoin(
+            .where(*source_binding(source, ctx.tenant_id, ctx.category_id, product_id, project_id))
+        )
+        if include_people:
+            branch = branch.outerjoin(
                 actor, and_(actor.tenant_id == receipt.tenant_id, actor.id == receipt.actor_id)
-            )
-            .outerjoin(
+            ).outerjoin(
                 requester,
                 and_(
                     requester.tenant_id == receipt.tenant_id, requester.id == receipt.requester_id
                 ),
             )
-            .where(*source_binding(source, ctx.tenant_id, ctx.category_id, product_id, project_id))
-        )
         branches.append(branch)
     if not include_runs:
         if not branches:
@@ -283,10 +360,25 @@ def activity_records(
         return union_all(*branches).subquery("project_activity")
     # Existing requester-private Run/Event RLS remains in force. An explicit
     # project link grants no new audience and never exposes goal/result/body.
-    actor, requester = aliased(Principal), aliased(Principal)
     kind = AgentEvent.body["type"].astext
     actor_id = AgentRun.writer_id  # Bound execution identity, not an invented event author.
-    branches.append(
+    if include_people:
+        actor, requester = aliased(Principal), aliased(Principal)
+        run_person_cols = (
+            actor.name.label("actor_name"),
+            actor.kind.label("actor_kind"),
+            AgentRun.requester_id,
+            requester.name.label("requester_name"),
+        )
+    else:
+        actor = requester = None
+        run_person_cols = (
+            cast(literal(None), String).label("actor_name"),
+            cast(literal(None), String).label("actor_kind"),
+            AgentRun.requester_id,
+            cast(literal(None), String).label("requester_name"),
+        )
+    run_branch = (
         select(
             AgentEvent.id,
             AgentEvent.created_at.label("recorded_at"),
@@ -297,10 +389,7 @@ def activity_records(
             AgentRun.id.label("subject_id"),
             AgentEvent.sequence.label("subject_revision"),
             actor_id.label("actor_id"),
-            actor.name.label("actor_name"),
-            actor.kind.label("actor_kind"),
-            AgentRun.requester_id,
-            requester.name.label("requester_name"),
+            *run_person_cols,
             AgentRun.id.label("run_id"),
             cast(literal(None), String).label("title"),
             case(*[(kind == key, value) for key, value in RUN_EVENTS.items()]).label("summary"),
@@ -325,11 +414,6 @@ def activity_records(
             AgentRun,
             and_(AgentRun.tenant_id == AgentEvent.tenant_id, AgentRun.id == AgentEvent.run_id),
         )
-        .outerjoin(actor, and_(actor.tenant_id == AgentRun.tenant_id, actor.id == actor_id))
-        .outerjoin(
-            requester,
-            and_(requester.tenant_id == AgentRun.tenant_id, requester.id == AgentRun.requester_id),
-        )
         .where(
             AgentRun.tenant_id == ctx.tenant_id,
             AgentRun.category_id == ctx.category_id,
@@ -339,6 +423,14 @@ def activity_records(
             kind.in_(RUN_EVENTS),
         )
     )
+    if include_people:
+        run_branch = run_branch.outerjoin(
+            actor, and_(actor.tenant_id == AgentRun.tenant_id, actor.id == actor_id)
+        ).outerjoin(
+            requester,
+            and_(requester.tenant_id == AgentRun.tenant_id, requester.id == AgentRun.requester_id),
+        )
+    branches.append(run_branch)
     return union_all(*branches).subquery("project_activity")
 
 
@@ -413,7 +505,18 @@ def project_activity(session, ctx, product_id, project_id, *, page_size=20, curs
     watermark, anchor = _decode(
         cursor, scope, _aware(session.scalar(select(func.transaction_timestamp())))
     )
-    records = activity_records(ctx, product_id, project_id)
+    ops = written_activity_operations(session, ctx, product_id, watermark=watermark)
+    records = activity_records(
+        ctx,
+        product_id,
+        project_id,
+        receipt_filter=(
+            or_(Receipt.product_id == product_id, Receipt.product_id.is_(None)),
+            Receipt.created_at <= watermark,
+        ),
+        operations=ops,
+        include_people=False,
+    )
     query = select(records).where(records.c.recorded_at <= watermark)
     if anchor:
         if (
@@ -431,7 +534,7 @@ def project_activity(session, ctx, product_id, project_id, *, page_size=20, curs
         .mappings()
         .all()
     )
-    page = rows[:page_size]
+    page = hydrate_activity_people(session, ctx, rows[:page_size])
     receipt_ids = [row["receipt_id"] for row in rows if row["receipt_id"] is not None]
     if len(set(receipt_ids)) != len(receipt_ids):
         raise DomainError("INTEGRITY_MISMATCH", "项目动态的业务回执重复，请核对原记录。")

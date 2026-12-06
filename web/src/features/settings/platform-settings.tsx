@@ -1,31 +1,39 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import dynamic from "next/dynamic";
 import { browserApi } from "@/lib/browser-api";
 import { categoryTransport } from "@/lib/category-transport";
-import { ConnectedModelSettings } from "./model-configuration/connected-settings";
-import { ConnectedEmbeddingSettings } from "./model-configuration/embedding-settings";
-import { ConnectedAgentSkills } from "./model-configuration/agent-skills";
 import { useQualityHolds } from "./model-configuration/skill-quality";
-import { ConnectedAgentBudgets, MemberAgentBudgets } from "./model-configuration/agent-budgets";
-import { ConnectedMcpManagement } from "./model-configuration/mcp-management";
-import { ConnectedProviderAgreements } from "./model-configuration/provider-agreements";
-import { ConnectedAutomationRules } from "./automation-rules";
-import { DingTalkSettings } from "./dingtalk-settings";
 import { PersonalPreferences } from "./personal-preferences";
-import { GettingStartedRestore, OnboardingHint } from "@/features/my-work/getting-started";
-import { PersonalMemory } from "./personal-memory";
-import { MemoryPolicySettings } from "./memory-policy-settings";
-import { SkillRevisions } from "./skill-revisions";
-import { AccountManagement } from "./accounts";
-import { WorkCalendarSettings } from "./work-calendar";
-import { RoleCatalogSettings } from "./role-catalog";
-import { NpiFrameworkSettings } from "./npi-frameworks";
+import { OnboardingHint } from "@/features/my-work/getting-started";
 import { Button } from "@/components/ui/button";
+import { ListSkeleton } from "@/components/ui/list-states";
 import { readProjectIndex } from "@/lib/portfolio-reads";
 import { memberRows, readTeams, responsibilityText, type MemberRow, type Participant, type ProjectRef } from "./lib/member-responsibilities";
 import { chooseSettingsSection, settingsSections, useSettingsSection } from "./lib/settings-sections";
 import styles from "./platform-settings.module.css";
+
+const sectionLoading = () => <ListSkeleton label="正在载入设置…" rows={4} />;
+
+// Split non-default settings sections and collapsible details into on-demand chunks.
+const ConnectedModelSettings = dynamic(() => import("./model-configuration/connected-settings").then(m => m.ConnectedModelSettings), { loading: sectionLoading });
+const ConnectedEmbeddingSettings = dynamic(() => import("./model-configuration/embedding-settings").then(m => m.ConnectedEmbeddingSettings), { loading: sectionLoading });
+const ConnectedAgentSkills = dynamic(() => import("./model-configuration/agent-skills").then(m => m.ConnectedAgentSkills), { loading: sectionLoading });
+const ConnectedAgentBudgets = dynamic(() => import("./model-configuration/agent-budgets").then(m => m.ConnectedAgentBudgets), { loading: sectionLoading });
+const MemberAgentBudgets = dynamic(() => import("./model-configuration/agent-budgets").then(m => m.MemberAgentBudgets), { loading: sectionLoading });
+const ConnectedMcpManagement = dynamic(() => import("./model-configuration/mcp-management").then(m => m.ConnectedMcpManagement), { loading: sectionLoading });
+const ConnectedProviderAgreements = dynamic(() => import("./model-configuration/provider-agreements").then(m => m.ConnectedProviderAgreements), { loading: sectionLoading });
+const ConnectedAutomationRules = dynamic(() => import("./automation-rules").then(m => m.ConnectedAutomationRules), { loading: sectionLoading });
+const DingTalkSettings = dynamic(() => import("./dingtalk-settings").then(m => m.DingTalkSettings), { loading: sectionLoading });
+const GettingStartedRestore = dynamic(() => import("@/features/my-work/getting-started").then(m => m.GettingStartedRestore), { loading: sectionLoading });
+const PersonalMemory = dynamic(() => import("./personal-memory").then(m => m.PersonalMemory), { loading: sectionLoading });
+const MemoryPolicySettings = dynamic(() => import("./memory-policy-settings").then(m => m.MemoryPolicySettings), { loading: sectionLoading });
+const SkillRevisions = dynamic(() => import("./skill-revisions").then(m => m.SkillRevisions), { loading: sectionLoading });
+const AccountManagement = dynamic(() => import("./accounts").then(m => m.AccountManagement), { loading: sectionLoading });
+const WorkCalendarSettings = dynamic(() => import("./work-calendar").then(m => m.WorkCalendarSettings), { loading: sectionLoading });
+const RoleCatalogSettings = dynamic(() => import("./role-catalog").then(m => m.RoleCatalogSettings), { loading: sectionLoading });
+const NpiFrameworkSettings = dynamic(() => import("./npi-frameworks").then(m => m.NpiFrameworkSettings), { loading: sectionLoading });
 
 // Only these views are actually scoped per category; tenant-wide tabs (skills, budgets,
 // embedding, memory, integrations) reuse the active category transport silently without
@@ -35,6 +43,13 @@ function Retained({ active, children }: { active: boolean; children: ReactNode }
   const [visited, setVisited] = useState(active);
   if (active && !visited) setVisited(true);
   return active || visited ? <div hidden={!active} className={styles.retained}>{children}</div> : null;
+}
+function LazyDetails({ summary, children }: { summary: string; children: ReactNode }) {
+  const [opened, setOpened] = useState(false);
+  return <details className="rounded-lg border border-border p-3" onToggle={event => { if (event.currentTarget.open && !opened) setOpened(true); }}>
+    <summary className="cursor-pointer text-sm font-medium">{summary}</summary>
+    {opened && <div className="mt-3">{children}</div>}
+  </details>;
 }
 function Members({ categoryId, administrator = false }: { categoryId: string; administrator?: boolean }) {
   const [attempt, setAttempt] = useState(0);
@@ -128,7 +143,7 @@ export function PlatformSettings({ categories, initialCategoryId, principalId, p
     }
   };
   const api = useMemo(() => categoryTransport(categoryId, browserApi), [categoryId]);
-  const holds = useQualityHolds(api, Boolean(categoryId) && administrator);
+  const holds = useQualityHolds(api, Boolean(categoryId) && administrator && tab === "pai");
   const modelTabs = [
     ["model", "默认模型"],
     ["skills", holds?.length ? `技能 · ${holds.length} 待复审` : "技能"],
@@ -145,13 +160,13 @@ export function PlatformSettings({ categories, initialCategoryId, principalId, p
     <div className="workspace-page-heading"><div><h1>{settingsSections(administrator).flatMap(section => section.items).find(([id]) => id === tab)?.[1] ?? "设置"}</h1></div>{safeReturnTo && <Button size="sm" variant="outline" asChild><a href={safeReturnTo}>返回原提案</a></Button>}</div>
     <nav className={styles.tabs} aria-label="设置视图">{settingsSections(administrator).flatMap(section => section.items).map(([id, label]) => <button type="button" key={id} aria-pressed={tab === id} onClick={() => chooseSettingsSection(id)}>{label}</button>)}</nav>
     {administrator && ["accounts", "frameworks", "pai"].includes(tab) && <OnboardingHint hintKey="settings_admin"/>}
-    <div hidden={tab !== "preferences"} className={styles.retained}>
+    <Retained active={tab === "preferences"}>
       {preferences}
       <PersonalPreferences key={principalId}/>
-      <details className="rounded-lg border border-border p-3"><summary className="cursor-pointer text-sm font-medium">钉钉绑定与推送</summary><div className="mt-3"><DingTalkSettings key={`dingtalk:${principalId}`} principalId={principalId}/></div></details>
-      <details className="rounded-lg border border-border p-3"><summary className="cursor-pointer text-sm font-medium">个人长期记忆管理</summary><div className="mt-3"><PersonalMemory key={`memory:${principalId}`}/></div></details>
-      <details className="rounded-lg border border-border p-3"><summary className="cursor-pointer text-sm font-medium">新手起步指引与操作指南</summary><div className="mt-3"><GettingStartedRestore key={`guide:${principalId}`} api={browserApi}/></div></details>
-    </div>
+      <LazyDetails summary="钉钉绑定与推送"><DingTalkSettings key={`dingtalk:${principalId}`} principalId={principalId}/></LazyDetails>
+      <LazyDetails summary="个人长期记忆管理"><PersonalMemory key={`memory:${principalId}`}/></LazyDetails>
+      <LazyDetails summary="新手起步指引与操作指南"><GettingStartedRestore key={`guide:${principalId}`} api={browserApi}/></LazyDetails>
+    </Retained>
     {administrator && <Retained active={tab === "accounts"}><AccountManagement key={`accounts:${principalId}`}/></Retained>}
     <Retained active={tab === "calendar"}><WorkCalendarSettings key={`calendar:${principalId}`}/></Retained>
     <Retained active={tab === "roles"}><RoleCatalogSettings key={`roles:${principalId}`}/></Retained>

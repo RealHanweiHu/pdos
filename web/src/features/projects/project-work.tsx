@@ -4,6 +4,7 @@ import { formatDay, formatMoment } from "@/lib/format-time";
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowClockwise, ArrowsLeftRight, CalendarBlank, CalendarCheck, CaretDown, CaretRight, CaretUp, CheckCircle, Circle, CircleHalf, ClipboardText, Columns, DotsThree, List, ListChecks, MagnifyingGlass, Notebook, PencilSimpleLine, Plus, ShieldWarning, Sparkle, X, XCircle } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
+import { ListSkeleton } from "@/components/ui/list-states";
 import { OnboardingHint } from "@/features/my-work/getting-started";
 import { MonthCalendar, type CalendarEvent, type VizTone } from "@/components/ui/viz";
 import { DetailSheet } from "@/components/ui/detail-sheet";
@@ -694,7 +695,7 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
     {view !== "tasks" && <header className={styles.heading}><div><h2 className={view === "updates" || planSection ? "sr-only" : undefined}>{view === "plan" ? "承诺与协调" : "项目任务"}</h2></div><div className={styles.actions}>{view === "all" && data && (<div className={styles.actions}>{!showEditor && Boolean(local.taskId || local.draft.title || local.draft.factSummary) && <Button size="sm" variant="ghost" onClick={() => setEditorOpen(true)}>继续编辑</Button>}<Button size="sm" variant="outline" disabled={!editable} onClick={() => select("work.task.create")}><Plus aria-hidden="true"/>新建任务</Button><Button size="sm" variant="outline" disabled={!editable} onClick={() => select("work.status_update.create")}><ClipboardText aria-hidden="true"/>写周报</Button></div>)}{view === "all" && <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => setAttempt(v => v + 1)}><ArrowClockwise aria-hidden="true"/>刷新任务</Button>}{view === "all" && <ExportButton exportUrl={exportHref("project", { categoryId, productId }, projectId)} label="导出 Excel"/>}</div></header>}
     {notice && !(view === "tasks" && data && !denied && !readError) && <p className={styles.notice} role="status">{notice}</p>}{error && <p className={styles.error} role="alert">{error}</p>}
     {!storageOk && hydrated && !(view !== "all" && showEditor) && <Button type="button" variant="outline" onClick={() => saveEvent(localRef.current)}>重试本机保存</Button>}
-    {readError ? <p className={styles.error} role="alert">项目任务读取失败：{readError}。请刷新重试。</p> : !data ? <p role="status" className={styles.note}>正在读取本项目任务…</p> : !denied && <>
+    {readError ? <p className={styles.error} role="alert">项目任务读取失败：{readError}。请刷新重试。</p> : !data ? <ListSkeleton label="正在读取本项目任务…" rows={4}/> : !denied && <>
 
       {(view === "tasks" || view === "all") && data.g0_open_items !== undefined && data.g0_open_items.length > 0 && <details className={styles.g0Group}><summary>立项评审留下的事项 <span>{data.g0_open_items.length}</span></summary><section className={styles.panel} aria-label="G0 决定留下的事项">{data.g0_open_items.length === 0 ? <p className={styles.note}>没有立项评审留下的事项。</p> : <div className={styles.cards}>{data.g0_open_items.map(item => {
         const linked = item.task ?? data.tasks.find(row => row.g0_open_item?.id === item.id && row.g0_open_item.decision_id === item.decision_id), readable = !!linked && data.tasks.some(row => row.id === linked.id);

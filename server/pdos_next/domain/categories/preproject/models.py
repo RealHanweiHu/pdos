@@ -328,6 +328,7 @@ class ProjectOpenItem(Row, Base):
         ),
         CheckConstraint("kind IN ('task','risk') AND length(status)>0"),
         CheckConstraint("(source_question_id IS NULL)<>(source_spec_item_id IS NULL)"),
+        Index("ix_project_open_items_tenant_project", "tenant_id", "project_id"),
     )
 
 

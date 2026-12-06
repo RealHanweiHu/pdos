@@ -25,6 +25,7 @@ function load(filename) {
   if (cache.has(filename)) return cache.get(filename).exports;
   const loaded = new Module(filename); cache.set(filename, loaded);
   loaded.require = specifier => specifier === "react" ? reactShim
+    : specifier === "next/dynamic" ? { __esModule: true, default: loader => { const m = String(loader).match(/["'](\.[^"']+)["']/); const mod = m ? load(path.resolve(path.dirname(filename), m[1])) : {}; const exp = String(loader).match(/\.([A-Za-z0-9_]+)\s*\)/)?.[1]; return (exp && mod[exp]) || mod.ProjectProfessional || mod.default || Object.values(mod)[0] || (() => null); } }
     : specifier === "@phosphor-icons/react" ? new Proxy({}, { get: () => () => React.createElement("svg") })
     : specifier === "./project-build-summary" ? { ProjectBuildSummary: props => React.createElement("div", { "data-project-build-summary": props.projectId }) }
     : specifier === "@/features/shell/workspace" ? { Workspace: props => React.createElement("div", { "data-editor-panel": props.embeddedPanel, "data-product": props.fixedProductId }) }
@@ -281,4 +282,18 @@ test("cockpit identity, category, project and API changes synchronously hide pri
   component.setProps({ location: { ...props.location, categoryId: "other-category" } }); assert.doesNotMatch(markup(component.render()), /合成项目 one/);
   pending[1].resolve({ items: [entries[0]], next_cursor: null, unavailable_count: 0 }); await tick(); assert.doesNotMatch(markup(component.render()), /合成项目 one/);
   component.setProps({ api: async () => ({ items: entries, next_cursor: null, unavailable_count: 0 }), location: { ...props.location, projectId: "two" } }); assert.match(markup(component.render()), /正在读取/);
+});
+test("plan milestones tab does not eagerly mount ProjectWork until commitments or resources is visited", () => {
+  const props = { entry: entries[0], api: async () => {}, session: { name: "本人", principal_id: "me" }, today: "2026-12-03", readVersion: 1, initialView: "plan", onBack() {}, onOpenWorkbench() {} };
+  const component = driver(ProjectWorkspace, props);
+  let tree = component.render();
+  assert.equal(elements(tree, e => e.type?.name === "ConnectedProjectPlanning").length, 1);
+  assert.equal(elements(tree, e => e.type?.name === "ProjectWork").length, 0);
+  elements(tree, e => e.type === "button" && e.props.children === "承诺与外部等待")[0].props.onClick();
+  tree = component.render();
+  assert.equal(elements(tree, e => e.type?.name === "ProjectWork" && e.props.planSection === "commitments").length, 1);
+  // Switching back to milestones retains ProjectWork without losing state.
+  elements(tree, e => e.type === "button" && e.props.children === "里程碑")[0].props.onClick();
+  tree = component.render();
+  assert.equal(elements(tree, e => e.type?.name === "ProjectWork").length, 1);
 });

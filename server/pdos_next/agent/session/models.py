@@ -277,6 +277,13 @@ class AgentEvent(KernelRow, Base):
                 "body->>'type' IN ('npi_plan_candidate','npi_plan_check_failed')"
             ),
         ),
+        Index(
+            "ix_agent_run_events_candidate_decisions", "tenant_id", "run_id", "sequence",
+            postgresql_where=text(
+                "body->>'type' IN "
+                "('domain_candidate','snapshot_candidate','verification_candidate')"
+            ),
+        ),
         UniqueConstraint("tenant_id", "run_id", "sequence"),
         ForeignKeyConstraint(["tenant_id", "run_id"], ["agent_runs.tenant_id", "agent_runs.id"]),
     )

@@ -1,53 +1,61 @@
 "use client";
 
 import { formatMoment } from "@/lib/format-time";
-import { CapaEffectiveness } from "@/features/d47/capa-effectiveness";
-import { SourceWithdraw } from "@/features/d47/source-withdraw";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { ArrowCounterClockwise, CheckCircle, FileText } from "@phosphor-icons/react";
 import { originalLocation, type LocatedSource } from "@/lib/original-location";
 import { sourceLines } from "@/lib/product-view";
-import { ProductDefinition } from "@/features/categories/product/product-definition";
-import { OriginalLifecycle } from "@/features/categories/product/original-lifecycle";
-import { OriginalFiles } from "@/features/categories/product/original-files";
 import type { OriginalSecurity } from "@/lib/original-security";
-import { ProductVariants } from "@/features/categories/product/product-variants";
-import { ProductPlatforms } from "@/features/categories/product/product-platforms";
-import { ModelAccounting } from "@/features/categories/product/model-accounting";
-import { ConnectedProviderAgreements } from "@/features/settings/model-configuration/provider-agreements";
-import { ConnectedAgentSkills } from "@/features/settings/model-configuration/agent-skills";
-import { ConnectedMcpManagement } from "@/features/settings/model-configuration/mcp-management";
-import { ConnectedAgentBudgets } from "@/features/settings/model-configuration/agent-budgets";
-import { BuildPreparation } from "@/features/builds/build-preparation";
-import { ManufacturingPreparation } from "@/features/manufacturing/preparation/manufacturing-preparation";
-import { ManufacturingPublication } from "@/features/manufacturing/publication/manufacturing-publication";
-import { NativePilots } from "@/features/manufacturing/native-pilots";
-import { ReleasePackages } from "@/features/manufacturing/release-packages";
-import { ExternalHandoffs } from "@/features/manufacturing/external-handoffs";
-import { ReleaseExceptions } from "@/features/manufacturing/release-exceptions";
-import { BuildExecution } from "@/features/builds/build-execution";
-import { BuildHandoff } from "@/features/builds/build-handoff";
-import { BuildLaunch } from "@/features/builds/build-launch";
-import { BuildResults } from "@/features/builds/build-results";
-import { BuildQualityLoop } from "@/features/builds/build-quality-loop";
-import { BuildQualityFollowup } from "@/features/builds/build-quality-followup";
-import { BuildChangeOrders } from "@/features/builds/build-change-orders";
-import { BuildStart } from "@/features/builds/build-start";
-import { BuildSupply } from "@/features/builds/build-supply";
-import { BuildCost } from "@/features/builds/build-cost";
-import { BuildVerification } from "@/features/builds/build-verification";
-import { VerificationProfessional } from "@/features/categories/product/verification-professional";
-import { ProjectActivity } from "@/features/projects/project-activity";
-import { ProjectWork } from "@/features/projects/project-work";
-import { ProjectPlanning } from "@/features/projects/project-planning";
-import { KnowledgeExperience } from "@/features/knowledge/knowledge-experience";
-import { FieldFeedback } from "@/features/quality/field-feedback/field-feedback";
 import { Button } from "@/components/ui/button";
+import { ListSkeleton } from "@/components/ui/list-states";
+import { browserApi } from "@/lib/browser-api";
 import { categoryTransport } from "@/lib/category-transport";
 import { createWorkspaceApi } from "@/lib/workspace-api";
-import { ConnectedModelSettings } from "@/features/settings/model-configuration/connected-settings";
 import { WorkspaceExperience, WorkspacePanel } from "@/features/shell/workspace-experience";
 import type { PaiContext } from "@/features/xiaopai/pai-rail";
+
+const panelLoading = () => <ListSkeleton label="正在载入面板…" rows={4} />;
+
+// Split all 38 domain panels into on-demand chunks so opening one embedded drawer or tab
+// no longer downloads the entire 1.45 MB engineering/manufacturing/quality monolith.
+const CapaEffectiveness = dynamic(() => import("@/features/d47/capa-effectiveness").then(m => m.CapaEffectiveness), { loading: panelLoading });
+const SourceWithdraw = dynamic(() => import("@/features/d47/source-withdraw").then(m => m.SourceWithdraw));
+const ProductDefinition = dynamic(() => import("@/features/categories/product/product-definition").then(m => m.ProductDefinition), { loading: panelLoading });
+const OriginalLifecycle = dynamic(() => import("@/features/categories/product/original-lifecycle").then(m => m.OriginalLifecycle), { loading: panelLoading });
+const OriginalFiles = dynamic(() => import("@/features/categories/product/original-files").then(m => m.OriginalFiles), { loading: panelLoading });
+const ProductVariants = dynamic(() => import("@/features/categories/product/product-variants").then(m => m.ProductVariants), { loading: panelLoading });
+const ProductPlatforms = dynamic(() => import("@/features/categories/product/product-platforms").then(m => m.ProductPlatforms), { loading: panelLoading });
+const ModelAccounting = dynamic(() => import("@/features/categories/product/model-accounting").then(m => m.ModelAccounting), { loading: panelLoading });
+const ConnectedProviderAgreements = dynamic(() => import("@/features/settings/model-configuration/provider-agreements").then(m => m.ConnectedProviderAgreements), { loading: panelLoading });
+const ConnectedAgentSkills = dynamic(() => import("@/features/settings/model-configuration/agent-skills").then(m => m.ConnectedAgentSkills), { loading: panelLoading });
+const ConnectedMcpManagement = dynamic(() => import("@/features/settings/model-configuration/mcp-management").then(m => m.ConnectedMcpManagement), { loading: panelLoading });
+const ConnectedAgentBudgets = dynamic(() => import("@/features/settings/model-configuration/agent-budgets").then(m => m.ConnectedAgentBudgets), { loading: panelLoading });
+const ConnectedModelSettings = dynamic(() => import("@/features/settings/model-configuration/connected-settings").then(m => m.ConnectedModelSettings), { loading: panelLoading });
+const BuildPreparation = dynamic(() => import("@/features/builds/build-preparation").then(m => m.BuildPreparation), { loading: panelLoading });
+const ManufacturingPreparation = dynamic(() => import("@/features/manufacturing/preparation/manufacturing-preparation").then(m => m.ManufacturingPreparation), { loading: panelLoading });
+const ManufacturingPublication = dynamic(() => import("@/features/manufacturing/publication/manufacturing-publication").then(m => m.ManufacturingPublication), { loading: panelLoading });
+const NativePilots = dynamic(() => import("@/features/manufacturing/native-pilots").then(m => m.NativePilots), { loading: panelLoading });
+const ReleasePackages = dynamic(() => import("@/features/manufacturing/release-packages").then(m => m.ReleasePackages), { loading: panelLoading });
+const ExternalHandoffs = dynamic(() => import("@/features/manufacturing/external-handoffs").then(m => m.ExternalHandoffs), { loading: panelLoading });
+const ReleaseExceptions = dynamic(() => import("@/features/manufacturing/release-exceptions").then(m => m.ReleaseExceptions), { loading: panelLoading });
+const BuildExecution = dynamic(() => import("@/features/builds/build-execution").then(m => m.BuildExecution), { loading: panelLoading });
+const BuildHandoff = dynamic(() => import("@/features/builds/build-handoff").then(m => m.BuildHandoff), { loading: panelLoading });
+const BuildLaunch = dynamic(() => import("@/features/builds/build-launch").then(m => m.BuildLaunch), { loading: panelLoading });
+const BuildResults = dynamic(() => import("@/features/builds/build-results").then(m => m.BuildResults), { loading: panelLoading });
+const BuildQualityLoop = dynamic(() => import("@/features/builds/build-quality-loop").then(m => m.BuildQualityLoop), { loading: panelLoading });
+const BuildQualityFollowup = dynamic(() => import("@/features/builds/build-quality-followup").then(m => m.BuildQualityFollowup), { loading: panelLoading });
+const BuildChangeOrders = dynamic(() => import("@/features/builds/build-change-orders").then(m => m.BuildChangeOrders), { loading: panelLoading });
+const BuildStart = dynamic(() => import("@/features/builds/build-start").then(m => m.BuildStart), { loading: panelLoading });
+const BuildSupply = dynamic(() => import("@/features/builds/build-supply").then(m => m.BuildSupply), { loading: panelLoading });
+const BuildCost = dynamic(() => import("@/features/builds/build-cost").then(m => m.BuildCost), { loading: panelLoading });
+const BuildVerification = dynamic(() => import("@/features/builds/build-verification").then(m => m.BuildVerification), { loading: panelLoading });
+const VerificationProfessional = dynamic(() => import("@/features/categories/product/verification-professional").then(m => m.VerificationProfessional), { loading: panelLoading });
+const ProjectActivity = dynamic(() => import("@/features/projects/project-activity").then(m => m.ProjectActivity), { loading: panelLoading });
+const ProjectWork = dynamic(() => import("@/features/projects/project-work").then(m => m.ProjectWork), { loading: panelLoading });
+const ProjectPlanning = dynamic(() => import("@/features/projects/project-planning").then(m => m.ProjectPlanning), { loading: panelLoading });
+const KnowledgeExperience = dynamic(() => import("@/features/knowledge/knowledge-experience").then(m => m.KnowledgeExperience), { loading: panelLoading });
+const FieldFeedback = dynamic(() => import("@/features/quality/field-feedback/field-feedback").then(m => m.FieldFeedback), { loading: panelLoading });
 
 type Product = { id: string; name: string; purpose: string; revision: number };
 type Source = LocatedSource & { id: string; title: string; source_label: string; content: string; revision: number; visibility: string; status: string };
@@ -66,15 +74,8 @@ Object.assign(operationNames, { "work.task.create": "任务已建立", "work.tas
 Object.assign(operationNames, { "quality.issue.create": "问题已建立", "quality.issue.merge": "问题已合并", "quality.issue.triage": "问题分诊已保存", "quality.issue.containment.record": "遏制措施已保存", "quality.capa.draft": "CAPA 草稿已保存", "change.request.create": "变更草稿已建立", "change.impact.compute": "变更影响已分析", "quality.policy.import": "风险规则（合成）已导入" });
 
 
-async function rawApi<T>(path: string, body?: unknown): Promise<T> {
-  const response = await fetch(`/api/${path}`, { method: body === undefined ? "GET" : "POST", headers: { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body), cache: "no-store" });
-  const value = await response.json();
-  if (!response.ok) throw Object.assign(new Error(value.message ?? "服务暂不可用。"), { code: value.code, status: response.status, detail: value.detail, recovery: value.recovery });
-  return value;
-}
-
 export function Workspace({ categoryId, projectId = "", fixedProductId, embeddedPanel, onSaved, onPaiContext, onAskPai }: { categoryId: string; projectId?: string; fixedProductId?: string; embeddedPanel?: string; onSaved?: () => void; onPaiContext?: (context: PaiContext | null) => void; onAskPai?: (prompt?: string) => void }) {
-  const transport = useMemo(() => categoryTransport(categoryId, rawApi), [categoryId]);
+  const transport = useMemo(() => categoryTransport(categoryId, browserApi), [categoryId]);
   const [products, setProducts] = useState<Product[]>([]);
   const [productId, setProductId] = useState("");
   const [data, setData] = useState<Data | null>(null);
@@ -108,8 +109,10 @@ export function Workspace({ categoryId, projectId = "", fixedProductId, embedded
 
   const load = useCallback(async () => {
     try {
-      const who = await rawApi<{ name: string; principal_id: string }>("v1/session");
-      const list = await transport<Product[]>("v1/products");
+      const [who, list] = await Promise.all([
+        browserApi<{ name: string; principal_id: string }>("v1/session"),
+        transport<Product[]>("v1/products"),
+      ]);
       setSession(who); setProducts(list); setAuth("ready");
       if (fixedProductId && !list.some(product => product.id === fixedProductId)) setError("你暂时无权查看本项目的型号，请联系项目负责人。");
       setProductId((current) => { const requested = fixedProductId ?? new URLSearchParams(window.location.search).get("product"); if (fixedProductId) return list.some(p => p.id === fixedProductId) ? fixedProductId : ""; return list.some((p) => p.id === current) ? current : list.some((p) => p.id === requested) ? requested! : list[0]?.id ?? ""; });
