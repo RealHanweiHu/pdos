@@ -27,7 +27,7 @@ from pdos_next.agent.session.models import AgentRun, AgentToolCall
 from pdos_next.core.models import now
 from pdos_next.core.safety import verify_test_target
 from pdos_next.domain.knowledge.scope_notes.models import ScopeNoteVersion
-from pdos_next.domain.projects.work.constants import ACCEPT, ASSIGN
+from pdos_next.domain.projects.work.constants import ACCEPT, ASSIGN, START
 from tests.agent.kernel.test_domain_candidates_pg import read
 from tests.agent.kernel.test_generic_candidates_batch2_pg import _created, _feed, _prepare, _run
 from tests.agent.kernel.test_generic_candidates_pg import scope_note_candidate
@@ -102,6 +102,30 @@ def test_own_task_accept_in_conversation_is_adopted_like_the_page_and_steps_back
     response = _step_back(work, accepted)
     assert response.status_code == 200, response.text
     assert flow.task(work, "assigned")
+
+
+def test_own_task_start_in_conversation_is_adopted_and_steps_back(work):
+    """D855: “我开工了” in the requester's own work conversation starts the task at once.
+
+    Before D855 a start outside progress intake had no generic candidate event, so it was
+    never considered for direct handling and always stayed a card.
+    """
+    verify_test_target(work.setup.admin)
+    assigned = _assigned(work)
+    flow.execute(work, ACCEPT, flow.payload(work, task=assigned, reason="我来接"))
+    accepted = flow.task(work, "accepted")
+    f = _run(work, ACCEPT)  # the work skill's delivery group discloses start as well
+    done = _prepare(work, f, START, flow.payload(work, task=accepted, **flow.clock_fields()))
+    assert done["state"] == "adopted" and done["requires_human"] is False
+    assert done["adopted_by_instruction"] is True and done["operation"] == START
+    assert done["undo"]
+    started = flow.task(work, "in_progress")
+    [item] = _feed(work, f)
+    assert item["state"] == "adopted" and item["receipt"]["id"] == done["receipt"]["id"]
+    # The chat's “撤回这一项” takes it back to the accepted version.
+    response = _step_back(work, started)
+    assert response.status_code == 200, response.text
+    assert flow.task(work, "accepted")
 
 
 def test_acceptance_with_a_promise_keeps_the_card(work):

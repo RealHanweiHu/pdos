@@ -78,6 +78,9 @@ OPERATION_LABELS: dict[str, str] = {
     "verification.method.prepare": "准备验证方法",
     # Batch 2 (D712): page flow runs inputs() first; see NORMALIZED_OPERATIONS.
     "work.task.accept": "承接任务",
+    # D855: a start the requester states in their own work conversation. A start routed
+    # from pasted progress (progress_intake loaded) stays with intake_candidates first.
+    "work.task.start": "开始任务",
     "work.task.review": "验收任务成果",
     "work.task.assign": "分派任务",
     "work.task.revise": "修订任务",
@@ -124,6 +127,7 @@ RETIRED = frozenset({"work.commitment.accept", "work.commitment.review"})
 # - "verification_request": inputs(s, ctx, pid, request_id, revision, sample_refs) -> reads
 NORMALIZED_OPERATIONS: dict[str, str] = {
     "work.task.accept": "payload",
+    "work.task.start": "payload",
     "work.task.review": "payload",
     "work.task.assign": "payload",
     "work.task.revise": "payload",
