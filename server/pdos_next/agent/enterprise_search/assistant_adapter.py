@@ -303,7 +303,15 @@ class AssistantReadAdapter:
         start, end = self.region(selected[cid], source)
         offset = start + data.cursor
         if offset >= end:
-            raise DomainError("INVALID_PAYLOAD", "段落游标超出服务器绑定范围。", 422)
+            # D861: say the range and how the cursor counts (12-06 BIZ-13 sent one past it).
+            raise DomainError(
+                "INVALID_PAYLOAD",
+                f"段落游标超出服务器绑定范围：本段共 {end - start} 字，cursor 从 0 起按本段计；"
+                "上一页 next_cursor 为空即已读完，不要再翻页。",
+                422,
+                detail={"reason_key": "passage_cursor_out_of_range",
+                        "range_chars": end - start},
+            )
         stop = min(offset + data.page_chars, end)
         return {
             "citation_id": cid,

@@ -7,6 +7,7 @@ Only a complete single-currency cost subtotal has a fixed ClaimContent
 projection. It proves arithmetic over given inputs, never source truth.
 """
 
+import math
 from collections import defaultdict
 from datetime import date
 from decimal import Decimal, Inexact, localcontext
@@ -26,8 +27,20 @@ VERSION = "m3-calculators/v1"
 
 
 def _decimal(value):
+    # A JSON number arrives as a float. Up to 15 significant digits its shortest repr is
+    # exactly the literal the model wrote (0.25 -> "0.25"), so it becomes that decimal and
+    # no binary rounding enters the arithmetic (v1.1 §08: decimal fixed point). Longer
+    # literals may already have lost digits in parsing and must come as strings. Rejecting
+    # every JSON number made real runs fail on each retry (D860).
+    if type(value) is float:
+        if not math.isfinite(value):
+            raise ValueError("Use a finite number")
+        exact = Decimal(repr(value))
+        if len(exact.as_tuple().digits) > 15:
+            raise ValueError("Write numbers with more than 15 significant digits as strings")
+        return exact
     if type(value) not in (str, int, Decimal):
-        raise ValueError("Use a decimal string or integer, never float or bool")
+        raise ValueError("Use a number, a decimal string or an integer; never a bool")
     return value
 
 
@@ -38,7 +51,7 @@ Number = Annotated[
         allow_inf_nan=False,
         max_digits=60,
         decimal_places=30,
-        description="Exact decimal string or integer; float and bool are rejected",
+        description="Number or decimal string (e.g. 0.25 or \"0.25\"); bool is rejected",
     ),
 ]
 Nonnegative = Annotated[Number, Field(ge=0)]

@@ -136,7 +136,12 @@ class ReadOnlySubtaskHost(ABC):
             {
                 **self.event,
                 "event_type": event.get("type"),
-                **{key: event[key] for key in ("tool", "status", "code") if key in event},
+                # D834: a failed child call keeps its codes (never text) like the main loop.
+                **{key: event[key] for key in (
+                    "tool", "call_id", "status", "code", "target", "reason_key", "origin",
+                    "provider_reason", "next_step",
+                    "failures", "fields",
+                ) if key in event},
             },
         )
 

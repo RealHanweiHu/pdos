@@ -85,6 +85,26 @@ FILE_SCHEMAS = {
 }
 
 
+def _fitting_tools(sources):
+    """The single-file analysis tools whose material format this one source matches."""
+    if len(sources) != 1:
+        return []
+    try:
+        data = json.loads(sources[0].text, object_pairs_hook=_unique_keys)
+    except (ValueError, RecursionError):
+        return []
+    fits = []
+    for tool, schema in FILE_SCHEMAS.items():
+        if tool == "analysis.bom.compare":
+            continue
+        try:
+            schema.model_validate(data)
+        except (ValueError, RecursionError):
+            continue
+        fits.append(tool)
+    return fits
+
+
 def _unique_keys(pairs):
     data = dict(pairs)
     if len(data) != len(pairs):
@@ -171,8 +191,20 @@ class AnalysisReads:
             ]
             unit, job = self._build_job(name, files)
         except (ValueError, RecursionError):
+            # D861: say which analysis the material does fit, if any (12-06 BIZ-12 asked
+            # readings stats of a CPK file twice running).
+            fits = _fitting_tools(sources) if not bom else []
+            hint = (
+                "；这份材料符合 " + "、".join(
+                    f"kind={tool.replace('analysis.', 'analysis_').replace('.', '_')}"
+                    for tool in fits
+                ) + " 的格式，改用它"
+                if fits else ""
+            )
             raise DomainError(
-                "VALIDATION_FAILED", "分析材料须符合定量 JSON 格式且单位一致。", 422
+                "VALIDATION_FAILED", f"分析材料须符合定量 JSON 格式且单位一致{hint}。", 422,
+                detail={"reason_key": "analysis_material_shape",
+                        **({"fits": fits} if fits else {})},
             ) from None
         try:
             value = analyze_sealed(job, image_id=os.getenv("PDOS_ANALYSIS_SANDBOX_IMAGE_ID", ""))

@@ -113,7 +113,7 @@ def test_attach_leaves_non_completed_results_and_writes_alone():
 
 def test_wrong_write_arguments_are_a_tool_error_with_the_failing_fields(monkeypatch):
     monkeypatch.setattr(domain_adapter, "check_run_binding", lambda run, scope: None)
-    run_row = SimpleNamespace(product_id=None, proposal_id=None)
+    run_row = SimpleNamespace(product_id=None, proposal_id=None, project_id=None)
     session = SimpleNamespace(get=lambda model, identity: run_row)
     commands = domain_adapter.DomainCommands(None, catalog=None, registry=None, route=None)
     with pytest.raises(DomainError) as refused:
@@ -178,6 +178,11 @@ def test_classify_uses_the_reason_where_the_category_misleads():
     citation = {"code": "FORBIDDEN_SCOPE",
                 "detail": {"reason": "FORBIDDEN_SCOPE", "reason_key": "assistant_unknown_citation"}}
     assert classify(citation) == ("fix_arguments", CITATION_HINT)
+    # D838: no enterprise citation was ever issued; point at the research results instead.
+    unissued = {"code": "FORBIDDEN_SCOPE",
+                "detail": {"reason_key": "assistant_citation_not_issued"}}
+    action, hint = classify(unissued)
+    assert action == "change_approach" and "research.fanout" in hint
     skill = {"code": "FORBIDDEN_SCOPE", "detail": {"reason_key": "write_skill_required"}}
     assert classify(skill)[0] == "fix_arguments"
     assert classify({"code": "INTERNAL_ERROR", "detail": {}})[0] == "stop"
@@ -277,3 +282,60 @@ def test_a_success_clears_both_counts_and_the_total():
     step = annotate(MALFORMED, "work.plan.apply", history, classifier=classify)["error"][
         "next_step"]
     assert step["action"] == "fix_arguments" and "failures" not in step
+
+
+# D834: every failed call leaves a ``tool_failed`` event with codes only, so failure
+# rates can be counted per tool from run records.
+
+def failures(host):
+    return [event for event in host.events if event["type"] == "tool_failed"]
+
+
+def test_a_failed_read_is_recorded_with_its_code_and_next_step_but_no_message():
+    host = FailingRead([read_turn("first"), read_turn("second"), final()],
+                       ["SOURCE_UNAVAILABLE", "SOURCE_UNAVAILABLE"])
+    run(host)
+    first, second = failures(host)
+    assert first == {"type": "tool_failed", "tool": "category.read", "call_id": "first",
+                     "code": "SOURCE_UNAVAILABLE", "next_step": "retry_once"}
+    assert second["next_step"] == "stop" and second["failures"] == 2
+    assert all("message" not in event and "hint" not in event for event in failures(host))
+
+
+def test_a_refused_unregistered_name_is_recorded_though_nothing_started():
+    host = Host([ModelTurn(calls=(ToolCall(id="known", name="category.read", arguments={}),
+                                  ToolCall(id="x", name="nope.one", arguments={}))),
+                 final()])
+    run(host)
+    (event,) = failures(host)
+    assert event["tool"] == "nope.one" and event["code"] == "FORBIDDEN_SCOPE"
+    assert event["reason_key"] == "tool_not_registered"
+    assert not any(e["type"] == "tool_started" and e["call_id"] == "x" for e in host.events)
+
+
+def test_malformed_arguments_are_told_apart_from_a_domain_refusal():
+    from pdos_next.agent.kernel.tool_failures import failure_event
+    schema = {"error": {"code": "VALIDATION_FAILED", "message": "secret text",
+                        "detail": {"fields": [
+                            {"path": "title", "type": "string_type", "message": "secret"},
+                            {"path": "bad key!", "type": "extra_forbidden"}]},
+                        "next_step": {"action": "fix_arguments", "hint": "..."}}}
+    domain = {"error": {"code": "VALIDATION_FAILED", "detail": {"reason_key": "bad state"},
+                        "next_step": {"action": "fix_arguments"}}}
+    assert failure_event("c", "workspace.inspect", schema, target="category.read") == {
+        "type": "tool_failed", "tool": "workspace.inspect", "call_id": "c",
+        "target": "category.read", "code": "VALIDATION_FAILED",
+        "next_step": "fix_arguments", "origin": "arguments", "fields": ["title:string_type"]}
+    # A reason that is not a plain key is dropped rather than stored as free text.
+    event = failure_event("c", "work.task.create", domain)
+    assert event["origin"] == "domain" and "reason_key" not in event
+    assert failure_event("c", "category.read", {"actual": "ok"}) is None
+    # A domain service names its reason in ``reason``; one that only repeats the code is not.
+    knowledge = {"error": {"code": "SOURCE_UNAVAILABLE",
+                           "detail": {"reason": "knowledge_unreadable"}}}
+    assert failure_event("c", "proposal.create", knowledge)["reason_key"] == "knowledge_unreadable"
+    provider = {"error": {"code": "SOURCE_UNAVAILABLE",
+                          "detail": {"provider_reason": "PROVIDER_REJECTED"}}}
+    assert failure_event("c", "research.fanout", provider)["provider_reason"] == "PROVIDER_REJECTED"
+    plain = {"error": {"code": "SOURCE_UNAVAILABLE", "detail": {"reason": "SOURCE_UNAVAILABLE"}}}
+    assert "reason_key" not in failure_event("c", "category.read", plain)

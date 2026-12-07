@@ -20,6 +20,8 @@ ledger, or the frozen prompt prefix: the hint is part of the tool result, which 
 appended at the end of the context.
 """
 
+import re
+
 HINTS = {
     "fix_arguments": (
         "按工具定义和本条说明修正参数后再调用；缺对象或版本时先用读取工具查到实际编号，"
@@ -192,3 +194,48 @@ def annotate(value, tool, history, *, classifier=classify):
     if repeats and "failures" not in step:
         step["failures"] = repeats + 1
     return {**value, "error": {**error, "next_step": step}}
+
+
+# What a ``tool_failed`` run event may carry: names, codes and counts only, never the
+# message or arguments, so the event is safe to keep and to count across runs (D834).
+_TOKEN = re.compile(r"[A-Za-z0-9_.:-]{1,80}")
+# Pydantic union paths name the branch ("focus.function-after[parameter_only(), X]").
+_FIELD = re.compile(r"[A-Za-z0-9_.:\[\](), -]{1,160}")
+
+
+def failure_event(call_id, tool, value, *, target=None, classifier=classify):
+    """The ``tool_failed`` event for one annotated tool result, or None if it succeeded."""
+    error = _error(value)
+    if error is None:
+        return None
+    detail = error.get("detail") if isinstance(error.get("detail"), dict) else {}
+    step = error.get("next_step") if isinstance(error.get("next_step"), dict) else {}
+    event = {"type": "tool_failed", "tool": tool, "call_id": call_id}
+    for key, raw in (("target", target if target != tool else None),
+                     ("code", error.get("code")),
+                     # Domain services name the reason in ``reason`` (fail()), the kernel
+                     # in ``reason_key``; either is a fixed key, never free text.
+                     ("reason_key", detail.get("reason_key") or (
+                         detail.get("reason") if detail.get("reason") != error.get("code")
+                         else None)),
+                     # A model-service failure underneath (MiniMax truncation, refusal).
+                     ("provider_reason", detail.get("provider_reason")),
+                     ("next_step", step.get("action"))):
+        if isinstance(raw, str) and _TOKEN.fullmatch(raw):
+            event[key] = raw
+    action = classifier(error)[0]
+    if action == "fix_arguments":
+        event["origin"] = _kind(error, action)[1]
+    if isinstance(step.get("failures"), int):
+        event["failures"] = step["failures"]
+    # Which argument failed and how ("params.kind:literal_error"): schema paths and
+    # validator types only, never the submitted values or the validator's message.
+    fields = [
+        f"{item['path']}:{item['type']}"
+        for item in detail.get("fields", ()) if isinstance(item, dict)
+        and isinstance(item.get("path"), str) and isinstance(item.get("type"), str)
+        and _FIELD.fullmatch(f"{item['path']}:{item['type']}")
+    ][:5]
+    if fields:
+        event["fields"] = fields
+    return event

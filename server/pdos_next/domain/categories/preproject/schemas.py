@@ -1,9 +1,10 @@
+import re
 from datetime import date
 from decimal import Decimal
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import Field, StringConstraints, model_serializer, model_validator
+from pydantic import Field, StringConstraints, ValidationError, model_serializer, model_validator
 
 from pdos_next.core.schema_base import StrictModel
 from pdos_next.schemas.spec_values import numeric_value_shape
@@ -18,6 +19,25 @@ class Reference(StrictModel):
     line: int | None = Field(default=None, gt=0)
     quote: Annotated[str, StringConstraints(strip_whitespace=False)] | None = None
     statement: str | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def line_locator(cls, data):
+        # D843: extraction rows and evidence inputs locate by ``locator`` ("line:12"),
+        # a reference by ``line``; the 12-06 baseline copied the locator across. Exactly
+        # "line:N" is that line; any other locator names no line of a reference.
+        if not isinstance(data, dict) or "locator" not in data:
+            return data
+        data = dict(data)
+        locator = data.pop("locator")
+        found = re.fullmatch(r"line:([1-9][0-9]*)", locator) if isinstance(locator, str) else None
+        if found is None or data.get("line") not in (None, int(found[1])):
+            raise ValueError(
+                "引用用 line（原件行号，整数）和 quote（原文）定位，不接受 locator；"
+                "只有 line:N 形式的位置可以写成 line。"
+            )
+        data["line"] = int(found[1])
+        return data
 
 
 class SpecItem(StrictModel):
@@ -92,6 +112,32 @@ class Question(StrictModel):
         return self
 
 
+def _content(model, content, kind):
+    """An item's content validated by its kind, failing with paths under ``content``.
+
+    D841: validated inside the item's own validator, a nested error lost its ``content``
+    segment (``ops.0.amount``), so a commercial target written flat looked like stray
+    item fields and was retried the same way. Names and types only, never values.
+    """
+    try:
+        return model.model_validate(content).model_dump(mode="json")
+    except ValidationError as error:
+        problems = "; ".join(
+            "content." + ".".join(str(part) for part in item["loc"]) + f" {item['type']}"
+            for item in error.errors(include_input=False, include_url=False)[:5]
+        )
+        allowed = ", ".join(model.model_fields)
+        shape = (
+            "；每项为 {amount, currency, basis: retail|promo|unknown, includes_tax, as_of, "
+            "source}，tooling 为 {amount, currency}"
+            if model is CommercialTarget
+            else ""
+        )
+        raise ValueError(
+            f"{kind} 的 content 不符合要求（{problems}）。content 可用字段：{allowed}{shape}。"
+        ) from None
+
+
 class ItemInput(StrictModel):
     item_id: UUID | None = None
     kind: Literal[
@@ -111,11 +157,11 @@ class ItemInput(StrictModel):
     @model_validator(mode="after")
     def content_schema(self):
         if self.kind == "spec":
-            self.content = SpecItem.model_validate(self.content).model_dump(mode="json")
+            self.content = _content(SpecItem, self.content, self.kind)
             if self.content["item_status"] == "confirmed" and not self.source_refs:
                 raise ValueError("Confirmed specifications need a source")
         elif self.kind == "question":
-            self.content = Question.model_validate(self.content).model_dump(mode="json")
+            self.content = _content(Question, self.content, self.kind)
             if self.content["status"] == "carried":
                 raise ValueError("Only a G0 decision can carry a question")
         elif self.kind == "section":
@@ -136,7 +182,7 @@ class ItemInput(StrictModel):
             }:
                 raise ValueError("An option needs a name and kind")
         elif self.kind == "commercial_target":
-            self.content = CommercialTarget.model_validate(self.content).model_dump(mode="json")
+            self.content = _content(CommercialTarget, self.content, self.kind)
             # Commercial facts have their own source field. Keep that citation in
             # the same validated, counted source set as every other item citation.
             for value in self.content.values():

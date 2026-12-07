@@ -96,6 +96,25 @@ def business_name(name):
     return re.sub(r"_([01])", lambda match: "." if match[1] == "0" else "_", name)
 
 
+def resolve_name(name, known):
+    """The sent tool a mangled returned name stands for, else the name unchanged.
+
+    D840: the wire escapes "_" as "_1" and "." as "_0", and a model writing the name
+    back can get an escape wrong (12-06: ``work.status__update.create`` for
+    ``work.status_update.create``), which then failed as an unregistered tool. Only a
+    name that was not sent, and that matches exactly one sent name once "_" and "."
+    are ignored, is mapped; nothing outside the tools sent this turn is ever chosen.
+    """
+    if not known or name in known:
+        return name
+
+    def bare(value):
+        return re.sub(r"[._]", "", value)
+
+    matches = [item for item in known if bare(item) == bare(name)]
+    return matches[0] if len(matches) == 1 else name
+
+
 def tool_schemas(tools):
     """Registered input schemas by business tool name, from the definitions sent."""
     return {tool["name"]: tool.get("parameters") for tool in tools or ()
@@ -182,6 +201,7 @@ def restore_assistant(route, message, *, native=False, tools=()):
                 and not isinstance(wire_message["reasoning_content"], str)):
             raise ValueError
         normal, finish_ids = [], []
+        schemas = tool_schemas(tools)
         for call in wire_message.get("tool_calls") or []:
             if call["type"] != "function" or not isinstance(call["function"]["arguments"], str):
                 raise ValueError
@@ -200,12 +220,15 @@ def restore_assistant(route, message, *, native=False, tools=()):
                     }
                 )
         saved_calls = message.get("tool_calls", [])
-        schemas = tool_schemas(tools)
         # A historical batch can contain a repaired call next to a raw one. Match each
         # call in order and replay the native message.
         if len(normal) != len(saved_calls):
             raise ValueError
         for call, recorded in zip(normal, saved_calls, strict=True):
+            if call == recorded:
+                continue
+            # D840: a call recorded under its resolved name (older ones keep the raw one).
+            call = {**call, "name": resolve_name(call["name"], schemas)}
             if call == recorded:
                 continue
             schema = schemas.get(call["name"])

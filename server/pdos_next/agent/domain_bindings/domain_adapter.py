@@ -283,6 +283,8 @@ class DomainCommands:
         for ref in refs:
             if ref.type in {"artifact", "original"}:
                 self._require_artifact_read(pinned, ref.id, ref.version)
+            elif ref.type == "knowledge":
+                self._require_knowledge_entry(session, run, ref)
             elif ref.type == "human":
                 person = session.get(Principal, ref.id)
                 if (
@@ -303,11 +305,16 @@ class DomainCommands:
             allowed = {reference_key(ref) for ref in stored_references(run)[1]} | {
                 ("original", str(read.artifact_id), read.expected_revision) for read in reads
             }
-            if any(reference_key(ref) not in allowed for ref in refs):
+            unbound = [ref for ref in refs if reference_key(ref) not in allowed]
+            if unbound:
+                # D845: name the refused refs (identities only), so the model can drop or
+                # replace exactly those instead of guessing; 12-06 baseline BIZ-06 x2.
+                named = "、".join(f"{ref.type}:{ref.id}@{ref.version}" for ref in unbound[:3])
                 fail(
                     "MISSING_REQUIRED_EVIDENCE",
                     "source_read_not_bound",
-                    "草稿引用须属于本次运行已绑定的资料。",
+                    f"草稿引用须属于本次运行已绑定的资料；不在其中的引用：{named}。"
+                    "改用已绑定资料的编号与版本，或去掉这些引用。",
                 )
         source = getattr(normalized, "source", None)
         if operation == "evidence.claim.record" and source is not None:
@@ -373,6 +380,40 @@ class DomainCommands:
                 reads.append(parsed)
             versions[parsed.artifact_id] = parsed.expected_revision
         return reads
+
+    @staticmethod
+    def _require_knowledge_entry(session, run, ref):
+        """A knowledge ref names one entry version, checked here and not first at confirmation.
+
+        D839: in the 12-06 baseline the model cited a knowledge item by its ``lineage_id``;
+        the candidate was shown and then failed when the person confirmed it.
+        """
+        from pdos_next.domain.categories.preproject.category_models import (
+            KnowledgeCurrent,
+            KnowledgeEntry,
+        )
+
+        entry = session.get(KnowledgeEntry, ref.id)
+        if entry is not None and entry.category_id == run.category_id:
+            if entry.version != ref.version:
+                fail(
+                    "VALIDATION_FAILED",
+                    "knowledge_version_mismatch",
+                    f"知识引用的 version 须是该条目自己的 version（{entry.version}）。",
+                )
+            return
+        if session.get(KnowledgeCurrent, (run.tenant_id, ref.id)) is not None:
+            fail(
+                "VALIDATION_FAILED",
+                "knowledge_ref_is_lineage",
+                "知识引用的 id 填 category_knowledge 返回条目的 id，不是 lineage_id；"
+                "version 填该条目的 version。",
+            )
+        fail(
+            "VALIDATION_FAILED",
+            "knowledge_ref_unknown",
+            "知识引用须是本品类 category_knowledge 实际返回的条目 id 与 version，不要自造。",
+        )
 
     @staticmethod
     def _require_artifact_read(pinned, identity, version=None):

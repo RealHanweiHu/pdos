@@ -295,3 +295,18 @@ def test_new_analysis_tools_registered_in_acl_and_artifact_gated_in_facade():
     ):
         assert kind not in kinds_without
         assert kind in kinds_with
+
+
+def test_a_mismatched_material_names_the_analysis_whose_format_it_fits():
+    """D861: readings stats asked of a CPK file is told to use the CPK analysis."""
+    import json
+    from types import SimpleNamespace
+
+    from pdos_next.agent.subtasks.analysis_sandbox_reads import _fitting_tools
+
+    cpk = {"unit": "PSI", "values": [149, 150, 151, 150, 149, 151], "lsl": 145, "usl": 155}
+    assert _fitting_tools([SimpleNamespace(text=json.dumps(cpk))]) == ["analysis.cpk.compute"]
+    readings = {"unit": "PSI", "values": [149, 150, 151]}
+    assert "analysis.readings.stats" in _fitting_tools([SimpleNamespace(text=json.dumps(readings))])
+    assert _fitting_tools([SimpleNamespace(text="not json")]) == []
+    assert _fitting_tools([SimpleNamespace(text="{}"), SimpleNamespace(text="{}")]) == []

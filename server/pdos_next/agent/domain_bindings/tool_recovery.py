@@ -25,6 +25,28 @@ BY_REASON = {
         "workspace.inspect(kind=..., params={...})，检索请改调 "
         "workspace.search(kind=..., query=...)。",
     ),
+    # D838: 12-06 baseline BIZ-04 had only public research, sent assistant.extract ids that
+    # enterprise search never issued, got the generic "use ids as returned" hint and tried
+    # again; both refusals turned a correct answer partial.
+    "assistant_citation_not_issued": (
+        "change_approach",
+        "assistant.extract / assistant.compare 只接受本运行 workspace.search(kind=enterprise) "
+        "返回的企业资料 citation_id，原样使用。公开网页的调研结果已在 research.fanout 的返回里，"
+        "直接据此作答或登记快照，不要再用 assistant.extract；需要企业资料就先检索。",
+    ),
+    # D838: three of the 12-06 baseline scenarios sent an attached material's id as
+    # assistant_citations.reference_id; the generic hint did not say where it belongs.
+    "assistant_citation_not_in_lineage": (
+        "change_approach",
+        "kind=assistant_citations 的 reference_id 只能填本会话先前回答给出的 citation_id；"
+        "不传则列出全部先前引用。本轮附带的资料用 kind=assistant_materials 并传 artifact_ids，"
+        "查企业资料用 workspace.search(kind=enterprise)。",
+    ),
+    "assistant_citation_is_bound_material": (
+        "change_approach",
+        "这个编号是本轮绑定的资料，不是引用：改调 workspace.inspect(kind=assistant_materials, "
+        "params={artifact_ids: [该编号]}) 读取它。",
+    ),
     "human_source_invalid": (
         "fix_arguments",
         "source_refs 中 type='human' 须填真实可读人员 UUID 与非空 statement；"

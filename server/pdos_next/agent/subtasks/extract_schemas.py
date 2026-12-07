@@ -39,6 +39,17 @@ class ExtractInput(StrictModel):
     )
     focus: NonBlank | ParameterFocus | None = None
 
+    @field_validator("focus", mode="before")
+    @classmethod
+    def focus_terms(cls, value):
+        # D842: the 12-06 baseline sent several focus terms as a list, twice; a list of
+        # non-blank strings is one focus text. Anything else still fails as before.
+        if isinstance(value, list) and value and all(
+            isinstance(term, str) and term.strip() for term in value
+        ):
+            return "、".join(term.strip() for term in value)
+        return value
+
     @model_validator(mode="after")
     def explicit_category_sources(self):
         # None means every source the server bound to this proposal or project run (P149);

@@ -493,6 +493,15 @@ def _collect_run_ledger(setup, run_id: UUID) -> dict:
             "loaded_skills": loaded,
             "tools": tool_summary,
             "refused": refused,
+            # D834: every failed tool call, including ones refused before they ran.
+            "tool_failures": [
+                {key: value for key, value in ev.body.items() if key != "type"}
+                for ev in events
+                if ev.body.get("type") == "tool_failed"
+            ],
+            "tool_attempts": sum(
+                1 for ev in events if ev.body.get("type") == "tool_started"
+            ),
             "candidates": candidates,
             "t0_receipts": receipts,
             "dingtalk_withheld_reason": dingtalk.withheld_reason,
@@ -1072,7 +1081,8 @@ def test_real_user_business_simulation(setup, tmp_path, monkeypatch):
                             f"[{sc['id']}] {'PASS' if record['passed'] else 'FAIL'} "
                             f"({secs}s, {ledger_data['used_tokens']} tok, "
                             f"tools={len(ledger_data['tools'])}, "
-                            f"refused={len(ledger_data['refused'])}) "
+                            f"refused={len(ledger_data['refused'])}, "
+                            f"tool_failed={len(ledger_data['tool_failures'])}) "
                             f"{failures or ''}",
                             flush=True,
                         )

@@ -159,24 +159,27 @@ def test_minimax_proposal_arrays_reach_domain_validation_and_replay_original_wir
         request_body(configured, "fixed", history, [*TOOLS, *BUSINESS], SCHEMA, False)
 
 
-@pytest.mark.parametrize(("groups", "path"), [
-    ("", ("groups",)),
+@pytest.mark.parametrize(("groups", "path", "named"), [
+    ("", ("groups",), None),
     (
         {"items": {"kind": "section", "content": {"key": "worth_it", "text": "合成"}}},
-        ("groups", "items"),
+        ("groups", "items"), None,
     ),
-    ({"items": {"item": [], "unknown": 1}}, ("groups", "items")),
+    ({"items": {"item": [], "unknown": 1}}, ("groups", "items"), None),
     ({"items": {"item": {"kind": "section", "content": {"key": "unknown", "text": "合成"}}}},
-     ("groups", "items", 0)),
+     ("groups", "items", 0), None),
+    # D841: a content error is reported on the item and names its ``content.`` path.
     ({"items": {"item": {"kind": "question", "content": {"question": "缺负责人和期限"}}}},
-     ("groups", "items", 0, "owner_id")),
+     ("groups", "items", 0), "content.owner_id"),
 ])
-def test_minimax_proposal_still_rejects_invalid_arguments(groups, path):
+def test_minimax_proposal_still_rejects_invalid_arguments(groups, path, named):
     value, _ = proposal_reply(groups)
     turn = parse_turn(value, minimax(), tools=BUSINESS)
     with pytest.raises(ValidationError) as error:
         ProposalCreate.model_validate(turn.calls[0].arguments)
     assert path in [item["loc"] for item in error.value.errors()]
+    if named:
+        assert any(named in item["msg"] for item in error.value.errors())
 
 
 def test_proposal_array_envelope_is_scoped_to_minimax_m3_and_proposal_create():
@@ -870,3 +873,31 @@ def test_optional_object_parameters_lose_their_null_branch_on_minimax_only():
         "proposal_id": "18166377-a465-47d8-91c0-77d2e39640d5",
         "expected_project_revision": 1}).draft is None
 
+
+
+def test_a_mangled_escape_in_a_returned_name_resolves_to_the_one_sent_tool():
+    """D840: ``work_0status__1update_0create`` decoded to an unregistered name."""
+    from pdos_next.providers.agent_wire import resolve_name
+
+    sent = {"work.status_update.create": {}, "work.task.create": {}, "category.read": {}}
+    assert resolve_name("work.status__update.create", sent) == "work.status_update.create"
+    assert resolve_name("work.status.update.create", sent) == "work.status_update.create"
+    assert resolve_name("category.read", sent) == "category.read"
+    # Nothing outside the tools sent this turn, and nothing ambiguous, is ever chosen.
+    assert resolve_name("project.create", sent) == "project.create"
+    assert resolve_name("a.b_c", {"a.b_c": {}, "a_b.c": {}}) == "a.b_c"
+    assert resolve_name("ab.c", {"a.b_c": {}, "a_b.c": {}}) == "ab.c"
+    assert resolve_name("work.status__update.create", {}) == "work.status__update.create"
+
+    configured = minimax()
+    value, message = proposal_reply([])
+    message["tool_calls"][0]["function"]["name"] = tool_name("proposal.create").replace(
+        "_0", "_0_1", 1)  # proposal._create: one stray underscore escape
+    turn = parse_turn(value, configured, tools=BUSINESS)
+    assert turn.calls[0].name == "proposal.create"
+    history = [{"role": "user", "content": "Synthetic scope"}, assistant(turn)]
+    # The stored native message still replays against the call recorded under the
+    # resolved name.
+    body = request_body(configured, "fixed", history, BUSINESS, SCHEMA, False)
+    assert body["messages"][2]["tool_calls"][0]["function"]["name"] == (
+        message["tool_calls"][0]["function"]["name"])

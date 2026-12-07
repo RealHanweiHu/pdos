@@ -277,3 +277,22 @@ def test_registration_cannot_loosen_citation_or_open_arbitrary_output_fields():
     for row_type in (OpenFields, UntypedCitation):
         with pytest.raises(ValueError, match="closed fields and typed citations"):
             RowSchemaRegistry().register(RowSchemaDeclaration(kind="bad", version="1"), row_type)
+
+
+def test_a_list_of_focus_terms_is_one_focus_text_and_other_shapes_still_fail():
+    """D842: the 12-06 baseline sent focus as a list of terms twice."""
+    parsed = ExtractInput(row_schema=RFQ, focus=["额定电压", " 最大压力 "])
+    assert parsed.focus == "额定电压、最大压力"
+    for bad in ([], ["额定电压", ""], [1], {"text": "额定电压"}):
+        with pytest.raises(ValidationError):
+            ExtractInput(row_schema=RFQ, focus=bad)
+
+
+def test_a_failed_union_branch_path_is_kept_in_the_failure_event():
+    from pdos_next.agent.kernel.tool_failures import failure_event
+
+    value = {"error": {"code": "VALIDATION_FAILED", "detail": {"fields": [
+        {"path": "focus.function-after[parameter_only(), ParameterFocus]", "type": "model_type"},
+    ]}}}
+    event = failure_event("c", "evidence.extract", value)
+    assert event["fields"] == ["focus.function-after[parameter_only(), ParameterFocus]:model_type"]

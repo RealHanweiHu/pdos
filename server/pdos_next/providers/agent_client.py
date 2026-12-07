@@ -35,6 +35,7 @@ from pdos_next.providers.agent_wire import (
     private_continuation,
     public_text,
     report_tools,
+    resolve_name,
     restore_assistant,
     tool_name,
     tool_schemas,
@@ -429,8 +430,9 @@ def parse_turn(body, route, request_id=None, *, output_schema=None, tools=None):
                     # validation error the model can act on, not an unknown outcome.
                     if not finishing and isinstance(call["function"]["arguments"], str):
                         marked = {UNPARSED_ARGUMENTS: _broken_shape(call["function"]["arguments"])}
-                        calls.append(ToolCall(id=call["id"], name=business_name(wire_name),
-                                              arguments=marked))
+                        calls.append(ToolCall(
+                            id=call["id"], name=resolve_name(business_name(wire_name), schemas),
+                            arguments=marked))
                         unparsed[call["id"]] = json.dumps(marked)
                         continue
                     if (
@@ -454,7 +456,7 @@ def parse_turn(body, route, request_id=None, *, output_schema=None, tools=None):
                     ToolCall(id=call["id"], name=wire_name, arguments=arguments)
                     native_output = arguments
                     continue
-                name = business_name(call["function"]["name"])
+                name = resolve_name(business_name(call["function"]["name"]), schemas)
                 calls.append(
                     ToolCall(
                         id=call["id"],
@@ -500,7 +502,7 @@ def parse_turn(body, route, request_id=None, *, output_schema=None, tools=None):
                     calls.append(
                         ToolCall(
                             id=block["id"],
-                            name=business_name(block["name"]),
+                            name=resolve_name(business_name(block["name"]), schemas),
                             arguments=block["input"],
                         )
                     )

@@ -222,8 +222,17 @@ def test_same_session_without_lineage_and_foreign_reference_do_not_expand_scope(
     child_owner, child, _host, _adapter = continuation(setup, owner, scope, FollowupClient())
     with human_snapshot(setup.engine, child) as session:
         run = session.get(AgentRun, child.run_id)
-        with pytest.raises(DomainError):
+        with pytest.raises(DomainError) as unknown:
             page(session, run, CitationsInput(reference_id=uuid4()))
+        assert unknown.value.detail["reason_key"] == "assistant_citation_not_in_lineage"
+        # D846: a material bound to the run is named as such, still without any read.
+        material = uuid4()
+        with session.no_autoflush:
+            run.read_sources = [{"artifact_id": str(material), "expected_revision": 1}]
+            with pytest.raises(DomainError) as bound:
+                page(session, run, CitationsInput(reference_id=material))
+        assert bound.value.detail["reason_key"] == "assistant_citation_is_bound_material"
+        session.expire(run)
         with pytest.raises(DomainError):
             page(session, run, CitationsInput(cursor=uuid4()))
 

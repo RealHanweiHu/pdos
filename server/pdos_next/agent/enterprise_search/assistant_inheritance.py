@@ -154,7 +154,12 @@ def page(session, run, data, *, excluded=()):
     if data.reference_id is not None:
         cid = _aliases(session, rows, roots).get(str(data.reference_id))
         if cid is None:
-            ledger.deny("citation_not_in_lineage")
+            # D846: the id of a material bound to this run is not a citation; say so,
+            # so the next call reads it as a material (12-06 baseline BIZ-06/08/09).
+            bound = {str(ref.get("artifact_id")) for ref in (run.read_sources or [])
+                     if isinstance(ref, dict)}
+            ledger.deny("citation_is_bound_material" if str(data.reference_id) in bound
+                        else "citation_not_in_lineage")
         keys = [cid]
     elif data.cursor is not None:
         cursor = str(data.cursor)

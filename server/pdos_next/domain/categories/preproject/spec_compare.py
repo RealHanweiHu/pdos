@@ -39,11 +39,13 @@ class SpecCompareInput(StrictModel):
 
     @model_validator(mode="after")
     def unique_identities(self):
-        identities = [(subject.type, subject.id) for subject in self.subjects]
-        if len(identities) != len(set(identities)):
-            raise ValueError("Subjects must be distinct")
-        if len(self.parameter_ids) != len(set(self.parameter_ids)):
-            raise ValueError("Parameter IDs must be distinct")
+        # D844: a repeated subject or parameter compares nothing new, so it is dropped
+        # (first one kept) instead of failing the call; 12-06 baseline BIZ-06 hit this.
+        kept = {}
+        for item in self.subjects:
+            kept.setdefault((item.type, item.id), item)
+        self.subjects = list(kept.values())
+        self.parameter_ids = list(dict.fromkeys(self.parameter_ids))
         return self
 
 

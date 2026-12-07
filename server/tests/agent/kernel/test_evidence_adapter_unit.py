@@ -5,13 +5,13 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
+
 from pdos_next.agent.domain_bindings import domain_adapter as module
-from pdos_next.agent.kernel.bindings import execution_key
 from pdos_next.agent.domain_bindings.domain_adapter import DomainCommands
-from pdos_next.agent.session.models import AgentRun, AgentToolCall, PublicWebSnapshot
-from pdos_next.agent.domain_bindings.tools import PREPARE_ONLY
-from pdos_next.agent.domain_bindings.tools import default_registry
+from pdos_next.agent.domain_bindings.tools import PREPARE_ONLY, default_registry
+from pdos_next.agent.kernel.bindings import execution_key
 from pdos_next.agent.kernel.types import RunScope
+from pdos_next.agent.session.models import AgentRun, AgentToolCall, PublicWebSnapshot
 from pdos_next.core.models import Receipt
 from pdos_next.errors import DomainError
 
@@ -338,3 +338,31 @@ def test_link_t0_dispatch_passes_server_run_and_completed_call_to_common_owner(b
         source=None,
     )
     assert result["agent_call_id"] == str(call.id) and len(seen) == 1
+
+
+def test_knowledge_ref_is_checked_when_prepared_not_first_at_confirmation(bound):
+    """D839: a lineage id or a made-up entry goes back to the model with the field to fix."""
+    from pdos_next.domain.categories.preproject.category_models import (
+        KnowledgeCurrent,
+        KnowledgeEntry,
+    )
+    from pdos_next.domain.categories.preproject.schemas import Reference
+
+    lineage, entry_id = uuid4(), uuid4()
+    entry = SimpleNamespace(id=entry_id, category_id=bound.run.category_id, version=2,
+                            lineage_id=lineage)
+    bound.session.rows[(KnowledgeEntry, entry_id)] = entry
+    bound.session.rows[(KnowledgeCurrent, (bound.run.tenant_id, lineage))] = SimpleNamespace(
+        id=(bound.run.tenant_id, lineage))
+
+    def check(identity, version):
+        ref = Reference(type="knowledge", id=identity, version=version)
+        DomainCommands._require_knowledge_entry(bound.session, bound.run, ref)
+
+    check(entry_id, 2)
+    for identity, version, reason in ((lineage, 2, "knowledge_ref_is_lineage"),
+                                      (entry_id, 1, "knowledge_version_mismatch"),
+                                      (uuid4(), 1, "knowledge_ref_unknown")):
+        with pytest.raises(DomainError) as error:
+            check(identity, version)
+        assert_reason(error, "VALIDATION_FAILED", reason)

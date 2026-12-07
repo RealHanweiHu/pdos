@@ -347,7 +347,10 @@ def test_empty_input_is_unknown_and_engine_metadata_has_only_fixed_claim_project
     assert SCHEMAS[tool].model_json_schema()["additionalProperties"] is False
 
 
-@pytest.mark.parametrize("value", [True, False, 0.1, "NaN", "Infinity", "-1"])
+@pytest.mark.parametrize(
+    "value", [True, False, "NaN", "Infinity", "-1", float("nan"), float("inf"),
+              0.12345678901234568],
+)
 def test_invalid_money_cannot_enter_arithmetic(value):
     with pytest.raises(DomainError, match="工具参数不符合要求"):
         cost_subtotal({"lines": [cost(unit_cost=value)]})
@@ -447,3 +450,33 @@ def test_model_cannot_supply_or_override_the_fixed_claim_projection(placement):
         args["lines"][0]["proof_claims"] = {"single_currency_subtotal": forged}
     with pytest.raises(DomainError, match="工具参数不符合要求"):
         cost_subtotal(args)
+
+
+def test_a_json_number_is_taken_as_the_exact_decimal_it_was_written_as():
+    """D860: models write weights as JSON numbers; 0.1 + 0.2 must still be exactly 0.3."""
+    numbers = cost_subtotal({"lines": [cost(unit_cost=0.1), cost("seal", qty=1, unit_cost=0.2)]})
+    strings = cost_subtotal({"lines": [cost(unit_cost="0.1"),
+                                       cost("seal", qty="1", unit_cost="0.2")]})
+    assert numbers["groups"] == strings["groups"] and numbers["groups"][0]["amount"] == "0.5"
+    score = opportunity_score({"criteria": [
+        {"key": key, "weight": 0.25, "score": value, "source_refs": [REF],
+         "weight_source_refs": [REF]}
+        for key, value in (("market", 4), ("pain", 5), ("feasibility", 4), ("edge", 3))
+    ]})
+    assert score["total_weight"] == "1.00" and score["total_score"] == "4.00"
+
+
+def test_a_flat_commercial_target_names_content_paths_and_the_allowed_shape():
+    """D841: the error used to read ``ops.0.amount`` and was retried the same way."""
+    from uuid import uuid4
+
+    from pdos_next.agent.kernel.tool_arguments import tool_arguments
+    from pdos_next.core.contracts import PAYLOADS
+
+    flat = {"proposal_id": str(uuid4()), "ops": [{"kind": "commercial_target", "content": {
+        "key": "fob_price", "amount": "12.5", "currency": "USD"}}]}
+    with pytest.raises(DomainError) as error:
+        tool_arguments(PAYLOADS["proposal.item.patch"], flat)
+    (field,) = error.value.detail["fields"]
+    assert field["path"] == "ops.0" and "content.amount extra_forbidden" in field["message"]
+    assert "target_price" in field["message"]

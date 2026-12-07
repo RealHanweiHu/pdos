@@ -27,6 +27,7 @@ from .pipeline import AroundToolContext
 from .skills import SkillLoadInput
 from .tool_arguments import tool_arguments
 from .tool_failures import annotate as annotate_failure
+from .tool_failures import failure_event
 from .types import UNPARSED_ARGUMENTS, ToolCall
 
 
@@ -49,6 +50,7 @@ def tools(run, state):
             "MODEL_BUDGET_EXCEEDED", TOOLS_SPENT,
             detail={"reason_key": "tool_allowance_spent"},
         ).payload()}, None, []), ensure_ascii=False)
+        _emit_failures(ports, scope, calls, {call.id: json.loads(refused) for call in calls})
         return {"calls": [], "tools_used": allowance, "messages": [
             *state["messages"],
             *({"role": "tool", "tool_call_id": call.id, "content": refused}
@@ -291,6 +293,7 @@ def finish_batch(run, state, calls, answers, bindings):
             answers[call.id], canonical[call.id], history, classifier=registry.error_classifier
         )
         history.append({"tool": canonical[call.id], "value": answers[call.id]})
+    _emit_failures(ports, scope, calls, answers, canonical, registry.error_classifier)
     pending = list(state.get("pending_resolutions", []))
     for call in calls:
         value = answers[call.id]
@@ -432,6 +435,24 @@ def finish_batch(run, state, calls, answers, bindings):
         **({"retrieval_progress": retrieval} if main else {}),
         **({"history_reads_only": history_reads_only} if grounded else {}),
     }
+
+
+def _emit_failures(ports, scope, calls, answers, canonical=None, classifier=None):
+    """Record each failed call as a ``tool_failed`` run event (D834).
+
+    A failure used to leave only an unmatched ``tool_started`` (or nothing, when it was
+    refused before running), so no run record said which tools fail and why.
+    """
+    emit = getattr(ports, "emit", None)
+    if not callable(emit):
+        return
+    for call in calls:
+        options = {"target": (canonical or {}).get(call.id)}
+        if classifier is not None:
+            options["classifier"] = classifier
+        event = failure_event(call.id, call.name, answers.get(call.id), **options)
+        if event is not None:
+            emit(scope, event)
 
 
 def await_resolution(run, state):
