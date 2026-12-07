@@ -75,7 +75,8 @@ def test_member_reads_real_catalog_but_only_current_admin_can_preview(setup):
 def test_t1_one_confirmation_atom_no_qualification_and_exact_replay_after_expiry(setup):
     promote(setup)
     data = command(setup)
-    assert post(setup, data).json()["code"] == "CONFIRMATION_REQUIRED"
+    # P241: the administrator's own direct request would confirm in one step; this test
+    # follows the shown preview and checks its exact replay.
     prepared = preview(setup, data)
     assert prepared["review"]["qualification_changed"] is False
     assert prepared["review"]["scope"] == "tenant"

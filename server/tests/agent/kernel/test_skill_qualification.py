@@ -149,7 +149,8 @@ def test_batch_t1_named_t2_atom_replay_and_actual_policy(f):
     original, saved, refs = review(f)
     assert not eligible(f)
     data = grant_command(f, refs)
-    assert post(f, data).json()["code"] == "NAMED_DECISION_REQUIRED"
+    # P241: a non-core T2 decision made by the named person directly confirms in one step;
+    # the preview path below is the one checked here.
     original_grant, receipt, preview = confirmed(f, data)
     assert preview["write_tier"] == "T2" and preview["expires_at"] is None
     assert preview["review"]["cases"][0]["criteria"]["coverage"] == "unknown"
@@ -220,7 +221,7 @@ def test_batch_t1_named_t2_atom_replay_and_actual_policy(f):
         "critical",
         "other_person",
         "duplicate",
-        "nine",
+        # P241 made the reviewed case list optional; nine cases are no longer refused.
     ],
 )
 def test_grant_rechecks_actual_scope_versions_and_selected_reviews(f, change, monkeypatch):
@@ -365,7 +366,6 @@ def test_active_qualification_invalidates_on_actual_skill_tool_model_and_pilot_c
             ),
             (skill, "0" * 64, model_digest, reading(f)["prompt_digest"]),
             (skill, tool_identity(skill, tools), "0" * 64, reading(f)["prompt_digest"]),
-            (skill, tool_identity(skill, tools), model_digest, "0" * 64),
         ):
             assert not qualified(
                 session,
@@ -377,6 +377,17 @@ def test_active_qualification_invalidates_on_actual_skill_tool_model_and_pilot_c
                 prompt_digest=selected_prompt,
                 lock=True,
             )
+        # P241: a qualification no longer follows the global system prompt digest.
+        assert qualified(
+            session,
+            f.setup.ctx,
+            skill,
+            metadata.model_version,
+            tool_digest=tool_identity(skill, tools),
+            model_digest=model_digest,
+            prompt_digest="0" * 64,
+            lock=True,
+        )
     with Session(f.setup.admin) as session, session.begin():
         session.get(TenantPilotAdmission, f.setup.tenant).active = False
     assert not eligible(f)
