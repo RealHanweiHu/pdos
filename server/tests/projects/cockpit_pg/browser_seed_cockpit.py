@@ -5,7 +5,7 @@ projects in one category:
 
 - 便携充气泵 P1: standard@1 adopted and the 概念 review submitted (待批准, a stage
   decision for the owner), one task assigned to the peer (待接收), one task the peer
-  accepted with a promise to the owner due in three days (关键承诺 / 未来 7 天到期),
+  accepted with its own due date three days out (未来 7 天到期; D853 retired promises),
   a named status update, and membership in the project set 便携充气产品线;
 - 气垫泵 S2: no stage template (待核对), with its G0 risks and to-dos.
 
@@ -27,7 +27,7 @@ from uuid import UUID, uuid4
 from g0_fixture import create_g0_project
 
 from pdos_next.core.models import now
-from pdos_next.domain.projects.work.constants import ACCEPT, ASSIGN, COMMIT, STATUS
+from pdos_next.domain.projects.work.constants import ACCEPT, ASSIGN, STATUS
 from projects.discussions_pg.test_handover_and_tasks import _send, _task
 from projects.test_project_first_plan import accepted, cmd, post
 from projects.work_pg import test_workflow as flow
@@ -93,26 +93,15 @@ def test_seed_cockpit_walk(work):
         work,
         ASSIGN,
         flow.payload(
-            work, task=flow.task(work, "proposed"), assignee_id=str(peer), recipient_id=str(owner)
+            work,
+            task=flow.task(work, "proposed"),
+            assignee_id=str(peer),
+            recipient_id=str(owner),
+            due_at=(now() + timedelta(days=3)).isoformat(),
         ),
         actor=owner,
     )
     _send(work, ACCEPT, flow.payload(work, task=flow.task(work, "assigned")), actor=peer)
-    _send(
-        work,
-        COMMIT,
-        flow.payload(
-            work,
-            task=flow.task(work, "accepted"),
-            recipient_id=str(owner),
-            outcome_keys=["drawing"],
-            promised_at=(now() + timedelta(days=3)).isoformat(),
-            original_timezone=flow.TIMEZONE,
-            calendar_id=None,
-            replaces=None,
-        ),
-        actor=peer,
-    )
     _send(
         work,
         STATUS,
