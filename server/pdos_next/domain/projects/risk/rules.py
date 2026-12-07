@@ -4,10 +4,10 @@ from pdos_next.domain.projects.work.rules import require
 
 
 def next_state(payload, basis, *, actor_id, legacy_status, previous=None):
-    require(basis["kind"] == "risk", "须引用实际 G0 风险。", "VALIDATION_FAILED", 422)
+    require(basis["kind"] == "risk", "须引用实际立项风险。", "VALIDATION_FAILED", 422)
     require(
         basis["owner_id"] == str(actor_id),
-        "只有原 G0 具名跟进人本人可记录风险跟进。",
+        "只有原立项具名跟进人本人可记录风险跟进。",
         "FORBIDDEN_SCOPE",
         403,
     )

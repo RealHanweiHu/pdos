@@ -216,7 +216,7 @@ def register_routes(app, engine, auth_dependency):
             doc = document(s, row)
             baseline = validate_baseline(s, ctx, row, doc)
             if baseline is None:
-                fail("VALIDATION_FAILED", "not_a_derivative", "此提案没有固定派生父版。", 422)
+                fail("VALIDATION_FAILED", "not_a_derivative", "此立项书没有固定派生父版。", 422)
             return calculation(baseline, doc, proposal_id=row.id, revision=row.revision)
 
     @app.get("/v1/categories/{category_id}/parameters")
@@ -318,7 +318,7 @@ def register_routes(app, engine, auth_dependency):
             if cursor:
                 query = query.where(Proposal.id > cursor)
             rows = list(s.scalars(query))
-            # 我的工作 · 继续提案 shows 入口 and 更新 (D38); the latest revision is the update.
+            # 我的工作 · 继续立项书 shows 入口 and 更新 (D38); the latest revision is the update.
             from .models import ProposalRevision
 
             updated = dict(

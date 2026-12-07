@@ -73,7 +73,7 @@ test("permission loss clears pending requests and hides message bodies",async()=
  fail=true;elements(tree,node=>node.props?.["aria-label"]==="刷新收件箱")[0].props.onClick();await tick();tree=app.render();assert.ok(!label(tree).includes("私有正文"));assert.ok(!label(tree).includes("私有标题"));assert.equal(saved.size,0);app.unmount();
 });
 
-test("inbox splits 通知 into 需要我处理 / 其他 and keeps every feed reachable", async t => {
+test("inbox splits 通知 into 与我有关 / 其他 and keeps every feed reachable", async t => {
   storage();
   const waiting = { run_id: "waiting", goal: "请补充图纸", status: "waiting_input", reading_token: "waiting_input:0", created_at: "2026-10-25T00:00:00Z", categoryName: "品类", categoryId: category };
   const reminder = phase => ({ id: phase, kind: "task_date", title: `合成任务-${phase}`, phase, due_at: "2026-10-26T00:00:00Z", due_date: "2026-10-26", zone: "Asia/Shanghai", recipient_name: null, project_name: "合成项目", category_id: category, product_id: "p", project_id: "q", task_id: "t", reading_token: `${phase}:0` });
@@ -86,7 +86,7 @@ test("inbox splits 通知 into 需要我处理 / 其他 and keeps every feed rea
   const segment = (owner, text) => elements(owner, node => node.type === "button" && label(node).startsWith(text))[0];
   assert.deepEqual(elements(elements(tree, node => node.props?.["aria-label"] === "收件箱视图")[0], node => node.type === "button").map(label), ["通知2", "聊天", "关注"]);
   assert.ok(!elements(tree, node => node.props?.["aria-label"] === "选择消息来源").length, "通知 has no source selector");
-  // 需要我处理: mentions/assignments feed, plus 小Pai waiting runs and overdue work lent into the same stream.
+  // 与我有关: mentions/assignments feed, plus 小Pai waiting runs and overdue work lent into the same stream.
   let feed = child("WorkNotifications");
   assert.equal(feed.props.channel, "work");
   assert.deepEqual(feed.props.extra.map(row => row.title), [waiting.goal, "合成任务-overdue"]);
@@ -97,7 +97,7 @@ test("inbox splits 通知 into 需要我处理 / 其他 and keeps every feed rea
   assert.equal(feed.props.channel, "automation");
   assert.deepEqual(feed.props.extra.map(row => row.title), ["合成任务-due_soon"]);
   assert.equal(feed.props.extra[0].href.includes("task=t"), true);
-  segment(feed.props.lead, "需要我处理").props.onClick(); tree = app.render(); assert.equal(child("WorkNotifications").props.channel, "work");
+  segment(feed.props.lead, "与我有关").props.onClick(); tree = app.render(); assert.equal(child("WorkNotifications").props.channel, "work");
   // 关注: a quiet segmented switch over its four feeds.
   button(tree,"关注").props.onClick(); tree = app.render(); assert.ok(child("InboxFollowing"));
   const follow = text => { segment(elements(tree, node => node.props?.["aria-label"] === "关注内容")[0] ?? child("WorkNotifications").props.lead, text).props.onClick(); tree = app.render(); };

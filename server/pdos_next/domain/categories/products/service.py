@@ -35,7 +35,7 @@ def require_creation(s, ctx, *, product_id=None, decision=None):
             },
         )
     ):
-        raise DomainError("NAMED_DECISION_REQUIRED", "创建结果须属于本次有效 G0 决定。", 403)
+        raise DomainError("NAMED_DECISION_REQUIRED", "创建结果须属于本次有效立项决定。", 403)
     return require_access(s, ctx, None, lock=True)
 
 
@@ -53,7 +53,7 @@ def create_product(
 ):
     require_creation(s, ctx, decision=decision)
     if decision and product_id != decision.created_product_id:
-        raise DomainError("FORBIDDEN_SCOPE", "型号不属于本次 G0 结果。", 403)
+        raise DomainError("FORBIDDEN_SCOPE", "型号不属于本次立项结果。", 403)
     product = Product(
         id=product_id or uuid4(),
         tenant_id=ctx.tenant_id,

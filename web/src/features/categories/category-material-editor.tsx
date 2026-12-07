@@ -1071,7 +1071,7 @@ function MaterialForm({
               <>
                 <span>
                   {kind === "parameter"
-                    ? "旧提案继续引用原参数版本。"
+                    ? "旧立项书继续引用原参数版本。"
                     : current &&
                         "status" in current &&
                         current.status === "withdrawn"

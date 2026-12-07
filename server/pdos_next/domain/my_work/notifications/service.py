@@ -40,7 +40,7 @@ REASON_LABELS = {
     "comment": "发表了评论",
     "topic": "发起了讨论",
     "team.joined": "把你加入了项目团队",
-    "proposal.approved": "批准了你的立项提案，项目已建立，请接着完善产品定义",
+    "proposal.approved": "批准了你的立项书，项目已建立，请接着完善产品定义",
     "project.owner_named": "批准立项并指定你为项目负责人，请组建团队、采用计划",
     "g0.open_item.assigned": "在立项评审中将遗留事项指派给你处理",
     "issue.reported": "登记了项目问题，请你跟进",

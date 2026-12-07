@@ -37,12 +37,12 @@ export function welcomeNext(view: GuideView): string {
   const open = new Set(view.tracks.filter(track => !track.completed).map(track => track.key));
   const lines: string[] = [];
   if (open.has("admin")) lines.push("完成工作区准备并邀请同事");
-  if (open.has("product")) lines.push("从品类资料走到第一份立项提案");
+  if (open.has("product")) lines.push("从品类资料走到第一份立项书");
   if (open.has("project_owner")) lines.push("为项目采用计划、组建团队并分派任务");
   if (open.has("member")) lines.push("承接任务并开始记录进展");
   if (open.has("management")) lines.push("开启管理者驾驶舱与每周摘要");
   if (lines.length) return `下面的起步卡片会带你${lines.join("，并")}。`;
-  return "分派给你的任务、要你确认的事会出现在下面的「要我干活」和「要我拍板」。";
+  return "分派给你的任务、要你确认的事会出现在下面的「要我干活」和「要我决定」。";
 }
 
 export function stepPaiContext(step: GuideStep): PaiContext | null {
@@ -66,7 +66,7 @@ export function stepPaiContext(step: GuideStep): PaiContext | null {
   return {
     categoryId: pai.category_id, categoryName: pai.category_name, productId: "", sources: [],
     material: pai.kind === "proposal"
-      ? { kind: "proposal", title: `${pai.category_name} · 新提案`, draft: { category_name: pai.category_name }, request }
+      ? { kind: "proposal", title: `${pai.category_name} · 新立项书`, draft: { category_name: pai.category_name }, request }
       : { kind: "category", title: pai.category_name, id: pai.category_id, request },
   };
 }

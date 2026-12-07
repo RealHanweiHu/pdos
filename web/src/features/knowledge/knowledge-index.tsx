@@ -174,7 +174,7 @@ function Index({ api, categories, principalId }: Props) {
 function PublishPipeline({ onCandidates, onAnswers }: { onCandidates: () => void; onAnswers: () => void }) {
   return <section className={k.pipeline} aria-label="知识怎样发布">
     <h2>暂无已发布知识</h2>
-    <p>知识发布后，小Pai 回答问题、起草提案时会按品类和适用范围引用它，并标出出处。</p>
+    <p>知识发布后，小Pai 回答问题、起草立项书时会按品类和适用范围引用它，并标出出处。</p>
     <ol>
       <li><span>1</span><strong>候选</strong><small>质量问题关闭、对话里被纠正时，小Pai 会整理出候选；也可以人工记录。</small></li>
       <li><span>2</span><strong>审阅</strong><small>由审阅人本人确认内容、品类和适用范围。</small></li>

@@ -42,15 +42,18 @@ test("D812: the page shows the cockpit's week as tiles, points and one row per p
   // The summary lines come from the server's own text; the per-project lines become the table.
   assert.match(page, /<li>延期 1 个：净化器 A2 比基线晚 3 天。<\/li>/);
   assert.doesNotMatch(page, /<li>· 净化器 A2/);
-  assert.match(page, /<b>净化器 A2<\/b><small>充气泵 · 张三<\/small>.*<td class="late">概念出口 · 12月20日 · 晚 3 天<\/td><td class="late">高出 2\.70 CNY<\/td><td>3<small>本周 \+2 \/ −1<\/small><\/td><td class="late">周报逾期未发<\/td>/);
-  assert.match(page, /充气泵 &lt;W1&gt;<\/b><small>充气泵 · 张三 · 本周新立项<\/small>.*设计<small>本周通过 立项规划<\/small>.*<td>设计出口 · 12月17日<\/td><td>低于目标 1\.5 CNY<\/td><td>0<\/td><td>11月28日 · 结构 3D 已验收<\/td>/);
+  assert.match(page, /<b>净化器 A2<\/b><small>充气泵 · 张三<\/small>.*<td class="late">概念出口 · 12月20日 · 晚 3 天<\/td><td class="late">单件高出 2\.70 CNY<\/td><td>3<small>本周 \+2 \/ −1<\/small><\/td><td class="late">周报逾期未发<\/td>/);
+  assert.match(page, /充气泵 &lt;W1&gt;<\/b><small>充气泵 · 张三 · 本周新立项<\/small>.*设计<small>本周通过 立项规划<\/small>.*<td>设计出口 · 12月17日<\/td><td>单件低于目标 1\.5 CNY<\/td><td>0<\/td><td>11月28日 · 结构 3D 已验收<\/td>/);
   assert.match(page, /复制文字/); assert.match(page, /打印 \/ 存为 PDF/);
 });
 
 test("figures read the same way on the page, in the text cells and on paper", () => {
   assert.equal(costText({ cost_delta: null, currency: null }), "未估算");
-  assert.equal(costText({ cost_delta: "0", currency: "CNY" }), "与目标持平");
-  assert.equal(costText({ cost_delta: "2.70", currency: "CNY" }), "高出 2.70 CNY");
+  assert.equal(costText({ cost_delta: "0", currency: "CNY" }), "单件与目标持平");
+  assert.equal(costText({ cost_delta: "2.70", currency: "CNY" }), "单件高出 2.70 CNY");
+  // D848: different bases give no gap, only the reason; a half-stated basis is flagged.
+  assert.equal(costText({ cost_delta: null, currency: "CNY", cost_note: "含税口径不同，无法比较" }), "含税口径不同，无法比较");
+  assert.equal(costText({ cost_delta: "1", currency: "CNY", cost_note: "一方未注明是否含税" }), "单件高出 1 CNY（一方未注明是否含税）");
   assert.equal(nodeText(line("x", "x", { next_node: null })), "—");
   assert.equal(updateText(line("x", "x")), "还没有周报");
   const document = weeklyBriefDocument(brief);

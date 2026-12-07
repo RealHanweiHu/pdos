@@ -73,7 +73,7 @@ test("welcome names owned categories, access levels, and all five tracks", () =>
   assert.equal(accessSummary(view({ welcome: { ...view().welcome, access } })),
     "你是「便携充气泵」的负责人。你可以访问：「便携充气泵」（产品管理）、「空气净化器」（只读）。");
   assert.match(welcomeNext(view({ tracks: [{ key: "admin", completed: false, steps: [] }] })), /邀请同事/);
-  assert.match(welcomeNext(view({ tracks: [{ key: "product", completed: false, steps: [] }] })), /第一份立项提案/);
+  assert.match(welcomeNext(view({ tracks: [{ key: "product", completed: false, steps: [] }] })), /第一份立项书/);
   assert.match(welcomeNext(view({ tracks: [{ key: "project_owner", completed: false, steps: [] }] })), /采用计划/);
   assert.match(welcomeNext(view({ tracks: [{ key: "member", completed: false, steps: [] }] })), /承接任务/);
   assert.match(welcomeNext(view({ tracks: [{ key: "management", completed: false, steps: [] }] })), /驾驶舱/);
@@ -89,11 +89,11 @@ test("firstReadyPrompt respects pai_status and skips dismissed or completed trac
 });
 
 test("问小Pai prefills category, project, and personal scopes without sending", () => {
-  const pai = { kind: "proposal", category_id: category, category_name: "便携充气泵", prompt: "起草提案" };
+  const pai = { kind: "proposal", category_id: category, category_name: "便携充气泵", prompt: "起草立项书" };
   const context = stepPaiContext(step("first_proposal", "ready", { pai }));
   assert.equal(context.categoryId, category);
   assert.equal(context.material.kind, "proposal");
-  assert.equal(context.material.request.prompt, "起草提案");
+  assert.equal(context.material.request.prompt, "起草立项书");
   const projectPai = { kind: "work_item", category_id: category, category_name: "便携充气泵", product_id: proposal, project_id: proposal, project_name: "A3 充气泵", prompt: "整理进展" };
   const projectCtx = stepPaiContext(step("first_progress_update", "ready", { pai: projectPai }));
   assert.equal(projectCtx.projectId, proposal);
@@ -108,19 +108,19 @@ test("问小Pai prefills category, project, and personal scopes without sending"
 test("the card shows state words, admin optional links, waiting reasons and no action on finished steps", () => {
   const track = { key: "product", title: "产品经理起步", dismissed: false, completed: false, steps: [
     step("category_materials", "done", { how: ["不应显示"], action: { href: `?area=category&category=${category}`, label: "打开品类" } }),
-    step("first_proposal", "ready", { how: ["点新建提案", "一次确认保存"], action: { href: `?area=category&category=${category}&focus=proposals`, label: "新建提案" },
+    step("first_proposal", "ready", { how: ["点新建立项书", "一次确认保存"], action: { href: `?area=category&category=${category}&focus=proposals`, label: "新建立项书" },
       pai: { kind: "proposal", category_id: category, category_name: "便携充气泵", prompt: "起草" } }),
-    step("first_g0_submit", "waiting", { reason: "先起草一份立项提案。" }),
+    step("first_g0_submit", "waiting", { reason: "先起草一份立项书。" }),
   ] };
   const html = renderToStaticMarkup(React.createElement(TrackCard, { track, busy: false, onDismiss() {}, onAskPai() {}, onToggleManual() {} }));
   assert.match(html, /1 \/ 3/);
   assert.match(html, /帮助/);
   assert.match(html, /操作步骤/);
-  assert.match(html, /点新建提案/);
+  assert.match(html, /点新建立项书/);
   assert.doesNotMatch(html, /不应显示/);
   assert.match(html, /已完成/); assert.match(html, /可以做/); assert.match(html, /等别人/);
-  assert.match(html, /先起草一份立项提案。/);
-  assert.match(html, /新建提案/); assert.match(html, /问小Pai/);
+  assert.match(html, /先起草一份立项书。/);
+  assert.match(html, /新建立项书/); assert.match(html, /问小Pai/);
   assert.doesNotMatch(html, /打开品类/);
   assert.equal((html.match(/问小Pai/g) ?? []).length, 1);
   assert.equal(typeof GettingStartedRestore, "function");

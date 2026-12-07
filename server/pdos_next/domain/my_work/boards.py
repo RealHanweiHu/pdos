@@ -1,6 +1,6 @@
 """我的工作 · 三块看板的服务端汇总（D794、D796）。
 
-One definition of 要我拍板 / 要我干活 / 等别人 for the page headline, the sidebar badge and
+One definition of 要我决定 / 要我干活 / 等别人 for the page headline, the sidebar badge and
 小Pai's ``my_work.read``: before this the page added the numbers up in the browser from
 ten reads while the tool counted something else, so the two could not agree.
 

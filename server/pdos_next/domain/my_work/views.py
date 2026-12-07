@@ -398,7 +398,7 @@ def projects(session, ctx, *, cursor=None, page_size=50, project_id=None, catego
                     "created_at": row.created_at.isoformat(),
                     "latest_status_update": updates.get(row.id),
                     "status_cadence_configured": row.id in cadences,
-                    "status_update_missing": bool(cadences.get(row.id, {}).get("missing")),
+                    "status_update_missing": _update_missing(row, cadences, updates),
                     "governance": governance_by_project[row.id],
                     "source_status": state,
                     "definition": {
@@ -656,3 +656,28 @@ def register_routes(app, engine, auth_dependency):
 
         with scope(ctx) as session:
             return read(session, ctx, cursor=page.cursor, page_size=page.page_size)
+
+
+def _update_missing(row, cadences, updates):
+    """D848: one rule for "周报缺失" wherever it is counted.
+
+    A project with its own cadence follows it; every other project is missing an update
+    once five working days have passed since the last one (or since it was created), the
+    same rule that reminds its owner (P252 item 2, ``status_prompt``). Before, only projects
+    with a cadence counted, so managers saw none missing while owners were being reminded.
+    """
+    from datetime import datetime
+
+    from pdos_next.core.clock import now
+    from pdos_next.domain.projects.work import business_days
+    from pdos_next.domain.projects.work.status_prompt import WORKDAYS
+
+    if row.id in cadences:
+        return bool(cadences[row.id].get("missing"))
+    latest = (updates.get(row.id) or {}).get("created_at")
+    anchor = (
+        datetime.fromisoformat(latest.replace("Z", "+00:00"))
+        if isinstance(latest, str)
+        else latest or row.created_at
+    )
+    return business_days.is_past(anchor, WORKDAYS, now())

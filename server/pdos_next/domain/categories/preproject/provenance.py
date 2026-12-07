@@ -59,7 +59,7 @@ def prepare_candidate(s, scope, operation, arguments, source, *, catalog, regist
 
     _check_session(s, scope)
     if operation not in CONTENT_OPERATIONS:
-        fail("NAMED_DECISION_REQUIRED", "prepare_only", "此入口不能准备或执行 G0 决定。", 403)
+        fail("NAMED_DECISION_REQUIRED", "prepare_only", "此入口不能准备或执行立项决定。", 403)
     run = s.scalar(select(AgentRun).where(AgentRun.id == scope.run_id).with_for_update())
     actual_route = route(s, scope) if callable(route) else route
     model, _skill = verify_source(
@@ -128,7 +128,7 @@ def prepare_candidate(s, scope, operation, arguments, source, *, catalog, regist
         not product_patch
         and (scope.product_id is not None or not _scope_matches(payload, scope.proposal_id))
     ):
-        fail("FORBIDDEN_SCOPE", "proposal_run_mismatch", "候选不属于运行绑定提案。", 403)
+        fail("FORBIDDEN_SCOPE", "proposal_run_mismatch", "候选不属于运行绑定立项书。", 403)
     body = content(payload)
     fingerprint = digest(
         [operation, scope.tenant_id, scope.category_id, scope.requester_id, scope.run_id, body]
@@ -215,7 +215,7 @@ def _t0(s, ctx, command, payload):
         "proposal.item.patch",
         "category.knowledge.add",
     } or not _scope_matches(payload, run.proposal_id):
-        fail("FORBIDDEN_SCOPE", "proposal_run_mismatch", "写入不属于运行绑定的提案。", 403)
+        fail("FORBIDDEN_SCOPE", "proposal_run_mismatch", "写入不属于运行绑定的立项书。", 403)
     return {
         "origin": "ai_draft",
         "writer_id": run.writer_id,
@@ -297,7 +297,7 @@ def writing_path(s, ctx, command, payload):
             fail(
                 "VERSION_CONFLICT",
                 "candidate_already_saved",
-                "此候选已保存，请继续编辑已保存提案。",
+                "此候选已保存，请继续编辑已保存立项书。",
             )
     return {
         "origin": "ai_draft",

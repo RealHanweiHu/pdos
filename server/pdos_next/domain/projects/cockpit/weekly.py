@@ -185,6 +185,7 @@ def compose(board, *, since, opened, closed, gates, zone=None):
             "delay_days": node.get("delay_days"),
             "cost_delta": str(delta) if delta is not None else None,
             "currency": metrics.get("currency"),
+            "cost_note": metrics.get("cost_note"),
             "open_issues": metrics.get("open_issues") or 0,
             "opened": opened.get(key, 0),
             "closed": closed.get(key, 0),
@@ -234,7 +235,9 @@ def compose(board, *, since, opened, closed, gates, zone=None):
         return f"{line['name']} 比基线晚 {line['delay_days']} 天（{node}{forecast}{owner}）"
 
     def cost(line):
-        return f"{line['name']} 高出 {line['cost_delta']} {line['currency'] or ''}".rstrip()
+        note = f"（{line['cost_note']}）" if line.get("cost_note") else ""
+        amount = f"{line['cost_delta']} {line['currency'] or ''}".rstrip()
+        return f"{line['name']} 单件成本高出 {amount}{note}"
 
     def issues(line):
         parts = [f"新开 {line['opened']}" if line["opened"] else None,
@@ -289,9 +292,9 @@ def compose(board, *, since, opened, closed, gates, zone=None):
         if line["cost_delta"] is not None:
             delta = Decimal(line["cost_delta"])
             parts.append(
-                "成本与目标持平" if delta == 0
-                else f"成本高出 {delta} {line['currency'] or ''}".rstrip() if delta > 0
-                else f"成本低于目标 {-delta} {line['currency'] or ''}".rstrip()
+                "单件成本与目标持平" if delta == 0
+                else f"单件成本高出 {delta} {line['currency'] or ''}".rstrip() if delta > 0
+                else f"单件成本低于目标 {-delta} {line['currency'] or ''}".rstrip()
             )
         if line["open_issues"]:
             parts.append(f"未关问题 {line['open_issues']}")

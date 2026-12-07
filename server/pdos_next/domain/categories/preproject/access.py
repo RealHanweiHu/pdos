@@ -76,12 +76,12 @@ def proposal(s, ctx, proposal_id, *, lock=False):
         else s.scalar(query.with_for_update() if lock else query)
     )
     if not row or row.tenant_id != ctx.tenant_id or row.category_id != ctx.category_id:
-        fail("NOT_FOUND", "proposal_not_found", "提案不存在或不在当前受众内。", 404)
+        fail("NOT_FOUND", "proposal_not_found", "立项书不存在或不在当前受众内。", 404)
     return row
 
 
 def editable(s, ctx, proposal_id):
     row = proposal(s, ctx, proposal_id, lock=True)
     if row.status not in {"draft", "returned"}:
-        fail("VERSION_CONFLICT", "proposal_locked", "此提案已锁定；退回后可继续编辑。")
+        fail("VERSION_CONFLICT", "proposal_locked", "此立项书已锁定；退回后可继续编辑。")
     return row

@@ -16,8 +16,14 @@ from . import reads
 
 VERSION = "scope-note-sources/v1"
 LIMIT = 10
-SOURCE_LABELS = {"business_object": "业务对象", "proposal_decision": "G0 决定", "run": "小Pai 运行",
-                 "discussion": "项目讨论", "receipt": "办理回执", "original": "资料原件"}
+SOURCE_LABELS = {
+    "business_object": "业务对象",
+    "proposal_decision": "立项决定",
+    "run": "小Pai 运行",
+    "discussion": "项目讨论",
+    "receipt": "办理回执",
+    "original": "资料原件",
+}
 FORMAL_KINDS = ("category", "product", "proposal", "project", "proposal_decision")
 
 

@@ -384,7 +384,7 @@ def validate(s, ctx, command, product, payload):
         )
         rules.require(
             existing is None,
-            "原 G0 事项已有执行任务，请继续办理该任务。",
+            "原立项事项已有执行任务，请继续办理该任务。",
             "VERSION_CONFLICT",
         )
     elif command.operation in TASK_OPERATIONS and task_row is not None:

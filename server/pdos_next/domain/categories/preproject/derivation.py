@@ -127,7 +127,7 @@ def prepare_create(s, ctx, payload):
     parent_specs = parent.get("specs", [])
     specified = [item.content["key"] for item in given if item.kind == "spec"]
     if len(set(specified)) != len(specified):
-        fail("VALIDATION_FAILED", "duplicate_spec_key", "一个提案不能同时给出同一规格的两个值。")
+        fail("VALIDATION_FAILED", "duplicate_spec_key", "一个立项书不能同时给出同一规格的两个值。")
     removed, prepared = set(), []
     for item in given:
         if item.kind == "difference":
@@ -173,15 +173,15 @@ def validate_baseline(s, ctx, row_or_document, document=None):
                 fail(
                     "VERSION_CONFLICT",
                     "baseline_version_changed",
-                    "在审提案的固定父版与当前记录不一致。",
+                    "在审立项书的固定父版与当前记录不一致。",
                 )
     product, identity, revision = (_get(data, field) for field in BASELINE_FIELDS)
     if product is None or identity is None or type(revision) is not int or revision < 1:
-        fail("SOURCE_UNAVAILABLE", "baseline_not_published", "派生提案缺少完整的固定父版引用。")
+        fail("SOURCE_UNAVAILABLE", "baseline_not_published", "派生立项书缺少完整的固定父版引用。")
     try:
         product, identity = UUID(str(product)), UUID(str(identity))
     except (ValueError, TypeError, AttributeError):
-        fail("SOURCE_UNAVAILABLE", "baseline_not_published", "派生提案的固定父版引用无效。")
+        fail("SOURCE_UNAVAILABLE", "baseline_not_published", "派生立项书的固定父版引用无效。")
     from .service import _all_refs_from_document
 
     return published_baseline(
@@ -316,18 +316,20 @@ def calculation(baseline_view, doc, *, proposal_id=None, revision=None):
     identity = proposal_id or document.get("proposal_id", document.get("id"))
     proposal_revision = revision if revision is not None else document.get("revision")
     if identity is None or type(proposal_revision) is not int or proposal_revision < 1:
-        fail("VERSION_CONFLICT", "proposal_revision_required", "比较须绑定真实提案及其固定版本。")
+        fail("VERSION_CONFLICT", "proposal_revision_required", "比较须绑定真实立项书及其固定版本。")
     try:
         identity = UUID(str(identity))
     except (ValueError, TypeError, AttributeError):
-        fail("VERSION_CONFLICT", "proposal_revision_required", "比较须绑定有效的提案标识。")
+        fail("VERSION_CONFLICT", "proposal_revision_required", "比较须绑定有效的立项书标识。")
     for field, expected in zip(
         BASELINE_FIELDS,
         (baseline_view["product_id"], baseline_view["id"], baseline_view["revision"]),
         strict=True,
     ):
         if field in document and str(document[field]) != str(expected):
-            fail("VERSION_CONFLICT", "baseline_version_changed", "比较基线与提案固定的父版不一致。")
+            fail(
+                "VERSION_CONFLICT", "baseline_version_changed", "比较基线与立项书固定的父版不一致。"
+            )
     parent = variants.snapshot_from_definition(
         baseline_view, variant_id=baseline_view.get("variant_id")
     )

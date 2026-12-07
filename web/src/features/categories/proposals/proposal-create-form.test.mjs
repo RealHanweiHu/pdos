@@ -39,7 +39,7 @@ function mount(props, storage) {
     react,
     "@/components/ui/button": { Button: "button" },
     "@/lib/category-transport": compile("../../../lib/category-transport.ts", {}),
-    "./commercial-goals": compile("./commercial-goals.tsx", { react, "@/components/ui/button": { Button: "button" } }),
+    "./commercial-goals": compile("./commercial-goals.tsx", { react, "@/components/ui/button": { Button: "button" }, "@/lib/proposal-brief": compile("../../../lib/proposal-brief.ts", {}) }),
     "@/lib/format-time": compile("../../../lib/format-time.ts", {}),
   }, storage);
   const render = () => { index = 0; return ProposalCreateForm(props); };
@@ -58,6 +58,7 @@ function button(view, label) {
 test("commercial fields create typed goals and an independent launch date, preserving zero sales", () => {
   const { emptyGoals, goalItems } = compile("./commercial-goals.tsx", {
     "@/components/ui/button": { Button: "button" },
+    "@/lib/proposal-brief": compile("../../../lib/proposal-brief.ts", {}),
   });
   assert.deepEqual(goalItems(emptyGoals), []);
   const draft = { ...emptyGoals, cost: "39.50", target_price: "99", tooling: "35000", volume: "0", launch: "2027-06-01" };
@@ -98,10 +99,10 @@ test("PM6: one click creates; a lost receipt survives refresh and retries the sa
   before.render();
   await tick();
   nodes(before.render()).find(node => node.type === "input").props.onChange({
-    target: { value: "合成提案" },
+    target: { value: "合成立项书" },
   });
   assert.equal(button(before, "查看创建预览"), undefined);
-  button(before, "创建提案").props.onClick();
+  button(before, "创建立项书").props.onClick();
   await tick(); await tick();
   assert.equal(submitted.length, 1, "the one click commits directly without preview");
   assert.equal(submitted[0].payload.confirmation_token, undefined);
@@ -111,7 +112,7 @@ test("PM6: one click creates; a lost receipt survives refresh and retries the sa
   const after = mount(props, storage);
   after.render();
   await tick();
-  assert.equal(button(after, "创建提案"), undefined);
+  assert.equal(button(after, "创建立项书"), undefined);
   button(after, "再试一次").props.onClick();
   await tick();
   assert.equal(submitted.length, 2);

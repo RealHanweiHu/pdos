@@ -76,7 +76,7 @@ def draft(session, ctx, data):
     else:
         require(
             not source["private"] and not source["customer_original"] or run.proposal_id,
-            "这次回答含私有或客户资料；请先走原提案的去标识沉淀。",
+            "这次回答含私有或客户资料；请先走原立项书的去标识沉淀。",
             "FORBIDDEN_SCOPE",
             403,
         )

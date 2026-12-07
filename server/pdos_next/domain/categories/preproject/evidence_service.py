@@ -66,12 +66,12 @@ def _row(s, ctx, model, identity, *, lock=True):
 
 def _owner(ctx, row):
     if row.owner_id != ctx.requester_id:
-        fail("NAMED_DECISION_REQUIRED", "owner_only", "仅由提案负责人办理。", 403)
+        fail("NAMED_DECISION_REQUIRED", "owner_only", "仅由立项书负责人办理。", 403)
 
 
 def _editable(row):
     if row.status not in {"draft", "returned"}:
-        fail("VERSION_CONFLICT", "proposal_locked", "此提案已锁定；退回后可继续编辑。")
+        fail("VERSION_CONFLICT", "proposal_locked", "此立项书已锁定；退回后可继续编辑。")
 
 
 def _version(actual, expected):
@@ -137,7 +137,7 @@ def _target(s, ctx, command, scope, target):
         _editable(owner)
         _version(item.current_version, target.version)
         if item.removed or command.product_id is not None:
-            fail("FORBIDDEN_SCOPE", "evidence_target_scope", "条目不在当前提案范围。", 403)
+            fail("FORBIDDEN_SCOPE", "evidence_target_scope", "条目不在当前立项书范围。", 403)
         return item, owner, owner.effective_visibility != "private"
     if target.type == "knowledge_entry":
         category_scope(s, ctx, write=True, lock=True)
@@ -182,7 +182,7 @@ def _link_provenance(s, ctx, command, scope, target_proposal):
         run = command_run(s, ctx, scope.id)
         command_call(s, ctx, command.operation)
         if target_proposal and run.proposal_id != target_proposal.id:
-            fail("FORBIDDEN_SCOPE", "proposal_run_mismatch", "关联不属于运行绑定的提案。", 403)
+            fail("FORBIDDEN_SCOPE", "proposal_run_mismatch", "关联不属于运行绑定的立项书。", 403)
         if not target_proposal and run.private_context:
             fail("FORBIDDEN_SCOPE", "private_context_run", "私有上下文不能写入共享证据关联。", 403)
         return {
@@ -592,14 +592,14 @@ def validate(s, ctx, command, scope, payload):
             and _claim_private(evidence)
             and (not owner or evidence.proposal_id != owner.id)
         ):
-            fail("FORBIDDEN_SCOPE", "claim_proposal_mismatch", "私有事实只能关联所在提案。", 403)
+            fail("FORBIDDEN_SCOPE", "claim_proposal_mismatch", "私有事实只能关联所在立项书。", 403)
         return ValidatedEvidence(
             target, _link_provenance(s, ctx, command, scope, owner), source, privacy, owner
         )
     if isinstance(payload, ProposalShare) and (
         ctx.run_id or ctx.agent_run_id or ctx.actor_id != ctx.requester_id
     ):
-        fail("NAMED_DECISION_REQUIRED", "owner_only", "共享只由提案负责人本人办理。", 403)
+        fail("NAMED_DECISION_REQUIRED", "owner_only", "共享只由立项书负责人本人办理。", 403)
     human(s, ctx)
     if isinstance(payload, ClaimWithdraw):
         from .claim_access import resolve, source_privacy, source_reference
@@ -632,7 +632,7 @@ def validate(s, ctx, command, scope, payload):
     if not isinstance(payload, ProposalShare):
         fail("VALIDATION_FAILED", "evidence_operation_invalid", "不支持的证据操作。")
     if command.product_id is not None:
-        fail("FORBIDDEN_SCOPE", "proposal_scope_mismatch", "提案共享使用品类范围。", 403)
+        fail("FORBIDDEN_SCOPE", "proposal_scope_mismatch", "立项书共享使用品类范围。", 403)
     row = proposal(s, ctx, payload.proposal_id, lock=True)
     _owner(ctx, row)
     _version(row.revision, payload.expected_revision)
@@ -671,7 +671,7 @@ def preview_view(s, ctx, command, scope, payload):
             "proposal_revision": assessed.subject.revision,
             "checks": assessed.checks,
             "watermark": assessed.watermark,
-            "effect": "共享提案及列出的有效私有上下文事实。",
+            "effect": "共享立项书及列出的有效私有上下文事实。",
         }
     return {
         "operation": command.operation,

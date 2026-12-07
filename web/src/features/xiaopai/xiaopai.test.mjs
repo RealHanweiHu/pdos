@@ -302,7 +302,7 @@ test("会话入口携带真实范围，失败刷新清除旧正文和技能，�
   assert.ok(!/T[012]|token/.test(renderToStaticMarkup(React.createElement(PaiPolicy))));
 });
 
-test("提案页恢复同一绑定链的空提案祖先并拒绝其他运行", async () => {
+test("立项书页恢复同一绑定链的空立项书祖先并拒绝其他运行", async () => {
   const component = session({ ...props, proposalId: "proposal", api: async path => {
     if (path.includes("/events")) return { items: [], next_cursor: 0 };
     if (path.includes("other-run")) return { ...run, run_id: "other-run", session_proposal_id: null, result: { summary: "不应显示" } };
@@ -313,7 +313,7 @@ test("提案页恢复同一绑定链的空提案祖先并拒绝其他运行", as
   assert.ok(elements(component.render(), e => e.props?.children === "绑定前的真实正文").length);
   select("other-run"); await tick();
   assert.equal(elements(component.render(), e => e.props?.children === "不应显示").length, 0);
-  assert.ok(elements(component.render(), e => e.props?.children === "运行不属于当前提案，请刷新本提案的运行历史。").length);
+  assert.ok(elements(component.render(), e => e.props?.children === "运行不属于当前立项书，请刷新本立项书的运行历史。").length);
 });
 
 test("会话与Run不匹配拒绝结果，身份和API切换同步清除原线程", async () => {
@@ -552,8 +552,8 @@ test("实际回复与失败保持真实，消息和材料使用同一简洁对�
   const user = renderToStaticMarkup(React.createElement(PaiMessage, { from: "user" }, "你好"));
   assert.ok(!user.includes('>你<'));
   let opened = 0;
-  const card = PaiDocumentCard({ title: "实际提案", metadata: "立项提案 · 已保存", action: "返回编辑", onOpen: () => opened++ });
-  const open = elements(card, item => item.props?.["aria-label"] === "返回编辑：实际提案")[0];
+  const card = PaiDocumentCard({ title: "实际立项书", metadata: "立项书 · 已保存", action: "返回编辑", onOpen: () => opened++ });
+  const open = elements(card, item => item.props?.["aria-label"] === "返回编辑：实际立项书")[0];
   assert.ok(open); assert.equal(opened, 0); open.props.onClick(); assert.equal(opened, 1);
 });
 

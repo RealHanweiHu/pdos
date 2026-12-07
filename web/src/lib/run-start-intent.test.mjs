@@ -20,7 +20,7 @@ runInNewContext(ts.transpileModule(readFileSync(new URL("./run-continuation.ts",
 runInNewContext(ts.transpileModule(readFileSync(new URL("./run-start-intent.ts", import.meta.url), "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, { module: loaded, exports: loaded.exports, require: name => { if (name === "./work-followup") return followup.exports; if (name === "./run-continuation") return continuation.exports; if (name === "./verification-action") return verification.exports; assert.equal(name, "./search-preferences"); return preferences.exports; } });
 const { restoreRunStart } = loaded.exports;
 const proposal = "11111111-1111-4111-8111-111111111111";
-const original = { path: "v1/agent-runs", body: { goal: "核对提案未知项", idempotency_key: "original-intent-key", product_id: null, proposal_id: proposal, sources: [] } };
+const original = { path: "v1/agent-runs", body: { goal: "核对立项书未知项", idempotency_key: "original-intent-key", product_id: null, proposal_id: proposal, sources: [] } };
 
 test("verification continuation recovery retains only the exact project selection and original read versions", () => {
   const project = "22222222-2222-4222-8222-222222222222", build = "33333333-3333-4333-8333-333333333333";

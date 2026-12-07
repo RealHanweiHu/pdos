@@ -128,7 +128,7 @@ function RunCard({ api, item, focusEvent, asideDisabled, onAside, onOpenRun, onC
         {stage.kind === "result" && <>
           {stage.error ? <p role="alert">{stage.error} 已保存的候选以原运行为准，请刷新后核对。</p> : stage.result && <>
             <p role="status">已保存 {stage.result.adopted} 项{stage.result.items.length > stage.result.adopted ? `，另有 ${stage.result.items.length - stage.result.adopted} 项未保存` : ""}。</p>
-            <ol className={styles.previewList}>{stage.result.items.map(entry => <li key={entry.event_id} data-status={entry.status}><strong>{label(entry.event_id, entry.operation)}</strong><span>{statusNames[entry.status]}</span>{entry.error && <p>{entry.error.message}</p>}{entry.receipt?.subject_type === "proposal" && categoryId && <a href={`/categories/${categoryId}/proposals/${entry.receipt.subject_id}`}>打开立项提案</a>}</li>)}</ol>
+            <ol className={styles.previewList}>{stage.result.items.map(entry => <li key={entry.event_id} data-status={entry.status}><strong>{label(entry.event_id, entry.operation)}</strong><span>{statusNames[entry.status]}</span>{entry.error && <p>{entry.error.message}</p>}{entry.receipt?.subject_type === "proposal" && categoryId && <a href={`/categories/${categoryId}/proposals/${entry.receipt.subject_id}`}>打开立项书</a>}</li>)}</ol>
           </>}
           <div className={styles.actions}><Button onClick={close}>完成</Button></div>
         </>}
@@ -172,7 +172,7 @@ export function RunDecisions({ api, runs, setAside = [], setAsideCount, agedDays
       const older = earlier(item.run_id);
       return <div key={item.run_id} className={styles.group}>
         {card(item)}
-        {older.length > 0 && <details className={styles.fold} open={holdsFocus(older) || undefined}><summary>同一提案还有 {older.length} 包较早的候选</summary>{older.map(card)}</details>}
+        {older.length > 0 && <details className={styles.fold} open={holdsFocus(older) || undefined}><summary>同一立项书还有 {older.length} 包较早的候选</summary>{older.map(card)}</details>}
       </div>;
     })}
     {aged.length > 0 && <details className={styles.fold} open={holdsFocus(aged) || undefined}><summary>超过 {agedDays} 天未处理的候选（{aged.length} 包，不计入待决定）</summary>{aged.map(card)}</details>}

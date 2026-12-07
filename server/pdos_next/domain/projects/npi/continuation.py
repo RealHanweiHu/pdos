@@ -257,7 +257,7 @@ def retry(s, ctx, product_id, project_id, data):
         or decision.outcome != "approved"
         or decision.created_project_id != project.id
     ):
-        raise DomainError("SOURCE_UNAVAILABLE", "缺少当前项目的固定 G0 决定。")
+        raise DomainError("SOURCE_UNAVAILABLE", "缺少当前项目的固定立项决定。")
     run = _admit(s, ctx, project, decision, intent)
     if run is None:
         raise DomainError("SOURCE_UNAVAILABLE", "请先启用当前租户的项目工作技能。")

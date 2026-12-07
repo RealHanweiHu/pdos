@@ -211,8 +211,8 @@ test("withdrawal receipt invalidates previews before reread and notification fai
   const env = environment(t, { categoryId: "category-a", proposalId: "proposal-a", principalId: "owner", onChanged: async () => { throw new Error("page failed"); } }); await ready(env); await withdrawalPreview(env);
   await click(env, "确认撤回"); const applied = env.pending(call => call.url.endsWith("/commands"));
   const body = JSON.parse(applied.options.body); assert.equal(body.payload.expected_version, 4); assert.equal(body.payload.reason, "Synthetic correction reason");
-  env.respond(applied, receipt(applied)); await env.flush(); assert.equal(button(env, "确认撤回"), undefined); assert.equal(button(env, "确认共享"), undefined); assert.ok(env.html().includes("已撤回，提案里引用它的条目内容保留"));
-  await ready(env, proposal({ revision: 7 })); assert.ok(env.html().includes("digest-7")); assert.ok(env.html().includes("操作已成功；提案页面刷新失败")); assert.equal(button(env, "再试一次"), undefined);
+  env.respond(applied, receipt(applied)); await env.flush(); assert.equal(button(env, "确认撤回"), undefined); assert.equal(button(env, "确认共享"), undefined); assert.ok(env.html().includes("已撤回，立项书里引用它的条目内容保留"));
+  await ready(env, proposal({ revision: 7 })); assert.ok(env.html().includes("digest-7")); assert.ok(env.html().includes("操作已成功；立项书页面刷新失败")); assert.equal(button(env, "再试一次"), undefined);
   const next = await sharePreview(env); assert.equal(JSON.parse(next.options.body).payload.expected_revision, 7);
 });
 
@@ -225,7 +225,7 @@ test("successful withdrawal followed by denied reread hides old material but kee
 test("signed consumption denial shows actual failure, never alters content or fabricates withdrawal", async t => {
   const env = environment(t); await ready(env); await withdrawalPreview(env); await click(env, "确认撤回");
   env.respond(env.pending(call => call.url.endsWith("/commands")), { code: "UNDO_BLOCKED_BY_DEPENDENCY", message: "已签署决定消费的事实不能撤回。", detail: { reason: "consumed_by_decision" } }, 409); await env.flush();
-  assert.ok(env.html().includes("已签署决定消费的事实不能撤回")); assert.ok(!env.html().includes("已撤回，提案里引用它的条目内容保留")); assert.ok(env.calls.every(call => !call.options.body || !JSON.parse(call.options.body).operation.includes("patch")));
+  assert.ok(env.html().includes("已签署决定消费的事实不能撤回")); assert.ok(!env.html().includes("已撤回，立项书里引用它的条目内容保留")); assert.ok(env.calls.every(call => !call.options.body || !JSON.parse(call.options.body).operation.includes("patch")));
 });
 
 test("scope and principal changes abort requests and reject late old-scope previews", async t => {
@@ -246,7 +246,7 @@ test("paginated candidates stay in the proposal and product-bound candidates are
   const env = environment(t); await ready(env); await click(env, "查看可撤回的引用内容"); const first = env.pending(call => call.url.includes("/claims?"));
   assert.ok(first.url.includes("proposal_id=proposal-a")); env.respond(first, { items: [{ ...claim, product_id: "product-a" }], next_cursor: "next" }); await env.flush(); assert.equal(button(env, "撤回这一条"), undefined); assert.ok(env.html().includes("属于某个型号"));
   await click(env, "读取下一页"); const next = env.pending(call => call.url.includes("cursor=next")); env.respond(next, { items: [{ ...claim, id: "wrong", proposal_id: "other-proposal", statement: "FOREIGN SECRET" }], next_cursor: null }); await env.flush();
-  assert.ok(!env.html().includes("FOREIGN SECRET")); assert.ok(env.html().includes("事实列表与当前提案不一致"));
+  assert.ok(!env.html().includes("FOREIGN SECRET")); assert.ok(env.html().includes("事实列表与当前立项书不一致"));
 });
 
 test("semantic payload key order does not invalidate an unchanged server preview", async t => {
@@ -290,14 +290,14 @@ test("withdrawal journal survives unknown outcome without persisting fetched cla
   const apply = env.pending(call => call.url.endsWith("/commands")); apply.done = true; apply.reject(new Error("offline")); await env.flush();
   assert.ok(![...env.storage.values()][0].includes("Synthetic statement")); assert.ok(![...env.storage.values()][0].includes("Synthetic claim"));
   env.remount(); await env.flush(); await ready(env); await click(env, "再试一次"); const replay = env.pending(call => call.url.endsWith("/commands")); assert.equal(replay.options.body, apply.options.body);
-  env.respond(replay, receipt(replay)); await env.flush(); assert.equal(env.storage.size, 0); assert.ok(env.html().includes("已撤回，提案里引用它的条目内容保留"));
+  env.respond(replay, receipt(replay)); await env.flush(); assert.equal(env.storage.size, 0); assert.ok(env.html().includes("已撤回，立项书里引用它的条目内容保留"));
 });
 
 test("matching receipt notifies parent immediately while local document GET is still pending", async t => {
   const events = [];
   const env = environment(t, { categoryId: "category-a", proposalId: "proposal-a", principalId: "owner", onChanged: value => { events.push(value.id); throw new Error("parent failure"); } });
   await ready(env); await withdrawalPreview(env); await click(env, "确认撤回"); const apply = env.pending(call => call.url.endsWith("/commands")); env.respond(apply, receipt(apply)); await env.flush();
-  assert.deepEqual(events, ["receipt-a"]); assert.ok(env.pending(call => call.url.endsWith("/proposals/proposal-a"))); assert.equal(button(env, "确认撤回"), undefined); assert.ok(env.html().includes("已撤回，提案里引用它的条目内容保留")); assert.ok(env.html().includes("页面刷新失败")); assert.equal(env.storage.size, 0);
+  assert.deepEqual(events, ["receipt-a"]); assert.ok(env.pending(call => call.url.endsWith("/proposals/proposal-a"))); assert.equal(button(env, "确认撤回"), undefined); assert.ok(env.html().includes("已撤回，立项书里引用它的条目内容保留")); assert.ok(env.html().includes("页面刷新失败")); assert.equal(env.storage.size, 0);
 });
 
 test("claim pagination 403 erases private list and proposal context", async t => {

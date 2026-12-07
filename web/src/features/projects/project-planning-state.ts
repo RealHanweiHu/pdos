@@ -1,6 +1,6 @@
 import { restoreProjectDraft, type LocalProjectDraft } from "@/lib/project-plan-view";
 
-export const projectCreationMoved = "独立项目创建入口已迁至立项提案的 G0 决定。已清除旧创建请求，其他计划输入仍保留。";
+export const projectCreationMoved = "独立项目创建入口已迁至立项书的立项决定。已清除旧创建请求，其他计划输入仍保留。";
 
 /** Retire only the obsolete command before validating the retained plan draft. */
 export function restorePlanningDraft(value: unknown, productId: string, projectId = ""): (LocalProjectDraft & { retiredCreation: boolean }) | null {

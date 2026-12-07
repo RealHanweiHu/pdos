@@ -252,6 +252,6 @@ for (const [name, props, administrator, search, expected] of [
     assert.equal(env.nodes("CategoryArea").length, Number(expected));
     const links = elements(env.tree(), node => node.type === "a").map(node => node.props["aria-label"]);
     assert.equal(links.includes("产品"), props.localSession === true && administrator);
-    assert.equal(links.includes("立项提案"), false);
+    assert.equal(links.includes("立项书"), false);
   });
 }

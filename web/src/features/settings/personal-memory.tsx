@@ -14,7 +14,7 @@ import styles from "./personal-memory.module.css";
 
 type Api = typeof browserApi;
 type Option = { id: string; label: string };
-const scopeKindNames: Record<ScopeKind, string> = { global: "全局", category: "品类", product: "产品", proposal: "提案", project: "项目" };
+const scopeKindNames: Record<ScopeKind, string> = { global: "全局", category: "品类", product: "产品", proposal: "立项书", project: "项目" };
 const emptyDraft = (): NoteDraft => ({ kind: "convention", text: "", scope: { kind: "global", id: null }, valid_until: "", alias_term: "", alias_canonical: "", occurred_at: "", valid_from: "", evidence: [], relations: [] });
 const objectKinds = ["category", "product", "proposal", "project"] as const;
 type ObjectKind = typeof objectKinds[number];
@@ -64,7 +64,7 @@ function ScopeField({ api, value, onChange, disabled }: { api: Api; value: NoteD
   }, [api, value.kind, listed]);
   const current = options?.kind === value.kind ? options : null;
   return <div className={styles.scopeRow}>
-    <label>作用范围<select value={value.kind} disabled={disabled} onChange={event => onChange({ kind: event.target.value as ScopeKind, id: null })}><option value="global">全局（所有对话）</option><option value="category">某个品类</option><option value="product">某个产品</option><option value="proposal">某个提案</option><option value="project">某个项目</option></select></label>
+    <label>作用范围<select value={value.kind} disabled={disabled} onChange={event => onChange({ kind: event.target.value as ScopeKind, id: null })}><option value="global">全局（所有对话）</option><option value="category">某个品类</option><option value="product">某个产品</option><option value="proposal">某个立项书</option><option value="project">某个项目</option></select></label>
     {listed && <label>{scopeKindNames[value.kind]}<select value={value.id ?? ""} disabled={disabled || !current} onChange={event => onChange({ kind: value.kind, id: event.target.value || null })}><option value="">{current ? "请选择" : "正在读取…"}</option>{value.id && current && !current.items.some(item => item.id === value.id) && <option value={value.id}>当前所选{scopeKindNames[value.kind]}</option>}{current?.items.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>}
     {current && !current.error && current.items.length === 0 && <p role="status" className={styles.meta}>没有你当前可读的{scopeKindNames[value.kind]}。</p>}
     {current?.error && <p role="alert" className={styles.error}>{current.error}</p>}

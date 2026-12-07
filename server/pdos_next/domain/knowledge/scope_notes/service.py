@@ -145,10 +145,10 @@ def _customer(s, ctx, anchor, customer):
     known = reads.anchor_customers(s, ctx.tenant_id, anchor)
     if anchor["kind"] == "proposal" and customer not in (known or []):
         deny("VALIDATION_FAILED", "scope_note_customer_unknown",
-             "客户标签须是这个提案上已登记的客户标识。", 422)
+             "客户标签须是这个立项书上已登记的客户标识。", 422)
     if anchor["kind"] == "project" and known and customer not in known:
         deny("VALIDATION_FAILED", "scope_note_customer_unknown",
-             "客户标签须是这个项目来源提案上已登记的客户标识。", 422)
+             "客户标签须是这个项目来源立项书上已登记的客户标识。", 422)
     return customer
 
 

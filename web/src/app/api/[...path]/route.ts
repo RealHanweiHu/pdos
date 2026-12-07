@@ -372,7 +372,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
         if (query.has(key) || !(key === "kind" && ["product", "proposal"].includes(value) || key === "query" && [...value].length <= 80)) return Response.json({ code: "VALIDATION_FAILED", message: "作用范围选项的查询条件无效。" }, { status: 422 });
         query.set(key, value);
       }
-      if (!query.has("kind")) return Response.json({ code: "VALIDATION_FAILED", message: "作用范围选项须指明产品或提案。" }, { status: 422 });
+      if (!query.has("kind")) return Response.json({ code: "VALIDATION_FAILED", message: "作用范围选项须指明产品或立项书。" }, { status: 422 });
     } else if (request.nextUrl.searchParams.size) return Response.json({ code: "VALIDATION_FAILED", message: "记忆只按本人与当前会话读取。" }, { status: 422 });
   } else if (projectSets) {
     if (!(pathname.endsWith("/move") ? ["POST"] : ["GET", "POST"]).includes(request.method)) return Response.json({ code: "VALIDATION_FAILED", message: "项目集入口不支持此操作。" }, { status: 405 });
@@ -579,16 +579,16 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
     if (!collection && request.nextUrl.searchParams.size) return Response.json({ code: "VALIDATION_FAILED", message: "事实详情不接受额外查询条件。" }, { status: 422 });
     for (const [key, value] of request.nextUrl.searchParams) {
       const valid = collection && (key === "status" ? ["active", "withdrawn", "reverted"].includes(value) : key === "page_size" ? /^[1-9]\d*$/.test(value) && Number(value) <= 200 : ["proposal_id", "cursor"].includes(key) && uuid.test(value));
-      if (!valid || query.has(key)) return Response.json({ code: "VALIDATION_FAILED", message: "请使用明确的提案事实范围与分页条件。" }, { status: 422 });
+      if (!valid || query.has(key)) return Response.json({ code: "VALIDATION_FAILED", message: "请使用明确的立项书事实范围与分页条件。" }, { status: 422 });
       query.set(key, value);
     }
-    if (collection && !query.has("proposal_id")) return Response.json({ code: "VALIDATION_FAILED", message: "请明确选择一个提案。" }, { status: 422 });
+    if (collection && !query.has("proposal_id")) return Response.json({ code: "VALIDATION_FAILED", message: "请明确选择一个立项书。" }, { status: 422 });
   } else if (proposalView) {
     if (request.method !== "GET") return Response.json({ code: "VALIDATION_FAILED", message: "此入口仅用于读取。" }, { status: 405, headers: { Allow: "GET" } });
     const proposalIds = request.nextUrl.searchParams.getAll("proposal_id");
-    if (proposalIds.length !== 1 || !uuid.test(proposalIds[0])) return Response.json({ code: "VALIDATION_FAILED", message: "请选择一个有效提案。" }, { status: 422 });
+    if (proposalIds.length !== 1 || !uuid.test(proposalIds[0])) return Response.json({ code: "VALIDATION_FAILED", message: "请选择一个有效立项书。" }, { status: 422 });
     for (const [key, value] of request.nextUrl.searchParams) {
-      if (!["proposal_id", "parameter_ids"].includes(key) || !uuid.test(value)) return Response.json({ code: "VALIDATION_FAILED", message: "请仅提供提案与有效参数编号。" }, { status: 422 });
+      if (!["proposal_id", "parameter_ids"].includes(key) || !uuid.test(value)) return Response.json({ code: "VALIDATION_FAILED", message: "请仅提供立项书与有效参数编号。" }, { status: 422 });
       // Preserve every parameter occurrence and its order; comparison belongs to the API.
       query.append(key, value);
     }
@@ -619,11 +619,11 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
       query.append(key, value);
     }
   } else if (preproject) {
-    if (pathname.endsWith("/handoff") && request.nextUrl.searchParams.size) return Response.json({ code: "VALIDATION_FAILED", message: "立项结果只按当前提案读取。" }, { status: 422 });
+    if (pathname.endsWith("/handoff") && request.nextUrl.searchParams.size) return Response.json({ code: "VALIDATION_FAILED", message: "立项结果只按当前立项书读取。" }, { status: 422 });
     if (request.method !== "GET") return Response.json({ code: "VALIDATION_FAILED", message: "此入口仅用于读取。" }, { status: 405, headers: { Allow: "GET" } });
     for (const [key, value] of request.nextUrl.searchParams) {
       const valid = key === "q" && pathname === "v1/proposals" ? [...value].length <= 160 : key === "status" && pathname === "v1/proposals" ? ["draft", "returned", "in_review", "approved", "rejected", "withdrawn"].includes(value) : key === "include_history" ? ["true", "false"].includes(value) : key === "page_size" ? /^[1-9]\d*$/.test(value) && Number(value) <= 200 : ["cursor", "proposal_id"].includes(key) && uuid.test(value);
-      if (!valid || query.has(key)) return Response.json({ code: "VALIDATION_FAILED", message: "请使用明确的提案范围与分页条件。" }, { status: 422 });
+      if (!valid || query.has(key)) return Response.json({ code: "VALIDATION_FAILED", message: "请使用明确的立项书范围与分页条件。" }, { status: 422 });
       query.set(key, value);
     }
   } else if (resourceInspect) {

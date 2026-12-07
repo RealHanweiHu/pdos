@@ -806,7 +806,7 @@ def merge_content(
 
 def _legacy_proposal_required():
     error = DomainError(
-        "VALIDATION_FAILED", "此定义包含 M3 规格或来源，请通过 G0 立项提案办理派生。", 422
+        "VALIDATION_FAILED", "此定义包含 M3 规格或来源，请通过立项书办理派生。", 422
     )
     error.detail["reason"] = "m3_definition_requires_proposal"
     raise error
@@ -943,7 +943,7 @@ def _assemble(s, ctx, command, product, payload):
         if current.definition_id:
             raise DomainError(
                 "NAMED_DECISION_REQUIRED",
-                "G0 变体的后续修改须走项目内变更。",
+                "立项变体的后续修改须走项目内变更。",
                 403,
                 detail={"reason": "sealed_variant_requires_change_request"},
             )
@@ -1100,7 +1100,7 @@ def _validate_g0_comparison(s, ctx, current, content):
         fail(
             "SOURCE_UNAVAILABLE",
             "variant_derivation_trace_unavailable",
-            "无法从当前可读的 G0 固定副本核对变体差异记录。",
+            "无法从当前可读的立项固定副本核对变体差异记录。",
             403,
         )
 
@@ -1302,7 +1302,7 @@ def create_g0_variant(s, ctx, product, decision, *, owner_id, visibility):
 
     require_creation(s, ctx, product_id=product.id, decision=decision)
     if not decision.created_variant_id or decision.created_product_id != product.id:
-        raise DomainError("FORBIDDEN_SCOPE", "变体不属于本次 G0 结果。", 403)
+        raise DomainError("FORBIDDEN_SCOPE", "变体不属于本次立项结果。", 403)
     row = Variant(
         id=decision.created_variant_id,
         tenant_id=ctx.tenant_id,

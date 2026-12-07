@@ -32,12 +32,12 @@ const ModelWorkspace = dynamic(
 type Category = { id: string; name: string; purpose: string; owner_name?: string | null; readable_product_count?: number; my_draft_count?: number };
 
 /** 产品品类工作区：品类选择 → 品类主页 → 品类工作台（内嵌）。 */
-/** 品类 and 立项提案 share one sidebar entry (产品); this bar switches between them in place. */
+/** 品类 and 立项书 share one sidebar entry (产品); this bar switches between them in place. */
 function ProductTabs({ current, proposalCategoryId }: { current: "categories" | "proposals"; proposalCategoryId?: string }) {
   const go = (href: string) => { window.history.pushState(null, "", href); window.dispatchEvent(new PopStateEvent("popstate")); };
   return <nav className="workspace-view-tabs" aria-label="产品视图">
     <button type="button" aria-pressed={current === "categories"} onClick={() => current !== "categories" && go(productManagementHref())}>品类</button>
-    {proposalCategoryId && <button type="button" aria-pressed={current === "proposals"} onClick={() => current !== "proposals" && go(productManagementHref(proposalCategoryId, "proposals"))}>立项提案</button>}
+    {proposalCategoryId && <button type="button" aria-pressed={current === "proposals"} onClick={() => current !== "proposals" && go(productManagementHref(proposalCategoryId, "proposals"))}>立项书</button>}
   </nav>;
 }
 
@@ -129,7 +129,7 @@ export function CategoryArea({ area, categories, readableCategories = categories
     </>;
   }
 
-  if (!bench && proposals && category) return <section aria-label="立项提案"><div className="workspace-page-heading"><div><h1>产品</h1></div><Button ref={proposalTrigger} size="sm" variant="outline" onClick={() => proposalDialog.current?.showModal()}><Plus/>新建提案</Button></div><ProductTabs current="proposals" proposalCategoryId={categoryId}/><ProposalList key={categoryId} categories={categories} categoryId={categoryId} api={browserApi}/><dialog ref={proposalDialog} className="m-auto max-h-[85vh] w-[min(640px,calc(100vw-32px))] overflow-y-auto" aria-label="新建提案" onClose={() => proposalTrigger.current?.focus()}><div className={styles.dialogHeading}><h2>新建提案</h2><Button size="icon" variant="ghost" aria-label="关闭新建提案" onClick={() => proposalDialog.current?.close()}><X/></Button></div><button type="button" className={`${styles.paiCreate} mb-4`} onClick={() => { proposalDialog.current?.close(); askAboutMaterial({ kind: "proposal", title: `${category.name} · 新提案`, draft: { category_name: category.name, purpose: category.purpose }, request: { id: crypto.randomUUID(), prompt: "请根据当前品类的竞品、用户声音和规格字典，起草一份私有立项提案。先读取可用资料并列出待补充问题，提供可编辑候选，确认后保存。" } }); }}><Sparkle size={16}/>与小Pai一起起草<ArrowUpRight size={14}/></button><ProposalCreateForm key={`${principalId}:${categoryId}`} categoryId={categoryId} principalId={principalId} api={browserApi} onCreated={id => { proposalDialog.current?.close(); router.push(`/categories/${categoryId}/proposals/${id}`); }}/></dialog></section>;
+  if (!bench && proposals && category) return <section aria-label="立项书"><div className="workspace-page-heading"><div><h1>产品</h1></div><Button ref={proposalTrigger} size="sm" variant="outline" onClick={() => proposalDialog.current?.showModal()}><Plus/>新建立项书</Button></div><ProductTabs current="proposals" proposalCategoryId={categoryId}/><ProposalList key={categoryId} categories={categories} categoryId={categoryId} api={browserApi}/><dialog ref={proposalDialog} className="m-auto max-h-[85vh] w-[min(640px,calc(100vw-32px))] overflow-y-auto" aria-label="新建立项书" onClose={() => proposalTrigger.current?.focus()}><div className={styles.dialogHeading}><h2>新建立项书</h2><Button size="icon" variant="ghost" aria-label="关闭新建立项书" onClick={() => proposalDialog.current?.close()}><X/></Button></div><button type="button" className={`${styles.paiCreate} mb-4`} onClick={() => { proposalDialog.current?.close(); askAboutMaterial({ kind: "proposal", title: `${category.name} · 新立项书`, draft: { category_name: category.name, purpose: category.purpose }, request: { id: crypto.randomUUID(), prompt: "请根据当前品类的竞品、用户声音和规格字典，起草一份私有立项书。先读取可用资料并列出待补充问题，提供可编辑候选，确认后保存。" } }); }}><Sparkle size={16}/>与小Pai一起起草<ArrowUpRight size={14}/></button><ProposalCreateForm key={`${principalId}:${categoryId}`} categoryId={categoryId} principalId={principalId} api={browserApi} onCreated={id => { proposalDialog.current?.close(); router.push(`/categories/${categoryId}/proposals/${id}`); }}/></dialog></section>;
 
   if (!bench && area === "category") {
     return <>

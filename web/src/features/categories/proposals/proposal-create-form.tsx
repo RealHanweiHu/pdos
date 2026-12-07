@@ -50,7 +50,7 @@ export function ProposalCreateForm({ categoryId, principalId, api, onCreated }: 
           setPending(command);
         }
         setReady(true);
-      } catch { setError("上一次创建的暂存记录读不出来，请先到提案列表看看是否已经建好。"); }
+      } catch { setError("上一次创建的暂存记录读不出来，请先到立项书列表看看是否已经建好。"); }
     });
     return () => { alive.current = false; };
   }, [storageKey, categoryId]);
@@ -86,7 +86,7 @@ export function ProposalCreateForm({ categoryId, principalId, api, onCreated }: 
     if (!ready || lock.current) return;
     if (!kept) {
       try { sessionStorage.setItem(storageKey, JSON.stringify(command)); }
-      catch { setError("浏览器无法暂存这次创建，提案尚未创建。"); setBusy(false); return; }
+      catch { setError("浏览器无法暂存这次创建，立项书尚未创建。"); setBusy(false); return; }
       setPending(command);
     }
     lock.current = true; setBusy(true); setError("");
@@ -111,23 +111,23 @@ export function ProposalCreateForm({ categoryId, principalId, api, onCreated }: 
     } finally { lock.current = false; if (alive.current) setBusy(false); }
   }
 
-  return <section className="space-y-4" aria-label="手动创建提案">
+  return <section className="space-y-4" aria-label="手动创建立项书">
     <h3 className="font-semibold">手动创建</h3>
     {!pending && <fieldset disabled={!ready || busy} className="space-y-3">
-      <legend className="sr-only">提案基本信息</legend>
-      <label className="block text-sm">提案标题<input required maxLength={200} value={title} onChange={event => setTitle(event.target.value)} /></label>
+      <legend className="sr-only">立项书基本信息</legend>
+      <label className="block text-sm">立项书标题<input required maxLength={200} value={title} onChange={event => setTitle(event.target.value)} /></label>
       <label className="block text-sm">来源<select value={kind} onChange={event => setKind(event.target.value as EntryKind)}>
         {(Object.keys(entryKinds) as EntryKind[]).map(value => <option key={value} value={value}>{entryKinds[value]}</option>)}
       </select></label>
       <label className="block text-sm">简述（可选）<textarea rows={3} maxLength={4000} value={brief} onChange={event => setBrief(event.target.value)} /></label>
-      <CommercialFields draft={goals} change={setGoals}/>
+      <CommercialFields draft={goals} change={setGoals} kind={kind}/>
     </fieldset>}
     {error && <p role="alert" className="break-words text-sm text-destructive">{error}</p>}
     {pending ? <div className="space-y-3">
       <p role="status" className="text-sm">{busy ? "正在创建…" : "没能确认是否创建成功。再试一次不会重复创建。"}</p>
       {!busy && <Button type="button" onClick={() => void commit(pending, true)}>再试一次</Button>}
     </div> : <div className="space-y-2">
-      <Button type="button" disabled={!ready || busy || !title.trim()} onClick={() => void submit()}>{busy ? "正在创建…" : "创建提案"}</Button>
+      <Button type="button" disabled={!ready || busy || !title.trim()} onClick={() => void submit()}>{busy ? "正在创建…" : "创建立项书"}</Button>
       <p className="text-xs text-muted-foreground">创建后默认仅自己可见，可随时补充或让小Pai 完善。</p>
     </div>}
   </section>;

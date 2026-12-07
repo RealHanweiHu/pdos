@@ -38,7 +38,7 @@ test("D795: the two fixed questions are answered from the page's own read, with 
   const page = html(React.createElement(QuickStatusCard, { value, workHref: "/?area=work" }));
   assert.match(page, /现在的情况/);
   assert.match(page, /截至 11月30日 02:00/);
-  assert.match(page, /<b>2<\/b>要我拍板.*<b>5<\/b>要我干活.*<b>1<\/b>等别人.*<span data-late="true"><b>1<\/b>已逾期/);
+  assert.match(page, /<b>2<\/b>要我决定.*<b>5<\/b>要我干活.*<b>1<\/b>等别人.*<span data-late="true"><b>1<\/b>已逾期/);
   // The first three rows of a board are named; the rest are counted, never dropped silently.
   assert.match(page, /结构 3D 设计<small>桌面空气净化器 A3<\/small><small data-late="true">已逾期 · 11月28日<\/small>/);
   assert.match(page, /滤网仓密封结构确认<small>桌面空气净化器 A3<\/small><small>12月3日<\/small>/);
@@ -54,7 +54,7 @@ test("D795: the two fixed questions are answered from the page's own read, with 
 test("a cut-short read says so; nothing waiting shows zeros, not an empty card", () => {
   const empty = { ...value, counts: { decide: 0, do: 0, wait: 0, reminder: 0, late: 0 }, boards: { decide: [], do: [], wait: [] }, projects: [], unavailable_projects: 0, truncated: ["tasks"] };
   const page = html(React.createElement(QuickStatusCard, { value: empty, workHref: "/?area=work" }));
-  assert.match(page, /<b>0<\/b>要我拍板/); assert.match(page, /<span><b>0<\/b>已逾期/);
+  assert.match(page, /<b>0<\/b>要我决定/); assert.match(page, /<span><b>0<\/b>已逾期/);
   assert.match(page, /这里的数字可能少于实际，以“我的工作”为准/);
   assert.doesNotMatch(page, /我的项目/);
 });

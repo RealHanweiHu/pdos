@@ -31,6 +31,26 @@ BASIS_FIELDS = (
     "channel",
 )
 TARGET_FIELDS = ("currency", "basis", "includes_tax", "as_of")
+# D848: the requested breaks are amounts in this currency. Another currency's group is not
+# cut at the same numbers (150 USD and 150 CNY are different prices); it is split into
+# thirds of its own readable prices instead, and says so.
+BREAKS_CURRENCY = "CNY"
+
+
+def _own_breaks(amounts):
+    """Two breaks at the thirds of a group's own prices, rounded to two significant digits;
+    none when there are too few distinct prices to split."""
+    values = sorted(set(amounts))
+    if len(values) < 3:
+        return []
+    picks = []
+    for fraction in (Decimal(1) / 3, Decimal(2) / 3):
+        raw = values[min(len(values) - 1, int(fraction * len(values)))]
+        exponent = raw.adjusted() - 1
+        rounded = raw.scaleb(-exponent).quantize(Decimal(1)).scaleb(exponent)
+        if rounded > 0 and (not picks or rounded > picks[-1]):
+            picks.append(rounded)
+    return picks
 
 
 def _decimal(value):
@@ -153,25 +173,37 @@ def compute(category_id, subjects, *, breaks=None, as_of=None):
                     )
                     continue
                 key = digest(basis)
-                group = groups.setdefault(key, {"id": key, "basis": basis, "rows": {}})
-                segment_key = (segment["lineage_id"], segment["version"])
-                row = group["rows"].setdefault(segment_key, {})
-                band = sum(amount >= threshold for threshold in breaks)
-                cell = row.setdefault(band, {"products": [], "competitors": []})
-                cell["products" if identity[0] == "product" else "competitors"].append(
-                    {
-                        "subject": deepcopy(subject["subject"]),
-                        "price": deepcopy(price),
-                        "source_refs": deepcopy(price["source_refs"]),
-                    }
+                group = groups.setdefault(
+                    key, {"id": key, "basis": basis, "rows": {}, "pending": []}
                 )
+                segment_key = (segment["lineage_id"], segment["version"])
+                group["pending"].append((segment_key, amount, identity, subject, price))
                 placed.add(identity)
+    for group in groups.values():
+        own = group["basis"].get("currency") != BREAKS_CURRENCY
+        group_breaks = (
+            _own_breaks([amount for _, amount, *_ in group["pending"]]) if own else breaks
+        )
+        group["breaks"] = [_number(value) for value in group_breaks]
+        group["bands"] = _bands(group_breaks)
+        group["breaks_rule"] = "own_thirds" if own else "requested"
+        for segment_key, amount, identity, subject, price in group.pop("pending"):
+            row = group["rows"].setdefault(segment_key, {})
+            band = sum(amount >= threshold for threshold in group_breaks)
+            cell = row.setdefault(band, {"products": [], "competitors": []})
+            cell["products" if identity[0] == "product" else "competitors"].append(
+                {
+                    "subject": deepcopy(subject["subject"]),
+                    "price": deepcopy(price),
+                    "source_refs": deepcopy(price["source_refs"]),
+                }
+            )
     result_groups, placements = [], 0
     for group in sorted(groups.values(), key=lambda value: value["id"]):
         rows = []
         for segment_key, segment in sorted(all_segments.items()):
             cells = []
-            for index, band in enumerate(bands):
+            for index, band in enumerate(group["bands"]):
                 entries = group["rows"].get(segment_key, {}).get(index, {})
                 products, competitors = entries.get("products", []), entries.get("competitors", [])
                 placements += len(products) + len(competitors)
@@ -197,6 +229,7 @@ def compute(category_id, subjects, *, breaks=None, as_of=None):
             "as_of": as_of,
             "display": {
                 "breaks": [_number(value) for value in breaks],
+                "breaks_currency": BREAKS_CURRENCY,
                 "bands": bands,
                 "semantics": "read_only_distribution",
             },

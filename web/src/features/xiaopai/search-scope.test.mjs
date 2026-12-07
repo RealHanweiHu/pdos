@@ -18,10 +18,10 @@ test("showing context never edits it; both controls preserve the complete explic
   assert.match(html, /当前对象：/); assert.match(html, /当前项目＋同品类补查/);
   nodes(tree).find(node => node.type === "input").props.onChange({ target: { checked: true } });
   assert.deepEqual(changes, [{ scope: "same_category", include_customer_private: true }]);
-  tree = SearchScope({ label: "提案", kind: "proposal", value: changes[0], onChange: next => changes.push(next) });
+  tree = SearchScope({ label: "立项书", kind: "proposal", value: changes[0], onChange: next => changes.push(next) });
   nodes(tree).find(node => node.type === "select").props.onChange({ target: { value: "current" } });
   assert.deepEqual(changes[1], { scope: "current", include_customer_private: true });
-  const disabled = SearchScope({ label: "提案", value: changes[1], onChange() {}, disabled: true });
+  const disabled = SearchScope({ label: "立项书", value: changes[1], onChange() {}, disabled: true });
   assert.ok(nodes(disabled).filter(node => ["select", "input"].includes(node.type)).every(node => node.props.disabled));
   assert.ok(React.isValidElement(tree));
 });

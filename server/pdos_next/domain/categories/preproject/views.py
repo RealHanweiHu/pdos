@@ -138,7 +138,7 @@ def maturity(doc):
                 and (not item["content"].get("unit") or not item["content"].get("condition_note"))
             )
         ],
-        "guidance": "10–20 条关键规格仅作提示；未知项可带入 G0 并逐条处置。",
+        "guidance": "10–20 条关键规格仅作提示；未知项可带入立项并逐条处置。",
     }
 
 

@@ -13,7 +13,7 @@ export type StatusProject = {
 export type QuickStatusValue = PersonalBoards & { projects?: StatusProject[]; unavailable_projects?: number };
 
 export const quickStatusPath = "v1/personal/boards?projects=true";
-const boardNames: [BoardKey, string][] = [["decide", "要我拍板"], ["do", "要我干活"], ["wait", "等别人"]];
+const boardNames: [BoardKey, string][] = [["decide", "要我决定"], ["do", "要我干活"], ["wait", "等别人"]];
 const SHOWN = 3;
 
 /** One project in a line: stage, health with its reason, the next gate and the forecast. No estimate is added. */

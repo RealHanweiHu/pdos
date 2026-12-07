@@ -9,7 +9,7 @@ export function SearchScope({ label, kind = "project", value, onChange, disabled
   label: string; kind?: string; value: SearchPreferences; onChange: (value: SearchPreferences) => void;
   disabled?: boolean; control?: ReactNode; persisted?: boolean;
 }) {
-  const object = kind === "proposal" ? "提案" : "项目";
+  const object = kind === "proposal" ? "立项书" : "项目";
   return <div className={styles.bar} aria-label="查找背景">
     <div className={styles.object} title={label}><span>当前对象：{label}</span>{control}</div>
     <details className={styles.picker}>

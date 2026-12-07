@@ -393,3 +393,23 @@ def test_competitor_read_preserves_prices_but_never_infers_segment_from_name(wor
     assert row["price"]["amount"] == "120"
     assert row["subject"]["origin"] == "ai_draft"
     assert all(cell["competitors"] == [] for cell in placements(result))
+
+
+def test_d848_another_currency_is_split_by_its_own_prices_not_cny_breaks():
+    fixed = segment()
+    usd = [subject(amount, fixed=fixed, currency="USD") for amount in ("19", "29", "45", "60")]
+    cny = subject("199", fixed=fixed)
+    result = matrix.compute(uuid4(), [*usd, cny])
+    groups = {group["basis"]["currency"]: group for group in result["groups"]}
+    assert groups["CNY"]["breaks_rule"] == "requested" and groups["CNY"]["breaks"] == ["150", "300"]
+    assert groups["USD"]["breaks_rule"] == "own_thirds"
+    assert groups["USD"]["breaks"] == ["29", "45"]
+    counts = [
+        sum(cell["counts"]["products"] for row in groups["USD"]["rows"] for cell in row["cells"]
+            if cell["band_id"] == band["id"])
+        for band in groups["USD"]["bands"]
+    ]
+    assert counts == [1, 1, 2]  # 150 USD and 150 CNY no longer share a band
+    few = matrix.compute(uuid4(), [subject("19", fixed=fixed, currency="USD")])
+    assert few["groups"][0]["breaks"] == [] and len(few["groups"][0]["bands"]) == 1
+    assert result["display"]["breaks_currency"] == "CNY"

@@ -152,7 +152,7 @@ def compile_standard_plan(
             tkey = f"g0_followup_{index}"
         tasks_by_key[tkey] = {
             "key": tkey,
-            "title": f"G0 遗留闭环：{item['title']}"[:200],
+            "title": f"立项遗留闭环：{item['title']}"[:200],
             "discipline": "npi",
             "depends_on": [],
             "duration_min_minutes": 1 * MINUTES_PER_WORKDAY if allow_human_estimate else None,

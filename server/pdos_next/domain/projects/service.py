@@ -365,10 +365,10 @@ def create_project(
     from pdos_next.domain.categories.products.variant_models import Variant
 
     if decision is None or not project_id or not getattr(decision, "id", None):
-        raise DomainError("NAMED_DECISION_REQUIRED", "项目只随实际 G0 批准建立。", 403)
+        raise DomainError("NAMED_DECISION_REQUIRED", "项目只随实际立项批准建立。", 403)
     decision = s.get(ProposalDecision, decision.id, populate_existing=True)
     if decision is None:
-        raise DomainError("NAMED_DECISION_REQUIRED", "实际 G0 决定不可用。", 403)
+        raise DomainError("NAMED_DECISION_REQUIRED", "实际立项决定不可用。", 403)
     require_creation(s, ctx, product_id=product.id, decision=decision)
     product = s.get(Product, product.id, populate_existing=True)
     proposal = s.get(Proposal, decision.proposal_id, populate_existing=True)
@@ -398,7 +398,7 @@ def create_project(
         or scope != proposal.brief
         or visibility != proposal.effective_visibility
     ):
-        raise DomainError("FORBIDDEN_SCOPE", "项目须准确对应本次 G0 决定及固定提案。", 403)
+        raise DomainError("FORBIDDEN_SCOPE", "项目须准确对应本次立项决定及固定立项书。", 403)
     # G0 seals with SQL after assembling children; refresh the identity-map row
     # so checks use the actual stored seal and provenance, not its prior draft.
     definition = s.get(DefinitionRevision, definition_id, populate_existing=True)
@@ -419,7 +419,7 @@ def create_project(
         or definition.owner_id != proposal.owner_id
         or definition.visibility != visibility
     ):
-        raise DomainError("SOURCE_UNAVAILABLE", "项目须固定本次 G0 封存的型号定义 v1。")
+        raise DomainError("SOURCE_UNAVAILABLE", "项目须固定本次立项封存的型号定义 v1。")
     if variant_id is not None:
         variant = s.get(Variant, variant_id, populate_existing=True)
         if (
@@ -429,7 +429,7 @@ def create_project(
             or variant.product_id != product.id
             or variant.g0_decision_id != decision.id
         ):
-            raise DomainError("SOURCE_UNAVAILABLE", "项目变体须属于本次 G0 结果。")
+            raise DomainError("SOURCE_UNAVAILABLE", "项目变体须属于本次立项结果。")
     trigger_type = (
         "parent_product"
         if proposal.baseline_product_id is not None

@@ -5,7 +5,7 @@ import { ArrowClockwise, ArrowUpRight, FloppyDisk, Newspaper, X } from "@phospho
 import { DetailSheet } from "@/components/ui/detail-sheet";
 import { WeeklyBrief } from "./weekly-brief";
 import { BarList, Donut, Swimlanes, type Lane, type LaneItem, type VizTone } from "@/components/ui/viz";
-import { available, dateText, emptyView, filterOptions, filterRows, groupRows, healthTone, readProjectCockpit, readSavedViews, saveView, UNSET, weeklyProjectChanges, writeSavedViews, type CockpitApi, type CockpitFocus, type CockpitRow, type CockpitView, type ProjectCockpit, type SavedView } from "@/lib/project-cockpit";
+import { available, dateText, emptyView, slipLabel, summaryCounts, filterOptions, filterRows, groupRows, healthTone, readProjectCockpit, readSavedViews, saveView, UNSET, weeklyProjectChanges, writeSavedViews, type CockpitApi, type CockpitFocus, type CockpitRow, type CockpitView, type ProjectCockpit, type SavedView } from "@/lib/project-cockpit";
 import s from "./project-manager-cockpit.module.css";
 import { projectWorkspaceHref } from "@/lib/project-workspace-navigation";
 import { formatMoment } from "@/lib/format-time";
@@ -39,10 +39,10 @@ export function ProjectManagerCockpit({ api, principalId, onOpenProject }: Props
       <div className="flex flex-wrap items-center justify-between gap-3 py-6">
         <div className="space-y-2">
           <p className={s.empty} style={{ margin: 0, padding: 0, textAlign: "left" }}>
-            还没有进行中的项目，立项提案通过 G0 评审后会自动出现在这里。
+            还没有进行中的项目，立项书通过立项评审后会自动出现在这里。
             {data.unavailable_count > 0 ? `（另有 ${data.unavailable_count} 个项目的资料暂不可读）` : ""}
           </p>
-          <a href="?area=category&focus=proposals" className={s.chip}>去立项提案<ArrowUpRight size={12} aria-hidden="true"/></a>
+          <a href="?area=category&focus=proposals" className={s.chip}>去立项书<ArrowUpRight size={12} aria-hidden="true"/></a>
         </div>
         <button type="button" className={s.iconButton} aria-label="刷新驾驶舱" title="刷新" onClick={() => setReload(value => value + 1)}><ArrowClockwise size={14} aria-hidden="true"/></button>
       </div>
@@ -50,6 +50,7 @@ export function ProjectManagerCockpit({ api, principalId, onOpenProject }: Props
   }
   const options = filterOptions(data.items);
   const shown = filterRows(data.items, view);
+  const counts = summaryCounts(data.items, view);
   const weekly = weeklyProjectChanges(shown, data.as_of);
   const groups = groupRows(shown, data.summary.health);
   const focus = (next: CockpitFocus) => setView(old => ({ ...old, focus: old.focus === next ? "" : next }));
@@ -69,7 +70,7 @@ export function ProjectManagerCockpit({ api, principalId, onOpenProject }: Props
   const stageOrder = [...new Set(shown.flatMap(row => row.stage.adopted ? row.stage.stages.map(stage => stage.name) : []))];
   const stageKey = (row: CockpitRow) => !row.stage.adopted ? "未采用阶段模板" : row.stage.current ?? (row.stage.completed ? "阶段已完成" : "阶段未知");
   const stageCounts = [...stageOrder, "阶段已完成", "阶段未知", "未采用阶段模板"].map(name => ({ key: name, label: name, value: shown.filter(row => stageKey(row) === name).length, tone: (name === "未采用阶段模板" || name === "阶段未知" ? "neutral" : "primary") as VizTone })).filter(item => item.value > 0);
-  const slipCounts = ([["late", "已滑期", "danger"], ["on_track", "未滑期", "success"], ["done", "已决定", "info"], ["unknown", "未知", "neutral"]] as const).map(([key, label, tone]) => ({ key, label, tone: tone as VizTone, count: shown.filter(row => row.next_node.slip.state === key).length }));
+  const slipCounts = ([["late", "延期", "danger"], ["on_track", "按期", "success"], ["done", "已完成", "info"], ["unknown", "延期未知", "neutral"]] as const).map(([key, label, tone]) => ({ key, label, tone: tone as VizTone, count: shown.filter(row => row.next_node.slip.state === key).length }));
   const riskCounts = shown.filter(row => row.risk_count > 0).sort((a, b) => b.risk_count - a.risk_count).slice(0, 6).map(row => ({ key: row.project.id, label: row.project.name, value: row.risk_count, tone: "warning" as VizTone, onClick: () => onOpenProject(row.project.category.id, row.project.id) }));
   const toneOf = (state: string): VizTone => { const tone = healthTone(state); return tone === "neutral" ? "neutral" : tone; };
 
@@ -90,8 +91,8 @@ export function ProjectManagerCockpit({ api, principalId, onOpenProject }: Props
       <div className={s.panel}>
         <h3>下一节点</h3>
         <div className={s.panelBody}>
-          <Donut label="下一节点状态" segments={slipCounts.map(item => ({ key: item.label, value: item.count, tone: item.tone }))} center={<><b>{slipCounts[0].count}</b><small>已滑期</small></>}/>
-          <div className={s.legend}>{slipCounts.map(item => item.key === "late" ? <button type="button" key={item.key} className={s.count} title="滑期节点：预测晚于基线" aria-pressed={view.focus === "slipped"} onClick={() => focus("slipped")}><span className={s.dot} data-tone={item.tone} aria-hidden="true"/>{item.label}<b>{item.count}</b></button> : <span key={item.key} className={s.legendItem}><span className={s.dot} data-tone={item.tone} aria-hidden="true"/>{item.label}<b>{item.count}</b></span>)}</div>
+          <Donut label="下一节点状态" segments={slipCounts.map(item => ({ key: item.label, value: item.count, tone: item.tone }))} center={<><b>{slipCounts[0].count}</b><small>延期</small></>}/>
+          <div className={s.legend}>{slipCounts.map(item => item.key === "late" ? <button type="button" key={item.key} className={s.count} title="延期节点：按日计晚于基线" aria-pressed={view.focus === "slipped"} onClick={() => focus("slipped")}><span className={s.dot} data-tone={item.tone} aria-hidden="true"/>{item.label}<b>{item.count}</b></button> : <span key={item.key} className={s.legendItem}><span className={s.dot} data-tone={item.tone} aria-hidden="true"/>{item.label}<b>{item.count}</b></span>)}</div>
         </div>
       </div>
       <div className={s.panel}>
@@ -100,11 +101,11 @@ export function ProjectManagerCockpit({ api, principalId, onOpenProject }: Props
       </div>
     </section>
     <p className={s.summary} aria-label="驾驶舱汇总">
-      <span>在办 <b>{data.summary.active}</b></span>
-      <button type="button" className={s.count} aria-pressed={view.focus === "my_decisions"} onClick={() => focus("my_decisions")} data-alert={data.summary.my_stage_decisions > 0 || undefined}>待我决定的阶段评审 <b>{data.summary.my_stage_decisions}</b></button>
+      <span>在办 <b>{counts.active}</b></span>
+      <button type="button" className={s.count} aria-pressed={view.focus === "my_decisions"} onClick={() => focus("my_decisions")} data-alert={counts.my_decisions > 0 || undefined}>待我决定的阶段评审 <b>{counts.my_decisions}</b></button>
       <span className={s.pending}>{([["资源冲突", data.summary.resource_conflicts, "resource_conflicts"], ["项目周报缺失", data.summary.status_updates_missing, "missing_updates"], ["小Pai 例外", data.summary.agent_exceptions, "agent_exceptions"]] as const).map(([label, metric, focusKey]) =>
         available(metric)
-          ? <button type="button" key={label} className={s.count} aria-pressed={view.focus === focusKey} onClick={() => focus(focusKey)} data-alert={metric.count > 0 || undefined} title={metric.source}>{label} <b>{metric.count}</b></button>
+          ? <button type="button" key={label} className={s.count} aria-pressed={view.focus === focusKey} onClick={() => focus(focusKey)} data-alert={counts[focusKey] > 0 || undefined} title={`按项目计，随筛选变化${metric.source ? `；${metric.source}` : ""}`}>{label} <b>{counts[focusKey]}</b></button>
           : <span key={label} className={s.unavailable} title={metric.reason}>{label} <b>未接入</b></span>
       )}</span>
     </p>
@@ -141,7 +142,7 @@ export function ProjectManagerCockpit({ api, principalId, onOpenProject }: Props
 
     {dated && <section className={s.timeline} aria-label="节点时间线"><h2 className={s.sectionHead}>节点时间线<small>基线 · 预测 · 承诺 · 实际</small></h2><Swimlanes lanes={lanes} label="各项目下一节点时间" laneHeading="项目"/></section>}
 
-    {!groups.length && <p className={s.empty}>{data.items.length ? "没有符合筛选的项目。" : "暂无可见项目。项目在立项提案通过 G0 评审后建立；如果团队已有项目但这里看不到，请联系管理员或品类负责人为你开通品类权限。"}</p>}
+    {!groups.length && <p className={s.empty}>{data.items.length ? "没有符合筛选的项目。" : "暂无可见项目。项目在立项书通过立项评审后建立；如果团队已有项目但这里看不到，请联系管理员或品类负责人为你开通品类权限。"}</p>}
     {groups.map(group => <section key={group.state} className={s.group} aria-label={`${group.label}项目`}>
       <h2 className={s.groupHead}><span className={s.dot} data-tone={toneOf(group.state)} aria-hidden="true"/>{group.label}<small>{group.rows.length}</small></h2>
       <ul>{group.rows.map(row => <Row key={row.project.id} row={row} principalId={principalId} onOpenProject={onOpenProject}/>)}</ul>
@@ -171,11 +172,11 @@ function Row({ row, principalId, onOpenProject }: { row: CockpitRow; principalId
       <span className={s.health} title={row.health.reason}><span className={s.dot} data-tone={healthTone(row.health.state)} aria-hidden="true"/>{row.health.label}</span>
     </div>
     <div className={s.node}>
-      <span className={s.nodeName}>{row.next_node.name ?? "下一节点未知"}<span className={s.slip} data-state={slip} title={row.next_node.slip.reason}>{slip === "late" ? "已滑期" : slip === "on_track" ? "未滑期" : slip === "done" ? "已决定" : "滑期未知"}</span></span>
+      <span className={s.nodeName}>{row.next_node.name ?? "下一节点未知"}<span className={s.slip} data-state={slip} title={row.next_node.slip.reason}>{slipLabel(row.next_node.slip)}</span></span>
       <dl className={s.times}>
-        <div><dt>下一节点日期</dt><dd>{dateText(times.forecast ?? times.baseline)}</dd></div>
+        <div><dt>下一节点日期</dt><dd>{times.forecast ? `预测 ${dateText(times.forecast)}` : times.baseline ? `基线 ${dateText(times.baseline)}（无预测）` : "未知"}</dd></div>
         <div><dt>较基线延期</dt><dd>{row.next_node.delay_days == null ? "待排期" : `${row.next_node.delay_days} 天`}</dd></div>
-        <div><dt>单件成本差额</dt><dd>{row.metrics?.cost_delta == null ? "待核对" : `${row.metrics.cost_delta} ${row.metrics.currency}`}</dd></div>
+        <div><dt>单件成本差额</dt><dd>{row.metrics?.cost_delta == null ? row.metrics?.cost_note ?? "待核对" : `${row.metrics.cost_delta} ${row.metrics.currency}${row.metrics.cost_note ? `（${row.metrics.cost_note}）` : ""}`}</dd></div>
         <div><dt>未关问题</dt><dd>{row.metrics?.open_issues ?? "待核对"}</dd></div>
       </dl>
       {times.baseline || times.forecast || times.actual ?

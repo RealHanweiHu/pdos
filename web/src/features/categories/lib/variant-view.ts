@@ -20,7 +20,7 @@ export type VariantPreview = { confirmation_token: string; parent_definition_id:
 export const kindLabels = { customer: "客户范围", region: "地区范围", configuration: "配置范围" };
 export const changeLabels = { parent_only: "只有父版变化", child_only: "只有派生覆盖", same_change: "父版与派生相同变化", conflict: "双方不同变化，需选择" };
 export const fieldLabels: Record<string, string> = { title: "名称", purpose: "用途", use_cases: "使用场景", requirements: "要求", constraints: "约束", unknowns: "未知项", exclusions: "排除范围" };
-const modernGuidance = "此定义包含完整规格或固定来源，不能使用旧版派生覆盖。请在定义条目中续版修订，或通过立项提案办理派生。";
+const modernGuidance = "此定义包含完整规格或固定来源，不能使用旧版派生覆盖。请在定义条目中续版修订，或通过立项书办理派生。";
 export function nativeSpecBlocker(spec: DefinitionSpec | DefinitionReadSpec): string | null {
   if (!["number", "range", "text"].includes(spec.value_type)) return modernGuidance;
   const fields = spec as unknown as Record<string, unknown>;
@@ -36,7 +36,7 @@ export function nativeSpecBlocker(spec: DefinitionSpec | DefinitionReadSpec): st
 }
 export function nativeParentBlocker(parent: DefinitionRevision | undefined, definitions: DefinitionRevision[], product: { id: string; category_id?: string }): string | null {
   if (!parent || parent.product_id !== product.id || (product.category_id && parent.category_id !== product.category_id)) return "请先选择当前型号内可读的固定定义。";
-  if (parent.sealed || parent.status !== "draft") return "已封存或已发布的定义保留只读比较；请在定义条目中续版，或通过立项提案办理派生。";
+  if (parent.sealed || parent.status !== "draft") return "已封存或已发布的定义保留只读比较；请在定义条目中续版，或通过立项书办理派生。";
   if (!isLatestDefinition(parent, definitions)) return "请先选择同一派生范围的最新定义版本。";
   if (parent.source_status !== "current") return "固定来源待重新核对，暂不能办理派生。";
   return parent.specs.map(nativeSpecBlocker).find(Boolean) ?? null;
@@ -44,13 +44,13 @@ export function nativeParentBlocker(parent: DefinitionRevision | undefined, defi
 export function nativeRebaseBlocker(variant: Variant | undefined, parent: DefinitionRevision | undefined, definitions: DefinitionRevision[], product: { id: string; category_id?: string }): string | null {
   const current = variant?.revisions.reduce<VariantRevision | undefined>((latest, row) => !latest || row.revision > latest.revision ? row : latest, undefined);
   if (!current) return "请先选择实际派生版本。";
-  if (current.definition_id) return "G0 立项派生仅在此查看三方差异；后续修改请通过项目内变更办理。";
+  if (current.definition_id) return "立项派生仅在此查看三方差异；后续修改请通过项目内变更办理。";
   const parentIssue = nativeParentBlocker(parent, definitions, product);
   if (parentIssue) return parentIssue;
   if (parent!.revision <= current.parent_revision) return "比较可以查看同版；保存重核须选择较新的父定义。";
   const old = definitions.find(item => item.id === current.parent_definition_id);
   if (!old || old.product_id !== parent!.product_id || old.category_id !== parent!.category_id || old.variant_id !== parent!.variant_id) return "父定义谱系尚未核对，当前仅供比较。";
-  if (old.sealed || old.status !== "draft") return "固定旧父已封存或发布，当前仅供比较；后续修改请通过立项提案或项目内变更办理。";
+  if (old.sealed || old.status !== "draft") return "固定旧父已封存或发布，当前仅供比较；后续修改请批准立项或项目内变更办理。";
   if (old.source_status !== "current" || current.source_status === "needs_recheck") return "原派生来源待核对，当前不能保存重核。";
   return [...old.specs, ...current.effective_definition.specs].map(nativeSpecBlocker).find(Boolean) ?? null;
 }

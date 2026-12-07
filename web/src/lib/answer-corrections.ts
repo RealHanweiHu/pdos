@@ -53,7 +53,7 @@ export function answerCorrection(context: CorrectionContext, action: CorrectionA
     if ((!Number.isSafeInteger(context.workState.revision) || context.workState.revision < 1) || !correctionSources(context.workState).some(item => item.id === action.sourceId)) throw new Error("请先读取本次携带中的资料。");
     return { kind: "exclude_source", path: workStatePath(context), body: { expected_revision: context.workState.revision, request_key: key, action: "exclude_source", item_id: action.sourceId } };
   }
-  if (action.action === "same_category" && !canSearchSameCategory(context)) throw new Error("请从当前项目或提案继续补查。");
+  if (action.action === "same_category" && !canSearchSameCategory(context)) throw new Error("请从当前项目或立项书继续补查。");
   const goal = action.text?.trim() || (action.action === "same_category" ? "继续查找同品类历史，补充可参考的处理经验。" : "");
   if (!goal || goal.length > 8000 || action.sources !== undefined && !validSources(action.sources)) throw new Error("请填写补充条件并核对所选资料。");
   const preferences = context.workState.search_preferences ?? defaultSearchPreferences;

@@ -28,30 +28,30 @@ export function MyWorkContinue({ api, principalId, reload, enabled = true, categ
           if (!live) return [];
           items.push(...page.items.filter(item => item.owner_id === principalId && ["draft","returned"].includes(item.status)).map(item => ({ ...item, categoryId: category.id, categoryName: category.name })));
           cursor = page.next_cursor;
-          if (cursor && seen.has(cursor)) throw new Error("提案分页未推进，请刷新。");
+          if (cursor && seen.has(cursor)) throw new Error("立项书分页未推进，请刷新。");
           if (cursor) seen.add(cursor);
         } while (cursor);
         return items;
       }));
-      if (live) setReading({ api, principalId, reload, items: outcomes.flatMap(result => result.status === "fulfilled" ? result.value : []), error: outcomes.some(result => result.status === "rejected") ? "部分品类提案暂不可读，可刷新后重试。" : "" });
+      if (live) setReading({ api, principalId, reload, items: outcomes.flatMap(result => result.status === "fulfilled" ? result.value : []), error: outcomes.some(result => result.status === "rejected") ? "部分品类立项书暂不可读，可刷新后重试。" : "" });
     })().catch(failure => { if (live) setReading({ api, principalId, reload, items: [], error: failure.message }); });
     return () => { live = false; };
   }, [api, principalId, reload, enabled, knownCategories]);
   if (!enabled) return null;
   if (current && !current.error && !current.items.length) return null;
-  return <section aria-label="继续完善提案" className={styles.continueSection}>
-    <div className={styles.sectionHeading}><h2>继续提案</h2><Link className={styles.meta} href="/?area=category&focus=proposals" onClick={event => {
+  return <section aria-label="继续完善立项书" className={styles.continueSection}>
+    <div className={styles.sectionHeading}><h2>继续立项书</h2><Link className={styles.meta} href="/?area=category&focus=proposals" onClick={event => {
       if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       window.history.pushState(null, "", "/?area=category&focus=proposals");
       window.dispatchEvent(new PopStateEvent("popstate"));
-    }}>全部提案<ArrowRight size={12}/></Link></div>
-    {!current ? <p className={styles.queueNote} role="status">正在读取你的提案…</p> : <>{current.error && <p className={styles.queueNote} role="status">{current.error}</p>}
-      {current.items.length > 0 && <ul className="workspace-rows" aria-label="待继续的提案">
+    }}>全部立项书<ArrowRight size={12}/></Link></div>
+    {!current ? <p className={styles.queueNote} role="status">正在读取你的立项书…</p> : <>{current.error && <p className={styles.queueNote} role="status">{current.error}</p>}
+      {current.items.length > 0 && <ul className="workspace-rows" aria-label="待继续的立项书">
         {[...current.items].sort((a, b) => (b.updated_at ?? "").localeCompare(a.updated_at ?? "")).slice(0, 6).map(item => <li key={item.id}><a className="workspace-row" href={`/categories/${item.categoryId}/proposals/${item.id}`} title={`${item.title} · ${item.categoryName}`}>
           <span className="workspace-row-lead"><FileText size={15} aria-hidden="true"/></span>
-          <span className="workspace-row-main"><span className="workspace-row-title">{item.title}</span>{item.visibility === "private" && <LockSimple size={12} aria-label="私有提案"/>}<span className="workspace-row-sub">{item.categoryName}{entries[item.entry_kind ?? ""] ? ` · ${entries[item.entry_kind ?? ""]}` : ""}</span></span>
-          <span className="workspace-row-meta"><StatusChip tone={item.status === "returned" ? "warning" : "hollow"}>{item.status === "returned" ? "已退回" : "草稿"}</StatusChip><span className="workspace-row-date">{updated(item.updated_at)}</span></span>
+          <span className="workspace-row-main"><span className="workspace-row-title">{item.title}</span>{item.visibility === "private" && <LockSimple size={12} aria-label="私有立项书"/>}<span className="workspace-row-sub">{item.categoryName}{entries[item.entry_kind ?? ""] ? ` · ${entries[item.entry_kind ?? ""]}` : ""}</span></span>
+          <span className="workspace-row-meta"><StatusChip tone={item.status === "returned" ? "warning" : "hollow"}>{item.status === "returned" ? "退回修改" : "草稿"}</StatusChip><span className="workspace-row-date">{updated(item.updated_at)}</span></span>
         </a></li>)}
       </ul>}</>}
   </section>;

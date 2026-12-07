@@ -20,7 +20,7 @@ export function accessText(item: RecentAccessItem) {
   const who = item.granted_by ?? "品类负责人";
   const when = formatDay(item.granted_at);
   const can = item.product_manager
-    ? "可以进入品类页、发起立项提案，也能担任他人提案的 G0 评审人"
+    ? "可以进入品类页、发起立项书，也能担任他人立项书的立项评审人"
     : item.can_write
       ? "可以在本品类的项目里新建和办理任务、上传资料"
       : "可以查看本品类的项目、任务和资料并发表评论";

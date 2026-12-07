@@ -73,7 +73,7 @@ function ScopedSourcePicker({ api, scope, value, onChange, disabled }: PickerPro
     {open && <section className={styles.panel} aria-label="选择已登记来源">
       <div className={styles.heading}><strong>选择已登记来源</strong><Button type="button" variant="ghost" size="sm" disabled={disabled || loading} onClick={() => void load()}>刷新来源</Button></div>
       <p className={styles.hint}>所选资料会限定下次回答的检索范围；可在回答下解除资料条件。</p>
-      <p className={styles.hint}>{scope.proposalId ? "为本提案选择当前品类的可读资料；提案自动携带的资料以运行绑定记录为准。" : scope.productId ? "当前品类及关联型号的可读登记资料。" : "当前品类的可读登记资料；关联型号后可选择该型号资料。"}此处不上传新文件。</p>
+      <p className={styles.hint}>{scope.proposalId ? "为本立项书选择当前品类的可读资料；立项书自动携带的资料以运行绑定记录为准。" : scope.productId ? "当前品类及关联型号的可读登记资料。" : "当前品类的可读登记资料；关联型号后可选择该型号资料。"}此处不上传新文件。</p>
       {loading && <p role="status">正在读取登记来源…</p>}{error && <p role="alert">{error}</p>}
       <div className={styles.list}>{reading?.items.map(source => <div className={styles.option} key={source.artifact_id}>
         <label className={styles.choice}><input type="checkbox" disabled={disabled || loading || !source.availability.available} checked={selected.some(item => item.artifact_id === source.artifact_id && item.expected_revision === source.artifact_revision)} onChange={event => choose(source, event.target.checked)} /><span><strong>{source.title}</strong><span className={styles.meta}>版本 v{source.artifact_revision} · {source.original ? "已登记附件" : "登记资料"} · {source.availability.available ? "可选择" : "当前不可选择"}</span></span></label>

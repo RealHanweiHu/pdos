@@ -60,7 +60,7 @@ function navigation(signals: PaletteSignals, previewCategorySetup: boolean, canC
   if (managed.length || previewCategorySetup || canCreateCategory)
     items.push(go("category", "品类", "产品管理 品类 category", { area: "category" }));
   if (managed.length) {
-    items.push(go("proposals", "立项提案", "产品管理 提案 立项 proposal", { area: "category", category: managed[0].id, focus: "proposals" }));
+    items.push(go("proposals", "立项书", "产品管理 立项书 立项 提案 proposal", { area: "category", category: managed[0].id, focus: "proposals" }));
   }
   items.push(go("settings", "设置", "偏好 主题 设置 settings", { area: "settings" }));
   return items;
@@ -76,7 +76,7 @@ function quickCreate(signals: PaletteSignals, previewCategorySetup: boolean, can
     items.push({ id: `create:status:${project.projectId}`, group: "create", operation: "work.status_update.create", label: `写项目周报 · ${project.name}`, hint: "打开周报，本人确认后才发布", keywords: "项目周报 周报 动态 status update", href: href({ ...scope, projectView: "now", [createIntentParam]: "status_update" }) });
   }
   const managed = signals.productManagement.filter(item => uuid.test(item.id));
-  for (const category of managed) items.push({ id: `create:proposal:${category.id}`, group: "create", operation: "proposal.create", label: `新建立项提案 · ${category.name}`, hint: confirmHint, keywords: `新建 创建 立项 提案 proposal ${category.name}`, href: href({ area: "category", category: category.id, focus: "proposals", [createIntentParam]: "proposal" }) });
+  for (const category of managed) items.push({ id: `create:proposal:${category.id}`, group: "create", operation: "proposal.create", label: `新建立项书 · ${category.name}`, hint: confirmHint, keywords: `新建 创建 立项 立项书 proposal ${category.name}`, href: href({ area: "category", category: category.id, focus: "proposals", [createIntentParam]: "proposal" }) });
   // 页面入口在产品管理的品类列表里，可见条件与之相同；能否创建仍由服务器在本人确认时判定。
   if (managed.length || previewCategorySetup || canCreateCategory) {
     items.push({

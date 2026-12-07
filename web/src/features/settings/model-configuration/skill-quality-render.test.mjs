@@ -82,7 +82,7 @@ const { PrivateDraftExemptionStatus, privateDraftExemption } = load(path.join(ro
 
 test("the quality view lists the private-draft exemption, its operations and both thresholds", () => {
   const html = renderToStaticMarkup(React.createElement(SkillQualityBody, { view: { ...view, private_draft_exemption: exemption } }));
-  assert.match(html, /私有草稿免资格直写 · 提案条目修订/);
+  assert.match(html, /私有草稿免资格直写 · 立项书条目修订/);
   assert.match(html, /生效中：只写本人私有草稿时不需要资格/);
   assert.match(html, /撤回率：0\/3（0\.0%） · 阈值 &gt;5\.0% · 最近 20 次/);
   assert.match(html, /人工修改率：5\/50（10\.0%） · 阈值 &gt;30\.0% · 最近 50 次 · 未超过阈值/);

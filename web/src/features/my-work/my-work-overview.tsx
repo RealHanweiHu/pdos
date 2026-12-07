@@ -13,7 +13,7 @@ import { MyWorkContinue } from "./my-work-continue";
 import styles from "./my-work-overview.module.css";
 
 /**
- * 我的工作 · 总览: first the three boards 要我拍板 / 要我干活 / 等别人 (daily PM load, D670 batch),
+ * 我的工作 · 总览: first the three boards 要我决定 / 要我干活 / 等别人 (daily PM load, D670 batch),
  * then the earlier design C (four counts, this week, 继续 and 承诺) folded under 更多.
  * It only lays out rows the page already read; it fetches nothing and decides nothing.
  */
@@ -33,7 +33,7 @@ export const boardOf: Record<WorkKind, Board> = {
   external: "wait",
 };
 const boards: { key: Board; title: string; note: string; empty: string; group: OverviewGroup }[] = [
-  { key: "decide", title: "要我拍板", note: "审批与小Pai 草案", empty: "暂无待拍板事项", group: "attention" },
+  { key: "decide", title: "要我决定", note: "审批与小Pai 草案", empty: "没有等你决定的事", group: "attention" },
   { key: "do", title: "要我干活", note: "接收、验证、我的任务、风险与开测承诺", empty: "暂无待办任务", group: "task" },
   { key: "wait", title: "等别人", note: "外部回复", empty: "暂无等待事项", group: "promise" },
 ];
@@ -108,7 +108,7 @@ export function MyWorkOverview({ name, rows, promises, continueItems = [], conti
    * while rows are still arriving.
    */
   totals?: Pick<PersonalBoards, "counts" | "kinds" | "boards" | "truncated"> | null;
-  /** Replaces the 继续提案 column with the page's own section (it hides itself when empty). */
+  /** Replaces the 继续立项书 column with the page's own section (it hides itself when empty). */
   continueSlot?: ReactNode;
   /** Some reads are still running: counts may grow, so say so instead of claiming zero. */
   pending?: boolean;
@@ -176,7 +176,7 @@ export function MyWorkOverview({ name, rows, promises, continueItems = [], conti
     </div>
 
     <details className={styles.advanced} onToggle={event => onAdvancedToggle?.(event.currentTarget.open)}>
-      <summary>更多：分类计数、本周安排、继续提案与承诺</summary>
+      <summary>更多：分类计数、本周安排、继续立项书与承诺</summary>
       <div className={styles.advancedBody}>
     <div className={styles.stats}>
       {/* U8: the same names, in the same order, as the groups of 待我处理; together they add up to the three boards. */}
@@ -202,13 +202,13 @@ export function MyWorkOverview({ name, rows, promises, continueItems = [], conti
     </Section>
 
     <div className={styles.columns}>
-      {continueSlot !== undefined ? <div className={styles.slot}>{continueSlot}</div> : <Section title="继续提案" more={onAllContinue && { label: "全部提案", onClick: onAllContinue }}>
+      {continueSlot !== undefined ? <div className={styles.slot}>{continueSlot}</div> : <Section title="继续立项书" more={onAllContinue && { label: "全部立项书", onClick: onAllContinue }}>
         {continueItems.length ? <ul className={styles.cards}>
           {continueItems.slice(0, 4).map(item => <li key={item.id}><button type="button" className={styles.card} onClick={item.onOpen}>
             <span className={styles.cardIcon} aria-hidden="true"><FileText /></span>
             <span className={styles.cardBody}><span>{item.title}</span><span>{item.meta}</span></span>
           </button></li>)}
-        </ul> : <p className={styles.empty}>没有要继续的草稿提案。</p>}
+        </ul> : <p className={styles.empty}>没有要继续的草稿立项书。</p>}
       </Section>}
       <Section title="承诺" more={onPick && promised.length > 3 ? { label: "全部", onClick: () => onPick("promise") } : undefined}>
         {promised.length ? <ul className={styles.cards}>
@@ -241,7 +241,7 @@ export function paiRows(decisions: RunDecision[], waiting: ActivityRun[] = []): 
 
 /**
  * The page's mount point: it reads the promises the 待我处理 view does not load,
- * and borrows the page's own 继续提案 section. Everything else comes from the page.
+ * and borrows the page's own 继续立项书 section. Everything else comes from the page.
  */
 export function MyWorkOverviewPanel({ api, session, reload, rows, decisionRuns, waitingRuns, waitingLoaded, waitingError, categories, pending, problems, onOpen, onPick, onCalendar }: {
   api: typeof browserApi;

@@ -82,7 +82,9 @@ export function ProjectIssues({ api, path, readVersion }: Transport & { readVers
       <Button disabled={busy} type="submit">登记问题</Button>
     </form>}
     {error && <p role="alert">{error}</p>}
-    <h3>已登记 · {data.items.length}</h3>
+    {/* D848: counted the way the cockpit and 本周一页 count them (open only); 验证问题 are listed in their own panel. */}
+    <h3>未关闭 {data.items.filter(item => !item.resolution).length} · 已关闭 {data.items.filter(item => item.resolution).length}</h3>
+    <p className="text-xs text-muted-foreground">驾驶舱和本周一页的“未关问题”还包括“验证问题与分诊”里未关闭的验证问题。</p>
     {!data.items.length && <p>还没有项目问题。</p>}
     {data.items.map(item => <article key={item.id} className="panel">
       <p className="whitespace-pre-wrap">{item.description}</p>
@@ -106,19 +108,24 @@ export function ConceptCost({ value, owner, api, path, onSaved }: Transport & {
   const goals = value.goals;
   return <section className="panel space-y-2" aria-label="商业目标与概念成本">
     <h3 className="font-semibold">商业目标与概念成本</h3>
-    <p>单件目标 {money(value.target)} · 当前估算 {value.estimate == null ? "待估算" : money({ amount: value.estimate, currency: value.currency })} · 差额 {value.delta == null ? "待核对" : money({ amount: value.delta, currency: value.currency })}</p>
+    <p>单件目标 {money(value.target)} · 当前单件估算 {value.estimate == null ? "待估算" : money({ amount: value.estimate, currency: value.currency })} · 差额 {value.delta == null ? value.delta_note ?? "待核对" : `${money({ amount: value.delta, currency: value.currency })}${value.delta_note ? `（${value.delta_note}）` : ""}`}</p>
+    {value.estimate_label && <p className="text-sm text-muted-foreground">估算取自{value.estimate_label}，比手填的估算更新。</p>}
     {!value.goals_readable && <p>立项目标的固定版本或来源当前不可读。</p>}
-    {value.goals_readable && <p className="text-sm">目标售价 {money(goals.target_price)} · 模具投入 {money(goals.tooling)} · 预计销量 {goals.volume?.amount ?? "待填写"} · 上市窗口 {goals.launch_window ?? "待填写"}</p>}
+    {value.goals_readable && <p className="text-sm">目标售价 {money(goals.target_price)}{goals.net_price ? <> · 到手净价 {money(goals.net_price)}</> : null} · 模具投入 {money(goals.tooling)} · 预计销量 {goals.volume?.amount ?? "待填写"} · 上市窗口 {goals.launch_window ?? "待填写"}</p>}
     {value.basis && <p className="text-sm">估算依据 · {value.basis}</p>}
     {owner && value.can_edit && <details><summary>更新概念成本</summary><form className="space-y-2" onSubmit={event => {
       event.preventDefault();
       const fields = new FormData(event.currentTarget);
       void submit({ kind: "cost", expected_revision: value.revision, currency: fields.get("currency"),
-        target: fields.get("target") || null, estimate: fields.get("estimate") || null, basis: fields.get("basis") });
+        target: fields.get("target") || null, estimate: fields.get("estimate") || null, basis: fields.get("basis"),
+        ...(fields.get("includes_tax") ? { includes_tax: fields.get("includes_tax") === "yes" } : {}) });
     }}>
       <label>币种<input name="currency" required pattern="[A-Z]{3}" maxLength={3} defaultValue={value.currency ?? value.target?.currency ?? "CNY"}/></label>
       <label>项目单件目标（留空沿用立项目标）<input name="target" type="number" min="0" step="0.0001" defaultValue={value.target_override ?? ""}/></label>
-      <label>当前单件估算<input name="estimate" type="number" min="0" step="0.0001" defaultValue={value.estimate ?? ""}/></label>
+      <label>当前单件估算<input name="estimate" type="number" min="0" step="0.0001" defaultValue={value.manual_estimate ?? (value.estimate_source === "build" ? "" : value.estimate ?? "")}/></label>
+      <label>金额是否含税<select name="includes_tax" defaultValue={value.includes_tax == null ? "" : value.includes_tax ? "yes" : "no"}>
+        <option value="">未注明</option><option value="no">不含税</option><option value="yes">含税</option>
+      </select></label>
       <label>估算依据<textarea name="basis" required maxLength={2000} defaultValue={value.basis ?? ""}/></label>
       <Button disabled={busy}>保存概念成本</Button>
       {error && <p role="alert">{error}</p>}

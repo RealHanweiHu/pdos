@@ -26,7 +26,7 @@ CONFIRMATION_LABELS = {"discussion": "讨论", "proposed": "提议", "member_con
                        "formal_linked": "已关联正式记录"}
 GENERATED_LABELS = {"human": "成员填写", "xiaopai_drafted": "小Pai 起草，成员确认",
                     "xiaopai": "小Pai 记录，未核实"}
-ANCHOR_LABELS = {"category": "品类", "product": "产品", "proposal": "提案", "project": "项目"}
+ANCHOR_LABELS = {"category": "品类", "product": "产品", "proposal": "立项书", "project": "项目"}
 FACT_POLICY = ("团队备忘是成员确认或小Pai 记录的约定、关注点、决策背景和观察，不是业务事实，"
                "不能作为工程判据、批准依据或回答依据引用；与业务数据冲突时以业务数据为准。")
 DEGRADING = frozenset({"review_due", "object_updated", "disputed"})
@@ -108,7 +108,7 @@ def formal(s, tenant_id, kind, identity):
     owner = resolve(s, tenant_id, "proposal", row.proposal_id)
     if owner is None:
         return None
-    return {"kind": kind, "id": row.id, "title": f"{owner['title']} 的 G0 决定", "revision": 1,
+    return {"kind": kind, "id": row.id, "title": f"{owner['title']} 的立项决定", "revision": 1,
             "category_id": row.category_id, "product_id": None,
             "proposal_id": row.proposal_id, "project_id": None, "owner_id": row.decided_by}
 

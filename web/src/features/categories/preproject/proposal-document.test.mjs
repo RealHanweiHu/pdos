@@ -218,7 +218,7 @@ test("a late view response cannot replace a newer selected view", async t => {
 test("same frozen identity refresh hides old sources and fetches fresh redaction", async t => {
   const env = environment(t), doc = proposal({ frozen: true }); await ready(env, doc, "reviewer");
   assert.ok(env.html().includes("VISIBLE_SOURCE"));
-  await click(env, "刷新提案");
+  await click(env, "刷新立项书");
   assert.equal(env.html().includes("VISIBLE_SOURCE"), false);
   await loadDocument(env, doc, "reviewer");
   const fresh = env.pending(call => !call.options.signal.aborted && call.url.includes("/views/"));
@@ -247,7 +247,7 @@ test("mismatched envelopes are unavailable and never trigger an automatic retry 
   const env = environment(t), doc = proposal(); await loadDocument(env, doc);
   env.respond(env.pending(call => call.url.includes("/views/")), { ...response(doc), submission_id: "wrong-submission" }); await env.flush();
   assert.equal(view(env).props.result, null);
-  assert.ok(env.html().includes("视图与当前提案文档不一致"));
+  assert.ok(env.html().includes("视图与当前立项书文档不一致"));
   assert.equal(env.calls.length, 4);
 });
 
@@ -317,9 +317,9 @@ test("foreground refresh is read-only, hidden pages do not refresh, and cleanup 
 
 test("superseded same-scope reload cannot replace a newer source projection", async t => {
   const env = environment(t), doc = await ready(env);
-  await click(env, "刷新提案");
+  await click(env, "刷新立项书");
   const oldReads = env.calls.filter(call => !call.done);
-  await click(env, "刷新提案");
+  await click(env, "刷新立项书");
   assert.ok(oldReads.every(call => call.options.signal.aborted));
   await loadDocument(env, doc);
   env.respond(env.pending(call => !call.options.signal.aborted && call.url.includes("/views/")), response(doc, "spec-benchmark", null)); await env.flush();
@@ -352,7 +352,7 @@ test("missing identity or unreadable frozen copy cannot fall back to current doc
   assert.equal(view(env), undefined);
   assert.equal(env.calls.some(call => call.url.includes("/views/")), false);
   assert.equal(env.html().includes("Synthetic document text"), false);
-  assert.ok(env.html().includes("未提供可读的提案文档身份"));
+  assert.ok(env.html().includes("未提供可读的立项书文档身份"));
 });
 
 test("legacy responses without document identity remain unavailable", async t => {
@@ -361,18 +361,18 @@ test("legacy responses without document identity remain unavailable", async t =>
   await loadDocument(env, doc);
   assert.equal(view(env), undefined);
   assert.equal(env.calls.some(call => call.url.includes("/views/")), false);
-  assert.ok(env.html().includes("未提供可读的提案文档身份"));
+  assert.ok(env.html().includes("未提供可读的立项书文档身份"));
 });
 
-test("five document tabs switch views without a domain command; risks and options read on 提案", async t => {
+test("five document tabs switch views without a domain command; risks and options read on 正文", async t => {
   const env = environment(t), doc = proposal({ frozen: true });
   doc.display_document.items.push(
     { item_id: "risk", version: 1, kind: "risk", content: { statement: "RETURNED_RISK" }, source_refs: [], origin: "ai_draft" },
     { item_id: "option", version: 1, kind: "option", content: { name: "RETURNED_OPTION" }, source_refs: [], origin: "human" },
   );
   await ready(env, doc, "reviewer");
-  const chips = () => elements(env.tree(), item => item.props?.["aria-label"] === "提案文档视图")[0];
-  assert.deepEqual(elements(chips(), item => item.type === "button").map(item => item.props.children), ["提案", "对标", "用户声音", "成熟度", "证据与决定"]);
+  const chips = () => elements(env.tree(), item => item.props?.["aria-label"] === "立项书文档视图")[0];
+  assert.deepEqual(elements(chips(), item => item.type === "button").map(item => item.props.children), ["正文", "对标", "用户声音", "成熟度", "证据与决定"]);
   const content = () => renderToStaticMarkup(elements(env.tree(), item => item.props?.className === "documentContent")[0]);
   assert.ok(content().includes("RETURNED_RISK")); assert.ok(content().includes("RETURNED_OPTION"));
   await click(env, "证据与决定");
@@ -415,12 +415,12 @@ const { ProposalPai } = load(path.join(directory, "proposal-pai.tsx"));
 const specs = env => elements(env.tree(), element => element.type === ProposalSpecEditor)[0];
 test("row drafts retain their original version through refresh and only the saved row clears, while Pai stays mounted", async t => {
  const env = environment(t), doc = await ready(env);
- await click(env, "就当前提案问小Pai");
+ await click(env, "就当前立项书问小Pai");
  const row = { item_id: "pressure", version: 1, kind: "spec", content: { parameter: "Pressure" }, source_refs: [], origin: "human" };
  const first = { item: row, values: { first: "5", condition: "PRIVATE_DRAFT" } };
  specs(env).props.onDraft(row.item_id, first);
  specs(env).props.onDraft("other", { item: { ...row, item_id: "other" }, values: { first: "10" } }); await env.flush();
- await click(env, "刷新提案");
+ await click(env, "刷新立项书");
  assert.ok(elements(env.tree(), node => node.type === ProposalPai).length);
  await loadDocument(env, doc); assert.deepEqual(specs(env).props.drafts.pressure, first);
  const saving = specs(env).props.mutate([{ op: "upsert", item_id: row.item_id, base_version: 1, kind: "spec", content: row.content, source_refs: [] }]); await env.flush();
@@ -517,8 +517,8 @@ test("P244: PM owner can directly approve their own proposal in one step without
   await env.flush();
   env.respond(env.pending(c => c.url.includes("/views/")), response(doc));
   await env.flush();
-  assert.ok(env.html().includes("通过提案"));
-  await click(env, "通过提案");
+  assert.ok(env.html().includes("批准立项"));
+  await click(env, "批准立项");
   const approveForm = elements(env.tree(), node => node.type === "form" && elements(node.props.children, child => child.props?.children === "通过并立项").length > 0)[0];
   assert.ok(approveForm, "direct self-approval form should render by default for PM owner");
   approveForm.props.onSubmit({ preventDefault() {} });

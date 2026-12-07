@@ -50,7 +50,7 @@ test("time categories and named weekly statements retain their separate meaning"
 function g0View(kind = "risk", state = null) {
   const value = view(state ?? "proposed"), linked = state !== null;
   value.tasks = linked ? value.tasks.map(task => ({ ...task, g0_open_item: { id: id(90), decision_id: id(91) }, sources: [] })) : [];
-  value.g0_open_items = [{ id: id(90), decision_id: id(91), kind, title: "G0 原安排事项", note: "核对原安排的目标", owner_id: scope.principalId, due_date: "2030-10-20", source: { kind: "question", id: id(94) }, task: linked ? { id: id(6), revision: 2, state } : null }];
+  value.g0_open_items = [{ id: id(90), decision_id: id(91), kind, title: "立项原安排事项", note: "核对原安排的目标", owner_id: scope.principalId, due_date: "2030-10-20", source: { kind: "question", id: id(94) }, task: linked ? { id: id(6), revision: 2, state } : null }];
   return value;
 }
 test("U14: an executor chosen while creating carries into one assignment confirmation, as its own command", async t => {
@@ -61,7 +61,7 @@ test("U14: an executor chosen while creating carries into one assignment confirm
   const outcome = nodes(env.tree(), node => node.type === "input" && node.props["aria-label"] === "成果 1 说明")[0]; outcome.props.onChange({ target: { value: "结构方案评审记录" } }); await env.flush();
   const recipientField = () => nodes(env.tree(), node => node.type === "label" && words(node).startsWith("验收人")).length;
   assert.match(env.html(), /创建任务/); assert.equal(recipientField(), 0);
-  await fill(env, "任务执行人", id(7)); assert.equal(recipientField(), 1); await fill(env, "说明", "接续固定 G0 安排"); await click(env, "创建并分派");
+  await fill(env, "任务执行人", id(7)); assert.equal(recipientField(), 1); await fill(env, "说明", "接续固定立项安排"); await click(env, "创建并分派");
   const create = env.pending("/inputs"), c = create.body; assert.equal(c.operation, "work.task.create");
   // Creating stays what it was: the task carries no executor, recipient or date.
   for (const field of ["assignee_id", "recipient_id", "promised_at"]) assert.equal(field in c.payload, false);
@@ -81,8 +81,8 @@ test("U14: an executor chosen while creating carries into one assignment confirm
 });
 test("G0 continuation prefills an editable draft while outcomes require human input and T0 saves only a task", async t => {
   const env = environment(t); await ready(env, g0View()); assert.match(env.html(), /原安排期限.*2030-10-20|固定决定/); await click(env, "接续任务草稿");
-  const title = nodes(env.tree(), node => node.type === "label" && words(node).startsWith("任务标题"))[0], input = nodes(title, node => node.type === "input")[0]; assert.equal(input.props.value, "G0 原安排事项");
-  await fill(env, "任务标题", "本人编辑后的任务标题"); await fill(env, "说明", "接续固定 G0 安排"); await click(env, "创建任务"); assert.equal(env.calls.filter(call => call.body !== undefined).length, 0); assert.match(env.html(), /成果定义/);
+  const title = nodes(env.tree(), node => node.type === "label" && words(node).startsWith("任务标题"))[0], input = nodes(title, node => node.type === "input")[0]; assert.equal(input.props.value, "立项原安排事项");
+  await fill(env, "任务标题", "本人编辑后的任务标题"); await fill(env, "说明", "接续固定立项安排"); await click(env, "创建任务"); assert.equal(env.calls.filter(call => call.body !== undefined).length, 0); assert.match(env.html(), /成果定义/);
   const outcome = nodes(env.tree(), node => node.type === "input" && node.props["aria-label"] === "成果 1 说明")[0]; outcome.props.onChange({ target: { value: "本人定义可验收的成果" } }); await env.flush(); await click(env, "创建任务");
   const call = env.pending("/inputs"), c = call.body; assert.equal(c.operation, "work.task.create"); assert.equal(c.payload.title, "本人编辑后的任务标题"); assert.equal(c.payload.goal, "核对原安排的目标"); assert.deepEqual(c.payload.g0_open_item, { id: id(90), decision_id: id(91) }); assert.deepEqual(c.payload.sources, []); assert.deepEqual(c.source_read_set, []);
   for (const field of ["assignee_id", "recipient_id", "promised_at", "actual_at"]) assert.equal(field in c.payload, false);
@@ -104,9 +104,9 @@ test("G0 draft refresh never duplicates a newly linked task or automatically rep
   const restored = environment(t, store); await ready(restored, g0View("task", "proposed")); assert.ok(restored.calls.every(call => call.body === undefined)); assert.doesNotMatch(restored.html(), /接续任务草稿/); await click(restored, "重试提交"); assert.deepEqual(restored.calls.find(call => call.route.endsWith("/commands")).body, executed.body);
 });
 test("stale G0 draft links and G0 access denial cannot become a fresh duplicate task", async t => {
-  const env = environment(t); await ready(env, g0View()); await click(env, "接续任务草稿"); await fill(env, "说明", "保留的 G0 草稿"); await click(env, "刷新任务"); await ready(env, g0View("risk", "proposed"));
+  const env = environment(t); await ready(env, g0View()); await click(env, "接续任务草稿"); await fill(env, "说明", "保留的立项草稿"); await click(env, "刷新任务"); await ready(env, g0View("risk", "proposed"));
   assert.doesNotMatch(env.html(), /接续任务草稿/); assert.match(env.html(), /本事项已有关联任务/); assert.equal(nodes(env.tree(), node => node.type === "fieldset")[0].props.disabled, true);
-  await click(env, "刷新任务"); env.reject(env.pending("/project-work?"), Object.assign(new Error("G0 当前项目失权"), { status: 403 })); await env.flush(); assert.equal(env.store.has(workStorageKey(scope)), false); assert.doesNotMatch(env.html(), /G0 原安排事项|保留的 G0 草稿|核对原安排的目标/); assert.ok(env.calls.every(call => call.body === undefined));
+  await click(env, "刷新任务"); env.reject(env.pending("/project-work?"), Object.assign(new Error("立项当前项目失权"), { status: 403 })); await env.flush(); assert.equal(env.store.has(workStorageKey(scope)), false); assert.doesNotMatch(env.html(), /立项原安排事项|保留的立项草稿|核对原安排的目标/); assert.ok(env.calls.every(call => call.body === undefined));
 });
 
 // "＋ 筛选" picks a property, then a value; the menu reports the pick through onPick.

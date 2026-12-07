@@ -28,7 +28,7 @@ ENTRY = {
     "mp": ["manufacturing", "delivery"],
 }
 LABELS = {
-    "g0": "G0 立项决定与定义来源",
+    "g0": "立项决定与定义来源",
     "baseline": "当前计划的具名批准基线",
     "engineering": "当前用途的工程签核与产品验证条件",
     "manufacturing": "当前用途的制造签核与准备条件",
@@ -98,7 +98,7 @@ HEALTH_RULES = (
         "version": 3,
         "state": "normal",
         "label": "正常",
-        "when": "阶段在途正常推进，核心固定依据与基线有效且无阻塞、逾期任务或节点滑期",
+        "when": "阶段在途正常推进，核心固定依据与基线有效且无阻塞、逾期任务或节点延期",
     },
 )
 _RULES = {rule["state"]: rule for rule in HEALTH_RULES}
@@ -135,7 +135,7 @@ def health(*, gate_state, overdue, pending, adopted, slipped=False, setup_incomp
         setup_incomplete = gate_state == "UNKNOWN"
     if setup_incomplete:
         return _tier("unknown", "当前必需依据不完整、已失效或尚无批准基线")
-    return _tier("normal", "阶段在途正常推进，无已知阻塞、逾期任务或节点滑期")
+    return _tier("normal", "阶段在途正常推进，无已知阻塞、逾期任务或节点延期")
 
 
 def stable(value):

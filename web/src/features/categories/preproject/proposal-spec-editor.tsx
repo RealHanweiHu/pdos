@@ -111,9 +111,8 @@ function SpecRow({
             <i className={styles.statusDot} data-state={status} role="img" aria-label={statusName} title={statusName} />
           </span>
           <span className={styles.specTarget}>{target}<small>{unit}</small></span>
-          <span className={styles.specNote} data-warn={unlinked || undefined}>
-            {unlinked ? "未关联规格字典" : conditionText}
-          </span>
+          {/* P256: dictionary linkage is internal bookkeeping; it shows in the opened detail only. */}
+          <span className={styles.specNote}>{conditionText}</span>
         </summary>
         <div className={styles.specDetail}>
           {editing ? (

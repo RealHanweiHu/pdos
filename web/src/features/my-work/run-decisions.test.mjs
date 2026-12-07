@@ -27,7 +27,7 @@ const me = "11111111-1111-4111-8111-111111111111", category = "22222222-2222-422
 const event = n => `${String(n).repeat(8)}-${String(n).repeat(4)}-4${String(n).repeat(3)}-8${String(n).repeat(3)}-${String(n).repeat(12)}`;
 const command = (n, operation = "proposal.item.patch") => ({ command_id: event(n), idempotency_key: `agent:${runId}:model:call:${n}`, category_id: category, product_id: null, operation, expected_revision: 2, source_read_set: [], payload: { proposal_id: event(9), prepared_by_run_id: runId, candidate_digest: "a".repeat(64), title: `候选${n}` } });
 const candidate = (n, extra = {}) => ({ event_id: event(n), sequence: n, operation: "proposal.item.patch", write_tier: "T0", kind: null, package: true, separate_reason: null, command: command(n), ...extra });
-const run = (candidates, extra = {}) => ({ run_id: runId, goal: "整理合成提案\n【当前页面：提案】", status: "completed", error_code: null, reading_token: "completed:0", created_at: "2026-11-09T01:00:00Z", scope: "category", category: { id: category, name: "合成品类" }, product_id: null, proposal_id: null, project_id: null, questions: [], question_sequence: null, needs_review: false, candidates, more_candidates: false, ...extra });
+const run = (candidates, extra = {}) => ({ run_id: runId, goal: "整理合成立项书\n【当前页面：立项书】", status: "completed", error_code: null, reading_token: "completed:0", created_at: "2026-11-09T01:00:00Z", scope: "category", category: { id: category, name: "合成品类" }, product_id: null, proposal_id: null, project_id: null, questions: [], question_sequence: null, needs_review: false, candidates, more_candidates: false, ...extra });
 const page = (runs, extra = {}) => ({ version: "personal-run-decisions/v1", principal_id: me, as_of: "2026-11-09T02:00:00Z", runs, total_runs: runs.length, candidate_count: runs.reduce((t, r) => t + r.candidates.length, 0), question_count: runs.reduce((t, r) => t + r.questions.length, 0), truncated: false, unavailable_runs: 0, ...extra });
 
 test("the run read refuses a foreign, partial or widened page instead of showing nothing to decide", () => {
@@ -40,7 +40,7 @@ test("the run read refuses a foreign, partial or widened page instead of showing
   assert.throws(() => lib.parseRunDecisions(page([run([candidate(1, { write_tier: "T2" })])]), me));
   // A package command must belong to the run's own category.
   assert.throws(() => lib.parseRunDecisions(page([run([candidate(1, { command: { ...command(1), category_id: event(8) } })])]), me));
-  assert.equal(lib.runTitle(item.goal), "整理合成提案");
+  assert.equal(lib.runTitle(item.goal), "整理合成立项书");
 });
 
 test("all package items are selected by default and a deep link preselects only that version", () => {
@@ -58,7 +58,7 @@ test("each selected item is previewed on its own; a failed or altered preview st
   const calls = [];
   const api = async (route, body) => {
     calls.push([route, body]);
-    if (body.command_id === event(2)) throw Object.assign(new Error("提案版本已变化。"), { status: 409 });
+    if (body.command_id === event(2)) throw Object.assign(new Error("立项书版本已变化。"), { status: 409 });
     if (body.command_id === event(3)) return { command: { ...body, payload: { ...body.payload, title: "被改动", confirmation_token: "t3" } }, review: {}, expires_at: "2099-01-01T00:00:00Z" };
     return { command: { ...body, payload: { ...body.payload, confirmation_token: "t1" } }, review: { effect: "保存一条修订" }, expires_at: "2099-01-01T00:00:00Z" };
   };
@@ -67,7 +67,7 @@ test("each selected item is previewed on its own; a failed or altered preview st
   assert.deepEqual(calls.map(([, body]) => body), [command(1), command(2), command(3)]);
   assert.deepEqual(previews.map(entry => entry.eventId), [event(1)]);
   assert.equal(previews[0].command.payload.confirmation_token, "t1");
-  assert.deepEqual(failures.map(entry => [entry.eventId, entry.message]), [[event(2), "提案版本已变化。"], [event(3), "预览与原候选不一致，请刷新后重新核对。"]]);
+  assert.deepEqual(failures.map(entry => [entry.eventId, entry.message]), [[event(2), "立项书版本已变化。"], [event(3), "预览与原候选不一致，请刷新后重新核对。"]]);
 });
 
 test("the package posts each item's own token and accepts only a complete per-item result", async () => {
@@ -115,7 +115,7 @@ test("status update candidate (D480 / P144) validates bound command and carries 
 });
 
 test("D797: a card is titled by its proposal or project and how much waits there, not by the shared prompt", () => {
-  const goal = "请抽取这份客户原件里的全部需求，并写入提案的需求清单。";
+  const goal = "请抽取这份客户原件里的全部需求，并写入立项书的需求清单。";
   const run = (subject, candidates = 3, questions = 0) => ({ goal, subject, candidates: Array(candidates).fill({}), questions: Array(questions).fill({}) });
   assert.equal(lib.decisionTitle(run({ kind: "proposal", id: "p", title: "[资格评测] RFQ-A2" })), "[资格评测] RFQ-A2 · 3 项待确认");
   assert.equal(lib.decisionTitle(run({ kind: "project", id: "p", title: "A3" }, 1, 2)), "A3 · 3 项待确认");
@@ -140,13 +140,13 @@ test("D798: 忽略 writes the inbox's own run state, and folded packages are lis
     runs: [run("a", "RFQ-A"), run("b", "RFQ-B"), run("a-old", "RFQ-A 旧包", { superseded_by: "a" }), run("z", "RFQ-Z 很早", { aged: true })],
     setAside: [{ run_id: "s", goal: "已收起的那一包", created_at: "2026-11-27T08:00:00Z", category: null, reading_token: "completed:0", inbox: { revision: 1, followed: false } }] }));
   assert.match(html, /全部忽略/);
-  assert.match(html, /同一提案还有 1 包较早的候选/);
+  assert.match(html, /同一立项书还有 1 包较早的候选/);
   assert.match(html, /超过 14 天未处理的候选（1 包，不计入待决定）/);
   assert.match(html, /已忽略（3 包）/);
   assert.match(html, /只列出最近 1 包，其余可在收件箱的“已归档”里找到。/);
   assert.match(html, /恢复/);
   // The earlier package sits inside the fold right after its lead card, not among the cards.
-  assert.ok(html.indexOf("RFQ-A 旧包") > html.indexOf("同一提案还有 1 包较早的候选"));
+  assert.ok(html.indexOf("RFQ-A 旧包") > html.indexOf("同一立项书还有 1 包较早的候选"));
   assert.ok(html.indexOf("RFQ-B ·") > html.indexOf("RFQ-A 旧包"));
   // Nothing waiting but something set aside: the section still shows so it can be restored.
   const onlyAside = renderToStaticMarkup(React.createElement(RunDecisions, { api: async () => ({}), focus: null, onOpenRun() {}, onChanged() {}, runs: [],

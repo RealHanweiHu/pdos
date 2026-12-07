@@ -157,7 +157,7 @@ export function PlatformSettings({ categories, initialCategoryId, principalId, p
   const returnTo = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("returnTo") : null;
   const safeReturnTo = returnTo && returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : null;
   return <section className={styles.page} aria-label="设置">
-    <div className="workspace-page-heading"><div><h1>{settingsSections(administrator).flatMap(section => section.items).find(([id]) => id === tab)?.[1] ?? "设置"}</h1></div>{safeReturnTo && <Button size="sm" variant="outline" asChild><a href={safeReturnTo}>返回原提案</a></Button>}</div>
+    <div className="workspace-page-heading"><div><h1>{settingsSections(administrator).flatMap(section => section.items).find(([id]) => id === tab)?.[1] ?? "设置"}</h1></div>{safeReturnTo && <Button size="sm" variant="outline" asChild><a href={safeReturnTo}>返回原立项书</a></Button>}</div>
     <nav className={styles.tabs} aria-label="设置视图">{settingsSections(administrator).flatMap(section => section.items).map(([id, label]) => <button type="button" key={id} aria-pressed={tab === id} onClick={() => chooseSettingsSection(id)}>{label}</button>)}</nav>
     {administrator && ["accounts", "frameworks", "pai"].includes(tab) && <OnboardingHint hintKey="settings_admin"/>}
     <Retained active={tab === "preferences"}>

@@ -16,7 +16,7 @@ export type ExitOutcomes = { available: false; label: string; reason?: string } 
   items: (ExitCondition & { role: string; detail: string; ref: Record<string, unknown> | null })[];
   review_metrics: ReviewMetric[];
 };
-export type Slip = { state: "late" | "on_track" | "unknown" | "done"; reason: string; against?: string[] };
+export type Slip = { state: "late" | "on_track" | "unknown" | "done"; reason: string; against?: string[]; days?: number | null; label?: string };
 
 export type OverviewAction = {
   kind: "blocked" | "receive" | "decide"; kind_label: string; type: string; title: string; reason: string;
@@ -26,9 +26,10 @@ export type OverviewAction = {
 export type CostAmount = { amount: string; currency: string | null };
 export type ConceptCostView = {
   goals_readable: boolean; can_edit: boolean;
-  goals: Partial<Record<"target_price" | "cost" | "volume" | "tooling", CostAmount>> & { launch_window?: string };
+  goals: Partial<Record<"target_price" | "net_price" | "cost" | "volume" | "tooling", CostAmount>> & { launch_window?: string };
   target: CostAmount | null; estimate: string | null; currency: string | null;
   target_override: string | null; basis: string | null; revision: number; delta: string | null;
+  delta_note?: string | null; estimate_source?: "build" | "manual" | null; estimate_label?: string | null; includes_tax?: boolean | null; manual_estimate?: string | null;
 };
 export type ProjectOverview = {
   concept_cost?: ConceptCostView;
@@ -71,7 +72,7 @@ export type CockpitRow = {
   project: { id: string; name: string; created_at?: string | null; status: string; visibility: string; owner: Person; category: { id: string; name: string }; product: { id: string; name: string }; set: { id: string; name: string | null } | null };
   stage: { adopted: boolean; stages: { name: string; status: "passed" | "current" | "upcoming" }[]; current: string | null; completed: boolean };
   health: Health;
-  metrics?: { open_issues: number; cost_delta: string | null; currency: string | null };
+  metrics?: { open_issues: number; cost_delta: string | null; currency: string | null; cost_note?: string | null };
   next_node: { name: string | null; delay_days?: number | null; times: { baseline: string | null; forecast: string | null; actual: string | null }; slip: Slip };
   exit_conditions: ExitCondition[];
   exit_outcomes: ExitOutcomes;
@@ -169,6 +170,21 @@ export function filterRows(rows: CockpitRow[], view: CockpitView): CockpitRow[] 
       || (view.focus.startsWith("health:") && row.health.state === view.focus.slice(7))));
 }
 
+/** D848: summary-bar numbers count the projects a click on them would show, under the
+ *  current set / category / owner filters (the focus itself is what the button selects).
+ *  The server totals counted cells or events across every category, so they never matched. */
+export function summaryCounts(rows: CockpitRow[], view: CockpitView) {
+  const scoped = filterRows(rows, { ...view, focus: "" });
+  const count = (focus: CockpitFocus) => filterRows(scoped, { ...emptyView, focus }).length;
+  return {
+    active: scoped.length,
+    my_decisions: count("my_decisions"),
+    missing_updates: count("missing_updates"),
+    resource_conflicts: count("resource_conflicts"),
+    agent_exceptions: count("agent_exceptions"),
+  };
+}
+
 /** Rows grouped by health tier in the server's fixed tier order (same as the list). */
 export function groupRows(rows: CockpitRow[], tiers: { state: string; label: string }[]): { state: string; label: string; rows: CockpitRow[] }[] {
   return tiers.map(tier => ({ ...tier, rows: rows.filter(row => row.health.state === tier.state) })).filter(group => group.rows.length);
@@ -210,8 +226,13 @@ export function dateText(value: string | null | undefined): string {
   return `${String(date.getUTCMonth() + 1).padStart(2, "0")}月${String(date.getUTCDate()).padStart(2, "0")}日`;
 }
 
+/** D848: the server's own label (counted in days like 较基线延期); the old words are a fallback. */
+export function slipLabel(slip: Slip): string {
+  return slip.label ?? (slip.state === "late" ? "延期" : slip.state === "on_track" ? "按期" : slip.state === "done" ? "已完成" : "延期未知");
+}
+
 export function slipText(slip: Slip): string {
-  return slip.state === "late" ? `已滑期 · ${slip.reason}` : slip.state === "on_track" ? "未滑期" : slip.state === "done" ? "节点已决定" : `滑期未知 · ${slip.reason}`;
+  return slip.state === "late" || slip.state === "unknown" ? `${slipLabel(slip)} · ${slip.reason}` : slipLabel(slip);
 }
 
 export function healthTone(state: string): "danger" | "warning" | "success" | "neutral" {

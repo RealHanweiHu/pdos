@@ -50,7 +50,7 @@ def queries(ctx, queue=None, *, project=Project):
                 visibility=project.visibility,
                 recorded_at=case((initial, item.created_at), else_=version.created_at),
                 title=item.title,
-                reason="你是 G0 安排的风险跟进人；原安排期限不构成个人承诺，内部跟进不作专业审批。",
+                reason="你是立项安排的风险跟进人；原安排期限不构成个人承诺，内部跟进不作专业审批。",
                 state=case((initial, literal("open")), else_=version.state),
                 responsible_id=item.owner_id,
                 responsibility="g0_risk_followup",

@@ -170,7 +170,7 @@ def test_product_track_follows_facts_and_reviewer_rule(setup):
     assert {k: s["state"] for k, s in first.items()} == {
         "category_materials": "ready", "first_proposal": "ready", "first_g0_submit": "waiting",
     }
-    assert first["first_g0_submit"]["reason"] == "先起草一份立项提案。"
+    assert first["first_g0_submit"]["reason"] == "先起草一份立项书。"
     assert first["first_g0_submit"]["action"] is None
     assert first["category_materials"]["pai"]["category_id"] == str(setup.category)
     assert len(first["category_materials"]["how"]) >= 2

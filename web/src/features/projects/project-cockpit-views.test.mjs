@@ -103,7 +103,7 @@ function row(n, health, changes = {}) {
     stage: { adopted: true, stages: [{ name: "概念", status: "passed" }, { name: "计划", status: "current" }], current: "计划", completed: false },
     health: { state: health, label: { blocked: "有阻塞", unknown: "待核对", risk: "有风险", pending_approval: "待批准", normal: "正常" }[health], reason: "规则原因", rule: { id: `project.health.${health}`, version: 1 } },
     next_node: { name: "计划出口", times: { baseline: "2026-12-01", forecast: "2026-12-10", commitments: [], actual: null }, slip: { state: "late", reason: "预测晚于基线", against: ["基线"] } },
-    exit_conditions: [{ key: "g0", label: "G0 立项决定与定义来源", state: "READY", state_label: "满足" }], exit_outcomes: { available: false, label: "阶段节点未建" },
+    exit_conditions: [{ key: "g0", label: "立项决定与定义来源", state: "READY", state_label: "满足" }], exit_outcomes: { available: false, label: "阶段节点未建" },
     latest_update: { first_sentence: "样机已装配。", actor: person(10, "合成负责人"), created_at: "2026-11-08T00:00:00Z" }, risk_count: 2, review_pending: false, my_decision: false, ...changes };
 }
 const tiers = [["blocked", "有阻塞"], ["unknown", "待核对"], ["risk", "有风险"], ["pending_approval", "待批准"], ["normal", "正常"]];
@@ -130,7 +130,7 @@ test("cockpit is one line of text counts and health-grouped rows compared by exi
   const opened = [];
   const component = driver(ProjectManagerCockpit, { api: async () => cockpit(rows), principalId: id(10), onOpenProject: (...args) => opened.push(args) });
   component.render(); component.mount(); await tick(); let tree = component.render(); let html = markup(tree);
-  for (const text of ["在办", "滑期节点", "待我决定的阶段评审", "资源冲突", "未接入", "出口条件", "G0 立项决定与定义来源 · 满足", "出口成果：阶段节点未建", "样机已装配。", "风险"]) assert.ok(html.includes(text), text);
+  for (const text of ["在办", "延期节点", "待我决定的阶段评审", "资源冲突", "未接入", "出口条件", "立项决定与定义来源 · 满足", "出口成果：阶段节点未建", "样机已装配。", "风险"]) assert.ok(html.includes(text), text);
   // No percentage metrics in what people read (layout styles such as the timeline's left:% are not metrics).
   assert.doesNotMatch(html.replace(/ style="[^"]*"/g, ""), /%|任务数|完成率/);
   // Grouped in the server's tier order; the unconnected metrics are never shown as 0.
@@ -158,7 +158,7 @@ test("整体状态 charts follow the shown projects; 已滑期 filters; the time
   const lane5 = elements(tree, e => e.type?.name === "Swimlanes" && e.props.label === "各项目下一节点时间")[0].props.lanes.find(lane => lane.label === "合成项目 5");
   assert.deepEqual(lane5.items.map(item => item.title), ["基线"]);
   // Clicking 已滑期 narrows rows and every chart to the slipped projects only.
-  elements(tree, e => e.type === "button" && e.props.title?.startsWith("滑期节点"))[0].props.onClick(); tree = component.render(); html = markup(tree);
+  elements(tree, e => e.type === "button" && e.props.title?.startsWith("延期节点"))[0].props.onClick(); tree = component.render(); html = markup(tree);
   assert.equal(elements(tree, e => e.type?.name === "Row").length, 2); assert.doesNotMatch(html, /合成项目 5/);
   assert.match(markup(legend("正常")[0]), /<b>0<\/b>/);
 });
@@ -187,7 +187,15 @@ test("cockpit hides prior rows synchronously on identity change and refuses malf
   component.setProps({ principalId: id(11) }); assert.doesNotMatch(markup(component.render()), /合成项目 3/);
   assert.throws(() => lib.parseCockpit(cockpit([row(3, "normal"), row(3, "normal")])), /无法核对/);
   assert.throws(() => lib.parseCockpit({ ...cockpit([]), version: "other" }), /无法核对/);
-  assert.equal(lib.slipText({ state: "late", reason: "预测晚于基线" }), "已滑期 · 预测晚于基线");
+  assert.equal(lib.slipText({ state: "late", reason: "预测晚于基线" }), "延期 · 预测晚于基线");
+  // D848: summary numbers count projects under the current filters, as a click would show.
+  const mini = (id, category, extra) => ({ project: { id, set: null, category: { id: category }, owner: { id: "o" } }, next_node: { slip: { state: "on_track" } }, health: { state: "normal" }, ...extra });
+  const rows = [mini("a", "c1", { resource_conflict: true, agent_exceptions: 4 }), mini("b", "c2", { resource_conflict: true, status_update_missing: true }), mini("c", "c2", {})];
+  assert.deepEqual(lib.summaryCounts(rows, { ...lib.emptyView, category: "c2" }), { active: 2, my_decisions: 0, missing_updates: 1, resource_conflicts: 1, agent_exceptions: 0 });
+  assert.deepEqual(lib.summaryCounts(rows, { ...lib.emptyView, focus: "missing_updates" }), { active: 3, my_decisions: 0, missing_updates: 1, resource_conflicts: 2, agent_exceptions: 1 });
+  // D848: the server label carries the same day count as 较基线延期.
+  assert.equal(lib.slipText({ state: "late", reason: "预测晚于基线", days: 3, label: "延期 3 天" }), "延期 3 天 · 预测晚于基线");
+  assert.equal(lib.slipText({ state: "done", reason: "节点已有具名阶段决定", days: 2, label: "已完成，比基线晚 2 天" }), "已完成，比基线晚 2 天");
   assert.equal(lib.dateText(null), "未知"); assert.equal(lib.dateText("2026-11-09"), "11月09日");
 });
 

@@ -58,7 +58,7 @@ export const stateNames: Record<NoteState, string> = {
 export const stanceNames: Record<Stance, string> = { supports: "支持", opposes: "反对", context: "背景" };
 export const relationNames: Record<RelationType, string> = { conflicts: "冲突", duplicates: "重复" };
 const sourceNames: Record<SourceType, string> = { run: "对话", discussion: "讨论", receipt: "办理记录", original: "原件", business_object: "业务对象" };
-const objectNames: Record<SourceKind, string> = { category: "品类", product: "产品", proposal: "提案", project: "项目", proposal_decision: "G0 决定" };
+const objectNames: Record<SourceKind, string> = { category: "品类", product: "产品", proposal: "立项书", project: "项目", proposal_decision: "立项决定" };
 
 export function evidenceLabel(link: Pick<EvidenceLink, "source_type" | "source_kind" | "readable" | "title" | "updated">) {
   const kind = link.source_type === "business_object" && link.source_kind ? objectNames[link.source_kind] : sourceNames[link.source_type];
@@ -82,7 +82,7 @@ export const resolutionNames: Record<Resolution, string> = { merge: "合并到�
 
 export function scopeLabel(scope: Pick<Scope, "kind" | "title" | "readable">) {
   if (scope.kind === "global") return "全局";
-  const kind = ({ category: "品类", product: "产品", proposal: "提案", project: "项目" } as Record<string, string>)[scope.kind] ?? "范围";
+  const kind = ({ category: "品类", product: "产品", proposal: "立项书", project: "项目" } as Record<string, string>)[scope.kind] ?? "范围";
   return scope.readable === false || !scope.title ? `${kind}（当前不可读）` : `${kind} · ${scope.title}`;
 }
 

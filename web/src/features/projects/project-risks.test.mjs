@@ -17,7 +17,7 @@ function load(filename) { if (filename.endsWith(".css")) return { __esModule: tr
 const { ProjectRisks } = load(path.join(directory, "project-risks.tsx")), { riskStorageKey } = load(path.join(root, "src/features/projects/lib/project-risks.ts"));
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const scope = { categoryId: id(1), productId: id(2), projectId: id(3), principalId: id(4) }, source = { kind: "artifact", id: id(5), revision: 1, position: "line:1;quote_sha256:" + "a".repeat(64) }, at = "2030-10-17T12:00:00Z";
-function view() { return { project: { id: scope.projectId, revision: 1, name: "实际合成项目", owner_id: id(8), visibility: "category" }, product_revision: 3, members: [{ id: scope.principalId, name: "原跟进人", can_write: true }], as_of: at, risks: [{ id: id(6), decision_id: id(7), title: "固定 G0 原风险", note: "原事项待内部跟进", responsible_id: scope.principalId, due_date: "2030-10-17", source: { kind: "question", id: id(9) }, state: "open", current: null, summary: null, can_record: true, blocked: null, history: [], task: { id: id(10), revision: 6, state: "completed" } }] }; }
+function view() { return { project: { id: scope.projectId, revision: 1, name: "实际合成项目", owner_id: id(8), visibility: "category" }, product_revision: 3, members: [{ id: scope.principalId, name: "原跟进人", can_write: true }], as_of: at, risks: [{ id: id(6), decision_id: id(7), title: "固定立项原风险", note: "原事项待内部跟进", responsible_id: scope.principalId, due_date: "2030-10-17", source: { kind: "question", id: id(9) }, state: "open", current: null, summary: null, can_record: true, blocked: null, history: [], task: { id: id(10), revision: 6, state: "completed" } }] }; }
 const nodes = (tree, predicate) => !tree || typeof tree !== "object" ? [] : Array.isArray(tree) ? tree.flatMap(value => nodes(value, predicate)) : [...(predicate(tree) ? [tree] : []), ...nodes(tree.props?.children, predicate)];
 const words = tree => typeof tree === "string" ? tree : Array.isArray(tree) ? tree.map(words).join("") : tree && typeof tree === "object" ? words(tree.props?.children) : "";
 const tick = () => new Promise(resolve => setImmediate(resolve));
@@ -33,7 +33,7 @@ async function click(env, label) { const node = nodes(env.tree(), value => words
 async function pickSources(env, list) { const picker = nodes(env.tree(), node => typeof node.props?.onChange === "function" && Array.isArray(node.props?.value) && node.props?.api !== undefined)[0]; assert.ok(picker, "source picker"); picker.props.onChange(list); await env.flush(); }
 async function fill(env, label, value) { const parent = nodes(env.tree(), node => node.type === "label" && words(node).startsWith(label))[0]; assert.ok(parent, label); const input = nodes(parent, node => ["input", "textarea", "select"].includes(node.type))[0]; input.props.onChange({ target: { value } }); await env.flush(); }
 async function ready(env, value = view()) { env.respond(env.pending("/risks?"), value); await env.flush(); }
-async function draft(env) { await click(env, "关闭跟进"); await fill(env, "关闭结果与依据", "已核对实际原件，本条内部跟进已结束"); await fill(env, "理由", "本人按原 G0 事项核对登记"); await pickSources(env, [source]); }
+async function draft(env) { await click(env, "关闭跟进"); await fill(env, "关闭结果与依据", "已核对实际原件，本条内部跟进已结束"); await fill(env, "理由", "本人按原立项事项核对登记"); await pickSources(env, [source]); }
 async function prepare(env) {
   await draft(env); await click(env, "下一步"); const call = env.pending("/risks/inputs"), command = call.body, review = { before: null, after: { risk_id: command.payload.risk.id, decision_id: command.payload.risk.decision_id, revision: 1, state: "closed", summary: command.payload.summary } };
   env.respond(call, { payload: command.payload, required_source_read_set: command.source_read_set, review }); await env.flush(); const preview = env.pending("/commands/preview"); env.respond(preview, { command: { ...preview.body, payload: { ...preview.body.payload, confirmation_token: "explicit-common-confirmation-substitute" } }, confirmation_token: "explicit-common-confirmation-substitute", expires_at: "2099-01-01T00:00:00Z", review }); await env.flush();
@@ -71,7 +71,7 @@ test("local persistence failure at confirmation preserves the prepared request a
 });
 test("403 hides and removes local private draft and any prepared confirmation", async t => {
   const env = environment(t); await ready(env); await prepare(env); await click(env, "刷新"); env.reject(env.pending("/risks?"), Object.assign(new Error("访问撤销"), { status: 403 })); await env.flush();
-  assert.equal(env.store.has(riskStorageKey(scope)), false); assert.doesNotMatch(env.html(), /固定 G0 原风险|已核对实际原件|确认本条风险跟进登记/); assert.match(env.html(), /本机草稿已清除/);
+  assert.equal(env.store.has(riskStorageKey(scope)), false); assert.doesNotMatch(env.html(), /固定立项原风险|已核对实际原件|确认本条风险跟进登记/); assert.match(env.html(), /本机草稿已清除/);
 });
 test("scope and identity changes dispose old material callbacks without preview or save", async t => {
   const env = environment(t); await ready(env); await draft(env); await click(env, "下一步"); const input = env.pending("/risks/inputs"); env.setProps({ scope: { ...scope, projectId: id(99), principalId: id(98) } }); await env.flush(); env.respond(input, { payload: input.body.payload, required_source_read_set: input.body.source_read_set, review: {} }); await env.flush();

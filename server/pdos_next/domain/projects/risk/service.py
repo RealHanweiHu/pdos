@@ -61,7 +61,7 @@ def validate(s, ctx, command, product, payload):
     )
     require(
         previous is None or previous.g0_decision_id == payload.risk.decision_id,
-        "风险跟进与原 G0 决定不一致。",
+        "风险跟进与原立项决定不一致。",
         "INTEGRITY_MISMATCH",
     )
     refs = sorted(set(payload.sources), key=lambda ref: (str(ref.id), ref.revision, ref.position))

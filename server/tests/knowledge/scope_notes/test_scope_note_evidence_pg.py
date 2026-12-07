@@ -56,7 +56,7 @@ def test_sources_link_and_history_show_each_link_as_the_reader_may_see_it(setup)
     kinds = {option["source_kind"] for option in listed["formal"]}
     assert kinds == {"project", "product", "category", "proposal_decision"}
     decision = next(o for o in listed["formal"] if o["source_kind"] == "proposal_decision")
-    assert decision["title"].endswith("的 G0 决定") and decision["type_label"] == "G0 决定"
+    assert decision["title"].endswith("的立项决定") and decision["type_label"] == "立项决定"
     assert [o["source_id"] for o in by_type["run"]] == [str(run_id)]
     assert by_type["run"][0]["title"].endswith("整理样件约定")
     assert str(material) in {o["source_id"] for o in by_type["original"]}
@@ -90,7 +90,7 @@ def test_sources_link_and_history_show_each_link_as_the_reader_may_see_it(setup)
     assert links["run"]["locator"] == {"where": "第 2 轮"}
     assert links["original"]["title"] == "样件编号规则说明" and links["original"]["has_quote"]
     assert links["original"]["stance_label"] == "支持" and links["receipt"]["stance_label"] == "背景"
-    assert links["business_object"]["type_label"] == "G0 决定"
+    assert links["business_object"]["type_label"] == "立项决定"
     assert "样件编号按项目-批次-序号" not in json.dumps(history["note"]["evidence"],
                                                      ensure_ascii=False)
     assert [v["action"] for v in history["versions"]] == ["add_evidence", "create"]

@@ -156,7 +156,7 @@ test("proposal adoption on a later page restores the proposal link from its actu
  storage.clear(); const p = pagedRecovery("adopted", "proposal.create"), c = session(p.api);
  try {
   await c.settle(); await c.click("查看更多");
-  assert.match(c.text(), /立项提案已保存/);
+  assert.match(c.text(), /立项书已保存/);
   assert.ok(nodes(c.render(), node => node.props?.href === `/categories/${category}/proposals/${snapshot}`).length > 0);
   assert.equal(storage.size, 0); assert.equal(p.writes.length, 0); assert.equal(p.previews.length, 0);
  } finally { c.unmount(); }

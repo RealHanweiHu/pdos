@@ -51,7 +51,7 @@ test("普通成员：没有产品管理权、不在项目里，就没有任何�
   assert.deepEqual(nav(noSignals), ["我的工作", "收件箱", "小Pai", "项目", "项目集", "知识", "设置"]);
 });
 
-test("产品经理：只在本人有产品管理权的品类里出现新建立项提案", () => {
+test("产品经理：只在本人有产品管理权的品类里出现新建立项书", () => {
   const signals = { productManagement: pm(categoryA), project: null };
   assert.deepEqual(ops(signals), ["category.create", "proposal.create"]);
   const proposals = creates(signals).filter(command => command.operation === "proposal.create");
@@ -61,7 +61,7 @@ test("产品经理：只在本人有产品管理权的品类里出现新建立�
   assert.equal(target.get("focus"), "proposals");
   assert.equal(target.get("create"), "proposal");
   assert.ok(!paletteCommands(signals).some(command => command.href.includes(categoryB)));
-  assert.ok(nav(signals).includes("品类") && nav(signals).includes("立项提案"));
+  assert.ok(nav(signals).includes("品类") && nav(signals).includes("立项书"));
 });
 
 test("项目成员：只有服务器读回本人可写时才出现新建任务与写项目周报", () => {
@@ -97,7 +97,7 @@ test("输入完整编号只做定位，不附带任何命令；其余按关键�
   assert.deepEqual(filterCommands(all, project), []);
   assert.deepEqual(filterCommands(all, project.toUpperCase()), []);
   assert.equal(filterCommands(all, "  ").length, all.length);
-  assert.deepEqual(filterCommands(all, "提案").map(command => command.label), ["新建立项提案 · 品类1", "立项提案"]);
+  assert.deepEqual(filterCommands(all, "立项书").map(command => command.label), ["新建立项书 · 品类1", "立项书"]);
   assert.deepEqual(filterCommands(all, "新建 任务").map(command => command.operation), ["work.task.create"]);
 });
 
@@ -114,12 +114,12 @@ test("local preview setup includes category creation without proposal commands",
   const items = plain(exported.paletteCommands(noSignals, true));
   assert.ok(items.some(item => item.id === "go:category"));
   assert.equal(items.find(item => item.operation === "category.create")?.href, "?area=pai&guide=category");
-  assert.ok(!items.some(item => item.label.includes("提案")));
+  assert.ok(!items.some(item => item.label.includes("立项书")));
 });
 
 test("P243: 0 品类产品经理岗位可进入品类页并自行创建品类", () => {
   const items = plain(exported.paletteCommands(noSignals, false, true));
   assert.ok(items.some(item => item.id === "go:category"));
   assert.equal(items.find(item => item.operation === "category.create")?.href, "?area=category&create=category");
-  assert.ok(!items.some(item => item.label.includes("提案")));
+  assert.ok(!items.some(item => item.label.includes("立项书")));
 });

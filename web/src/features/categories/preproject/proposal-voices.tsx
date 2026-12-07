@@ -58,10 +58,10 @@ function ScopedProposalVoices({ categoryId, proposalId, document, reader = readP
   useEffect(() => {
     const controller = new AbortController(), own = ++generation.current;
     void (async () => {
-      if (proposal_id !== proposalId) throw new Error("当前提案身份不一致，请刷新文档后重新读取声音。");
+      if (proposal_id !== proposalId) throw new Error("当前立项书身份不一致，请刷新文档后重新读取声音。");
       const value = await reader(proposalVoicesPath(categoryId, proposalId), controller.signal);
       if (controller.signal.aborted || generation.current !== own) return;
-      if (!isProposalVoicesResponse(value, categoryId, { proposal_id, revision, document_digest, submission_id, document_mode })) throw new Error("声音结果与当前提案文档不一致，或资料不完整，请刷新后重试。");
+      if (!isProposalVoicesResponse(value, categoryId, { proposal_id, revision, document_digest, submission_id, document_mode })) throw new Error("声音结果与当前立项书文档不一致，或资料不完整，请刷新后重试。");
       setData(value); setError("");
     })().catch(failure => { if (!controller.signal.aborted && generation.current === own) { setData(null); setError((failure as Error).message); } });
     return () => controller.abort();
@@ -70,7 +70,7 @@ function ScopedProposalVoices({ categoryId, proposalId, document, reader = readP
 
   return <section className={styles.panel} aria-label="本案用户声音">
     <header className={styles.header}><h2>本案引用的用户声音</h2><span>{data ? `${data.counts.entries} 条可读${data.counts.unavailable_entries ? ` · ${data.counts.unavailable_entries} 条引用无法核对` : ""}` : "固定声音引用与关联条目"}</span><a href={`/?area=category&category=${categoryId}`}>到品类管理用户声音 →</a><Button type="button" size="icon-xs" variant="ghost" onClick={refresh} aria-label="刷新本案声音" title="刷新"><ArrowClockwise size={12} aria-hidden="true"/></Button></header>
-    {error ? <div className={styles.notice} role="alert"><p>{error}</p><Button type="button" size="xs" variant="outline" onClick={refresh}>重新读取本案声音</Button></div> : !data ? <p className={styles.notice} role="status">正在读取当前提案明确引用的声音…</p> : <>
+    {error ? <div className={styles.notice} role="alert"><p>{error}</p><Button type="button" size="xs" variant="outline" onClick={refresh}>重新读取本案声音</Button></div> : !data ? <p className={styles.notice} role="status">正在读取当前立项书明确引用的声音…</p> : <>
       {["frozen", "submission"].includes(data.document.document_mode) && <p className={styles.document}>提交时的版本 · 第 {data.document.revision} 版</p>}
       {data.entries.length > 0 && <div className={styles.grid}>{data.entries.map(entry => <Voice key={`${entry.knowledge_id}:${entry.version}`} entry={entry}/>)}</div>}
       {data.entries.length === 0 && <p className={styles.notice}>{data.unavailable.length > 0 ? "未取得可读的声音记录；部分知识引用当前无法核对。" : "本案没有明确的声音引用。"}</p>}

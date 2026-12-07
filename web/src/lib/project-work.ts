@@ -84,7 +84,7 @@ export function workSemantic(operation: WorkOperation, payload: Record<string, u
   if (instant(result.actual_at)) result.actual_at = normalizeInstant(result.actual_at);
   return result;
 }
-export function parseWorkSources(raw: string, required = true): WorkSource[] { let value: unknown; try { value = JSON.parse(raw); } catch { throw new Error("请提供有效的来源引用 JSON。"); } if (!sources(value, required)) throw new Error(required ? "须引用至少一条已登记原件的准确版本和位置。" : "来源须是已登记原件的准确版本和位置；G0 固定事项另由服务器核对。"); return value; }
+export function parseWorkSources(raw: string, required = true): WorkSource[] { let value: unknown; try { value = JSON.parse(raw); } catch { throw new Error("请提供有效的来源引用 JSON。"); } if (!sources(value, required)) throw new Error(required ? "须引用至少一条已登记原件的准确版本和位置。" : "来源须是已登记原件的准确版本和位置；立项固定事项另由服务器核对。"); return value; }
 export function parseWorkPayload(raw: unknown, operation: WorkOperation, scope: WorkScope, actualTask?: WorkTask): WorkPayload { return parsePayload(raw, operation, scope, actualTask); }
 function parsePayload(raw: unknown, operation: WorkOperation, scope: WorkScope, actualTask?: WorkTask, restoring = false): WorkPayload {
   void actualTask; void restoring;

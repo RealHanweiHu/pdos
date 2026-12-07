@@ -65,7 +65,7 @@ def test_weekly_page_agrees_with_the_cockpit_and_counts_this_week_s_issues(setup
     assert [item["id"] for item in page["over_cost"]] == [str(created.project_id)]
     assert page["headline"]["issues_opened"] == 2 and page["headline"]["over_cost"] == 1
     assert page["headline"]["projects"] == len(board["items"])
-    assert f"成本超目标 1 个：{line['name']} 高出 2.70 CNY。" in page["text"]
+    assert f"成本超目标 1 个：{line['name']} 单件成本高出 2.70 CNY。" in page["text"]
     assert f"（{line['name']} 新开 2）。" in page["text"]
 
     post({"kind": "close", "issue_id": issue["id"], "resolution": "样件已复核",

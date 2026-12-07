@@ -10,8 +10,9 @@ export type MatrixBand = { id: string; lower: string | null; upper: string | nul
 export type MatrixCell = { band_id: string; status: "observed" | "no_readable_observations"; products: MatrixPlacement[]; competitors: MatrixPlacement[]; counts: { products: number; competitors: number } };
 export type CategoryMatrixResponse = {
   version: "category-matrix/v1"; category_id: string; as_of: string | null;
-  display: { breaks: string[]; bands: MatrixBand[]; semantics: "read_only_distribution" };
-  groups: { id: string; basis: MatrixBasis; rows: { segment: MatrixSegment; cells: MatrixCell[] }[] }[];
+  display: { breaks: string[]; breaks_currency?: string; bands: MatrixBand[]; semantics: "read_only_distribution" };
+  /** D848: each price basis carries its own bands; a currency other than breaks_currency is split into thirds of its own prices. */
+  groups: { id: string; basis: MatrixBasis; breaks?: string[]; bands?: MatrixBand[]; breaks_rule?: "requested" | "own_thirds"; rows: { segment: MatrixSegment; cells: MatrixCell[] }[] }[];
   unplaced: (MatrixPlacement & { fixed_segment: MatrixSegment | null; reasons: string[] })[];
   coverage: { visible_products: number; visible_competitors: number; placed_subjects: number; unplaced_subjects: number; partially_placed_subjects: number; placements: number; price_observations: number; reason_counts: Record<string, number> };
   limitations: string[];
@@ -56,18 +57,24 @@ export function isCategoryMatrixResponse(value: unknown, categoryId: string, req
   if (!object(value) || value.version !== "category-matrix/v1" || value.category_id !== categoryId || !nullableString(value.as_of) || !object(value.display)
     || value.display.semantics !== "read_only_distribution" || !strings(value.display.breaks) || value.display.breaks.length !== requestedBreaks.length
     || !value.display.breaks.every((entry, index) => decimal(entry) === decimal(requestedBreaks[index])) || !Array.isArray(value.display.bands)) return false;
+  const validBands = (list: unknown): list is Record<string, unknown>[] => Array.isArray(list) && list.length > 0 && list.every(band => object(band) && typeof band.id === "string" && nullableString(band.lower) && nullableString(band.upper) && typeof band.lower_inclusive === "boolean" && band.upper_inclusive === false)
+    && new Set(list.map(band => (band as Record<string, unknown>).id)).size === list.length;
   const bands = value.display.bands;
-  if (bands.length !== requestedBreaks.length + 1 || !bands.every(band => object(band) && typeof band.id === "string" && nullableString(band.lower) && nullableString(band.upper) && typeof band.lower_inclusive === "boolean" && band.upper_inclusive === false)) return false;
-  const ids = new Set(bands.map(band => (band as Record<string, unknown>).id));
-  if (ids.size !== bands.length || !Array.isArray(value.groups) || !value.groups.every(group =>
-    object(group) && typeof group.id === "string" && basis(group.basis) && Array.isArray(group.rows) && group.rows.every(row =>
-      object(row) && segment(row.segment) && Array.isArray(row.cells) && row.cells.length === bands.length
-      && new Set(row.cells.map(cell => object(cell) ? cell.band_id : null)).size === bands.length
+  if (bands.length !== requestedBreaks.length + 1 || !validBands(bands)) return false;
+  if (!Array.isArray(value.groups) || !value.groups.every(group => {
+    if (!object(group)) return false;
+    const own = group.bands === undefined ? bands : group.bands;
+    if (!validBands(own)) return false;
+    const ids = new Set(own.map(band => band.id));
+    return typeof group.id === "string" && basis(group.basis) && Array.isArray(group.rows) && group.rows.every(row =>
+      object(row) && segment(row.segment) && Array.isArray(row.cells) && row.cells.length === own.length
+      && new Set(row.cells.map(cell => object(cell) ? cell.band_id : null)).size === own.length
       && row.cells.every(cell => object(cell) && ids.has(cell.band_id)
         && ["observed", "no_readable_observations"].includes(String(cell.status))
         && Array.isArray(cell.products) && cell.products.every(item => placement(item) && item.subject.type === "product")
         && Array.isArray(cell.competitors) && cell.competitors.every(item => placement(item) && item.subject.type === "competitor")
-        && object(cell.counts) && count(cell.counts.products) && count(cell.counts.competitors))))) return false;
+        && object(cell.counts) && count(cell.counts.products) && count(cell.counts.competitors)));
+  })) return false;
   return Array.isArray(value.unplaced) && value.unplaced.every(item => placement(item) && (item.fixed_segment === null || segment(item.fixed_segment)) && strings(item.reasons))
     && object(value.coverage) && ["visible_products", "visible_competitors", "placed_subjects", "unplaced_subjects", "partially_placed_subjects", "placements", "price_observations"].every(key => count(value.coverage && (value.coverage as Record<string, unknown>)[key]))
     && object(value.coverage.reason_counts) && Object.values(value.coverage.reason_counts).every(count) && strings(value.limitations);

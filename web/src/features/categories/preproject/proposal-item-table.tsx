@@ -191,7 +191,7 @@ function QuestionRow({ item: currentItem, index, people, editable, busy, mutate,
         <input data-question-input="" className={styles.questionInput} aria-label={`问题内容 ${index + 1}`} disabled={locked} value={String(content.question ?? "")} placeholder="填写问题" title={String(content.question ?? "")} onChange={event => change("question", event.target.value)} />
         <div className={styles.questionFields}>
         <select aria-label={`问题负责人 ${index + 1}`} aria-describedby={ownerUnreadable ? `question-owner-note-${currentItem.item_id}` : undefined} disabled={locked} value={String(content.owner_id ?? "")} onChange={event => change("owner_id", event.target.value)}>
-          {!eligible.some(person => person.id === content.owner_id) && <option value={String(content.owner_id ?? "")}>{ownerUnreadable ? `${owner}（不能读此提案）` : "未取得姓名"}</option>}
+          {!eligible.some(person => person.id === content.owner_id) && <option value={String(content.owner_id ?? "")}>{ownerUnreadable ? `${owner}（不能读此立项书）` : "未取得姓名"}</option>}
           {eligible.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}
         </select>
         <input type="date" aria-label={`问题期限 ${index + 1}`} required disabled={locked} value={String(content.due_date ?? "")} onChange={event => change("due_date", event.target.value)} />
@@ -205,7 +205,7 @@ function QuestionRow({ item: currentItem, index, people, editable, busy, mutate,
           </>
         )}
         </div>
-        {ownerUnreadable && <small id={`question-owner-note-${currentItem.item_id}`} className={styles.cellNote}>该负责人不能读此提案，改派前先共享提案或另选负责人。</small>}
+        {ownerUnreadable && <small id={`question-owner-note-${currentItem.item_id}`} className={styles.cellNote}>该负责人不能读此立项书，改派前先共享立项书或另选负责人。</small>}
         {(stale || reassigning || item.origin === "ai_draft") && <small className={styles.cellNote}>{stale ? "版本已更新，草稿已保留；撤销后重新编辑。" : reassigning ? "问题、负责人或期限有变化，需核对一次责任安排。" : "AI 起草"}</small>}
       </div>
         <div className={styles.rowTools}>
@@ -295,7 +295,7 @@ function QuestionTable(props: Props) {
                       <input type="date" aria-label={`新问题期限 ${index + 1}`} required disabled={busy} value={row.due_date} onChange={event => updateNew(row.key, { due_date: event.target.value })} />
                       <span className={styles.cellNote}>待答复</span>
                     </div>
-                    <small className={styles.cellNote}>新增问题，确认后登记负责人与期限{hidden > 0 ? `；只列能读此提案的 ${eligible.length} 人` : ""}</small>
+                    <small className={styles.cellNote}>新增问题，确认后登记负责人与期限{hidden > 0 ? `；只列能读此立项书的 ${eligible.length} 人` : ""}</small>
                   </div>
                   <div className={styles.rowTools}>
                     <Button size="icon" variant="ghost" disabled={busy || !row.question.trim() || !row.owner_id || !row.due_date} aria-label={`核对新增问题 ${index + 1}`} title="核对新增问题" onClick={() => onCreateQuestion?.(row)}><Check size={14} /></Button>
@@ -306,7 +306,7 @@ function QuestionTable(props: Props) {
         </ul>
       )}
       {editable && (items.length > 0 || newQuestions.length > 0) && (
-        <p className={styles.note}>状态与答复随「保存修订」保存；新增问题或改问题、负责人、期限，要另外核对一次责任安排，原记录保留。{hidden > 0 && ` 负责人只列能读此提案的人，另有 ${hidden} 位品类成员要先共享提案才能指定。`}</p>
+        <p className={styles.note}>状态与答复随「保存修订」保存；新增问题或改问题、负责人、期限，要另外核对一次责任安排，原记录保留。{hidden > 0 && ` 负责人只列能读此立项书的人，另有 ${hidden} 位品类成员要先共享立项书才能指定。`}</p>
       )}
       {!items.length && !newQuestions.length && (
         <p className={styles.empty}>{canAdd ? "要问客户或专家的事记在这里，带负责人和期限。" : "还没有待决问题。"}</p>

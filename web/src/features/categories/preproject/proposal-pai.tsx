@@ -15,8 +15,8 @@ export function ProposalPai({ categoryId, proposalId, principalId, proposalTitle
 }) {
   const [compose, setCompose] = useState(false);
   const transport = useMemo(() => categoryTransport(categoryId, browserApi), [categoryId]);
-  return <section className={styles.pai} aria-label="当前提案的小Pai">
-    {<div className={styles.paiBody}><Xiaopai headerActions={onClose && <Button size="icon" variant="ghost" aria-label="关闭提案小Pai" onClick={onClose}><X/></Button>} key={`${principalId}:${categoryId}:${proposalId}`} api={transport}
+  return <section className={styles.pai} aria-label="当前立项书的小Pai">
+    {<div className={styles.paiBody}><Xiaopai headerActions={onClose && <Button size="icon" variant="ghost" aria-label="关闭立项书小Pai" onClick={onClose}><X/></Button>} key={`${principalId}:${categoryId}:${proposalId}`} api={transport}
       categoryId={categoryId} principalId={principalId} proposalId={proposalId} proposalTitle={proposalTitle}
       materialContext={materialContext} productId="" sources={[]} composeOpen={compose} onComposeChange={setCompose} /></div>}
   </section>;

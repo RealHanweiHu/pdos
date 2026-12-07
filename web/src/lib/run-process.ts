@@ -45,7 +45,7 @@ export function actionLabel(tool: string | null): string {
 }
 const toolSubjects: Record<string, string> = {
   work: "项目计划与任务", project: "项目信息", my_work: "我的工作", build: "试制轮次", quality: "问题记录", change: "变更记录",
-  proposal: "提案", product: "产品定义", verification: "验证资料", test: "测试记录", supply: "物料与供方资料", cost: "成本资料",
+  proposal: "立项书", product: "产品定义", verification: "验证资料", test: "测试记录", supply: "物料与供方资料", cost: "成本资料",
   field: "现场反馈", release: "发布资料", knowledge: "知识库", npi: "NPI 资料", engineering: "工程配置", customer: "客户资料",
   evidence: "已绑定的资料", assistant: "公司资料", memory: "个人记忆", dingtalk: "钉钉里的信息", platform: "工作区设置", workspace: "工作区资料",
   analysis: "分析数据", scope_note: "范围备注", result: "已有结果",
@@ -76,7 +76,7 @@ export function processStepLabel(step: ProcessStep): string {
 }
 export function contextIssueLabel(issue: ContextIssue): string {
   const root = issue.field.split("/")[1];
-  const field = ({ goal: "本次目标", sources: "绑定来源", category: "品类资料", product: "型号资料", proposal: "当前提案", conversation: "原工作记忆" } as Record<string,string>)[root] ?? "扩展资料";
+  const field = ({ goal: "本次目标", sources: "绑定来源", category: "品类资料", product: "型号资料", proposal: "当前立项书", conversation: "原工作记忆" } as Record<string,string>)[root] ?? "扩展资料";
   return `${field}：${issue.reason === "outside_skill_context_schema" ? "当前方法未声明使用这一字段，未提供给模型" : issue.reason === "context_required" ? "必要字段尚未提供" : "字段格式与当前方法的资料合同不符"}`;
 }
 export function processAge(value: RunProcessData, localSeconds = 0): string {
@@ -129,9 +129,9 @@ const conversationActions: Record<string, string> = {
   "assistant.read": "阅读检索结果", "project.read": "读取项目信息",
   "category.read": "读取品类资料", "category.list": "查看可访问品类",
   "category.parameters.list": "读取规格字典", "category.competitors.list": "读取竞品记录",
-  "category.knowledge.list": "读取品类知识", "proposal.read": "读取提案",
-  "proposal.items.read": "读取提案条目", "proposal.create": "准备立项提案",
-  "proposal.item.patch": "准备提案修订", "evidence.search": "检索已绑定资料",
+  "category.knowledge.list": "读取品类知识", "proposal.read": "读取立项书",
+  "proposal.items.read": "读取立项书条目", "proposal.create": "准备立项书",
+  "proposal.item.patch": "准备立项书修订", "evidence.search": "检索已绑定资料",
   "evidence.artifact.read": "读取选定资料", "research.search": "搜索公开资料",
   "category.create": "起草品类草案", "conversation.history": "回看之前的对话",
   "research.fanout": "分项调研公开资料", "research.read": "阅读公开页面", "skill.load": "加载技能",
@@ -153,8 +153,8 @@ const facadeKindActions: Record<string, string> = {
   category_parameters: "读取规格字典",
   category_competitors: "读取竞品记录",
   category_knowledge: "读取品类知识",
-  proposal: "读取立项提案",
-  proposal_items: "读取提案条目",
+  proposal: "读取立项书",
+  proposal_items: "读取立项书条目",
   product_baseline: "读取产品定义基线",
   project: "读取项目信息",
   project_status: "读取项目状态",

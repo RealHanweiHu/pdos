@@ -113,7 +113,7 @@ export function candidateHumanEdits(
     source_refs: row.source_refs,
   });
   if (command.operation === "proposal.create") {
-    if (!title.trim()) throw new Error("请填写提案名称。");
+    if (!title.trim()) throw new Error("请填写立项书名称。");
     return {
       title: title.trim(),
       brief,

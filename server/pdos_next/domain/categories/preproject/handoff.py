@@ -25,7 +25,7 @@ def read(session, ctx, proposal_id):
         .limit(1)
     )
     if not decision or decision.outcome != "approved":
-        fail("VERSION_CONFLICT", "g0_not_approved", "当前提案尚无已批准的立项结果。")
+        fail("VERSION_CONFLICT", "g0_not_approved", "当前立项书尚无已批准的立项结果。")
     if any(
         value is None
         for value in (

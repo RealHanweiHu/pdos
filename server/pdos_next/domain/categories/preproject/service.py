@@ -228,7 +228,7 @@ def _check_items(s, ctx, candidate_items, *, question_owners=None):
                 fail(
                     "VALIDATION_FAILED",
                     "assignee_not_audience",
-                    "私有草稿的问题先由提案负责人承接。",
+                    "私有草稿的问题先由立项书负责人承接。",
                 )
 
 
@@ -280,12 +280,12 @@ def _submittable(s, ctx, payload):
         s.get(ProposalSubmission, row.current_submission_id) if row.current_submission_id else None
     )
     if row.status != "in_review" or current is None:
-        fail("VERSION_CONFLICT", "proposal_locked", "此提案已锁定；退回后可继续编辑。")
+        fail("VERSION_CONFLICT", "proposal_locked", "此立项书已锁定；退回后可继续编辑。")
     if current.reviewer_id == payload.reviewer_id:
         fail(
             "VALIDATION_FAILED",
             "same_reviewer",
-            "此提案已提交给这位评审人；更换评审人时请选另一位。",
+            "此立项书已提交给这位评审人；更换评审人时请选另一位。",
         )
     return row
 
@@ -319,7 +319,7 @@ def validate(s, ctx, command, scope, payload):
                     fail(
                         "FORBIDDEN_SCOPE",
                         "claim_proposal_mismatch",
-                        "私有事实只能用于所在提案。",
+                        "私有事实只能用于所在立项书。",
                         403,
                     )
 
@@ -365,7 +365,7 @@ def validate(s, ctx, command, scope, payload):
     if not isinstance(payload, ItemPatch) and (
         payload.expected_revision != row.revision or command.expected_revision != row.revision
     ):
-        fail("VERSION_CONFLICT", "proposal_revision_moved", "提案版本已变化。")
+        fail("VERSION_CONFLICT", "proposal_revision_moved", "立项书版本已变化。")
     if isinstance(payload, ItemPatch):
         ids = [op.item_id for op in payload.ops if op.item_id]
         if len(ids) != len(set(ids)):
@@ -441,12 +441,14 @@ def validate(s, ctx, command, scope, payload):
         audience = audience_members(s, row, {payload.owner_id})
         if payload.owner_id not in audience:
             fail(
-                "VALIDATION_FAILED", "assignee_not_audience", "G0 前的问题负责人须能读此私有提案。"
+                "VALIDATION_FAILED",
+                "assignee_not_audience",
+                "立项前的问题负责人须能读此私有立项书。",
             )
         current = {UUID(item["item_id"]): item for item in items(s, row)}
         valid_ids = set(current)
         if set(payload.related_item_ids) - valid_ids:
-            fail("VALIDATION_FAILED", "related_item_not_found", "关联条目须在本提案内。")
+            fail("VALIDATION_FAILED", "related_item_not_found", "关联条目须在本立项书内。")
         if payload.supersedes_item_id and payload.supersedes_item_id not in valid_ids:
             fail("NOT_FOUND", "question_not_found", "被改派的问题不存在。", 404)
         if payload.supersedes_item_id and current[payload.supersedes_item_id]["kind"] != "question":
@@ -455,7 +457,7 @@ def validate(s, ctx, command, scope, payload):
             fail("VALIDATION_FAILED", "new_question_open", "新增问题初始为待答。")
     elif isinstance(payload, G0Submit):
         if ctx.requester_id != row.owner_id:
-            fail("NAMED_DECISION_REQUIRED", "owner_only", "提案由负责人本人提交评审。", 403)
+            fail("NAMED_DECISION_REQUIRED", "owner_only", "立项书由负责人本人提交评审。", 403)
         from pdos_next.agent.domain_bindings.domain_candidates import g0_submission_event
 
         if event_id := g0_submission_event(s, ctx, command, payload):
@@ -466,7 +468,7 @@ def validate(s, ctx, command, scope, payload):
             fail(
                 "VALIDATION_FAILED",
                 "reviewer_is_owner",
-                "只有本品类产品经理可自主通过提案。",
+                "只有本品类产品经理可自主批准立项。",
             )
         member(s, ctx, payload.reviewer_id, reviewer=True)
         doc = document(s, row)
@@ -500,7 +502,7 @@ def validate(s, ctx, command, scope, payload):
             and not self_review_allowed(s, ctx.tenant_id, ctx.category_id, row.owner_id, lock=True)
         ):
             fail(
-                "NAMED_DECISION_REQUIRED", "reviewer_only", "只有本次具名评审人可作 G0 决定。", 403
+                "NAMED_DECISION_REQUIRED", "reviewer_only", "只有本次具名评审人可作立项决定。", 403
             )
         member(s, ctx, ctx.requester_id, reviewer=True)
         if payload.outcome == "approved":
@@ -616,7 +618,7 @@ def preview_view(s, ctx, command, scope, payload):
                 **payload.groups.model_dump(mode="json"),
                 "items": [item.model_dump(mode="json") for item in initial_items],
             },
-            "effect": "保存私有立项提案；未建型号与项目。",
+            "effect": "保存私有立项书；未建型号与项目。",
         }
         if baseline:
             result["baseline"] = {

@@ -35,9 +35,10 @@ RULES = (
     },
     {
         "id": "cockpit.slip",
-        "version": 2,
-        "text": "节点滑期：关联门禁里程碑的预测最晚完成晚于基线；"
-        "缺少预测或基线时为“未知”。只看当前值，不回溯本周内何时变化。",
+        "version": 3,
+        "text": "节点延期：按日计，关联门禁里程碑的实际完成（没有时用预测最晚完成）比基线晚几天。"
+        "已完成的节点写“已完成”，晚完成的同时写晚几天。"
+        "缺少预测或基线时为“延期未知”。驾驶舱、概览和本周一页都用这一条，只看当前值。",
     },
     {
         "id": "cockpit.actions",
@@ -50,7 +51,7 @@ RULES = (
     {
         "id": "cockpit.due_soon",
         "version": 1,
-        "text": f"未来 {DUE_SOON_DAYS} 天到期：任务截止日期、G0 待办的期限落在今天起 "
+        "text": f"未来 {DUE_SOON_DAYS} 天到期：任务截止日期、立项待办的期限落在今天起 "
         f"{DUE_SOON_DAYS} 天内；任务本身没有期限字段，不以计划预测充当期限。",
     },
     {
@@ -158,21 +159,32 @@ def delay_days(timeline):
 
 
 def slip(timeline):
-    """Compare the bound gate milestone's forecast with its baseline."""
+    """One reading of the next node's lateness, counted in days like ``delay_days`` (D848).
+
+    Before, a forecast a few hours past baseline read "late" while the delay was 0 days,
+    and a node finished late read only "decided". The label is the one every page shows.
+    """
     if not timeline:
-        return {"state": "unknown", "reason": "尚未采用阶段模板或未关联门禁里程碑"}
+        return {"state": "unknown", "reason": "尚未采用阶段模板或未关联门禁里程碑",
+                "days": None, "label": "延期未知"}
+    days = delay_days(timeline)
+    if timeline.get("actual"):
+        label = f"已完成，比基线晚 {days} 天" if days else "已完成"
+        return {"state": "done", "reason": "节点已有具名阶段决定", "days": days, "label": label}
     forecast = aware((timeline.get("forecast") or {}).get("latest_finish"))
     baseline = aware((timeline.get("baseline") or {}).get("latest_finish"))
-    if timeline.get("actual"):
-        return {"state": "done", "reason": "节点已有具名阶段决定"}
     if forecast is None:
-        return {"state": "unknown", "reason": "关联门禁里程碑没有可读预测"}
+        return {"state": "unknown", "reason": "关联门禁里程碑没有可读预测", "days": None,
+                "label": "延期未知"}
     # D853: internal commitments are gone; a node slips against its baseline only.
-    if baseline and forecast > baseline:
-        return {"state": "late", "reason": "预测晚于基线", "against": ["基线"]}
+    if baseline and days:
+        return {"state": "late", "reason": "预测晚于基线", "against": ["基线"],
+                "days": days, "label": f"延期 {days} 天"}
     if baseline is None:
-        return {"state": "unknown", "reason": "没有基线可比较"}
-    return {"state": "on_track", "reason": "预测不晚于基线"}
+        return {"state": "unknown", "reason": "没有基线可比较", "days": None,
+                "label": "延期未知"}
+    return {"state": "on_track", "reason": "预测不晚于基线", "days": days or 0,
+            "label": "按期"}
 
 
 def due_soon(at, value):

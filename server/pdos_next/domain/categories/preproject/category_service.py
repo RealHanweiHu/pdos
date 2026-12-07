@@ -393,7 +393,7 @@ def validate(s, ctx, command, scope, payload):
                 fail(
                     "FORBIDDEN_SCOPE",
                     "private_context_run",
-                    "私有上下文缺少可核对的来源提案。",
+                    "私有上下文缺少可核对的来源立项书。",
                     403,
                 )
             result.source_proposal = proposal(s, ctx, run.proposal_id, lock=True)
@@ -436,13 +436,13 @@ def validate(s, ctx, command, scope, payload):
                 )
         row = result.source_proposal = proposal(s, ctx, payload.source_proposal_id, lock=True)
         if run and run.proposal_id and run.proposal_id != row.id:
-            fail("FORBIDDEN_SCOPE", "proposal_run_mismatch", "去标识候选不属于源提案。", 403)
+            fail("FORBIDDEN_SCOPE", "proposal_run_mismatch", "去标识候选不属于源立项书。", 403)
         if row.revision != payload.source_proposal_revision:
-            fail("VERSION_CONFLICT", "proposal_revision_moved", "源提案版本已变化。")
+            fail("VERSION_CONFLICT", "proposal_revision_moved", "源立项书版本已变化。")
         for ref in payload.source_item_refs:
             item = s.get(ProposalItem, ref.item_id)
             if not item or item.tenant_id != ctx.tenant_id or item.proposal_id != row.id:
-                fail("NOT_FOUND", "source_item_not_found", "源条目不属于提案。", 404)
+                fail("NOT_FOUND", "source_item_not_found", "源条目不属于立项书。", 404)
             if item.current_version != ref.version or item.removed:
                 fail("VERSION_CONFLICT", "source_item_moved", "源条目已变化。")
         result.checks = _private_checks(s, ctx, row, payload.content)

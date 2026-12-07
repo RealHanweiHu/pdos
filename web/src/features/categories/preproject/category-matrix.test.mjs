@@ -110,9 +110,9 @@ test("invalid display inputs retain the last verified read and never issue a req
 test("late results from superseded breaks and a previous category cannot replace current data", async t => {
   const env = environment(t); await env.submit("100, 250"); assert.equal(env.calls.length, 2);
   env.calls[1].resolve(response("category", ["100", "250"])); await env.flush();
-  env.calls[0].resolve(response()); await env.flush(); assert.match(env.html(), /当前分界：100、250/); assert.doesNotMatch(env.html(), /当前分界：150、300/);
+  env.calls[0].resolve(response()); await env.flush(); assert.match(env.html(), /人民币分界：100、250/); assert.doesNotMatch(env.html(), /人民币分界：150、300/);
   env.setCategory("other"); assert.match(env.html(), /正在读取/); assert.doesNotMatch(env.html(), /合成我方/);
-  env.calls[2].resolve(response("other")); await env.flush(); assert.match(env.html(), /当前分界：150、300/); assert.ok(env.calls.every(call => call.body === undefined));
+  env.calls[2].resolve(response("other")); await env.flush(); assert.match(env.html(), /人民币分界：150、300/); assert.ok(env.calls.every(call => call.body === undefined));
 });
 
 test("read failure and mismatched envelopes hide old success, and retry rereads the same authorized path", async t => {
@@ -130,5 +130,5 @@ test("empty readable sets and unknown observations stay distinct", async t => {
   const env = environment(t), data = response(); data.groups = []; data.limitations.push("competitor_segments_missing");
   env.calls[0].resolve(data); await env.flush(); assert.match(env.html(), /还没有同时登记了细分和价格依据的型号或竞品/); assert.match(env.html(), /未登记明确的细分关联/); assert.match(env.html(), /未取得可读的固定立项价格来源/); assert.match(env.html(), /部分竞品尚未关联固定细分/);
   const empty = environment(t), blank = response(); blank.groups = []; blank.unplaced = []; Object.keys(blank.coverage).forEach(key => { if (key !== "reason_counts") blank.coverage[key] = 0; }); blank.coverage.reason_counts = {};
-  empty.calls[0].resolve(blank); await empty.flush(); assert.match(empty.html(), /可见范围内尚无型号或竞品记录/); assert.doesNotMatch(empty.html(), /未放入矩阵的记录/);
+  empty.calls[0].resolve(blank); await empty.flush(); assert.match(empty.html(), /可见范围内尚无型号或竞品记录/); assert.doesNotMatch(empty.html(), /未放入矩阵的价格条目/);
 });

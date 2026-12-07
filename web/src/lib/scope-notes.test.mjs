@@ -62,7 +62,7 @@ test("labels say who confirmed, what 小Pai wrote unverified, and when the autho
 test("evidence links carry only the chosen source, stance, place and quote; unknown choices are dropped", () => {
   const options = [
     { source_type: "run", source_kind: null, source_id: "r1", type_label: "小Pai 运行", title: "2026-11-15 整理样件约定", version: null },
-    { source_type: "business_object", source_kind: "proposal_decision", source_id: "d1", type_label: "G0 决定", title: "提案 的 G0 决定", version: 1 },
+    { source_type: "business_object", source_kind: "proposal_decision", source_id: "d1", type_label: "立项决定", title: "立项书 的立项决定", version: 1 },
   ];
   const payload = plain(lib.evidencePayload({ note_id: "n", revision: 3 }, [
     { key: lib.optionKey(options[0]), stance: "supports", where: " 第 2 轮 ", quote: "" },

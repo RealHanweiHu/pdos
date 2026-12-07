@@ -88,7 +88,7 @@ export function PersonalPreferences({ api = browserApi }: { api?: Api }) {
     <form onSubmit={submit}>
       <fieldset className={styles.rows} disabled={busy}>
         <legend className="sr-only">工作与提醒</legend>
-        <div className={styles.settingRow}><span><strong id="pending-reminders-label">需要我处理的提醒</strong><small>在侧栏「我的工作」旁显示待处理数量。</small></span><label className={styles.toggle}><input type="checkbox" aria-labelledby="pending-reminders-label" checked={draft.pending_reminders} onChange={event => setDraft(old => ({ ...old, pending_reminders: event.target.checked }))}/>{draft.pending_reminders ? "开启" : "关闭"}</label></div>
+        <div className={styles.settingRow}><span><strong id="pending-reminders-label">等我决定、接收或验证的提醒</strong><small>在侧栏「我的工作」旁显示待处理数量。</small></span><label className={styles.toggle}><input type="checkbox" aria-labelledby="pending-reminders-label" checked={draft.pending_reminders} onChange={event => setDraft(old => ({ ...old, pending_reminders: event.target.checked }))}/>{draft.pending_reminders ? "开启" : "关闭"}</label></div>
         <div className={styles.settingRow}><span><strong id="default-home-label">默认首页</strong><small>进入工作区时默认打开的页面。</small></span><select aria-labelledby="default-home-label" value={draft.default_home} onChange={event => setDraft(old => ({ ...old, default_home: event.target.value as Values["default_home"] }))}>{homes.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
       </fieldset>
       <details className="mt-4 rounded-lg border border-border p-3">

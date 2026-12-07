@@ -25,7 +25,7 @@ test("产品管理组只使用当前品类的明确服务器能力，不从可�
   assert.equal(categories.length, 6);
 });
 
-test("产品管理入口定位现有品类提案，不继承项目工作台范围", () => {
+test("产品管理入口定位现有品类立项书，不继承项目工作台范围", () => {
   assert.equal(productManagementHref(), "?area=category");
   const params = new URLSearchParams(productManagementHref(category, "proposals"));
   assert.equal(params.get("area"), "category");

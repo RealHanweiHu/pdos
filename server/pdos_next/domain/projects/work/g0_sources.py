@@ -36,11 +36,11 @@ _FIXED = (
 
 
 def _unavailable():
-    raise DomainError("SOURCE_UNAVAILABLE", "G0 原生项目事项不在当前实际可读范围。", 403)
+    raise DomainError("SOURCE_UNAVAILABLE", "立项原生项目事项不在当前实际可读范围。", 403)
 
 
 def _stale():
-    raise DomainError("SOURCE_STALE", "G0 原生项目事项的固定字段已变化，请重新核对。", 409)
+    raise DomainError("SOURCE_STALE", "立项原生项目事项的固定字段已变化，请重新核对。", 409)
 
 
 def _uuid(value):
@@ -51,7 +51,7 @@ def _uuid(value):
             return UUID(value)
         except ValueError:
             pass
-    raise DomainError("VALIDATION_FAILED", "G0 事项与决定须使用实际 UUID 引用。", 422)
+    raise DomainError("VALIDATION_FAILED", "立项事项与决定须使用实际 UUID 引用。", 422)
 
 
 def _reference(ref):
@@ -60,7 +60,7 @@ def _reference(ref):
             return _uuid(ref["id"]), _uuid(ref["decision_id"])
         return _uuid(ref.id), _uuid(ref.decision_id)
     except (KeyError, AttributeError, TypeError):
-        raise DomainError("VALIDATION_FAILED", "须提供完整的 G0 事项和原决定引用。", 422) from None
+        raise DomainError("VALIDATION_FAILED", "须提供完整的立项事项和原决定引用。", 422) from None
 
 
 def _project(s, ctx, pid, project_id, *, lock=False):

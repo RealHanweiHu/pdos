@@ -36,7 +36,7 @@ test("complete typed facts and provenance cannot be silently lowered into Native
     { item_status: "confirmed" }, { origin: "ai_draft" }, { writer_id: "writer" }, { run_id: "run" },
     { confirmed_by: "person" }, { receipt_id: "receipt" }, { prepared_candidate_id: "candidate" },
   ]) {
-    assert.match(nativeSpecBlocker(modern(fields))!, /定义条目.*立项提案/);
+    assert.match(nativeSpecBlocker(modern(fields))!, /定义条目.*立项书/);
     assert.throws(() => variantSpec(modern(fields)), /完整规格或固定来源/);
   }
 });
@@ -63,7 +63,7 @@ test("sealed, published, source-unavailable and modern parents do not enable Nat
 });
 test("G0 comparison remains readable without permitting native rebase, and legacy rebase retains lineage checks", () => {
   const old = definition("old", 1), current = definition("current", 2);
-  assert.match(nativeRebaseBlocker(variant("actual-g0-definition"), current, [old, current], product)!, /G0.*三方差异.*项目内变更/);
+  assert.match(nativeRebaseBlocker(variant("actual-g0-definition"), current, [old, current], product)!, /立项.*三方差异.*项目内变更/);
   assert.equal(nativeRebaseBlocker(variant(), current, [old, current], product), null);
   assert.match(nativeRebaseBlocker(variant(), old, [old], product)!, /较新的父定义/);
   const wrongLineage = definition("current", 2, "another");

@@ -161,7 +161,7 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
       }
     }
   }, [api, clearPrivate]);
-  // 小Pai runs waiting on me sit in 需要我处理: start in parallel with load() and reuse an active boards snapshot when warm.
+  // 小Pai runs waiting on me sit in 与我有关: start in parallel with load() and reuse an active boards snapshot when warm.
   useEffect(() => {
     if (group !== "notify") return;
     let active = true;
@@ -513,7 +513,7 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
   const mineUnread = workUnread + mineExtra.filter(row => row.unread && row.views.includes("inbox")).length;
   const readLent = (keys: string[]) => void markAllRead(keys.flatMap(key => lent.get(key) ?? []));
   const segments: ReactNode = <div className="workspace-segmented" role="group" aria-label="通知分组">
-    <button type="button" aria-pressed={segment === "mine"} onClick={() => setSegment("mine")}>需要我处理{mineUnread > 0 ? <span className={styles.tabCount}>{mineUnread}</span> : null}</button>
+    <button type="button" aria-pressed={segment === "mine"} onClick={() => setSegment("mine")}>与我有关{mineUnread > 0 ? <span className={styles.tabCount} title={`未读 ${mineUnread} 条`}>{mineUnread}</span> : null}</button>
     <button type="button" aria-pressed={segment === "other"} onClick={() => setSegment("other")}>其他</button>
   </div>;
   const follows: ReactNode = <div className="workspace-segmented" role="group" aria-label="关注内容">

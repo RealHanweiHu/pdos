@@ -87,7 +87,7 @@ function SourceCard({ source, anchorId, collapsed = false }: { source: Source; a
   if (unavailable) return <li id={anchorId} role="status" className={styles.lookupNote}>这条资料当前不可读取，请重新查询。</li>;
   const content = <>
     <p><strong>{source.title}</strong><span>v{source.source_revision} · {location(source.locator)}{source.knowledge_review?.state === "needs_review" ? " · 待复核" : ""}{updated ? " · 资料已更新" : source.currentness === "history" ? " · 历史版本" : ""}</span></p>
-    {(source.group === "current" || source.group === "same_category") && <p className={styles.lookupNote}>{source.group === "same_category" ? "同品类其他项目" : source.group_label === "当前提案" ? "当前提案" : "当前项目"}</p>}
+    {(source.group === "current" || source.group === "same_category") && <p className={styles.lookupNote}>{source.group === "same_category" ? "同品类其他项目" : source.group_label === "当前立项书" ? "当前立项书" : "当前项目"}</p>}
     {relation && <p className={styles.lookupNote}>显式关联 · {relation}</p>}
     {source.quote && <blockquote>{source.quote}</blockquote>}
     {objectHref && <a className="text-sm underline underline-offset-4" href={objectHref} title="打开当前登记对象；本回答保留引用的版本">{typeof source.object_label === "string" ? source.object_label : "查看当前对象"}</a>}

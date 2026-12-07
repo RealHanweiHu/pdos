@@ -121,7 +121,7 @@ test("scope and immutable identity changes abort reads before any old content ca
   const nextDocument = { ...document, proposal_id: "other-proposal", revision: 4, document_digest: "next-digest", submission_id: null, document_mode: "current" };
   env.setProps({ categoryId: "other-category", proposalId: "other-proposal", document: nextDocument });
   assert.equal(env.calls[0].signal.aborted, true); assert.match(env.html(), /正在读取/); assert.doesNotMatch(env.html(), /ACTUAL_QUOTE/);
-  env.calls[1].resolve(response()); await env.flush(); assert.match(env.html(), /声音结果与当前提案文档不一致/); assert.doesNotMatch(env.html(), /ACTUAL_QUOTE/);
+  env.calls[1].resolve(response()); await env.flush(); assert.match(env.html(), /声音结果与当前立项书文档不一致/); assert.doesNotMatch(env.html(), /ACTUAL_QUOTE/);
 });
 
 test("GET failures and retries hide stale success and reuse only the current scoped read", async t => {

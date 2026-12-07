@@ -301,7 +301,9 @@ def _subject(s, ctx, subject, proposals, *, before_definition_read=None):
             and doc.get("baseline_definition_revision") is not None
         }
         if len(fixed) > 1:
-            fail("VALIDATION_FAILED", "ambiguous_fixed_baseline", "提案引用了不同的固定基线版本。")
+            fail(
+                "VALIDATION_FAILED", "ambiguous_fixed_baseline", "立项书引用了不同的固定基线版本。"
+            )
         chosen = next(iter(fixed), (None, None))
         guarded_read = (
             {"before_definition_read": before_definition_read, "include_blocks": False}

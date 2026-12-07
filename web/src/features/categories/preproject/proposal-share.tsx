@@ -125,7 +125,7 @@ function ScopedProposalShare({ categoryId, proposalId, principalId, onChanged }:
       request<{ items: Person[] }>(`${root}/proposals/${proposalId}/participants`, signal),
     ]);
     if (!valid(sequence)) return;
-    if (document.id !== proposalId || document.category_id !== categoryId || document.document_identity?.proposal_id !== proposalId || !Number.isSafeInteger(document.revision) || document.revision < 1 || typeof document.document_identity.document_digest !== "string" || !document.document_identity.document_digest) throw new Error("返回文档与当前提案不一致，请重新读取。");
+    if (document.id !== proposalId || document.category_id !== categoryId || document.document_identity?.proposal_id !== proposalId || !Number.isSafeInteger(document.revision) || document.revision < 1 || typeof document.document_identity.document_digest !== "string" || !document.document_identity.document_digest) throw new Error("返回文档与当前立项书不一致，请重新读取。");
     setProposal(document); setPeople(members.items);
     return document;
   }
@@ -166,7 +166,7 @@ function ScopedProposalShare({ categoryId, proposalId, principalId, onChanged }:
     try {
       const page = await request<{ items: Claim[]; next_cursor: string | null }>(`${root}/claims?${query}`, abort.signal);
       if (!valid(sequence)) return;
-      if (page.items.some(claim => claim.proposal_id !== proposalId)) throw new Error("事实列表与当前提案不一致。");
+      if (page.items.some(claim => claim.proposal_id !== proposalId)) throw new Error("事实列表与当前立项书不一致。");
       setClaims(previous => next ? [...previous, ...page.items.filter(claim => !previous.some(item => item.id === claim.id))] : page.items); setCursor(page.next_cursor); setClaimsLoaded(true);
     } catch (failure) { if (valid(sequence)) displayFailure(failure); }
     finally { controllers.current.delete(abort); if (valid(sequence)) { active.current = false; setBusy(false); } }
@@ -178,7 +178,7 @@ function ScopedProposalShare({ categoryId, proposalId, principalId, onChanged }:
     try {
       const claim = await request<Claim>(`${root}/claims/${id}`, abort.signal);
       if (!valid(sequence)) return;
-      if (claim.id !== id || claim.proposal_id !== proposalId || claim.product_id !== null || claim.status !== "active") throw new Error("此事实不属于当前可办理的提案范围，或已失效；请重新读取。");
+      if (claim.id !== id || claim.proposal_id !== proposalId || claim.product_id !== null || claim.status !== "active") throw new Error("此事实不属于当前可办理的立项书范围，或已失效；请重新读取。");
       setSelectedClaim(claim);
     } catch (failure) { if (valid(sequence)) displayFailure(failure); }
     finally { controllers.current.delete(abort); if (valid(sequence)) { active.current = false; setBusy(false); } }
@@ -216,13 +216,13 @@ function ScopedProposalShare({ categoryId, proposalId, principalId, onChanged }:
         let parentRefresh: Promise<void>;
         try { parentRefresh = Promise.resolve(onChanged?.(result)); }
         catch { parentRefresh = Promise.reject(new Error("parent_refresh_failed")); }
-        const parentFinished = parentRefresh.catch(() => { if (valid(sequence)) setError("操作已成功；提案页面刷新失败，请重新读取文档与视图。"); });
+        const parentFinished = parentRefresh.catch(() => { if (valid(sequence)) setError("操作已成功；立项书页面刷新失败，请重新读取文档与视图。"); });
         try { clearMatchedJournal(job.command); }
         catch { if (valid(sequence)) { setPending({ ...job, failed: true, uncertain: true }); setError("已办理成功。浏览器里暂存的操作记录还没清掉，再点一次即可。"); } }
         // The receipt remains success even when either read or parent refresh fails.
         if (valid(sequence)) {
           try { await readDocument(sequence, abort.signal); }
-          catch (failure) { if (valid(sequence)) { displayFailure(failure); setError(`操作已成功；重新读取提案失败：${(failure as Error).message}`); } }
+          catch (failure) { if (valid(sequence)) { displayFailure(failure); setError(`操作已成功；重新读取立项书失败：${(failure as Error).message}`); } }
         }
         await parentFinished;
       }
@@ -300,16 +300,16 @@ function ScopedProposalShare({ categoryId, proposalId, principalId, onChanged }:
   const locked = busy || recoveryBlocked || !!pending || !!prepared;
   const shareReview = prepared?.command.operation === "proposal.share" ? prepared.review : null;
   const ambiguousApply = pending?.stage === "apply";
-  return <section aria-label="提案共享与事实撤回" className="space-y-4 rounded-lg border p-4 sm:p-5">
+  return <section aria-label="立项书共享与事实撤回" className="space-y-4 rounded-lg border p-4 sm:p-5">
     <h2 className="flex items-center gap-2 text-lg font-semibold"><ShareNetwork className="text-primary" />共享</h2>
-    <p className="text-sm text-muted-foreground">只有提案负责人能共享。先核对会带出去的内容，确认后才生效。</p>
-    {receipt && <div role="status" className="space-y-1 rounded-lg border p-3"><p className="flex items-center gap-2"><CheckCircle className="text-primary" />{receipt.operation === "proposal.share" ? "共享成功" : "已撤回，提案里引用它的条目内容保留"}</p><p className="break-all text-xs text-muted-foreground">记录编号 {receipt.id}</p></div>}
+    <p className="text-sm text-muted-foreground">只有立项书负责人能共享。先核对会带出去的内容，确认后才生效。</p>
+    {receipt && <div role="status" className="space-y-1 rounded-lg border p-3"><p className="flex items-center gap-2"><CheckCircle className="text-primary" />{receipt.operation === "proposal.share" ? "共享成功" : "已撤回，立项书里引用它的条目内容保留"}</p><p className="break-all text-xs text-muted-foreground">记录编号 {receipt.id}</p></div>}
     {busy && <p role="status">正在核对当前材料…</p>}
     {error && <div role="alert" className="space-y-2"><p className="flex items-start gap-2"><WarningCircle className="shrink-0" />{error}</p>{errorHits.length > 0 && <Hits hits={errorHits} />}</div>}
-    <Button type="button" variant="outline" disabled={busy || recoveryBlocked || !!pending || !!prepared} onClick={() => void reload()}>重新读取提案</Button>
+    <Button type="button" variant="outline" disabled={busy || recoveryBlocked || !!pending || !!prepared} onClick={() => void reload()}>重新读取立项书</Button>
     {proposal && <p className="text-sm">现在谁能看：{({ private: "只有你", category: "本品类成员", audience: "你指定的成员" } as Record<string, string>)[proposal.visibility] ?? proposal.visibility}{proposal.private_source_count > 0 ? `。引用了 ${proposal.private_source_count} 项只有你能看的来源` : ""}</p>}
-    {proposal && <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">版本信息</summary><p className="break-words [overflow-wrap:anywhere]">提案第 {proposal.revision} 版 · 阅读文档第 {proposal.document_identity.revision} 版 · 文档校验值 {proposal.document_identity.document_digest}</p><p>每次共享或撤回都会记为提案的一个新版本，内容不变。</p></details>}
-    {proposal && !owner && <p className="flex items-center gap-2 text-sm"><LockKey />只有提案负责人能共享或撤回引用内容。</p>}
+    {proposal && <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">版本信息</summary><p className="break-words [overflow-wrap:anywhere]">立项书第 {proposal.revision} 版 · 阅读文档第 {proposal.document_identity.revision} 版 · 文档校验值 {proposal.document_identity.document_digest}</p><p>每次共享或撤回都会记为立项书的一个新版本，内容不变。</p></details>}
+    {proposal && !owner && <p className="flex items-center gap-2 text-sm"><LockKey />只有立项书负责人能共享或撤回引用内容。</p>}
     {owner && <>
       {!selectedClaim && !prepared && <form className="space-y-3" onSubmit={event => { event.preventDefault(); if (!locked && visibility && deidentified && (visibility !== "audience" || audience.length)) void execute({ stage: "preview", command: command("proposal.share", { proposal_id: proposalId, expected_revision: proposal.revision, visibility, audience_ids: visibility === "audience" ? audience : [], deidentified_confirmed: deidentified }), failed: false, uncertain: false }); }}>
         <fieldset disabled={locked} className="space-y-3"><legend className="mb-2 font-medium">选择共享范围</legend>
@@ -320,7 +320,7 @@ function ScopedProposalShare({ categoryId, proposalId, principalId, onChanged }:
           <Button disabled={!visibility || !deidentified || (visibility === "audience" && !audience.length)}>核对共享内容</Button>
         </fieldset>
       </form>}
-      {!prepared && !selectedClaim && <div className="space-y-3"><Button type="button" variant="outline" disabled={locked} onClick={() => void loadClaims()}>查看可撤回的引用内容</Button>{claimsLoaded && claims.length === 0 && <p className="text-sm">这份提案没有可撤回的引用内容。</p>}{claims.map(claim => <div key={claim.id} className="space-y-2 rounded-lg border p-3"><p className="text-xs text-muted-foreground" title={claim.id}>引用内容 · 第 {claim.version} 版</p><p className="whitespace-pre-wrap break-words text-sm">{claim.statement ?? print(claim.content)}</p>{claim.product_id !== null ? <p className="text-sm text-muted-foreground">这一条属于某个型号，不能在这里撤回。</p> : <Button type="button" variant="outline" disabled={locked} onClick={() => void selectClaim(claim.id)}>撤回这一条</Button>}</div>)}{cursor && <Button type="button" variant="outline" disabled={locked} onClick={() => void loadClaims(cursor)}>读取下一页</Button>}</div>}
+      {!prepared && !selectedClaim && <div className="space-y-3"><Button type="button" variant="outline" disabled={locked} onClick={() => void loadClaims()}>查看可撤回的引用内容</Button>{claimsLoaded && claims.length === 0 && <p className="text-sm">这份立项书没有可撤回的引用内容。</p>}{claims.map(claim => <div key={claim.id} className="space-y-2 rounded-lg border p-3"><p className="text-xs text-muted-foreground" title={claim.id}>引用内容 · 第 {claim.version} 版</p><p className="whitespace-pre-wrap break-words text-sm">{claim.statement ?? print(claim.content)}</p>{claim.product_id !== null ? <p className="text-sm text-muted-foreground">这一条属于某个型号，不能在这里撤回。</p> : <Button type="button" variant="outline" disabled={locked} onClick={() => void selectClaim(claim.id)}>撤回这一条</Button>}</div>)}{cursor && <Button type="button" variant="outline" disabled={locked} onClick={() => void loadClaims(cursor)}>读取下一页</Button>}</div>}
       {selectedClaim && !prepared && <form className="space-y-3" onSubmit={event => { event.preventDefault(); if (!locked && reason.trim()) void execute({ stage: "preview", command: command("evidence.claim.withdraw", { claim_id: selectedClaim.id, expected_version: selectedClaim.version, reason: reason.trim() }), failed: false, uncertain: false }); }}><p className="text-sm" title={selectedClaim.id}>要撤回的内容 · 第 {selectedClaim.version} 版</p><p className="whitespace-pre-wrap break-words text-sm">{selectedClaim.statement ?? print(selectedClaim.content)}</p><label className="block text-sm">撤回原因<textarea required disabled={locked} value={reason} onChange={event => setReason(event.target.value)} className="mt-1 block w-full rounded-lg border bg-background p-2" /></label><Button disabled={locked || !reason.trim()}>核对撤回影响</Button><Button type="button" variant="ghost" disabled={locked} onClick={() => setSelectedClaim(null)}>不撤回了</Button></form>}
     </>}
     {prepared && <section aria-label="确认预览" className="space-y-3 rounded-lg border p-4">
@@ -329,10 +329,10 @@ function ScopedProposalShare({ categoryId, proposalId, principalId, onChanged }:
         <h4 className="font-medium">共享后对方能看到的、原来只有你可见的内容 · {shareReview.checks!.claims.length} 条</h4>
         {shareReview.checks!.claims.map(claim => <div key={claim.id} className="space-y-2 rounded-lg border p-3"><p className="text-xs text-muted-foreground" title={claim.id}>第 {claim.version} 版</p><p className="whitespace-pre-wrap break-words text-sm">{print(claim.content)}</p>{claim.statement && <p className="whitespace-pre-wrap text-sm">陈述：{claim.statement}</p>}{claim.quote && <blockquote className="whitespace-pre-wrap border-l-2 pl-3 text-sm">{claim.quote}</blockquote>}<Hits hits={claim.checks.hits} />{claim.checks.overlap_warnings?.map((warning, index) => <p key={index} className="whitespace-pre-wrap text-sm">与原件文字重叠 {warning.characters} 字（请本人判断）：{warning.quote}</p>)}<Button type="button" variant="outline" disabled={busy || !!pending} onClick={() => void selectClaim(claim.id)}>改为撤回这一条</Button></div>)}
         <details className="space-y-2 text-sm"><summary className="cursor-pointer">核对明细（来源、版本和成员权限）</summary><ProposalSourceInspector sources={shareReview.watermark!.sources} /><p>来源引用计数：{print(shareReview.watermark!.counts)}</p><p className="break-all">证据关联编号：{shareReview.watermark!.links.join("、") || "无"}</p>{shareReview.watermark!.audiences.map(person => <p key={person.id} className="break-all">{people.find(item => item.id === person.id)?.name ?? person.id} · 权限版本 {person.access_epoch} · 到期：{person.expires_at ?? "未设到期时间"}</p>)}</details></>}
-      {!shareReview && <><p className="text-sm" title={prepared.command.payload.claim_id as string}>要撤回的内容 · 第 {prepared.review.claim_revision} 版</p><p className="whitespace-pre-wrap text-sm">撤回原因：{prepared.command.payload.reason as string}</p><h4 className="font-medium">受影响条目</h4><ul className="space-y-1 text-sm">{prepared.review.affected_targets!.map((target, index) => <li key={index} className="break-all">{({ proposal: "提案", proposal_item: "提案条目", knowledge_entry: "品类知识", definition_spec: "定义规格" } as Record<string, string>)[target.type] ?? target.type}：{target.id} · 第 {target.version} 版</li>)}</ul><p className="text-sm">已被签批的决定或已封存的产品定义用到的内容不能撤回。</p></>}
+      {!shareReview && <><p className="text-sm" title={prepared.command.payload.claim_id as string}>要撤回的内容 · 第 {prepared.review.claim_revision} 版</p><p className="whitespace-pre-wrap text-sm">撤回原因：{prepared.command.payload.reason as string}</p><h4 className="font-medium">受影响条目</h4><ul className="space-y-1 text-sm">{prepared.review.affected_targets!.map((target, index) => <li key={index} className="break-all">{({ proposal: "立项书", proposal_item: "立项书条目", knowledge_entry: "品类知识", definition_spec: "定义规格" } as Record<string, string>)[target.type] ?? target.type}：{target.id} · 第 {target.version} 版</li>)}</ul><p className="text-sm">已被签批的决定或已封存的产品定义用到的内容不能撤回。</p></>}
       <Button type="button" disabled={busy || !!pending || !!shareReview?.checks?.hits.length} onClick={() => void execute({ stage: "apply", command: prepared.command, failed: false, uncertain: false })}>{shareReview ? "确认共享" : "确认撤回"}</Button>
       <Button type="button" variant="ghost" disabled={busy || !!pending} onClick={cancelPreview}>返回修改</Button>
     </section>}
-    {pending?.failed && <div className="space-y-2"><p className="text-sm">{pending.terminal ? "这一条已被签批的决定或已封存的产品定义用到，不能撤回。" : pending.reprepare ? "提案内容在你核对之后有变化，这次没有生效。请重新读取、再核对一次后确认。" : ambiguousApply ? "没能确认是否已经生效。请点“再试一次”，不会重复办理。" : "这次核对没有完成，可以再试一次；也可以放弃并重新读取提案。"}</p>{!pending.terminal && <Button type="button" disabled={busy} onClick={() => void execute({ ...pending, failed: false })}>再试一次</Button>}{pending.terminal && <Button type="button" variant="outline" disabled={busy} onClick={endTerminalRejection}>知道了</Button>}{pending.reprepare && <Button type="button" variant="outline" disabled={busy} onClick={() => void reprepareRejected()}>重新读取并再核对一次</Button>}{!ambiguousApply && !pending.reprepare && !pending.terminal && <Button type="button" variant="outline" disabled={busy} onClick={() => void reload()}>放弃并重新读取</Button>}</div>}
+    {pending?.failed && <div className="space-y-2"><p className="text-sm">{pending.terminal ? "这一条已被签批的决定或已封存的产品定义用到，不能撤回。" : pending.reprepare ? "立项书内容在你核对之后有变化，这次没有生效。请重新读取、再核对一次后确认。" : ambiguousApply ? "没能确认是否已经生效。请点“再试一次”，不会重复办理。" : "这次核对没有完成，可以再试一次；也可以放弃并重新读取立项书。"}</p>{!pending.terminal && <Button type="button" disabled={busy} onClick={() => void execute({ ...pending, failed: false })}>再试一次</Button>}{pending.terminal && <Button type="button" variant="outline" disabled={busy} onClick={endTerminalRejection}>知道了</Button>}{pending.reprepare && <Button type="button" variant="outline" disabled={busy} onClick={() => void reprepareRejected()}>重新读取并再核对一次</Button>}{!ambiguousApply && !pending.reprepare && !pending.terminal && <Button type="button" variant="outline" disabled={busy} onClick={() => void reload()}>放弃并重新读取</Button>}</div>}
   </section>;
 }

@@ -253,7 +253,7 @@ def test_open_item_title_note_and_later_state(work):
             )
         )
         # A parameter disposition gets a readable task title; a question keeps its text.
-        assert {row.title for row in rows} == {"确定噪声目标值（G0 遗留）", "噪声条件待确定"}
+        assert {row.title for row in rows} == {"确定噪声目标值（立项遗留）", "噪声条件待确定"}
         assert all(row.note == "独立的处置说明" for row in rows)
         for row in rows:
             row.status = "completed"

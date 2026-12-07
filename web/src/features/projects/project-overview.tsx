@@ -5,7 +5,8 @@ import { ArrowRight, Check, CheckCircle, CircleDashed, ClipboardText, Flag, Penc
 import { Button } from "@/components/ui/button";
 import { Person, avatarStyle } from "@/components/ui/list-rows";
 import { ConceptCost } from "./project-tracking";
-import { actionTarget, available, dateText, healthTone, readProjectOverview, slipText, type CockpitApi, type ExitCondition, type OverviewAction, type ProjectOverview } from "@/lib/project-cockpit";
+import { gateStateNames } from "@/lib/project-governance";
+import { actionTarget, available, dateText, healthTone, readProjectOverview, slipLabel, slipText, type CockpitApi, type ExitCondition, type OverviewAction, type ProjectOverview } from "@/lib/project-cockpit";
 import own from "./project-overview.module.css";
 
 type Scope = { categoryId: string; productId: string; projectId: string };
@@ -34,7 +35,7 @@ const kindIcon: Record<OverviewAction["kind"], ReactNode> = {
   blocked: <Warning size={15} aria-hidden="true"/>, receive: <ClipboardText size={15} aria-hidden="true"/>, decide: <Flag size={15} aria-hidden="true"/>,
 };
 const met = (state: string) => state === "READY" || state === "READY_WITH_CONDITIONS";
-const conditionStateLabel: Record<string, string> = { READY: "满足", READY_WITH_CONDITIONS: "附条件满足", BLOCKED: "阻塞", UNKNOWN: "未知" };
+const conditionStateLabel: Record<string, string> = gateStateNames;
 function StateIcon({ state }: { state: string }) {
   if (state === "READY") return <CheckCircle size={15} weight="fill" aria-hidden="true"/>;
   if (state === "READY_WITH_CONDITIONS") return <CheckCircle size={15} aria-hidden="true"/>;
@@ -118,7 +119,7 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
       {launchSlipDays > 0
         ? <p role="status" className={own.warn}>上市窗口冲突：计划预测完工（{dateText(forecastIso)}）晚于目标上市窗口（{dateText(launchIso)}），超出 {launchSlipDays} 天</p>
         : launchIso && <Quiet>目标上市窗口：{dateText(launchIso)}{forecastIso ? ` · 计划预测完工：${dateText(forecastIso)}` : ""}</Quiet>}
-      {!latest && <Quiet>{available(data.status_update.cycle) && data.status_update.cycle.configured ? "本周期尚未发布项目周报" : "还没有项目周报（尚未设定更新周期，不计入周期缺失）"}</Quiet>}
+      {!latest && <Quiet>{available(data.status_update.cycle) && data.status_update.cycle.configured ? "本周期尚未发布项目周报" : "还没有项目周报（未设周期的项目按每 5 个工作日一次计算是否缺失）"}</Quiet>}
       {available(data.status_update.cycle) && data.status_update.cycle.cadence && (
         data.status_update.cycle.cadence.missing
           ? <p role="status" className={own.warn}>项目周报缺失（已过宽限期 {dateText(data.status_update.cycle.cadence.missing_since)}）</p>
@@ -142,7 +143,7 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
             <span className={own.marker} aria-hidden="true">{stage.status === "passed" && <Check size={9} weight="bold"/>}</span>
             <span className={own.stepText}>
               <span className={own.stepName}>{stage.name}</span>
-              {now && (checklist.length > 0 || late) && <small>{[checklist.length > 0 && `出口条件 ${metCount}/${checklist.length}`, late && "已滑期"].filter(Boolean).join(" · ")}</small>}
+              {now && (checklist.length > 0 || late) && <small>{[checklist.length > 0 && `出口条件 ${metCount}/${checklist.length}`, late && node && slipLabel(node.slip)].filter(Boolean).join(" · ")}</small>}
             </span>
           </button>
         </li>;

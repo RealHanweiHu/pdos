@@ -47,6 +47,9 @@ class ConceptCost(StrictModel):
     target: Money | None = None
     estimate: Money | None = None
     basis: Text
+    # D848: whether these amounts include tax. A gap is only computed between amounts on the
+    # same basis; omitted when unstated so earlier entries keep their exact body.
+    includes_tax: bool | None = Field(default=None, exclude_if=lambda v: v is None)
 
     @model_validator(mode="after")
     def has_amount(self):
@@ -243,21 +246,26 @@ def commercial_goals(document):
         if item["kind"] == "section" and content.get("key") == "launch_window":
             found.setdefault("launch_window", set()).add(content.get("text"))
         if item["kind"] == "commercial_target":
-            for field in ("target_price", "cost", "tooling", "volume"):
+            for field in ("target_price", "net_price", "cost", "tooling", "volume"):
                 value = content.get(field) or {}
                 if value.get("amount") is not None:
                     found.setdefault(field, set()).add(
-                        (Decimal(str(value["amount"])), value.get("currency"))
+                        (
+                            Decimal(str(value["amount"])),
+                            value.get("currency"),
+                            value.get("includes_tax"),
+                        )
                     )
     result = {}
     for field, values in found.items():
         if len(values) == 1:
             value = next(iter(values))
-            result[field] = (
-                value
-                if field == "launch_window"
-                else {"amount": str(value[0]), "currency": value[1]}
-            )
+            if field == "launch_window":
+                result[field] = value
+            else:
+                result[field] = {"amount": str(value[0]), "currency": value[1]}
+                if value[2] is not None:
+                    result[field]["includes_tax"] = value[2]
     return result
 
 
@@ -303,29 +311,119 @@ def g0_goals(s, ctx, decision_id):
     return commercial_goals({"items": values})
 
 
-def cost_view(goals, latest):
+COVERAGE = {"materials_only": "仅物料", "materials_and_process": "物料与工艺"}
+
+
+def build_estimates(s, ctx, project_ids):
+    """D848: each project's newest complete per-unit estimate from a trial round the reader
+    can see. Row security still applies; private rows are limited to their owner here too."""
+    from pdos_next.domain.builds.models import Build
+    from pdos_next.domain.manufacturing.cost_execution.models import CostEstimate
+
+    if not project_ids:
+        return {}
+    rows = s.execute(
+        select(CostEstimate, Build.name)
+        .join(
+            Build,
+            (Build.tenant_id == CostEstimate.tenant_id) & (Build.id == CostEstimate.build_id),
+        )
+        .where(
+            CostEstimate.tenant_id == ctx.tenant_id,
+            CostEstimate.project_id.in_(project_ids),
+            or_(CostEstimate.visibility != "private", CostEstimate.owner_id == ctx.requester_id),
+        )
+        .order_by(CostEstimate.project_id, CostEstimate.created_at.desc())
+    )
+    found = {}
+    for row, build_name in rows:
+        if row.project_id in found:
+            continue
+        result = (row.projection or {}).get("result") or {}
+        scope = (result.get("input_snapshot") or {}).get("scope") or {}
+        amount = result.get("per_product_candidate")
+        if amount is None or not result.get("complete_in_selected_scope"):
+            continue
+        tax = scope.get("tax_basis")
+        found[row.project_id] = {
+            "amount": str(amount),
+            "currency": result.get("currency"),
+            "includes_tax": None if tax not in ("inclusive", "exclusive") else tax == "inclusive",
+            "label": "、".join(
+                part
+                for part in (
+                    "含税" if tax == "inclusive" else "不含税" if tax == "exclusive" else None,
+                    COVERAGE.get(scope.get("coverage")),
+                    "不含一次性费用"
+                    if scope.get("nre_policy") != "amortize"
+                    else "含一次性费用摊销",
+                )
+                if part
+            ),
+            "build": build_name,
+            "at": row.created_at,
+        }
+    return found
+
+
+def compare(target, estimate):
+    """D848: a gap only between amounts on one basis. Returns (delta, note)."""
+    if not target or not estimate:
+        return None, None
+    if target.get("currency") != estimate.get("currency"):
+        return None, "币种不同，无法比较"
+    left, right = target.get("includes_tax"), estimate.get("includes_tax")
+    if left is not None and right is not None and left != right:
+        return None, "含税口径不同，无法比较"
+    # Both unstated is the common case for hand-entered figures and is not flagged on every
+    # line; one side stated and the other not is.
+    note = "一方未注明是否含税" if (left is None) != (right is None) else None
+    return str(Decimal(str(estimate["amount"])) - Decimal(str(target["amount"]))), note
+
+
+def cost_view(goals, latest, build=None):
     readable = goals is not None
     goals = goals or {}
     body = latest.body if latest else {}
     target = (
-        {"amount": body["target"], "currency": body["currency"]}
+        {
+            "amount": body["target"],
+            "currency": body["currency"],
+            **({"includes_tax": body["includes_tax"]} if "includes_tax" in body else {}),
+        }
         if body.get("target") is not None
         else goals.get("cost")
     )
-    estimate = body.get("estimate")
-    delta = None
-    if estimate is not None and target and body["currency"] == target["currency"]:
-        delta = str(Decimal(estimate) - Decimal(target["amount"]))
+    manual = (
+        {
+            "amount": body["estimate"],
+            "currency": body["currency"],
+            **({"includes_tax": body["includes_tax"]} if "includes_tax" in body else {}),
+        }
+        if body.get("estimate") is not None
+        else None
+    )
+    # The newest trial-round estimate is preferred over an older hand-entered one.
+    use_build = bool(build) and (manual is None or (latest and build["at"] > latest.created_at))
+    chosen = build if use_build else manual
+    delta, note = compare(target, chosen)
     return {
         "goals_readable": readable,
         "goals": goals,
         "target": target,
-        "estimate": estimate,
-        "currency": body.get("currency"),
+        "estimate": chosen["amount"] if chosen else None,
+        "currency": chosen["currency"] if chosen else body.get("currency"),
+        "estimate_source": ("build" if use_build else "manual") if chosen else None,
+        "estimate_label": (
+            f"试制轮次“{build['build']}”估算（{build['label']}）" if use_build else None
+        ),
+        "includes_tax": body.get("includes_tax"),
+        "manual_estimate": body.get("estimate"),
         "target_override": body.get("target"),
         "basis": body.get("basis"),
         "revision": latest.cost_revision if latest else 0,
         "delta": delta,
+        "delta_note": note,
     }
 
 
@@ -337,7 +435,11 @@ def project_cost(s, ctx, project):
         .limit(1)
     )
     return {
-        **cost_view(g0_goals(s, ctx, project.g0_decision_id), latest),
+        **cost_view(
+            g0_goals(s, ctx, project.g0_decision_id),
+            latest,
+            build_estimates(s, ctx, [project.id]).get(project.id),
+        ),
         "can_edit": project.owner_id == ctx.requester_id and _can_write(s, ctx),
     }
 
@@ -416,9 +518,15 @@ def cockpit_metrics(s, ctx, project_ids):
     for project_id, count in quality:
         counts[project_id] = counts.get(project_id, 0) + count
     metrics = {
-        key: {"open_issues": counts.get(key, 0), "cost_delta": None, "currency": None}
+        key: {
+            "open_issues": counts.get(key, 0),
+            "cost_delta": None,
+            "currency": None,
+            "cost_note": None,
+        }
         for key in project_ids
     }
+    builds = build_estimates(s, ctx, project_ids)
     latest = s.execute(
         select(Entry, Project.g0_decision_id)
         .join(Project, Project.id == Entry.project_id)
@@ -430,13 +538,32 @@ def cockpit_metrics(s, ctx, project_ids):
         .distinct(Entry.project_id)
         .order_by(Entry.project_id, Entry.cost_revision.desc())
     )
+    seen = set()
     for entry, decision in latest:
-        needs_target = entry.body.get("estimate") is not None and entry.body.get("target") is None
+        seen.add(entry.project_id)
+        build = builds.get(entry.project_id)
+        needs_target = (entry.body.get("estimate") is not None or build) and entry.body.get(
+            "target"
+        ) is None
         goals = (
             g0_goals(s, replace(ctx, category_id=entry.category_id), decision)
             if needs_target
             else {}
         )
-        cost = cost_view(goals, entry)
-        metrics[entry.project_id].update(cost_delta=cost["delta"], currency=cost["currency"])
+        cost = cost_view(goals, entry, build)
+        metrics[entry.project_id].update(
+            cost_delta=cost["delta"], currency=cost["currency"], cost_note=cost["delta_note"]
+        )
+    # A project with a trial-round estimate but no hand-entered cost entry still compares
+    # against its approved 立项 target.
+    pending = [key for key in builds if key not in seen]
+    if pending:
+        for project in s.scalars(select(Project).where(Project.id.in_(pending))):
+            goals = g0_goals(
+                s, replace(ctx, category_id=project.category_id), project.g0_decision_id
+            )
+            cost = cost_view(goals, None, builds[project.id])
+            metrics[project.id].update(
+                cost_delta=cost["delta"], currency=cost["currency"], cost_note=cost["delta_note"]
+            )
     return metrics

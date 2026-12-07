@@ -191,11 +191,11 @@ function ScopedFileUpload({ api, uploadApi, scope, disabled, dropped, onSourceRe
     {(file || pointer) && !ready && <p className={styles.hint}>{reading?.state === "committed" ? "已保存，扫描与解析完成后才可携带。" : "文件上传待核对，尚未携带。"}{onSourceReady ? "" : "发送只使用“已登记来源”中手选的资料。"}</p>}
     {open && <section className={styles.panel} aria-label="上传新文件">
       <div className={styles.heading}><strong>上传新文件</strong><Button type="button" size="sm" variant="ghost" disabled={disabled || busy || restoring} onClick={() => void loadTarget()}>核对上传目标</Button></div>
-      <p className={styles.hint}>归属：{productId ? "当前选择的型号" : "当前品类资料根"}。仅本人可见。{proposalId && `文件先保留在${productId ? "型号" : "品类"}资料中；提案客户输入需另行挂接。`}</p>
+      <p className={styles.hint}>归属：{productId ? "当前选择的型号" : "当前品类资料根"}。仅本人可见。{proposalId && `文件先保留在${productId ? "型号" : "品类"}资料中；立项书客户输入需另行挂接。`}</p>
       <p className={styles.hint}>支持 TXT、MD、PDF、XLSX、DOCX 和照片（JPG、PNG、WebP、HEIC），非空且不超过 8 MiB；照片只登记原件，不识别图中文字。上传不启动工作，不会自动确认需求或作为工作依据。</p>
       {restoring && <p role="status">正在查看上次上传的结果…</p>}{busy && <p role="status">正在核对上传请求…</p>}{error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}{warning && <p role="status" className={styles.warning}>{warning}</p>}
       {hidden ? <p className={styles.hint}>你现在读不到这个范围，文件资料已隐藏。请回到原来的页面查看上传结果。</p> : <>
-        {target && <details className={styles.details}><summary>上传归属标识</summary><p>品类 {categoryId}</p><p>{target.target.kind === "product" ? "型号" : "品类资料"} {target.target.id} · v{target.target.revision}</p>{proposalId && <p>提案 {proposalId}（未自动挂接文件）</p>}</details>}
+        {target && <details className={styles.details}><summary>上传归属标识</summary><p>品类 {categoryId}</p><p>{target.target.kind === "product" ? "型号" : "品类资料"} {target.target.id} · v{target.target.revision}</p>{proposalId && <p>立项书 {proposalId}（未自动挂接文件）</p>}</details>}
         {target && <p className={styles.hint}>{target.authorization.can_write ? `已核对上传目标版本 v${target.target.revision}；保存时仍由服务器核对权限。` : "当前范围只有读取权限，不能上传新文件。"}</p>}
         {visiblePointer && <details className={styles.details}><summary>原上传请求 · 固定文件与范围</summary><p>{visiblePointer.metadata.filename} · {visiblePointer.metadata.title}</p><p>来源说明：{visiblePointer.metadata.source_label}</p><p>原目标：{visiblePointer.target.kind === "product" ? "型号" : "品类根"} {visiblePointer.target.id} · v{visiblePointer.metadata.expected_revision}</p><p>可见性：仅本人</p><p>请求 {visiblePointer.request_key}</p><p>文件 SHA256 {visiblePointer.file.content_hash}</p><p>请求摘要 {visiblePointer.request_digest}</p></details>}
         {reading && <UploadReading value={reading} carried={!!onSourceReady && !!ready && confirmedHere} />}

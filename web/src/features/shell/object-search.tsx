@@ -168,7 +168,7 @@ export function ObjectSearch({ api, onNavigate, previewCategorySetup = false, ca
     <Button variant="ghost" aria-label="搜索或执行命令" aria-keyshortcuts="Meta+K Control+K" title="搜索或执行命令（⌘K / Ctrl+K）" onClick={open}><MagnifyingGlass/><span className="hidden sm:inline">搜索</span></Button>
     <dialog ref={dialog} className="m-auto w-[min(42rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] max-h-[85dvh] overflow-auto max-sm:p-4" aria-label="搜索与命令" onCancel={event => { event.preventDefault(); close(); }}>
       <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-semibold">搜索与命令</h2><Button size="icon" variant="ghost" aria-label="关闭搜索" onClick={close}><X/></Button></div>
-      <p className="subtle mt-2">按名称查找你能看到的项目、型号、品类和立项提案；也可以选择下方命令。</p>
+      <p className="subtle mt-2">按名称查找你能看到的项目、型号、品类和立项书；也可以选择下方命令。</p>
       <form className="my-4 flex flex-wrap gap-2" onSubmit={event => { event.preventDefault(); void search(); }}>
         <label className="min-w-0 flex-1 basis-full sm:basis-auto"><span className="sr-only">名称或命令</span><input ref={input} role="combobox" aria-expanded={ordered.length > 0} aria-controls="palette-commands" aria-autocomplete="list" aria-activedescendant={activeCommand ? `palette-${activeCommand.id}` : undefined} autoComplete="off" maxLength={200} value={query} placeholder="输入名称或命令" onKeyDown={onInputKey} onChange={event => { generation.current++; busy.current = false; setLoading(false); setError(""); if (!searchReady(event.target.value)) invalidate(); setActive(-1); setQuery(event.target.value); }}/></label>
         <label className="min-w-0 flex-1 sm:flex-none"><span className="sr-only">对象类型</span><select value={kind} onChange={event => { invalidate(); setKind(event.target.value as SearchKind); if (query.trim() && !searchReady(query)) void search(undefined, event.target.value as SearchKind); }}>{Object.entries(searchKinds).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
@@ -192,7 +192,7 @@ export function ObjectSearch({ api, onNavigate, previewCategorySetup = false, ca
       {loading && !items.length && <p role="status" className="subtle">正在搜索…</p>}
       {error && <div role="alert" className="space-y-2"><p>{error}</p><Button variant="outline" disabled={loading} onClick={() => void search()}>重试搜索</Button></div>}
       {!loading && !error && !searched && query.trim() && !searchReady(query) && <p className="subtle">再输入一个字符，或按 Enter 搜索。</p>}
-      {searched && !loading && items.length === 0 && <p role="status">没有找到名称里含“{query.trim()}”的{kind === "all" ? "项目、型号、品类或立项提案" : searchKinds[kind]}。任务、问题和文件暂时不在搜索范围内，请到所在项目里查找。</p>}
+      {searched && !loading && items.length === 0 && <p role="status">没有找到名称里含“{query.trim()}”的{kind === "all" ? "项目、型号、品类或立项书" : searchKinds[kind]}。任务、问题和文件暂时不在搜索范围内，请到所在项目里查找。</p>}
       {missedKinds.length > 0 && <p role="status" className="subtle mb-2">{missedKinds.map(one => searchKinds[one]).join("、")}这次没有读到，可以重新搜索。</p>}
       <div aria-busy={loading || undefined} className={loading && items.length ? "opacity-60" : undefined}>{sections.map(section => <section key={section.kind} aria-label={`${searchKinds[section.kind]}搜索结果`} className="mb-4">
         {kind === "all" && <h3 className="mb-1.5 text-xs text-[var(--text-subtle)]">{searchKinds[section.kind]}</h3>}

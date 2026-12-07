@@ -77,6 +77,7 @@ def _cost(view):
         "target": target.get("amount"),
         "estimate": view.get("estimate"),
         "delta": view.get("delta"),
+        "note": view.get("delta_note"),
         "currency": view.get("currency") or target.get("currency"),
     }
 
@@ -155,9 +156,13 @@ def compose(facts, zone=None):
         if cost.get("delta") is not None:
             delta = Decimal(str(cost["delta"]))
             parts.append(
-                "与目标持平" if delta == 0
-                else f"高出目标 {delta}" if delta > 0 else f"低于目标 {-delta}"
+                ("与目标持平" if delta == 0
+                else f"高出目标 {delta}" if delta > 0 else f"低于目标 {-delta}")
+                + (f"（{cost['note']}）" if cost.get("note") else "")
             )
+        elif cost.get("note"):
+            # D848: amounts on different bases are not subtracted; say why there is no gap.
+            parts.append(cost["note"])
         summary.append("成本：" + "，".join(parts) + "。")
     issues = facts.get("issues") or {}
     if issues.get("total"):

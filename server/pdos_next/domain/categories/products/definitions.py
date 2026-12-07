@@ -189,7 +189,7 @@ def create_revision(
 
     require_creation(s, ctx, product_id=product.id, decision=decision)
     if decision and definition_id != decision.created_definition_id:
-        raise DomainError("FORBIDDEN_SCOPE", "定义不属于本次 G0 结果。", 403)
+        raise DomainError("FORBIDDEN_SCOPE", "定义不属于本次立项结果。", 403)
     if fields["visibility"] == "category" and product.visibility != "category":
         raise DomainError("FORBIDDEN_SCOPE", "私人型号不能扩大为共享定义。", 403)
     if len({spec["key"] for spec in specs}) != len(specs):

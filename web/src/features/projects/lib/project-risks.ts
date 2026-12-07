@@ -55,7 +55,7 @@ function dtoValue(v: unknown, key = ""): unknown {
 }
 export function parseRiskPayload(v: unknown, scope: WorkScope): RiskPayload {
   v = dtoValue(v);
-  if (!workRecord(v) || !exact(v, ["project_id", "risk", "current", "action", "summary", "sources", "reason", "confirmation_token"]) || v.project_id !== scope.projectId || !riskRef(v.risk) || !(v.current == null || ref(v.current) && exact(v.current, ["id", "revision"])) || !actions.includes(v.action as RiskAction) || !text(v.summary) || !text(v.reason) || !(v.confirmation_token == null || typeof v.confirmation_token === "string" && v.confirmation_token.length >= 20)) throw new Error("须固定本项目原 G0 风险及当前跟进版本，并填写跟进结果、来源和理由。");
+  if (!workRecord(v) || !exact(v, ["project_id", "risk", "current", "action", "summary", "sources", "reason", "confirmation_token"]) || v.project_id !== scope.projectId || !riskRef(v.risk) || !(v.current == null || ref(v.current) && exact(v.current, ["id", "revision"])) || !actions.includes(v.action as RiskAction) || !text(v.summary) || !text(v.reason) || !(v.confirmation_token == null || typeof v.confirmation_token === "string" && v.confirmation_token.length >= 20)) throw new Error("须固定本项目原立项风险及当前跟进版本，并填写跟进结果、来源和理由。");
   parseWorkSources(JSON.stringify(v.sources));
   return { ...structuredClone(v), current: v.current ?? null } as RiskPayload;
 }

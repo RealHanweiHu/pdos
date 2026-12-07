@@ -54,7 +54,7 @@ const draft = { ...blankProjectDraft(product.purpose), name: "历史创建名称
   projectId: "existing-project", startUtc: "2026-10-12T01:00", timezone: "Asia/Shanghai", calendarVersion: "retained-v3", holidays: "2026-10-15",
   tasks: [{ key: "task-1", title: "原工程任务", discipline: "engineering", depends_on: [], minimum: "30", maximum: "60", basis: "本人合成估计" },
     { key: "task-2", title: "原 NPI 任务", discipline: "npi", depends_on: ["task-1"], minimum: "", maximum: "", basis: "尚未知" }], reason: "保留的首计划说明" };
-const project = { id: draft.projectId, name: "G0 项目", purpose: "项目用途", scope: "G0 范围", owner_id: principal, visibility: "category", revision: 2,
+const project = { id: draft.projectId, name: "立项项目", purpose: "项目用途", scope: "立项范围", owner_id: principal, visibility: "category", revision: 2,
   source_status: "current", definition: { id: "definition", title: "固定定义", revision: 2 }, required_source_read_set: [{ artifact_id: "proof", expected_revision: 3 }],
   proposals: [], plan: null, tasks: [], work_packages: [] };
 const pending = (operation, stage = "execute") => ({ stage, command: { command_id: "original-command", idempotency_key: "original-key", operation,
@@ -189,7 +189,7 @@ test("retired cache hydration persists request removal, renders G0 guidance and 
     assert.equal(elements(tree, e => e.props?.children === "重试提交").length, 0);
     assert.equal(elements(tree, e => e.type === "input" && e.props.value === "历史创建名称").length, 0);
     assert.equal(elements(tree, e => e.type === "form").length, 1);
-    assert.ok(elements(tree, e => e.type === "h4" && e.props.children === "G0 项目").length);
+    assert.ok(elements(tree, e => e.type === "h4" && e.props.children === "立项项目").length);
     assert.ok(elements(tree, e => e.type?.name === "PlanTaskEditor" && e.props.draft.tasks[0].title === "原工程任务").length);
   });
 });

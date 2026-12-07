@@ -59,7 +59,7 @@ function Fields({ draft, setDraft, view, editing, disabled, sources, sourcesFail
     </div>
     {draft.epistemic === "verified" && <p className={styles.hint}>选“已核实”需要关联一条记录，或有两个独立来源。</p>}
     {view.customers?.length ? <label>客户标签（可不选）<select value={draft.customer} onChange={event => setDraft(old => ({ ...old, customer: event.target.value }))}><option value="">不加客户标签</option>{view.customers.map(value => <option key={value} value={value}>{value}</option>)}</select></label>
-      : (view.anchor.kind === "category" || view.anchor.kind === "product") && <label>客户标签（可不填）<input value={draft.customer} maxLength={80} placeholder="填了以后，只在同一客户的提案和项目里带入" onChange={event => setDraft(old => ({ ...old, customer: event.target.value }))}/></label>}
+      : (view.anchor.kind === "category" || view.anchor.kind === "product") && <label>客户标签（可不填）<input value={draft.customer} maxLength={80} placeholder="填了以后，只在同一客户的立项书和项目里带入" onChange={event => setDraft(old => ({ ...old, customer: event.target.value }))}/></label>}
     <div className={styles.checks}>
       <label><input type="checkbox" checked={draft.pinned} onChange={event => setDraft(old => ({ ...old, pinned: event.target.checked }))}/>置顶（小Pai 会优先参考）</label>
       <label><input type="checkbox" checked={draft.discussion} onChange={event => setDraft(old => ({ ...old, discussion: event.target.checked }))}/>这只是讨论中的说法，团队还没约定</label>
@@ -96,7 +96,7 @@ function ReviewCard({ prepared, busy, onConfirm, onBack, action }: { prepared: P
       {review.audience && <><dt>谁能看到</dt><dd>{review.audience.text}</dd></>}
       {review.zone && <><dt>小Pai 怎么用</dt><dd>{review.zone === "constraint" ? "作为团队约定参考，不当作依据。" : "只作背景参考。"}</dd></>}
       {review.formal_status === "no_formal_decision" && <><dt>正式记录</dt><dd>未关联，将标“未形成正式决定”。</dd></>}
-      {review.customer && <><dt>客户标签</dt><dd>{review.customer}（只在同一客户的提案和项目里带入）</dd></>}
+      {review.customer && <><dt>客户标签</dt><dd>{review.customer}（只在同一客户的立项书和项目里带入）</dd></>}
       {review.review_days && <><dt>复核</dt><dd>{review.review_days} 天后标“待复核”。</dd></>}
       {review.evidence_added ? <><dt>证据</dt><dd>补充 {review.evidence_added} 条链接；内容和确认状态不变。</dd></> : null}
     </dl>
@@ -264,7 +264,7 @@ function Row({ api, scope, view, note, onChanged }: { api: Api; scope: Scope; vi
   </li>;
 }
 
-/** 驾驶舱、提案页、品类页共用的“团队备忘”区：查看、保存确认、停用或撤回、历史。 */
+/** 驾驶舱、立项书页、品类页共用的“团队备忘”区：查看、保存确认、停用或撤回、历史。 */
 export function ScopeNotesSection({ api = browserApi, categoryId, productId = null, anchor, readVersion = 0, embedded = false, initialView, deferFetch = false }: { api?: Api; categoryId: string; productId?: string | null; anchor: { kind: AnchorKind; id: string }; readVersion?: number; /** Inside a switch that already names it: heading for screen readers only. */ embedded?: boolean; initialView?: ScopeNotesView | null; deferFetch?: boolean }) {
   const [fetchedView, setView] = useState<ScopeNotesView | null>(null);
   const [past, setPast] = useState<ScopeNote[] | null>(null);

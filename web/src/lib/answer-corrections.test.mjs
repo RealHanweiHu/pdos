@@ -32,7 +32,7 @@ test("same-category correction is a server search choice and preserves the custo
 });
 test("personal/category scope does not offer the project category fallback", () => {
   const c = context(); c.run.project_id = null; c.workState.search_context = { kind: "personal", scoped: false, label: "本人范围" };
-  assert.throws(() => answerCorrection(c, { action: "same_category" }, id(9)), /项目或提案/);
+  assert.throws(() => answerCorrection(c, { action: "same_category" }, id(9)), /项目或立项书/);
   assert.equal(answerCorrection(c, { action: "supplement", text: "补充温度" }, id(9)).kind, "continue");
 });
 test("active, reverted, superseded and other-session answers cannot emit new corrections", () => {

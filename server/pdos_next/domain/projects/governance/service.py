@@ -240,7 +240,7 @@ def gate(s, ctx, pid, project, body, *, stage=None, reference=None, include_foll
         "state": "READY"
         if project.g0_decision_id and definition["source_status"] == "current"
         else "UNKNOWN",
-        "detail": "固定 G0 决定与定义来源",
+        "detail": "固定立项决定与定义来源",
         "ref": str(project.g0_decision_id) if project.g0_decision_id else None,
     }
     baseline = body["baseline"]

@@ -12,7 +12,7 @@ export async function categoryResearchRead(request: NextRequest, categoryId: str
   if (!uuid.test(categoryId) || (proposalId !== undefined && !uuid.test(proposalId))) return error("此读取入口不可用。", 404, "NOT_FOUND");
   const query = new URLSearchParams();
   if (proposalId !== undefined) {
-    if (request.nextUrl.searchParams.size) return error("用户声音只按当前品类与提案读取。", 422);
+    if (request.nextUrl.searchParams.size) return error("用户声音只按当前品类与立项书读取。", 422);
   } else {
     for (const [key, value] of request.nextUrl.searchParams) {
       if (key !== "price_breaks") return error("矩阵仅接受价格展示分界。", 422);

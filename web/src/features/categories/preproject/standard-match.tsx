@@ -174,7 +174,7 @@ export function StandardMatch({ categoryId, products, api, onOpenProduct, embedd
           <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-medium">{product.name} · {productLabels[product.status]}</h3><p className="subtle">{product.definition_revision ? `定义 v${product.definition_revision}` : "暂无定义"} · 满足 {product.counts.meets} · 差异 {product.counts.differs} · 待核对 {product.counts.unknown}</p></div><Button type="button" variant="outline" size="sm" onClick={() => onOpenProduct(product.product_id)}>查看型号与来源</Button></div>
           <ol className="mt-3 space-y-3">{product.checks.map(check => <li key={check.requirement_index} className="border-t border-border pt-3 text-sm"><p className="font-medium">{result.requirements[check.requirement_index].parameter} · {statusLabels[check.status]}</p><p className="mt-1">型号：{observed(check)}</p>{check.reasons.length > 0 && <p className="subtle mt-1">{check.reasons.map(reason => reasonLabels[reason] ?? "需要核对规格及来源").join("；")}</p>}</li>)}</ol>
         </article>)}
-        <p className="text-sm">若所选规格均满足，请继续确认认证、销售地区、客户特殊要求和交付条件；确认无需开发后，在 CRM 继续办理。存在开发差异时再起草立项提案。</p>
+        <p className="text-sm">若所选规格均满足，请继续确认认证、销售地区、客户特殊要求和交付条件；确认无需开发后，在 CRM 继续办理。存在开发差异时再起草立项书。</p>
       </div>}
   </>;
 

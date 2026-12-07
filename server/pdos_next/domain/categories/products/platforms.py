@@ -95,7 +95,7 @@ def validate(s, ctx, command, product, payload):
         fail(
             "FORBIDDEN_SCOPE",
             "variant_without_g0_decision",
-            "派生草稿不能被平台关联引用；可引用的变体身份由 G0 批准产生。",
+            "派生草稿不能被平台关联引用；可引用的变体身份由立项批准产生。",
             403,
         )
     provenance = writing_path(s, ctx, command, payload)

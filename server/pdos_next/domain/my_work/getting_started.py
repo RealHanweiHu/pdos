@@ -219,13 +219,13 @@ STEP_HOW: dict[str, tuple[str, ...]] = {
         "确认不含客户身份信息后「一次确认」保存为品类共享底稿。",
     ),
     "first_proposal": (
-        "点「新建提案」，选「与小Pai 一起起草」或直接手动新建。",
-        "新提案默认仅自己可见；核对来源、待定规格和方案取舍后保存。",
+        "点「新建立项书」，选「与小Pai 一起起草」或直接手动新建。",
+        "新立项书默认仅自己可见；核对来源、待定规格和方案取舍后保存。",
         "需要同事协作时可点「共享」，定稿后产品经理本人可直接通过立项。",
     ),
     "first_g0_submit": (
-        "打开草稿提案，确认已写明为什么值得做及关键规格说明。",
-        "有本品类产品管理权限时，点「通过提案」即可直接批准立项并建项目；也可按需改交同事评审。",
+        "打开草稿立项书，确认已写明为什么值得做及关键规格说明。",
+        "有本品类产品管理权限时，点「批准立项」即可直接立项并建项目；也可按需改交同事评审。",
     ),
     "project_plan": (
         "打开本项目的「计划」页，点「一键采用品类标准计划」或载入骨架微调。",
@@ -438,7 +438,7 @@ def product_track(session, ctx, person, access, *, pai_ready=True):
     steps = [
         _step(
             "category_materials", "给品类补第一批资料",
-            "竞品、用户声音和规格字典是起草提案的底稿。",
+            "竞品、用户声音和规格字典是起草立项书的底稿。",
             "done" if materials else "ready",
             reason=material_reason,
             action={"href": category_href, "label": "打开品类"},
@@ -448,19 +448,19 @@ def product_track(session, ctx, person, access, *, pai_ready=True):
             pai_ready=pai_ready and focus_pai_authorized,
         ),
         _step(
-            "first_proposal", "起草第一份立项提案",
-            "提案回答值不值得做、做成什么样；先私有保存，随时可改。",
+            "first_proposal", "起草第一份立项书",
+            "立项书回答值不值得做、做成什么样；先私有保存，随时可改。",
             "done" if proposals else "ready",
             action={"href": _href(area="category", category=str(focus.id), focus="proposals"),
-                    "label": "新建提案"},
+                    "label": "新建立项书"},
             pai={"kind": "proposal", "category_id": str(focus.id), "category_name": focus.name,
                  "prompt": "请先读取当前品类的竞品、用户声音和规格字典，结合主要场景起草一份"
-                           "私有立项提案。缺失信息先问我，提供可编辑候选，确认后保存。"},
+                           "私有立项书。缺失信息先问我，提供可编辑候选，确认后保存。"},
             pai_ready=pai_ready,
         ),
     ]
     if submitted:
-        steps.append(_step("first_g0_submit", "通过立项提案",
+        steps.append(_step("first_g0_submit", "批准立项",
                            "批准立项后会自动建立项目与首版定义；产品经理本人可直接通过。", "done"))
     else:
         pending = next((row for row in proposals if row.status in {"draft", "returned"}), None)
@@ -468,19 +468,19 @@ def product_track(session, ctx, person, access, *, pai_ready=True):
             steps.append(
                 _step(
                     "first_g0_submit",
-                    "通过立项提案",
+                    "批准立项",
                     "批准立项后会自动建立项目与首版定义；产品经理本人可直接通过。",
                     "waiting",
-                    reason="先起草一份立项提案。",
+                    reason="先起草一份立项书。",
                 )
             )
         elif not _reviewer_available(session, ctx, pending):
             category = next((c for c, _ in access if c.id == pending.category_id), None)
             owner_is_me = category is not None and category.owner_id == person.id
             steps.append(_step(
-                "first_g0_submit", "通过立项提案",
+                "first_g0_submit", "批准立项",
                 "批准立项后会自动建立项目与首版定义；产品经理本人可直接通过。", "waiting",
-                reason=("需要本品类具备产品管理权限的成员通过提案。"
+                reason=("需要本品类具备产品管理权限的成员批准立项。"
                         + ("你是品类负责人，可以在品类成员里配置权限。" if owner_is_me
                            else "请品类负责人在品类成员里为你开通产品管理权限。")),
                 action={"href": _href(area="category", category=str(pending.category_id)),
@@ -488,10 +488,10 @@ def product_track(session, ctx, person, access, *, pai_ready=True):
             ))
         else:
             steps.append(_step(
-                "first_g0_submit", "通过立项提案",
+                "first_g0_submit", "批准立项",
                 "批准立项后会自动建立项目与首版定义；产品经理本人可直接通过。", "ready",
                 action={"href": f"/categories/{pending.category_id}/proposals/{pending.id}",
-                        "label": "打开提案"},
+                        "label": "打开立项书"},
             ))
     return {"key": "product", "title": TRACK_TITLES["product"], "steps": steps}
 
@@ -946,7 +946,7 @@ def readiness_diagnostics(session, ctx):
         )
     if active_projects == 0:
         gaps.append(
-            "当前还没有在办项目（产品经理通过立项提案后会自动建项目，"
+            "当前还没有在办项目（产品经理批准立项后会自动建项目，"
             "之后才能开展 EVT/DVT/PVT、试模与验证）。"
         )
 

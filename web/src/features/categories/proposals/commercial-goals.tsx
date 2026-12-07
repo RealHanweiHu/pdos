@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { ProposalPatch } from "@/lib/proposal-spec-editor";
+import { framing } from "@/lib/proposal-brief";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -55,10 +56,16 @@ export function IsoDateInput({ value, onChange, name, required }: { value?: stri
   </span>;
 }
 
-const labels = { target_price: "目标售价", cost: "单件目标成本", tooling: "模具投入", volume: "预计销量" };
+const labels = { target_price: "目标售价", net_price: "到手净价", cost: "单件目标成本", tooling: "模具投入", volume: "预计销量" };
 type Key = keyof typeof labels;
 const keys = Object.keys(labels) as Key[];
-export const emptyGoals = { currency: "CNY", target_price: "", cost: "", tooling: "", volume: "", launch: "" };
+/** P256: the two prices read differently for a customer order than for an own-brand product. */
+function labelFor(key: Key, kind?: unknown) {
+  const words = framing(kind);
+  return key === "target_price" ? words.price : key === "net_price" ? words.netPrice : labels[key];
+}
+const netPriceHint = "每台实际收到的钱：自有品牌扣掉渠道分成和税，客户定制填给客户的不含税报价。毛利和模具回收按它算。";
+export const emptyGoals = { currency: "CNY", target_price: "", net_price: "", cost: "", tooling: "", volume: "", launch: "" };
 type Draft = typeof emptyGoals;
 type Item = { item_id: string; version: number; kind: string; content: Record<string, unknown>; source_refs: unknown[] };
 
@@ -80,26 +87,27 @@ export function goalItems(draft: Draft) {
   return items;
 }
 
-export function CommercialFields({ draft, change, showLaunch = true }: { draft: Draft; change: (draft: Draft) => void; showLaunch?: boolean }) {
+export function CommercialFields({ draft, change, showLaunch = true, kind }: { draft: Draft; change: (draft: Draft) => void; showLaunch?: boolean; kind?: unknown }) {
   return <fieldset className="grid gap-2 sm:grid-cols-2">
     <legend className="font-medium">商业目标</legend>
     <label>金额币种<select value={draft.currency} onChange={event => change({ ...draft, currency: event.target.value })}>
       {["CNY", "USD", "EUR", "GBP", "JPY", "CAD", "AUD"].map(code => <option key={code}>{code}</option>)}
     </select></label>
-    {keys.map(key => <label key={key}>{labels[key]}<input type="number" min="0" step={key === "volume" ? "1" : "0.0001"}
+    {keys.map(key => <label key={key} title={key === "net_price" ? netPriceHint : undefined}>{labelFor(key, kind)}<input type="number" min="0" step={key === "volume" ? "1" : "0.0001"}
       value={draft[key]} onChange={event => change({ ...draft, [key]: event.target.value })}/></label>)}
+    <p className="text-xs text-muted-foreground sm:col-span-2">{labelFor("net_price", kind)}：{netPriceHint}</p>
     {showLaunch && <label>计划上市日期<IsoDateInput value={draft.launch} onChange={next => change({ ...draft, launch: next })}/></label>}
   </fieldset>;
 }
 
-export function CommercialSummary({ content }: { content: Record<string, unknown> }) {
+export function CommercialSummary({ content, kind }: { content: Record<string, unknown>; kind?: unknown }) {
   return <dl className="grid gap-1 sm:grid-cols-2">{keys.map(key => {
     const value = content[key] as { amount?: string | number | null; currency?: string | null } | undefined;
-    return <div key={key}><dt>{labels[key]}</dt><dd>{value?.amount == null ? "待填写" : [value.amount, value.currency].filter(v => v != null).join(" ")}</dd></div>;
+    return <div key={key}><dt>{labelFor(key, kind)}</dt><dd>{value?.amount == null ? "待填写" : [value.amount, value.currency].filter(v => v != null).join(" ")}</dd></div>;
   })}</dl>;
 }
 
-export function AddCommercialGoals({ hasLaunch, save, busy }: { hasLaunch: boolean; save: (ops: ProposalPatch[]) => Promise<boolean>; busy: boolean }) {
+export function AddCommercialGoals({ hasLaunch, save, busy, kind }: { hasLaunch: boolean; save: (ops: ProposalPatch[]) => Promise<boolean>; busy: boolean; kind?: unknown }) {
   const [draft, setDraft] = useState(emptyGoals);
   const [error, setError] = useState("");
   return <details className="panel">
@@ -112,14 +120,14 @@ export function AddCommercialGoals({ hasLaunch, save, busy }: { hasLaunch: boole
         if (!ops.length) { setError("请至少填写一项目标。"); return; }
         if (await save(ops)) setDraft(emptyGoals);
       } catch (failure) { setError((failure as Error).message); }
-    }}><CommercialFields draft={draft} change={setDraft} showLaunch={!hasLaunch}/>
+    }}><CommercialFields draft={draft} change={setDraft} showLaunch={!hasLaunch} kind={kind}/>
       {error && <p role="alert">{error}</p>}
       <Button size="sm" variant="outline" disabled={busy}>保存商业目标</Button>
     </form>
   </details>;
 }
 
-export function EditCommercialGoals({ item, save }: { item: Item; save: (ops: ProposalPatch[]) => Promise<boolean> }) {
+export function EditCommercialGoals({ item, save, kind }: { item: Item; save: (ops: ProposalPatch[]) => Promise<boolean>; kind?: unknown }) {
   const [error, setError] = useState("");
   return <details><summary>修改商业目标</summary><form onSubmit={async event => {
     event.preventDefault();
@@ -134,7 +142,7 @@ export function EditCommercialGoals({ item, save }: { item: Item; save: (ops: Pr
     if (!await save([{ op: "upsert", item_id: item.item_id, base_version: item.version, kind: item.kind, content, source_refs: item.source_refs }])) setError("请核对保存结果后重试。");
   }}>{keys.map(key => {
     const v = item.content[key] as { amount?: string; currency?: string } | undefined;
-    return <div key={key}><label>{labels[key]}<input name={key} type="number" min="0" step={key === "volume" ? "1" : "0.0001"} defaultValue={v?.amount ?? ""}/></label>
-      {key !== "volume" && <label>{labels[key]}币种<input name={key + "_currency"} maxLength={3} required pattern="[A-Z]{3}" defaultValue={v?.currency ?? "CNY"}/></label>}</div>;
+    return <div key={key}><label title={key === "net_price" ? netPriceHint : undefined}>{labelFor(key, kind)}<input name={key} type="number" min="0" step={key === "volume" ? "1" : "0.0001"} defaultValue={v?.amount ?? ""}/></label>
+      {key !== "volume" && <label>{labelFor(key, kind)}币种<input name={key + "_currency"} maxLength={3} required pattern="[A-Z]{3}" defaultValue={v?.currency ?? "CNY"}/></label>}</div>;
   })}<Button size="sm">保存修改</Button>{error && <p role="alert">{error}</p>}</form></details>;
 }

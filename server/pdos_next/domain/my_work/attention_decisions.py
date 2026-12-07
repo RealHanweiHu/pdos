@@ -75,7 +75,7 @@ def _g0(ctx):
                 category_id=Proposal.category_id,
                 recorded_at=submission.created_at,
                 title=Proposal.title,
-                reason="当前提案待你作出立项决定。",
+                reason="当前立项书待你作出立项决定。",
                 state=Proposal.status,
                 responsible_id=submission.reviewer_id,
                 responsibility="named_reviewer",

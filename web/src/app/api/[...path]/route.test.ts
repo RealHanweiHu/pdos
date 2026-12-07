@@ -1018,7 +1018,7 @@ test("采用复核材料保留同源和会话守卫；传输失败只报告读�
   assert.equal(lost.calls.length, 1);
 });
 
-test("品类资料维护、可分派成员与提案筛选保留品类范围", async () => {
+test("品类资料维护、可分派成员与立项书筛选保留品类范围", async () => {
  const h=harness();
  assert.equal((await h.send("v1/metadata")).response.status,200);
  const body=JSON.stringify({name:"名称",purpose:"场景",expected_revision:2,idempotency_key:run});

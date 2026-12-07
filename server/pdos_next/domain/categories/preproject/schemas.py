@@ -166,6 +166,10 @@ class CommercialTarget(StrictModel):
     cost: CommercialValue | None = None
     volume: CommercialValue | None = None
     tooling: ToolingInvestment | None = Field(default=None, exclude_if=lambda v: v is None)
+    # P256: what each unit actually brings in (ex-works or the customer's quote, before tax).
+    # The retail target_price carries channel share and tax, so margin and tooling payback
+    # are only computed from this one; omitted when absent so older digests stay stable.
+    net_price: CommercialValue | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
 class Groups(StrictModel):

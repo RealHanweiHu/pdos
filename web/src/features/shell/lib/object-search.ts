@@ -1,4 +1,4 @@
-export const searchKinds = { all: "全部对象", project: "项目", product: "型号", proposal: "立项提案", category: "品类" } as const;
+export const searchKinds = { all: "全部对象", project: "项目", product: "型号", proposal: "立项书", category: "品类" } as const;
 export type SearchKind = keyof typeof searchKinds;
 export type SearchItem = { kind: Exclude<SearchKind, "all">; id: string; title: string; category_id: string; category_name: string; product_id: string | null };
 export type SearchPage = { query: string; kind: SearchKind; items: SearchItem[]; next_cursor: string | null; as_of: string };

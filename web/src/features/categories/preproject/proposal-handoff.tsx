@@ -28,7 +28,7 @@ function Handoff({ categoryId, proposalId, decision }: { categoryId: string; pro
       });
     return () => controller.abort();
   }, [categoryId, proposalId, decision, attempt]);
-  return <section className="panel space-y-3" aria-label="G0立项结果">
+  return <section className="panel space-y-3" aria-label="立项结果">
     <h2 className="font-semibold">立项结果与项目承接</h2>
     {error ? <><p role="alert" className="break-words text-sm">{error}</p><Button variant="outline" onClick={() => { setError(""); setData(null); setAttempt(value => value + 1); }}>重新读取立项结果</Button></>
       : !data ? <p className="subtle" role="status">正在核对实际项目、立项定义和带入事项…</p> : <>

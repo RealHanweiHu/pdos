@@ -56,7 +56,7 @@ export const stateNames: Record<NoteState, string> = { active: "有效", expired
 export const epistemicNames: Record<Epistemic, string> = { stated: "有人这样说", inferred: "推断", disputed: "有争议", verified: "已核实" };
 export const actionNames: Record<string, string> = { create: "新建", backfill: "补录（只进历史）", revise: "修改", add_evidence: "补充证据", supersede: "被替代", retire: "停用", withdraw: "撤回" };
 export const similarNames: Record<SimilarChoice, string> = { supersede: "替代旧条目（旧的进历史）", conflict: "标为相互冲突（两条都降为背景）", keep: "都保留" };
-export const anchorNames: Record<AnchorKind, string> = { category: "品类", product: "产品", proposal: "提案", project: "项目" };
+export const anchorNames: Record<AnchorKind, string> = { category: "品类", product: "产品", proposal: "立项书", project: "项目" };
 
 export const isScopeNotesView = (value: unknown): value is ScopeNotesView => !!value && typeof value === "object" && (value as ScopeNotesView).version === "scope-notes/v1" && Array.isArray((value as ScopeNotesView).notes);
 export const requestKey = () => crypto.randomUUID();

@@ -109,7 +109,7 @@ test("every document identity dimension rejects an old result", () => {
   for (const [key, value] of Object.entries({ proposal_id: "other", revision: 5, document_digest: "other", submission_id: null, document_mode: "current" })) {
     assert.equal(matchesProposalDocument(comparison, { ...document, [key]: value }), false, key);
     const html = view(comparison, { document: { ...document, [key]: value } });
-    assert.ok(html.includes("当前提案版本的视图尚不可用"), key);
+    assert.ok(html.includes("当前立项书版本的视图尚不可用"), key);
     assert.equal(html.includes(observation.value), false, key);
   }
 });
@@ -137,7 +137,7 @@ test("rendering never issues requests or starts an agent", () => {
   globalThis.fetch = () => { calls++; throw Error("unexpected request"); };
   try {
     const html = view(comparison, { onViewChange() {}, onRetry() {} });
-    assert.ok(html.includes("切换提案视图"));
+    assert.ok(html.includes("切换立项书视图"));
     assert.equal(calls, 0);
   } finally { globalThis.fetch = original; }
 });

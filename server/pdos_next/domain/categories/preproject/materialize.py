@@ -367,7 +367,7 @@ def approve(s, ctx, row, sub, decision, *, provenance, baseline=None):
         readable_title = (
             raw_title
             if question or "（G0" in raw_title or "(G0" in raw_title
-            else f"确定{raw_title}目标值（G0 遗留）"
+            else f"确定{raw_title}目标值（立项遗留）"
         )
         open_item = ProjectOpenItem(
             tenant_id=ctx.tenant_id,

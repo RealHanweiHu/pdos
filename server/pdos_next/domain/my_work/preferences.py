@@ -20,7 +20,7 @@ from pdos_next.domain.projects.models import Project
 from pdos_next.errors import DomainError
 
 ROLE_DEFAULTS = {
-    "product": ["帮我调研这个品类的公开竞品", "起草一份立项提案", "列出提案里还没确认的规格"],
+    "product": ["帮我调研这个品类的公开竞品", "起草一份立项书", "列出立项书里还没确认的规格"],
     "engineering": ["我手上有哪些任务、哪天到期", "把这段进展整理成任务更新", "比较两版资料的差异"],
     "quality": [
         "有哪些等我接收或验证的样件", "查找类似质量问题的处理记录", "整理待复验事项与负责人",

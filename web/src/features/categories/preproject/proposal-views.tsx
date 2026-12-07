@@ -109,7 +109,7 @@ function Strip({ model: { bands, marks, direction } }: { model: StripModel }) {
 /* 对标: each parameter is one row — name and condition, then an axis (规格) or the values side by side (功能).
    Opening a row lists every subject's value, evidence, reasons and sources, and the group's sample counts. */
 function Comparison({ groups, subjects, features }: { groups: ViewComparisonGroup[]; subjects: ViewSubject[]; features: boolean }) {
-  if (!groups.length) return <p className={styles.quiet}>当前提案暂无可展示的{features ? "功能配置" : "规格对标"}分组。请核对条目是否已映射规格字典，并补充参数版本、单位和工况；缺失值仍保留为未知。</p>;
+  if (!groups.length) return <p className={styles.quiet}>当前立项书暂无可展示的{features ? "功能配置" : "规格对标"}分组。请核对条目是否已映射规格字典，并补充参数版本、单位和工况；缺失值仍保留为未知。</p>;
   return <ul className={styles.benchList}>{groups.map((group, index) => {
     const model = features ? null : stripModel(group, subjects);
     const strip = model ? <Strip model={model} /> : null;
@@ -124,7 +124,7 @@ function Comparison({ groups, subjects, features }: { groups: ViewComparisonGrou
         </span>
         {strip ?? <span className={styles.benchValues}>{subjects.map(subject => {
           const observations = group.observations.filter(row => row.subject.id === subject.id && row.subject.type === subject.type);
-          return <span key={`${subject.type}:${subject.id}`} className={styles.benchValue} data-ours={isOurs(subject) || undefined}><small>{isOurs(subject) ? "本提案" : subject.label}</small><span>{observations.length ? observations.map(valueText).join("；") : "未知"}</span></span>;
+          return <span key={`${subject.type}:${subject.id}`} className={styles.benchValue} data-ours={isOurs(subject) || undefined}><small>{isOurs(subject) ? "本立项书" : subject.label}</small><span>{observations.length ? observations.map(valueText).join("；") : "未知"}</span></span>;
         })}</span>}
       </summary>
       <div className={styles.benchDetail}>
@@ -246,24 +246,24 @@ export function ProposalViews({ view, result, document: currentDocument, people 
 }) {
   const current = isProposalViewResponse(result) && result.view === view && matchesProposalDocument(result, currentDocument);
   let content;
-  if (loading) content = <p role="status" className={styles.quiet}>正在读取当前提案视图…</p>;
+  if (loading) content = <p role="status" className={styles.quiet}>正在读取当前立项书视图…</p>;
   else if (error) content = <p role="alert">{error}</p>;
-  else if (!result || !current) content = <p role="status" className={styles.quiet}>当前提案版本的视图尚不可用，请重新读取。</p>;
+  else if (!result || !current) content = <p role="status" className={styles.quiet}>当前立项书版本的视图尚不可用，请重新读取。</p>;
   else if (result.view === "definition-maturity") content = <Maturity data={result.data} people={people} />;
-  else if (result.view === "positioning") content = <div className="space-y-4"><p className="text-sm text-muted-foreground">实测实心 · 宣传空心 · 推断虚线 · 其他性质方形 · 我方橙色 · 竞品灰色。未知 {result.data.unknown_count} 条，不绘制坐标。</p>{result.data.groups.length === 0 && <p>当前提案暂无可绘制的定位分组。请核对已映射的参数、数值、单位和工况；未知值不会绘制成坐标。</p>}{result.data.groups.map((group, index) => <PositioningFacet key={`${result.document_digest}:${group.key}:${index}`} group={group} />)}<Unknowns unknowns={[...result.data.unknowns, ...(result.data.unavailable ?? [])]} /><Unmapped observations={result.data.unmapped} /></div>;
+  else if (result.view === "positioning") content = <div className="space-y-4"><p className="text-sm text-muted-foreground">实测实心 · 宣传空心 · 推断虚线 · 其他性质方形 · 我方橙色 · 竞品灰色。未知 {result.data.unknown_count} 条，不绘制坐标。</p>{result.data.groups.length === 0 && <p>当前立项书暂无可绘制的定位分组。请核对已映射的参数、数值、单位和工况；未知值不会绘制成坐标。</p>}{result.data.groups.map((group, index) => <PositioningFacet key={`${result.document_digest}:${group.key}:${index}`} group={group} />)}<Unknowns unknowns={[...result.data.unknowns, ...(result.data.unavailable ?? [])]} /><Unmapped observations={result.data.unmapped} /></div>;
   else {
     const features = result.view === "feature-config";
     const competitors = result.data.subjects.filter(subject => !isOurs(subject)).length;
     content = <div className={styles.bench}>
-      {!features && <p className={styles.legend}><span data-kind="band">本提案目标</span><span data-kind="measured">实测</span><span data-kind="claimed">宣传</span><span data-kind="inferred">推断</span><em>{result.data.groups.length} 项参数 · {competitors ? `${competitors} 个竞品` : "还没有竞品数据"}</em></p>}
+      {!features && <p className={styles.legend}><span data-kind="band">本立项书目标</span><span data-kind="measured">实测</span><span data-kind="claimed">宣传</span><span data-kind="inferred">推断</span><em>{result.data.groups.length} 项参数 · {competitors ? `${competitors} 个竞品` : "还没有竞品数据"}</em></p>}
       <Comparison groups={result.data.groups} subjects={result.data.subjects} features={features} />
       <Unmapped observations={result.data.unmapped} subjects={result.data.subjects} />
       {features && <UnmappedFeatures subjects={result.data.subjects} />}
       <Unknowns unknowns={result.data.unavailable ?? []} subjects={result.data.subjects} />
     </div>;
   }
-  return <section className={styles.view} aria-label="提案视图">
-    {navigation && onViewChange && <nav aria-label="切换提案视图" className={styles.tabs}>{(Object.keys(proposalViewNames) as ProposalViewName[]).map(name => <Button className={styles.viewChip} size="xs" key={name} type="button" variant={view === name ? "secondary" : "ghost"} aria-current={view === name ? "page" : undefined} onClick={() => onViewChange(name)}>{proposalViewNames[name]}</Button>)}</nav>}
+  return <section className={styles.view} aria-label="立项书视图">
+    {navigation && onViewChange && <nav aria-label="切换立项书视图" className={styles.tabs}>{(Object.keys(proposalViewNames) as ProposalViewName[]).map(name => <Button className={styles.viewChip} size="xs" key={name} type="button" variant={view === name ? "secondary" : "ghost"} aria-current={view === name ? "page" : undefined} onClick={() => onViewChange(name)}>{proposalViewNames[name]}</Button>)}</nav>}
     <h2 className={navigation && onViewChange ? styles.viewTitle : "sr-only"}>{proposalViewNames[view]}</h2>
     {current && !loading && !error && (["frozen", "submission"].includes(result!.document_mode) || result!.context_changes.length > 0) && <p className={styles.viewNote}>{["frozen", "submission"].includes(result!.document_mode) ? `提交时的版本 · 第 ${result!.revision} 版` : ""}{result!.context_changes.length > 0 ? `${["frozen", "submission"].includes(result!.document_mode) ? " · " : ""}相关资料已有变化，请核对来源。` : ""}</p>}
     {content}

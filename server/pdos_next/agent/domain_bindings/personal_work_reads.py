@@ -107,7 +107,7 @@ WORDING = {
         "external": "等外部回复",
         "projects": "我的项目", "readiness": "工作区与立项就绪度",
     },
-    "boards": {"decide": "要我拍板", "do": "要我干活", "wait": "等别人"},
+    "boards": {"decide": "要我决定", "do": "要我干活", "wait": "等别人"},
     "kinds": {
         "decide": "待决定", "receive": "待接收", "pai": "小Pai 的候选或提问", "task": "任务",
         "submitted": "已提交、等对方验收的任务", "verify": "待验证", "risk": "风险",

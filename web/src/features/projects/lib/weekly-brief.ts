@@ -12,7 +12,7 @@ export type WeeklyLine = {
   id: string; name: string; category: string | null; owner: string | null; new: boolean;
   stage: string | null; stage_adopted: boolean; health: { state: string; label: string; reason: string | null };
   next_node: string | null; baseline: string | null; forecast: string | null; delay_days: number | null;
-  cost_delta: string | null; currency: string | null; open_issues: number; opened: number; closed: number;
+  cost_delta: string | null; currency: string | null; cost_note?: string | null; open_issues: number; opened: number; closed: number;
   gates_passed: { stage: string | null; at: string }[];
   update: { first_sentence: string; at: string; this_week: boolean } | null; update_missing: boolean;
 };
@@ -38,10 +38,12 @@ export async function readWeeklyBrief(api: WeeklyApi): Promise<WeeklyBrief> {
   return value;
 }
 
-export const costText = (line: Pick<WeeklyLine, "cost_delta" | "currency">) => {
-  if (line.cost_delta === null) return "未估算";
+export const costText = (line: Pick<WeeklyLine, "cost_delta" | "currency"> & { cost_note?: string | null }) => {
+  // D848: no gap when target and estimate are on different bases; the reason is shown instead.
+  if (line.cost_delta === null) return line.cost_note ?? "未估算";
   const delta = Number(line.cost_delta), unit = line.currency ? ` ${line.currency}` : "";
-  return delta === 0 ? "与目标持平" : delta > 0 ? `高出 ${line.cost_delta}${unit}` : `低于目标 ${line.cost_delta.replace(/^-/, "")}${unit}`;
+  const note = line.cost_note ? `（${line.cost_note}）` : "";
+  return (delta === 0 ? "单件与目标持平" : delta > 0 ? `单件高出 ${line.cost_delta}${unit}` : `单件低于目标 ${line.cost_delta.replace(/^-/, "")}${unit}`) + note;
 };
 export const nodeText = (line: WeeklyLine, now?: Date) => !line.next_node ? "—"
   : `${line.next_node}${line.forecast ? ` · ${formatDay(line.forecast, { now })}` : ""}${line.delay_days ? ` · 晚 ${line.delay_days} 天` : ""}`;

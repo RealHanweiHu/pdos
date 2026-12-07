@@ -41,7 +41,7 @@ type Props = {
 };
 const sections: Record<string, string> = {
   worth_it: "立项价值",
-  summary: "提案摘要",
+  summary: "立项书摘要",
   target_customer_market_channel: "用户与市场",
   features_in_out: "功能范围",
   certification_regions: "认证与地区",
@@ -65,7 +65,7 @@ export function PaiProposalWorkspace({
     original ? candidateRows(original) : [],
   );
   const [title, setTitle] = useState(
-    String(original?.payload.title ?? "提案修订"),
+    String(original?.payload.title ?? "立项书修订"),
   );
   const [brief, setBrief] = useState(String(original?.payload.brief ?? ""));
   const [drafts, setDrafts] = useState<Record<string, ProposalRowDraft>>({});
@@ -139,7 +139,7 @@ export function PaiProposalWorkspace({
               }),
             );
             setTitle(
-              String(edits.title ?? original.payload.title ?? "提案修订"),
+              String(edits.title ?? original.payload.title ?? "立项书修订"),
             );
             setBrief(String(edits.brief ?? original.payload.brief ?? ""));
           }
@@ -332,7 +332,7 @@ export function PaiProposalWorkspace({
     <dialog
       ref={dialog}
       className="candidate-editor material-workspace"
-      aria-label="立项提案编辑区"
+      aria-label="立项书编辑区"
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -340,7 +340,7 @@ export function PaiProposalWorkspace({
     >
       <header className="candidate-editor-heading">
         <div>
-          <h3>{saved ? savedMeta?.title ?? "立项提案" : title || "编辑提案"}</h3>
+          <h3>{saved ? savedMeta?.title ?? "立项书" : title || "编辑立项书"}</h3>
           <p className="subtle">
             {saved
               ? "已保存，继续修改或与小Pai讨论"
@@ -369,9 +369,9 @@ export function PaiProposalWorkspace({
               {original.operation === "proposal.create" && (
                 <div className={styles.summary}>
                   <label>
-                    提案名称
+                    立项书名称
                     <input
-                      aria-label="提案名称"
+                      aria-label="立项书名称"
                       value={title}
                       disabled={frozen}
                       onChange={(event) => setTitle(event.target.value)}
@@ -380,7 +380,7 @@ export function PaiProposalWorkspace({
                   <label>
                     摘要
                     <textarea
-                      aria-label="提案摘要"
+                      aria-label="立项书摘要"
                       rows={3}
                       value={brief}
                       disabled={frozen}
@@ -516,7 +516,7 @@ export function PaiProposalWorkspace({
               <span>
                 {expired
                   ? "确认已过期，请重新准备。"
-                  : "确认将当前修订保存到提案，小Pai会留在旁边。"}
+                  : "确认将当前修订保存到立项书，小Pai会留在旁边。"}
               </span>
               <Button
                 size="sm"
@@ -544,7 +544,7 @@ export function PaiProposalWorkspace({
                 disabled={frozen || !original}
                 onClick={() => void prepare()}
               >
-                保存提案
+                保存立项书
               </Button>
             </>
           )}

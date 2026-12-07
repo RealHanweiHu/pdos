@@ -15,7 +15,7 @@ const reading: RunProcessData = {
 test("资料合同步骤区分已投影和拒绝，省略原因不用原字段值",()=>{
   assert.match(processStepLabel({...step(1,"context_projected"),status:"projected",context_omitted:[{field:"/proposal/extra",reason:"outside_skill_context_schema"}]}),/省略 1 个字段/);
   assert.match(processStepLabel({...step(1,"context_projected"),status:"rejected"}),/不匹配/);
-  assert.equal(contextIssueLabel({field:"/proposal/extra",reason:"outside_skill_context_schema"}),"当前提案：当前方法未声明使用这一字段，未提供给模型");
+  assert.equal(contextIssueLabel({field:"/proposal/extra",reason:"outside_skill_context_schema"}),"当前立项书：当前方法未声明使用这一字段，未提供给模型");
   assert.match(contextIssueLabel({field:"/sources",reason:"context_required"}),/必要字段/);
 });
 test("终态使用真实结束时间，运行与等待按服务器观察时刻计龄，旧记录不补造结束",()=>{
@@ -63,7 +63,7 @@ test("连续读取与搜索步骤合并为简洁阶段摘要，技能/写入/提
   assert.deepEqual(phases.map(phase => phase.label), [
     "使用「项目行动与承诺」",
     "读取项目信息、查找公司资料、读取项目计划",
-    "准备立项提案",
+    "准备立项书",
     "读取项目信息、查找个人记忆等 4 项",
   ]);
   assert.equal(phases[1].entries.length, 3);
