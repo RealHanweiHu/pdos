@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  approvalInputs, approvalOrders, blankApprovalDraft, blankApprovalLocal, makeApprovalCommand, readApprovalScope,
+  approvalInputs, approvalOrderSummary, approvalOrders, blankApprovalDraft, blankApprovalLocal, makeApprovalCommand, readApprovalScope,
   restoreApprovals, validApprovalPreview, validApprovalReceipt,
   type ApprovalCommand, type ApprovalDecision, type ApprovalDiscipline, type ApprovalDraft, type ApprovalOrder, type ApprovalPreview, type ApprovalScope,
 } from "./build-change-approvals-view";
@@ -245,4 +245,29 @@ test("fresh approval local state does not share mutable drafts or evidence", () 
   const first = blankApprovalLocal(), second = blankApprovalLocal(); first.drafts[orderId] = draft();
   assert.deepEqual(second, { selectedOrderId: "", drafts: {}, pending: null });
   const a = blankApprovalDraft(), b = blankApprovalDraft(); a.sources.push(source); assert.deepEqual(b.sources, []);
+});
+
+test("变更令批准摘要：影响件数、处置、生效点和待批准专业都从计划算出", () => {
+  const ref = (id: string) => ({ id, revision: 1, kind: "part" });
+  const summary = approvalOrderSummary({
+    required_disciplines: ["engineering", "manufacturing"],
+    approvals: [{ discipline: "engineering" }] as never,
+    plan: {
+      id: "p", expires_at: null,
+      dispositions: [
+        { object: ref("a"), handling: "covered_by_plan", item_ids: ["i1"], rationale: "", sources: [] },
+        { object: ref("c"), handling: "unknown", item_ids: [], rationale: "库存外壳是否返工未定", sources: [] },
+      ],
+      items: [
+        { id: "i1", discipline: "engineering", selection: { objects: [ref("a"), ref("b")], units: ["P2 起"], conditions: [], sources: [] }, intent: { id: "n1", kind: "new_engineering_configuration", basis: [], description: "" }, verification_requirement: "" },
+        { id: "i2", discipline: "manufacturing", selection: { objects: [ref("b")], units: ["P2 起"], conditions: [], sources: [] }, intent: { id: "n2", kind: "erp_mes_effectivity", basis: [], description: "" }, verification_requirement: "" },
+      ],
+    },
+  });
+  assert.equal(summary.objects, 2);
+  assert.deepEqual(summary.units, ["P2 起"]);
+  assert.deepEqual(summary.effects, ["新工程配置", "ERP/MES 生效"]);
+  assert.deepEqual(summary.dispositions, { covered: 1, unchanged: 0, unknown: 1 });
+  assert.deepEqual(summary.unknownObjects, ["库存外壳是否返工未定"]);
+  assert.deepEqual(summary.waiting, ["manufacturing"]);
 });

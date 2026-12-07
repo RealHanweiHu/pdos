@@ -68,6 +68,13 @@ async function taskUndo(api: WorkspaceTransport, operation: string, receipt: Can
 
 export const undoNote = (operation: string) => notes[operation] ?? "这一项不能单条撤回。";
 
+/** D850: the 能否撤回 line of a confirmation, answered before anything is saved. */
+export function undoAnswer(operation: string): string {
+  if (UNDOABLE.has(operation)) return "可以。保存后旁边有“撤回这一项”，撤回后标为不成立，记录保留。";
+  if (TASK_STEPS.has(operation)) return "可以。保存后可撤回这一步，任务回到办理之前；之后有了新的办理就不能再撤回。";
+  return undoNote(operation);
+}
+
 const failureText = (failure: unknown) => {
   const message = (failure as Error)?.message;
   return message && !/^(Failed to fetch|Load failed)$/.test(message) ? message : "连接中断，撤回是否完成以刷新后为准；同一请求不会重复办理。";

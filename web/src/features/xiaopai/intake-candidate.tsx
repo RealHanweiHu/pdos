@@ -5,8 +5,9 @@ import { Button } from "@/components/ui/button";
 import { proofClockCurrent } from "@/lib/proof-clock";
 import type { CandidatePreview, CandidateReceipt, DomainCandidate } from "@/lib/domain-candidate";
 import { assertionLabels, directIntake, intakeCommand, intakeLabels, intakeSummary, locatorLabel, type IntakeFact } from "@/lib/progress-intake";
+import { labelOf } from "@/lib/display-terms";
 import type { WorkspaceTransport } from "@/lib/workspace-api";
-import { detail, display, ReviewChangeList } from "./candidate-review";
+import { CandidateDecision, detail, display, ReviewChangeList } from "./candidate-review";
 import { CandidateUndo } from "./candidate-undo";
 import { confirmationLapsed, previewLapsed, refreshPreview, type ReviewChange } from "./preview-refresh";
 
@@ -74,15 +75,16 @@ export function IntakeCandidate({ api, categoryId, candidate, disabled, onRefres
     <header className="flex flex-wrap items-baseline justify-between gap-2"><h4 className="font-medium">{label}</h4><span className="subtle text-xs">{state}</span></header>
     {command && <p className="break-words">{intakeSummary(command)}</p>}
     {facts.map((fact, index) => <figure key={`${fact.artifact_id}:${fact.locator}:${index}`} className="space-y-1">
-      {fact.assertion && <span className="inline-block rounded-full border px-2 text-xs">{assertionLabels[fact.assertion] ?? fact.assertion}</span>}
+      {fact.assertion && <span className="inline-block rounded-full border px-2 text-xs">{labelOf(assertionLabels, fact.assertion)}</span>}
       <blockquote className="break-words border-l-2 pl-2 text-sm text-muted-foreground">{fact.quote}</blockquote>
       <figcaption className="subtle text-xs">{locatorLabel(fact.locator)}</figcaption>
     </figure>)}
-    {(receipt || candidate.receipt) && <p role="status" className="subtle break-all text-xs">记录 {(receipt ?? candidate.receipt)!.id}</p>}
+    {(receipt || candidate.receipt) && <p role="status" className="subtle text-xs">已登记，记录已保留。</p>}
     {(receipt || candidate.state === "adopted" && candidate.receipt) && <CandidateUndo api={api} categoryId={categoryId} operation={candidate.operation ?? ""} receipt={(receipt ?? candidate.receipt)!} disabled={disabled} onUndone={onRefresh}/>}
     {error && <p role="alert" className="break-words text-sm">{error}</p>}
     {candidate.state === "pending" && command && !receipt && !preview && <Button size="sm" variant="outline" disabled={disabled || busy} onClick={() => void check()}>{directIntake(command.operation) ? "核对后登记" : "核对这条"}</Button>}
     {preview && !receipt && <div className="space-y-2 rounded-md border p-2">
+      <CandidateDecision preview={preview}/>
       {detail(display(preview.review))}
       <div className="flex flex-wrap gap-2">
         <Button size="sm" disabled={disabled || busy} onClick={() => void confirmPreview()}>{changes.length ? "看过变化，确认登记" : "确认登记"}</Button>

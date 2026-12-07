@@ -123,3 +123,9 @@ export function restoreReleaseLocal(value: unknown, scope: ReleaseScope): Releas
   return clone(local);
 }
 export function approvalDraft(detail: ReleaseDetail): string { const p = detail.package.declaration as Record<string, unknown>; return JSON.stringify({ package: { id: detail.id, revision: detail.revision }, release_scope: clone(p.release_scope), purpose: p.purpose, limits: p.limits ?? [], expiry: null, sources: clone(p.sources), reason: "" }, null, 2); }
+/** D850 M-4: one field of a decision draft changed from the form; the draft stays the stored JSON text. */
+export function withReleaseField(raw: string, name: "purpose" | "reason" | "expiry", value: string | null): string | null {
+  let draft: unknown;
+  try { draft = JSON.parse(raw); } catch { return null; }
+  return mpRecord(draft) ? JSON.stringify({ ...draft, [name]: value }, null, 2) : null;
+}

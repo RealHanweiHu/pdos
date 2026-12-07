@@ -72,7 +72,7 @@ async function click(env, label) { const node = button(env, label); assert.ok(no
 async function change(env, label, value) { const row = elements(env.tree(), n => n.type === "label" && text(n.props.children).startsWith(label))[0], input = row && elements(row, n => ["select", "textarea"].includes(n.type))[0]; assert.ok(input, label); input.props.onChange({ target: { value } }); await env.flush(); }
 async function ready(env, items = []) { await env.flush(); env.respond(env.pending("/release-packages?"), { items: items.map(header), next_cursor: null }); await env.flush(); }
 const executes = env => env.calls.filter(c => c.route === "v1/commands");
-async function startAssembly(env) { await change(env, "高级材料 JSON", JSON.stringify(payload())); await click(env, "核对并提交"); const call = env.pending("/release/inputs"); env.respond(call, inputs(call.body)); await env.flush(); }
+async function startAssembly(env) { await change(env, "发布材料", JSON.stringify(payload())); await click(env, "核对并提交"); const call = env.pending("/release/inputs"); env.respond(call, inputs(call.body)); await env.flush(); }
 
 test("list reads headers only, selected package then reads actual fixed content", async t => {
   const env = environment(t), detail = fixed(); await ready(env, [detail]); assert.equal(env.calls.length, 1);
@@ -94,23 +94,23 @@ test("UNKNOWN submission remount never dispatches and explicit replay retains co
 
 test("unknown policy blocks engineering and manufacturing approvals after fixed read", async t => {
   const env = environment(t), detail = fixed(); await ready(env, [detail]); await change(env, "已保存发布包", detail.id); env.respond(env.pending(`/release-packages/${detail.id}`), detail); await env.flush();
-  for (const operation of [engineering, "release.manufacturing.approve"]) { await change(env, "操作", operation); const draft = JSON.parse(env.local().drafts[`${operation}:${detail.id}:1`]); draft.reason = "本人明确核对理由"; await change(env, "高级材料 JSON", JSON.stringify(draft)); assert.equal(button(env, "核对并提交").props.disabled, true); const html = env.html(), declaration = html.match(/<section[^>]*aria-label="待提交内容"[^>]*>([\s\S]*?)<\/section>/)?.[1]; assert.ok(declaration); assert.match(declaration, new RegExp(`基于发布包 ${detail.id} · v1`)); assert.doesNotMatch(declaration, /<dt>产品定义<\/dt>|<dt>工程配置<\/dt>|<dt>制造配置<\/dt>/); assert.match(html, /<dt>产品定义<\/dt>/); }
+  for (const operation of [engineering, "release.manufacturing.approve"]) { await change(env, "操作", operation); const draft = JSON.parse(env.local().drafts[`${operation}:${detail.id}:1`]); draft.reason = "本人明确核对理由"; await change(env, "发布材料", JSON.stringify(draft)); assert.equal(button(env, "核对并提交").props.disabled, true); const html = env.html(), declaration = html.match(/<section[^>]*aria-label="待提交内容"[^>]*>([\s\S]*?)<\/section>/)?.[1]; assert.ok(declaration); assert.match(declaration, /基于所选发布包（第 1 版）/); assert.doesNotMatch(declaration, new RegExp(detail.id)); assert.doesNotMatch(declaration, /<dt>产品定义<\/dt>|<dt>工程配置<\/dt>|<dt>制造配置<\/dt>/); assert.match(html, /<dt>产品定义<\/dt>/); }
   assert.equal(env.calls.filter(c => c.route.endsWith("/release/inputs")).length, 0);
 });
 
 test("ready engineering uses common named preview and waits for the one explicit decision", async t => {
   const env = environment(t), detail = fixed(true); await ready(env, [detail]); await change(env, "已保存发布包", detail.id); env.respond(env.pending(`/release-packages/${detail.id}`), detail); await env.flush(); await change(env, "操作", engineering);
-  const draft = JSON.parse(env.local().drafts[`${engineering}:${detail.id}:1`]); draft.reason = "本人决定"; await change(env, "高级材料 JSON", JSON.stringify(draft)); await click(env, "核对并提交"); const request = env.pending("/release/inputs"); env.respond(request, inputs(request.body, true)); await env.flush(); const common = env.pending("v1/commands/preview"); env.respond(common, preview(common.body)); await env.flush(); assert.equal(executes(env).length, 0);
+  const draft = JSON.parse(env.local().drafts[`${engineering}:${detail.id}:1`]); draft.reason = "本人决定"; await change(env, "发布材料", JSON.stringify(draft)); await click(env, "核对并提交"); const request = env.pending("/release/inputs"); env.respond(request, inputs(request.body, true)); await env.flush(); const common = env.pending("v1/commands/preview"); env.respond(common, preview(common.body)); await env.flush(); assert.equal(executes(env).length, 0);
   await click(env, "签署决定"); assert.equal(executes(env).length, 1); assert.ok(executes(env)[0].body.payload.approval_token);
 });
 
 test("existing policy permits actual selected-scope preparation despite whole-package unknown", async t => {
   const env = environment(t), detail = fixed(true); detail.assessments = [assessment("engineering"), assessment("manufacturing")]; await ready(env, [detail]); await change(env, "已保存发布包", detail.id); env.respond(env.pending(`/release-packages/${detail.id}`), detail); await env.flush(); await change(env, "操作", engineering);
-  const draft = JSON.parse(env.local().drafts[`${engineering}:${detail.id}:1`]); draft.reason = "核对本次明确范围"; await change(env, "高级材料 JSON", JSON.stringify(draft)); assert.equal(button(env, "核对并提交").props.disabled, false); await click(env, "核对并提交"); assert.ok(env.pending("/release/inputs")); assert.equal(executes(env).length, 0);
+  const draft = JSON.parse(env.local().drafts[`${engineering}:${detail.id}:1`]); draft.reason = "核对本次明确范围"; await change(env, "发布材料", JSON.stringify(draft)); assert.equal(button(env, "核对并提交").props.disabled, false); await click(env, "核对并提交"); assert.ok(env.pending("/release/inputs")); assert.equal(executes(env).length, 0);
 });
 
 test("project switch invalidates in-flight inputs and keeps the original project recovery slot", async t => {
-  const env = environment(t); await ready(env); await change(env, "高级材料 JSON", JSON.stringify(payload())); await click(env, "核对并提交"); const old = env.pending("/release/inputs"), stored = structuredClone(env.local()); env.setProps({ projectId: id(33) }); await ready(env); env.respond(old, inputs(old.body)); await env.flush(); assert.equal(env.calls.filter(c => c.route === "v1/commands/preview").length, 0); assert.equal(executes(env).length, 0);
+  const env = environment(t); await ready(env); await change(env, "发布材料", JSON.stringify(payload())); await click(env, "核对并提交"); const old = env.pending("/release/inputs"), stored = structuredClone(env.local()); env.setProps({ projectId: id(33) }); await ready(env); env.respond(old, inputs(old.body)); await env.flush(); assert.equal(env.calls.filter(c => c.route === "v1/commands/preview").length, 0); assert.equal(executes(env).length, 0);
   env.setProps({ projectId: props.projectId }); await ready(env); assert.deepEqual(env.local(), stored);
 });
 

@@ -95,3 +95,19 @@ export function restoreApprovals(value: unknown, productId: string, principalId:
   if (value.pending !== null && (!qualityRecord(value.pending) || !["inputs", "preview", "execute"].includes(String(value.pending.stage)) || !uuid(value.pending.orderId) || value.pending.orderId !== value.selectedOrderId || !validApprovalCommand(value.pending.command, productId, changeId) || (value.pending.stage === "execute" && (typeof value.pending.command.payload.approval_token !== "string" || value.pending.command.payload.approval_token.length < 16)))) return null;
   return { selectedOrderId: value.selectedOrderId, drafts: value.drafts as Record<string, ApprovalDraft>, pending: value.pending as ApprovalPending | null };
 }
+
+const intentNames: Record<string, string> = { new_engineering_configuration: "新工程配置", new_manufacturing_configuration: "新制造配置", new_build: "新试制轮次", new_test_run: "新测试", erp_mes_effectivity: "ERP/MES 生效" };
+/** D850 M-8: the impact a change-order approver needs first, computed from the order's own plan. */
+export function approvalOrderSummary(order: Pick<ApprovalOrder, "plan" | "required_disciplines" | "approvals">) {
+  const objects = new Set(order.plan.items.flatMap(item => item.selection.objects.map(ref => `${ref.kind}:${ref.id}`)));
+  const units = new Set(order.plan.items.flatMap(item => item.selection.units));
+  const handled = (kind: string) => order.plan.dispositions.filter(row => row.handling === kind).length;
+  const effects = [...new Set(order.plan.items.map(item => intentNames[item.intent.kind] ?? "其他"))];
+  const unknownObjects = order.plan.dispositions.filter(row => row.handling === "unknown").map(row => row.rationale.trim() || "一项影响对象的处理方式未定");
+  const waiting = order.required_disciplines.filter(role => !order.approvals.some(row => row.discipline === role));
+  return {
+    objects: objects.size, units: [...units], effects,
+    dispositions: { covered: handled("covered_by_plan"), unchanged: handled("reviewed_no_change"), unknown: handled("unknown") },
+    unknownObjects, waiting,
+  };
+}

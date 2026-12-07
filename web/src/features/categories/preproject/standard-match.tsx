@@ -3,6 +3,8 @@
 import { formatMoment } from "@/lib/format-time";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { DecisionSummary } from "@/components/ui/decision-summary";
+import { matchConclusion } from "@/lib/standard-match";
 import type { browserApi } from "@/lib/browser-api";
 
 type Product = { id: string; name: string };
@@ -169,12 +171,11 @@ export function StandardMatch({ categoryId, products, api, onOpenProduct, embedd
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         </form>}
       {result && <div className="mt-5 space-y-4" aria-live="polite">
-        <p className="subtle">核对时间：{formatMoment(result.as_of)}。结果来自当时可读的定义版本，刷新核对可读取最新事实。</p>
+        {(() => { const answer = matchConclusion(result.products); return <DecisionSummary label="核对结论" tone={answer.tone} conclusion={answer.conclusion} lines={[["下一步", answer.next], ["依据", `${answer.basis}；核对于 ${formatMoment(result.as_of)}`]]}/>; })()}
         {result.products.map(product => <article className="rounded-md border border-border p-4" key={product.product_id}>
-          <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-medium">{product.name} · {productLabels[product.status]}</h3><p className="subtle">{product.definition_revision ? `定义 v${product.definition_revision}` : "暂无定义"} · 满足 {product.counts.meets} · 差异 {product.counts.differs} · 待核对 {product.counts.unknown}</p></div><Button type="button" variant="outline" size="sm" onClick={() => onOpenProduct(product.product_id)}>查看型号与来源</Button></div>
+          <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-medium">{product.name} · {productLabels[product.status]}</h3><p className="subtle">{product.definition_revision ? `已发布定义第 ${product.definition_revision} 版` : "还没有已发布定义"} · 满足 {product.counts.meets} · 差异 {product.counts.differs} · 待核对 {product.counts.unknown}</p></div><Button type="button" variant="outline" size="sm" onClick={() => onOpenProduct(product.product_id)}>查看型号与来源</Button></div>
           <ol className="mt-3 space-y-3">{product.checks.map(check => <li key={check.requirement_index} className="border-t border-border pt-3 text-sm"><p className="font-medium">{result.requirements[check.requirement_index].parameter} · {statusLabels[check.status]}</p><p className="mt-1">型号：{observed(check)}</p>{check.reasons.length > 0 && <p className="subtle mt-1">{check.reasons.map(reason => reasonLabels[reason] ?? "需要核对规格及来源").join("；")}</p>}</li>)}</ol>
         </article>)}
-        <p className="text-sm">若所选规格均满足，请继续确认认证、销售地区、客户特殊要求和交付条件；确认无需开发后，在 CRM 继续办理。存在开发差异时再起草立项书。</p>
       </div>}
   </>;
 

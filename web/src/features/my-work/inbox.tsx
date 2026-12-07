@@ -21,6 +21,8 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, ListSkeleton } from "@/components/ui/list-states";
 import { readRunActivity, type ActivityRun } from "@/lib/portfolio-reads";
 import { peekPersonalBoards } from "@/features/my-work/lib/personal-boards";
+import { decisionTitle, parseRunDecisions, runDecisionsPath, type RunDecision } from "@/features/my-work/lib/run-decisions-read";
+import { runStatusText } from "@/lib/display-terms";
 import type { browserApi } from "@/lib/browser-api";
 import { relativeTime, type NotificationView } from "@/lib/notifications";
 import {
@@ -49,15 +51,6 @@ type Props = {
   onOpenProject?: (categoryId: string, id: string) => void;
   onOpenTarget?: (href: string) => void;
 };
-const labels: Record<string, string> = {
-  queued: "等待执行",
-  running: "进行中",
-  waiting_input: "等你回复",
-  completed: "已完成",
-  partial: "部分完成",
-  cancelled: "已取消",
-  failed: "未完成",
-};
 type Reading = {
   conversations: InboxConversation[];
   cursor: string | null;
@@ -84,6 +77,8 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
     );
   const [query, setQuery] = useState("");
   const [waitingRuns, setWaitingRuns] = useState<ActivityRun[]>([]);
+  // What each waiting run asks for, so its row reads “对象名 · N 项待确认” (D850 W-9); optional.
+  const [runAsks, setRunAsks] = useState<Record<string, RunDecision>>({});
   const [data, setData] = useState<Reading | null>(null),
     [error, setError] = useState(""),
     [notice, setNotice] = useState("");
@@ -113,6 +108,7 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
     setData(null);
     setSelected("");
     setWaitingRuns([]);
+    setRunAsks({});
     selectedRef.current = "";
     setMessages(null);
     setMembers([]);
@@ -180,6 +176,14 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
         }
         if (rows === null) rows = await readRunActivity(api, true);
         if (active) setWaitingRuns(rows);
+        if (rows.length) {
+          try {
+            let raw: unknown = null;
+            if (boardsReq) raw = await boardsReq.then(boards => (boards as { run_decisions?: unknown }).run_decisions ?? null, () => null);
+            const page = parseRunDecisions(raw ?? await api<unknown>(runDecisionsPath), principalId);
+            if (active) setRunAsks(Object.fromEntries(page.runs.map(item => [item.run_id, item])));
+          } catch { /* Rows keep their goal as the title. */ }
+        }
       } catch (e) {
         if (active) { setWaitingRuns([]); setError((e as Error).message); }
       }
@@ -477,14 +481,16 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
     const cleanGoal = run.goal.split("\n\n当前页面资料（")[0].replace(/^(?:引导创建品类|创建品类并调研竞品|创建品类)\n/, "").trim();
     const firstLine = (cleanGoal.split("\n")[0] || "").trim();
     const genericPrompt = !firstLine || /^(?:重新试一下|重试|再试一次|继续|好的|确认|可以)$/.test(firstLine);
-    const title = genericPrompt ? `${run.categoryName || "小Pai"} · 待确认草案` : firstLine;
+    const ask = runAsks[run.run_id], drafts = ask?.candidates.length ?? 0, questions = ask?.questions.length ?? 0;
+    const title = ask?.subject?.title && drafts + questions ? decisionTitle(ask) : genericPrompt ? `${run.categoryName || "小Pai"} · 待确认草案` : firstLine;
+    const line = drafts && questions ? `${questions} 个问题等你回复，${drafts} 项草案待确认` : questions ? `${questions} 个问题等你回复` : drafts ? `${drafts} 项草案待确认` : "等你回复或确认草案";
     return {
       ...lend("run", run.run_id, run.reading_token ?? ""),
       category: "agent", source: "小Pai", icon: <Sparkle />,
-      title, line: "等你回复或确认草案", project: run.categoryName || "个人工作", at: run.created_at, search: `${title} ${run.goal}`,
+      title, line, project: run.categoryName || "个人工作", at: run.created_at, search: `${title} ${run.goal}`,
       detail: <>
         <p className={styles.prose}>{genericPrompt ? `小Pai 在「${run.categoryName || "个人对话"}」里生成了待确认内容，点下方按钮直接打开继续处理。` : cleanGoal}</p>
-        <dl className={styles.facts}><dt>状态</dt><dd>{labels[run.status] ?? run.status}</dd><dt>范围</dt><dd>{run.categoryName || "个人工作"}</dd><dt>发起</dt><dd>{time(run.created_at)}</dd></dl>
+        <dl className={styles.facts}><dt>状态</dt><dd>{runStatusText(run.status)}</dd><dt>范围</dt><dd>{run.categoryName || "个人工作"}</dd><dt>发起</dt><dd>{time(run.created_at)}</dd></dl>
       </>,
       openLabel: "打开小Pai对话", onOpen: () => onOpenRun(run.run_id, run.categoryId),
     };
