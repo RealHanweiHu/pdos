@@ -18,6 +18,14 @@ reads them from stored facts, per ISO week of the run's creation:
   adopted revision. Automatic writes count as undone only when their Run was reverted.
   Target ≤ 5 %.
 - exceptions: the cards the person had to handle, all triggers included.
+- D856 answer marks: the requester's latest one-click 有用 / 没用 on each run
+  (``run_feedback`` events whose only category is ``useful`` or ``not_useful``).
+- D856 rewrite rate: among adopted candidates, the share the person saved after editing
+  it. A candidate adopted with its own frozen request key was saved as drafted; one
+  saved through its ``prepared_candidate_id`` (edited material), or a category draft
+  with a ``category_draft_edited`` event, was rewritten.
+- Both by skill package and version (the run's ``skill_loaded`` events) and by the main
+  prompt prefix digest, so a new version can be compared with the last.
 
 Conversation turns are runs with ``trigger = conversation`` whose requester is a human
 and that are not DingTalk runs. The database is never written; the transaction is read
@@ -104,6 +112,65 @@ where c.receipt_id is not null
 """
 
 
+MARKS = """
+with runs as (
+  select r.id, r.tenant_id, r.requester_id,
+         to_char(date_trunc('week', r.created_at), 'IYYY-"W"IW') as week,
+         left(coalesce(r.versions->'prompt_prefixes'->>'main', ''), 12) as prompt
+  from agent_runs r
+  where r.created_at >= :since
+    and (cast(:tenants as text[]) is null or r.tenant_id::text = any(cast(:tenants as text[])))
+), marks as (
+  select distinct on (e.run_id) e.run_id, e.body->'request'->'categories'->>0 as verdict
+  from agent_run_events e join runs on runs.tenant_id = e.tenant_id and runs.id = e.run_id
+  where e.body->>'type' = 'run_feedback'
+    and jsonb_array_length(e.body->'request'->'categories') = 1
+    and e.body->'request'->'categories'->>0 in ('useful', 'not_useful')
+    and e.body->>'recorded_by' = runs.requester_id::text
+  order by e.run_id, e.sequence desc
+), candidates as (
+  select e.run_id,
+         exists (
+           select 1 from request_keys k
+           where k.tenant_id = e.tenant_id and k.actor_id = runs.requester_id
+             and k.key = e.body->'command'->>'idempotency_key'
+         ) as as_drafted,
+         (
+           exists (select 1 from action_receipts a
+                   where a.tenant_id = e.tenant_id
+                     and a.result->>'prepared_candidate_id' = e.body->>'candidate_id')
+           or exists (select 1 from category_knowledge_entries k
+                      where k.tenant_id = e.tenant_id
+                        and k.prepared_candidate_id::text = e.body->>'candidate_id')
+           or exists (select 1 from parameter_versions p
+                      where p.tenant_id = e.tenant_id
+                        and p.prepared_candidate_id::text = e.body->>'candidate_id')
+           or (e.body->>'type' = 'category_candidate' and exists (
+                 select 1 from agent_run_events d
+                 where d.tenant_id = e.tenant_id and d.run_id = e.run_id
+                   and d.body->>'type' = 'category_draft_edited'))
+         ) as edited
+  from agent_run_events e join runs on runs.tenant_id = e.tenant_id and runs.id = e.run_id
+  where e.body->>'type' = any(cast(:types as text[]))
+), skills as (
+  select distinct e.run_id, (e.body->>'key') || '@' || (e.body->>'version') as skill
+  from agent_run_events e join runs on runs.tenant_id = e.tenant_id and runs.id = e.run_id
+  where e.body->>'type' = 'skill_loaded'
+)
+select runs.week, runs.id::text as run_id, runs.prompt,
+       coalesce((select array_agg(skill order by skill) from skills where skills.run_id = runs.id),
+                array[]::text[]) as skills,
+       marks.verdict,
+       (select count(*) from candidates c where c.run_id = runs.id and c.edited) as rewritten,
+       (select count(*) from candidates c where c.run_id = runs.id
+          and c.as_drafted and not c.edited) as as_drafted
+from runs left join marks on marks.run_id = runs.id
+where marks.verdict is not null
+   or exists (select 1 from candidates c where c.run_id = runs.id
+                and (c.as_drafted or c.edited))
+"""
+
+
 def direct_operations():
     """The closed list of operations that may be adopted on instruction (D816)."""
     from pdos_next.agent.domain_bindings.instructed_direct import OPERATIONS
@@ -139,8 +206,11 @@ def collect(engine, since, tenants=None):
         rows = connection.execute(
             text(ROWS), {**params, "types": list(CANDIDATE_TYPES), "direct": direct_operations()}
         ).mappings().all()
+        marks = connection.execute(
+            text(MARKS), {**params, "types": list(CANDIDATE_TYPES)}
+        ).mappings().all()
         connection.rollback()
-    return tuple(target), [dict(row) for row in rows]
+    return tuple(target), [dict(row) for row in rows], [dict(row) for row in marks]
 
 
 def _rate(part, whole):
@@ -191,6 +261,53 @@ def summarize(rows):
     return report
 
 
+def summarize_marks(rows):
+    """D856: useful rate and rewrite rate per week, per skill@version and per prompt."""
+    def bucket():
+        return {"useful": 0, "not_useful": 0, "as_drafted": 0, "rewritten": 0}
+
+    weeks, skills, prompts = defaultdict(bucket), defaultdict(bucket), defaultdict(bucket)
+    for row in rows:
+        targets = [weeks[row["week"]], prompts[row["prompt"] or "(未记录)"]]
+        targets += [skills[name] for name in (row["skills"] or ["(未加载技能)"])]
+        for target in targets:
+            if row["verdict"] in ("useful", "not_useful"):
+                target[row["verdict"]] += 1
+            target["as_drafted"] += row["as_drafted"]
+            target["rewritten"] += row["rewritten"]
+
+    def finish(groups):
+        return {
+            name: {
+                **value,
+                "useful_rate": _rate(value["useful"], value["useful"] + value["not_useful"]),
+                "rewrite_rate": _rate(
+                    value["rewritten"], value["rewritten"] + value["as_drafted"]
+                ),
+            }
+            for name, value in sorted(groups.items())
+        }
+
+    return {"weeks": finish(weeks), "skills": finish(skills), "prompts": finish(prompts)}
+
+
+def render_marks(marks):
+    lines = ["", "## 回答评价与候选改写（D856）", "",
+             "| 分组 | 有用 / 没用 | 有用率 | 原样保存 / 改后保存 | 改写率 |",
+             "|---|---:|---:|---:|---:|"]
+    for title, key in (("周", "weeks"), ("技能包", "skills"), ("提示词", "prompts")):
+        for name, value in marks[key].items():
+            lines.append(
+                f"| {title} {name} | {value['useful']} / {value['not_useful']} "
+                f"| {_percent(value['useful_rate'])} "
+                f"| {value['as_drafted']} / {value['rewritten']} "
+                f"| {_percent(value['rewrite_rate'])} |"
+            )
+    if len(lines) == 5:
+        lines.append("| — | 这段时间没有评价或已保存的候选 | | | |")
+    return "\n".join(lines)
+
+
 def _percent(value):
     return "—" if value is None else f"{value:.1%}"
 
@@ -227,13 +344,14 @@ def main(argv=None):
     parser.add_argument("--tenant", action="append", help="only this tenant id (repeatable)")
     parser.add_argument("--json", action="store_true", help="print JSON instead of Markdown")
     arguments = parser.parse_args(argv)
-    target, rows = collect(connect(arguments), arguments.since, arguments.tenant)
+    target, rows, mark_rows = collect(connect(arguments), arguments.since, arguments.tenant)
     report = summarize(rows)
+    marks = summarize_marks(mark_rows)
     if arguments.json:
-        print(json.dumps({"target": target, "since": arguments.since, "weeks": report},
-                         ensure_ascii=False, indent=2))
+        print(json.dumps({"target": target, "since": arguments.since, "weeks": report,
+                          "marks": marks}, ensure_ascii=False, indent=2))
     else:
-        print(render(report, target, arguments.since))
+        print(render(report, target, arguments.since) + render_marks(marks))
 
 
 if __name__ == "__main__":

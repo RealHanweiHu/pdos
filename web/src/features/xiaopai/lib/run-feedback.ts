@@ -2,7 +2,16 @@ export const feedbackReasons = {
   wrong_object: "对象错误", wrong_value: "数值错误", missing_source: "缺少来源",
   not_useful: "没有帮助", too_many_actions: "操作过多", should_not_automate: "不应自动执行",
 } as const;
-export type FeedbackReason = keyof typeof feedbackReasons;
+/** D856: the one positive mark, given with one click on the answer and never combined. */
+export const feedbackLabels = { useful: "有用", ...feedbackReasons } as const;
+export type FeedbackReason = keyof typeof feedbackLabels;
+export type QuickVerdict = "useful" | "not_useful";
+/** The person's latest one-click verdict on this answer, if any. */
+export function quickVerdict(items: FeedbackRecord[]): QuickVerdict | null {
+  const latest = items.find(item => item.request.categories.length === 1
+    && (item.request.categories[0] === "useful" || item.request.categories[0] === "not_useful"));
+  return latest ? latest.request.categories[0] as QuickVerdict : null;
+}
 export type FeedbackRequest = { idempotency_key: string; categories: FeedbackReason[]; comment: string; skill_load_event_id: string | null };
 export type UsedSkill = { load_event_id: string; key: string; version: string; digest: string; isolation: string };
 export type FeedbackVersion = { model_version: string | null; model_route_digest: string | null; tool_definitions: Record<string,string>; prompt_prefixes: Record<string,string>; skills: UsedSkill[]; cancel_epoch: number };
@@ -25,6 +34,7 @@ export function restoreFeedback(value: unknown, run: string, owner: string, root
     || request.skill_load_event_id!==null && (typeof request.skill_load_event_id!=="string" || !uuid.test(request.skill_load_event_id))
     || !Array.isArray(request.categories) || request.categories.length<1 || request.categories.length>6
     || new Set(request.categories).size!==request.categories.length
-    || request.categories.some(key=>typeof key!=="string" || !Object.hasOwn(feedbackReasons,key))) return null;
+    || request.categories.some(key=>typeof key!=="string" || !Object.hasOwn(feedbackLabels,key))
+    || request.categories.includes("useful") && request.categories.length>1) return null;
   return value as PendingFeedback;
 }

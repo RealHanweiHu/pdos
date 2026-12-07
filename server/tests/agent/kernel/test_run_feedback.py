@@ -274,3 +274,22 @@ def test_feedback_is_not_an_agent_write_port_and_reads_only_run_identity_columns
     sql = "\n".join(statements)
     assert "agent_runs.result" not in sql and "agent_runs.goal" not in sql
     assert "agent_runs.versions," not in sql and response.json()["items"] == []
+
+
+def test_useful_is_a_one_click_mark_that_stands_alone_and_routes_nowhere(setup):
+    """D856: 有用 is recorded like any feedback but never combined or routed to memory."""
+    from pdos_next.agent.memory.corrections import routes
+
+    _, scope, _ = sample(setup)
+    useful = {**request(), "categories": ["useful"], "comment": ""}
+    saved = post(setup, scope, useful)
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["feedback"]["request"]["categories"] == ["useful"]
+    assert routes(["useful"]) == []
+    mixed = {**request(), "categories": ["useful", "wrong_value"]}
+    refused = post(setup, scope, mixed)
+    assert refused.status_code == 422, refused.text
+    not_useful = {**request(), "categories": ["not_useful"], "comment": ""}
+    assert post(setup, scope, not_useful).status_code == 200
+    items = setup.client.get(url(setup, scope), headers=setup.headers).json()["items"]
+    assert [item["request"]["categories"] for item in items[:2]] == [["not_useful"], ["useful"]]

@@ -16,7 +16,10 @@ from pdos_next.errors import DomainError
 from .models import AgentEvent, AgentRun
 
 KIND = "run_feedback"
+# D856: "useful" is the one positive mark (one click on the answer); it stands alone and
+# routes nowhere in memory (corrections.FACT / PRACTICE do not contain it).
 Reason = Literal[
+    "useful",
     "wrong_object",
     "wrong_value",
     "missing_source",
@@ -68,6 +71,8 @@ class FeedbackInput(StrictModel):
     def unique_categories(cls, values):
         if len(values) != len(set(values)):
             raise ValueError("同一反馈类别只能选择一次。")
+        if "useful" in values and len(values) > 1:
+            raise ValueError("“有用”不能与问题类别同时选择。")
         return sorted(values)
 
 

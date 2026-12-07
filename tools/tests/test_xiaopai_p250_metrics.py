@@ -41,3 +41,32 @@ def test_weeks_are_kept_apart_and_empty_rates_stay_unknown():
     assert all(w["undo_rate"] is None and w["card_share"] == 1.0 for w in weeks)
     text = metrics.render(weeks, ("pdos_test", 5432), "2026-12-01")
     assert "100.0% ⚠" in text and "| 2026-W49 |" in text
+
+
+def mark(week="2026-W49", run="r1", verdict=None, skills=("work_management@2.0",),
+         prompt="abc", as_drafted=0, rewritten=0):
+    return {"week": week, "run_id": run, "verdict": verdict, "skills": list(skills),
+            "prompt": prompt, "as_drafted": as_drafted, "rewritten": rewritten}
+
+
+def test_d856_useful_and_rewrite_rates_by_week_skill_and_prompt():
+    marks = metrics.summarize_marks([
+        mark(run="r1", verdict="useful", as_drafted=2),
+        mark(run="r2", verdict="not_useful", rewritten=1, skills=("proposal_drafting@1.4",)),
+        mark(run="r3", verdict="useful", prompt="def", skills=()),
+    ])
+    week = marks["weeks"]["2026-W49"]
+    assert (week["useful"], week["not_useful"], week["useful_rate"]) == (2, 1, 0.667)
+    assert (week["as_drafted"], week["rewritten"], week["rewrite_rate"]) == (2, 1, 0.333)
+    assert marks["skills"]["work_management@2.0"]["useful_rate"] == 1.0
+    assert marks["skills"]["proposal_drafting@1.4"]["rewrite_rate"] == 1.0
+    assert marks["skills"]["(未加载技能)"]["useful"] == 1
+    assert marks["prompts"]["def"]["useful"] == 1
+    assert "D856" in metrics.render_marks(marks)
+
+
+def test_d856_without_marks_rates_stay_unknown():
+    marks = metrics.summarize_marks([mark(as_drafted=0, rewritten=0)])
+    week = marks["weeks"]["2026-W49"]
+    assert week["useful_rate"] is None and week["rewrite_rate"] is None
+    assert "没有评价" in metrics.render_marks(metrics.summarize_marks([]))
