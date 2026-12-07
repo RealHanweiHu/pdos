@@ -567,7 +567,9 @@ class PersonalProjectWorkPage(ProjectPage):
 
 class SearchPage(StrictModel):
     q: str = Field(min_length=1, max_length=200)
-    kind: Literal["all", "category", "project", "product", "proposal"] = "all"
+    kind: Literal[
+        "all", "category", "project", "product", "proposal", "task", "issue", "file"
+    ] = "all"
     cursor: str | None = Field(
         default=None,
         pattern=(

@@ -2,13 +2,94 @@
 
 from uuid import UUID
 
-from sqlalchemy import and_, case, func, literal, or_, select, union_all
+from sqlalchemy import Uuid, and_, case, func, literal, or_, select, union_all
 
-from pdos_next.core.models import Category, Product
+from pdos_next.core.models import Artifact, Category, Product
 from pdos_next.core.service import digest
 from pdos_next.domain.categories.preproject.models import Proposal
-from pdos_next.domain.projects.models import Project
+from pdos_next.domain.projects.models import Project, ProjectTrackingEntry
+from pdos_next.domain.projects.work.models import WorkTaskCurrent, WorkTaskVersion
 from pdos_next.errors import DomainError
+
+# F5 (D811): tasks, project issues and files are found by their own words too. Each branch
+# reads its rows under the caller's row security, so only what the person can open appears.
+WORK_KINDS = ("task", "issue", "file")
+
+
+def _work_branches(ctx, kind, query, pattern, identity):
+    def ranked(model_id, title):
+        exact = model_id == identity if identity else literal(False)
+        return exact, case((exact, 2), (func.lower(title) == query.lower(), 1), else_=0)
+
+    branches = []
+    if kind in {"all", "task"}:
+        title = WorkTaskVersion.body["title"].astext
+        exact, rank = ranked(WorkTaskCurrent.task_id, title)
+        branches.append(
+            select(
+                literal("task").label("kind"), WorkTaskCurrent.task_id.label("id"),
+                title.label("title"), WorkTaskCurrent.category_id.label("category_id"),
+                Category.name.label("category_name"),
+                WorkTaskCurrent.product_id.label("product_id"),
+                WorkTaskCurrent.project_id.label("project_id"),
+                WorkTaskVersion.created_at.label("created_at"), rank.label("rank"),
+            )
+            .join(WorkTaskVersion, and_(
+                WorkTaskVersion.tenant_id == WorkTaskCurrent.tenant_id,
+                WorkTaskVersion.id == WorkTaskCurrent.version_id,
+            ))
+            .join(Category, and_(
+                Category.id == WorkTaskCurrent.category_id,
+                Category.tenant_id == WorkTaskCurrent.tenant_id,
+            ))
+            .where(
+                WorkTaskCurrent.tenant_id == ctx.tenant_id,
+                WorkTaskCurrent.state != "cancelled",
+                or_(exact, title.ilike(pattern, escape="\\")),
+            )
+        )
+    if kind in {"all", "issue"}:
+        title = ProjectTrackingEntry.body["description"].astext
+        exact, rank = ranked(ProjectTrackingEntry.id, title)
+        branches.append(
+            select(
+                literal("issue").label("kind"), ProjectTrackingEntry.id.label("id"),
+                title.label("title"), ProjectTrackingEntry.category_id.label("category_id"),
+                Category.name.label("category_name"),
+                ProjectTrackingEntry.product_id.label("product_id"),
+                ProjectTrackingEntry.project_id.label("project_id"),
+                ProjectTrackingEntry.created_at.label("created_at"), rank.label("rank"),
+            )
+            .join(Category, and_(
+                Category.id == ProjectTrackingEntry.category_id,
+                Category.tenant_id == ProjectTrackingEntry.tenant_id,
+            ))
+            .where(
+                ProjectTrackingEntry.tenant_id == ctx.tenant_id,
+                ProjectTrackingEntry.kind == "issue",
+                or_(exact, title.ilike(pattern, escape="\\")),
+            )
+        )
+    if kind in {"all", "file"}:
+        exact, rank = ranked(Artifact.id, Artifact.title)
+        branches.append(
+            select(
+                literal("file").label("kind"), Artifact.id.label("id"),
+                Artifact.title.label("title"), Artifact.category_id.label("category_id"),
+                Category.name.label("category_name"), Artifact.product_id.label("product_id"),
+                literal(None, type_=Uuid).label("project_id"),
+                Artifact.created_at.label("created_at"), rank.label("rank"),
+            )
+            .join(Category, and_(
+                Category.id == Artifact.category_id, Category.tenant_id == Artifact.tenant_id,
+            ))
+            .where(
+                Artifact.tenant_id == ctx.tenant_id,
+                Artifact.status == "active",
+                or_(exact, Artifact.title.ilike(pattern, escape="\\")),
+            )
+        )
+    return branches
 
 
 def search(session, ctx, query, *, kind="all", cursor=None, page_size=20):
@@ -41,6 +122,7 @@ def search(session, ctx, query, *, kind="all", cursor=None, page_size=20):
                 if model is Product
                 else literal(None, type_=model.id.type)
             ).label("product_id"),
+            (model.id if model is Project else literal(None, type_=Uuid)).label("project_id"),
             model.created_at.label("created_at"),
             case((exact, 2), (func.lower(title) == query.lower(), 1), else_=0).label("rank"),
         ).where(
@@ -56,6 +138,7 @@ def search(session, ctx, query, *, kind="all", cursor=None, page_size=20):
                 ),
             )
         branches.append(branch)
+    branches.extend(_work_branches(ctx, kind, query, pattern, identity))
     matches = union_all(*branches).subquery("object_matches")
     request_digest = digest([query, kind])[:16]
     statement = select(matches)
@@ -108,6 +191,7 @@ def search(session, ctx, query, *, kind="all", cursor=None, page_size=20):
                 "category_id": str(row.category_id),
                 "category_name": row.category_name,
                 "product_id": str(row.product_id) if row.product_id else None,
+                "project_id": str(row.project_id) if row.project_id else None,
             }
             for row in page
         ],

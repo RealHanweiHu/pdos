@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent }
 import { ArrowRight, MagnifyingGlass, Plus, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import type { WorkspaceTransport } from "@/lib/workspace-api";
-import { groupedKinds, groupSize, searchHref, searchKinds, searchReady, type SearchItem, type SearchKind, type SearchPage } from "@/features/shell/lib/object-search";
+import { conversationResults, groupedKinds, groupSize, searchHref, searchKinds, searchReady, type SearchItem, type SearchKind, type SearchPage } from "@/features/shell/lib/object-search";
 import { commandHref, filterCommands, managedCategories, memberCanWrite, noSignals, paletteCommands, type PaletteCommand, type PaletteSignals } from "@/features/shell/lib/command-palette";
 
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
@@ -115,6 +115,10 @@ export function ObjectSearch({ api, onNavigate, previewCategorySetup = false, ca
     setLoading(true); setError("");
     if (!next) { setCursor(null); setMoreKinds([]); setMissedKinds([]); }
     const read = async (one: SearchKind, size: number, cursor?: string) => {
+      if (one === "conversation") {
+        const params = new URLSearchParams({ view: "active", page_size: String(Math.min(size, 50)), q });
+        return conversationResults(await api<unknown>(`v1/personal/agent-conversations/unified?${params}`), q);
+      }
       const params = new URLSearchParams({ q, kind: one, page_size: String(size) });
       if (cursor) params.set("cursor", cursor);
       const result = await api<SearchPage>(`v1/personal/search?${params}`);

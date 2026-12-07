@@ -12,6 +12,9 @@ from sqlalchemy.orm import Session
 
 from pdos_next.core.models import Category, Grant, Product, Receipt, now
 from tests.categories.preproject.test_g0 import create, payload
+from projects.work_pg import test_workflow as flow
+from projects.work_pg.test_workflow import original_security_work  # noqa: F401
+from projects.work_pg.test_workflow import work as work  # noqa: F401
 from tests.my_work.test_personal_views import second_category
 
 
@@ -80,6 +83,7 @@ def test_cross_category_actual_objects_are_metadata_only_and_read_only(setup):
             "category_id",
             "category_name",
             "product_id",
+            "project_id",
         }
         for row in value["items"]
     )
@@ -208,3 +212,46 @@ def test_search_rejects_forged_scopes_and_malformed_query(setup):
     ):
         response = setup.client.get("/v1/personal/search", params=query, headers=setup.headers)
         assert response.status_code == 422, response.text
+
+
+def test_tasks_issues_and_files_are_found_and_point_at_their_project(work):
+    """F5 (D811): a task, a logged issue and a file are found by their words, with the
+    project to open; a person of another tenant finds none of them."""
+    from pdos_next.core.models import Artifact
+    from pdos_next.domain.projects.work.constants import CREATE
+
+    setup, project_id = work.setup, str(work.project_id)
+    created = flow.execute(work, CREATE, flow.payload(
+        work, title="泵测报告整理与归档", goal="交付可核对的泵测报告",
+        outcomes=[{"key": "report", "text": "泵测报告", "required": True}], plan_task=None,
+    ))[1]
+    task_id = created["result"]["task_id"]
+    root = f"/v1/categories/{setup.category}/products/{setup.product}/projects/{project_id}"
+    logged = setup.client.post(
+        root + "/tracking",
+        json={"request_key": str(uuid4()), "kind": "issue", "source": "review",
+              "description": "外壳卡扣过紧需要修模"},
+        headers={"Authorization": f"Bearer {setup.tokens[setup.human]}"},
+    )
+    assert logged.status_code == 201, logged.text
+    with Session(setup.admin) as session:
+        file_id = work.source["id"]
+        file_title = session.get(Artifact, UUID(file_id)).title
+
+    def found(q, kind):
+        response = search(setup, q, kind=kind)
+        assert response.status_code == 200, response.text
+        return response.json()["items"]
+
+    tasks = found("泵测报告整理", "task")
+    assert [row["id"] for row in tasks] == [task_id]
+    assert tasks[0]["project_id"] == project_id and tasks[0]["product_id"] == str(setup.product)
+    issues = found("卡扣过紧", "issue")
+    assert [row["id"] for row in issues] == [logged.json()["id"]]
+    assert issues[0]["project_id"] == project_id and issues[0]["title"] == "外壳卡扣过紧需要修模"
+    files = found(file_title, "file")
+    assert file_id in {row["id"] for row in files}
+    assert all(row["kind"] == "file" and row["project_id"] is None for row in files)
+    assert {row["kind"] for row in found("卡扣过紧", "all")} == {"issue"}
+    outsider = search(setup, "卡扣过紧", actor=setup.other_human)
+    assert outsider.status_code == 200 and outsider.json()["items"] == []
