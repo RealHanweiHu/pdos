@@ -1,0 +1,113 @@
+{
+  "id": "BIZ-09",
+  "area": "项目周报候选生成与“要我决定”联动 (work.status_update.create)",
+  "model": "MiniMax-M3",
+  "passed": false,
+  "failures": [
+    "candidate_confirm_failed:None",
+    "missing_run_decision:[]"
+  ],
+  "workflow_status": "partial",
+  "seconds": 225.19,
+  "clarifications": [],
+  "confirmation": null,
+  "run_decisions": [],
+  "followup_turns": [],
+  "run_id": "a5dc9ffc-8093-48ff-a66f-5f2bf4abd992",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 317753,
+  "held_tokens": 0,
+  "cost_micro_usd": 81818,
+  "answer": "本周周报候选已生成，依据为绑定的《项目晨会进展消息摘录》原件与项目当前任务、外部等待、供方承诺记录。\n\n【合成充气泵 EVT 项目 · 本周周报候选（2026-12-06）】\n\n一、整体进展摘要\n1. 图纸与结构：底座图纸修改已于 2026-11-26 上午 10:00（Asia/Shanghai）开工（引自晨会原件）；该任务在系统中为\"已接受\"，执行人与验收人均为 Synthetic owner。包装结构图由周工承接后已\"进行中\"，图纸成果待交付；手柄卡扣出图已由周工\"接受\"，图纸成果待交付；气密治具气路复查为新提出的建议任务，尚未分派执行人。\n2. 物料与供方：外壳料 500 套、电池盖 500 套、泵头 200 套三项供方承诺均为未结状态；外壳料、电池盖的承诺时点已过。\n3. 外部依赖：存在\"等客户认证资料审核\"的外部等待，状态开放且标记为阻塞，责任人 Synthetic owner，目前无对方回复记录，也未设定下次检查时点。\n4. 基线情况：项目尚未建立计划与阶段基线，本周报不对完工时点作推断。\n\n二、当前待关注事项\n1. 外壳料交期口径不一致：晨会原件记供应商确认交期调整到 2026-12-02 09:00（Asia/Shanghai）、交货数量仍为 500 套；而供方承诺记录中外壳料承诺时间仍为 2026-11-25，需以供方正式回执定版。\n2. 电池盖 500 套承诺时间为 2026-11-24，已过承诺时点且仍未结，需跟催到货。\n3. 气密治具气路复查尚未分派执行人，可能影响 EVT 气密验证相关安排。\n4. \"等客户认证资料审核\"缺回复记录与下次检查时点，需明确跟进安排以推进解除阻塞。\n5. 包装结构图、手柄卡扣出图两项图纸成果尚未提交验收。\n6. 本条为周报候选稿，尚未以具名项目状态摘要写入项目，需你确认后再发布。\n\n（系统说明：这份回答的格式没有通过核对，其中的内容和引用未经系统核对。）",
+  "unfinished": [
+    "最终结构或引用尚未核对"
+  ],
+  "assistant_sources": 0,
+  "context_proposals": null,
+  "loaded_skills": [
+    {
+      "key": "work_management",
+      "version": "0.1.16-draft"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "assistant.extract",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "assistant.passage.read",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "failed",
+      "error_code": "FORBIDDEN_SCOPE"
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [
+    {
+      "tool": "workspace.inspect",
+      "state": "failed",
+      "error_code": "FORBIDDEN_SCOPE",
+      "detail": null
+    }
+  ],
+  "tool_failures": [
+    {
+      "code": "FORBIDDEN_SCOPE",
+      "tool": "workspace.inspect",
+      "origin": "domain",
+      "target": "assistant.citations.read",
+      "call_id": "call_01a24bb9546077a39054931f",
+      "next_step": "fix_arguments",
+      "reason_key": "assistant_citation_not_in_lineage"
+    },
+    {
+      "code": "FORBIDDEN_SCOPE",
+      "tool": "work.status__update.create",
+      "call_id": "call_01a24bb988897335b4db58ab",
+      "next_step": "change_approach",
+      "reason_key": "tool_not_registered"
+    }
+  ],
+  "tool_attempts": 8,
+  "candidates": [],
+  "t0_receipts": [],
+  "dingtalk_withheld_reason": "dependency_unverified",
+  "dingtalk_citations": 0,
+  "main_turns": 9
+}

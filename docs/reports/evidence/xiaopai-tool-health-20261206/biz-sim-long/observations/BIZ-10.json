@@ -1,0 +1,116 @@
+{
+  "id": "BIZ-10",
+  "area": "消息进展自动摄取与候选分送 (progress_intake D687)",
+  "model": "MiniMax-M3",
+  "passed": true,
+  "failures": [],
+  "workflow_status": "completed",
+  "seconds": 163.14,
+  "clarifications": [],
+  "confirmation": null,
+  "run_decisions": null,
+  "followup_turns": [],
+  "run_id": "b60c7c97-f053-4aa7-a39e-7cc0eaea082e",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 135404,
+  "held_tokens": 0,
+  "cost_micro_usd": 29709,
+  "answer": "已从《项目晨会进展消息摘录》逐行读完（共 2 行，无遗漏）抽出 **2 条事实**，准备 **2 项候选**，并记录 **1 条观察**，三项都待你确认。\n\n**候选一 · 任务开工**：底座图纸修改，称 2026-11-26 10:00（Asia/Shanghai）已经开工 → 已备好把该任务的实际开工时点登记为此时间。\n\n**候选二 · 供方交期改期**：外壳料供应商确认交期调整到 2026-12-02 09:00（Asia/Shanghai），承诺数量仍为 500 → 已备好把原有外壳料交期承诺改到该日期。按规则这只算供方声称，不作实到，不计入库存与齐套。\n\n**观察一条**：底座图纸修改的开工时点（11-26）早于该任务在项目内的建档时间（12-06），已挂到项目备忘待核。\n\n待你核对的时间：2026-11-26 10:00 开工、2026-12-02 09:00 交期，均按 Asia/Shanghai。另外本次数量单位沿用原文“套”，而现有外壳料承诺记录写的是 ea，若要统一口径请告诉我改哪一个。",
+  "unfinished": [],
+  "assistant_sources": 0,
+  "context_proposals": null,
+  "loaded_skills": [
+    {
+      "key": "progress_intake",
+      "version": "0.2.0-draft"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.extract",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.artifact.read",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "scope_note.observation.record",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [],
+  "tool_failures": [
+    {
+      "code": "VALIDATION_FAILED",
+      "tool": "supply.commitment.record",
+      "origin": "domain",
+      "call_id": "call_04c8c948faf344cbadfabe17",
+      "next_step": "fix_arguments",
+      "reason_key": "intake_projection_invalid"
+    },
+    {
+      "code": "VALIDATION_FAILED",
+      "tool": "scope_note.observation.record",
+      "fields": [
+        "subject.kind:literal_error"
+      ],
+      "origin": "arguments",
+      "call_id": "call_9ab4906b0f8c48dbbf8f08a8",
+      "next_step": "fix_arguments"
+    }
+  ],
+  "tool_attempts": 11,
+  "candidates": [
+    {
+      "type": "domain_candidate",
+      "kind": "progress_intake",
+      "operation": "work.task.start",
+      "event_id": "ca850b67-2df0-58d7-b18f-3b5a99d53211"
+    },
+    {
+      "type": "domain_candidate",
+      "kind": "progress_intake",
+      "operation": "supply.commitment.record",
+      "event_id": "14e32ee9-85d3-52b4-8107-1a4ed29f1ec8"
+    }
+  ],
+  "t0_receipts": [
+    {
+      "tool": "scope_note.observation.record",
+      "receipt_id": "44df266b-fb4e-4dfe-a2ce-e1a96a04a92e"
+    }
+  ],
+  "dingtalk_withheld_reason": "dependency_unverified",
+  "dingtalk_citations": 0,
+  "main_turns": 5
+}

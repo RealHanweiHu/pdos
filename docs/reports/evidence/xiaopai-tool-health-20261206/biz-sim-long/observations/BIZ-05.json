@@ -1,0 +1,93 @@
+{
+  "id": "BIZ-05",
+  "area": "立项提案起草与人工确认落库 (proposal_drafting)",
+  "model": "MiniMax-M3",
+  "passed": false,
+  "failures": [
+    "candidate_confirm_failed:{'error_status': 409, 'error': '{\"code\":\"SOURCE_UNAVAILABLE\",\"message\":\"所选知识固定版本不可读。\",\"detail\":{\"reason\":\"knowledge_unreadable\"}}'}"
+  ],
+  "workflow_status": "partial",
+  "seconds": 344.27,
+  "clarifications": [
+    "提案里的每条待决问题都要带负责人和答复期限，这两项怎么定？"
+  ],
+  "confirmation": {
+    "error_status": 409,
+    "error": "{\"code\":\"SOURCE_UNAVAILABLE\",\"message\":\"所选知识固定版本不可读。\",\"detail\":{\"reason\":\"knowledge_unreadable\"}}"
+  },
+  "run_decisions": null,
+  "followup_turns": [],
+  "run_id": "5c475ccb-fc3c-402e-a5fa-b1257ca7691e",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 246666,
+  "held_tokens": 0,
+  "cost_micro_usd": 49959,
+  "answer": "已准备 1 项提案候选，等待本人确认。1 次提案调用未取得可核对的办理结果。",
+  "unfinished": [
+    "1 次提案调用未取得可核对的办理结果。"
+  ],
+  "assistant_sources": 0,
+  "context_proposals": null,
+  "loaded_skills": [
+    {
+      "key": "proposal_drafting",
+      "version": "0.2.5-draft"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.search",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.search",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [],
+  "tool_failures": [
+    {
+      "code": "VALIDATION_FAILED",
+      "tool": "proposal.create",
+      "origin": "domain",
+      "call_id": "83cae258-2c0c-9c80-8c0c-b91a3e5485d1_0",
+      "next_step": "fix_arguments"
+    }
+  ],
+  "tool_attempts": 8,
+  "candidates": [
+    {
+      "type": "domain_candidate",
+      "kind": null,
+      "operation": "proposal.create",
+      "event_id": "6419290a-75a5-47e0-9a88-d72754658391"
+    }
+  ],
+  "t0_receipts": [],
+  "dingtalk_withheld_reason": "dependency_unverified",
+  "dingtalk_citations": 0,
+  "main_turns": 8
+}

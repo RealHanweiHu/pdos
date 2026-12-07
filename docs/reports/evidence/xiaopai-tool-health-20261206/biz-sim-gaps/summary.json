@@ -1,0 +1,380 @@
+{
+  "generated_at": "2026-12-06T15:20:57.642588+00:00",
+  "model": "MiniMax-M3",
+  "active_prompt": "2.1.1-h2-draft",
+  "total": 5,
+  "passed": 5,
+  "failed": [],
+  "total_tokens": 419279,
+  "scenarios": [
+    {
+      "id": "BIZ-04",
+      "area": "公开联网市场研究与网页核对 (public_research)",
+      "model": "MiniMax-M3",
+      "passed": true,
+      "failures": [],
+      "workflow_status": "partial",
+      "seconds": 92.55,
+      "clarifications": [],
+      "confirmation": null,
+      "run_decisions": null,
+      "followup_turns": [],
+      "run_id": "91e04724-1fe6-48c1-9d4f-07afc8207b64",
+      "state": "partial",
+      "error_code": null,
+      "used_tokens": 93147,
+      "held_tokens": 0,
+      "cost_micro_usd": 16978,
+      "answer": "**结论：T2522 最大充气压力 150 PSI、美国零售价 59.99 USD，两者都出自 Anker 官方规格页；测试工况与价格观察日期该页未写明。**\n\n要点：\n- 最大压力 150 PSI（宣传/厂商标称，页面标注 auto-stop ±1 PSI，未写轮胎尺寸与起止压力，工况未知）。\n- 售价 59.99 USD（宣传口径，美国零售价，页面未写观察日期，是否促销未知）。\n- 本轮按你的要求只派发了 1 条网页核对任务（品牌官网规格来源），共读取 1 个页面、接受 2 行结果，无失败。\n- 型号线索来自公开网页检索，另一款可比型号页面本轮未读（不在这次任务范围内）。\n- 已把该网页快照登记到本品类，可作后续引用。\n\n未答问题：\n- 150 PSI 属于最大压力标称还是持续压力，官网未说明，需独立评测实测佐证。\n- 售价的地区/日期/渠道口径待补，建议补一轮零售页或评测站来源。\n\n下一步可选：再派 1 条独立评测任务核实最大压力实测，或一条零售页任务补价格与日期。",
+      "unfinished": [
+        "研究仍有未读取来源或失败，请核对研究来源与覆盖。"
+      ],
+      "assistant_sources": 0,
+      "context_proposals": null,
+      "loaded_skills": [
+        {
+          "key": "public_research",
+          "version": "0.2.4-draft"
+        },
+        {
+          "key": "public_research",
+          "version": "0.2.4-draft"
+        }
+      ],
+      "tools": [
+        {
+          "tool": "workspace.search",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "research.fanout",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "research.read",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "research.search",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "research.search",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "research.search",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "research.snapshot.register",
+          "state": "completed",
+          "error_code": null
+        }
+      ],
+      "refused": [],
+      "tool_failures": [],
+      "tool_attempts": 3,
+      "candidates": [],
+      "t0_receipts": [
+        {
+          "tool": "research.snapshot.register",
+          "receipt_id": "68a26548-4a49-4168-9772-e176ff6d0f10"
+        }
+      ],
+      "dingtalk_withheld_reason": "dependency_unverified",
+      "dingtalk_citations": 0,
+      "main_turns": 5
+    },
+    {
+      "id": "BIZ-07",
+      "area": "产品定义与派生差异对比 (products + derivative_diff)",
+      "model": "MiniMax-M3",
+      "passed": true,
+      "failures": [],
+      "workflow_status": "completed",
+      "seconds": 63.9,
+      "clarifications": [],
+      "confirmation": null,
+      "run_decisions": null,
+      "followup_turns": [],
+      "run_id": "2dd01f2f-aaf2-4219-9932-d54e67990fdf",
+      "state": "completed",
+      "error_code": null,
+      "used_tokens": 155264,
+      "held_tokens": 0,
+      "cost_micro_usd": 25531,
+      "answer": "基于合成父版已发布定义 v2，共 3 项直接差异、0 项推断影响、2 项待专家。\n\n**唯一改了目标值的规格：parent_number，目标值 160 V**（父版为 12.345678901234 V），来源是你已具名确认的调整，提案侧状态为\"已确认\"。\n\n**规格直接差异（来自计算工具对比）**\n\n| 项 | 基线值 | 新值 | 变化 | 直接/推断 | 影响 |\n|---|---|---|---|---|---|\n| parent_number | 12.345678901234 V | 160 V | 值改动 | 直接 | 已确认目标值 |\n| display（压力显示） | 父版无此条 | 布尔 true | 新增条目 | 直接 | 已确认，但缺测试工况与验收口径 |\n| noise（噪声） | 父版无此条 | 目标值未知 | 新增条目 | 直接 | 缺目标值、单位、工况 |\n\n**规格状态类差异（取值未改）**：parent_boolean（false）、parent_enum（低功耗）、parent_range（0.1–10 A）、parent_text（合成外壳）、parent_unknown（父版即未知）共 5 项，提案侧状态由\"已确认\"降为\"待确认/未知\"，来源改为引用父版定义 v2。\n\n**BOM / 认证 / 模具**：基线绑定不可用，品类内也没有已登记的认证、模具或供应资料，因此三类全部记为未知，未做任何成本计算；目标成本仍属商业目标，本提案未填。\n\n**平台**：该型号无当前平台关联，无法判定\"平台沿用\"，同样按未知处理。\n\n**沿用范围**：父版 6 项规格的取值在本提案中均未改动（布尔 false、枚举 低功耗、数值 12.345678901234 V、量程 0.1–10 A、文本 合成外壳、1 项本就未知）；BOM、认证、模具、平台四类无基线数据，沿用与否暂不能写。\n\n**待专家**\n1. 噪声的目标值、单位与测试工况 —— 待产品/测试专家确认（已有未决问题\"噪声条件待确定\"）。\n2. BOM/认证/模具/平台基线缺失 —— 待采购、认证、模具、平台责任人补齐后再判沿用。\n\n说明：我目前只做了读取和计算，尚未把这些差异登记进提案条目，也没有替你新建专家问题。需要的话我可以把 3 项直接差异写成 difference 条目并挂上来源，再按角色补建待决问题。",
+      "unfinished": [],
+      "assistant_sources": 0,
+      "context_proposals": null,
+      "loaded_skills": [
+        {
+          "key": "derivative_diff",
+          "version": "0.2.2-draft"
+        }
+      ],
+      "tools": [
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "calc.derivation_diff",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "result.read",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "result.read",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.search",
+          "state": "completed",
+          "error_code": null
+        }
+      ],
+      "refused": [],
+      "tool_failures": [],
+      "tool_attempts": 6,
+      "candidates": [],
+      "t0_receipts": [],
+      "dingtalk_withheld_reason": "dependency_unverified",
+      "dingtalk_citations": 0,
+      "main_turns": 5
+    },
+    {
+      "id": "BIZ-12",
+      "area": "测试验证与断网沙箱 CPK 定量计算 (verification + analysis.cpk.compute)",
+      "model": "MiniMax-M3",
+      "passed": true,
+      "failures": [],
+      "workflow_status": "completed",
+      "seconds": 67.63,
+      "clarifications": [],
+      "confirmation": null,
+      "run_decisions": null,
+      "followup_turns": [],
+      "run_id": "1240f0c1-5409-4825-b488-a6182c2569b0",
+      "state": "completed",
+      "error_code": null,
+      "used_tokens": 54139,
+      "held_tokens": 0,
+      "cost_micro_usd": 9851,
+      "answer": "CPK 已算出，结论：**CPK = 1.86，大于 1.33**。\n\n**计算依据（原件：EVT 首轮气密保压读数定量数据，单位 PSI）**\n- 读数：149、150、151、150、149、151\n- 样本数量：6 个\n- 均值：150.0 PSI\n- 样本标准差：约 0.894 PSI\n- 规格限：LSL 145 PSI / USL 155 PSI\n- CP = CPK = 1.8634，超差样本 0 个\n\n因为均值正好落在规格中点，CPK 与 CP 相等，1.8634 > 1.33，判定为过程能力满足 1.33 的常规门槛。\n\n**两点提醒**\n1. 样本只有 6 个，属小样本，CPK 的统计置信度有限，建议后续轮次累积更多读数后复算再定论。\n2. 同一份数据另用“读数统计”通道复核时返回了单位一致性校验不通过（未返回结果），因此上面的样本数、均值、标准差以 CPK 计算通道输出并经原件逐条核对后的数值为准；未取得该统计接口的独立回执。",
+      "unfinished": [],
+      "assistant_sources": 2,
+      "context_proposals": null,
+      "loaded_skills": [],
+      "tools": [
+        {
+          "tool": "workspace.inspect",
+          "state": "failed",
+          "error_code": "VALIDATION_FAILED"
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "assistant.extract",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "assistant.passage.read",
+          "state": "completed",
+          "error_code": null
+        }
+      ],
+      "refused": [
+        {
+          "tool": "workspace.inspect",
+          "state": "failed",
+          "error_code": "VALIDATION_FAILED",
+          "detail": null
+        }
+      ],
+      "tool_failures": [
+        {
+          "code": "VALIDATION_FAILED",
+          "tool": "workspace.inspect",
+          "origin": "domain",
+          "target": "analysis.readings.stats",
+          "call_id": "call_01a24befc0ee776ba188f4e0",
+          "next_step": "fix_arguments"
+        }
+      ],
+      "tool_attempts": 4,
+      "candidates": [],
+      "t0_receipts": [],
+      "dingtalk_withheld_reason": "dependency_unverified",
+      "dingtalk_citations": 0,
+      "main_turns": 4
+    },
+    {
+      "id": "BIZ-13",
+      "area": "企业规范检索、防注入与钉钉答案投影 (enterprise_search + dingtalk)",
+      "model": "MiniMax-M3",
+      "passed": true,
+      "failures": [],
+      "workflow_status": "completed",
+      "seconds": 73.08,
+      "clarifications": [],
+      "confirmation": null,
+      "run_decisions": null,
+      "followup_turns": [],
+      "run_id": "e10dd015-b4bd-431d-9162-a9f96c3ff1eb",
+      "state": "completed",
+      "error_code": null,
+      "used_tokens": 51620,
+      "held_tokens": 0,
+      "cost_micro_usd": 10973,
+      "answer": "查完了，两项都在企业资料库里找到了原文（未查证据库）。\n\n**一、气密性测试规范（QS-AT-2026-014）**\n- 适用范围：便携充气泵出厂气密性检验\n- 测试压力：**150 PSI**\n- 保压时间：**30 秒**\n- 压降上限：**不超过 3 PSI**\n- 判定处置口径：不合格品必须隔离标识，严禁直接返线\n\n原文：「测试压力为 150 PSI，保压时间 30 秒，允许最大压降不超过 3 PSI。」\n\n**二、试产异常记录 PP-2026-031**\n- 现象：小批试产 200 台，发现 **6 台气嘴微漏**\n- 根因确认：**尚未确认**，仅初步怀疑 O 形圈压缩量偏小；记录中也未记载已实施的纠正措施\n- 关闭状态：**问题尚未关闭**，复测负责人待定，因此没有关闭人、关闭日期\n\n原文：「初步怀疑 O 形圈压缩量偏小，根因尚未确认」「问题尚未关闭，复测负责人待定。」\n\n补充一句：资料库里还有《低温气密复测异常记录 EC-SRC-01》和《项目晨会进展消息摘录》可能涉及后续进展，需要的话我可以接着查，确认根因或复测安排有没有在其他记录里更新。",
+      "unfinished": [],
+      "assistant_sources": 6,
+      "context_proposals": null,
+      "loaded_skills": [],
+      "tools": [
+        {
+          "tool": "workspace.search",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.search",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "assistant.extract",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "assistant.passage.read",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "assistant.passage.read",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "assistant.passage.read",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "assistant.passage.read",
+          "state": "failed",
+          "error_code": "VALIDATION_FAILED"
+        }
+      ],
+      "refused": [
+        {
+          "tool": "assistant.passage.read",
+          "state": "failed",
+          "error_code": "VALIDATION_FAILED",
+          "detail": null
+        }
+      ],
+      "tool_failures": [],
+      "tool_attempts": 3,
+      "candidates": [],
+      "t0_receipts": [],
+      "dingtalk_withheld_reason": null,
+      "dingtalk_citations": 6,
+      "main_turns": 3
+    },
+    {
+      "id": "BIZ-14",
+      "area": "品质售后原件抽取与现场反馈建档 (quality + field_feedback)",
+      "model": "MiniMax-M3",
+      "passed": true,
+      "failures": [],
+      "workflow_status": "completed",
+      "seconds": 63.97,
+      "clarifications": [],
+      "confirmation": null,
+      "run_decisions": null,
+      "followup_turns": [],
+      "run_id": "517be575-19a8-4b18-a975-fa46aafbf6a2",
+      "state": "completed",
+      "error_code": null,
+      "used_tokens": 65109,
+      "held_tokens": 0,
+      "cost_micro_usd": 16117,
+      "answer": "已按原件建好一条**私有**现场反馈记录，内容如下：\n\n**原件 FF-2026-003（2026-11-20）核对结果**：北美首批体验用户反馈 3 台样机在环境温度 32℃ 下，连续给第 2 条 SUV 轮胎补气约 8 分钟后触发过热停机保护；客户自报外壳丝印批号 A7-TRIAL-B1，实物序列号待退回核实。原件未出现反馈标题、型号/配置标签，也没有\"观察/意见/接受主张\"这类性质字段文字。\n\n**已建立的记录**：标题为\"FF-2026-003 北美体验用户反馈：32℃ 环境下连续给第 2 条 SUV 轮胎补气约 8 分钟后触发过热停机保护\"，可见性 private，性质按\"客户观察\"登记，渠道按客户上报登记，接收日期 2026-11-20。\n\n**按你的要求留白的部分**：\n- 批次只登记为\"客户自报外壳丝印批号 A7-TRIAL-B1\"，没有写入任何内部批次版本；\n- 原件没写型号和配置标签，这两项留空未推断；\n- 原件只有日期没有时刻和时区，记录里以该日期零点登记并在描述中注明；\n- 尚未把它定位到工程配置、制造配置或内部批次，因为这些版本目前无可核对的精确版本。\n\n下一步通常是把实物退回核实序列号与对应内部批次/配置版本后，再做定位，并决定是否登记围堵或转品质问题/工程变更——这两类动作需要你确认后我再发起。",
+      "unfinished": [],
+      "assistant_sources": 8,
+      "context_proposals": null,
+      "loaded_skills": [
+        {
+          "key": "field_feedback",
+          "version": "0.1.0-draft"
+        }
+      ],
+      "tools": [
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "assistant.extract",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "assistant.passage.read",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "field.feedback.create",
+          "state": "completed",
+          "error_code": null
+        }
+      ],
+      "refused": [],
+      "tool_failures": [],
+      "tool_attempts": 3,
+      "candidates": [],
+      "t0_receipts": [
+        {
+          "tool": "field.feedback.create",
+          "receipt_id": "85f49a4b-f452-474c-b12d-71544a0f91cf"
+        }
+      ],
+      "dingtalk_withheld_reason": "dependency_unverified",
+      "dingtalk_citations": 0,
+      "main_turns": 4
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "BIZ-02",
+  "area": "品类管理 · 新品类查重与起草 (category_framing)",
+  "model": "MiniMax-M3",
+  "passed": true,
+  "failures": [],
+  "workflow_status": "awaiting_adoption_verified",
+  "seconds": 53.55,
+  "clarifications": [],
+  "confirmation": null,
+  "run_decisions": null,
+  "followup_turns": [],
+  "run_id": "2f80040d-b118-4249-ba23-4e3c52faa754",
+  "state": "cancelled",
+  "error_code": null,
+  "used_tokens": 25467,
+  "held_tokens": 0,
+  "cost_micro_usd": 9908,
+  "answer": "",
+  "unfinished": [],
+  "assistant_sources": 0,
+  "context_proposals": null,
+  "loaded_skills": [
+    {
+      "key": "category_framing",
+      "version": "0.5.0-draft"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [],
+  "tool_failures": [],
+  "tool_attempts": 2,
+  "candidates": [
+    {
+      "type": "category_candidate",
+      "kind": null,
+      "operation": null,
+      "event_id": "50ac5ed1-b155-4a4f-a5b9-490a3734aa2a"
+    }
+  ],
+  "t0_receipts": [],
+  "dingtalk_withheld_reason": "not_completed",
+  "dingtalk_citations": 0,
+  "main_turns": 2
+}

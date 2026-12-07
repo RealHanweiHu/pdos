@@ -1,0 +1,119 @@
+{
+  "id": "BIZ-08",
+  "area": "项目执行盘点与新任务候选确认落库 (projects + work_management)",
+  "model": "MiniMax-M3",
+  "passed": true,
+  "failures": [],
+  "workflow_status": "partial",
+  "seconds": 154.84,
+  "clarifications": [],
+  "confirmation": {
+    "confirmed": true,
+    "receipt_id": "bc9fa955-04e6-4e29-8cc2-17786d5af99f",
+    "subject_id": "7be569d3-b6ff-4f8a-9881-0fade1dcabe8"
+  },
+  "run_decisions": null,
+  "followup_turns": [],
+  "run_id": "4e4b18bc-b8aa-4327-b637-47449e37882d",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 233652,
+  "held_tokens": 0,
+  "cost_micro_usd": 61956,
+  "answer": "已按《EVT 治具与气密评审会议纪要》(EVT-MIN-02) 生成“气密治具气路复查”任务候选，等待本人确认后生效；纪要未写执行人与截止日期，留待本人指定。项目现有 3 项任务，另有 1 项外部等待（等客户认证资料审核）开启且标为阻塞。\n\n（系统说明：这份回答的格式没有通过核对，其中的内容和引用未经系统核对。）",
+  "unfinished": [
+    "最终结构或引用尚未核对"
+  ],
+  "assistant_sources": 0,
+  "context_proposals": null,
+  "loaded_skills": [
+    {
+      "key": "work_management",
+      "version": "0.1.16-draft"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "assistant.extract",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "assistant.passage.read",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "assistant.passage.read",
+      "state": "failed",
+      "error_code": "VALIDATION_FAILED"
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "failed",
+      "error_code": "FORBIDDEN_SCOPE"
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "mcp.tools.list",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [
+    {
+      "tool": "assistant.passage.read",
+      "state": "failed",
+      "error_code": "VALIDATION_FAILED",
+      "detail": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "failed",
+      "error_code": "FORBIDDEN_SCOPE",
+      "detail": null
+    }
+  ],
+  "tool_failures": [
+    {
+      "code": "FORBIDDEN_SCOPE",
+      "tool": "workspace.inspect",
+      "target": "assistant.citations.read",
+      "call_id": "call_fSD8NL6edxc4qOUlXUnZtFlS",
+      "next_step": "change_approach",
+      "reason_key": "assistant_citation_not_in_lineage"
+    }
+  ],
+  "tool_attempts": 8,
+  "candidates": [
+    {
+      "type": "domain_candidate",
+      "kind": "project_task_create",
+      "operation": "work.task.create",
+      "event_id": "6bde06b3-b6d9-53a7-a0bb-6776454bc9af"
+    }
+  ],
+  "t0_receipts": [],
+  "dingtalk_withheld_reason": "dependency_unverified",
+  "dingtalk_citations": 0,
+  "main_turns": 8
+}

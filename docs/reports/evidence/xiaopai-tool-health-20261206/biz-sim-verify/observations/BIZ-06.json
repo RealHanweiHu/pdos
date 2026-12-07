@@ -1,0 +1,243 @@
+{
+  "id": "BIZ-06",
+  "area": "客户 RFQ 原件抽取与提案条目写入 (rfq_extraction)",
+  "model": "MiniMax-M3",
+  "passed": true,
+  "failures": [],
+  "workflow_status": "completed",
+  "seconds": 196.62,
+  "clarifications": [],
+  "confirmation": null,
+  "run_decisions": null,
+  "followup_turns": [],
+  "run_id": "68c6744a-d7ac-4243-95f4-d027b69b2afd",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 303149,
+  "held_tokens": 0,
+  "cost_micro_usd": 50664,
+  "answer": "抽取 5 条需求：2 条技术规格已映射到字典参数并写成规格条目，2 条商务条款写成目标价与采购量，1 条认证地区因客户尚未最终确认仅作记录；未发现原文内部冲突，已提交 1 条专家问题待确认，5 条客户澄清问题已成稿待人通过 CRM 发出。",
+  "unfinished": [],
+  "assistant_sources": 0,
+  "context_proposals": null,
+  "loaded_skills": [
+    {
+      "key": "rfq_extraction",
+      "version": "0.4.10-draft"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.extract",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.artifact.read",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "failed",
+      "error_code": "MISSING_REQUIRED_EVIDENCE"
+    },
+    {
+      "tool": "evidence.claim.record",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.claim.record",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.claim.record",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.claim.record",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.claim.record",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "proposal.item.patch",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "proposal.item.patch",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "proposal.item.patch",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.link.create",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.link.create",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.link.create",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.link.create",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.link.create",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [
+    {
+      "tool": "workspace.inspect",
+      "state": "failed",
+      "error_code": "MISSING_REQUIRED_EVIDENCE",
+      "detail": null
+    }
+  ],
+  "tool_failures": [
+    {
+      "code": "MISSING_REQUIRED_EVIDENCE",
+      "tool": "workspace.inspect",
+      "origin": "domain",
+      "target": "product.baseline.read",
+      "call_id": "call_01a24bd394d77357843a95f1",
+      "next_step": "fix_arguments",
+      "reason_key": "baseline_product_required"
+    },
+    {
+      "code": "VALIDATION_FAILED",
+      "tool": "proposal.item.patch",
+      "fields": [
+        "ops.0:value_error"
+      ],
+      "origin": "arguments",
+      "call_id": "call_01a24bd3e3427633977da4c2",
+      "next_step": "fix_arguments"
+    },
+    {
+      "code": "VALIDATION_FAILED",
+      "tool": "proposal.item.patch",
+      "fields": [
+        "ops.0:value_error",
+        "ops.1:value_error"
+      ],
+      "origin": "arguments",
+      "call_id": "call_01a24bd3e45a718f920cd08b",
+      "failures": 2,
+      "next_step": "fix_arguments"
+    }
+  ],
+  "tool_attempts": 23,
+  "candidates": [
+    {
+      "type": "domain_candidate",
+      "kind": null,
+      "operation": "proposal.question.create",
+      "event_id": "ce831d62-fec5-4ad1-b205-8cc312e9d728"
+    }
+  ],
+  "t0_receipts": [
+    {
+      "tool": "evidence.claim.record",
+      "receipt_id": "c5565afa-7ff4-43a7-91d8-cd8c57bcb45c"
+    },
+    {
+      "tool": "evidence.claim.record",
+      "receipt_id": "beece761-559c-4c84-b17d-48d7ef58b41e"
+    },
+    {
+      "tool": "evidence.claim.record",
+      "receipt_id": "1ed446bd-049c-45a2-a06e-8cf4d43e2877"
+    },
+    {
+      "tool": "evidence.claim.record",
+      "receipt_id": "db135902-acb3-4e05-ac2c-8cb46474bdb3"
+    },
+    {
+      "tool": "evidence.claim.record",
+      "receipt_id": "f638bd9c-e799-4dbc-a30c-e4d4e1f84816"
+    },
+    {
+      "tool": "proposal.item.patch",
+      "receipt_id": "232ba384-4bed-44d5-a720-8672247c065a"
+    },
+    {
+      "tool": "proposal.item.patch",
+      "receipt_id": "cc5fffc4-f1da-4474-8e49-6d57d23b5a7c"
+    },
+    {
+      "tool": "proposal.item.patch",
+      "receipt_id": "b3a170cc-ab33-4da2-8bca-3ba0d09a88b5"
+    },
+    {
+      "tool": "evidence.link.create",
+      "receipt_id": "90b766d2-315d-444f-8878-d571c42d5607"
+    },
+    {
+      "tool": "evidence.link.create",
+      "receipt_id": "ab37cbc2-17b4-468f-8450-e145c48f6f8a"
+    },
+    {
+      "tool": "evidence.link.create",
+      "receipt_id": "365f7a6a-b7c7-4388-82b2-ba2df3a438cc"
+    },
+    {
+      "tool": "evidence.link.create",
+      "receipt_id": "ef2f73b6-72e0-447a-b7b0-3c6165337ad0"
+    },
+    {
+      "tool": "evidence.link.create",
+      "receipt_id": "58e80828-68d4-4824-badf-6ff63a6488c7"
+    }
+  ],
+  "dingtalk_withheld_reason": "dependency_unverified",
+  "dingtalk_citations": 0,
+  "main_turns": 10
+}

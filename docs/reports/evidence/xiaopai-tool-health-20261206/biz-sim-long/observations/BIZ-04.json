@@ -1,0 +1,155 @@
+{
+  "id": "BIZ-04",
+  "area": "公开联网市场研究与网页核对 (public_research)",
+  "model": "MiniMax-M3",
+  "passed": true,
+  "failures": [],
+  "workflow_status": "partial",
+  "seconds": 238.0,
+  "clarifications": [],
+  "confirmation": null,
+  "run_decisions": null,
+  "followup_turns": [],
+  "run_id": "39cd1af7-12c1-48d2-9fd8-29f0fd4e860d",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 195034,
+  "held_tokens": 0,
+  "cost_micro_usd": 43288,
+  "answer": "已核实代表型号 T2522：标称最大压力 150 PSI，美国零售价 59.99 USD，均来自品牌页面标称值（工况、页面日期与促销状态未标注）。",
+  "unfinished": [
+    "品牌页面的日期与促销状态缺失，售价口径待确认",
+    "研究仍有未读取来源或失败，请核对研究来源与覆盖。",
+    "企业资料的引用或覆盖尚未完整核对。"
+  ],
+  "assistant_sources": 0,
+  "context_proposals": null,
+  "loaded_skills": [
+    {
+      "key": "public_research",
+      "version": "0.2.4-draft"
+    },
+    {
+      "key": "public_research",
+      "version": "0.2.4-draft"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "workspace.search",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "research.fanout",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "research.read",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "research.search",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "research.read",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "research.snapshot.register",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "assistant.extract",
+      "state": "failed",
+      "error_code": "FORBIDDEN_SCOPE"
+    },
+    {
+      "tool": "assistant.extract",
+      "state": "failed",
+      "error_code": "FORBIDDEN_SCOPE"
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "research.fanout",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "research.read",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [
+    {
+      "tool": "assistant.extract",
+      "state": "failed",
+      "error_code": "FORBIDDEN_SCOPE",
+      "detail": null
+    },
+    {
+      "tool": "assistant.extract",
+      "state": "failed",
+      "error_code": "FORBIDDEN_SCOPE",
+      "detail": null
+    }
+  ],
+  "tool_failures": [
+    {
+      "code": "FORBIDDEN_SCOPE",
+      "tool": "assistant.extract",
+      "origin": "domain",
+      "call_id": "call_01a24ba9d60776159755ba19",
+      "next_step": "fix_arguments",
+      "reason_key": "assistant_citation_not_issued"
+    },
+    {
+      "code": "FORBIDDEN_SCOPE",
+      "tool": "assistant.extract",
+      "origin": "domain",
+      "call_id": "call_01a24ba9d78276bda48aacb7",
+      "failures": 2,
+      "next_step": "fix_arguments",
+      "reason_key": "assistant_citation_not_issued"
+    }
+  ],
+  "tool_attempts": 10,
+  "candidates": [
+    {
+      "type": "domain_candidate",
+      "kind": null,
+      "operation": "category.knowledge.add",
+      "event_id": "d269163b-629f-4a06-a372-fec0fc376592"
+    }
+  ],
+  "t0_receipts": [
+    {
+      "tool": "research.snapshot.register",
+      "receipt_id": "68f7119e-8e2e-4629-9ba0-6d6c9bbf34dd"
+    }
+  ],
+  "dingtalk_withheld_reason": "dependency_unverified",
+  "dingtalk_citations": 0,
+  "main_turns": 8
+}

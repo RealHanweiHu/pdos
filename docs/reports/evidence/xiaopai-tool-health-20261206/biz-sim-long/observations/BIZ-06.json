@@ -1,0 +1,369 @@
+{
+  "id": "BIZ-06",
+  "area": "客户 RFQ 原件抽取与提案条目写入 (rfq_extraction)",
+  "model": "MiniMax-M3",
+  "passed": true,
+  "failures": [],
+  "workflow_status": "completed",
+  "seconds": 308.01,
+  "clarifications": [],
+  "confirmation": null,
+  "run_decisions": null,
+  "followup_turns": [],
+  "run_id": "5ecb974a-48a9-485a-be33-7f271eb42a6c",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 486269,
+  "held_tokens": 0,
+  "cost_micro_usd": 82680,
+  "answer": "抽取完成：共 5 条需求已写入私有提案「北美渠道定制快充泵提案」——2 条技术规格、2 条商务条件、1 条合规开放项，另有 1 条待专家确认的问题已提交。\n\n**技术规格（均已映射到品类参数字典，状态为待人工确认）**\n- 最大充气压力 ≥150 psi → 映射「最大压力」；原文缺工况、验收方法与判据\n- 充气噪音 ≤75 dB(A) → 映射「充气噪音」；原文缺测距/负载/测点工况、方法与判据\n\n**商务条件**\n- 目标离岸价（FOB）18 USD → 已写为目标价条目，币种 USD，价格口径基准（基准日期、对应配置与量的关系）未写明\n- 首年预估采购量 50,000 台 → 已写为数量条目，预估口径、地区与渠道未写明\n\n**合规**\n- 目标安规认证地区尚未最终确认（客户法务下周书面回复）→ 已写入「目标安规认证地区」段，并标为需专业判断；同时提交了一条面向安规/认证专业的问题（地区未定时的设计假设、地区差异影响、按最严地区统一还是分版本的取舍），属待你确认后才生效的候选。\n\n**冲突**：未发现（原件仅一份、4 行，前后无矛盾）。\n\n**需向客户澄清的问题（草稿，需由你经 CRM 发出）**\n1. 噪音 75 dB(A) 的测距、负载、测点与判定方式（平均值还是最大值）\n2. 最大压力 150 psi 的测量工况与判定方式\n3. 目标价的币种基准日期、对应配置与对应采购量\n4. 50,000 台的预估口径、交付地区与渠道范围\n5. 安规认证地区及适用标准清单的确认时间\n\n**未覆盖/未确认**\n- 品类目录与产品平台在当前范围内未返回任何型号记录，提案也未设基线型号，因此**未做与现款型号的差距比对**；如需比对，请指定候选型号。\n- 原件全文 4 行已读完并按语义抽成 5 条，但解析器声明的仅是文本位置，视觉/OCR 完整性未建立，原件若含图片或表格页需人工补看。\n- 字典中的「补气时间」「整机重量」本次在原件中没有对应需求行，未写入条目。\n- 采购量条目的来源引用挂在原件第 3 行（其需求已登记为证据 Claim）。\n\n**下一步**：先确认上述专家问题与两条规格条目的理解，再把 5 条客户澄清问题发出；得到工况与认证地区答复后，再补齐缺失的验收方法与判据，并指定候选型号做差距比对。",
+  "unfinished": [],
+  "assistant_sources": 6,
+  "context_proposals": null,
+  "loaded_skills": [
+    {
+      "key": "rfq_extraction",
+      "version": "0.4.10-draft"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.extract",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.artifact.read",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "failed",
+      "error_code": "FORBIDDEN_SCOPE"
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.extract",
+      "state": "failed",
+      "error_code": "VALIDATION_FAILED"
+    },
+    {
+      "tool": "evidence.extract",
+      "state": "failed",
+      "error_code": "VALIDATION_FAILED"
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "failed",
+      "error_code": "MISSING_REQUIRED_EVIDENCE"
+    },
+    {
+      "tool": "evidence.extract",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.extract",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.artifact.read",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.artifact.read",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "calc.spec_compare",
+      "state": "failed",
+      "error_code": "VALIDATION_FAILED"
+    },
+    {
+      "tool": "evidence.claim.record",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.claim.record",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.claim.record",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.claim.record",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.claim.record",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "proposal.item.patch",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "proposal.item.patch",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "proposal.item.patch",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.search",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "proposal.item.patch",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "proposal.item.patch",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [
+    {
+      "tool": "workspace.inspect",
+      "state": "failed",
+      "error_code": "FORBIDDEN_SCOPE",
+      "detail": null
+    },
+    {
+      "tool": "evidence.extract",
+      "state": "failed",
+      "error_code": "VALIDATION_FAILED",
+      "detail": null
+    },
+    {
+      "tool": "evidence.extract",
+      "state": "failed",
+      "error_code": "VALIDATION_FAILED",
+      "detail": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "failed",
+      "error_code": "MISSING_REQUIRED_EVIDENCE",
+      "detail": null
+    },
+    {
+      "tool": "calc.spec_compare",
+      "state": "failed",
+      "error_code": "VALIDATION_FAILED",
+      "detail": null
+    }
+  ],
+  "tool_failures": [
+    {
+      "code": "FORBIDDEN_SCOPE",
+      "tool": "workspace.inspect",
+      "origin": "domain",
+      "target": "assistant.citations.read",
+      "call_id": "call_3yyacYQe6UuaHVRnLt7UreWx",
+      "next_step": "fix_arguments",
+      "reason_key": "assistant_citation_not_in_lineage"
+    },
+    {
+      "code": "VALIDATION_FAILED",
+      "tool": "evidence.extract",
+      "fields": [
+        "focus.constrained-str:string_type"
+      ],
+      "origin": "arguments",
+      "call_id": "call_OfetwoNcs143iXE9cAf6c2JJ",
+      "next_step": "fix_arguments"
+    },
+    {
+      "code": "VALIDATION_FAILED",
+      "tool": "evidence.extract",
+      "fields": [
+        "focus.constrained-str:string_type"
+      ],
+      "origin": "arguments",
+      "call_id": "call_TS5TJ8aG8b8z5lROStakMlR0",
+      "failures": 2,
+      "next_step": "fix_arguments"
+    },
+    {
+      "code": "MISSING_REQUIRED_EVIDENCE",
+      "tool": "workspace.inspect",
+      "origin": "domain",
+      "target": "product.baseline.read",
+      "call_id": "call_bD4BObiCvA6iwfTAv7YuDwpE",
+      "next_step": "fix_arguments"
+    },
+    {
+      "code": "VALIDATION_FAILED",
+      "tool": "calc.spec_compare",
+      "fields": [
+        ":value_error"
+      ],
+      "origin": "arguments",
+      "call_id": "call_nzt6ijSVHM5fUtygTgUDoDlo",
+      "next_step": "fix_arguments"
+    },
+    {
+      "code": "VALIDATION_FAILED",
+      "tool": "proposal.item.patch",
+      "fields": [
+        "ops.0.amount:extra_forbidden",
+        "ops.0.basis:extra_forbidden",
+        "ops.0.currency:extra_forbidden",
+        "ops.0.item_status:extra_forbidden",
+        "ops.0.key:extra_forbidden"
+      ],
+      "origin": "arguments",
+      "call_id": "call_9kW492Cbn7BZdW6FsIsLKrnj",
+      "next_step": "fix_arguments"
+    },
+    {
+      "code": "VALIDATION_FAILED",
+      "tool": "proposal.item.patch",
+      "fields": [
+        "ops.0:value_error"
+      ],
+      "origin": "arguments",
+      "call_id": "call_2BSh1HtxSekySRut9tUMd9LU",
+      "failures": 2,
+      "next_step": "fix_arguments"
+    },
+    {
+      "code": "MISSING_REQUIRED_EVIDENCE",
+      "tool": "proposal.item.patch",
+      "origin": "domain",
+      "call_id": "call_ZuIEpW4tAyejopGBg7d4tKko",
+      "next_step": "fix_arguments"
+    },
+    {
+      "code": "MISSING_REQUIRED_EVIDENCE",
+      "tool": "proposal.item.patch",
+      "origin": "domain",
+      "call_id": "call_NplUnsiR3tvcbUzoLENKRK2I",
+      "next_step": "fix_arguments"
+    },
+    {
+      "code": "VALIDATION_FAILED",
+      "tool": "proposal.item.patch",
+      "fields": [
+        "ops.0.source_refs.0.locator:extra_forbidden"
+      ],
+      "origin": "arguments",
+      "call_id": "call_vRPjuhVFEbyhypoj2qR15tne",
+      "next_step": "fix_arguments"
+    },
+    {
+      "code": "VALIDATION_FAILED",
+      "tool": "proposal.item.patch",
+      "origin": "domain",
+      "call_id": "call_VpL7u7m7iKXfk38hl5AUpOFN",
+      "failures": 2,
+      "next_step": "fix_arguments"
+    }
+  ],
+  "tool_attempts": 33,
+  "candidates": [
+    {
+      "type": "domain_candidate",
+      "kind": null,
+      "operation": "proposal.question.create",
+      "event_id": "35636f48-d507-4f32-a1db-d851e59c33dd"
+    }
+  ],
+  "t0_receipts": [
+    {
+      "tool": "evidence.claim.record",
+      "receipt_id": "d74cc5cf-a347-4e6e-bd25-d7e40043e59a"
+    },
+    {
+      "tool": "evidence.claim.record",
+      "receipt_id": "35fd7bbd-4ee0-483d-9346-7ae9acc95309"
+    },
+    {
+      "tool": "evidence.claim.record",
+      "receipt_id": "21b4ab43-5303-4a58-9b00-1ec939c76fa6"
+    },
+    {
+      "tool": "evidence.claim.record",
+      "receipt_id": "310027a3-ec2b-4667-96e9-4823a928aa8a"
+    },
+    {
+      "tool": "evidence.claim.record",
+      "receipt_id": "6c8a435f-a8e2-4c05-9d18-2a09fddce7d5"
+    },
+    {
+      "tool": "proposal.item.patch",
+      "receipt_id": "9a7b2810-4c34-4fe8-8934-aa0acab06e0d"
+    },
+    {
+      "tool": "proposal.item.patch",
+      "receipt_id": "c510b0fb-c9d9-45b8-91fd-dd7bc036cc01"
+    },
+    {
+      "tool": "proposal.item.patch",
+      "receipt_id": "3de7ffda-5e52-4211-adf7-cc091feff20f"
+    },
+    {
+      "tool": "proposal.item.patch",
+      "receipt_id": "e11f2378-56df-4938-8464-03cda2fa7767"
+    },
+    {
+      "tool": "proposal.item.patch",
+      "receipt_id": "54cbe3fe-4c5b-4901-88a9-a120dcdb00aa"
+    }
+  ],
+  "dingtalk_withheld_reason": "dependency_unverified",
+  "dingtalk_citations": 0,
+  "main_turns": 12
+}

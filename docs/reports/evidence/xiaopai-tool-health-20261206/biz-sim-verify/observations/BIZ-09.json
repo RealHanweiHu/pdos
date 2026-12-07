@@ -1,0 +1,118 @@
+{
+  "id": "BIZ-09",
+  "area": "项目周报候选生成与“要我决定”联动 (work.status_update.create)",
+  "model": "MiniMax-M3",
+  "passed": true,
+  "failures": [],
+  "workflow_status": "completed",
+  "seconds": 133.77,
+  "clarifications": [],
+  "confirmation": {
+    "confirmed": true,
+    "receipt_id": "15ffb638-7a4c-40a4-8085-862bd18fcd12",
+    "subject_id": "d0d97c65-d7f5-4886-b808-edcff3c60ebc"
+  },
+  "run_decisions": [
+    "work.status_update.create"
+  ],
+  "followup_turns": [],
+  "run_id": "e9ae03b1-ec3a-41e9-a5ac-dfacea67b355",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 127735,
+  "held_tokens": 0,
+  "cost_micro_usd": 22789,
+  "answer": "周报候选已生成，处于待你确认状态（尚未发布）。要点如下：\n\n**整体进展摘要**\n- 在办任务 4 项：包装结构图（周工，进行中）、手柄卡扣出图（周工，已接受待开工）、底座图纸修改（你，已接受待开工）、气密治具气路复查（待分派，无负责人）。\n- 晨会纪要原件：底座图纸修改已于 2026-11-26 上午 10:00（Asia/Shanghai）开工。\n- 首台样机物料中外壳料、电池盖、泵头有未结供方承诺，数量 500/500/200 套。\n- 外部等待「等客户认证资料审核」未关闭且阻塞后续，尚无送达、对方答复或承诺时间记录。\n\n**当前待关注事项**\n1. 外壳料交期不一致：纪要称已调整到 2026-12-02 09:00（数量仍 500 套），但供方承诺记录里仍是 2026-11-25 09:00，需核实后更新。\n2. 电池盖承诺 2026-11-24 09:00 交货，已到期未见到货确认。\n3. 泵头承诺 2027-03-05 09:00 交货 200 套，按节点跟踪。\n4. 气密治具气路复查未分派负责人。\n5. 底座图纸修改的系统状态仍是\"已接受\"，与纪要\"已开工\"不一致，需更新。\n6. 客户认证资料审核为阻塞项，影响验证排程。\n\n说明：本次引用目录回读因不在本轮读取账本而未取到，我改用绑定的《项目晨会进展消息摘录》原件逐字核对，引文已随回执附上。你确认后我再以具名状态摘要发布，并可按第 1、4、5 项继续办理。",
+  "unfinished": [],
+  "assistant_sources": 3,
+  "context_proposals": null,
+  "loaded_skills": [
+    {
+      "key": "work_management",
+      "version": "0.1.16-draft"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "assistant.extract",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "assistant.passage.read",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "failed",
+      "error_code": "FORBIDDEN_SCOPE"
+    }
+  ],
+  "refused": [
+    {
+      "tool": "workspace.inspect",
+      "state": "failed",
+      "error_code": "FORBIDDEN_SCOPE",
+      "detail": null
+    }
+  ],
+  "tool_failures": [
+    {
+      "code": "FORBIDDEN_SCOPE",
+      "tool": "workspace.inspect",
+      "target": "assistant.citations.read",
+      "call_id": "call_01a24bd92aac76cebcb6878a",
+      "next_step": "change_approach",
+      "reason_key": "assistant_citation_not_in_lineage"
+    }
+  ],
+  "tool_attempts": 10,
+  "candidates": [
+    {
+      "type": "domain_candidate",
+      "kind": "status_update",
+      "operation": "work.status_update.create",
+      "event_id": "326714b2-b64d-5507-8102-eaf0edbfecdc"
+    }
+  ],
+  "t0_receipts": [],
+  "dingtalk_withheld_reason": "dependency_unverified",
+  "dingtalk_citations": 0,
+  "main_turns": 5
+}

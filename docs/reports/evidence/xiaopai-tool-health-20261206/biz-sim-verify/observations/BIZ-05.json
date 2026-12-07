@@ -1,0 +1,95 @@
+{
+  "id": "BIZ-05",
+  "area": "立项提案起草与人工确认落库 (proposal_drafting)",
+  "model": "MiniMax-M3",
+  "passed": true,
+  "failures": [],
+  "workflow_status": "partial",
+  "seconds": 143.75,
+  "clarifications": [],
+  "confirmation": {
+    "confirmed": true,
+    "receipt_id": "141ea69e-8ec2-4eb6-a372-37b07f9bfd09",
+    "subject_id": "916fe47c-6ff4-46dd-bb6d-499accf56b1d"
+  },
+  "run_decisions": null,
+  "followup_turns": [],
+  "run_id": "d8e8c5de-5c07-43b4-8c88-b20519af1fa3",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 231699,
+  "held_tokens": 0,
+  "cost_micro_usd": 51780,
+  "answer": "已准备 1 项提案候选，等待本人确认。1 次提案调用未取得可核对的办理结果。",
+  "unfinished": [
+    "1 次提案调用未取得可核对的办理结果。"
+  ],
+  "assistant_sources": 0,
+  "context_proposals": null,
+  "loaded_skills": [
+    {
+      "key": "proposal_drafting",
+      "version": "0.2.5-draft"
+    },
+    {
+      "key": "option_comparison",
+      "version": "0.2.2-draft"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.search",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [],
+  "tool_failures": [
+    {
+      "code": "VALIDATION_FAILED",
+      "tool": "proposal.create",
+      "origin": "domain",
+      "call_id": "call_01a24bd16afd7240a6079809",
+      "next_step": "fix_arguments",
+      "reason_key": "human_source_invalid"
+    }
+  ],
+  "tool_attempts": 8,
+  "candidates": [
+    {
+      "type": "domain_candidate",
+      "kind": null,
+      "operation": "proposal.create",
+      "event_id": "2a41c3c8-227f-4c02-9d45-790b835d8fe0"
+    }
+  ],
+  "t0_receipts": [],
+  "dingtalk_withheld_reason": "dependency_unverified",
+  "dingtalk_citations": 0,
+  "main_turns": 8
+}

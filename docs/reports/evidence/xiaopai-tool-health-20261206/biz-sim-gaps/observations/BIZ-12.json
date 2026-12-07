@@ -1,0 +1,75 @@
+{
+  "id": "BIZ-12",
+  "area": "测试验证与断网沙箱 CPK 定量计算 (verification + analysis.cpk.compute)",
+  "model": "MiniMax-M3",
+  "passed": true,
+  "failures": [],
+  "workflow_status": "completed",
+  "seconds": 67.63,
+  "clarifications": [],
+  "confirmation": null,
+  "run_decisions": null,
+  "followup_turns": [],
+  "run_id": "1240f0c1-5409-4825-b488-a6182c2569b0",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 54139,
+  "held_tokens": 0,
+  "cost_micro_usd": 9851,
+  "answer": "CPK 已算出，结论：**CPK = 1.86，大于 1.33**。\n\n**计算依据（原件：EVT 首轮气密保压读数定量数据，单位 PSI）**\n- 读数：149、150、151、150、149、151\n- 样本数量：6 个\n- 均值：150.0 PSI\n- 样本标准差：约 0.894 PSI\n- 规格限：LSL 145 PSI / USL 155 PSI\n- CP = CPK = 1.8634，超差样本 0 个\n\n因为均值正好落在规格中点，CPK 与 CP 相等，1.8634 > 1.33，判定为过程能力满足 1.33 的常规门槛。\n\n**两点提醒**\n1. 样本只有 6 个，属小样本，CPK 的统计置信度有限，建议后续轮次累积更多读数后复算再定论。\n2. 同一份数据另用“读数统计”通道复核时返回了单位一致性校验不通过（未返回结果），因此上面的样本数、均值、标准差以 CPK 计算通道输出并经原件逐条核对后的数值为准；未取得该统计接口的独立回执。",
+  "unfinished": [],
+  "assistant_sources": 2,
+  "context_proposals": null,
+  "loaded_skills": [],
+  "tools": [
+    {
+      "tool": "workspace.inspect",
+      "state": "failed",
+      "error_code": "VALIDATION_FAILED"
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "assistant.extract",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "assistant.passage.read",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [
+    {
+      "tool": "workspace.inspect",
+      "state": "failed",
+      "error_code": "VALIDATION_FAILED",
+      "detail": null
+    }
+  ],
+  "tool_failures": [
+    {
+      "code": "VALIDATION_FAILED",
+      "tool": "workspace.inspect",
+      "origin": "domain",
+      "target": "analysis.readings.stats",
+      "call_id": "call_01a24befc0ee776ba188f4e0",
+      "next_step": "fix_arguments"
+    }
+  ],
+  "tool_attempts": 4,
+  "candidates": [],
+  "t0_receipts": [],
+  "dingtalk_withheld_reason": "dependency_unverified",
+  "dingtalk_citations": 0,
+  "main_turns": 4
+}

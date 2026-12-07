@@ -1,0 +1,39 @@
+{
+  "id": "BIZ-01",
+  "area": "我的工作 (my_work)",
+  "model": "MiniMax-M3",
+  "passed": true,
+  "failures": [],
+  "workflow_status": "completed",
+  "seconds": 15.2,
+  "clarifications": [],
+  "confirmation": null,
+  "run_decisions": null,
+  "followup_turns": [],
+  "run_id": "f7727b6b-a130-41b4-9601-11fec85eeed3",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 21271,
+  "held_tokens": 0,
+  "cost_micro_usd": 5400,
+  "answer": "你目前名下共有 1 项自己的任务、4 项等外部回复、1 项待你拍板的事项，全部在「合成充气泵 EVT 项目」（品类：汽车充气泵）下。\n\n**我的任务**\n- 底座图纸修改 —— 状态待开始，未设截止日期\n\n**等外部回复**\n- 等客户认证资料审核 —— 无截止日期\n- 供方承诺：SYN-SUPPLIER —— 内部检查日 2026年11月25日 09:00，已逾期，需你更新供方最新交期与到货进展\n- 供方承诺：SYN-SUPPLIER —— 内部检查日 2026年11月26日 09:00，已逾期，同样待更新\n- 供方承诺：SYN-SUPPLIER —— 内部检查日 2027年3月6日 09:00，未到期\n\n**要我拍板**\n- 启用研发流程模板：汽车充气泵 —— 该品类尚未发布研发流程模板，启用后项目才能自动采用固定计划\n\n另外提醒一点：这个项目还没有采用首版计划（品类流程模板未发布），后续在「设置 → NPI 框架」发布后即可一键采用。需要我帮你起草哪一项的进展更新或推进动作？",
+  "unfinished": [],
+  "assistant_sources": 0,
+  "context_proposals": null,
+  "loaded_skills": [],
+  "tools": [
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [],
+  "tool_failures": [],
+  "tool_attempts": 1,
+  "candidates": [],
+  "t0_receipts": [],
+  "dingtalk_withheld_reason": "dependency_unverified",
+  "dingtalk_citations": 0,
+  "main_turns": 2
+}

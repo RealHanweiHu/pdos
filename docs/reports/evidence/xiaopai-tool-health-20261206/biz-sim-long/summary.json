@@ -1,0 +1,1102 @@
+{
+  "generated_at": "2026-12-06T14:26:56.281803+00:00",
+  "model": "MiniMax-M3",
+  "active_prompt": "2.1.1-h2-draft",
+  "total": 8,
+  "passed": 6,
+  "failed": [
+    "BIZ-05",
+    "BIZ-09"
+  ],
+  "total_tokens": 1657902,
+  "scenarios": [
+    {
+      "id": "BIZ-02",
+      "area": "品类管理 · 新品类查重与起草 (category_framing)",
+      "model": "MiniMax-M3",
+      "passed": true,
+      "failures": [],
+      "workflow_status": "awaiting_adoption_verified",
+      "seconds": 53.55,
+      "clarifications": [],
+      "confirmation": null,
+      "run_decisions": null,
+      "followup_turns": [],
+      "run_id": "2f80040d-b118-4249-ba23-4e3c52faa754",
+      "state": "cancelled",
+      "error_code": null,
+      "used_tokens": 25467,
+      "held_tokens": 0,
+      "cost_micro_usd": 9908,
+      "answer": "",
+      "unfinished": [],
+      "assistant_sources": 0,
+      "context_proposals": null,
+      "loaded_skills": [
+        {
+          "key": "category_framing",
+          "version": "0.5.0-draft"
+        }
+      ],
+      "tools": [
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        }
+      ],
+      "refused": [],
+      "tool_failures": [],
+      "tool_attempts": 2,
+      "candidates": [
+        {
+          "type": "category_candidate",
+          "kind": null,
+          "operation": null,
+          "event_id": "50ac5ed1-b155-4a4f-a5b9-490a3734aa2a"
+        }
+      ],
+      "t0_receipts": [],
+      "dingtalk_withheld_reason": "not_completed",
+      "dingtalk_citations": 0,
+      "main_turns": 2
+    },
+    {
+      "id": "BIZ-04",
+      "area": "公开联网市场研究与网页核对 (public_research)",
+      "model": "MiniMax-M3",
+      "passed": true,
+      "failures": [],
+      "workflow_status": "partial",
+      "seconds": 238.0,
+      "clarifications": [],
+      "confirmation": null,
+      "run_decisions": null,
+      "followup_turns": [],
+      "run_id": "39cd1af7-12c1-48d2-9fd8-29f0fd4e860d",
+      "state": "partial",
+      "error_code": null,
+      "used_tokens": 195034,
+      "held_tokens": 0,
+      "cost_micro_usd": 43288,
+      "answer": "已核实代表型号 T2522：标称最大压力 150 PSI，美国零售价 59.99 USD，均来自品牌页面标称值（工况、页面日期与促销状态未标注）。",
+      "unfinished": [
+        "品牌页面的日期与促销状态缺失，售价口径待确认",
+        "研究仍有未读取来源或失败，请核对研究来源与覆盖。",
+        "企业资料的引用或覆盖尚未完整核对。"
+      ],
+      "assistant_sources": 0,
+      "context_proposals": null,
+      "loaded_skills": [
+        {
+          "key": "public_research",
+          "version": "0.2.4-draft"
+        },
+        {
+          "key": "public_research",
+          "version": "0.2.4-draft"
+        }
+      ],
+      "tools": [
+        {
+          "tool": "workspace.search",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "research.fanout",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "research.read",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "research.search",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "research.read",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "research.snapshot.register",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "assistant.extract",
+          "state": "failed",
+          "error_code": "FORBIDDEN_SCOPE"
+        },
+        {
+          "tool": "assistant.extract",
+          "state": "failed",
+          "error_code": "FORBIDDEN_SCOPE"
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "research.fanout",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "research.read",
+          "state": "completed",
+          "error_code": null
+        }
+      ],
+      "refused": [
+        {
+          "tool": "assistant.extract",
+          "state": "failed",
+          "error_code": "FORBIDDEN_SCOPE",
+          "detail": null
+        },
+        {
+          "tool": "assistant.extract",
+          "state": "failed",
+          "error_code": "FORBIDDEN_SCOPE",
+          "detail": null
+        }
+      ],
+      "tool_failures": [
+        {
+          "code": "FORBIDDEN_SCOPE",
+          "tool": "assistant.extract",
+          "origin": "domain",
+          "call_id": "call_01a24ba9d60776159755ba19",
+          "next_step": "fix_arguments",
+          "reason_key": "assistant_citation_not_issued"
+        },
+        {
+          "code": "FORBIDDEN_SCOPE",
+          "tool": "assistant.extract",
+          "origin": "domain",
+          "call_id": "call_01a24ba9d78276bda48aacb7",
+          "failures": 2,
+          "next_step": "fix_arguments",
+          "reason_key": "assistant_citation_not_issued"
+        }
+      ],
+      "tool_attempts": 10,
+      "candidates": [
+        {
+          "type": "domain_candidate",
+          "kind": null,
+          "operation": "category.knowledge.add",
+          "event_id": "d269163b-629f-4a06-a372-fec0fc376592"
+        }
+      ],
+      "t0_receipts": [
+        {
+          "tool": "research.snapshot.register",
+          "receipt_id": "68f7119e-8e2e-4629-9ba0-6d6c9bbf34dd"
+        }
+      ],
+      "dingtalk_withheld_reason": "dependency_unverified",
+      "dingtalk_citations": 0,
+      "main_turns": 8
+    },
+    {
+      "id": "BIZ-05",
+      "area": "立项提案起草与人工确认落库 (proposal_drafting)",
+      "model": "MiniMax-M3",
+      "passed": false,
+      "failures": [
+        "candidate_confirm_failed:{'error_status': 409, 'error': '{\"code\":\"SOURCE_UNAVAILABLE\",\"message\":\"所选知识固定版本不可读。\",\"detail\":{\"reason\":\"knowledge_unreadable\"}}'}"
+      ],
+      "workflow_status": "partial",
+      "seconds": 344.27,
+      "clarifications": [
+        "提案里的每条待决问题都要带负责人和答复期限，这两项怎么定？"
+      ],
+      "confirmation": {
+        "error_status": 409,
+        "error": "{\"code\":\"SOURCE_UNAVAILABLE\",\"message\":\"所选知识固定版本不可读。\",\"detail\":{\"reason\":\"knowledge_unreadable\"}}"
+      },
+      "run_decisions": null,
+      "followup_turns": [],
+      "run_id": "5c475ccb-fc3c-402e-a5fa-b1257ca7691e",
+      "state": "partial",
+      "error_code": null,
+      "used_tokens": 246666,
+      "held_tokens": 0,
+      "cost_micro_usd": 49959,
+      "answer": "已准备 1 项提案候选，等待本人确认。1 次提案调用未取得可核对的办理结果。",
+      "unfinished": [
+        "1 次提案调用未取得可核对的办理结果。"
+      ],
+      "assistant_sources": 0,
+      "context_proposals": null,
+      "loaded_skills": [
+        {
+          "key": "proposal_drafting",
+          "version": "0.2.5-draft"
+        }
+      ],
+      "tools": [
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.search",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.search",
+          "state": "completed",
+          "error_code": null
+        }
+      ],
+      "refused": [],
+      "tool_failures": [
+        {
+          "code": "VALIDATION_FAILED",
+          "tool": "proposal.create",
+          "origin": "domain",
+          "call_id": "83cae258-2c0c-9c80-8c0c-b91a3e5485d1_0",
+          "next_step": "fix_arguments"
+        }
+      ],
+      "tool_attempts": 8,
+      "candidates": [
+        {
+          "type": "domain_candidate",
+          "kind": null,
+          "operation": "proposal.create",
+          "event_id": "6419290a-75a5-47e0-9a88-d72754658391"
+        }
+      ],
+      "t0_receipts": [],
+      "dingtalk_withheld_reason": "dependency_unverified",
+      "dingtalk_citations": 0,
+      "main_turns": 8
+    },
+    {
+      "id": "BIZ-06",
+      "area": "客户 RFQ 原件抽取与提案条目写入 (rfq_extraction)",
+      "model": "MiniMax-M3",
+      "passed": true,
+      "failures": [],
+      "workflow_status": "completed",
+      "seconds": 308.01,
+      "clarifications": [],
+      "confirmation": null,
+      "run_decisions": null,
+      "followup_turns": [],
+      "run_id": "5ecb974a-48a9-485a-be33-7f271eb42a6c",
+      "state": "completed",
+      "error_code": null,
+      "used_tokens": 486269,
+      "held_tokens": 0,
+      "cost_micro_usd": 82680,
+      "answer": "抽取完成：共 5 条需求已写入私有提案「北美渠道定制快充泵提案」——2 条技术规格、2 条商务条件、1 条合规开放项，另有 1 条待专家确认的问题已提交。\n\n**技术规格（均已映射到品类参数字典，状态为待人工确认）**\n- 最大充气压力 ≥150 psi → 映射「最大压力」；原文缺工况、验收方法与判据\n- 充气噪音 ≤75 dB(A) → 映射「充气噪音」；原文缺测距/负载/测点工况、方法与判据\n\n**商务条件**\n- 目标离岸价（FOB）18 USD → 已写为目标价条目，币种 USD，价格口径基准（基准日期、对应配置与量的关系）未写明\n- 首年预估采购量 50,000 台 → 已写为数量条目，预估口径、地区与渠道未写明\n\n**合规**\n- 目标安规认证地区尚未最终确认（客户法务下周书面回复）→ 已写入「目标安规认证地区」段，并标为需专业判断；同时提交了一条面向安规/认证专业的问题（地区未定时的设计假设、地区差异影响、按最严地区统一还是分版本的取舍），属待你确认后才生效的候选。\n\n**冲突**：未发现（原件仅一份、4 行，前后无矛盾）。\n\n**需向客户澄清的问题（草稿，需由你经 CRM 发出）**\n1. 噪音 75 dB(A) 的测距、负载、测点与判定方式（平均值还是最大值）\n2. 最大压力 150 psi 的测量工况与判定方式\n3. 目标价的币种基准日期、对应配置与对应采购量\n4. 50,000 台的预估口径、交付地区与渠道范围\n5. 安规认证地区及适用标准清单的确认时间\n\n**未覆盖/未确认**\n- 品类目录与产品平台在当前范围内未返回任何型号记录，提案也未设基线型号，因此**未做与现款型号的差距比对**；如需比对，请指定候选型号。\n- 原件全文 4 行已读完并按语义抽成 5 条，但解析器声明的仅是文本位置，视觉/OCR 完整性未建立，原件若含图片或表格页需人工补看。\n- 字典中的「补气时间」「整机重量」本次在原件中没有对应需求行，未写入条目。\n- 采购量条目的来源引用挂在原件第 3 行（其需求已登记为证据 Claim）。\n\n**下一步**：先确认上述专家问题与两条规格条目的理解，再把 5 条客户澄清问题发出；得到工况与认证地区答复后，再补齐缺失的验收方法与判据，并指定候选型号做差距比对。",
+      "unfinished": [],
+      "assistant_sources": 6,
+      "context_proposals": null,
+      "loaded_skills": [
+        {
+          "key": "rfq_extraction",
+          "version": "0.4.10-draft"
+        }
+      ],
+      "tools": [
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "evidence.extract",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "evidence.artifact.read",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "failed",
+          "error_code": "FORBIDDEN_SCOPE"
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "evidence.extract",
+          "state": "failed",
+          "error_code": "VALIDATION_FAILED"
+        },
+        {
+          "tool": "evidence.extract",
+          "state": "failed",
+          "error_code": "VALIDATION_FAILED"
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "failed",
+          "error_code": "MISSING_REQUIRED_EVIDENCE"
+        },
+        {
+          "tool": "evidence.extract",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "evidence.extract",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "evidence.artifact.read",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "evidence.artifact.read",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "calc.spec_compare",
+          "state": "failed",
+          "error_code": "VALIDATION_FAILED"
+        },
+        {
+          "tool": "evidence.claim.record",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "evidence.claim.record",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "evidence.claim.record",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "evidence.claim.record",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "evidence.claim.record",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "proposal.item.patch",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "proposal.item.patch",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "proposal.item.patch",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.search",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "proposal.item.patch",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "proposal.item.patch",
+          "state": "completed",
+          "error_code": null
+        }
+      ],
+      "refused": [
+        {
+          "tool": "workspace.inspect",
+          "state": "failed",
+          "error_code": "FORBIDDEN_SCOPE",
+          "detail": null
+        },
+        {
+          "tool": "evidence.extract",
+          "state": "failed",
+          "error_code": "VALIDATION_FAILED",
+          "detail": null
+        },
+        {
+          "tool": "evidence.extract",
+          "state": "failed",
+          "error_code": "VALIDATION_FAILED",
+          "detail": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "failed",
+          "error_code": "MISSING_REQUIRED_EVIDENCE",
+          "detail": null
+        },
+        {
+          "tool": "calc.spec_compare",
+          "state": "failed",
+          "error_code": "VALIDATION_FAILED",
+          "detail": null
+        }
+      ],
+      "tool_failures": [
+        {
+          "code": "FORBIDDEN_SCOPE",
+          "tool": "workspace.inspect",
+          "origin": "domain",
+          "target": "assistant.citations.read",
+          "call_id": "call_3yyacYQe6UuaHVRnLt7UreWx",
+          "next_step": "fix_arguments",
+          "reason_key": "assistant_citation_not_in_lineage"
+        },
+        {
+          "code": "VALIDATION_FAILED",
+          "tool": "evidence.extract",
+          "fields": [
+            "focus.constrained-str:string_type"
+          ],
+          "origin": "arguments",
+          "call_id": "call_OfetwoNcs143iXE9cAf6c2JJ",
+          "next_step": "fix_arguments"
+        },
+        {
+          "code": "VALIDATION_FAILED",
+          "tool": "evidence.extract",
+          "fields": [
+            "focus.constrained-str:string_type"
+          ],
+          "origin": "arguments",
+          "call_id": "call_TS5TJ8aG8b8z5lROStakMlR0",
+          "failures": 2,
+          "next_step": "fix_arguments"
+        },
+        {
+          "code": "MISSING_REQUIRED_EVIDENCE",
+          "tool": "workspace.inspect",
+          "origin": "domain",
+          "target": "product.baseline.read",
+          "call_id": "call_bD4BObiCvA6iwfTAv7YuDwpE",
+          "next_step": "fix_arguments"
+        },
+        {
+          "code": "VALIDATION_FAILED",
+          "tool": "calc.spec_compare",
+          "fields": [
+            ":value_error"
+          ],
+          "origin": "arguments",
+          "call_id": "call_nzt6ijSVHM5fUtygTgUDoDlo",
+          "next_step": "fix_arguments"
+        },
+        {
+          "code": "VALIDATION_FAILED",
+          "tool": "proposal.item.patch",
+          "fields": [
+            "ops.0.amount:extra_forbidden",
+            "ops.0.basis:extra_forbidden",
+            "ops.0.currency:extra_forbidden",
+            "ops.0.item_status:extra_forbidden",
+            "ops.0.key:extra_forbidden"
+          ],
+          "origin": "arguments",
+          "call_id": "call_9kW492Cbn7BZdW6FsIsLKrnj",
+          "next_step": "fix_arguments"
+        },
+        {
+          "code": "VALIDATION_FAILED",
+          "tool": "proposal.item.patch",
+          "fields": [
+            "ops.0:value_error"
+          ],
+          "origin": "arguments",
+          "call_id": "call_2BSh1HtxSekySRut9tUMd9LU",
+          "failures": 2,
+          "next_step": "fix_arguments"
+        },
+        {
+          "code": "MISSING_REQUIRED_EVIDENCE",
+          "tool": "proposal.item.patch",
+          "origin": "domain",
+          "call_id": "call_ZuIEpW4tAyejopGBg7d4tKko",
+          "next_step": "fix_arguments"
+        },
+        {
+          "code": "MISSING_REQUIRED_EVIDENCE",
+          "tool": "proposal.item.patch",
+          "origin": "domain",
+          "call_id": "call_NplUnsiR3tvcbUzoLENKRK2I",
+          "next_step": "fix_arguments"
+        },
+        {
+          "code": "VALIDATION_FAILED",
+          "tool": "proposal.item.patch",
+          "fields": [
+            "ops.0.source_refs.0.locator:extra_forbidden"
+          ],
+          "origin": "arguments",
+          "call_id": "call_vRPjuhVFEbyhypoj2qR15tne",
+          "next_step": "fix_arguments"
+        },
+        {
+          "code": "VALIDATION_FAILED",
+          "tool": "proposal.item.patch",
+          "origin": "domain",
+          "call_id": "call_VpL7u7m7iKXfk38hl5AUpOFN",
+          "failures": 2,
+          "next_step": "fix_arguments"
+        }
+      ],
+      "tool_attempts": 33,
+      "candidates": [
+        {
+          "type": "domain_candidate",
+          "kind": null,
+          "operation": "proposal.question.create",
+          "event_id": "35636f48-d507-4f32-a1db-d851e59c33dd"
+        }
+      ],
+      "t0_receipts": [
+        {
+          "tool": "evidence.claim.record",
+          "receipt_id": "d74cc5cf-a347-4e6e-bd25-d7e40043e59a"
+        },
+        {
+          "tool": "evidence.claim.record",
+          "receipt_id": "35fd7bbd-4ee0-483d-9346-7ae9acc95309"
+        },
+        {
+          "tool": "evidence.claim.record",
+          "receipt_id": "21b4ab43-5303-4a58-9b00-1ec939c76fa6"
+        },
+        {
+          "tool": "evidence.claim.record",
+          "receipt_id": "310027a3-ec2b-4667-96e9-4823a928aa8a"
+        },
+        {
+          "tool": "evidence.claim.record",
+          "receipt_id": "6c8a435f-a8e2-4c05-9d18-2a09fddce7d5"
+        },
+        {
+          "tool": "proposal.item.patch",
+          "receipt_id": "9a7b2810-4c34-4fe8-8934-aa0acab06e0d"
+        },
+        {
+          "tool": "proposal.item.patch",
+          "receipt_id": "c510b0fb-c9d9-45b8-91fd-dd7bc036cc01"
+        },
+        {
+          "tool": "proposal.item.patch",
+          "receipt_id": "3de7ffda-5e52-4211-adf7-cc091feff20f"
+        },
+        {
+          "tool": "proposal.item.patch",
+          "receipt_id": "e11f2378-56df-4938-8464-03cda2fa7767"
+        },
+        {
+          "tool": "proposal.item.patch",
+          "receipt_id": "54cbe3fe-4c5b-4901-88a9-a120dcdb00aa"
+        }
+      ],
+      "dingtalk_withheld_reason": "dependency_unverified",
+      "dingtalk_citations": 0,
+      "main_turns": 12
+    },
+    {
+      "id": "BIZ-08",
+      "area": "项目执行盘点与新任务候选确认落库 (projects + work_management)",
+      "model": "MiniMax-M3",
+      "passed": true,
+      "failures": [],
+      "workflow_status": "completed",
+      "seconds": 120.58,
+      "clarifications": [],
+      "confirmation": {
+        "confirmed": true,
+        "receipt_id": "36dd9d3a-c104-49f2-a100-ef3c5b63b025",
+        "subject_id": "4ff9ec59-e426-4e20-b2a0-0aae13fa315b"
+      },
+      "run_decisions": null,
+      "followup_turns": [],
+      "run_id": "7526ca26-394e-4cb0-ae3b-ea9c57c061a6",
+      "state": "completed",
+      "error_code": null,
+      "used_tokens": 115943,
+      "held_tokens": 0,
+      "cost_micro_usd": 23594,
+      "answer": "已按你的要求走完三步，结果如下。\n\n**一、项目当前任务（共 3 项，均未挂计划、无截止日期）**\n- 手柄卡扣出图 — 周工，待开始\n- 包装结构图 — 周工，进行中\n- 底座图纸修改 — 你本人（Synthetic owner），待开始\n\n**二、等外部回复（共 4 项）**\n- 等客户认证资料审核 — 责任人是你，处于阻塞状态\n- 供方承诺 SYN-SUPPLIER 两条：承诺日分别为 2026 年 11 月 24 日、11 月 25 日，内部检查日 11 月 25 日、11 月 26 日，均已过期待跟进（检查日只是内部跟进点，不等于供方违约或未到货）\n- 供方承诺 SYN-SUPPLIER 一条：承诺日 2027 年 3 月 5 日，内部检查日 3 月 6 日\n\n**三、原件与任务候选**\n《EVT 治具与气密评审会议纪要》（编号 EVT-MIN-02）全文为一行，原文明确：会议决定新增待办任务“气密治具气路复查”，目标为“核对气密治具接头密封圈尺寸并输出复查记录”，必填交付成果 key 为 check_note、文本为“复查记录”。我已按这条原件起草出任务候选，现在等你确认：\n\n- 标题：气密治具气路复查\n- 目标：核对气密治具接头密封圈尺寸并输出复查记录\n- 必填交付成果：check_note / 复查记录\n- 来源：会议纪要第 1 行（已逐字核对）\n\n两点待你定：纪要里没有写执行人和验收人，我没有从项目负责人反推，先留空；也没有截止日期。需要的话告诉我执行人、验收人（不指定就默认做完即完成）和日期，我再补上。另外，本次运行内读取引用账本的接口没有权限，未查到；不影响结论，纪要原文是通过原件抽取逐字核到的。",
+      "unfinished": [],
+      "assistant_sources": 5,
+      "context_proposals": null,
+      "loaded_skills": [
+        {
+          "key": "work_management",
+          "version": "0.1.16-draft"
+        }
+      ],
+      "tools": [
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "assistant.extract",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "assistant.passage.read",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "failed",
+          "error_code": "FORBIDDEN_SCOPE"
+        },
+        {
+          "tool": "assistant.extract",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "assistant.passage.read",
+          "state": "completed",
+          "error_code": null
+        }
+      ],
+      "refused": [
+        {
+          "tool": "workspace.inspect",
+          "state": "failed",
+          "error_code": "FORBIDDEN_SCOPE",
+          "detail": null
+        }
+      ],
+      "tool_failures": [
+        {
+          "code": "FORBIDDEN_SCOPE",
+          "tool": "workspace.inspect",
+          "origin": "domain",
+          "target": "assistant.citations.read",
+          "call_id": "call_01a24bb71975740e8ad33156",
+          "next_step": "fix_arguments",
+          "reason_key": "assistant_citation_not_in_lineage"
+        }
+      ],
+      "tool_attempts": 6,
+      "candidates": [
+        {
+          "type": "domain_candidate",
+          "kind": "project_task_create",
+          "operation": "work.task.create",
+          "event_id": "0a4db1dc-77ce-5d74-8d0c-5e6ab0d42419"
+        }
+      ],
+      "t0_receipts": [],
+      "dingtalk_withheld_reason": "dependency_unverified",
+      "dingtalk_citations": 0,
+      "main_turns": 5
+    },
+    {
+      "id": "BIZ-09",
+      "area": "项目周报候选生成与“要我决定”联动 (work.status_update.create)",
+      "model": "MiniMax-M3",
+      "passed": false,
+      "failures": [
+        "candidate_confirm_failed:None",
+        "missing_run_decision:[]"
+      ],
+      "workflow_status": "partial",
+      "seconds": 225.19,
+      "clarifications": [],
+      "confirmation": null,
+      "run_decisions": [],
+      "followup_turns": [],
+      "run_id": "a5dc9ffc-8093-48ff-a66f-5f2bf4abd992",
+      "state": "partial",
+      "error_code": null,
+      "used_tokens": 317753,
+      "held_tokens": 0,
+      "cost_micro_usd": 81818,
+      "answer": "本周周报候选已生成，依据为绑定的《项目晨会进展消息摘录》原件与项目当前任务、外部等待、供方承诺记录。\n\n【合成充气泵 EVT 项目 · 本周周报候选（2026-12-06）】\n\n一、整体进展摘要\n1. 图纸与结构：底座图纸修改已于 2026-11-26 上午 10:00（Asia/Shanghai）开工（引自晨会原件）；该任务在系统中为\"已接受\"，执行人与验收人均为 Synthetic owner。包装结构图由周工承接后已\"进行中\"，图纸成果待交付；手柄卡扣出图已由周工\"接受\"，图纸成果待交付；气密治具气路复查为新提出的建议任务，尚未分派执行人。\n2. 物料与供方：外壳料 500 套、电池盖 500 套、泵头 200 套三项供方承诺均为未结状态；外壳料、电池盖的承诺时点已过。\n3. 外部依赖：存在\"等客户认证资料审核\"的外部等待，状态开放且标记为阻塞，责任人 Synthetic owner，目前无对方回复记录，也未设定下次检查时点。\n4. 基线情况：项目尚未建立计划与阶段基线，本周报不对完工时点作推断。\n\n二、当前待关注事项\n1. 外壳料交期口径不一致：晨会原件记供应商确认交期调整到 2026-12-02 09:00（Asia/Shanghai）、交货数量仍为 500 套；而供方承诺记录中外壳料承诺时间仍为 2026-11-25，需以供方正式回执定版。\n2. 电池盖 500 套承诺时间为 2026-11-24，已过承诺时点且仍未结，需跟催到货。\n3. 气密治具气路复查尚未分派执行人，可能影响 EVT 气密验证相关安排。\n4. \"等客户认证资料审核\"缺回复记录与下次检查时点，需明确跟进安排以推进解除阻塞。\n5. 包装结构图、手柄卡扣出图两项图纸成果尚未提交验收。\n6. 本条为周报候选稿，尚未以具名项目状态摘要写入项目，需你确认后再发布。\n\n（系统说明：这份回答的格式没有通过核对，其中的内容和引用未经系统核对。）",
+      "unfinished": [
+        "最终结构或引用尚未核对"
+      ],
+      "assistant_sources": 0,
+      "context_proposals": null,
+      "loaded_skills": [
+        {
+          "key": "work_management",
+          "version": "0.1.16-draft"
+        }
+      ],
+      "tools": [
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "assistant.extract",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "assistant.passage.read",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "failed",
+          "error_code": "FORBIDDEN_SCOPE"
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        }
+      ],
+      "refused": [
+        {
+          "tool": "workspace.inspect",
+          "state": "failed",
+          "error_code": "FORBIDDEN_SCOPE",
+          "detail": null
+        }
+      ],
+      "tool_failures": [
+        {
+          "code": "FORBIDDEN_SCOPE",
+          "tool": "workspace.inspect",
+          "origin": "domain",
+          "target": "assistant.citations.read",
+          "call_id": "call_01a24bb9546077a39054931f",
+          "next_step": "fix_arguments",
+          "reason_key": "assistant_citation_not_in_lineage"
+        },
+        {
+          "code": "FORBIDDEN_SCOPE",
+          "tool": "work.status__update.create",
+          "call_id": "call_01a24bb988897335b4db58ab",
+          "next_step": "change_approach",
+          "reason_key": "tool_not_registered"
+        }
+      ],
+      "tool_attempts": 8,
+      "candidates": [],
+      "t0_receipts": [],
+      "dingtalk_withheld_reason": "dependency_unverified",
+      "dingtalk_citations": 0,
+      "main_turns": 9
+    },
+    {
+      "id": "BIZ-10",
+      "area": "消息进展自动摄取与候选分送 (progress_intake D687)",
+      "model": "MiniMax-M3",
+      "passed": true,
+      "failures": [],
+      "workflow_status": "completed",
+      "seconds": 163.14,
+      "clarifications": [],
+      "confirmation": null,
+      "run_decisions": null,
+      "followup_turns": [],
+      "run_id": "b60c7c97-f053-4aa7-a39e-7cc0eaea082e",
+      "state": "completed",
+      "error_code": null,
+      "used_tokens": 135404,
+      "held_tokens": 0,
+      "cost_micro_usd": 29709,
+      "answer": "已从《项目晨会进展消息摘录》逐行读完（共 2 行，无遗漏）抽出 **2 条事实**，准备 **2 项候选**，并记录 **1 条观察**，三项都待你确认。\n\n**候选一 · 任务开工**：底座图纸修改，称 2026-11-26 10:00（Asia/Shanghai）已经开工 → 已备好把该任务的实际开工时点登记为此时间。\n\n**候选二 · 供方交期改期**：外壳料供应商确认交期调整到 2026-12-02 09:00（Asia/Shanghai），承诺数量仍为 500 → 已备好把原有外壳料交期承诺改到该日期。按规则这只算供方声称，不作实到，不计入库存与齐套。\n\n**观察一条**：底座图纸修改的开工时点（11-26）早于该任务在项目内的建档时间（12-06），已挂到项目备忘待核。\n\n待你核对的时间：2026-11-26 10:00 开工、2026-12-02 09:00 交期，均按 Asia/Shanghai。另外本次数量单位沿用原文“套”，而现有外壳料承诺记录写的是 ea，若要统一口径请告诉我改哪一个。",
+      "unfinished": [],
+      "assistant_sources": 0,
+      "context_proposals": null,
+      "loaded_skills": [
+        {
+          "key": "progress_intake",
+          "version": "0.2.0-draft"
+        }
+      ],
+      "tools": [
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "evidence.extract",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "evidence.artifact.read",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "scope_note.observation.record",
+          "state": "completed",
+          "error_code": null
+        }
+      ],
+      "refused": [],
+      "tool_failures": [
+        {
+          "code": "VALIDATION_FAILED",
+          "tool": "supply.commitment.record",
+          "origin": "domain",
+          "call_id": "call_04c8c948faf344cbadfabe17",
+          "next_step": "fix_arguments",
+          "reason_key": "intake_projection_invalid"
+        },
+        {
+          "code": "VALIDATION_FAILED",
+          "tool": "scope_note.observation.record",
+          "fields": [
+            "subject.kind:literal_error"
+          ],
+          "origin": "arguments",
+          "call_id": "call_9ab4906b0f8c48dbbf8f08a8",
+          "next_step": "fix_arguments"
+        }
+      ],
+      "tool_attempts": 11,
+      "candidates": [
+        {
+          "type": "domain_candidate",
+          "kind": "progress_intake",
+          "operation": "work.task.start",
+          "event_id": "ca850b67-2df0-58d7-b18f-3b5a99d53211"
+        },
+        {
+          "type": "domain_candidate",
+          "kind": "progress_intake",
+          "operation": "supply.commitment.record",
+          "event_id": "14e32ee9-85d3-52b4-8107-1a4ed29f1ec8"
+        }
+      ],
+      "t0_receipts": [
+        {
+          "tool": "scope_note.observation.record",
+          "receipt_id": "44df266b-fb4e-4dfe-a2ce-e1a96a04a92e"
+        }
+      ],
+      "dingtalk_withheld_reason": "dependency_unverified",
+      "dingtalk_citations": 0,
+      "main_turns": 5
+    },
+    {
+      "id": "BIZ-15",
+      "area": "工程变更控制评估与建单准备 (change + change_control)",
+      "model": "MiniMax-M3",
+      "passed": true,
+      "failures": [],
+      "workflow_status": "completed",
+      "seconds": 214.49,
+      "clarifications": [],
+      "confirmation": null,
+      "run_decisions": null,
+      "followup_turns": [],
+      "run_id": "f829e3f0-0336-49a1-b66c-46826f39dfdb",
+      "state": "completed",
+      "error_code": null,
+      "used_tokens": 135366,
+      "held_tokens": 0,
+      "cost_micro_usd": 27314,
+      "answer": "已加载工程变更控制技能，读完绑定的《低温气密复测异常记录 EC-SRC-01》和当前产品基线：**这次端盖密封槽变更还不能发起**——来源记录是明确的，但变更要挂的根对象（端盖零件及其版本）在系统里读不到，所以我只做说明，未建立变更请求，也未做任何批准或取舍。\n\n**已读到的依据**\n- 异常：端盖密封圈在 -10℃ 低温保压下压降 4.2 PSI 超标；工程建议评估修订端盖沟槽深度，把密封圈标称压缩量由 0.25mm 提到 0.35mm。记录未载明原因、样件/批次、判定限值和责任人。\n- 当前产品基线是已发布父版第 2 版；BOM、认证、工装、平台四个块读不出来（绑定不可用），现有规格全是 25℃ 静态工况，没有任何密封槽或低温工况条目。\n\n**工程侧需核对项**\n- 密封槽深度规格条目与参数版本（现有基线里没有，得先补）；压缩量 0.25→0.35mm 到底落在槽深改、圈料改还是两者都改。\n- 端盖零件与图纸版本、BOM 版本；供给快照里有\"密封圈\"独立件号（20 件/台），但没有端盖件号，端盖与密封圈的对应关系要工程明确。\n- 现行原型 Build 所绑定的工程配置需升版（新版本，不改历史），在途计划配置不得静默改。\n- 低温气密复测的样件、批次、测试 Run 与结果记录要关联回本次变更；原低温气密证据在配置变更后的适用性需重新判断。\n- 与同批结构改动的合并发布：底座图纸修改、手柄卡扣出图、周工负责的包装结构图是否同版出图。\n\n**制造侧需核对项**\n- 端盖压装/密封圈装配工序的作业文件（压装力与行程控制参数是否随压缩量变化）。\n- 气密治具与工装：项目里\"气密治具气路复查\"目前未分派，槽深改动后治具密封面配合、量具（深度规/塞尺）都要复核。\n- SOP 与控制计划的检验项目与量具更新。\n- 新一轮试产与制造放行确认；已生产的端盖、库存密封圈的报废或让用处置。\n- 端盖与密封圈的供方承诺缺失：现有 3 条未结承诺（外壳料、电池盖、泵头）都不覆盖这两项，交期与成本未知。\n- 客户侧：项目有\"等客户认证资料审核\"的阻塞性外部等待，若客户认证资料含密封规格，改版需送审确认。\n\n**显式影响（有据可依）**：在途原型 Build 绑定工程/制造配置需升版；端盖与密封圈在 BOM 中缺件号对应；端盖与密封圈无供方承诺；客户认证资料等待未关闭；BOM/认证/工装基线读不到导致证据适用性无法判断；异常目前只有记录，未登记为品质问题。\n\n**待核线索（不并入范围）**：低温材料收缩不匹配可能才是根因，改槽深只是补偿；压缩量提高可能影响启停压力、摩擦与寿命；槽深变化对端盖强度与外观的影响；改槽深与换密封圈两条路径的成本/交期差异；以参数相近直接替料不成立；压装与清洁度等工艺因素可能才是主因；-10℃ 保压需要新的验证项定义与测试能力确认。\n\n**未知与阻塞**\n- 缺根对象 id：端盖零件及其版本、密封槽深度规格条目、BOM 版本、低温复测样件/批次/测试 Run、两份配置的版本号。\n- 变更请求尚未建立（需你给根对象或在页面选择），因此显式影响尚未计算。\n- 另需核对：底座图纸修改有\"11 月 26 日已开工\"的说法早于该任务建档时间，是否同一次工作待你确认。\n\n**下一步**：请给我端盖零件 id/版本、密封槽深度规格条目、复测样件与压降限值、端盖与密封圈供方信息，并确认是否要我在页面上建立变更候选并算显式影响；改槽深还是换密封圈、工程与制造双专业授权与变更单批准，都由你们各自专业本人决定。",
+      "unfinished": [],
+      "assistant_sources": 5,
+      "context_proposals": null,
+      "loaded_skills": [
+        {
+          "key": "change_control",
+          "version": "0.1.3-draft"
+        }
+      ],
+      "tools": [
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "assistant.extract",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "assistant.passage.read",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.search",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.search",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        }
+      ],
+      "refused": [],
+      "tool_failures": [],
+      "tool_attempts": 9,
+      "candidates": [],
+      "t0_receipts": [],
+      "dingtalk_withheld_reason": "dependency_unverified",
+      "dingtalk_citations": 0,
+      "main_turns": 5
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "id": "BIZ-04",
+  "area": "公开联网市场研究与网页核对 (public_research)",
+  "model": "MiniMax-M3",
+  "passed": true,
+  "failures": [],
+  "workflow_status": "partial",
+  "seconds": 199.27,
+  "clarifications": [],
+  "confirmation": null,
+  "run_decisions": null,
+  "followup_turns": [],
+  "run_id": "10e8713b-9de4-46c0-ad5d-2445964ff9a1",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 215136,
+  "held_tokens": 0,
+  "cost_micro_usd": 48664,
+  "answer": "**结论：T2522 的最大压力与售价本轮没有拿到可引用的逐字核对依据，只到搜索摘要级线索。**\n\n查过的范围：按你的要求只派发了 1 条网页核对任务（未拆子课题），目标是该型号的官方规格页；另外做了一次公开网页搜索，命中 2 条——T2522 规格页、米家充气宝 2 参数页（后者未派任务读取）。\n\n已完成 / 未完成：\n\n- T2522 页面的网页快照已成功采集，并登记到本品类（登记版本 1，采集日 2026-12-06），页面标题为该型号官方规格页。\n- 但研究子任务**没有形成已核对台账行**（接受 0 行、拒绝 0 行），所以“最大压力”和“售价”两项都缺可引用的原文与定位。\n- 换来源路线（零售价格口径）重试 2 次均返回来源不可用，已按规则停止重试，不再继续消耗读取。\n- 仅作线索、**不可当结论**：搜索摘要显示 T2522 标称最大压力 150 PSI、北美售价 59.99 USD、内置 6000mAh 电池；米家充气宝 2（MJCQB06QW）为 3–150 psi、约 490 g。\n- 本品类规格字典已有“最大压力”（单位 psi）等 4 个参数，核对行一旦成立即可直接映射，无需另建。\n\n下一步建议：\n\n1. 阅读服务恢复后，对同一页面原样重跑这 1 条核对任务即可拿到两行原文；\n2. 或请有权限的人从该页面手工抄录两行——最大压力（psi）与售价（币种/地区/采集日期/是否促销），我据此登记为证据并入品类知识；\n3. 若你手上有电商后台的价格表或评论导出，上传到本品类可直接做价格解析，绕开网页读取。",
+  "unfinished": [
+    "研究仍有未读取来源或失败，请核对研究来源与覆盖。",
+    "企业资料的引用或覆盖尚未完整核对。"
+  ],
+  "assistant_sources": 0,
+  "context_proposals": null,
+  "loaded_skills": [
+    {
+      "key": "public_research",
+      "version": "0.2.4-draft"
+    },
+    {
+      "key": "public_research",
+      "version": "0.2.4-draft"
+    },
+    {
+      "key": "price_band",
+      "version": "0.2.2-draft"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "workspace.search",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "research.fanout",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "research.read",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "research.search",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "research.read",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "research.snapshot.register",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "research.fanout",
+      "state": "failed",
+      "error_code": "SOURCE_UNAVAILABLE"
+    },
+    {
+      "tool": "research.read",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "research.fanout",
+      "state": "failed",
+      "error_code": "SOURCE_UNAVAILABLE"
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [
+    {
+      "tool": "research.fanout",
+      "state": "failed",
+      "error_code": "SOURCE_UNAVAILABLE",
+      "detail": null
+    },
+    {
+      "tool": "research.fanout",
+      "state": "failed",
+      "error_code": "SOURCE_UNAVAILABLE",
+      "detail": null
+    }
+  ],
+  "tool_failures": [
+    {
+      "code": "SOURCE_UNAVAILABLE",
+      "tool": "research.fanout",
+      "call_id": "call_YbCWrSsYtCJc1IbBFRcN9I3u",
+      "next_step": "retry_once"
+    },
+    {
+      "code": "SOURCE_UNAVAILABLE",
+      "tool": "research.fanout",
+      "call_id": "call_yflxvVbcg2DNmoFiO0X9dEzh",
+      "failures": 2,
+      "next_step": "stop"
+    }
+  ],
+  "tool_attempts": 9,
+  "candidates": [],
+  "t0_receipts": [
+    {
+      "tool": "research.snapshot.register",
+      "receipt_id": "12b77018-1213-42ad-8099-9971326c7620"
+    }
+  ],
+  "dingtalk_withheld_reason": "dependency_unverified",
+  "dingtalk_citations": 0,
+  "main_turns": 9
+}

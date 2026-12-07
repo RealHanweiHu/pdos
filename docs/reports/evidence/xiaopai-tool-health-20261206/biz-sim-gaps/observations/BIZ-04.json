@@ -1,0 +1,85 @@
+{
+  "id": "BIZ-04",
+  "area": "公开联网市场研究与网页核对 (public_research)",
+  "model": "MiniMax-M3",
+  "passed": true,
+  "failures": [],
+  "workflow_status": "partial",
+  "seconds": 92.55,
+  "clarifications": [],
+  "confirmation": null,
+  "run_decisions": null,
+  "followup_turns": [],
+  "run_id": "91e04724-1fe6-48c1-9d4f-07afc8207b64",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 93147,
+  "held_tokens": 0,
+  "cost_micro_usd": 16978,
+  "answer": "**结论：T2522 最大充气压力 150 PSI、美国零售价 59.99 USD，两者都出自 Anker 官方规格页；测试工况与价格观察日期该页未写明。**\n\n要点：\n- 最大压力 150 PSI（宣传/厂商标称，页面标注 auto-stop ±1 PSI，未写轮胎尺寸与起止压力，工况未知）。\n- 售价 59.99 USD（宣传口径，美国零售价，页面未写观察日期，是否促销未知）。\n- 本轮按你的要求只派发了 1 条网页核对任务（品牌官网规格来源），共读取 1 个页面、接受 2 行结果，无失败。\n- 型号线索来自公开网页检索，另一款可比型号页面本轮未读（不在这次任务范围内）。\n- 已把该网页快照登记到本品类，可作后续引用。\n\n未答问题：\n- 150 PSI 属于最大压力标称还是持续压力，官网未说明，需独立评测实测佐证。\n- 售价的地区/日期/渠道口径待补，建议补一轮零售页或评测站来源。\n\n下一步可选：再派 1 条独立评测任务核实最大压力实测，或一条零售页任务补价格与日期。",
+  "unfinished": [
+    "研究仍有未读取来源或失败，请核对研究来源与覆盖。"
+  ],
+  "assistant_sources": 0,
+  "context_proposals": null,
+  "loaded_skills": [
+    {
+      "key": "public_research",
+      "version": "0.2.4-draft"
+    },
+    {
+      "key": "public_research",
+      "version": "0.2.4-draft"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "workspace.search",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "research.fanout",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "research.read",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "research.search",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "research.search",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "research.search",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "research.snapshot.register",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [],
+  "tool_failures": [],
+  "tool_attempts": 3,
+  "candidates": [],
+  "t0_receipts": [
+    {
+      "tool": "research.snapshot.register",
+      "receipt_id": "68a26548-4a49-4168-9772-e176ff6d0f10"
+    }
+  ],
+  "dingtalk_withheld_reason": "dependency_unverified",
+  "dingtalk_citations": 0,
+  "main_turns": 5
+}
