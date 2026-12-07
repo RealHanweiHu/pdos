@@ -184,7 +184,8 @@ def test_only_admin_can_admit_and_ordinary_reading_has_no_endpoint_or_secret(set
     assert post(setup, allow(setup), "commands/preview").status_code == 403
     promote(setup)
     data = allow(setup)
-    assert post(setup, data).json()["code"] == "NAMED_DECISION_REQUIRED"
+    # P241: a non-core T2 decision made by the named administrator directly confirms in
+    # one step; this test follows the shown named preview.
     original, receipt, preview = save(setup, data)
     assert preview["write_tier"] == "T2" and preview["expires_at"] is None
     assert "private-synthetic-vault-reference" not in str(preview["review"]) + str(receipt)
@@ -203,21 +204,22 @@ def test_only_admin_can_admit_and_ordinary_reading_has_no_endpoint_or_secret(set
 
 
 def test_confirmed_grant_drives_isolated_call_and_revoke_blocks_next_call(admitted):
+    """P241: under an admitted, enabled connector a read tool needs no per-tool grant;
+    a grant is still recorded, bound to its version, and can be revoked."""
     s, identity = admitted.setup, admitted.identity
     mcp, scope, seen = service(s)
-    with pytest.raises(DomainError):
-        call(mcp, scope, identity)
+    assert call(mcp, scope, identity)["rows"] == [{"value": "synthetic row"}]
+    assert len(seen) == 1
     original, receipt, preview = save(s, grant(s, identity))
     assert preview["expires_at"] and "write_tier" not in preview
     first = call(mcp, scope, identity)
     assert first["rows"] == [{"value": "synthetic row"}]
     assert first["grant_versions"] == {receipt["subject_id"]: 1}
     assert "synthetic-credential" not in str(first) and "become admin" not in str(first)
-    assert len(seen) == 1
+    assert len(seen) == 2
     save(s, grant(s, identity, grant_id=receipt["subject_id"], revision=1, active=False))
-    with pytest.raises(DomainError):
-        call(mcp, scope, identity)
-    assert len(seen) == 1
+    assert call(mcp, scope, identity)["rows"]
+    assert len(seen) == 3
     assert post(s, original, "agent-mcp/recover").json() == {"receipt": receipt}
     assert detail(s, identity)["grants"][0]["state"] == "revoked"
 
@@ -228,16 +230,17 @@ def test_target_change_invalidates_grants_but_stop_and_reenable_does_not_change_
     mcp, scope, seen = service(s)
     save(s, allow(s, revision=1, tools=[], endpoint="https://different-synthetic.invalid/mcp"))
     assert detail(s, identity)["grants"][0]["state"] == "stale"
-    with pytest.raises(DomainError):
-        call(mcp, scope, identity)
+    # P241: the read tool of the admitted, enabled connector still answers.
+    assert call(mcp, scope, identity)["rows"]
     save(s, grant(s, identity, grant_id=saved["subject_id"], revision=1))
     assert call(mcp, scope, identity)["rows"]
+    # Stopping the connector still blocks every call; re-enabling keeps its target.
     save(s, allow(s, revision=2, tools=[], active=False))
     with pytest.raises(DomainError):
         call(mcp, scope, identity)
     save(s, allow(s, revision=3, tools=[], active=True))
     assert call(mcp, scope, identity)["rows"]
-    assert len(seen) == 2
+    assert len(seen) == 3
 
 
 def test_expired_or_removed_tool_grant_can_still_be_revoked(admitted):
@@ -520,5 +523,5 @@ def test_unrelated_tool_addition_keeps_existing_grant_and_completed_call_replay(
     changed["description"] = "合成工具接口说明已变化"
     save(setup, allow(setup, revision=2, tools=[changed]))
     assert detail(setup, identity)["grants"][0]["state"] == "stale"
-    with pytest.raises(DomainError):
-        call(mcp, scope, identity)
+    # P241: the changed read tool of the admitted connector answers without a fresh grant.
+    assert call(mcp, scope, identity)["rows"]

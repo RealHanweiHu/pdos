@@ -261,7 +261,9 @@ def test_current_authorization_is_rechecked_on_historical_read_without_new_netwo
         source=source,
     )
     assert result["rows"] and len(f.network) == 1 and len(f.model.calls) == before
-    save(setup, grant(setup, f.identity, grant_id=f.grant_id, revision=1, active=False))
+    # P241: a read tool rests on the connector's admission, so stopping the connector is
+    # what withdraws it; the historical read is rechecked and refused without the network.
+    save(setup, allow(setup, revision=1, tools=[], active=False))
     with pytest.raises(DomainError) as failed:
         f.host.read(
             f.scope,
@@ -284,18 +286,8 @@ def test_cancelled_run_cannot_dispatch_mcp(setup, tmp_path):
 
 def test_revocation_while_reply_arrives_stops_before_child_model_and_main_result(setup, tmp_path):
     f = fixture(setup, tmp_path)
-    f.transport_hooks.append(
-        lambda: save(
-            setup,
-            grant(
-                setup,
-                f.identity,
-                grant_id=f.grant_id,
-                revision=1,
-                active=False,
-            ),
-        )
-    )
+    # P241: stopping the connector (not a read grant) withdraws a read tool mid-reply.
+    f.transport_hooks.append(lambda: save(setup, allow(setup, revision=1, tools=[], active=False)))
     state = execute(f)
     value = next(item["value"] for item in state["tool_results"] if item["tool"] == "mcp.read")
     assert value["error"]["code"] == "FORBIDDEN_SCOPE"

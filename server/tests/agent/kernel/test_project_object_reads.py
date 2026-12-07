@@ -311,7 +311,7 @@ def test_specification_projection_keeps_identity_and_omits_review_and_spec_text(
             }
         ],
     }
-    monkeypatch.setattr(freeze, "material", lambda *_: (None, None, value))
+    monkeypatch.setattr(freeze, "material", lambda *_, **__: (None, None, value))
     result = port.port.call(port.scope, {}, name="work.specification.read")
     assert result["definition"] == {"id": str(UUID(int=30)), "revision": 2}
     assert result["blockers"] == [{"key": "noise", "reasons": ["unit_missing"]}]

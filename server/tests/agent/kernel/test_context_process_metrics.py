@@ -120,7 +120,7 @@ class Session:
 
 def event(sequence, kind="context_observed", metric=None):
     return NS(id=uuid4(), sequence=sequence, created_at=datetime(2026, 10, 29, tzinfo=UTC),
-              kind=kind, tool=None, skill=None, version=None, status=None,
+              kind=kind, tool=None, facade_kind=None, skill=None, version=None, status=None,
               context_fields=None, context_omitted=None, context_issues=None,
               context_metric_data=metric)
 
@@ -155,7 +155,10 @@ def test_metric_cursor_and_legacy_pages_remain_read_only_and_do_not_invent_metri
     session = Session([event(3, "tool_finished")])
     result = read_process(session, run(), before=5)
     assert "context_metrics" not in result["steps"][0]
-    assert len(session.reads) == 4 and "context_observed" in KINDS
+    # The fifth read is the run's own events of one type (body only, no lock), added with the
+    # H2 working-state steps; every read stays read-only.
+    assert len(session.reads) == 5 and "context_observed" in KINDS
+    assert not any("FOR UPDATE" in str(query) for query in session.reads)
     bad = Session([])
     bad.scalar = lambda _: None
     with pytest.raises(DomainError) as caught:

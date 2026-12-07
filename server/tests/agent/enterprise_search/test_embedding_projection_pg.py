@@ -59,12 +59,12 @@ def test_actual_t1_background_rls_exact_ann_profile_version_and_disable(setup):
     command = command_for(setup)
     path = f"/v1/categories/{setup.category}/commands"
     with TestClient(create_app(setup.engine, setup.auth, embedding_ports=ports)) as client:
-        denied = client.post(path, json=command, headers=setup.headers)
-        assert denied.status_code == 409 and not provider.calls
+        # P241: the person's own direct save would confirm in one step; this test follows
+        # the shown preview, which sends nothing to the provider.
         preview = client.post(path + "/preview", json=command, headers=setup.headers)
         assert preview.status_code == 200, preview.text
         assert preview.json()["review"]["expected_sources"] == 2
-        assert not provider.calls  # Neither save preview nor unconfirmed attempt sends anything.
+        assert not provider.calls
     receipt, _preview = save_profile(setup, ports, command)
     assert not provider.calls
     with TestClient(create_app(setup.engine, setup.auth, embedding_ports=ports)) as client:

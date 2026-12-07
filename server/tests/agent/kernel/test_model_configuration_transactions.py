@@ -240,7 +240,8 @@ def test_tenant_admin_without_category_switches_model_with_common_proof(setup, t
     listed = client.get("/v1/model-connections", headers=setup.headers)
     assert saved_connection.json() in listed.json()["connections"] and KEY not in listed.text
     request["payload"]["metadata"] = saved_connection.json()["metadata"]
-    assert client.post(path, json=request, headers=setup.headers).status_code == 409
+    # P241: the tenant administrator's own direct save would confirm in one step; this test
+    # follows the shown preview.
     assert (
         client.post(
             path + "/preview",

@@ -75,7 +75,8 @@ def test_current_member_reads_only_own_budget_and_admin_confirms_one_t1_atom(set
     assert not current["can_edit"] and not current["items"]
     assert post(setup, command(setup), "commands/preview").status_code == 403
     promote(setup)
-    assert post(setup, command(setup)).json()["code"] == "CONFIRMATION_REQUIRED"
+    # P241: the administrator's own direct request would confirm in one step; this test
+    # follows the shown preview.
     original = preview(setup, command(setup))
     assert not reading(setup)["items"]
     saved = post(setup, original).json()
