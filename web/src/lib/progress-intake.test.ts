@@ -140,3 +140,47 @@ test("技能未启用时不登记任何原文", async () => {
   await assert.rejects(handOverExcerpt(fake.send, scope, "s", "t", 1, null, () => undefined), /未在本租户启用/);
   assert.ok(!fake.calls.some(call => call.path === "v1/commands"));
 });
+
+test("P250 ⑤ only a message that starts with an intake word is spoken progress", async () => {
+  const { spokenIntakeText } = await import("./progress-intake");
+  assert.equal(spokenIntakeText("进展：A 任务今天开工"), "A 任务今天开工");
+  assert.equal(spokenIntakeText("  记一下:  供方说下周三交样\n第二行  "), "供方说下周三交样\n第二行");
+  assert.equal(spokenIntakeText("整理："), null);
+  assert.equal(spokenIntakeText("这个项目进展怎么样？"), null);
+  assert.equal(spokenIntakeText("请帮我整理：文档"), null);
+});
+
+test("P250 ⑤ spoken words become a dated original in the person's own voice", async () => {
+  const { spokenOriginal, MAX_INTAKE_TEXT: limit } = await import("./progress-intake");
+  const text = spokenOriginal("A 任务今天开工\n\n供方说下周三交样", new Date("2026-12-07T02:30:00Z"));
+  assert.deepEqual(text.split("\n"), [
+    "本人口述：行首是说这句话的时间（北京时间），“我”是本人。",
+    "[2026-12-07 10:30] 我：A 任务今天开工",
+    "[2026-12-07 10:30] 我：供方说下周三交样",
+  ]);
+  assert.throws(() => spokenOriginal("字".repeat(limit)), /超过/);
+});
+
+test("P250 ⑤ spoken progress is registered with the project's audience and starts intake on it", async () => {
+  const { spokenIntakeStart, SPOKEN_GOAL } = await import("./progress-intake");
+  const calls: { path: string; body?: unknown }[] = [];
+  const transport = (async (path: string, body?: unknown) => {
+    calls.push({ path, body });
+    if (path === "v1/agent-skills") return { items: [{ skill_key: "progress_intake", skill_version: "1.0", skill_digest: digest, enabled: true, available: true }] };
+    if (path.startsWith("v1/products/")) return { project: { id: project, visibility: "category" }, product_revision: 3 };
+    if (path === "v1/commands") return { subject_id: "55555555-5555-4555-8555-555555555555", subject_revision: 1 };
+    throw new Error(path);
+  }) as never;
+  const intent = await spokenIntakeStart(transport, { categoryId: category, productId: product, projectId: project }, "A 任务今天开工", new Date("2026-12-07T02:30:00Z"));
+  const registered = calls.find(call => call.path === "v1/commands")!.body as { operation: string; expected_revision: number; payload: Record<string, string> };
+  assert.equal(registered.operation, "evidence.artifact.register");
+  assert.equal(registered.expected_revision, 3);
+  assert.equal(registered.payload.visibility, "category");
+  assert.equal(registered.payload.source_label, "本人在对话里说的进展");
+  assert.ok(registered.payload.title.startsWith("本人口述 · "));
+  assert.match(registered.payload.content, /我：A 任务今天开工$/);
+  const body = intent.body as { goal: string; project_id: string; sources: { artifact_id: string }[] };
+  assert.equal(body.goal, SPOKEN_GOAL);
+  assert.equal(body.project_id, project);
+  assert.deepEqual(body.sources.map(source => source.artifact_id), ["55555555-5555-4555-8555-555555555555"]);
+});

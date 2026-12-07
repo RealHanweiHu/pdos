@@ -170,3 +170,47 @@ export function locatorLabel(locator: unknown): string {
   }
   return "原文位置待核对";
 }
+
+/** P250 ⑤ 本人口述: in a project conversation, a message that starts with an intake word
+ * (the same words the DingTalk entry accepts) is the person's own account of progress. */
+export const SPOKEN_TRIGGER = /^\s*(?:进展|记一下|整理)\s*[:：]\s*/;
+export const SPOKEN_SOURCE = { title: "本人口述", label: "本人在对话里说的进展" } as const;
+export const SPOKEN_GOAL = "把我刚在对话里说的进展整理进本项目：逐条抽出事实，能对上对象的准备候选，对不上的记为观察。";
+
+/** The spoken text after its intake word, or null when the message is not an intake message. */
+export function spokenIntakeText(goal: string): string | null {
+  const match = goal.match(SPOKEN_TRIGGER);
+  if (!match) return null;
+  const rest = goal.slice(match[0].length).trim();
+  return rest ? rest : null;
+}
+
+/** The spoken words as an original, one line per non-empty line, each with its time and “我”,
+ * so relative dates are read from the day it was said. */
+export function spokenOriginal(text: string, now = new Date(), timeZone = "Asia/Shanghai"): string {
+  const prefix = `[${sentAt(now.toISOString(), timeZone)}] 我：`;
+  const lines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean).map(line => prefix + line);
+  const zone = timeZone === "Asia/Shanghai" ? "北京时间" : timeZone;
+  const original = [`本人口述：行首是说这句话的时间（${zone}），“我”是本人。`, ...lines].join("\n");
+  if (original.length > MAX_INTAKE_TEXT) throw new Error(`内容超过 ${MAX_INTAKE_TEXT} 字，请分段说。`);
+  return original;
+}
+
+/** Register the spoken words as the person's own source, then return the intake start.
+ * Same audience as pasted text: the project's. A private original may not be cited by a task
+ * or status update of a shared project, and spoken progress is meant for the project. */
+export async function spokenIntakeStart(transport: WorkspaceTransport, scope: { categoryId: string; productId: string; projectId: string },
+  text: string, now = new Date()): Promise<RunStartIntent> {
+  const [skills, project] = await Promise.all([
+    transport<SkillRead>("v1/agent-skills"),
+    transport<ProjectRead>(`v1/products/${scope.productId}/projects/${scope.projectId}`),
+  ]);
+  const { skill, reason } = intakeSkill(Array.isArray(skills.items) ? skills.items : []);
+  if (!skill) throw new Error(reason);
+  if (project.project?.id !== scope.projectId || !Number.isSafeInteger(project.product_revision)) throw new Error("项目范围暂不可核对，请刷新后再试。");
+  const receipt = await transport<{ subject_id: string; subject_revision?: number }>("v1/commands", intakeSourceCommand(
+    scope.categoryId, scope.productId, project.product_revision, spokenOriginal(text, now), project.project.visibility, now, SPOKEN_SOURCE,
+  ));
+  if (!receipt.subject_id) throw new Error("口述内容登记结果尚未核对，请刷新后再试。");
+  return intakeStart(scope.projectId, scope.productId, { id: receipt.subject_id, revision: receipt.subject_revision || 1 }, skill, SPOKEN_GOAL);
+}

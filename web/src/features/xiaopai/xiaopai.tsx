@@ -32,6 +32,7 @@ import { SessionHistory } from "@/features/xiaopai/session-history";
 import { FileUpload, type DroppedFile, type UploadedSource } from "@/features/xiaopai/file-upload";
 import { SkillPicker } from "@/features/xiaopai/skill-picker";
 import { ProgressIntakeStart } from "@/features/xiaopai/progress-intake-start";
+import { spokenIntakeStart, spokenIntakeText } from "@/lib/progress-intake";
 import type { RequestedSkill } from "@/lib/run-start-intent";
 import { RunSourceBindings, SourcePicker, sourcePickerScope } from "@/features/xiaopai/source-picker";
 import { WorkProductActions } from "@/features/xiaopai/work-product-actions";
@@ -146,6 +147,7 @@ function ScopedXiaopai({ api, productId, onComposeChange, initialRunId, category
   const generation = useRef(0);
   const mounted = useRef(true);
   const writeLock = useRef(false);
+  const spokenLock = useRef(false);
   const request = useRef<Pending | null>(null);
   const current = useRef<string | null>(null);
   const selectedSession = useRef<string | null>(null);
@@ -508,6 +510,19 @@ function ScopedXiaopai({ api, productId, onComposeChange, initialRunId, category
         <div className={styles.composer}>
           {run && run.status !== "hidden" && <div className={styles.continuation}><RunContinuation prefill={retry?.runId === run.run_id ? retry : null} categoryId={categoryId} onSteered={() => { void readRun(run.run_id, undefined, true).catch(failure => setError(failure.message)); }} onStop={active ? () => { void send({ path: `v1/agent-runs/${run.run_id}/cancel`, body: {} }); } : undefined} presentation="composer" sessionOptionsTarget={sessionOptionsTarget} recordActionsTarget={recordActionsTarget} answerActions={!!run.result?.summary && !run.reconciliation && ["cited", "uncited", "no_match"].includes(replyLookup(run) ?? "")} onAnswerExclusions={setAnswerExclusions} contextControl={contextControl} disabled={busy || !!pending} key={`continue:${run.run_id}`} api={api} root="v1/agent-runs" run={run} additionalSources={continuationSources} sourceChips={renderSelectedChips(continuationSelected)} onFileDrop={file => { setDropped({ file, nonce: Date.now() }); setAttachOpen(true); }} sourceTools={<details className={styles.attachments} open={attachOpen} onToggle={event => setAttachOpen(event.currentTarget.open)}><summary aria-label="添加附件" title="添加附件"><Paperclip size={14} aria-hidden="true"/></summary><div><FileUpload api={api} scope={runSourceScope} disabled={busy || !!pending} dropped={dropped} onSourceReady={offerRunUploaded} /><SourcePicker key={`continuation-sources:${sourceReadVersion}`} api={api} scope={runSourceScope} value={selected} onChange={setSelected} disabled={busy || !!pending} /></div></details>} contextText={pageMaterial} contextLabel={currentMaterial && !materialDenied ? `${currentMaterial.title}${currentMaterial.version ? ` · v${currentMaterial.version}` : ""}` : undefined} principalId={principalId} onUnavailable={sourceUnavailable} onOpen={async (id, sid) => { if (sid && sid !== selectedSession.current) { clearSelection(true); selectedSession.current = sid; setSessionId(sid); } await readRun(id, sid ?? selectedSession.current ?? undefined, true); setHistoryVersion(value => value + 1); }} /></div>}
           {!run && <div className={styles.chatContinuation}><PaiComposer value={goal} onChange={setGoal} inputRef={composer} attachments={renderSelectedChips(selectedSources)} onSubmit={() => {
+              // P250 ⑤: “进展：…” in a project conversation is the person's own account; it is
+              // registered as their own original (本人口述) and handed to progress intake, no paste form.
+              const spokenScope = projectId && categoryId && sourceScope.productId && !proposalId && !selectedSources.length
+                ? { categoryId, productId: sourceScope.productId, projectId } : null;
+              const spoken = spokenScope ? spokenIntakeText(goal) : null;
+              if (spokenScope && spoken) {
+                if (spokenLock.current) return;
+                spokenLock.current = true; setBusy(true); setError("");
+                void spokenIntakeStart(api, spokenScope, spoken)
+                  .then(intent => { spokenLock.current = false; return send(intent); })
+                  .catch(failure => { spokenLock.current = false; setBusy(false); setError(failure instanceof Error ? failure.message : "暂时无法整理这段进展。"); });
+                return;
+              }
               let submittedGoal: string; try { submittedGoal = withMaterialContext(goal, pageMaterial); } catch (failure) { setError((failure as Error).message); return; }
               void send({ path: "v1/agent-runs", body: { goal: submittedGoal, idempotency_key: crypto.randomUUID(), product_id: sourceScope.productId, ...(proposalId ? { proposal_id: proposalId } : {}), ...(projectId ? { project_id: projectId } : {}), ...(requestedSkills.length ? { requested_skills: requestedSkills } : {}), ...(projectId || proposalId ? { search_preferences: searchPreferences } : {}), ...(memoryOff ? { memory_off: true } : turnOff ? { memory_turn_off: true } : {}), sources: selectedSources.map(({ artifact_id, expected_revision }) => ({ artifact_id, expected_revision })) } });
             }} disabled={busy || !!pending} onFileDrop={file => { setDropped({ file, nonce: Date.now() }); setAttachOpen(true); }}
