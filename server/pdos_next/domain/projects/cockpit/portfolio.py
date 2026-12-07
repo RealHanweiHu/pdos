@@ -78,6 +78,36 @@ def _sets(s, ctx, project_ids):
     }
 
 
+def _customers(s, ctx, project_ids):
+    """B4 (D811): the customers named on each project's approved 立项书.
+
+    Read under the reader's own row security: a reader who cannot open that 立项书 sees
+    no customer for the project, so the cockpit never reveals one.
+    """
+    from pdos_next.domain.categories.preproject.models import Proposal, ProposalDecision
+
+    if not project_ids:
+        return {}
+    rows = s.execute(
+        select(ProposalDecision.created_project_id, Proposal.customer_identities)
+        .join(Proposal, and_(
+            Proposal.tenant_id == ProposalDecision.tenant_id,
+            Proposal.id == ProposalDecision.proposal_id,
+        ))
+        .where(
+            ProposalDecision.tenant_id == ctx.tenant_id,
+            ProposalDecision.created_project_id.in_(project_ids),
+        )
+    ).all()
+    found = {}
+    for project_id, names in rows:
+        values = found.setdefault(project_id, [])
+        for name in names or []:
+            if isinstance(name, str) and name.strip() and name.strip() not in values:
+                values.append(name.strip())
+    return {key: sorted(value) for key, value in found.items()}
+
+
 def _row(entry, *, risk_count, project_set, principal_id, resource_conflict=False):
     project, governance = entry["project"], entry["project"]["governance"]
     timeline = governance["timeline"] if governance["stages"] else None
@@ -183,6 +213,7 @@ def cockpit(s, ctx):
 
     metrics = cockpit_metrics(s, ctx, keys)
     exceptions = _agent_exceptions(s, ctx, keys)
+    customers = _customers(s, ctx, keys)
     rows = [
         _row(
             entry,
@@ -193,6 +224,7 @@ def cockpit(s, ctx):
         )
         | {
             "agent_exceptions": exceptions.get(entry["project"]["id"], 0),
+            "customers": customers.get(UUID(entry["project"]["id"]), []),
             "metrics": metrics[UUID(entry["project"]["id"])],
         }
         for entry in entries

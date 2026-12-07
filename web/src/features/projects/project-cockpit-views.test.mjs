@@ -178,6 +178,16 @@ test("cockpit filters by set, category and owner, and saved views stay per viewe
   assert.equal(lib.writeSavedViews({ setItem() { throw new Error("blocked"); } }, id(10), views), false);
   assert.deepEqual(lib.readSavedViews(null, id(10)), []);
 });
+test("B4: cockpit filters by the customer on the approved 立项书, and older saved views read as all customers", () => {
+  const rows = [row(3, "risk", { customers: ["小米", "云鲸"] }), row(4, "normal", { customers: ["云鲸"] }), row(5, "normal")];
+  assert.deepEqual(lib.filterOptions(rows).customers, ["小米", "云鲸"].sort((a, b) => a.localeCompare(b, "zh-CN")));
+  assert.deepEqual(lib.filterRows(rows, { ...lib.emptyView, customer: "云鲸" }).map(r => r.project.id), [id(3), id(4)]);
+  assert.deepEqual(lib.filterRows(rows, { ...lib.emptyView, customer: "小米" }).map(r => r.project.id), [id(3)]);
+  const store = new Map([[lib.savedViewsKey(id(10)), JSON.stringify([{ name: "旧视图", view: { set: "", category: "", owner: "", focus: "" } }])]]);
+  const [old] = lib.readSavedViews({ getItem: key => store.get(key) ?? null }, id(10));
+  assert.equal(old.view.customer, "");
+  assert.equal(lib.filterRows(rows, old.view).length, 3);
+});
 
 test("cockpit hides prior rows synchronously on identity change and refuses malformed rows", async () => {
   const pending = [];

@@ -80,6 +80,8 @@ export type CockpitRow = {
   status_update_missing?: boolean;
   resource_conflict?: boolean;
   agent_exceptions?: number;
+  /** B4 (D811): customers named on the project's approved 立项书, when the reader may open it. */
+  customers?: string[];
   risk_count: number; review_pending: boolean; my_decision: boolean;
 };
 export type CockpitCountMetric = { available: true; count: number; project_count?: number; configured_count?: number; source?: string } | Unavailable;
@@ -150,10 +152,10 @@ export function available<T extends object>(value: T | Unavailable): value is T 
   return !("available" in value && value.available === false);
 }
 
-/** Filters a reader can save: project set, category, owner, plus one summary focus. */
+/** Filters a reader can save: project set, category, owner, customer, plus one summary focus. */
 export type CockpitFocus = "" | `health:${string}` | "slipped" | "my_decisions" | "missing_updates" | "resource_conflicts" | "agent_exceptions";
-export type CockpitView = { set: string; category: string; owner: string; focus: CockpitFocus };
-export const emptyView: CockpitView = { set: "", category: "", owner: "", focus: "" };
+export type CockpitView = { set: string; category: string; owner: string; customer: string; focus: CockpitFocus };
+export const emptyView: CockpitView = { set: "", category: "", owner: "", customer: "", focus: "" };
 export const UNSET = "__none__";
 
 export function filterRows(rows: CockpitRow[], view: CockpitView): CockpitRow[] {
@@ -161,6 +163,7 @@ export function filterRows(rows: CockpitRow[], view: CockpitView): CockpitRow[] 
     (!view.set || (view.set === UNSET ? row.project.set === null : row.project.set?.id === view.set))
     && (!view.category || row.project.category.id === view.category)
     && (!view.owner || row.project.owner.id === view.owner)
+    && (!view.customer || (row.customers ?? []).includes(view.customer))
     && (!view.focus
       || (view.focus === "slipped" && row.next_node.slip.state === "late")
       || (view.focus === "my_decisions" && row.my_decision)
@@ -196,6 +199,7 @@ export function filterOptions(rows: CockpitRow[]) {
     sets: unique(rows.flatMap(row => row.project.set ? [{ id: row.project.set.id, name: row.project.set.name ?? "未命名项目集" }] : [])),
     categories: unique(rows.map(row => row.project.category)),
     owners: unique(rows.map(row => ({ id: row.project.owner.id, name: row.project.owner.name ?? "姓名暂不可读" }))),
+    customers: [...new Set(rows.flatMap(row => row.customers ?? []))].sort((a, b) => a.localeCompare(b, "zh-CN")),
   };
 }
 
@@ -207,7 +211,10 @@ export function readSavedViews(storage: Pick<Storage, "getItem"> | null, princip
     const value: unknown = JSON.parse(storage?.getItem(savedViewsKey(principalId)) ?? "[]");
     if (!Array.isArray(value)) return [];
     return value.filter((item): item is SavedView => record(item) && typeof item.name === "string" && !!item.name.trim() && record(item.view)
-      && ["set", "category", "owner", "focus"].every(key => typeof (item.view as Record<string, unknown>)[key] === "string")).slice(0, 20);
+      && ["set", "category", "owner", "focus"].every(key => typeof (item.view as Record<string, unknown>)[key] === "string")
+      && ["string", "undefined"].includes(typeof (item.view as Record<string, unknown>).customer)).slice(0, 20)
+      // Views saved before B4 have no customer: they read as “all customers”.
+      .map(item => ({ ...item, view: { ...item.view, customer: item.view.customer ?? "" } }));
   } catch { return []; }
 }
 export function writeSavedViews(storage: Pick<Storage, "setItem"> | null, principalId: string, views: SavedView[]): boolean {

@@ -55,7 +55,7 @@ export function ProjectManagerCockpit({ api, principalId, onOpenProject }: Props
   const groups = groupRows(shown, data.summary.health);
   const focus = (next: CockpitFocus) => setView(old => ({ ...old, focus: old.focus === next ? "" : next }));
   const persist = (next: SavedView[]) => { setSaved({ owner: principalId, views: next }); if (!writeSavedViews(storage(), principalId, next)) setNotice("本浏览器不能保存视图；筛选仍可用。"); };
-  const filtered = view.set || view.category || view.owner || view.focus;
+  const filtered = view.set || view.category || view.owner || view.customer || view.focus;
 
   const lanes: Lane[] = shown.map(row => {
     const times = row.next_node.times, items: LaneItem[] = [];
@@ -118,7 +118,7 @@ export function ProjectManagerCockpit({ api, principalId, onOpenProject }: Props
       <div className={s.filters}>
         <select aria-label="按项目集筛选" value={view.set} onChange={event => setView({ ...view, set: event.target.value })}><option value="">所有项目集</option><option value={UNSET}>未归类</option>{options.sets.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
         <select aria-label="按品类筛选" value={view.category} onChange={event => setView({ ...view, category: event.target.value })}><option value="">所有品类</option>{options.categories.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
-        <select aria-label="按负责人筛选" value={view.owner} onChange={event => setView({ ...view, owner: event.target.value })}><option value="">所有负责人</option>{options.owners.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
+        <select aria-label="按负责人筛选" value={view.owner} onChange={event => setView({ ...view, owner: event.target.value })}><option value="">所有负责人</option>{options.owners.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select>{options.customers.length > 0 && <select aria-label="按客户筛选" value={view.customer} onChange={event => setView({ ...view, customer: event.target.value })}><option value="">所有客户</option>{options.customers.map(name => <option key={name} value={name}>{name}</option>)}</select>}
         {filtered && !adding && <button type="button" className={s.chip} onClick={() => setAdding(true)}><FloppyDisk size={13} aria-hidden="true"/>另存为视图</button>}
         {adding && <form className={s.save} onSubmit={event => { event.preventDefault(); if (!naming.trim()) return; persist(saveView(views, naming, view)); setNotice(`视图“${naming.trim().slice(0, 40)}”已保存在本浏览器。`); setNaming(""); setAdding(false); }}>
           <input autoFocus aria-label="视图名称" placeholder="视图名称" maxLength={40} value={naming} onChange={event => setNaming(event.target.value)} onKeyDown={event => { if (event.key === "Escape") { setNaming(""); setAdding(false); } }}/>
