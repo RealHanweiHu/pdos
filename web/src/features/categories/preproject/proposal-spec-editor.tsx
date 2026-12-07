@@ -52,6 +52,10 @@ function SpecRow({
   const second = entry?.values.second ?? String(content.upper ?? "");
   const condition =
     entry?.values.condition ?? String(content.condition_note ?? "");
+  // U16: a spec not linked to the dictionary keeps the customer's wording as its key; the
+  // displayed name can be put in our own words, the key and the cited original stay as they are.
+  const renamable = !content.parameter_id;
+  const name = entry?.values.name ?? String(content.parameter ?? content.key ?? "");
   const change = (key: string, value: string) =>
     onDraft?.(item.item_id, {
       item,
@@ -84,7 +88,7 @@ function SpecRow({
           item_id: item.item_id,
           base_version: item.version,
           kind: "spec",
-          content: editedSpecContent(content, first, second, condition),
+          content: { ...editedSpecContent(content, first, second, condition), ...(renamable && name.trim() && name.trim() !== content.parameter ? { parameter: name.trim() } : {}) },
           source_refs: item.source_refs,
         },
       ])
@@ -117,6 +121,16 @@ function SpecRow({
         <div className={styles.specDetail}>
           {editing ? (
             <div className={styles.specEdit}>
+              {renamable && (
+                <input
+                  disabled={busy || !editable}
+                  aria-label={`${content.parameter}名称`}
+                  value={name}
+                  maxLength={200}
+                  onChange={(event) => change("name", event.target.value)}
+                  placeholder="规格名称"
+                />
+              )}
               <div className={styles.specValue}>
                 {content.value_type === "boolean" ? (
                   <select
@@ -172,6 +186,12 @@ function SpecRow({
                 <dd>{conditionText}</dd>
                 <dt>状态</dt>
                 <dd>{statusName}{unlinked ? " · 未关联规格字典" : ""}</dd>
+                {content.key != null && String(content.key) !== String(content.parameter ?? content.key) && (
+                  <>
+                    <dt>原文名称</dt>
+                    <dd>{String(content.key)}</dd>
+                  </>
+                )}
               </dl>
               {sources.length ? (
                 <ProposalSourceInspector sources={sources} label="来源" />

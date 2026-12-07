@@ -545,3 +545,19 @@ test("P244: PM owner can directly approve their own proposal in one step without
   await env.flush();
   assert.ok(env.pending(c => !c.options.signal?.aborted && c.url.endsWith(`/proposals/${doc.id}`)));
 });
+
+test("U16: a spec not linked to the dictionary can be renamed; its key keeps the customer's wording and is shown as 原文名称", async () => {
+ const spec = { item_id: "noise", version: 2, kind: "spec", content: { key: "Noise level", parameter: "Noise level", parameter_id: null, value_type: "number", value: "75", unit: "dB(A)", condition_note: "1 m", item_status: "ai_draft" }, source_refs: [], origin: "ai" };
+ const submitted = [], common = { categoryId: "cat", editable: true, busy: false, mutate: async ops => { submitted.push(ops); return true; }, onDraft() {} };
+ const rowTree = props => { const state = { slots: [], index: 0, effects: [], dirty: false, disposed: false }; hooks = state; try { const e = ProposalSpecEditor(props); const r = elements(e, node => node.props?.item?.item_id === "noise")[0]; state.index = 0; return r.type(r.props); } finally { hooks = null; } };
+ const tree = rowTree({ ...common, items: [spec], drafts: { noise: { item: spec, values: { name: "  噪声  " } } } });
+ const nameInput = elements(tree, node => node.props?.["aria-label"] === "Noise level名称")[0]; assert.equal(nameInput.props.value, "  噪声  ");
+ await elements(tree, node => node.props?.["aria-label"] === "保存Noise level")[0].props.onClick();
+ assert.equal(submitted[0][0].content.parameter, "噪声"); assert.equal(submitted[0][0].content.key, "Noise level"); assert.equal(submitted[0][0].content.value, "75");
+ const renamed = { ...spec, content: { ...spec.content, parameter: "噪声" } };
+ const html = renderToStaticMarkup(React.createElement(ProposalSpecEditor, { ...common, items: [renamed] }));
+ assert.match(html, /噪声/); assert.match(html, /原文名称<\/dt><dd>Noise level/);
+ const linked = { ...spec, content: { ...spec.content, parameter_id: "11111111-1111-4111-8111-111111111111", parameter_version: 1 } };
+ const linkedTree = rowTree({ ...common, items: [linked], drafts: { noise: { item: linked, values: {} } } });
+ assert.equal(elements(linkedTree, node => node.props?.["aria-label"] === "Noise level名称").length, 0);
+});
