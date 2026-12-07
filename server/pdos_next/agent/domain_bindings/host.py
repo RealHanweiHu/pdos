@@ -18,6 +18,19 @@ from pdos_next.errors import DomainError
 from .execution import verify_source
 
 _ADMITTED_MESSAGES = ContextVar("admitted_context_messages", default=None)
+# D831: a main-conversation read only slightly over its result budget is returned whole.
+# A skeleton then costs at least two result.read pages, each a model round plus a full
+# re-read of the source (12-06: a 4,272-token 我的工作 read against 4,000 cost ~16 s).
+WHOLE_RESULT_SLACK = 1.25
+
+
+def _fits(value, limit, scope):
+    from pdos_next.agent.kernel.context_budget import estimate_tokens
+    from pdos_next.agent.subtasks.result_continuation import serialized
+
+    main = getattr(scope, "isolation", None) == "main"
+    allowed = int(limit * WHOLE_RESULT_SLACK) if main else limit
+    return estimate_tokens(serialized(value)) <= allowed
 
 
 @dataclass(frozen=True)
@@ -566,11 +579,7 @@ class BoundHost:
             value = model_view(value)
         reference = value.get("execution_ref") if isinstance(value, dict) else None
         limit = spec.max_result_tokens
-        if (
-            not force
-            and spec.name not in FACADE_TARGETS
-            and estimate_tokens(serialized(value)) <= limit
-        ):
+        if not force and spec.name not in FACADE_TARGETS and _fits(value, limit, scope):
             return value
         if spec.tier != "READ" or spec.name in {"skill.load", "result.read"} or not reference:
             # Receipts, skill bodies and errors are required content. The call
@@ -597,7 +606,7 @@ class BoundHost:
                 effective_tool = target_name
                 registry = self.adapters.tool_registry or default_registry()
                 limit = min(limit, registry.get(target_name).max_result_tokens)
-                if not force and estimate_tokens(serialized(value)) <= limit:
+                if not force and _fits(value, limit, scope):
                     return value
             handle = handle_for(call.id, call.result)
         use_skeleton = (

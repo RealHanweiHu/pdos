@@ -119,3 +119,30 @@ def test_provider_cache_summary_aggregates_per_provider_without_fabricating_unre
     assert summary["minimax"]["calls"] == 1
     assert summary["minimax"]["cache_hit_ratio"] is None
     assert summary["minimax"]["reporting"] == "zero_or_unreported"
+
+
+def _sized(f, ratio):
+    """An items payload whose estimate is about ``ratio`` times the spec's budget."""
+    target = int(f.spec.max_result_tokens * ratio)
+    items, i = [], 0
+    while estimate_tokens(serialized({"items": items, "has_more": False})) < target:
+        items.append({"id": f"item-{i}", "title": f"条目 {i}", "status": "active",
+                      "body": "合成内容" * 20})
+        i += 1
+    return {"items": items, "has_more": False}
+
+
+def test_read_slightly_over_budget_returns_whole_in_main_conversation():
+    """D831: a skeleton for a result just over budget cost two result.read pages, each a
+    model round and a full re-read; a whole result within 25% is cheaper on every count."""
+    f = host()
+    f.host.adapters = replace(f.host.adapters, skeleton_offload=True)
+    f.result = _sized(f, 1.1)
+    full = read(f)
+    assert f.host.tool_message(f.scope, f.spec, full) == full
+
+    f = host()
+    f.host.adapters = replace(f.host.adapters, skeleton_offload=True)
+    f.result = _sized(f, 1.4)
+    view = f.host.tool_message(f.scope, f.spec, read(f))
+    assert view["offloaded"] is True and view["format"] == "structured_skeleton"
