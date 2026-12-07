@@ -51,6 +51,8 @@ def _open_issues(s, ctx, project_id, people, *, include_private):
             {
                 "id": str(row.issue_id),
                 "revision": row.revision,
+                "type": "quality",
+                "type_label": "质量问题",
                 "title": snapshot.get("title") or "未命名问题",
                 "status": row.status,
                 "risk": snapshot.get("risk"),

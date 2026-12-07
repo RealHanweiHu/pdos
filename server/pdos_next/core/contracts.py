@@ -535,10 +535,6 @@ from pdos_next.domain.automations.schemas import PAYLOADS as AUTOMATION_PAYLOADS
 
 PAYLOADS.update(AUTOMATION_PAYLOADS)
 
-from pdos_next.domain.projects.risk.schemas import PAYLOADS as RISK_FOLLOWUP_PAYLOADS  # noqa: E402
-
-PAYLOADS.update(RISK_FOLLOWUP_PAYLOADS)
-
 from pdos_next.domain.knowledge.schemas import PAYLOADS as KNOWLEDGE_PAYLOADS  # noqa: E402
 
 PAYLOADS.update(KNOWLEDGE_PAYLOADS)

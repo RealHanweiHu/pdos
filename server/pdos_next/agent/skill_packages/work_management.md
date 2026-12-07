@@ -1,7 +1,7 @@
 ---
 key: work_management
-version: 0.1.17-draft
-purpose: 按真实项目和原件起草任务、计划、阶段办理与外部等待，协助本人分派、开始、完成与验收任务并维护截止日期，起草具名状态摘要及风险跟进；不代替实际人员开始、完成、验收或批准。
+version: 0.1.18-draft
+purpose: 按真实项目和原件起草任务、计划、阶段办理与外部等待，协助本人分派、开始、完成与验收任务并维护截止日期，起草具名状态摘要；不代替实际人员开始、完成、验收或批准。
 input_schema:
   type: object
   required:
@@ -139,10 +139,6 @@ allowed_operations:
   tool_group: followup
   tier: T0
   note: 按原件登记外部等待的建立、发起、送达、回复、关闭或责任移交事实；未知送达不启动有效等待
-- tool: work.risk.followup.record
-  tool_group: followup
-  tier: T1
-  note: 具名人按精确 G0 风险和当前跟进版本关闭或重开跟进；不改写原 G0 决定
 - tool: work.forecast.refresh
   tool_group: plan
   tier: T0
@@ -191,7 +187,7 @@ preload_when: []
 - `changes` 发起或决定已开始任务的改派与合并，获准后用 `plan` 应用。
 - `gates` 阶段评审与决定、条件成果豁免、基线批准、专业核对与冻结规格。
 - `framework` 框架草稿与发布材料。
-- `followup` 外部等待与风险跟进。
+- `followup` 外部等待。
 
 1. 固定服务器给定项目；任务与提交都使用当前 id/revision，人员只用明确身份。不从项目 owner 推断成果接收人或专业职责。
 2. `work.task.create`（T0）起草有目标与成果定义的任务。来源可用原件、精确 `g0_open_item={id,decision_id}`，或服务器检查通过的固定 `plan_task`。成果标为已提供时仍须有实际原件。任务引用的计划保持可追溯。
@@ -202,7 +198,7 @@ preload_when: []
 7. `work.status_update.create`（T1）提供 fact_summary、next_steps 和明确 task_refs；不改任务、预测、实际或批准，不自动建新任务。
 8. `work.plan.propose`（T0）使用注册 schema 的 schedule 与 expected_project_revision；`work.plan.apply` 消费精确 proposal_id 时由负责人一次确认（T0 仅用于下文的当前框架、基线前规划情形）。不捏造计划估时、批准基线或 Forecast；需制造/测试动作时加载 build_execution/test_verification。
 9. `work.external_wait.record`（T0）使用 record.action 区分 create/details/initiate/delivery/commitment/reply/close/reopen/transfer_request/transfer_accept/transfer_cancel；create 之外必须给当前 wait 引用。create 可带 `task={id,revision}` 指明被卡住的本项目任务，blocking=true 时该任务显示“受阻”。发起、有效送达、对方承诺、部分回复与关闭分开，送达未知不宣称等待已有效开始；内部记录不发送消息或客户资料。
-10. `work.risk.followup.record`（T1）使用 risk={id,decision_id}、current、action=close/reopen 与来源；只保存具名跟进，不改 G0 风险原文或代替专业关闭。
+10. 问题与风险（含立项定下的风险）在项目的“问题”列表里由人登记、修改、关闭和重开（P258），没有对应的写入工具；`project.status.read` 读到的未关问题按类型（问题、风险、质量问题）说明，不代为关闭，也不把风险关闭说成专业批准。
 11. `work.forecast.refresh`（T0，确定性引擎）只带 project_id、当前 plan={id,revision} 与本轮读到的 expected_input_sha256；输入变了先重读。结果是“系统重算”：不改计划、基线或截止日期，预测晚于截止日期只说明差异；已开始任务缺剩余工期时预测保持未知，不由模型补日期。
 
 ## G0 及基线前规划

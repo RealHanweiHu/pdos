@@ -41,8 +41,8 @@ export type ProjectOverview = {
   actions: { available: boolean; items: OverviewAction[]; partial_reasons: string[] };
   next_build: { available: true; build: { id: string; name: string; type: string; purpose: string; planned_quantity: string; unit: string; planned_start: string | null; planned_end: string | null; verification_objectives: string; source_status: string; engineering_configuration: { name: string; revision: number }; manufacturing_configuration: { name: string; revision: number } } | null; not_started: number; unavailable_count: number } | Unavailable;
   risks: {
-    risks: { id: string; title: string; responsible: Person | null; due_date: string | null; state: string }[];
-    issues: { id: string; title: string; status: string; risk: string | null; risk_label: string; owner: Person | null }[] | Unavailable;
+    risks: { id: string; title: string; responsible: Person | null; due_date: string | null; state: string; severity?: string | null }[];
+    issues: { id: string; title: string; status: string; type?: "issue" | "risk" | "quality"; type_label?: string; risk: string | null; risk_label: string; owner: Person | null }[] | Unavailable;
     overdue_waits: { id: string; title: string; target: string; responsible: Person | null; escalation: string; reason: string | null; blocking: boolean }[];
     due_soon: { kind: "commitment" | "g0_task"; id: string; title: string; responsible: Person | null; due_at: string }[];
     window_days: number;

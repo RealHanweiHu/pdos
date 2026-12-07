@@ -1143,13 +1143,6 @@
       "tier": "T0",
       "source": "v1.1 附录 A"
     },
-    "work.risk.followup.record": {
-      "when": "具名人按精确 G0 风险和当前跟进版本关闭或重开跟进；不改写原 G0 决定",
-      "produces": null,
-      "limit": "预填候选，须一次实质确认后才生效。",
-      "tier": "T1",
-      "source": "DC-11 档位政策"
-    },
     "work.status_update.create": {
       "when": "具名项目状态摘要与下一步；仅引用固定任务，不改变任务或计划",
       "produces": "project.status_updated",

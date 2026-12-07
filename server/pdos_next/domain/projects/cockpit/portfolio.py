@@ -38,32 +38,10 @@ def _projects(s, ctx):
 
 
 def _open_risks(s, ctx, project_ids):
-    from pdos_next.domain.categories.preproject.models import ProjectOpenItem
-    from pdos_next.domain.projects.risk.models import ProjectRiskFollowupCurrent
+    """P258: open risk-type items of the one issue list, G0 or logged."""
+    from pdos_next.domain.projects.tracking import open_counts
 
-    if not project_ids:
-        return {}
-    closed = (
-        select(ProjectRiskFollowupCurrent.id)
-        .where(
-            ProjectRiskFollowupCurrent.tenant_id == ProjectOpenItem.tenant_id,
-            ProjectRiskFollowupCurrent.risk_id == ProjectOpenItem.id,
-            ProjectRiskFollowupCurrent.state == "closed",
-        )
-        .exists()
-    )
-    return dict(
-        s.execute(
-            select(ProjectOpenItem.project_id, func.count(ProjectOpenItem.id))
-            .where(
-                ProjectOpenItem.tenant_id == ctx.tenant_id,
-                ProjectOpenItem.project_id.in_(project_ids),
-                ProjectOpenItem.kind == "risk",
-                ~closed,
-            )
-            .group_by(ProjectOpenItem.project_id)
-        ).all()
-    )
+    return {key: value["risk"] for key, value in open_counts(s, ctx, project_ids).items()}
 
 
 def _sets(s, ctx, project_ids):

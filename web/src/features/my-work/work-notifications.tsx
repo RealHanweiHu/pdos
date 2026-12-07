@@ -111,7 +111,7 @@ function Byline({ row }: { row: Entry }) {
 function openLabelOf(item: NotificationItem) {
   if (item.reason === "proposal.approved") return "打开产品定义";
   if (item.reason === "g0.open_item.assigned") return "处理遗留事项";
-  if (item.reason === "issue.reported") return "查看项目问题";
+  if (item.reason === "issue.reported") return "查看问题";
   if (item.subject_kind === "member_handover") return "查看交接";
   if (item.subject_kind === "work_task" || item.target?.subject_type === "work_task") return "打开任务";
   if (item.subject_kind === "thread" && item.thread_id) return "打开讨论";

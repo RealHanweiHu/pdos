@@ -35,7 +35,6 @@ export const genericCandidateLabels: Record<string, string> = {
   "quality.issue.triage": "分拣品质问题",
   // D787 / D712 第三批：剩余 26 项 T1 写操作全量收口（与 generic_candidates.OPERATION_LABELS 一致）。
   "field.feedback.action.record": "登记现场反馈措施", "field.feedback.followup.link": "关联现场反馈后续", "field.feedback.locate": "定位现场反馈",
-  "work.risk.followup.record": "登记风险跟进",
   "quality.capa.actions.complete": "完成 CAPA 措施", "quality.capa.followup.link": "关联 CAPA 后续", "quality.capa.observation.record": "登记 CAPA 观察记录",
   "quality.capa.verification.candidate.record": "登记 CAPA 验证候选", "quality.issue.containment.record": "登记品质问题围堵", "quality.issue.merge": "合并品质问题",
   "test.results.import": "导入测试结果", "test.run.plan": "编制测试运行计划", "test.run.start": "启动测试运行",

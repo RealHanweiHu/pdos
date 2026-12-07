@@ -141,6 +141,7 @@ def _plan_summaries(session, ctx, rows):
 
 def _open_items(session, ctx, project_ids, *, mine):
     open_items = defaultdict(list)
+    risk_states = {}
     if project_ids:
         for item in session.execute(
             select(
@@ -159,6 +160,12 @@ def _open_items(session, ctx, project_ids, *, mine):
             )
             .order_by(ProjectOpenItem.due_date, ProjectOpenItem.id)
         ):
+            status = item.status
+            if item.kind == "risk":
+                # P258: a G0 risk's state lives in the project issue list.
+                status = risk_states.setdefault(None, _risk_states(session, ctx, project_ids)).get(
+                    item.id, status
+                )
             open_items[item.project_id].append(
                 {
                     "id": str(item.id),
@@ -166,10 +173,20 @@ def _open_items(session, ctx, project_ids, *, mine):
                     "title": item.title,
                     "owner_id": str(item.owner_id),
                     "due_date": item.due_date.isoformat(),
-                    "status": item.status,
+                    "status": status,
                 }
             )
     return open_items
+
+
+def _risk_states(session, ctx, project_ids):
+    from pdos_next.domain.projects.tracking import fold_issues
+
+    return {
+        item["id"]: "closed"
+        for item in fold_issues(session, ctx, project_ids)
+        if item["origin"] == "g0" and item["status"] == "closed"
+    }
 
 
 def projects(session, ctx, *, cursor=None, page_size=50, project_id=None, category_id=None,

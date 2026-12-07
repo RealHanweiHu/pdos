@@ -162,13 +162,15 @@ def _quality(s, ctx, product_id, project_id, people):
     from pdos_next.domain.projects.tracking import open_issue_summaries, open_quality_query
 
     rows = s.scalars(open_quality_query(ctx, [project_id]))
-    issues = open_issue_summaries(s, ctx, project_id, people)
+    issues = open_issue_summaries(s, ctx, project_id, people, types=("issue",))
     for row in rows:
         snapshot = row.issue_snapshot or {}
         issues.append(
             {
                 "id": str(row.issue_id),
                 "revision": row.revision,
+                "type": "quality",
+                "type_label": "质量问题",
                 "title": snapshot.get("title") or "未命名问题",
                 "status": row.status,
                 "risk": snapshot.get("risk"),
@@ -532,18 +534,23 @@ def overview(s, ctx, product_id, project_id):
             )
     # Risks, problems, overdue waits and what falls due within seven days.
     g0_items = work.get("g0_open_items", []) if work.get("available") is not False else []
-    risks = [
-        {
-            "id": item["id"],
-            "title": item["title"],
-            "responsible": people(item["owner_id"]),
-            "due_date": item.get("due_date"),
-            "state": (item.get("risk_followup") or {}).get("state", "open"),
-        }
-        for item in g0_items
-        if item["kind"] == "risk"
-        and (item.get("risk_followup") or {}).get("state", "open") != "closed"
-    ]
+    # P258: risks are the open risk-type items of the one issue list (G0 or logged).
+    from pdos_next.domain.projects.tracking import open_issue_summaries
+
+    risks = _section(
+        lambda: [
+            {
+                "id": item["id"],
+                "title": item["title"],
+                "responsible": item["owner"],
+                "due_date": item.get("due_date"),
+                "state": "open",
+                "severity": item["risk"],
+            }
+            for item in open_issue_summaries(s, ctx, project_id, people, types=("risk",))
+        ]
+    )
+    risks = risks if isinstance(risks, list) else []
     overdue_waits = [
         {
             "id": wait["id"],

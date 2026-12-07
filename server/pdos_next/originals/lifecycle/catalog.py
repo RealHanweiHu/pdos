@@ -5895,6 +5895,8 @@ COVERED_COLUMNS["agent_answer_outbox"] = ("input_id", "tenant_id", "next_attempt
 COVERED_COLUMNS["project_tracking_entries"] = (
     "product_id", "project_id", "actor_id", "request_key", "kind", "issue_id",
     "cost_revision", "body", "id", "tenant_id", "created_at", "category_id",
+    # P258 (s0_0977): the follow-up target for a G0 risk is a row reference, not a source.
+    "open_item_id",
 )
 if "missing_inputs_reason" not in COVERED_COLUMNS["proposal_submissions"]:
     COVERED_COLUMNS["proposal_submissions"] = (

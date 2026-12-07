@@ -22,14 +22,41 @@ Money = Annotated[Decimal, Field(ge=0, max_digits=16, decimal_places=4)]
 Text = Annotated[str, Field(min_length=1, max_length=2000)]
 
 
+Severity = Literal["high", "medium", "low"]
+DueDate = Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")]
+
+
 class ReportIssue(StrictModel):
     kind: Literal["issue"]
     request_key: UUID
+    # P258: one list, told apart by type. Earlier entries carry no type and read as "issue".
+    type: Literal["issue", "risk"] = "issue"
     source: Literal["review", "tool_trial", "test", "customer", "supplier", "incoming", "other"]
     description: Text
+    severity: Severity | None = Field(default=None, exclude_if=lambda v: v is None)
     assignee_id: UUID | None = None
-    due_date: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    due_date: DueDate | None = None
     related_object: str | None = Field(default=None, max_length=200)
+
+
+class UpdateIssue(StrictModel):
+    """Only the fields sent are changed; an explicit null clears one."""
+
+    kind: Literal["update"]
+    request_key: UUID
+    issue_id: UUID
+    description: Text | None = None
+    severity: Severity | None = None
+    assignee_id: UUID | None = None
+    due_date: DueDate | None = None
+
+    @model_validator(mode="after")
+    def changes_something(self):
+        if not self.model_fields_set - {"kind", "request_key", "issue_id"}:
+            raise ValueError("请至少修改一项。")
+        if "description" in self.model_fields_set and self.description is None:
+            raise ValueError("描述不能清空。")
+        return self
 
 
 class CloseIssue(StrictModel):
@@ -37,6 +64,17 @@ class CloseIssue(StrictModel):
     request_key: UUID
     issue_id: UUID
     resolution: Text
+
+
+class ReopenIssue(StrictModel):
+    kind: Literal["reopen"]
+    request_key: UUID
+    issue_id: UUID
+    reason: Text
+
+
+FOLLOW_UPS = ("update", "close", "reopen")
+ISSUE_EVENTS = ("issue", *FOLLOW_UPS)
 
 
 class ConceptCost(StrictModel):
@@ -58,7 +96,10 @@ class ConceptCost(StrictModel):
         return self
 
 
-TrackingInput = Annotated[ReportIssue | CloseIssue | ConceptCost, Field(discriminator="kind")]
+TrackingInput = Annotated[
+    ReportIssue | UpdateIssue | CloseIssue | ReopenIssue | ConceptCost,
+    Field(discriminator="kind"),
+]
 
 
 def _member(s, ctx, project):
@@ -96,16 +137,118 @@ def _can_write(s, ctx):
     )
 
 
+def fold_issues(s, ctx, project_ids):
+    """P258: the project's issues and risks as one list, each with its current state.
+
+    Logged issues and native G0 risks are both items; ``update``/``close``/``reopen`` events
+    apply in the order they were recorded. Quality issues keep their own controlled lifecycle
+    and are added by the readers that show them (``open_quality_query``)."""
+    from pdos_next.domain.categories.preproject.models import ProjectOpenItem
+
+    if not project_ids:
+        return []
+    items = {}
+    for risk in s.scalars(
+        select(ProjectOpenItem)
+        .where(
+            ProjectOpenItem.tenant_id == ctx.tenant_id,
+            ProjectOpenItem.project_id.in_(project_ids),
+            ProjectOpenItem.kind == "risk",
+        )
+        .order_by(ProjectOpenItem.created_at, ProjectOpenItem.id)
+    ):
+        items[risk.id] = {
+            "id": risk.id,
+            "project_id": risk.project_id,
+            "type": "risk",
+            "origin": "g0",
+            "source": "g0",
+            "description": "\n".join(part for part in (risk.title, risk.note) if part),
+            "severity": None,
+            "assignee_id": risk.owner_id,
+            "due_date": risk.due_date.isoformat() if risk.due_date else None,
+            "related_object": None,
+            "created_at": risk.created_at,
+            "reporter_id": None,
+            "decision_id": risk.g0_decision_id,
+            "named_owner_id": risk.owner_id,
+        }
+    events = s.scalars(
+        select(Entry)
+        .where(
+            Entry.tenant_id == ctx.tenant_id,
+            Entry.project_id.in_(project_ids),
+            Entry.kind.in_(ISSUE_EVENTS),
+        )
+        .order_by(Entry.created_at, Entry.id)
+    ).all()
+    for entry in events:
+        if entry.kind == "issue":
+            body = entry.body
+            items[entry.id] = {
+                "id": entry.id,
+                "project_id": entry.project_id,
+                "type": body.get("type", "issue"),
+                "origin": "logged",
+                "source": body["source"],
+                "description": body["description"],
+                "severity": body.get("severity"),
+                "assignee_id": UUID(body["assignee_id"]) if body.get("assignee_id") else None,
+                "due_date": body.get("due_date"),
+                "related_object": body.get("related_object"),
+                "created_at": entry.created_at,
+                "reporter_id": entry.actor_id,
+            }
+    for item in items.values():
+        item.update(
+            status="open",
+            resolution=None,
+            closed_at=None,
+            closed_by_id=None,
+            reopened=0,
+            updated_at=item["created_at"],
+            history=[],
+        )
+    for entry in events:
+        if entry.kind == "issue":
+            continue
+        item = items.get(entry.issue_id or entry.open_item_id)
+        if item is None:
+            continue
+        body = entry.body
+        item["updated_at"] = entry.created_at
+        item["history"].append(
+            {"kind": entry.kind, "at": entry.created_at, "by_id": entry.actor_id, "body": body}
+        )
+        if entry.kind == "update":
+            for field in ("description", "severity", "due_date"):
+                if field in body:
+                    item[field] = body[field]
+            if "assignee_id" in body:
+                item["assignee_id"] = UUID(body["assignee_id"]) if body["assignee_id"] else None
+        elif entry.kind == "close":
+            item.update(
+                status="closed",
+                resolution=body["resolution"],
+                closed_at=entry.created_at,
+                closed_by_id=entry.actor_id,
+            )
+        else:
+            item.update(
+                status="open",
+                resolution=None,
+                closed_at=None,
+                closed_by_id=None,
+                reopened=item["reopened"] + 1,
+            )
+    return sorted(
+        items.values(), key=lambda item: (item["created_at"], str(item["id"])), reverse=True
+    )
+
+
 def issues(s, ctx, product_id, project_id):
     project = _scope(s, ctx, product_id, project_id)
-    rows = list(
-        s.scalars(
-            _entries(ctx, project_id)
-            .where(Entry.kind.in_(("issue", "close")))
-            .order_by(Entry.created_at.desc(), Entry.id)
-        )
-    )
-    closures = {r.issue_id: r for r in rows if r.kind == "close"}
+    found = fold_issues(s, ctx, [project.id])
     # P225 keeps who reported and who closed; a closed issue is read only in this list,
     # so the names are shown here and not just stored.
     from pdos_next.core.models import Principal
@@ -120,12 +263,17 @@ def issues(s, ctx, product_id, project_id):
             )
         ),
     }
-    assignee_ids = {
-        UUID(r.body["assignee_id"])
-        for r in rows
-        if r.kind == "issue" and r.body.get("assignee_id")
+    person_ids = team_ids | {
+        identity
+        for item in found
+        for identity in (
+            item["assignee_id"],
+            item["reporter_id"],
+            item["closed_by_id"],
+            *(event["by_id"] for event in item["history"]),
+        )
+        if identity
     }
-    person_ids = {r.actor_id for r in rows} | team_ids | assignee_ids
     names = dict(
         s.execute(
             select(Principal.id, Principal.name).where(
@@ -139,58 +287,155 @@ def issues(s, ctx, product_id, project_id):
         if identity is None:
             return None
         uid = UUID(str(identity))
+        if uid not in names:
+            names[uid] = s.scalar(
+                select(Principal.name).where(
+                    Principal.tenant_id == ctx.tenant_id, Principal.id == uid
+                )
+            )
         return {"id": uid, "name": names.get(uid)}
 
     members = sorted(
         [{"id": uid, "name": names.get(uid) or "成员"} for uid in team_ids if uid in names],
         key=lambda item: item["name"],
     )
-
+    can_report = _can_write(s, ctx) and _member(s, ctx, project)
     return {
-        "can_report": _can_write(s, ctx) and _member(s, ctx, project),
+        "can_report": can_report,
         "members": members,
+        "quality": quality_items(s, ctx, project.id, person),
         "items": [
             {
-                "id": r.id,
-                "source": r.body["source"],
-                "description": r.body["description"],
-                "assignee": person(r.body.get("assignee_id")),
-                "due_date": r.body.get("due_date"),
-                "related_object": r.body.get("related_object"),
-                "created_at": r.created_at,
-                "reporter": person(r.actor_id),
-                "resolution": closures[r.id].body["resolution"] if r.id in closures else None,
-                "closed_at": closures[r.id].created_at if r.id in closures else None,
-                "closed_by": person(closures[r.id].actor_id) if r.id in closures else None,
+                "id": item["id"],
+                "type": item["type"],
+                "origin": item["origin"],
+                "source": item["source"],
+                "description": item["description"],
+                "severity": item["severity"],
+                "status": item["status"],
+                "assignee": person(item["assignee_id"]),
+                "due_date": item["due_date"],
+                "related_object": item["related_object"],
+                "created_at": item["created_at"],
+                "reporter": person(item["reporter_id"]),
+                "resolution": item["resolution"],
+                "closed_at": item["closed_at"],
+                "closed_by": person(item["closed_by_id"]),
+                "reopened": item["reopened"],
+                "history": [
+                    {
+                        "kind": event["kind"],
+                        "at": event["at"],
+                        "by": person(event["by_id"]),
+                        "note": event["body"].get("resolution") or event["body"].get("reason"),
+                    }
+                    for event in item["history"]
+                    if event["kind"] != "update"
+                ],
             }
-            for r in rows
-            if r.kind == "issue"
+            for item in found
         ],
     }
 
 
+QUALITY_STATES = {
+    "open": "待分诊",
+    "triaged": "已分诊",
+    "actioning": "处理中",
+    "awaiting_verification": "待验证",
+    "closed": "已关闭",
+}
+
+
+def quality_items(s, ctx, project_id, person):
+    """Quality issues of this project as rows of the one issue list (P258). They keep their
+    own controlled lifecycle; the list only shows them and links to their handling."""
+    from pdos_next.domain.quality.execution.models import QualityIssueCurrent, QualityIssueVersion
+
+    rows = s.scalars(
+        select(QualityIssueVersion)
+        .join(
+            QualityIssueCurrent,
+            (QualityIssueCurrent.tenant_id == QualityIssueVersion.tenant_id)
+            & (QualityIssueCurrent.product_id == QualityIssueVersion.product_id)
+            & (QualityIssueCurrent.issue_version_id == QualityIssueVersion.id),
+        )
+        .where(
+            QualityIssueVersion.tenant_id == ctx.tenant_id,
+            QualityIssueVersion.project_id == project_id,
+            or_(
+                QualityIssueVersion.visibility != "private",
+                QualityIssueVersion.owner_id == ctx.requester_id,
+            ),
+            QualityIssueVersion.issue_snapshot["merged_into"].astext.is_(None),
+        )
+        .order_by(QualityIssueVersion.created_at.desc())
+    )
+    return [
+        {
+            "id": row.issue_id,
+            "type": "quality",
+            "description": (row.issue_snapshot or {}).get("title") or "未命名质量问题",
+            "severity": (row.issue_snapshot or {}).get("risk"),
+            "status": "closed" if row.status == "closed" else "open",
+            "stage": QUALITY_STATES.get(row.status, row.status),
+            "assignee": person(row.owner_id),
+            "updated_at": row.created_at,
+        }
+        for row in rows
+    ]
+
+
+def _target(s, ctx, project, issue_id):
+    """The issue or G0 risk a follow-up names, with its current state."""
+    for item in fold_issues(s, ctx, [project.id]):
+        if item["id"] == issue_id:
+            return item
+    raise DomainError("NOT_FOUND", "此项目中找不到这条问题或风险。", 404)
+
+
 def record(s, ctx, product_id, project_id, data):
     project = _scope(s, ctx, product_id, project_id, lock=True)
-    if not _member(s, ctx, project) or (
+    target = _target(s, ctx, project, data.issue_id) if data.kind in FOLLOW_UPS else None
+    # P258: the person a G0 decision named for a risk may follow it up without being a member.
+    named = target is not None and target.get("named_owner_id") == ctx.requester_id
+    if not (_member(s, ctx, project) or named) or (
         data.kind == "cost" and project.owner_id != ctx.requester_id
     ):
         raise DomainError("FORBIDDEN_SCOPE", "请由项目成员登记问题，成本由项目负责人更新。", 403)
     query = _entries(ctx, project_id)
-    body = data.model_dump(mode="json", exclude={"request_key"})
+    body = data.model_dump(
+        mode="json",
+        exclude={"request_key", "kind", "issue_id"} if data.kind in FOLLOW_UPS else {"request_key"},
+        exclude_unset=data.kind == "update",
+    )
+    if data.kind == "update":
+        body.pop("kind", None)
+        body.pop("request_key", None)
+        body.pop("issue_id", None)
     prior = s.scalar(
         query.where(Entry.actor_id == ctx.actor_id, Entry.request_key == data.request_key)
     )
     if prior:
-        if prior.body != body:
+        same_target = (
+            data.kind not in FOLLOW_UPS or (prior.issue_id or prior.open_item_id) == data.issue_id
+        )
+        if prior.kind != data.kind or prior.body != body or not same_target:
             raise DomainError("VERSION_CONFLICT", "此请求已经保存了其他内容。", 409)
         return {"id": prior.id}
-    revision = None
-    if data.kind == "close":
-        issue = s.scalar(query.where(Entry.id == data.issue_id, Entry.kind == "issue"))
-        if issue is None:
-            raise DomainError("NOT_FOUND", "此项目中找不到这条问题。", 404)
-        if s.scalar(query.where(Entry.issue_id == issue.id)):
-            raise DomainError("VERSION_CONFLICT", "问题已关闭，请刷新。", 409)
+    revision = issue_id = open_item_id = None
+    if data.kind in FOLLOW_UPS:
+        wanted = "closed" if data.kind == "reopen" else "open"
+        if target["status"] != wanted:
+            raise DomainError(
+                "VERSION_CONFLICT",
+                "这条已经关闭，请刷新。" if wanted == "open" else "这条已经重新打开，请刷新。",
+                409,
+            )
+        if target["origin"] == "g0":
+            open_item_id = target["id"]
+        else:
+            issue_id = target["id"]
     if data.kind == "cost":
         latest = (
             s.scalar(
@@ -213,16 +458,20 @@ def record(s, ctx, product_id, project_id, data):
         body=body,
         request_key=data.request_key,
         cost_revision=revision,
-        issue_id=data.issue_id if data.kind == "close" else None,
+        issue_id=issue_id,
+        open_item_id=open_item_id,
     )
     s.add(entry)
     s.flush([entry])
-    if data.kind == "issue":
+    assignee = data.assignee_id if data.kind in ("issue", "update") else None
+    if data.kind == "issue" or (data.kind == "update" and assignee):
         from pdos_next.domain.my_work.notifications import service as notifications
 
-        recipients = {project.owner_id}
-        if data.assignee_id:
-            recipients.add(data.assignee_id)
+        recipients = (
+            {assignee} - {ctx.requester_id}
+            if data.kind == "update"
+            else {project.owner_id, assignee} - {None}
+        )
         for recipient in recipients:
             notifications.emit(
                 s,
@@ -233,7 +482,7 @@ def record(s, ctx, product_id, project_id, data):
                 project_id=project.id,
                 kind="project",
                 subject_id=project.id,
-                latest={"issue_id": str(entry.id)},
+                latest={"issue_id": str(data.issue_id if data.kind == "update" else entry.id)},
             )
     return {"id": entry.id}
 
@@ -468,26 +717,41 @@ def open_quality_query(ctx, project_ids):
     )
 
 
-def open_issue_summaries(s, ctx, project_id, people):
-    closed = select(Entry.issue_id).where(Entry.project_id == project_id, Entry.kind == "close")
-    entries = s.scalars(
-        _entries(ctx, project_id).where(Entry.kind == "issue", Entry.id.not_in(closed))
-    )
+TYPE_NAMES = {"issue": "问题", "risk": "风险", "quality": "质量问题"}
+
+
+def open_issue_summaries(s, ctx, project_id, people, types=("issue", "risk")):
+    """Open logged issues and risks (P258), in the shape the quality summaries use."""
     return [
         {
-            "id": str(entry.id),
-            "revision": 1,
-            "title": entry.body["description"],
+            "id": str(item["id"]),
+            "revision": 1 + len(item["history"]),
+            "type": item["type"],
+            "type_label": TYPE_NAMES[item["type"]],
+            "title": item["description"],
             "status": "open",
-            "risk": None,
-            "risk_label": "未分级",
-            "owner": people(entry.body.get("assignee_id") or entry.actor_id),
-            "due_date": entry.body.get("due_date"),
-            "related_object": entry.body.get("related_object"),
-            "recorded_at": entry.created_at.isoformat(),
+            "risk": item["severity"],
+            "risk_label": {"high": "高", "medium": "中", "low": "低"}.get(
+                item["severity"], "未分级"
+            ),
+            "owner": people(item["assignee_id"] or item["reporter_id"]),
+            "due_date": item["due_date"],
+            "related_object": item["related_object"],
+            "recorded_at": item["created_at"].isoformat(),
         }
-        for entry in entries
+        for item in fold_issues(s, ctx, [project_id])
+        if item["status"] == "open" and item["type"] in types
     ]
+
+
+def open_counts(s, ctx, project_ids):
+    """Open logged issues and risks per project and type (P258)."""
+    counts = {}
+    for item in fold_issues(s, ctx, project_ids):
+        if item["status"] == "open":
+            per = counts.setdefault(item["project_id"], {"issue": 0, "risk": 0})
+            per[item["type"]] += 1
+    return counts
 
 
 def cockpit_metrics(s, ctx, project_ids):
@@ -499,17 +763,9 @@ def cockpit_metrics(s, ctx, project_ids):
 
     if not project_ids:
         return {}
-    counts = dict(
-        s.execute(
-            select(
-                Entry.project_id,
-                func.count().filter(Entry.kind == "issue")
-                - func.count().filter(Entry.kind == "close"),
-            )
-            .where(Entry.tenant_id == ctx.tenant_id, Entry.project_id.in_(project_ids))
-            .group_by(Entry.project_id)
-        ).all()
-    )
+    # P258: risks are counted on their own (the portfolio's risk column); this is the
+    # open issue count — logged issues plus open quality issues.
+    counts = {key: value["issue"] for key, value in open_counts(s, ctx, project_ids).items()}
     quality = s.execute(
         open_quality_query(ctx, project_ids)
         .with_only_columns(QualityIssueVersion.project_id, func.count())

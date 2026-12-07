@@ -13,7 +13,7 @@ from tests.knowledge.scope_notes.test_scope_note_context_pg import assemble, sto
 
 
 @pytest.mark.parametrize(("key", "version", "anchors", "pinned", "notes", "recent"), [
-    ("work_management", "0.1.17-draft", ["project"], False, 560, 400),
+    ("work_management", "0.1.18-draft", ["project"], False, 560, 400),
     ("proposal_drafting", "0.2.5-draft", ["proposal", "product", "category"], False, 700, 240),
     ("quality_issue", "0.1.4-draft", ["project", "category"], False, 600, 200),
     ("change_control", "0.1.3-draft", ["project", "product"], True, 500, 240),

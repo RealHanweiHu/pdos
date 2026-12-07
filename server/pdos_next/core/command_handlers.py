@@ -121,7 +121,6 @@ T1_OPERATIONS = frozenset(
         "field.feedback.locate",
         "field.feedback.action.record",
         "field.feedback.followup.link",
-        "work.risk.followup.record",
         "ai.automation.activate",
         "ai.automation.pause",
         "work.stage.milestone.bind",
@@ -343,10 +342,6 @@ def handler(operation):
         from pdos_next.domain.knowledge import service as knowledge_service
 
         return knowledge_service
-    if operation == "work.risk.followup.record":
-        from pdos_next.domain.projects.risk import service as risk_followup_service
-
-        return risk_followup_service
     if operation == "work.external_wait.record":
         from pdos_next.domain.projects.external_wait import service as external_wait_service
 

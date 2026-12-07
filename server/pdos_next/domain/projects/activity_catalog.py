@@ -50,13 +50,10 @@ from pdos_next.domain.manufacturing.trials.native_models import (
 )
 from pdos_next.domain.projects.external_wait.models import ExternalWaitVersion
 from pdos_next.domain.projects.forecast_refresh.models import WorkForecastRefresh
-from pdos_next.domain.projects.fulfillment.models import WorkCommitmentReview
 from pdos_next.domain.projects.models import PlanProposal, PlanRevision
-from pdos_next.domain.projects.risk.models import ProjectRiskFollowup
 from pdos_next.domain.projects.work.change_models import WorkChange
 from pdos_next.domain.projects.work.models import (
     ProjectStatusUpdate,
-    WorkCommitmentVersion,
     WorkTaskVersion,
 )
 from pdos_next.domain.quality.capa.fact_storage_models import (
@@ -233,17 +230,6 @@ SOURCES = (
         "plan",
         "规格冻结",
         columns={"title": DefinitionSignoff.body["definition"]["title"].astext},
-    ),
-    ActivitySource(
-        ProjectRiskFollowup,
-        "risk_followup",
-        ("work.risk.followup.record",),
-        "plan",
-        "内部风险跟进",
-        columns={
-            "title": ProjectRiskFollowup.body["summary"].astext,
-            "sources": ProjectRiskFollowup.sources,
-        },
     ),
     # G0's receipt belongs to the Proposal, not the Decision. The Decision has
     # no revision: literal(None) instructs the owner to use the actual receipt's
@@ -767,22 +753,6 @@ SOURCES = (
         },
     ),
     ActivitySource(
-        WorkCommitmentVersion,
-        "work_commitment",
-        ("work.commitment.accept",),
-        "plan",
-        "个人承诺记录",
-        columns={"sources": WorkCommitmentVersion.sources},
-    ),
-    ActivitySource(
-        WorkCommitmentReview,
-        "work_commitment_review",
-        ("work.commitment.review",),
-        "plan",
-        "承诺履行核对",
-        columns={"sources": WorkCommitmentReview.sources},
-    ),
-    ActivitySource(
         ProjectStatusUpdate,
         "project_status_update",
         ("work.status_update.create",),
@@ -889,9 +859,6 @@ OPERATION_LABELS = MappingProxyType(
         "work.task.start": "开始任务",
         "work.task.submit": "提交了成果",
         "work.task.review": "验收了成果",
-        "work.commitment.accept": "做出了承诺",
-        "work.commitment.review": "核对了承诺",
         "work.status_update.create": "发布了项目周报",
-        "work.risk.followup.record": "跟进了风险",
     }
 )

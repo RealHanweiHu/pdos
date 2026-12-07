@@ -409,20 +409,9 @@ def workspace(s, ctx, pid, project_id):
         )
     ]
     task_roles = _assignment_roles(s, ctx, project_id, members, tasks)
-    from pdos_next.domain.projects.risk.views import projections_batch as risk_projections_batch
-
+    # P258: a G0 risk's state lives in the project issue list (tracking.fold_issues); the
+    # native items stay here only as continuation sources for tasks.
     native_items = workspace_items(s, ctx, pid, project_id)
-    risk_items = [item for item in native_items if item["kind"] == "risk"]
-    if risk_items:
-        risk_states = risk_projections_batch(
-            s,
-            ctx,
-            pid,
-            project,
-            [(UUID(item["id"]), UUID(item["decision_id"])) for item in risk_items],
-        )
-        for item in risk_items:
-            item["risk_followup"] = risk_states[UUID(item["id"])]
     from .changes import workspace as change_workspace
 
     return {

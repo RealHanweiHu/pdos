@@ -1302,10 +1302,6 @@ def create_app(
 
     register_external_waits(app, engine, auth_dependency)
 
-    from pdos_next.domain.projects.risk.api import register_routes as register_project_risks
-
-    register_project_risks(app, engine, auth_dependency)
-
     from pdos_next.domain.knowledge.api import register_routes as register_knowledge_experience
 
     register_knowledge_experience(app, engine, auth_dependency)

@@ -5,7 +5,7 @@ import { ArrowRight } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { RetainedSheet } from "@/components/ui/detail-sheet";
 import { Workspace } from "@/features/shell/workspace";
-import { professionalViews, type ProfessionalView } from "@/lib/project-workspace-navigation";
+import { viewPanels, professionalViews, type ProfessionalView } from "@/lib/project-workspace-navigation";
 import type { browserApi } from "@/lib/browser-api";
 import { ProjectFiles } from "./project-files";
 import { projectWorkspaceHref } from "@/lib/project-workspace-navigation";
@@ -52,8 +52,10 @@ export function ProjectProfessional({ view, categoryId, productId, projectId, pr
     setIntent(previous=>({target,serial:previous.serial+1}));
   }
   const definition = professionalViews[view];
-  const panel = definition.panels.find(([id]) => id === selected[view])?.[0] ?? definition.panels[0][0];
-  const panelLabel = definition.panels.find(([id]) => id === panel)?.[1] ?? definition.title;
+  const panels = viewPanels(view);
+  const panel = panels.find(([id]) => id === selected[view])?.[0] ?? definition.panels[0][0];
+  const panelLabel = panels.find(([id]) => id === panel)?.[1] ?? definition.title;
+  const detail = !definition.panels.some(([id]) => id === panel);
   const Summary = summaries[panel as keyof typeof summaries];
   // Panels with a compact summary or record list keep their long professional
   // forms in the shared right-side drawer, opened only on demand (D40).
@@ -67,7 +69,7 @@ export function ProjectProfessional({ view, categoryId, productId, projectId, pr
   const [savedVersion, setSavedVersion] = useState(0);
   const saved = useCallback(() => { setSavedVersion(value => value + 1); onSaved?.(); }, [onSaved]);
   const scope = { categoryId, productId, projectId, principalId, api, readVersion: readVersion + savedVersion };
-  const drawerLabel = definition.panels.find(([id]) => id === drawer.panel)?.[1] ?? definition.title;
+  const drawerLabel = panels.find(([id]) => id === drawer.panel)?.[1] ?? definition.title;
   function choose(value: string) {
     setSelected(current => ({ ...current, [view]: value }));
     const params = new URLSearchParams(window.location.search);
@@ -84,8 +86,10 @@ export function ProjectProfessional({ view, categoryId, productId, projectId, pr
   }
   return <ProfessionalTargetContext.Provider value={intent}><section className={styles.surface} aria-label={definition.title}>
     <header className={`${styles.heading} ${styles.headingRow}`} data-empty={!listed || undefined}><div><h2 className="sr-only">{definition.title}</h2></div>{listed && <Button size="sm" variant="outline" aria-haspopup="dialog" aria-label={`办理${panelLabel}`} onClick={openDrawer}>办理<ArrowRight size={13}/></Button>}</header>
-    {definition.panels.length > 1 && <nav className={styles.tabs} aria-label={`${definition.title}视图`}>{definition.panels.map(([id, label]) => <button type="button" key={id} aria-pressed={panel === id} onClick={() => choose(id)}>{label}</button>)}</nav>}
-    {panel === "project-issues" && <ProjectIssues key={JSON.stringify([principalId, categoryId, productId, projectId])} api={scoped} path={`v1/products/${productId}/projects/${projectId}/tracking`} readVersion={scope.readVersion}/>}
+    {detail
+      ? <nav className={styles.tabs} aria-label={`${definition.title}视图`}><button type="button" onClick={() => choose(definition.panels[0][0])}>← 返回{definition.panels[0][1]}</button>{panels.filter(([id]) => !definition.panels.some(([tab]) => tab === id)).map(([id, label]) => <button type="button" key={id} aria-pressed={panel === id} onClick={() => choose(id)}>{label}</button>)}</nav>
+      : definition.panels.length > 1 && <nav className={styles.tabs} aria-label={`${definition.title}视图`}>{definition.panels.map(([id, label]) => <button type="button" key={id} aria-pressed={panel === id} onClick={() => choose(id)}>{label}</button>)}</nav>}
+    {panel === "project-issues" && <ProjectIssues key={JSON.stringify([principalId, categoryId, productId, projectId])} api={scoped} path={`v1/products/${productId}/projects/${projectId}/tracking`} readVersion={scope.readVersion} principalId={principalId} onOpenQuality={issue => { setIntent(previous => ({ target: { issue }, serial: previous.serial + 1 })); const params = new URLSearchParams(window.location.search); params.set("issue", issue); window.history.replaceState(null, "", `?${params}`); choose("quality"); }}/>}
     {panel === "tooling" && <ToolingProgress key={JSON.stringify([principalId, categoryId, productId, projectId])} api={scoped} path={toolingProgressPath(productId, projectId)} readVersion={scope.readVersion} tasksHref={projectWorkspaceHref(categoryId, productId, projectId, "tasks")} waitsHref={projectWorkspaceHref(categoryId, productId, projectId, "plan")} buildsHref={projectWorkspaceHref(categoryId, productId, projectId, "builds", "summary")}/>}
     {panel === "files" && <ProjectFiles api={api} categoryId={categoryId} productId={productId} productName={productName} manageHref={projectWorkspaceHref(categoryId, productId, projectId, "docs", "originals")} onUpload={() => { const params = new URLSearchParams(window.location.search); params.set("upload", "1"); window.history.replaceState(null, "", `?${params}`); choose("originals"); }}/>}
     {panel === "summary" && <ProjectBuildSummary {...scope} onCreate={canCreateBuild ? createBuild : undefined} initialBuild={intent.target.build}/>}

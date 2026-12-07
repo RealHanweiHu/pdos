@@ -269,7 +269,10 @@ class TaskDependency(Row, Base):
 
 
 class ProjectTrackingEntry(Row, Base):
-    """Append-only early issue, resolution, or unit-cost snapshot before a Build."""
+    """Append-only project issue log and unit-cost snapshots (P258: one issue list).
+
+    ``issue`` opens an issue or risk; ``update``/``close``/``reopen`` follow up either a logged
+    issue (``issue_id``) or a native G0 risk (``open_item_id``)."""
 
     __tablename__ = "project_tracking_entries"
     product_id: Mapped[UUID]
@@ -278,6 +281,7 @@ class ProjectTrackingEntry(Row, Base):
     request_key: Mapped[UUID]
     kind: Mapped[str] = mapped_column(Text)
     issue_id: Mapped[UUID | None]
+    open_item_id: Mapped[UUID | None]
     cost_revision: Mapped[int | None] = mapped_column(Integer)
     body: Mapped[dict] = mapped_column(JSONB)
     __table_args__ = (
@@ -292,12 +296,21 @@ class ProjectTrackingEntry(Row, Base):
             ["project_id", "issue_id"],
             ["project_tracking_entries.project_id", "project_tracking_entries.id"],
         ),
+        ForeignKeyConstraint(
+            ["open_item_id"],
+            ["project_open_items.id"],
+            name="fk_project_tracking_open_item",
+        ),
         UniqueConstraint("project_id", "actor_id", "request_key"),
-        UniqueConstraint("project_id", "issue_id"),
         UniqueConstraint("project_id", "cost_revision"),
         CheckConstraint(
-            "kind IN ('issue','close','cost') AND (kind='close')=(issue_id IS NOT NULL) "
-            "AND (kind='cost')=(cost_revision IS NOT NULL) AND cost_revision>0"
+            "kind IN ('issue','close','cost','update','reopen') "
+            "AND (kind IN ('close','update','reopen'))=(num_nonnulls(issue_id,open_item_id)=1) "
+            "AND num_nonnulls(issue_id,open_item_id)<=1 "
+            "AND (kind='cost')=(cost_revision IS NOT NULL) AND cost_revision>0",
+            name="ck_project_tracking_shape",
         ),
         Index("ix_project_tracking_kind", "tenant_id", "project_id", "kind"),
+        Index("ix_project_tracking_target", "project_id", "issue_id"),
+        Index("ix_project_tracking_open_item", "project_id", "open_item_id"),
     )

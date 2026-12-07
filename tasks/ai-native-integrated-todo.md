@@ -8,7 +8,7 @@
 
 ## 当前队列（2026-10-08 起：pdos-next 主线）
 
-**12-05 AI-Native 便捷性方向已定（[P250](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p250)，仅文档）**。小Pai 在对话里收到明确指令时，对可撤回的内部操作直接办理并附撤销，不再逐项出确认卡；技能包默认开启；本人口述可作依据；人这一侧的重复防线分两期收敛。实施分三期，见 [W14](#w14-ai-native)（D816–D818），尚未开工。立项与项目管理减负另定 [P251](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p251)：G0 处置预填、阶段可带条件通过、基线并入阶段决定、负责人直接调整任务、承诺只用于跨方约定，见 [W15](#w15-pm-relief)（D819–D821），尚未开工。团队自动驾驶另定 [P252](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p252)：跟进先到本人、状态更新默认每周起草、事件自动建单、评审包自动备好、每人每日摘要、自建规则可写、钉钉群进展自动摄取，见 [W16](#w16-autopilot)（D822–D825）。三组统一顺序从 D816 + D822 开始；D822 站内部分已实现（跟进先到本人、周报默认每周提醒并自动起草），钉钉推送等 D64。 12-06：D816 的“说了就办”与撤回接通（团队备忘、本人承接/开工，含“撤回上一步”），技能包默认开启与本人口述作来源仍未做；P253 任务截止日期四步全部完成（D827，承诺命令与表的删除留作 D853）；P254 研发流程默认模板与按品类推荐完成主体（D828）；D826 由整理会话清掉 44 项旧失败（`95ba3ec4`）。
+**12-05 AI-Native 便捷性方向已定（[P250](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p250)，仅文档）**。小Pai 在对话里收到明确指令时，对可撤回的内部操作直接办理并附撤销，不再逐项出确认卡；技能包默认开启；本人口述可作依据；人这一侧的重复防线分两期收敛。实施分三期，见 [W14](#w14-ai-native)（D816–D818），尚未开工。立项与项目管理减负另定 [P251](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p251)：G0 处置预填、阶段可带条件通过、基线并入阶段决定、负责人直接调整任务、承诺只用于跨方约定，见 [W15](#w15-pm-relief)（D819–D821），尚未开工。团队自动驾驶另定 [P252](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p252)：跟进先到本人、状态更新默认每周起草、事件自动建单、评审包自动备好、每人每日摘要、自建规则可写、钉钉群进展自动摄取，见 [W16](#w16-autopilot)（D822–D825）。三组统一顺序从 D816 + D822 开始；D822 站内部分已实现（跟进先到本人、周报默认每周提醒并自动起草），钉钉推送等 D64。 12-06：D816 的“说了就办”与撤回接通（团队备忘、本人承接/开工，含“撤回上一步”），技能包默认开启与本人口述作来源仍未做；P253 任务截止日期四步全部完成（D827，承诺命令与表的删除留作 D853）；P254 研发流程默认模板与按品类推荐完成主体（D828）；D826 由整理会话清掉 44 项旧失败（`95ba3ec4`）。 12-06：[P258](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p258) 定为一个任务、一个问题：计划就是带日期和依赖的任务；问题、风险、质量问题按类型区分。分三步实施（[W18](#w18-one-task-one-issue)，D857–D859），等 D853、D847、D848 提交后开工。
 
 **12-04 小Pai 统一连续对话与系统体验优化（[P249](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p249)，12-05 已本地提交，未推送）**。① **统一连续对话体验**：新增 `GET /v1/personal/agent-conversations/unified`（沿用分品类并发只读快照，零放宽 PG RLS）与对应 BFF 路由 `/api/v1/personal/agent-conversations/unified`，返回跨个人与全部可读品类/项目/提案的统一历史、首轮稳定标题 `first_goal` 与上下文标签；侧栏与全屏小Pai 统一为单一连续对话历史，站项目/品类页打开侧栏后台静默代入当前页面上下文（可一键清除），移除「关联项目」选单壁垒，并修复展开全屏丢上下文/卸载重挂载。② **后端响应速度与流式链路**：修复 `my_work.read(queue="all")` 串行+并发双重查询 7 队列问题（复用单次 `boards.read(..., include_sources=True)` 快照且仅冷启动期附带完整 `readiness`）；扩展 P235 `_is_status_lookup()` 使自然状态问答命中 `fast` 档；Worker 级复用共享 `AgentProviderClient`（HTTP/TLS 连接池）；`session/api.py:start()` 移入 `asyncio.to_thread`；SSE `stream()` 向 `live` 模式发出 `event: ready` 防重连清屏；`gateway.py` 合并 `answer_text_delta` 写库；`run_failure.py` 补全 7 项常见失败白话说明。③ **前端 P0/P1 交互与样式收口**：修复「回到底部」被 `.composer` 裁切、报错/通知/删除确认滚出视口、`RunAside` 窄屏点击无效、`DailyReplyStream` `model_started` 漏刷新步骤、`RunContinuation` 续聊零乐观反馈、Markdown 表格 `display: block` 冲突与有序列表块切分、`QuestionCard` 缺上一题与 `1–9` 快捷键、`usePaiScroll` 防抢拉、`SessionHistory` 防抖搜索与 Safari 菜单点击、`PersonalPreferenceWelcome` 焦点防抖、动态导入骨架屏与预热、`Cmd/Ctrl+J` 全局呼出与 `Esc` 收起、高频「深入查」前置、移动端顶栏偏移与 iOS 16px 防缩放、暗黑模式适配。验证：后端 Ruff 0 错、`export_contracts.py` 与 `validate_contracts.py` 通过（87/105/70）、定向 pytest **153/153** 通过；前端 `pnpm typecheck` 与 `eslint` 0 错、关联 `.test.mjs` **383/383** 通过、`pnpm build` 通过（含 `/api/v1/personal/agent-conversations/unified`）。剩余：隔离 PG16/ECS 实模复测手输状态问答时延与统一会话跨品类联验。
 
@@ -2026,6 +2026,46 @@ D500 也要随技能包升级跟进。服务器已有默认记忆配方；当前
 - D851 ⬜ 按类型分模板（根因 E）：P-16、P-17、J-16、J-17、W-6–W-8、W-10、W-25、M-12、M-20，随各区下一次改动带上。
 - D854 ⬜ 5 项确认类后端用例在干净 HEAD 上也失败（12-06 发现，与 W17 无关）：`test_definition_update_pg`、`test_variants_transactions` 的确认必需用例，`test_confirmation_recovery_pg` 两个参数化用例，`test_evidence_revert_pg` 整 run 撤回用例，都期望 409 `CONFIRMATION_REQUIRED` 实得 200；疑为 P241/P250 单步确认后用例未跟上，或共享 `pdos_test` 上其他会话的迁移所致，待做确认流程的会话核对。
 - D852 ⬜ 技能包与工具说明里的“提案”“G0”随各技能包下一次修订改为“立项书”“立项”；`proposal_drafting` 下次修订时学会写 `net_price`。
+
+<a id="w18-one-task-one-issue"></a>
+
+**W18 一个任务、一个问题（2026-12-06，[P258](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p258)；只写了方案，代码未动）**
+
+开工条件：D853、D847、D848 的未提交改动提交以后再开工。这几批改动涉及同一批文件（`domain/projects/{work,cockpit,risk,governance,npi,forecast_refresh}`、`tracking.py`、`my_work/*`、`preproject/*`，以及前端的 `project-work`、`project-overview`、`project-tracking`、`project-risks`、`project-governance`）。
+
+- D857 ✅ 问题合并（12-07 完成并提交，未推送；[证据](../docs/reports/evidence/one-task-one-issue-20261207/README.md)，做法见 [P258 实施记录](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p258)）。
+  - **可用能力**：
+    - 项目的“问题”列表里有问题、风险、质量问题三类，按类型和状态筛选；问题和风险可以登记、修改、关闭、重开，保留处理记录。
+    - 立项风险也在这个列表里，项目成员和立项点名的跟进人都能跟进；关闭、重开、改派后，“要我决定”、概览、驾驶舱、看板和导出都跟着变。
+    - 质量问题只读显示，点进去是原来的处理页。
+    - 风险跟进命令、侧栏和小Pai 工具已删除，`activity_catalog.py` 里 D853 的补修随本项一起提交。
+  - **证据**：
+    - 迁移 `s0_0977` 往返通过；新数据库用例通过。
+    - 228 个文件的回归：失败中 4 项单独重跑通过，另 8 项在 HEAD 上同样失败。
+    - 前端测试、`tsc`、ESLint、契约校验通过（唯一的失败是 D855 遗留）。
+    - 预览库已升到 `s0_0977`，在页面上走通了登记、关闭、重开和概览显示。
+  - **剩余**：
+    - 小Pai 写问题的命令（`work.issue.record/update`）没做，小Pai 目前只能读问题。
+    - 立项处置为任务时直接建任务，移到 D858。
+    - 列表进入质量问题这一步没在页面上验证过。
+  - 以下是原计划，保留作对照：
+  - 新建 `project_issues` 版本链，类型分问题和风险；新增操作 `work.issue.record`、`work.issue.update`，小Pai 用 T1。
+  - 把预览库里的 `project_tracking_entries` 问题和关闭记录、立项风险及其跟进状态迁进新表；成本快照留在原表。
+  - 立项决定的处置直接建风险或待分派任务，停用 `project_open_items` 与 `project_risk_followups`，退役 `work.risk.followup.record`。
+  - 改读取方：概览、驾驶舱、`project.status.read`、本周一页、周报草稿、我的工作和看板（顺带修好“关闭后计数不减”）、导出“风险与待决项”（顺带修正 `question` 的映射）。
+  - 质量问题在统一列表里以类型出现，读取时合并。
+  - 页面：“问题与变更”只留“问题 / 变更”两个子页，任务页去掉立项事项卡和风险跟进侧栏。
+  - 判据见 P258。
+- D858 ⬜ 任务承载计划
+  - 任务加计划开始、工期、前置任务、阶段、角色、专业标签；`work.plan.apply` 改为按草稿批量建任务（截止日期缺省取计划完成日）。
+  - 排程引擎改为读任务和实绩；基线改为任务日期快照。
+  - 以下各处改指任务 id：门禁里程碑、外部等待锚点、团队负荷与资源、开模进度、自动化相对时钟、小Pai 的 `work.plan.read` 与任务上下文。
+  - 后续阶段的任务一开始就建出来，门禁通过前不能开始。
+  - 页面：“计划”页签并入“任务”（列表 / 时间线），外部等待进任务页，资源需求进团队页，去掉“会议”页签。
+- D859 ⬜ 退役旧表
+  - 迁移把预览库当前计划中还没有对应任务的计划任务转成待分派任务，带依赖。
+  - 删除 `project_tasks`、`task_dependencies`、`project_work_packages`、`plan_proposals`、`plan_revisions`、`work_forecast_*`、`projects.current_plan_id`，以及 `work.plan.propose`、`work.forecast.refresh` 与相应契约、测试夹具。
+  - 工作管理技能包升版并重审。
 
 **你本人的外部动作（随时可做，可并行）**
 - D60 ✅ 11-05 已迁到 `~/Developer/ai-native-R&D-platform`（经你同意：位置、只复制需要的、短暂停 Temporal）。做法是复制后核对，不是移动：

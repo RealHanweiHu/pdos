@@ -143,13 +143,16 @@ def test_project_export_matches_page_for_two_roles_and_hides_private_project(wor
         assert len(audits(setup)) == before + 1
         # D279: discussions and comments follow the reader's audience like the page.
         assert workbook.sheetnames == [
-            "说明", "任务", "风险与待决项", "项目周报", "讨论与评论"
+            "说明", "任务", "问题与风险", "项目周报", "讨论与评论"
         ]
         tasks = data_rows(workbook["任务"])
         assert len(tasks) == len(page.json()["tasks"]) == 1
         assert tasks[0][0] == HUMAN_LABEL and tasks[0][1] == '=HYPERLINK("http://x","合成图纸交付")'
         assert workbook["任务"].cell(2, 2).data_type == "s"
-        assert len(data_rows(workbook["风险与待决项"])) == len(page.json()["g0_open_items"])
+        # P258: one issue list; this project has G0 risks and no logged issues.
+        assert len(data_rows(workbook["问题与风险"])) == sum(
+            item["kind"] == "risk" for item in page.json()["g0_open_items"]
+        )
         rows = sum(len(data_rows(workbook[n])) for n in workbook.sheetnames[1:])
         audit = checked_audit(setup, response, actor=actor, view="project", rows=rows)
         assert audit.category_id == setup.category and audit.project_id == work.project_id

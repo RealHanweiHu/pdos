@@ -105,7 +105,7 @@ def _task_values(view, people):
 
 
 def project(s, ctx, product_id, project_id) -> ExportView:
-    from pdos_next.domain.projects.risk.models import ProjectRiskFollowup
+    from pdos_next.domain.projects.tracking import fold_issues
     from pdos_next.domain.projects.work.models import WorkTaskVersion
     from pdos_next.domain.projects.work.service import workspace
     from pdos_next.domain.projects.work.views import task_view
@@ -126,32 +126,16 @@ def project(s, ctx, product_id, project_id) -> ExportView:
             .order_by(WorkTaskVersion.task_id, WorkTaskVersion.revision)
         ):
             versions.setdefault(str(row.task_id), []).append(row)
-    risk_ids = [
-        _uuid(item["risk_followup"]["current"]["id"])
-        for item in data["g0_open_items"]
-        if (item.get("risk_followup") or {}).get("current")
-    ]
-    risk_rows = {
-        str(row.id): row
-        for row in s.scalars(
-            select(ProjectRiskFollowup).where(
-                ProjectRiskFollowup.tenant_id == ctx.tenant_id,
-                ProjectRiskFollowup.id.in_(risk_ids or [UUID(int=0)]),
-            )
-        )
-    }
     every = [v for rows in versions.values() for v in rows]
     prov = Provenance(
         s,
         ctx,
         actors=[
             *(v.actor_id for v in every),
-            *(r.actor_id for r in risk_rows.values()),
             *(u["actor_id"] for u in data["updates"]),
         ],
         receipts=[
             *(v.receipt_id for v in every),
-            *(r.receipt_id for r in risk_rows.values()),
             *(u["receipt_id"] for u in data["updates"]),
         ],
     )
@@ -175,28 +159,21 @@ def project(s, ctx, product_id, project_id) -> ExportView:
             )
         )
 
-    risk_sheet = []
-    for item in data["g0_open_items"]:
-        follow = item.get("risk_followup") or {}
-        current = risk_rows.get((follow.get("current") or {}).get("id", ""))
-        ai_summary = bool(current) and prov.ai(actor=current.actor_id, receipt=current.receipt_id)
-        risk_sheet.append(
-            SheetRow(
-                {
-                    "kind": {"risk": "风险", "question": "待决问题"}.get(
-                        item["kind"], item["kind"]
-                    ),
-                    "title": item["title"],
-                    "note": item.get("note"),
-                    "owner": _name(people, item.get("owner_id")),
-                    "due": item.get("due_date"),
-                    "task": TASK_STATES.get((item.get("task") or {}).get("state"), None),
-                    "follow_state": follow.get("state"),
-                    "follow_summary": follow.get("summary"),
-                },
-                ai_fields=frozenset({"follow_summary"}) if ai_summary else frozenset(),
-            )
+    # P258: one issue list — logged issues and risks, G0 risks included, current state.
+    risk_sheet = [
+        SheetRow(
+            {
+                "kind": {"issue": "问题", "risk": "风险"}[item["type"]],
+                "title": item["description"],
+                "owner": _name(people, str(item["assignee_id"]) if item["assignee_id"] else None),
+                "due": item["due_date"],
+                "severity": {"high": "高", "medium": "中", "low": "低"}.get(item["severity"]),
+                "state": "已关闭" if item["status"] == "closed" else "未关闭",
+                "resolution": item["resolution"],
+            }
         )
+        for item in fold_issues(s, ctx, [_uuid(project_id)])
+    ]
 
     updates = [
         SheetRow(
@@ -229,16 +206,15 @@ def project(s, ctx, product_id, project_id) -> ExportView:
         sheets=(
             Sheet("任务", _TASK_COLUMNS, tuple(task_rows)),
             Sheet(
-                "风险与待决项",
+                "问题与风险",
                 (
                     Column("kind", "类型", 10),
-                    Column("title", "事项", 28),
-                    Column("note", "说明", 36),
-                    Column("owner", "跟进人", 12),
+                    Column("title", "描述", 40),
+                    Column("severity", "严重度", 10),
+                    Column("owner", "处理人", 12),
                     Column("due", "期限", 14),
-                    Column("task", "跟进任务状态", 14),
-                    Column("follow_state", "风险跟进", 12),
-                    Column("follow_summary", "跟进摘要", 36),
+                    Column("state", "状态", 10),
+                    Column("resolution", "处理结果", 36),
                 ),
                 tuple(risk_sheet),
             ),
@@ -292,7 +268,6 @@ def _pages(read, s, ctx, queue):
 def my_work(s, ctx) -> ExportView:
     from pdos_next.domain.my_work import attention, project_work
     from pdos_next.domain.projects.external_wait.models import ExternalWaitVersion
-    from pdos_next.domain.projects.risk.models import ProjectRiskFollowup
     from pdos_next.domain.projects.work.models import WorkTaskVersion
 
     queues, as_of = {}, None
@@ -324,7 +299,6 @@ def my_work(s, ctx) -> ExportView:
             writers[("task", str(row.task_id))] = (row.actor_id, row.receipt_id)
     for model, kinds in (
         (ExternalWaitVersion, {"external_wait", "external_wait_transfer"}),
-        (ProjectRiskFollowup, {"project_risk"}),
     ):
         ids = [_uuid(v) for v, kind in versions.items() if kind in kinds]
         if ids:

@@ -178,7 +178,7 @@ test("workspace retains Build and commitments, separates maturity, and all execu
   assert.equal(overview.props.api, props.api); assert.equal(overview.props.readVersion, 3); assert.equal(overview.props.principalId, "me");
   overview.props.onOpen("plan", "commitments"); tree = component.render();
   assert.equal(elements(tree, e => e.props?.id === "project-tab-plan")[0].props["aria-selected"], true);
-  assert.equal(elements(tree, e => e.type === "button" && e.props["aria-pressed"] === true && e.props.children === "外部等待与风险").length, 1);
+  assert.equal(elements(tree, e => e.type === "button" && e.props["aria-pressed"] === true && e.props.children === "外部等待").length, 1);
   overview.props.onOpen("unknown-view"); tree = component.render();
   assert.equal(elements(tree, e => e.props?.id === "project-tab-tasks")[0].props["aria-selected"], true);
   for (const anchor of elements(tree, e => e.type === "a")) {
@@ -289,7 +289,7 @@ test("plan milestones tab does not eagerly mount ProjectWork until commitments o
   let tree = component.render();
   assert.equal(elements(tree, e => e.type?.name === "ConnectedProjectPlanning").length, 1);
   assert.equal(elements(tree, e => e.type?.name === "ProjectWork").length, 0);
-  elements(tree, e => e.type === "button" && e.props.children === "外部等待与风险")[0].props.onClick();
+  elements(tree, e => e.type === "button" && e.props.children === "外部等待")[0].props.onClick();
   tree = component.render();
   assert.equal(elements(tree, e => e.type?.name === "ProjectWork" && e.props.planSection === "commitments").length, 1);
   // Switching back to milestones retains ProjectWork without losing state.

@@ -25155,9 +25155,7 @@
               "enum": [
                 "receive",
                 "verify",
-                "tasks",
-                "commitments",
-                "received"
+                "tasks"
               ],
               "type": "string",
               "title": "Queue"
@@ -29157,7 +29155,13 @@
                     "$ref": "#/components/schemas/ReportIssue"
                   },
                   {
+                    "$ref": "#/components/schemas/UpdateIssue"
+                  },
+                  {
                     "$ref": "#/components/schemas/CloseIssue"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ReopenIssue"
                   },
                   {
                     "$ref": "#/components/schemas/ConceptCost"
@@ -29167,7 +29171,9 @@
                   "propertyName": "kind",
                   "mapping": {
                     "issue": "#/components/schemas/ReportIssue",
+                    "update": "#/components/schemas/UpdateIssue",
                     "close": "#/components/schemas/CloseIssue",
+                    "reopen": "#/components/schemas/ReopenIssue",
                     "cost": "#/components/schemas/ConceptCost"
                   }
                 },
@@ -50374,294 +50380,6 @@
         }
       }
     },
-    "/v1/categories/{category_id}/products/{product_id}/project-work/fulfillment": {
-      "get": {
-        "summary": "Commitment Fulfillment",
-        "operationId": "commitment_fulfillment_v1_categories__category_id__products__product_id__project_work_fulfillment_get",
-        "parameters": [
-          {
-            "name": "product_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Product Id"
-            }
-          },
-          {
-            "name": "project_id",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Project Id"
-            }
-          },
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "422": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "405": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/categories/{category_id}/products/{product_id}/project-work/fulfillment/inputs": {
-      "post": {
-        "summary": "Commitment Fulfillment Inputs",
-        "operationId": "commitment_fulfillment_inputs_v1_categories__category_id__products__product_id__project_work_fulfillment_inputs_post",
-        "parameters": [
-          {
-            "name": "product_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Product Id"
-            }
-          },
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Command"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "422": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "405": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v1/categories/{category_id}/products/{product_id}/project-work/activity": {
       "get": {
         "summary": "Read Project Activity",
@@ -51127,7 +50845,7 @@
     "/v1/categories/{category_id}/products/{product_id}/project-work/status-cadence": {
       "get": {
         "summary": "Status Cadence",
-        "description": "P34-6/P65: the cadence timing and \"状态更新缺失\", for anyone who sees the project.",
+        "description": "P34-6/P65: the cadence timing and \"项目周报缺失\", for anyone who sees the project.",
         "operationId": "status_cadence_v1_categories__category_id__products__product_id__project_work_status_cadence_get",
         "parameters": [
           {
@@ -51722,294 +51440,6 @@
       "post": {
         "summary": "External Wait Inputs",
         "operationId": "external_wait_inputs_v1_categories__category_id__products__product_id__project_work_external_waits_inputs_post",
-        "parameters": [
-          {
-            "name": "product_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Product Id"
-            }
-          },
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Command"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "422": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "405": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/categories/{category_id}/products/{product_id}/project-work/risks": {
-      "get": {
-        "summary": "Project Risks",
-        "operationId": "project_risks_v1_categories__category_id__products__product_id__project_work_risks_get",
-        "parameters": [
-          {
-            "name": "product_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Product Id"
-            }
-          },
-          {
-            "name": "project_id",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Project Id"
-            }
-          },
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "422": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "405": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "统一错误码与具体原因",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PDOSFailure"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/categories/{category_id}/products/{product_id}/project-work/risks/inputs": {
-      "post": {
-        "summary": "Project Risk Inputs",
-        "operationId": "project_risk_inputs_v1_categories__category_id__products__product_id__project_work_risks_inputs_post",
         "parameters": [
           {
             "name": "product_id",
@@ -61671,6 +61101,17 @@
             "maxLength": 2000,
             "minLength": 1,
             "title": "Basis"
+          },
+          "includes_tax": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Includes Tax"
           }
         },
         "additionalProperties": false,
@@ -66151,6 +65592,40 @@
         "title": "RelationRef",
         "description": "冲突 / 重复 with another of the owner's own notes (替代 goes through the conflict choice)."
       },
+      "ReopenIssue": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "reopen",
+            "title": "Kind"
+          },
+          "request_key": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Key"
+          },
+          "issue_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Issue Id"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "request_key",
+          "issue_id",
+          "reason"
+        ],
+        "title": "ReopenIssue"
+      },
       "ReportIssue": {
         "properties": {
           "kind": {
@@ -66162,6 +65637,15 @@
             "type": "string",
             "format": "uuid",
             "title": "Request Key"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "issue",
+              "risk"
+            ],
+            "title": "Type",
+            "default": "issue"
           },
           "source": {
             "type": "string",
@@ -66181,6 +65665,22 @@
             "maxLength": 2000,
             "minLength": 1,
             "title": "Description"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Severity"
           },
           "assignee_id": {
             "anyOf": [
@@ -68981,6 +68481,87 @@
           "idempotency_key"
         ],
         "title": "Trigger"
+      },
+      "UpdateIssue": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "update",
+            "title": "Kind"
+          },
+          "request_key": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Key"
+          },
+          "issue_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Issue Id"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Severity"
+          },
+          "assignee_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee Id"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "request_key",
+          "issue_id"
+        ],
+        "title": "UpdateIssue",
+        "description": "Only the fields sent are changed; an explicit null clears one."
       },
       "UploadInput": {
         "properties": {

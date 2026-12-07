@@ -21,15 +21,22 @@ export const professionalViews = {
     ["verification", "验证准备"], ["professional", "验证请求与方法"], ["handoff", "交样与接收"],
     ["launch", "承诺与开测"], ["results", "结果与处置"], ["pilots", "试产"],
   ] },
-  issues: { title: "问题与变更", description: "从现象和原始依据出发，追踪原因、措施、专业决定与复验。", panels: [
-    ["project-issues", "项目问题"], ["quality", "验证问题与分诊"], ["followup", "原因与措施"], ["changes", "变更与实施"],
-  ] },
+  // P258: one issue list (问题、风险、质量问题); a quality issue opens its controlled handling
+  // (分诊、原因与措施) from the list instead of from tabs of its own.
+  issues: { title: "问题与变更", description: "问题、风险和质量问题在同一个列表里，变更单独跟进。", panels: [
+    ["project-issues", "问题"], ["changes", "变更"],
+  ], detailPanels: [["quality", "质量问题：分诊与围堵"], ["followup", "质量问题：原因与措施"]] },
   review: { title: "评审与交付", description: "核对版本、用途、例外与专业结论，完成办理。", panels: [
     ["packages", "发布与交付包"], ["exceptions", "例外与决定"], ["external", "外部移交"],
   ] },
   feedback: { title: "现场反馈", description: "保留现场现象和原始依据，跟进分诊与后续改进。", panels: [["field", "反馈"]] },
 } as const;
 export type ProfessionalView = keyof typeof professionalViews;
+/** Panels a view can open: its tabs plus any detail panels reached from a list (P258). */
+export function viewPanels(view: ProfessionalView): readonly (readonly [string, string])[] {
+  const definition = professionalViews[view];
+  return [...definition.panels, ...("detailPanels" in definition ? definition.detailPanels : [])];
+}
 export function isProfessionalView(view: ProjectViewId): view is ProfessionalView { return view in professionalViews; }
 
 export function projectWorkspaceHref(categoryId: string, productId: string, projectId: string, view: ProjectViewId, panel?: string) {

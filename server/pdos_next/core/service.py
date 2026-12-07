@@ -164,7 +164,6 @@ EVENTS = {
     "work.external_wait.record": "external_wait.recorded",
     "work.forecast.refresh": "forecast.refreshed",
     "supply.commitment.record": "supply.commitment_recorded",
-    "work.risk.followup.record": "risk.followup_recorded",
     "work.task.assign": "task.assigned",
     "work.task.accept": "task.accepted",
     "work.task.start": "task.started",

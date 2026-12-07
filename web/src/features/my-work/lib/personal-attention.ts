@@ -79,13 +79,16 @@ export function personalAttentionHref(value: PersonalAttentionItem) {
   if (value.target === "category") return `/?${new URLSearchParams({ area: "settings", settings: "frameworks", category: value.category.id })}`;
   if (!value.project) return null;
   // A task item opens that task's detail, not just the project; an external wait opens
-  // 计划 → 外部等待与风险.
+  // 计划 → 外部等待.
   const linkedTaskId = typeof value.details.task_id === "string" && uuid(value.details.task_id) ? value.details.task_id : null;
   const place: Record<string, string> =
     value.kind === "task" || value.kind.startsWith("task_") || value.kind === "my_task_due" || linkedTaskId
       ? { projectView: "tasks", task: linkedTaskId ?? value.source.id }
       : value.kind === "external_wait"
         ? { projectView: "plan", panel: "commitments" }
+        // P258: a G0 risk is followed up in the project issue list.
+        : value.kind === "project_risk"
+          ? { projectView: "issues", panel: "project-issues" }
         : value.kind === "supply_commitment_check"
           ? { projectView: "builds", panel: "supply" }
           // P252: the weekly prompt opens the status-update editor, already drafted from facts.

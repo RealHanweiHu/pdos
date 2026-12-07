@@ -47,7 +47,7 @@ test("access denial removes local private material and hides previous task and r
 test("scope disposal during actual inputs cancels the old preview continuation", async t => { const env = environment(t); await ready(env); await click(env, "开始任务"); await fill(env, "说明", "旧项目开始"); await click(env, "确认开工"); const old = env.pending("/inputs"), c = old.body; env.setProps({ projectId: id(99) }); await env.flush(); env.respond(old, { payload: c.payload, required_source_read_set: c.source_read_set, review: {} }); await env.flush(); assert.equal(env.calls.filter(v => v.route.endsWith("/commands/preview")).length, 0); assert.doesNotMatch(env.html(), /合成报告任务/); assert.ok(env.calls.some(call => call.body === undefined && call.route.includes(`project_id=${id(99)}`))); });
 test("time categories and named weekly statements retain their separate meaning", async t => { const env = environment(t); const value = view("accepted"); value.commitments = [{ id: id(40), revision: 1, task_id: id(6), promisor_id: scope.principalId, recipient_id: id(7), outcome_keys: ["report"], promised_at: null, original_timezone: "Asia/Shanghai", calendar_id: null, replaces: null, status: "current", created_at: at }]; value.updates = [{ id: id(41), revision: 1, actor_id: scope.principalId, fact_summary: "具名事实陈述", next_steps: "继续补齐资料", task_refs: [{ id: id(6), revision: 2 }], sources: [source], created_at: at, receipt_id: id(42) }]; await ready(env, value); for (const text of ["暂无可见日期", "查看项目计划", "具名事实陈述", "合成报告任务"]) assert.ok(env.html().includes(text), text); await click(env, "写周报"); assert.match(env.html(), /本期进展/); assert.ok(env.calls.every(c => c.body === undefined)); });
 
-function g0View(kind = "risk", state = null) {
+function g0View(kind = "task", state = null) {
   const value = view(state ?? "proposed"), linked = state !== null;
   value.tasks = linked ? value.tasks.map(task => ({ ...task, g0_open_item: { id: id(90), decision_id: id(91) }, sources: [] })) : [];
   value.g0_open_items = [{ id: id(90), decision_id: id(91), kind, title: "立项原安排事项", note: "核对原安排的目标", owner_id: scope.principalId, due_date: "2030-10-20", source: { kind: "question", id: id(94) }, task: linked ? { id: id(6), revision: 2, state } : null }];
@@ -69,7 +69,7 @@ test("U14: an executor chosen while creating carries into one assignment confirm
   const saved = env.calls.find(call => call.route.endsWith("/commands")); assert.ok(saved);
   env.respond(saved, { id: id(30), operation: "work.task.create", subject_id: id(6), subject_revision: 2, subject_type: "task" }); await env.flush();
   // The created task is read back, then 分派 is prepared for exactly that task and the chosen people.
-  const created = g0View("risk", "proposed");
+  const created = g0View("task", "proposed");
   for (let round = 0; round < 3; round += 1) { for (const call of env.calls.filter(call => !call.done && call.route.includes("/project-work?"))) env.respond(call, created); for (const call of env.calls.filter(call => !call.done && call.route.includes("/projects/"))) env.respond(call, { items: [{ id: scope.projectId, tasks: [] }] }); await env.flush(); }
   const assign = env.calls.find(call => !call.done && call.route.endsWith("/inputs")); assert.ok(assign, "assign inputs");
   assert.equal(assign.body.operation, "work.task.assign");
@@ -88,9 +88,12 @@ test("G0 continuation prefills an editable draft while outcomes require human in
   for (const field of ["assignee_id", "recipient_id", "promised_at", "actual_at"]) assert.equal(field in c.payload, false);
   env.respond(call, { payload: workSemantic(c.operation, c.payload), required_source_read_set: [], review: {} }); await env.flush(); assert.equal(env.calls.filter(call => call.route.endsWith("/commands/preview")).length, 0); assert.equal(env.calls.filter(call => call.route.endsWith("/commands")).length, 1);
 });
-test("an existing G0 link selects the same task and task completion preserves the independent risk", async t => {
-  const env = environment(t); await ready(env, g0View("risk", "completed")); assert.doesNotMatch(env.html(), /接续任务草稿/); assert.match(env.html(), /风险跟进状态待核对/); assert.match(env.html(), /关联任务成果验收与内部跟进均不代表规格满足、专业批准或放行/); await click(env, "选中关联任务");
+test("an existing G0 link selects the same task", async t => {
+  const env = environment(t); await ready(env, g0View("task", "completed")); assert.doesNotMatch(env.html(), /接续任务草稿/); await click(env, "选中关联任务");
   assert.match(env.html(), /合成报告任务/); assert.ok(env.calls.every(call => call.body === undefined)); const form = nodes(env.tree(), node => node.type === "fieldset")[0]; assert.equal(form.props.disabled, true);
+});
+test("P258: a G0 risk is not shown among the task page's G0 待办", async t => {
+  const env = environment(t); await ready(env, g0View("risk")); assert.doesNotMatch(env.html(), /立项原安排事项|接续任务草稿|立项评审留下的待办/);
 });
 test("a current G0 task assignment accepts its inherited fixed basis via inputs and preview", async t => {
   const env = environment(t); await ready(env, g0View("task", "proposed")); await click(env, "选中关联任务"); await fill(env, "任务执行人", scope.principalId); await fill(env, "说明", "分派原固定事项的同一任务"); await click(env, "确认分派");
@@ -104,7 +107,7 @@ test("G0 draft refresh never duplicates a newly linked task or automatically rep
   const restored = environment(t, store); await ready(restored, g0View("task", "proposed")); assert.ok(restored.calls.every(call => call.body === undefined)); assert.doesNotMatch(restored.html(), /接续任务草稿/); await click(restored, "重试提交"); assert.deepEqual(restored.calls.find(call => call.route.endsWith("/commands")).body, executed.body);
 });
 test("stale G0 draft links and G0 access denial cannot become a fresh duplicate task", async t => {
-  const env = environment(t); await ready(env, g0View()); await click(env, "接续任务草稿"); await fill(env, "说明", "保留的立项草稿"); await click(env, "刷新任务"); await ready(env, g0View("risk", "proposed"));
+  const env = environment(t); await ready(env, g0View()); await click(env, "接续任务草稿"); await fill(env, "说明", "保留的立项草稿"); await click(env, "刷新任务"); await ready(env, g0View("task", "proposed"));
   assert.doesNotMatch(env.html(), /接续任务草稿/); assert.match(env.html(), /本事项已有关联任务/); assert.equal(nodes(env.tree(), node => node.type === "fieldset")[0].props.disabled, true);
   await click(env, "刷新任务"); env.reject(env.pending("/project-work?"), Object.assign(new Error("立项当前项目失权"), { status: 403 })); await env.flush(); assert.equal(env.store.has(workStorageKey(scope)), false); assert.doesNotMatch(env.html(), /立项原安排事项|保留的立项草稿|核对原安排的目标/); assert.ok(env.calls.every(call => call.body === undefined));
 });
@@ -338,8 +341,8 @@ test("the task detail steps through the list as shown and feeds its records to t
 test("secondary project records open from 更多 in their own sheet instead of sitting under the list", async t => {
   const env = environment(t, new Map(), { view: "tasks" }); await ready(env, twoTasks());
   assert.doesNotMatch(env.html(), /<summary>风险跟进|<summary>周报记录|已开始任务的改派与合并/);
-  await more(env, "风险跟进"); assert.match(env.html(), /data-sheet="风险跟进"/); assert.equal(component(env, "ProjectRisks").length, 1);
-  nodes(env.tree(), node => node.props?.title === "风险跟进" && node.props?.onClose)[0].props.onClose(); await env.flush(); assert.doesNotMatch(env.html(), /data-sheet="风险跟进"/);
+  // P258: G0 risks are followed up in the project issue list, not from the task page.
+  assert.equal(nodes(env.tree(), node => node.props?.role === "menuitem" && words(node) === "风险跟进").length, 0);
   await more(env, "改派与合并"); assert.equal(component(env, "TaskChanges").length, 1);
   // P253 step 3: internal promise reviews are retired; the menu no longer offers them.
   assert.equal(component(env, "CommitmentFulfillment").length, 0);

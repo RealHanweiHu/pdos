@@ -2,7 +2,7 @@
 
 import { formatDay, formatMoment } from "@/lib/format-time";
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowClockwise, ArrowsLeftRight, CalendarBlank, CaretDown, CaretRight, CaretUp, CheckCircle, Circle, CircleHalf, ClipboardText, Columns, DotsThree, List, MagnifyingGlass, Notebook, PencilSimpleLine, Plus, ShieldWarning, Sparkle, X, XCircle } from "@phosphor-icons/react";
+import { ArrowClockwise, ArrowsLeftRight, CalendarBlank, CaretDown, CaretRight, CaretUp, CheckCircle, Circle, CircleHalf, ClipboardText, Columns, DotsThree, List, MagnifyingGlass, Notebook, PencilSimpleLine, Plus, Sparkle, X, XCircle } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { ListSkeleton } from "@/components/ui/list-states";
 import { OnboardingHint } from "@/features/my-work/getting-started";
@@ -17,7 +17,6 @@ import { ProjectCoordination } from "./project-coordination";
 import { WorkSourcePicker } from "./work-source-picker";
 import { TaskChanges } from "./task-changes";
 import { ExternalWaits } from "./external-waits";
-import { ProjectRisks } from "./project-risks";
 import { ExportButton } from "@/features/exports/export-button";
 import type { browserApi } from "@/lib/browser-api";
 import { ObjectComments, type ActivityEvent } from "./discussion-thread";
@@ -58,8 +57,8 @@ const dueInstant = (day?: string) => day && /^\d{4}-\d{2}-\d{2}$/.test(day) ? ne
 const overdue = (value: string | null | undefined, state: string) => { if (!value || ["completed", "cancelled"].includes(state)) return false; const at = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T23:59:59`).getTime() : Date.parse(value); return Number.isFinite(at) && at < Date.now(); };
 const resultWords: Record<string, string> = { present: "已提供", partial: "部分提供", missing: "尚缺" };
 const checkWords: Record<string, string> = { accepted: "验收通过", rejected: "不满足", unknown: "待核实" };
-type SidePanel = "changes" | "risks" | "updates";
-const panelTitles: Record<SidePanel, string> = { changes: "改派与合并", risks: "风险跟进", updates: "周报记录" };
+type SidePanel = "changes" | "updates";
+const panelTitles: Record<SidePanel, string> = { changes: "改派与合并", updates: "周报记录" };
 const timeLabel = (value: string) => formatMoment(value, { form: "long", empty: value });
 // After a return the earlier submission is the starting point, so only the gaps need filling.
 function draftFor(task?: WorkTask, operation?: WorkOperation): WorkDraft {
@@ -151,6 +150,8 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
   const task = data?.tasks.find(row => row.id === local.taskId), currentMember = data?.members.find(row => row.id === principalId), canWrite = currentMember?.can_write === true;
   const editable = hydrated && storageOk && !!data && !denied && !busy && !local.pending && !prepared && canWrite;
   let draftG0: unknown = null; try { draftG0 = local.draft.g0OpenItem ? JSON.parse(local.draft.g0OpenItem) : null; } catch { draftG0 = null; }
+  // P258: G0 risks are followed up in the project issue list; only G0 待办 stay here.
+  const g0Tasks = data?.g0_open_items?.filter(item => item.kind === "task") ?? [];
   const currentG0 = workG0Ref(draftG0) ? data?.g0_open_items?.find(item => item.id === draftG0.id && item.decision_id === draftG0.decision_id) : undefined;
   const existingG0Task = currentG0 ? currentG0.task ?? data?.tasks.find(item => item.g0_open_item?.id === currentG0.id && item.g0_open_item.decision_id === currentG0.decision_id) : null;
   const createG0Ready = !local.draft.g0OpenItem || (!!currentG0 && !existingG0Task);
@@ -656,7 +657,6 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
     {detailOpen && inspected && <DetailSheet title="任务详情" size="wide" onClose={() => inspectTask(null)}>{messages}{actionState}{taskDetail(inspected, "sheet", detailNav)}<ObjectComments key={inspected.id} api={api as typeof browserApi} scope={{ categoryId, productId, projectId }} subjectType="work_task" subjectId={inspected.id} onOpenRun={onOpenRun} events={activityEvents(inspected)} delegation={{ task: inspected, principalId, onDelegated: () => setAttempt(value => value + 1) }}/></DetailSheet>}
     {panel && data && !denied && <DetailSheet title={panelTitles[panel]} size={panel === "changes" ? "wide" : "default"} onClose={() => setPanel(null)}>
       {panel === "changes" && <TaskChanges api={api} scope={scope} data={data} disabled={!editable} onSaved={refreshAll}/>}
-      {panel === "risks" && <ProjectRisks api={api} scope={scope} readVersion={readVersion + attempt} onRefresh={refreshAll}/>}
       {panel === "updates" && updatesList}
     </DetailSheet>}
     {view !== "tasks" && <header className={styles.heading}><div><h2 className={view === "updates" || planSection ? "sr-only" : undefined}>{view === "plan" ? "协调与外部等待" : "项目任务"}</h2></div><div className={styles.actions}>{view === "all" && data && (<div className={styles.actions}>{!showEditor && Boolean(local.taskId || local.draft.title || local.draft.factSummary) && <Button size="sm" variant="ghost" onClick={() => setEditorOpen(true)}>继续编辑</Button>}<Button size="sm" variant="outline" disabled={!editable} onClick={() => select("work.task.create")}><Plus aria-hidden="true"/>新建任务</Button><Button size="sm" variant="outline" disabled={!editable} onClick={() => select("work.status_update.create")}><ClipboardText aria-hidden="true"/>写周报</Button></div>)}{view === "all" && <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => setAttempt(v => v + 1)}><ArrowClockwise aria-hidden="true"/>刷新任务</Button>}{view === "all" && <ExportButton exportUrl={exportHref("project", { categoryId, productId }, projectId)} label="导出 Excel"/>}</div></header>}
@@ -664,9 +664,9 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
     {!storageOk && hydrated && !(view !== "all" && showEditor) && <Button type="button" variant="outline" onClick={() => saveEvent(localRef.current)}>重试本机保存</Button>}
     {readError ? <p className={styles.error} role="alert">项目任务读取失败：{readError}。请刷新重试。</p> : !data ? <ListSkeleton label="正在读取本项目任务…" rows={4}/> : !denied && <>
 
-      {(view === "tasks" || view === "all") && data.g0_open_items !== undefined && data.g0_open_items.length > 0 && <details className={styles.g0Group}><summary>立项评审留下的事项 <span>{data.g0_open_items.length}</span></summary><section className={styles.panel} aria-label="立项决定留下的事项">{data.g0_open_items.length === 0 ? <p className={styles.note}>没有立项评审留下的事项。</p> : <div className={styles.cards}>{data.g0_open_items.map(item => {
+      {(view === "tasks" || view === "all") && g0Tasks.length > 0 && <details className={styles.g0Group}><summary>立项评审留下的待办 <span>{g0Tasks.length}</span></summary><section className={styles.panel} aria-label="立项决定留下的待办">{<div className={styles.cards}>{g0Tasks.map(item => {
         const linked = item.task ?? data.tasks.find(row => row.g0_open_item?.id === item.id && row.g0_open_item.decision_id === item.decision_id), readable = !!linked && data.tasks.some(row => row.id === linked.id);
-        return <article className={styles.g0Item} key={item.id} id={"openItem-" + item.id} tabIndex={-1}><header className={styles.heading}><h4>{item.title}</h4><span className={styles.badge}>{item.kind === "risk" ? "风险" : "待办"}</span></header>{item.note && <p>{item.note}</p>}<p className={styles.note}>原安排负责人 {name(item.owner_id)} · 原安排期限 <time dateTime={item.due_date}>{item.due_date}</time></p><p className={styles.note}>固定决定 {item.decision_id}</p>{linked ? <><p>已接续任务 · v{linked.revision} · {states[linked.state]}</p><Button type="button" size="sm" variant="outline" disabled={!editable || !readable} onClick={() => chooseG0Task(item)}>选中关联任务</Button>{!readable && <p className={styles.note}>关联任务当前不可读，请刷新或核对项目可见范围。</p>}</> : <Button type="button" size="sm" variant="outline" disabled={!editable} onClick={() => continueG0(item)}>接续任务草稿</Button>}{item.kind === "risk" && <p className={styles.risk}>{item.risk_followup?.state === "closed" ? "内部风险跟进已关闭" : item.risk_followup?.state === "open" ? "内部风险跟进中" : "风险跟进状态待核对"}；关联任务成果验收与内部跟进均不代表规格满足、专业批准或放行。</p>}<details className={styles.details}><summary>固定事项与原始来源</summary><p>事项 {item.id} · 决定 {item.decision_id}</p><p>{item.source.kind === "question" ? "原问题" : "原规格"} {item.source.id}</p>{linked && <p>关联任务 {linked.id}</p>}</details></article>;
+        return <article className={styles.g0Item} key={item.id} id={"openItem-" + item.id} tabIndex={-1}><header className={styles.heading}><h4>{item.title}</h4><span className={styles.badge}>待办</span></header>{item.note && <p>{item.note}</p>}<p className={styles.note}>原安排负责人 {name(item.owner_id)} · 原安排期限 <time dateTime={item.due_date}>{item.due_date}</time></p><p className={styles.note}>固定决定 {item.decision_id}</p>{linked ? <><p>已接续任务 · v{linked.revision} · {states[linked.state]}</p><Button type="button" size="sm" variant="outline" disabled={!editable || !readable} onClick={() => chooseG0Task(item)}>选中关联任务</Button>{!readable && <p className={styles.note}>关联任务当前不可读，请刷新或核对项目可见范围。</p>}</> : <Button type="button" size="sm" variant="outline" disabled={!editable} onClick={() => continueG0(item)}>接续任务草稿</Button>}<details className={styles.details}><summary>固定事项与原始来源</summary><p>事项 {item.id} · 决定 {item.decision_id}</p><p>{item.source.kind === "question" ? "原问题" : "原规格"} {item.source.id}</p>{linked && <p>关联任务 {linked.id}</p>}</details></article>;
       })}</div>}</section></details>}
       {(view === "tasks" || view === "all") && <section className={styles.taskPanel} aria-label="当前项目任务"><h3 className="sr-only">当前任务</h3>
         <OnboardingHint hintKey="project_tasks"/>
@@ -689,7 +689,6 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
                 {item(<ClipboardText size={14} aria-hidden="true"/>, "写周报", () => select("work.status_update.create"), !editable)}
                 <hr className={menuStyles.rule}/>
                 {hasChanges && item(<ArrowsLeftRight size={14} aria-hidden="true"/>, "改派与合并", () => setPanel("changes"))}
-                {item(<ShieldWarning size={14} aria-hidden="true"/>, "风险跟进", () => setPanel("risks"))}
                 {item(<Notebook size={14} aria-hidden="true"/>, "周报记录", () => setPanel("updates"))}
                 <hr className={menuStyles.rule}/>
                 {item(<ArrowClockwise size={14} aria-hidden="true"/>, "刷新任务", () => setAttempt(v => v + 1), busy)}
@@ -723,8 +722,7 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
       {(view === "plan" || view === "all") && planSection !== "commitments" && <ProjectCoordination data={data} principalId={principalId} disabled={!editable} onAction={select}/>}
       {view === "all" && showEditor && editor}
       {(view === "plan" || view === "all") && planSection !== "resources" && <><ExternalWaits api={api} scope={scope} tasks={data.tasks.filter(row => ["proposed", "assigned", "accepted", "in_progress"].includes(row.state)).map(row => ({ id: row.id, revision: row.revision, title: row.title }))} readVersion={readVersion + attempt} onRefresh={() => { setAttempt(value => value + 1); void onRefresh?.(); }}/>
-      <div className={styles.planBlock}><ProjectRisks api={api} scope={scope} readVersion={readVersion + attempt} onRefresh={() => { setAttempt(value => value + 1); void onRefresh?.(); }}/>
-      </div></>}
+</>}
       {view === "all" && <details className={styles.details}><summary>周报记录</summary>{updatesList}</details>}
     </>}
     {view !== "all" && showEditor && !denied ? <DetailSheet title={workOperationNames[local.operation]} onClose={() => { if (!busy) { setEditorOpen(false); onCloseEditor?.(); } }}>

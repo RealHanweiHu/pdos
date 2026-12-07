@@ -12,8 +12,6 @@ from sqlalchemy.engine import Engine
 from pdos_next.domain.my_work import attention as personal_attention
 from pdos_next.domain.my_work.attention_common import columns
 from pdos_next.domain.my_work.attention_project_risk import queries
-from pdos_next.domain.projects.risk.models import ProjectRiskFollowup, ProjectRiskFollowupCurrent
-from pdos_next.domain.projects.work.models import BINDING, SCOPE
 
 
 def sql(value):
@@ -58,9 +56,11 @@ def test_native_risk_query_is_read_only_and_metadata_only(ctx):
     )
     assert "FOR UPDATE" not in selected
     assert not re.search(r"\b(?:INSERT|UPDATE|DELETE|SECURITY DEFINER)\b", selected)
+    # Only the reassignment's assignee is read from an event body (P258).
+    assert selected.count(".body") == selected.count("risk_reassigned.body")
     assert all(
         field not in selected
-        for field in (".body", "source_basis", "proposal_decisions", "proposals", "originals")
+        for field in ("source_basis", "proposal_decisions", "proposals", "originals")
     )
     assert "work_task" not in selected
 
@@ -70,68 +70,50 @@ def test_risk_followup_does_not_claim_other_queues(ctx, queue):
     assert queries(ctx, queue) == ()
 
 
-def test_actual_project_binding_and_exact_current_are_required(ctx):
+def test_state_and_responsible_come_from_the_issue_list_events(ctx):
+    """P258: a G0 risk is an item of the project issue list; the latest close/reopen decides
+    whether it is open and the latest reassignment decides who follows it up."""
     (query,) = queries(ctx, "decide")
     selected = sql(query)
-    current, version = ProjectRiskFollowupCurrent.__tablename__, ProjectRiskFollowup.__tablename__
-    for field in SCOPE:
-        assert f"{current}.{field} = project_open_items.{field}" in selected
-    for field in BINDING:
-        assert f"{current}.{field} = {version}.{field}" in selected
-    for field in ("risk_id", "g0_decision_id", "revision", "state"):
-        assert f"{current}.{field} = {version}.{field}" in selected
-    assert f"{current}.version_id = {version}.id" in selected
-    assert f"{current}.g0_decision_id = project_open_items.g0_decision_id" in selected
-    assert f"{version}.g0_decision_id = project_open_items.g0_decision_id" in selected
     for field in ("tenant_id", "category_id", "product_id"):
         assert f"projects.{field} = project_open_items.{field}" in selected
     assert "projects.id = project_open_items.project_id" in selected
     assert "projects.g0_decision_id = project_open_items.g0_decision_id" in selected
-    assert f"{current}.owner_id = projects.owner_id" in selected
-    assert f"{current}.visibility = projects.visibility" in selected
+    assert "risk_event.open_item_id = project_open_items.id" in selected
+    assert "risk_event.kind IN ('close', 'reopen')" in selected
+    assert "ORDER BY risk_event.created_at DESC, risk_event.id DESC" in selected
+    assert "coalesce(" in selected and "!= 'close'" in selected
+    assert "risk_reassigned.kind = 'update'" in selected
+    assert "risk_reassigned.body ? 'assignee_id'" in selected
+    where = sql(query.whereclause)
+    assert "project_open_items.kind = 'risk'" in where
+    assert f"project_open_items.tenant_id = '{ctx.tenant_id}'" in where
+    assert f"= '{ctx.requester_id}'" in where
+    assert "project_risk_followup" not in selected
 
 
-def test_missing_or_mismatched_review_is_not_confused_with_initial_open(ctx):
-    selected = sql(queries(ctx)[0].whereclause)
-    current, version = ProjectRiskFollowupCurrent.__tablename__, ProjectRiskFollowup.__tablename__
-    assert f"{current}.id IS NULL" in selected and "NOT (EXISTS" in selected
-    assert "native_risk_any_current.tenant_id = project_open_items.tenant_id" in selected
-    assert "native_risk_any_current.risk_id = project_open_items.id" in selected
-    assert f"{current}.id IS NOT NULL" in selected
-    assert f"{version}.id IS NOT NULL" in selected
-    assert f"{current}.state = 'open'" in selected
-    assert "project_open_items.status = 'open'" in selected
-    assert "project_open_items.kind = 'risk'" in selected
-    assert f"project_open_items.owner_id = '{ctx.requester_id}'" in selected
-    assert f"project_open_items.tenant_id = '{ctx.tenant_id}'" in selected
-
-
-def test_key_and_responsibility_stay_on_native_risk_while_version_watermark_changes(ctx):
+def test_key_and_identity_stay_on_native_risk(ctx):
     query = queries(ctx)[0]
     key = sql(query.selected_columns.key)
     assert "'project_risk:'" in key and "project_open_items.id" in key
     assert "revision" not in key and "version_id" not in key
     assert "project_open_items.id" in sql(query.selected_columns.source_id)
-    assert "project_open_items.owner_id" in sql(query.selected_columns.responsible_id)
+    responsible = sql(query.selected_columns.responsible_id)
+    assert "project_open_items.owner_id" in responsible and "risk_reassigned" in responsible
     assert "projects.owner_id" in sql(query.selected_columns.owner_id)
     assert "projects.visibility" in sql(query.selected_columns.visibility)
-    version_id = sql(query.selected_columns.version_id)
-    assert "project_open_items.id" in version_id
-    assert f"{ProjectRiskFollowup.__tablename__}.id" in version_id
-    assert "ELSE" in version_id
-    recorded = sql(query.selected_columns.recorded_at)
-    assert "project_open_items.created_at" in recorded
-    assert f"{ProjectRiskFollowup.__tablename__}.created_at" in recorded
+    assert "project_open_items.id" in sql(query.selected_columns.version_id)
+    assert "project_open_items.created_at" in sql(query.selected_columns.recorded_at)
 
 
 def test_g0_date_is_not_promoted_to_personal_commitment_or_approval(ctx):
     query = queries(ctx)[0]
     assert "CAST(NULL AS TIMESTAMP WITH TIME ZONE)" in sql(query.selected_columns.due_at)
-    assert "g0_due_date" in sql(query.selected_columns.details)
-    assert "CAST(project_open_items.due_date AS VARCHAR)" in sql(query.selected_columns.details)
-    assert "decision_id" in sql(query.selected_columns.details)
-    assert "不构成个人承诺" in sql(query.selected_columns.reason)
-    assert "不作专业审批" in sql(query.selected_columns.reason)
+    details = sql(query.selected_columns.details)
+    assert "g0_due_date" in details and "'issues'" in details
+    assert "CAST(project_open_items.due_date AS VARCHAR)" in details
+    assert "decision_id" in details
+    assert "问题" in sql(query.selected_columns.reason)
     assert "g0_risk_followup" in sql(query.selected_columns.responsibility)
     assert "named_reviewer" not in sql(query)
 
@@ -151,10 +133,9 @@ def test_common_dto_keeps_native_identity_date_and_real_followup_watermark(ctx, 
     version = stable if revision is None else uuid4()
     at = datetime(2026, 10, 19, 9, tzinfo=UTC)
     details = {
-        "view": "work",
+        "view": "issues",
         "g0_due_date": "2026-10-21",
         "decision_id": str(uuid4()),
-        "internal_followup_only": True,
     }
     row = dict(
         tenant_id=ctx.tenant_id,
@@ -163,7 +144,7 @@ def test_common_dto_keeps_native_identity_date_and_real_followup_watermark(ctx, 
         key=f"project_risk:{stable}",
         kind="project_risk",
         title="Actual G0 risk",
-        reason="G0 原安排期限不构成个人承诺，内部跟进不作专业审批。",
+        reason="立项时定下的风险由你跟进；处理完在项目的“问题”里关闭。",
         state="open",
         target="project",
         responsibility="g0_risk_followup",

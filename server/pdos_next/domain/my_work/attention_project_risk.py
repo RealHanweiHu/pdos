@@ -1,38 +1,52 @@
-"""Native G0 risk follow-up responsibility, projected without business writes.
+"""Open G0 risks the reader now follows up, projected without business writes (P258).
 
-A linked task's progress is independent of this risk's follow-up state. The G0
-arrangement date remains a date; this reader never invents a promise or timezone.
+A G0 risk is one item of the project's issue list: its state and current assignee come from
+the list's own ``update``/``close``/``reopen`` events. A linked task's progress is independent
+of the risk's state. The G0 arrangement date remains a date; no promise or timezone is invented.
 """
 
-from sqlalchemy import String, and_, case, cast, func, literal, or_, select
+from sqlalchemy import String, and_, case, cast, exists, func, literal, or_, select
+from sqlalchemy.dialects.postgresql import UUID as PgUUID
 from sqlalchemy.orm import aliased
 
 from pdos_next.core import models as registered_models  # noqa: F401 -- ordinary native registry
 from pdos_next.core.models import Grant
 from pdos_next.domain.categories.preproject.models import ProjectOpenItem
 from pdos_next.domain.my_work.attention_common import columns
-from pdos_next.domain.projects.models import Project
-from pdos_next.domain.projects.risk.models import ProjectRiskFollowup, ProjectRiskFollowupCurrent
-from pdos_next.domain.projects.work.models import BINDING, SCOPE
+from pdos_next.domain.projects.models import Project, ProjectTrackingEntry
 
 
 def queries(ctx, queue=None, *, project=Project):
-    """Read this actual G0 follow-up person's open risks in the decide queue."""
+    """Read the open G0 risks this reader is responsible for, in the decide queue."""
     if queue is not None and queue != "decide":
         return ()
 
-    item, current, version = ProjectOpenItem, ProjectRiskFollowupCurrent, ProjectRiskFollowup
-    any_current = aliased(ProjectRiskFollowupCurrent, name="native_risk_any_current")
-    no_current = (
-        ~select(any_current.id)
-        .where(
-            any_current.tenant_id == item.tenant_id,
-            any_current.risk_id == item.id,
+    item = ProjectOpenItem
+    event = aliased(ProjectTrackingEntry, name="risk_event")
+    reassigned = aliased(ProjectTrackingEntry, name="risk_reassigned")
+
+    def latest(alias, *where):
+        return (
+            select(alias)
+            .where(alias.tenant_id == item.tenant_id, alias.open_item_id == item.id, *where)
+            .order_by(alias.created_at.desc(), alias.id.desc())
+            .limit(1)
         )
-        .exists()
+
+    last_state = (
+        latest(event, event.kind.in_(("close", "reopen")))
+        .with_only_columns(event.kind)
+        .scalar_subquery()
     )
-    initial = current.id.is_(None)
-    current_open = and_(current.id.is_not(None), version.id.is_not(None), current.state == "open")
+    with_assignee = (reassigned.kind == "update", reassigned.body.has_key("assignee_id"))
+    assignee = cast(
+        latest(reassigned, *with_assignee)
+        .with_only_columns(reassigned.body["assignee_id"].astext)
+        .scalar_subquery(),
+        PgUUID(as_uuid=True),
+    )
+    was_reassigned = exists(latest(reassigned, *with_assignee).with_only_columns(reassigned.id))
+    responsible = case((was_reassigned, assignee), else_=item.owner_id)
     query = (
         select(
             *columns(
@@ -41,30 +55,28 @@ def queries(ctx, queue=None, *, project=Project):
                 queue="decide",
                 tenant_id=item.tenant_id,
                 source_id=item.id,
-                version_id=case((initial, item.id), else_=version.id),
-                revision=version.revision,
+                version_id=item.id,
+                revision=None,
                 category_id=item.category_id,
                 product_id=item.product_id,
                 project_id=item.project_id,
                 owner_id=project.owner_id,
                 visibility=project.visibility,
-                recorded_at=case((initial, item.created_at), else_=version.created_at),
+                recorded_at=item.created_at,
                 title=item.title,
-                reason="你是立项安排的风险跟进人；原安排期限不构成个人承诺，内部跟进不作专业审批。",
-                state=case((initial, literal("open")), else_=version.state),
-                responsible_id=item.owner_id,
+                reason="立项时定下的风险由你跟进；处理完在项目的“问题”里关闭。",
+                state=literal("open"),
+                responsible_id=responsible,
                 responsibility="g0_risk_followup",
                 target="project",
                 due_at=None,
                 details=func.jsonb_build_object(
                     "view",
-                    "work",
+                    "issues",
                     "g0_due_date",
                     cast(item.due_date, String),
                     "decision_id",
                     cast(item.g0_decision_id, String),
-                    "internal_followup_only",
-                    True,
                 ),
                 blocked_code=case((Grant.can_write.is_(True), None), else_="READ_ONLY"),
                 blocked_message=case(
@@ -86,28 +98,6 @@ def queries(ctx, queue=None, *, project=Project):
             ),
         )
         .outerjoin(
-            current,
-            and_(
-                *(getattr(current, key) == getattr(item, key) for key in SCOPE),
-                current.owner_id == project.owner_id,
-                current.visibility == project.visibility,
-                current.risk_id == item.id,
-                current.g0_decision_id == item.g0_decision_id,
-            ),
-        )
-        .outerjoin(
-            version,
-            and_(
-                *(getattr(current, key) == getattr(version, key) for key in BINDING),
-                current.version_id == version.id,
-                current.risk_id == version.risk_id,
-                current.g0_decision_id == version.g0_decision_id,
-                current.revision == version.revision,
-                current.state == version.state,
-                version.g0_decision_id == item.g0_decision_id,
-            ),
-        )
-        .outerjoin(
             Grant,
             and_(
                 Grant.tenant_id == item.tenant_id,
@@ -122,9 +112,8 @@ def queries(ctx, queue=None, *, project=Project):
         .where(
             item.tenant_id == ctx.tenant_id,
             item.kind == "risk",
-            item.status == "open",
-            item.owner_id == ctx.requester_id,
-            or_(and_(initial, no_current), current_open),
+            responsible == ctx.requester_id,
+            func.coalesce(last_state, "reopen") != "close",
         )
     )
     return (query,)

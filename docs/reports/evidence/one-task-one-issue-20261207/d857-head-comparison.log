@@ -1,0 +1,484 @@
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+_ test_actual_operations_require_t1_and_stable_replay_has_one_receipt[build.configuration.actual.record] _
+
+setup = <isolated synthetic test scope>
+planned = {'source': 'f3369564-3234-45f2-984d-72c0b7db2689', 'definition': '778b0314-fce4-4aa8-bafe-7f2a5049d7ae', 'project': '5...-8225944af1c9', 'product_id': '9155a146-9b1d-4a40-94db-9e95881c5f72', 'operation': 'engineering.bom.revise', ...}, ...}
+actual = {'receipt': {'id': 'ca144d18-9d42-4e46-98a5-bd366e32b9ab', 'category_id': '709ef158-ed4e-4b65-a7d7-8225944af1c9', 'pro...3549e8', 'operation': 'build.configuration.actual.record', 'category_id': '709ef158-ed4e-4b65-a7d7-8225944af1c9', ...}}
+lot = {'receipt': {'id': 'c2281496-1fc5-453a-8c03-f67e77f1d0ca', 'category_id': '709ef158-ed4e-4b65-a7d7-8225944af1c9', 'pro...72-9557-bfdd7b8dbaf1', 'operation': 'build.output.record', 'category_id': '709ef158-ed4e-4b65-a7d7-8225944af1c9', ...}}
+operation = 'build.configuration.actual.record'
+
+    @pytest.mark.parametrize("operation", OPERATIONS)
+    def test_actual_operations_require_t1_and_stable_replay_has_one_receipt(
+        setup, planned, actual, lot, operation
+    ):
+        command = command_for(setup, planned, actual, lot, operation)
+        refused = post(setup, command)
+>       assert refused.status_code == 409 and refused.json()["code"] == "CONFIRMATION_REQUIRED"
+E       assert (200 == 409)
+E        +  where 200 = <Response [200 OK]>.status_code
+
+tests/builds/test_build_execution.py:507: AssertionError
+_ test_actual_operations_require_t1_and_stable_replay_has_one_receipt[build.output.record] _
+
+setup = <isolated synthetic test scope>
+planned = {'source': '1b2e978b-d06a-4b14-8349-243308c23d28', 'definition': '736e8396-af0f-49c4-a600-639fb8eab016', 'project': 'f...-352ef605055e', 'product_id': 'b4769bea-36cb-43ff-8a32-4bc6f975ea7a', 'operation': 'engineering.bom.revise', ...}, ...}
+actual = {'receipt': {'id': 'b919f116-8e5d-41f0-8d76-5102c685ea81', 'category_id': '5cba21d8-0395-43d0-ae9b-352ef605055e', 'pro...987468', 'operation': 'build.configuration.actual.record', 'category_id': '5cba21d8-0395-43d0-ae9b-352ef605055e', ...}}
+lot = {'receipt': {'id': '3a286f25-2652-49ce-9402-eff2976a72c3', 'category_id': '5cba21d8-0395-43d0-ae9b-352ef605055e', 'pro...1c-b681-c48b17a1a5ef', 'operation': 'build.output.record', 'category_id': '5cba21d8-0395-43d0-ae9b-352ef605055e', ...}}
+operation = 'build.output.record'
+
+    @pytest.mark.parametrize("operation", OPERATIONS)
+    def test_actual_operations_require_t1_and_stable_replay_has_one_receipt(
+        setup, planned, actual, lot, operation
+    ):
+        command = command_for(setup, planned, actual, lot, operation)
+        refused = post(setup, command)
+>       assert refused.status_code == 409 and refused.json()["code"] == "CONFIRMATION_REQUIRED"
+E       assert (200 == 409)
+E        +  where 200 = <Response [200 OK]>.status_code
+
+tests/builds/test_build_execution.py:507: AssertionError
+_ test_actual_operations_require_t1_and_stable_replay_has_one_receipt[build.sample.allocate] _
+
+setup = <isolated synthetic test scope>
+planned = {'source': '45a4dc9a-e878-47f1-aadd-e5c412be9430', 'definition': '25567988-6dd8-4673-a616-54fcb408db6c', 'project': '0...-daea90fb0e4d', 'product_id': '4b42406d-4b57-445c-b063-19aea35b7050', 'operation': 'engineering.bom.revise', ...}, ...}
+actual = {'receipt': {'id': '8fa9232f-8d60-4edc-a5bf-e855224020f9', 'category_id': 'b9eacf1b-78a2-4f48-9b58-daea90fb0e4d', 'pro...517b00', 'operation': 'build.configuration.actual.record', 'category_id': 'b9eacf1b-78a2-4f48-9b58-daea90fb0e4d', ...}}
+lot = {'receipt': {'id': '5b3d235b-42e9-42de-8e90-a2cedf31ba44', 'category_id': 'b9eacf1b-78a2-4f48-9b58-daea90fb0e4d', 'pro...b5-9336-79568c86bcad', 'operation': 'build.output.record', 'category_id': 'b9eacf1b-78a2-4f48-9b58-daea90fb0e4d', ...}}
+operation = 'build.sample.allocate'
+
+    @pytest.mark.parametrize("operation", OPERATIONS)
+    def test_actual_operations_require_t1_and_stable_replay_has_one_receipt(
+        setup, planned, actual, lot, operation
+    ):
+        command = command_for(setup, planned, actual, lot, operation)
+        refused = post(setup, command)
+>       assert refused.status_code == 409 and refused.json()["code"] == "CONFIRMATION_REQUIRED"
+E       assert (200 == 409)
+E        +  where 200 = <Response [200 OK]>.status_code
+
+tests/builds/test_build_execution.py:507: AssertionError
+_ test_t0_claim_and_link_whole_run_revert_is_one_named_confirmation_and_replay _
+
+work = <isolated synthetic test scope>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x160f798b0>
+
+    def test_t0_claim_and_link_whole_run_revert_is_one_named_confirmation_and_replay(work, monkeypatch):
+        evidence = ai_evidence_run(work, monkeypatch)
+        checked = revert_preview(work, evidence)
+        assert checked.status_code == 200, checked.text
+        command = checked.json()["command"]
+        proof_id = saved_proof(work, command)
+        assert {row["id"] for row in checked.json()["review"]["receipts"]} == {
+            evidence.claim["id"],
+            evidence.link["id"],
+        }
+        without_confirmation = deepcopy(command)
+        without_confirmation["payload"].pop("confirmation_token")
+        denied = post(work, without_confirmation)
+>       assert denied.status_code == 409 and denied.json()["code"] == "CONFIRMATION_REQUIRED"
+E       assert (200 == 409)
+E        +  where 200 = <Response [200 OK]>.status_code
+
+tests/categories/preproject/test_evidence_revert_pg.py:278: AssertionError
+________________ test_idle_timeout_absolute_expiry_and_sign_out ________________
+
+accounts = <isolated synthetic test scope>
+
+    def test_idle_timeout_absolute_expiry_and_sign_out(accounts):
+        account, password, headers = member(accounts)
+        token = headers["Authorization"][7:]
+        with Session(accounts.admin) as s, s.begin():
+            s.execute(
+                update(LoginSession)
+                .where(LoginSession.token_hash == digest(token))
+                .values(issued_at=now() - timedelta(minutes=5))
+            )
+>       assert accounts.client.get("/v1/session", headers=headers).status_code == 200
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/core/test_accounts_pg.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/httpx2/_client.py:1113: in get
+    return self.request(
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/starlette/testclient.py:463: in request
+    return super().request(
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/httpx2/_client.py:797: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/httpx2/_client.py:980: in send
+    response = self._send_handling_auth(
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/httpx2/_client.py:1008: in _send_handling_auth
+    response = self._send_handling_redirects(
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/httpx2/_client.py:1043: in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/httpx2/_client.py:1076: in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/starlette/testclient.py:360: in handle_request
+    raise exc
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/starlette/testclient.py:357: in handle_request
+    portal.call(self.app, scope, receive, send)
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/anyio/from_thread.py:340: in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Caskroom/miniforge/base/lib/python3.12/concurrent/futures/_base.py:456: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Caskroom/miniforge/base/lib/python3.12/concurrent/futures/_base.py:401: in __get_result
+    raise self._exception
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/anyio/from_thread.py:265: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/fastapi/applications.py:1215: in __call__
+    await super().__call__(scope, receive, send)
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/starlette/applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/starlette/middleware/errors.py:186: in __call__
+    raise exc
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/starlette/middleware/errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/fastapi/telemetry/_asgi.py:151: in __call__
+    await self.app(scope, receive, send)
+pdos_next/ops/metrics.py:109: in __call__
+    await self.app(scope, receive, observed)
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/starlette/routing.py:676: in __call__
+    await self.middleware_stack(scope, receive, send)
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/fastapi/routing.py:2786: in app
+    await route.handle(scope, receive, send)
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/fastapi/routing.py:1310: in handle
+    await super().handle(scope, receive, send)
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/starlette/routing.py:282: in handle
+    await self.app(scope, receive, send)
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/fastapi/routing.py:165: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/fastapi/routing.py:151: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/fastapi/routing.py:499: in app
+    solved_result = await solve_dependencies(
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/fastapi/dependencies/utils.py:676: in solve_dependencies
+    solved = await run_in_threadpool(call, **solved_result.values)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/starlette/concurrency.py:34: in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/anyio/to_thread.py:65: in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:2706: in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:1100: in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+pdos_next/api.py:404: in authenticated
+    login.tenant_id, login.principal_id, login.principal_id, category_id=category_id
+    ^^^^^^^^^^^^^^^
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/sqlalchemy/orm/attributes.py:575: in __get__
+    return self.impl.get(state, dict_)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/sqlalchemy/orm/attributes.py:1091: in get
+    value = self._fire_loader_callables(state, key, passive)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/sqlalchemy/orm/attributes.py:1121: in _fire_loader_callables
+    return state._load_expired(state, passive)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/sqlalchemy/orm/state.py:833: in _load_expired
+    self.manager.expired_attribute_loader(self, toload, passive)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+mapper = <Mapper at 0x10bc90920; LoginSession>
+state = <sqlalchemy.orm.state.InstanceState object at 0x16355ac90>
+attribute_names = {'expires_at', 'idle_timeout_seconds', 'issued_at', 'last_seen_at', 'origin', 'principal_id', ...}
+passive = symbol('PASSIVE_OFF')
+
+    def _load_scalar_attributes(mapper, state, attribute_names, passive):
+        """initiate a column-based attribute refresh operation."""
+    
+        # assert mapper is _state_mapper(state)
+        session = state.session
+        if not session:
+>           raise orm_exc.DetachedInstanceError(
+                "Instance %s is not bound to a Session; "
+                "attribute refresh operation cannot proceed" % (state_str(state))
+            )
+E           sqlalchemy.orm.exc.DetachedInstanceError: Instance <LoginSession at 0x1635c8e00> is not bound to a Session; attribute refresh operation cannot proceed (Background on this error at: https://sqlalche.me/e/21/bhk3)
+
+/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/sqlalchemy/orm/loading.py:1633: DetachedInstanceError
+_ test_gateway_turn_emits_live_replay_and_error_spans_without_leaking_secrets __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1635cb4d0>
+
+    def test_gateway_turn_emits_live_replay_and_error_spans_without_leaking_secrets(monkeypatch):
+        turn_result = ModelTurn(
+            text="结论：已核对完成。",
+            calls=(),
+            usage=ProviderUsage(input_tokens=12000, output_tokens=300, cache_read_tokens=9600),
+            request_id="req-1",
+            timing={"streamed": True, "headers_ms": 120.0, "first_output_ms": 280.5, "total_ms": 980.0},
+        )
+        gw, scope = _gateway_fixture(monkeypatch, _FakeClient(turn_result))
+        messages = [{"role": "user", "content": json.dumps({"goal": "查气密标准", "context": {}})}]
+        with capture_traces() as recorder:
+            with registered_graph_context("xiaopai"):
+>               gw.turn(scope, system="System prefix", messages=messages, tools=[], output_schema=None)
+
+tests/ops/test_tracing.py:276: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+pdos_next/agent/governance/gateway.py:238: in turn
+    return self._turn(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <pdos_next.agent.governance.gateway.AgentGateway object at 0x163376120>
+scope = namespace(run_id=UUID('fea26380-e6b6-4dfc-9a72-7e5d910a259a'), tenant_id=UUID('6fb64c08-2bbf-47c9-8fa7-a429f5a555cc'),...8a1e9fa'), writer_id=UUID('a51fe1e3-2b75-4dd9-b1ef-7f74b08b4835'), isolation='main', cancel_epoch=0, daily_reply=False)
+system = 'System prefix'
+messages = [{'role': 'user', 'content': '{"goal": "\\u67e5\\u6c14\\u5bc6\\u6807\\u51c6", "context": {}}'}]
+tools = [], output_schema = None, emit = None, loaded_skills = ()
+prompt_identity = None
+active_span = <pdos_next.ops.tracing.SpanHandle object at 0x1635ca3c0>
+
+    def _turn(
+        self, scope, *, system, messages, tools, output_schema, emit=None, loaded_skills=(),
+        prompt_identity=None, active_span=None,
+    ):
+        if not in_registered_agent_graph():
+            raise DomainError("FORBIDDEN_SCOPE", "模型只能由登记的小Pai执行图调用。")
+        from pdos_next.agent.kernel import daily_reply
+        from pdos_next.domain.automations.runtime import guard_tool
+    
+        if output_schema == daily_reply.SCHEMA or scope.daily_reply:
+            with self.store.transaction(scope) as (_, bound):
+                if (not scope.daily_reply or scope.isolation != "main"
+                        or bound.versions.get("reply_profile") != daily_reply.PROFILE
+                        or system != daily_reply.SYSTEM or prompt_identity != daily_reply.IDENTITY
+                        or output_schema != daily_reply.SCHEMA or tools or loaded_skills
+                        or messages != [{"role": "user", "content": bound.goal}]):
+                    raise DomainError("FORBIDDEN_SCOPE", "日常正文只能读取本轮独立问题。")
+        guard_tool(self.store, scope, "model")
+        self.store.current(scope)
+        from pdos_next.agent.domain_bindings.proposal_context import check
+    
+        check(self.store, scope)
+        if self.context_guard is not None:
+            self.context_guard(scope)
+        source_categories = self.data_categories_for(scope) if self.data_categories_for else None
+        route = self.route_for(scope)
+        if route is None:
+            raise DomainError("SOURCE_UNAVAILABLE", "当前模型未配置，AI 暂不可用。")
+        if active_span is not None:
+            active_span.set_attributes({
+                "pdos.model": route.model,
+                "pdos.model_version": route.version,
+                "pdos.protocol": route.protocol,
+            })
+        provider_key = self.provider_for(scope, route)
+        if not isinstance(provider_key, str) or not provider_key:
+            raise DomainError("SOURCE_UNAVAILABLE", "当前服务商身份未登记。")
+        if not isinstance(system, str) or any(
+            not isinstance(message, dict) or not isinstance(message.get("content", ""), str)
+            for message in messages
+        ):
+            raise DomainError("VALIDATION_FAILED", "当前费用资格只覆盖纯文本模型请求。")
+        from pdos_next.core.service import digest
+    
+        if route.evaluated_contract is not None and route.evaluated_contract != (
+            digest(system), digest(tools), digest(output_schema)
+        ):
+            raise DomainError("VERSION_CONFLICT", "实际子任务提示、工具或结构与同题评测不一致。")
+        if prompt_identity is not None and (
+            not isinstance(prompt_identity, dict)
+            or set(prompt_identity) != {"key", "version", "content_digest", "system_digest"}
+            or any(not isinstance(prompt_identity.get(key), str) or not prompt_identity[key]
+                   for key in ("key", "version", "content_digest", "system_digest"))
+            or prompt_identity["system_digest"] != digest(system)
+        ):
+            raise DomainError("VERSION_CONFLICT", "提示词版本身份与实际前缀不一致。")
+    
+        from pdos_next.agent.kernel.context_budget import resolve
+        from pdos_next.agent.session.context_admission import fit_messages
+    
+        calibration, floor, meter = self._admission(
+            scope, route, digest([
+                system, messages, tools, output_schema, route.digest, scope.isolation,
+            ]),
+        )
+        # D660: fixed once from the arriving messages; every measure below shares it.
+        calibration = resolve(route, system, tools, messages, output_schema,
+                              calibration=calibration, floor=floor,
+                              loaded_skills=loaded_skills, **meter)
+    
+        try:
+            if self.context_admitter is not None:
+                messages, context_budget = self.context_admitter(
+                    scope, route=route, system=system, tools=tools, messages=messages,
+                    output_schema=output_schema, loaded_skills=loaded_skills,
+                    calibration=calibration, floor=floor,
+                )
+            else:
+                messages, context_budget = fit_messages(
+                    route, system, tools, messages, output_schema,
+                    calibration=calibration, floor=floor, loaded_skills=loaded_skills,
+                )
+        except DomainError as error:
+            if error.reason == "CONTEXT_INCOMPLETE":
+                self.store.emit(scope, {"type": "context_incomplete", **error.detail})
+            raise
+        # Message layout 2 changes only what is sent; graph state, admission and the
+        # snapshots keep the admitted messages (see .wire_layout).
+        from pdos_next.agent.kernel.wire_layout import arrange
+    
+        wire_messages = arrange(
+            messages, version=(prompt_identity or {}).get("version"),
+            isolation=scope.isolation, skills=loaded_skills,
+        )
+        request = {
+            "system": system,
+            "messages": wire_messages,
+            "tools": tools,
+            "output_schema": output_schema,
+            "route": route.digest,
+            "provider_key": provider_key,
+        }
+        replay_only = False
+        with self.store.transaction(scope, lock=True) as (session, run):
+            for binding in loaded_skills:
+                validate_skill_load(session, scope, binding)
+            prior = model_facts(run.versions, scope.isolation)
+            prior_model = prior.get("model_version")
+            prior_route = prior.get("model_route_digest")
+            prior_provider = prior.get("provider_key")
+            if (
+                prior_model is not None
+                and prior_model != route.version
+                or prior_route is not None
+                and prior_route != route.digest
+                or prior_provider is not None
+                and prior_provider != provider_key
+            ):
+                raise DomainError("VERSION_CONFLICT", "原运行的模型版本不能静默替换。")
+            from pdos_next.core.service import digest
+    
+            tool_digests = run.versions.get("tool_definitions", {})
+            prompt_digests = run.versions.get("prompt_prefixes", {})
+            prompt_identities = run.versions.get("prompt_identities", {})
+            record_prompt_identity = prompt_identity is not None and (
+                scope.isolation in prompt_identities or scope.isolation not in prompt_digests
+            )
+            if (
+                prompt_identity is not None
+                and prompt_identities.get(scope.isolation, prompt_identity) != prompt_identity
+            ):
+                raise DomainError("VERSION_CONFLICT", "原运行的提示词版本不能静默替换。")
+            if prompt_digests.get(scope.isolation, digest(system)) != digest(system):
+                raise DomainError("VERSION_CONFLICT", "原运行的提示前缀不能静默替换。")
+            # The disclosure may grow when a skill loads, and only that way: the
+            # chain keeps every earlier, narrower list verifiable (see .disclosure).
+            chain = record_disclosure(
+                run.versions,
+                scope.isolation,
+                [item["name"] for item in tools],
+                digest(tools),
+            )
+            facts = {"model_version": route.version, "model_route_digest": route.digest,
+                     "provider_key": provider_key}
+            if (scope.isolation == "main" and run.versions.get("subtask_routing") == 1
+                    and route.configuration_digest):
+                facts["main_configuration_digest"] = route.configuration_digest
+            if separate_model(run.versions, scope.isolation):
+                facts = {"subtask_models": {**run.versions.get("subtask_models", {}),
+                                            scope.isolation: facts}}
+            run.versions = {
+                **run.versions, **facts,
+                "tool_definitions": {**tool_digests, scope.isolation: digest(tools)},
+                "prompt_prefixes": {**prompt_digests, scope.isolation: digest(system)},
+                **({"prompt_identities": {
+                    **prompt_identities, scope.isolation: prompt_identity,
+                }} if record_prompt_identity else {}),
+                CHAIN_KEY: chain,
+                **({"budget_policy": route.budget_policy}
+                   if route.budget_policy != "enforced" else {}),
+            }
+            binding = ModelBinding(
+                model_version=route.version, model_route_digest=route.digest,
+                tool_definitions_digest=digest(tools), prompt_digest=digest(system),
+                isolation=scope.isolation, cancel_epoch=scope.cancel_epoch,
+                loaded_skills=tuple(loaded_skills),
+            ).model_dump(mode="json")
+            request["execution_binding"] = binding
+            decision = egress(session, scope, provider_key, data_categories=source_categories)
+            cache_allowed = getattr(decision, "prompt_cache_allowed", False) is True
+            active_tier = capability_tier(run.versions, scope.isolation)
+            active_categories = tuple(
+>               sorted(source_categories if source_categories is not None else run.data_categories)
+                                                                               ^^^^^^^^^^^^^^^^^^^
+            )
+E           AttributeError: 'types.SimpleNamespace' object has no attribute 'data_categories'
+
+pdos_next/agent/governance/gateway.py:435: AttributeError
+__ test_expired_followup_proof_has_bound_no_saved_repreview_and_saved_replay ___
+
+followup_work = namespace(setup=<isolated synthetic test scope>, config={'source': '7724d532-6fb2-4501-83b3-f4676dd818b3', 'project': ...itions='23 C, dry', resource_fact_id=UUID('f44b099c-8375-4cfc-be09-922796a391aa'), expected_resource_fact_revision=1)))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x161e474a0>
+
+    def test_expired_followup_proof_has_bound_no_saved_repreview_and_saved_replay(
+        followup_work, monkeypatch
+    ):
+        work = followup_work
+        accepted(work.quality, root_command(work))
+        before = fixed_issue(work)
+        original = prepared(work, complete_command(work))
+        original_proof = _proof(work, original)
+        assert original_proof.consumed is False
+        baseline = _counts(work)
+        deadline = original_proof.expires_at + timedelta(microseconds=1)
+    
+        # Do not UPDATE expires_at (the database forbids changing proof material),
+        # mock the source/SQL clock, or waive any professional/lifecycle check.
+        with monkeypatch.context() as expiry:
+            expiry.setattr(common, "now", lambda: deadline)
+            expiry.setattr(host, "now", lambda: deadline)
+            expired = post(work.quality, original)
+>           assert expired.status_code == 409, expired.text
+E           AssertionError: {"code":"FORBIDDEN_SCOPE","message":"当前身份没有这个品类的操作权限。","detail":{"reason":"FORBIDDEN_SCOPE"}}
+E           assert 403 == 409
+E            +  where 403 = <Response [403 Forbidden]>.status_code
+
+tests/quality/followup_root/test_expired_recovery.py:103: AssertionError
+_ test_t1_records_unknowns_and_real_reference_samples_without_quality_authority _
+
+setup = <isolated synthetic test scope>
+verification_work = {'source': '8820b809-ca57-437a-b2e0-fa9b5c73a237', 'definition': '643e2d83-67ae-4f19-b5a5-8ff02c6192fe', 'project': 'b...-ad105350645d', 'product_id': 'e0714c1c-5afa-4976-86ed-3f7da6b7b50f', 'operation': 'engineering.bom.revise', ...}, ...}
+
+    def test_t1_records_unknowns_and_real_reference_samples_without_quality_authority(
+        setup, verification_work
+    ):
+        work = verification_work
+        request = command(setup, work)
+        refused = post(setup, request)
+>       assert refused.json()["code"] == "CONFIRMATION_REQUIRED", refused.text
+               ^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'code'
+
+tests/verification/test_verification_execution.py:215: KeyError
+=========================== short test summary info ============================
+FAILED tests/builds/test_build_execution.py::test_actual_operations_require_t1_and_stable_replay_has_one_receipt[build.configuration.actual.record]
+FAILED tests/builds/test_build_execution.py::test_actual_operations_require_t1_and_stable_replay_has_one_receipt[build.output.record]
+FAILED tests/builds/test_build_execution.py::test_actual_operations_require_t1_and_stable_replay_has_one_receipt[build.sample.allocate]
+FAILED tests/categories/preproject/test_evidence_revert_pg.py::test_t0_claim_and_link_whole_run_revert_is_one_named_confirmation_and_replay
+FAILED tests/core/test_accounts_pg.py::test_idle_timeout_absolute_expiry_and_sign_out
+FAILED tests/ops/test_tracing.py::test_gateway_turn_emits_live_replay_and_error_spans_without_leaking_secrets
+FAILED tests/quality/followup_root/test_expired_recovery.py::test_expired_followup_proof_has_bound_no_saved_repreview_and_saved_replay
+FAILED tests/verification/test_verification_execution.py::test_t1_records_unknowns_and_real_reference_samples_without_quality_authority
+8 failed in 74.20s (0:01:14)

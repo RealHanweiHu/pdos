@@ -226,12 +226,12 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
           </div>}
         </Block>
 
-        <Block title="风险与问题">
+        <Block title="风险与问题" tail={<button type="button" className={own.propLink} onClick={() => onOpen("issues", "project-issues")}>查看全部问题<ArrowRight size={11} aria-hidden="true"/></button>}>
           {(() => {
             const issues = data.risks.issues;
             const groups = [
-              data.risks.risks.length > 0 && <div key="risks"><h3>开放风险</h3><ul>{data.risks.risks.map(r => <li key={r.id}>{r.title}<small>{who(r.responsible, principalId, r.responsible?.id)}{r.due_date ? ` · 期限 ${dateText(r.due_date)}` : ""}{r.state === "unknown" ? " · 状态待核对" : ""}</small></li>)}</ul></div>,
-              !available(issues) ? <div key="issues"><h3>未关闭问题</h3><p className={own.muted}>{issues.reason}</p></div> : issues.length > 0 && <div key="issues"><h3>未关闭问题</h3><ul>{issues.map(i => <li key={i.id}>{i.title}<small>{i.risk ? `风险 ${i.risk_label}` : "项目问题"} · {who(i.owner, principalId, i.owner?.id)}</small></li>)}</ul></div>,
+              data.risks.risks.length > 0 && <div key="risks"><h3>开放风险</h3><ul>{data.risks.risks.map(r => <li key={r.id}>{r.title}<small>{r.severity ? `${({ high: "高", medium: "中", low: "低" } as Record<string, string>)[r.severity] ?? r.severity} · ` : ""}{who(r.responsible, principalId, r.responsible?.id)}{r.due_date ? ` · 期限 ${dateText(r.due_date)}` : ""}{r.state === "unknown" ? " · 状态待核对" : ""}</small></li>)}</ul></div>,
+              !available(issues) ? <div key="issues"><h3>未关闭问题</h3><p className={own.muted}>{issues.reason}</p></div> : issues.length > 0 && <div key="issues"><h3>未关闭问题</h3><ul>{issues.map(i => <li key={i.id}>{i.title}<small>{i.type_label ?? "问题"}{i.risk ? ` · ${i.risk_label}` : ""} · {who(i.owner, principalId, i.owner?.id)}</small></li>)}</ul></div>,
               data.risks.overdue_waits.length > 0 && <div key="waits"><h3>超期外部等待</h3><ul>{data.risks.overdue_waits.map(w => <li key={w.id}>{w.title}{w.blocking && <b className={own.kind} data-kind="blocked">阻塞</b>}<small>{w.target} · {who(w.responsible, principalId, w.responsible?.id)}{w.reason ? ` · ${w.reason}` : ""}</small></li>)}</ul></div>,
               data.risks.due_soon.length > 0 && <div key="due"><h3>未来 {data.risks.window_days} 天到期</h3><ul>{data.risks.due_soon.map(d => <li key={`${d.kind}:${d.id}`}>{d.title}<small>{d.kind === "commitment" ? "承诺" : "立项评审待办"} · {dateText(d.due_at)} · {who(d.responsible, principalId, d.responsible?.id)}</small></li>)}</ul></div>,
             ].filter(Boolean);
