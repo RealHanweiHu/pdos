@@ -26,7 +26,7 @@ from tests.agent.kernel.test_run_continuation import start
 from tests.categories.preproject.test_g0 import post, request
 from tests.originals.test_original_security import parsed, security_work, uploaded
 
-PREFIX = "品类知识 · boundary"
+PREFIX = "品类资料 · boundary"
 
 
 def knowledge(setup, number, *, ref=None, supersedes=None):

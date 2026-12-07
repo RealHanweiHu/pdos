@@ -7,7 +7,7 @@ export type KnowledgeLibraryProduct = Record<string, unknown> & { id: string; ca
 
 const text = (value: unknown): value is string => typeof value === "string" && !!value.trim();
 const revision = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value > 0;
-function invalid(): never { throw new Error("本品类知识或所选型号的内容没有读全，请重新读取。"); }
+function invalid(): never { throw new Error("本品类的经验与规则或所选型号的内容没有读全，请重新读取。"); }
 function categoryRoot(scope: KnowledgeLibraryScope): string {
   if (!workRecord(scope) || Object.keys(scope).some(key => !["categoryId", "principalId", "productId"].includes(key))
     || !workUuid(scope.categoryId) || !workUuid(scope.principalId) || !(scope.productId === null || workUuid(scope.productId))) invalid();

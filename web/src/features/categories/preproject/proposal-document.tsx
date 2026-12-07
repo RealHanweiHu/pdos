@@ -49,7 +49,7 @@ type Assignment = { kind: string; owner_id: string; due_date: string };
 
 const statuses: Record<string, string> = { draft: "草稿", returned: "退回修改", in_review: "评审中", approved: "已立项", rejected: "不立项", withdrawn: "已撤回" };
 const decisionNames: Record<string, string> = { approved: "批准立项", returned: "退回修改", rejected: "不立项" };
-const sourceTypeNames: Record<string, string> = { artifact: "原文材料", original: "原件", snapshot: "网页快照", knowledge: "品类知识", claim: "事实陈述", human: "本人说明", definition: "产品定义", parameter: "参数字典" };
+const sourceTypeNames: Record<string, string> = { artifact: "原文材料", original: "原件", snapshot: "网页快照", knowledge: "品类资料", claim: "事实陈述", human: "本人说明", definition: "产品定义", parameter: "参数字典" };
 const entryNames: Record<string, string> = { customer_request: "客户需求", new_product: "自主新品", derivative: "派生迭代" };
 
 const variantNames: Record<string, string> = { customer: "客户变体", region: "地区变体", configuration: "配置变体" };

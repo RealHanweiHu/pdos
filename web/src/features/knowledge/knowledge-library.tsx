@@ -330,10 +330,10 @@ function ScopedKnowledgeLibrary({
       });
   };
   return (
-    <section className={styles.library} aria-label="知识库">
+    <section className={styles.library} aria-label="经验与规则">
       <header className={styles.heading}>
         <div>
-          <h1>知识库</h1>
+          <h1>经验与规则</h1>
           <p>
             {categoryName} ·{" "}
             {productId === null
@@ -343,7 +343,7 @@ function ScopedKnowledgeLibrary({
         </div>
         <div className={styles.actions}>
           <Button type="button" size="sm" variant="outline" onClick={refresh}>
-            刷新知识资料
+            刷新经验与规则
           </Button>
           {scopeReady && data && !manager && (
             <Button
@@ -359,9 +359,9 @@ function ScopedKnowledgeLibrary({
       </header>
       <div className={styles.toolbar}>
         <label>
-          知识范围
+          查看范围
           <select
-            aria-label="知识读取范围"
+            aria-label="经验与规则读取范围"
             value={productId ?? ""}
             disabled={!products}
             onChange={(event) => {
@@ -403,7 +403,7 @@ function ScopedKnowledgeLibrary({
             {productsState?.error
               ? `所选型号无法重验：${productsState.error}`
               : products
-                ? "所选型号已不在本次可读列表中，旧知识资料已隐藏。"
+                ? "所选型号已不在本次可读列表中，之前读到的内容已隐藏。"
                 : "正在重新核对所选型号，旧候选与规则已隐藏。"}
           </p>
           <Button
@@ -420,9 +420,9 @@ function ScopedKnowledgeLibrary({
         </div>
       ) : error ? (
         <div className={styles.notice} role="alert">
-          <p>知识资料暂不可读：{error}</p>
+          <p>经验与规则暂不可读：{error}</p>
           <Button type="button" size="xs" variant="outline" onClick={refresh}>
-            重新读取知识资料
+            重新读取经验与规则
           </Button>
         </div>
       ) : !data ? (
@@ -430,7 +430,7 @@ function ScopedKnowledgeLibrary({
           正在读取{productId === null ? "品类候选" : "所选型号候选与规则"}…
         </p>
       ) : manager ? (
-        <section className={styles.reading} aria-label="已选型号知识办理">
+        <section className={styles.reading} aria-label="已选型号的经验与规则">
           <div className={styles.actions}>
             <Button
               type="button"
@@ -438,7 +438,7 @@ function ScopedKnowledgeLibrary({
               variant="outline"
               onClick={() => setWorkbench(null)}
             >
-              返回知识目录
+              返回经验与规则
             </Button>
           </div>
           <p className={styles.context}>
@@ -462,9 +462,9 @@ function ScopedKnowledgeLibrary({
         <>
           <div className={styles.filters}>
             <label>
-              搜索知识
+              搜索经验与规则
               <input
-                aria-label="查询本次知识"
+                aria-label="查询本次经验与规则"
                 value={query}
                 maxLength={160}
                 onChange={(event) =>
@@ -473,7 +473,7 @@ function ScopedKnowledgeLibrary({
                 placeholder="标题、经验、规则或用途"
               />
             </label>
-            <div className={styles.statusTabs} role="group" aria-label="知识状态">
+            <div className={styles.statusTabs} role="group" aria-label="经验与规则状态">
               {([['all','全部'],['rule','已发布'],['candidate','候选'],['inactive','待重核与失效']] as const).map(([value,label]) => <button type="button" key={value} aria-pressed={kind === value} onClick={() => changeFilter({kind:value})}>{label}</button>)}
             </div>
           </div>
@@ -487,7 +487,7 @@ function ScopedKnowledgeLibrary({
             <div
               className={styles.scroll}
               role="region"
-              aria-label="本次知识候选与规则"
+              aria-label="本次经验候选与规则"
               tabIndex={0}
             >
               <table className={styles.table}>
@@ -581,12 +581,12 @@ function ScopedKnowledgeLibrary({
           ) : (
             <p className={styles.notice}>
               {entries.length
-                ? "本次返回内容没有匹配项，不代表其他知识不存在。"
-                : "这次没有读到候选或规则；这不代表整个品类或其他型号没有知识。"}
+                ? "本次返回内容没有匹配项，不代表其他经验或规则不存在。"
+                : "这次没有读到候选或规则；这不代表整个品类或其他型号没有经验或规则。"}
             </p>
           )}
           {selected && (
-            <section className={styles.selected} aria-label="已选知识详情">
+            <section className={styles.selected} aria-label="已选经验或规则详情">
               <header className={styles.detailHeading}>
                 <h2>
                   {selected.kind === "candidate"
@@ -599,7 +599,7 @@ function ScopedKnowledgeLibrary({
                   variant="outline"
                   onClick={() => setSelection(null)}
                 >
-                  收起知识详情
+                  收起详情
                 </Button>
               </header>
               {selected.kind === "candidate" ? (
@@ -867,7 +867,7 @@ function History({ values }: { values: KnowledgeHistory[] }) {
       <div
         className={styles.scroll}
         role="region"
-        aria-label="知识版本历史"
+        aria-label="版本历史"
         tabIndex={0}
       >
         <table className={styles.table}>

@@ -44,7 +44,7 @@ const button = (env, label) => elements(env.tree(), node => (node.props?.childre
 async function click(env, label, commit = true) { const node = button(env, label); assert.ok(node, label); assert.ok(!node.props.disabled, label); node.props.onClick(); env.render(commit); await env.flush(); }
 async function change(env, label, value, commit = true) { const node = elements(env.tree(), node => node.props?.["aria-label"] === label && typeof node.props.onChange === "function")[0]; assert.ok(node, label); node.props.onChange({ target: { value } }); env.render(commit); await env.flush(); }
 async function ready(env, value = categoryView(), returnedProducts = products(env.props())) { const options = env.calls.findLast(call => !call.done && call.route.endsWith("/products")); if (options) { env.respond(options, returnedProducts); await env.flush(); } env.respond(env.pending(), value); await env.flush(); }
-async function chooseModel(env, n = 4, value = modelView()) { await change(env, "知识读取范围", id(n)); env.respond(env.pending(), value); await env.flush(); }
+async function chooseModel(env, n = 4, value = modelView()) { await change(env, "经验与规则读取范围", id(n)); env.respond(env.pending(), value); await env.flush(); }
 const hasBody = env => /aria-label="经验候选正文|aria-label="固定配置规则正文/.test(env.html());
 const hasManager = env => /既有知识工作台替身/.test(env.html());
 
@@ -61,15 +61,15 @@ test("category editing explicitly mounts a nil-product form with the actual cate
   assert.equal(manager.props["data-project"], "null");
   assert.equal(env.calls.length, 2);
   assert.ok(env.calls.every(call => call.body === undefined));
-  await click(env, "返回知识目录"); assert.equal(hasManager(env), false);
+  await click(env, "返回经验与规则"); assert.equal(hasManager(env), false);
 });
 
 test("only an explicit visible model reads model knowledge and the full selected record expands without another GET", async t => {
-  const env = environment(t); await ready(env); await chooseModel(env); assert.equal(env.calls.length, 3); assert.equal(env.calls[2].route, `v1/categories/${scope.categoryId}/products/${id(4)}/experience`); assert.equal(hasBody(env), false); await click(env, `展开规则 ${id(40)} v1`); assert.equal(env.calls.length, 3); assert.equal(hasBody(env), true); assert.match(env.html(), /原固定用途|固定配置规则正文/); await click(env, "收起知识详情"); assert.equal(hasBody(env), false); await change(env, "知识读取范围", id(99)); assert.equal(env.calls.length, 3); assert.doesNotMatch(env.html(), /所选型号待核对/);
+  const env = environment(t); await ready(env); await chooseModel(env); assert.equal(env.calls.length, 3); assert.equal(env.calls[2].route, `v1/categories/${scope.categoryId}/products/${id(4)}/experience`); assert.equal(hasBody(env), false); await click(env, `展开规则 ${id(40)} v1`); assert.equal(env.calls.length, 3); assert.equal(hasBody(env), true); assert.match(env.html(), /原固定用途|固定配置规则正文/); await click(env, "收起详情"); assert.equal(hasBody(env), false); await change(env, "经验与规则读取范围", id(99)); assert.equal(env.calls.length, 3); assert.doesNotMatch(env.html(), /所选型号待核对/);
 });
 
 test("query and type filters apply only to returned rows, clear details and never issue global search", async t => {
-  const env = environment(t); await ready(env); await chooseModel(env); await click(env, `展开候选 ${id(10)} v2`); await click(env, "已发布"); assert.equal(hasBody(env), false); assert.doesNotMatch(env.html(), /候选原题10/); assert.match(env.html(), /筛选显示 1 条/); await change(env, "查询本次知识", "不存在的本页内容"); assert.match(env.html(), /本次返回内容没有匹配项/); assert.doesNotMatch(env.html(), /全局没有|本品类没有规则/); assert.equal(env.calls.length, 3); await change(env, "查询本次知识", "原固定用途"); assert.match(env.html(), /固定规则原题40/);
+  const env = environment(t); await ready(env); await chooseModel(env); await click(env, `展开候选 ${id(10)} v2`); await click(env, "已发布"); assert.equal(hasBody(env), false); assert.doesNotMatch(env.html(), /候选原题10/); assert.match(env.html(), /筛选显示 1 条/); await change(env, "查询本次经验与规则", "不存在的本页内容"); assert.match(env.html(), /本次返回内容没有匹配项/); assert.doesNotMatch(env.html(), /全局没有|本品类没有规则/); assert.equal(env.calls.length, 3); await change(env, "查询本次经验与规则", "原固定用途"); assert.match(env.html(), /固定规则原题40/);
 });
 
 test("server usability and all original applicability decisions remain independent, including current plus not_applicable", async t => {
@@ -87,36 +87,36 @@ test("pure candidate and rule SSR preserve exact old references, source location
 });
 
 test("workbench mounts only after explicit action with exact current product metadata and closes on return", async t => {
-  const env = environment(t); await ready(env); assert.equal(hasManager(env), false); await chooseModel(env); assert.equal(hasManager(env), false); await click(env, "记录 / 发布办理"); assert.equal(hasManager(env), true); const node = elements(env.tree(), node => node.props?.["aria-label"] === "既有知识工作台替身")[0]; assert.equal(node.props["data-product"], id(4)); assert.equal(node.props["data-revision"], 5); assert.equal(node.props["data-project"], "null"); assert.equal(node.props["data-principal"], scope.principalId); assert.equal(env.calls.length, 3); await click(env, "返回知识目录"); assert.equal(hasManager(env), false); assert.match(env.html(), /固定规则原题40/);
+  const env = environment(t); await ready(env); assert.equal(hasManager(env), false); await chooseModel(env); assert.equal(hasManager(env), false); await click(env, "记录 / 发布办理"); assert.equal(hasManager(env), true); const node = elements(env.tree(), node => node.props?.["aria-label"] === "既有知识工作台替身")[0]; assert.equal(node.props["data-product"], id(4)); assert.equal(node.props["data-revision"], 5); assert.equal(node.props["data-project"], "null"); assert.equal(node.props["data-principal"], scope.principalId); assert.equal(env.calls.length, 3); await click(env, "返回经验与规则"); assert.equal(hasManager(env), false); assert.match(env.html(), /固定规则原题40/);
 });
 
 test("model changes remove the manager and selecting the same old model again cannot reopen it", async t => {
-  const env = environment(t); await ready(env); await chooseModel(env); await click(env, "记录 / 发布办理"); await change(env, "知识读取范围", id(5)); assert.equal(hasManager(env), false); assert.equal(hasBody(env), false); env.respond(env.pending(), modelView()); await env.flush(); await change(env, "知识读取范围", id(4)); assert.equal(hasManager(env), false); env.respond(env.pending(), modelView()); await env.flush(); assert.equal(hasManager(env), false); await click(env, "记录 / 发布办理"); assert.equal(hasManager(env), true); await click(env, "测试原工作台已保存"); assert.equal(hasManager(env), false); assert.doesNotMatch(env.html(), /固定规则原题40/); await ready(env, modelView()); assert.equal(hasManager(env), false); assert.match(env.html(), /固定规则原题40/);
+  const env = environment(t); await ready(env); await chooseModel(env); await click(env, "记录 / 发布办理"); await change(env, "经验与规则读取范围", id(5)); assert.equal(hasManager(env), false); assert.equal(hasBody(env), false); env.respond(env.pending(), modelView()); await env.flush(); await change(env, "经验与规则读取范围", id(4)); assert.equal(hasManager(env), false); env.respond(env.pending(), modelView()); await env.flush(); assert.equal(hasManager(env), false); await click(env, "记录 / 发布办理"); assert.equal(hasManager(env), true); await click(env, "测试原工作台已保存"); assert.equal(hasManager(env), false); assert.doesNotMatch(env.html(), /固定规则原题40/); await ready(env, modelView()); assert.equal(hasManager(env), false); assert.match(env.html(), /固定规则原题40/);
 });
 
 test("refresh revalidates the chosen model before reading, and absent or inaccessible options never fall back to the first product", async t => {
-  const env = environment(t); await ready(env); await chooseModel(env); await click(env, `展开规则 ${id(40)} v1`); await click(env, "刷新知识资料"); assert.equal(hasBody(env), false); const reads = env.calls.length; env.respond(env.pending("/products"), [products()[1]]); await env.flush(); assert.equal(env.calls.length, reads); assert.match(env.html(), /所选型号已不在本次可读列表中/); assert.doesNotMatch(env.html(), /固定规则原题40|候选原题10/); assert.equal(button(env, "记录 / 发布办理"), undefined); await click(env, "返回品类候选"); env.respond(env.pending(), categoryView()); await env.flush(); assert.match(env.html(), /候选原题10/); assert.ok(env.calls.at(-1).route.endsWith(`${scope.categoryId}/experience`));
+  const env = environment(t); await ready(env); await chooseModel(env); await click(env, `展开规则 ${id(40)} v1`); await click(env, "刷新经验与规则"); assert.equal(hasBody(env), false); const reads = env.calls.length; env.respond(env.pending("/products"), [products()[1]]); await env.flush(); assert.equal(env.calls.length, reads); assert.match(env.html(), /所选型号已不在本次可读列表中/); assert.doesNotMatch(env.html(), /固定规则原题40|候选原题10/); assert.equal(button(env, "记录 / 发布办理"), undefined); await click(env, "返回品类候选"); env.respond(env.pending(), categoryView()); await env.flush(); assert.match(env.html(), /候选原题10/); assert.ok(env.calls.at(-1).route.endsWith(`${scope.categoryId}/experience`));
 });
 
 test("403, 503 and malformed knowledge reads clear old private bodies and never look like successful empty sets", async t => {
   const env = environment(t); await ready(env); await chooseModel(env); await click(env, `展开规则 ${id(40)} v1`);
-  for (const status of [403, 503]) { await click(env, "刷新知识资料"); env.respond(env.pending("/products"), products()); await env.flush(); env.reject(env.pending(), Object.assign(Error(`知识真实${status}失败`), { status })); await env.flush(); assert.equal(hasBody(env), false); assert.doesNotMatch(env.html(), /固定规则原题40|本次读集没有返回/); assert.match(env.html(), new RegExp(`知识真实${status}失败`)); await click(env, "重新读取知识资料"); await ready(env, modelView()); await click(env, `展开规则 ${id(40)} v1`); }
-  await click(env, "刷新知识资料"); const invalid = modelView(); invalid.rules[0].history = []; await ready(env, invalid); assert.equal(hasBody(env), false); assert.match(env.html(), /未完整取得/); assert.doesNotMatch(env.html(), /本次读集没有返回/);
+  for (const status of [403, 503]) { await click(env, "刷新经验与规则"); env.respond(env.pending("/products"), products()); await env.flush(); env.reject(env.pending(), Object.assign(Error(`知识真实${status}失败`), { status })); await env.flush(); assert.equal(hasBody(env), false); assert.doesNotMatch(env.html(), /固定规则原题40|本次读集没有返回/); assert.match(env.html(), new RegExp(`知识真实${status}失败`)); await click(env, "重新读取经验与规则"); await ready(env, modelView()); await click(env, `展开规则 ${id(40)} v1`); }
+  await click(env, "刷新经验与规则"); const invalid = modelView(); invalid.rules[0].history = []; await ready(env, invalid); assert.equal(hasBody(env), false); assert.match(env.html(), /未完整取得/); assert.doesNotMatch(env.html(), /本次读集没有返回/);
 });
 
 test("late model read outcomes cannot cross a newer explicit model or API before passive cleanup", async t => {
-  const env = environment(t); await ready(env); await change(env, "知识读取范围", id(4)); const old = env.pending(); await change(env, "知识读取范围", id(5), false); env.reject(old, Object.assign(Error("旧型号迟到403"), { status: 403 })); await env.flush(); assert.doesNotMatch(env.html(), /旧型号迟到403|固定规则原题40/); await click(env, "刷新知识资料"); await ready(env, modelView()); await click(env, `展开规则 ${id(40)} v1`); await click(env, "记录 / 发布办理"); env.replaceApi(false); assert.equal(hasBody(env), false); assert.equal(hasManager(env), false); assert.doesNotMatch(env.html(), /固定规则原题40/);
+  const env = environment(t); await ready(env); await change(env, "经验与规则读取范围", id(4)); const old = env.pending(); await change(env, "经验与规则读取范围", id(5), false); env.reject(old, Object.assign(Error("旧型号迟到403"), { status: 403 })); await env.flush(); assert.doesNotMatch(env.html(), /旧型号迟到403|固定规则原题40/); await click(env, "刷新经验与规则"); await ready(env, modelView()); await click(env, `展开规则 ${id(40)} v1`); await click(env, "记录 / 发布办理"); env.replaceApi(false); assert.equal(hasBody(env), false); assert.equal(hasManager(env), false); assert.doesNotMatch(env.html(), /固定规则原题40/);
 });
 
 test("returning to the same model creates a fresh selection and rejects earlier same-model results", async t => {
-  const env = environment(t); await ready(env); await chooseModel(env); await click(env, `展开规则 ${id(40)} v1`); await change(env, "知识读取范围", id(5)); await change(env, "知识读取范围", id(4)); assert.equal(hasBody(env), false); assert.doesNotMatch(env.html(), /固定规则原题40|候选原题10/); env.respond(env.pending(), modelView()); await env.flush(); assert.match(env.html(), /固定规则原题40/);
-  await change(env, "知识读取范围", id(4)); const staleSameModel = env.pending(); await change(env, "知识读取范围", id(5), false); await change(env, "知识读取范围", id(4), false); env.respond(staleSameModel, modelView()); await env.flush(); assert.doesNotMatch(env.html(), /固定规则原题40|候选原题10/); assert.equal(hasManager(env), false);
+  const env = environment(t); await ready(env); await chooseModel(env); await click(env, `展开规则 ${id(40)} v1`); await change(env, "经验与规则读取范围", id(5)); await change(env, "经验与规则读取范围", id(4)); assert.equal(hasBody(env), false); assert.doesNotMatch(env.html(), /固定规则原题40|候选原题10/); env.respond(env.pending(), modelView()); await env.flush(); assert.match(env.html(), /固定规则原题40/);
+  await change(env, "经验与规则读取范围", id(4)); const staleSameModel = env.pending(); await change(env, "经验与规则读取范围", id(5), false); await change(env, "经验与规则读取范围", id(4), false); env.respond(staleSameModel, modelView()); await env.flush(); assert.doesNotMatch(env.html(), /固定规则原题40|候选原题10/); assert.equal(hasManager(env), false);
 });
 
 test("identity, category, readVersion and refresh transitions hide selected details and manager synchronously", async t => {
   const env = environment(t); await ready(env);
   for (const next of [{ principalId: id(71) }, { categoryId: id(72), categoryName: "另一实际品类名" }, { readVersion: 1 }]) { await chooseModel(env); await click(env, "记录 / 发布办理"); env.setProps(next); assert.equal(hasManager(env), false); assert.equal(hasBody(env), false); assert.doesNotMatch(env.html(), /固定规则原题40/); await ready(env); assert.ok(button(env, "记录 / 发布办理")); }
-  await chooseModel(env); await click(env, `展开候选 ${id(10)} v2`); await click(env, "刷新知识资料"); assert.equal(hasBody(env), false); assert.equal(hasManager(env), false);
+  await chooseModel(env); await click(env, `展开候选 ${id(10)} v2`); await click(env, "刷新经验与规则"); assert.equal(hasBody(env), false); assert.equal(hasManager(env), false);
 });
 
 test("layout disposal prevents late options and knowledge outcomes from reviving old content", async t => {
@@ -124,5 +124,5 @@ test("layout disposal prevents late options and knowledge outcomes from reviving
 });
 
 test("read-only catalog has no write form or storage side effects, and empty evidence remains bounded", async t => {
-  const env = environment(t); await ready(env, { ...categoryView(), candidates: [] }); assert.match(env.html(), /这次没有读到候选或规则/); assert.doesNotMatch(env.html(), /<form|<textarea|<pre|token|\bT[012]\b|本人确认正式发布/); assert.ok(env.calls.every(call => call.body === undefined)); await click(env, "刷新知识资料"); env.reject(env.pending("/products"), Object.assign(Error("型号列表权限拒绝"), { status: 403 })); env.respond(env.pending(), categoryView()); await env.flush(); assert.match(env.html(), /可读型号暂不可读：型号列表权限拒绝/); assert.ok(button(env, "记录 / 发布办理")); assert.equal(hasManager(env), false);
+  const env = environment(t); await ready(env, { ...categoryView(), candidates: [] }); assert.match(env.html(), /这次没有读到候选或规则/); assert.doesNotMatch(env.html(), /<form|<textarea|<pre|token|\bT[012]\b|本人确认正式发布/); assert.ok(env.calls.every(call => call.body === undefined)); await click(env, "刷新经验与规则"); env.reject(env.pending("/products"), Object.assign(Error("型号列表权限拒绝"), { status: 403 })); env.respond(env.pending(), categoryView()); await env.flush(); assert.match(env.html(), /可读型号暂不可读：型号列表权限拒绝/); assert.ok(button(env, "记录 / 发布办理")); assert.equal(hasManager(env), false);
 });

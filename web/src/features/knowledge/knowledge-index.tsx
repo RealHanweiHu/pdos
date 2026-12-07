@@ -47,7 +47,7 @@ function createLimiter(limit: number) {
 export function KnowledgeIndex(props: Props) { return <Index key={`${props.principalId}:${props.categories.map(c => c.id).join(":")}`} {...props}/>; }
 function Index({ api, categories, principalId }: Props) {
   const [attempt, refresh] = useState(0), [state, setState] = useState<{ api: KnowledgeLibraryApi; attempt: number; rows: Entry[]; errors: string[] } | null>(null);
-  const [tab, setTab] = useState("published"), [query, setQuery] = useState(""), [category, setCategory] = useState("");
+  const [tab, setTab] = useState<"rules" | "answers">("rules"), [statusFilter, setStatusFilter] = useState("published"), [query, setQuery] = useState(""), [category, setCategory] = useState("");
   const [selected, select] = useState<Entry | null>(null), [manage, setManage] = useState("");
   const categoryKey = JSON.stringify(categories);
   useEffect(() => {
@@ -150,33 +150,33 @@ function Index({ api, categories, principalId }: Props) {
   const current = state?.api === api && state.attempt === attempt ? state : null;
   const status = (entry: Entry) => entry.kind === "candidate" ? "candidate" : ["expired", "needs_recheck"].includes(entry.value.usability.state) ? "inactive" : "published";
   const statusLabel = (entry: Entry) => entry.kind === "candidate" ? "候选" : entry.value.usability.state === "not_yet_effective" ? "尚未生效" : status(entry) === "inactive" ? (entry.value.usability.state === "expired" ? "已失效" : "需重核") : "已发布";
-  const rows = current?.rows.filter(row => status(row) === tab && (!category || row.scope.id === category) && `${row.value.title} ${row.scope.name} ${row.product}`.toLocaleLowerCase().includes(deferredQuery.trim().toLocaleLowerCase())) ?? [];
+  const rows = current?.rows.filter(row => (!statusFilter || status(row) === statusFilter) && (!category || row.scope.id === category) && `${row.value.title} ${row.scope.name} ${row.product}`.toLocaleLowerCase().includes(deferredQuery.trim().toLocaleLowerCase())) ?? [];
   const managing = categories.find(c => c.id === manage);
   if (managing) return <><Button variant="ghost" size="sm" onClick={() => { setManage(""); clearBrowserReadCache(); refresh(v => v + 1); }}>← 返回知识</Button><VerifiedAnswers api={api} principalId={principalId} categoryId={managing.id} categoryName={managing.name}/><KnowledgeLibrary api={api} principalId={principalId} categoryId={managing.id} categoryName={managing.name}/></>;
   return <section className={s.page} aria-label="知识">
     <header className="workspace-page-heading"><div><h1>知识</h1></div><Button size="xs" variant="ghost" aria-label="刷新知识" onClick={() => { select(null); clearBrowserReadCache(); refresh(v => v + 1); }}><ArrowClockwise/></Button></header>
     <KnowledgeReviewReminders api={api} categories={categories} onOpen={setManage}/>
-    <div className="workspace-toolbar"><nav className="workspace-view-tabs" aria-label="知识状态">{[["answers","核实答案"],["published","已发布"],["candidate","候选"],["inactive","已失效"]].map(([id,label]) => <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}</nav><div className="workspace-toolbar-controls"><select aria-label="筛选知识品类" value={category} onChange={e => setCategory(e.target.value)}><option value="">所有品类</option>{categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select><label className="workspace-toolbar-search"><MagnifyingGlass size={14} aria-hidden="true"/><input type="search" aria-label="搜索知识" placeholder="搜索知识…" value={query} onChange={e => setQuery(e.target.value)}/></label></div></div>
+    <div className="workspace-toolbar"><nav className="workspace-view-tabs" aria-label="知识分类">{([["rules","经验与规则"],["answers","核实答案"]] as const).map(([id,label]) => <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}</nav><div className="workspace-toolbar-controls">{tab === "rules" && <select aria-label="筛选状态" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}><option value="published">已发布</option><option value="candidate">候选</option><option value="inactive">已失效或需重核</option><option value="">全部状态</option></select>}<select aria-label="筛选知识品类" value={category} onChange={e => setCategory(e.target.value)}><option value="">所有品类</option>{categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select><label className="workspace-toolbar-search"><MagnifyingGlass size={14} aria-hidden="true"/><input type="search" aria-label="搜索知识" placeholder="搜索知识…" value={query} onChange={e => setQuery(e.target.value)}/></label></div></div>
     {tab === "answers" ? <>{categories.filter(scope => !category || scope.id === category).map(scope => <VerifiedAnswers key={scope.id} api={api} categoryId={scope.id} categoryName={scope.name} principalId={principalId} query={query}/>)}</> : <>{!current ? <ListSkeleton label="正在读取知识…" rows={4}/> : <>{current.errors.length > 0 && <div className={s.notice} role="status">{current.errors.join(" ")}<Button variant="ghost" size="xs" onClick={() => refresh(v => v + 1)}>重新读取</Button></div>}{rows.length > 0 && <ul className="workspace-rows" aria-label="知识列表">{rows.map(row => <li key={`${row.kind}:${row.value.id}`}><button type="button" className="workspace-row" onClick={() => select(row)}>
       <span className="workspace-row-lead"><BookOpen size={15} aria-hidden="true"/></span>
       <span className="workspace-row-main"><span className="workspace-row-title">{row.value.title}</span><span className="workspace-row-sub">{row.kind === "rule" ? `${row.value.applicability.purpose} · ${row.product}` : row.product}</span></span>
-      <span className="workspace-row-meta"><span>{row.scope.name}</span><span>{row.kind === "candidate" ? row.value.origin === "ai" ? "小Pai整理" : "人工记录" : "经验转化"} · {row.value.sources.length} 项引用</span><StatusChip tone={status(row) === "published" ? "success" : status(row) === "candidate" ? "hollow" : "warning"}>{statusLabel(row)}</StatusChip></span>
-    </button></li>)}</ul>}{!rows.length && tab === "published" && !query && !category ? <PublishPipeline onCandidates={() => setTab("candidate")} onAnswers={() => setTab("answers")}/> : !rows.length && <EmptyState icon={query || category ? <MagnifyingGlass/> : <BookOpen/>} title={`暂无${query || category ? "匹配的" : ""}${tab === "published" ? "已发布知识" : tab === "candidate" ? "知识候选" : "失效知识"}`} hint={query || category ? "换个关键词或品类再找找。" : tab === "candidate" ? "小Pai整理或人工记录的经验会先作为候选出现在这里。" : tab === "published" ? "候选经审阅转为规则后，会在这里按品类和适用范围列出。" : "过期或需要重新核对的知识会集中在这里。"}/>}</>}
+      <span className="workspace-row-meta"><span>{row.scope.name}</span><span>{row.kind === "candidate" ? `经验候选 · ${row.value.origin === "ai" ? "小Pai整理" : "人工记录"}` : "规则"} · {row.value.sources.length} 项引用</span><StatusChip tone={status(row) === "published" ? "success" : status(row) === "candidate" ? "hollow" : "warning"}>{statusLabel(row)}</StatusChip></span>
+    </button></li>)}</ul>}{!rows.length && statusFilter === "published" && !query && !category ? <PublishPipeline onCandidates={() => setStatusFilter("candidate")} onAnswers={() => setTab("answers")}/> : !rows.length && <EmptyState icon={query || category ? <MagnifyingGlass/> : <BookOpen/>} title={`暂无${query || category ? "匹配的" : ""}${statusFilter === "published" ? "已发布规则" : statusFilter === "candidate" ? "经验候选" : statusFilter === "inactive" ? "失效或需重核的规则" : "经验与规则"}`} hint={query || category ? "换个关键词或品类再找找。" : statusFilter === "candidate" ? "小Pai整理或人工记录的经验会先作为候选出现在这里。" : statusFilter === "published" ? "候选经审阅发布为规则后，会在这里按品类和适用范围列出。" : statusFilter === "inactive" ? "过期或需要重新核对的规则会集中在这里。" : "经验候选和规则会在这里按品类列出。"}/>}</>}
     </>}
-    {selected && current?.rows.includes(selected) && <DetailSheet title="知识详情" onClose={() => select(null)}>
+    {selected && current?.rows.includes(selected) && <DetailSheet title={selected.kind === "candidate" ? "经验候选" : "规则"} onClose={() => select(null)}>
       {selected.kind === "candidate" ? <KnowledgeCandidateReading value={selected.value} projects={selected.data.projects}/> : <KnowledgeRuleReading value={selected.value} projects={selected.data.projects} configurations={selected.data.configurations}/>}
-      <div className={s.peekFoot}><Button variant="outline" size="sm" onClick={() => { setManage(selected.scope.id); select(null); }}>管理该品类知识<ArrowRight/></Button></div>
+      <div className={s.peekFoot}><Button variant="outline" size="sm" onClick={() => { setManage(selected.scope.id); select(null); }}>管理该品类的经验与规则<ArrowRight/></Button></div>
     </DetailSheet>}
   </section>;
 }
 
 /** With nothing published yet, say how knowledge gets here and where to go next (2026-11-25 design). */
 function PublishPipeline({ onCandidates, onAnswers }: { onCandidates: () => void; onAnswers: () => void }) {
-  return <section className={k.pipeline} aria-label="知识怎样发布">
-    <h2>暂无已发布知识</h2>
-    <p>知识发布后，小Pai 回答问题、起草立项书时会按品类和适用范围引用它，并标出出处。</p>
+  return <section className={k.pipeline} aria-label="规则怎样发布">
+    <h2>暂无已发布规则</h2>
+    <p>规则发布后，小Pai 回答问题、起草立项书时会按品类和适用范围引用它，并标出出处。</p>
     <ol>
-      <li><span>1</span><strong>候选</strong><small>质量问题关闭、对话里被纠正时，小Pai 会整理出候选；也可以人工记录。</small></li>
+      <li><span>1</span><strong>经验候选</strong><small>质量问题关闭、对话里被纠正时，小Pai 会整理出候选；也可以人工记录。</small></li>
       <li><span>2</span><strong>审阅</strong><small>由审阅人本人确认内容、品类和适用范围。</small></li>
       <li><span>3</span><strong>已发布</strong><small>列在这里，被引用时可以追到来源；过时后转入已失效。</small></li>
     </ol>

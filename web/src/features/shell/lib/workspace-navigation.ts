@@ -6,7 +6,7 @@ export type WorkspaceEntry = { id: string; label: string; panel?: string; planne
 export const workspaceAreas: { id: WorkspaceArea; label: string }[] = [
   { id: "products", label: "型号" },
   { id: "projects", label: "项目" },
-  { id: "knowledge", label: "知识" },
+  { id: "knowledge", label: "资料与来源" },
   { id: "settings", label: "设置" },
 ];
 

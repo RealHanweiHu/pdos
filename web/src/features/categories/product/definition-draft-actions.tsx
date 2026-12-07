@@ -28,7 +28,7 @@ type Removal = { command: Command; name: string; value: string; version: number;
 type Failure = Error & { status?: number; code?: string; detail?: { reason?: string } };
 const nullable = (value: string) => value.trim() || null;
 const uuid = /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i;
-const refsLabel: Record<ItemReference["type"], string> = { human: "具名陈述", artifact: "原文资料", original: "原始文件", snapshot: "网页快照", knowledge: "品类知识", parameter: "规格字典", definition: "固定定义", claim: "事实" };
+const refsLabel: Record<ItemReference["type"], string> = { human: "具名陈述", artifact: "原文资料", original: "原始文件", snapshot: "网页快照", knowledge: "品类资料", parameter: "规格字典", definition: "固定定义", claim: "事实" };
 const staleReasons = new Set(["definition_item_moved", "definition_item_removed", "definition_not_current", "parent_version_moved", "product_version_moved", "definition_consumed"]);
 // These responses precede effects; execute checks both saved-receipt paths before owner validation.
 const editRejections = new Set(["definition_locked", "definition_item_key_immutable", "definition_item_key_taken",

@@ -106,7 +106,7 @@ export function CategoryArea({ area, categories, readableCategories = categories
         <span className={styles.cardFoot}><span>{item.readable_product_count ?? "—"} 个型号</span>{!!item.my_draft_count && <span>我的草稿 {item.my_draft_count}</span>}<Person name={item.owner_name}/></span>
       </button></li>)}</ul>
       {visible.length === 0 && <p className={styles.empty}>{query ? "没有匹配的品类" : "这里列出你能管理的品类，目前还没有。点击「创建品类」可以自己填写新建，也可以让小Pai 帮你建一个；要管理已有品类，请品类负责人为你开通产品管理权限。"}</p>}
-      {area === "category" && !query.trim() && viewOnly.length > 0 && <p className={styles.empty} role="note">这里只列你有产品管理权限的品类。另有 {viewOnly.length} 个品类你可以查看但不能管理：{viewOnly.map(item => item.name).join("、")}；它们的资料在“知识”里，需要管理请联系品类负责人。</p>}
+      {area === "category" && !query.trim() && viewOnly.length > 0 && <p className={styles.empty} role="note">这里只列你有产品管理权限的品类。另有 {viewOnly.length} 个品类你可以查看但不能管理：{viewOnly.map(item => item.name).join("、")}；它们的经验、规则和核实答案在“知识”里，需要管理请联系品类负责人。</p>}
       <dialog ref={categoryDialog} className="m-auto max-h-[85vh] w-[min(640px,calc(100vw-32px))] overflow-y-auto" aria-label="创建品类" onClose={() => categoryTrigger.current?.focus()}>
         <div className={styles.dialogHeading}>
           <h2>创建品类</h2>

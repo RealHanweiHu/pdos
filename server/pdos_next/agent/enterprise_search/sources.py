@@ -144,7 +144,7 @@ def _knowledge():
             k.writer_id.label("owner_id"),
             k.version.label("source_revision"),
             func.coalesce(
-                k.content["title"].astext, k.content["name"].astext, literal("品类知识 · ") + k.kind
+                k.content["title"].astext, k.content["name"].astext, literal("品类资料 · ") + k.kind
             ).label("title"),
             _hash(body).label("content_hash"),
             body.label("body"),

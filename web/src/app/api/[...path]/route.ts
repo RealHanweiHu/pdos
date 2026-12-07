@@ -615,7 +615,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
         : key === "parameter_ids" && pathname === "v1/parameters" ? uuid.test(value)
         : key === "cursor" ? value.length > 0 && value.length <= 200
         : false;
-      if (!valid || (key !== "parameter_ids" && query.has(key))) return Response.json({ code: "VALIDATION_FAILED", message: "请使用明确的品类知识与字典范围。" }, { status: 422 });
+      if (!valid || (key !== "parameter_ids" && query.has(key))) return Response.json({ code: "VALIDATION_FAILED", message: "请使用明确的品类资料与字典范围。" }, { status: 422 });
       query.append(key, value);
     }
   } else if (preproject) {

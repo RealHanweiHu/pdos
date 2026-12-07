@@ -148,7 +148,7 @@ export function DraftMaterials({ candidate, sources, onResearch, disabled, editi
   const knowledge = g.knowledge.filter(entry => entry.kind !== "competitor");
   return <Tabs.Root defaultValue="knowledge" className={styles.materials}>
     <Tabs.List aria-label="草案内容" className={styles.tabs}>
-      <Tabs.Trigger value="knowledge">品类知识</Tabs.Trigger><Tabs.Trigger value="parameters">规格参数 <small>{g.parameters.length}</small></Tabs.Trigger>
+      <Tabs.Trigger value="knowledge">品类资料</Tabs.Trigger><Tabs.Trigger value="parameters">规格参数 <small>{g.parameters.length}</small></Tabs.Trigger>
       <Tabs.Trigger value="research">竞品分析 <small>{!competitors.length ? "待调研" : analyzed === competitors.length ? analyzed : analyzed ? `${analyzed}/${competitors.length}` : "待分析"}</small></Tabs.Trigger>
     </Tabs.List>
     <Tabs.Content value="knowledge">{edit("knowledge") ?? <Knowledge entries={knowledge} sources={sources}/>}</Tabs.Content>

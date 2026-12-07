@@ -116,7 +116,7 @@ export function CategoryMembersRow({ categoryId, api, initialData, deferFetch = 
         <h2>品类成员</h2>
         <Button size="icon" variant="ghost" aria-label="关闭品类成员" title="关闭" onClick={() => setOpen(false)}><X size={16} aria-hidden="true"/></Button>
       </header>
-      <p className={styles.membersNote}>成员可以加入本品类的项目团队，在项目和知识里使用本品类资料；“只读”成员只能查看和评论。品类页本身（规划、竞品、立项书）只对有产品管理权限的成员开放，产品经理可以直接创建品类并自主批准立项。</p>
+      <p className={styles.membersNote}>成员可以加入本品类的项目团队，在项目里使用本品类资料，在“知识”里查看本品类的规则和核实答案；“只读”成员只能查看和评论。品类页本身（规划、竞品、立项书）只对有产品管理权限的成员开放，产品经理可以直接创建品类并自主批准立项。</p>
       <ul className={styles.membersList}>
         {reading.members.map(member => <li key={member.id}>
           <span className={styles.memberName}>{member.name}</span>

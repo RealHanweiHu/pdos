@@ -169,7 +169,7 @@ export function ManualCategoryCreateForm({
           {seedLoading
             ? "正在加载官方参考资料…"
             : seedKey
-              ? `将随品类一并初始化 ${seedGroups.parameters.length} 项标准参数与 ${seedGroups.knowledge.length} 条品类知识。`
+              ? `将随品类一并初始化 ${seedGroups.parameters.length} 项标准参数与 ${seedGroups.knowledge.length} 条品类资料。`
               : SEED_OPTIONS[0].description}
         </p>
       </div>

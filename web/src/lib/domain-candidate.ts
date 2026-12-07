@@ -7,8 +7,8 @@ const dedicatedCandidateLabels: Record<string, string> = {
   "platform.link.create": "平台关联", "proposal.create": "立项书",
   "proposal.g0.submit": "提交立项评审",
   "proposal.question.create": "待决问题", "proposal.item.patch": "立项书条目修订",
-  "product.definition.item.patch": "定义条目修订", "category.knowledge.add": "品类知识",
-  "category.knowledge.withdraw": "知识撤回", "category.knowledge.promote": "去标识知识沉淀",
+  "product.definition.item.patch": "定义条目修订", "category.knowledge.add": "品类资料",
+  "category.knowledge.withdraw": "品类资料撤回", "category.knowledge.promote": "去标识资料沉淀",
   "category.parameter.publish": "规格字典版本",
   "research.snapshot.register": "研究来源登记",
 };

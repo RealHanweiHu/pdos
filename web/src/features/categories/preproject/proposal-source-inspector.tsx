@@ -8,7 +8,7 @@ const fieldNames: Record<string, string> = {
   line: "原文行号", statement: "本人说明",
 };
 const sourceTypes: Record<string, string> = {
-  artifact: "原文材料", original: "原件", snapshot: "网页快照", knowledge: "品类知识",
+  artifact: "原文材料", original: "原件", snapshot: "网页快照", knowledge: "品类资料",
   claim: "事实陈述", human: "本人说明", definition: "产品定义", parameter: "参数字典",
 };
 

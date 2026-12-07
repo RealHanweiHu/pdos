@@ -298,6 +298,6 @@ test("401 aborts queued reads immediately and clears rendered rows", async t => 
 
   const html = env.html();
   assert.match(html, /品类一暂不可读/);
-  assert.match(html, /暂无已发布知识/);
+  assert.match(html, /暂无已发布规则/);
   assert.equal(requested.some(r => r.includes(cat3.id)), false);
 });

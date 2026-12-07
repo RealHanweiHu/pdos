@@ -62,7 +62,7 @@ export type CategoryConfirmationDraft = {
 };
 export type Api = <T>(path: string, body?: unknown) => Promise<T>;
 export const groupNames: Record<keyof Groups, string> = {
-  knowledge: "品类知识", parameters: "规格参数", snapshot_refs: "公开来源",
+  knowledge: "品类资料", parameters: "规格参数", snapshot_refs: "公开来源",
 };
 export const groupKeys = Object.keys(groupNames) as (keyof Groups)[];
 export class RequestRejected extends Error {}
