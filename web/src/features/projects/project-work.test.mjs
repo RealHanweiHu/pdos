@@ -120,6 +120,16 @@ test("list and board share filtered actual tasks, and linked plan tasks never ap
  env.respond(env.pending("/project-work?"),data);env.respond(env.pending("/projects/"),{items:[{id:scope.projectId,tasks:[{id:id(80),forecast:{discipline:"npi",title:"已关联的原计划标题",depends_on:[]}},{id:id(82),forecast:{discipline:"npi",title:"尚未具名的 NPI 计划",depends_on:[]}}]}]});await env.flush();
  assert.doesNotMatch(env.html(),/class="taskTitle">已关联的原计划标题/);await filterTask(env,"任务来源","npi");assert.match(env.html(),/合成报告任务/);assert.doesNotMatch(env.html(),/尚未具名的 NPI 计划/);assert.doesNotMatch(env.html(),/额外任务示例/);await click(env,"看板");assert.match(env.html(),/aria-label="任务看板"/);assert.match(env.html(),/合成报告任务/);await filterTask(env,"任务负责人","unassigned");assert.doesNotMatch(env.html(),/合成报告任务/);assert.doesNotMatch(env.html(),/尚未具名的 NPI 计划/);await click(env,"清除");assert.match(env.html(),/额外任务示例/);assert.ok(env.calls.every(call=>call.body===undefined));
 });
+test("P258 / D858: a plan row reads as a task waiting to start and is assigned in one step with the plan's finish as its due date", async t => {
+  const env = environment(t); const data = view("in_progress"); env.respond(env.pending("/project-work?"), data);
+  env.respond(env.pending("/projects/"), { items: [{ id: scope.projectId, plan: { id: id(79), revision: 3 }, tasks: [{ id: id(82), forecast: { discipline: "npi", title: "结构评审", deliverable: "结构评审记录", depends_on: [], latest_finish: "2030-05-20T09:00:00Z", resolved_assignee_id: scope.principalId } }] }] }); await env.flush();
+  assert.doesNotMatch(env.html(), /已排入计划|建立执行任务/);
+  const row = nodes(env.tree(), node => node.type === "details" && words(node).includes("结构评审"))[0]; assert.ok(row); const icon = nodes(row, node => node.type?.name === "TaskStateIcon")[0]; assert.deepEqual([icon.props.state, icon.props.label], ["proposed", "待开始"]);
+  await click(env, "分派任务");
+  const field = label => nodes(nodes(env.tree(), node => node.type === "label" && words(node).startsWith(label))[0], node => ["input", "select"].includes(node.type))[0];
+  assert.equal(field("任务标题").props.value, "结构评审"); assert.equal(field("截止日期").props.value, "2030-05-20"); assert.equal(field("任务执行人").props.value, scope.principalId);
+  assert.match(env.html(), /创建后直接进入分派确认/); assert.ok(env.calls.every(call => call.body === undefined));
+});
 test("D812: the weekly update is drafted from recorded facts on request, and never overwrites typed text unasked", async t => {
   const env = environment(t); await ready(env); await click(env, "写周报");
   assert.match(env.html(), /按当前事实起草/); assert.match(env.html(), /不经过模型/);

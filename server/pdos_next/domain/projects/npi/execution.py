@@ -273,6 +273,12 @@ def _instantiate_eligible_tasks(
                     "outcomes": mapped,
                     "reason": proposal.reason,
                     "sources": [],
+                    # P258 / D858: the task carries the plan's finish as its own due date.
+                    **(
+                        {"due_at": task.forecast["latest_finish"]}
+                        if task.forecast.get("latest_finish")
+                        else {}
+                    ),
                 },
             ),
         )

@@ -1,6 +1,6 @@
 import styles from "./task-view.module.css";
 
-/** Task states as the list and detail show them; "planned" is a plan task without an execution task yet. */
+/** Task states as the list and detail show them. "planned" is kept for older callers; plan rows now show as "proposed" (P258). */
 export type TaskIconState = "planned" | "proposed" | "assigned" | "accepted" | "in_progress" | "blocked" | "submitted" | "completed" | "cancelled";
 
 // An unrecognized state still draws (a ring with a dot); its text label says what it is.

@@ -1,4 +1,5 @@
 from copy import deepcopy
+from datetime import datetime
 from uuid import UUID, uuid4
 
 import pytest
@@ -323,6 +324,15 @@ def test_g0_pins_published_framework_and_t1_rejects_redline_gap(setup, engines, 
         if item["state"] == "assigned"
     } == {"task_pvt", "task_mp"}
     assert "commitments" not in initial_work  # D853: no internal promises
+    # P258 / D858: a generated task carries its plan finish as its own due date; an unknown
+    # finish leaves the due date unset rather than guessed.
+    finishes = {row["id"]: row["forecast"]["latest_finish"] for row in overview["tasks"]}
+    for item in initial_work["tasks"]:
+        finish = finishes[item["plan_task"]["id"]]
+        if finish:
+            assert datetime.fromisoformat(item["due_at"]) == datetime.fromisoformat(finish)
+        else:
+            assert item["due_at"] is None
     generated = next(
         item for item in initial_work["tasks"] if item["plan_task"] == source["plan_task"]
     )
