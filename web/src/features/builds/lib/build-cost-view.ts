@@ -117,3 +117,27 @@ export function restoreCost(value: unknown, productId: string): CostLocal | null
   if (value.pending != null) { const pending = value.pending; if (!isObject(pending)) return null; if (pending.stage === "capture") { if (!inputValid(pending.request) || pending.request.build_id !== value.buildId) return null; } else if (["preview", "execute"].includes(String(pending.stage)) && isObject(pending.command)) { const command = pending.command; if (command.product_id !== productId || !Object.hasOwn(costNames, String(command.operation)) || typeof command.command_id !== "string" || typeof command.idempotency_key !== "string" || !Number.isInteger(command.expected_revision) || Number(command.expected_revision) < 1 || !readsValid(command.source_read_set) || !isObject(command.payload) || command.payload.build_id !== value.buildId || (pending.stage === "preview" && command.operation !== "cost.inputs.record")) return null; } else return null; }
   return value as unknown as CostLocal;
 }
+
+/** F6 (D811): one row the server read from an uploaded price table (READ only). */
+export type ImportedPrice = { row: number; key: string | null; internal_number: string | null; erp_number: string | null; name: string | null;
+  amount: string; currency: string | null; unit: string | null; denominator: string | null; tax: "inclusive" | "exclusive" | "unknown"; source: DefinitionReference };
+export type PriceImportResult = { rows: ImportedPrice[]; issues: { row: number; code: string; message: string }[] };
+const sameText = (left: unknown, right: string | null) => typeof left === "string" && !!right && left.trim().toLowerCase() === right.trim().toLowerCase();
+/** Match each imported row to one BOM line of this build, by line key, then internal or ERP number, then exact name.
+ * A matched row becomes a material quote draft citing its own price cell; nothing is saved until the person confirms. */
+export function importedPriceDrafts(result: PriceImportResult, build: Build | undefined): { drafts: PriceDraft[]; unmatched: ImportedPrice[] } {
+  const bom = build?.engineering_configuration.bom;
+  const lines = isObject(bom) && Array.isArray(bom.lines) ? bom.lines.filter((line): line is Record<string, unknown> => isObject(line) && typeof line.key === "string" && isObject(line.part) && typeof line.part.id === "string") : [];
+  const drafts: PriceDraft[] = [], unmatched: ImportedPrice[] = [];
+  for (const row of result.rows) {
+    const part = (line: Record<string, unknown>) => line.part as Record<string, unknown>;
+    const line = lines.find(item => sameText(item.key, row.key))
+      ?? lines.find(item => sameText(part(item).internal_number, row.internal_number) || sameText(part(item).erp_number, row.erp_number))
+      ?? lines.find(item => sameText(part(item).name, row.name));
+    if (!line) { unmatched.push(row); continue; }
+    drafts.push({ ...blankPrice(), kind: "material", subjectId: String(part(line).id), bomKeys: [String(line.key)], stage: "quote",
+      amount: row.amount, denominator: row.denominator ?? "", unit: row.unit ?? (typeof line.unit === "string" ? line.unit : ""), currency: row.currency ?? "", tax: row.tax,
+      assumption: `价格表第 ${row.row} 行`, sources: [row.source] });
+  }
+  return { drafts, unmatched };
+}

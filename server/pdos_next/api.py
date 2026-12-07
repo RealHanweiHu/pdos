@@ -35,6 +35,7 @@ from pdos_next.core.service import (
     receipt_view,
     require_access,
 )
+from pdos_next.domain.builds.configurations.price_import import PriceImportRequest
 from pdos_next.domain.builds.configurations.schemas import BomImportRequest
 from pdos_next.domain.builds.start.schemas import BuildAssessmentPayload
 from pdos_next.domain.categories.products.definitions import list_definitions
@@ -1356,6 +1357,23 @@ def create_app(
     ):
         """READ: deterministic conversion of a parsed original; saving is engineering.bom.revise."""
         from pdos_next.domain.builds.configurations.bom_import import inputs
+
+        with tenant_session(
+            engine,
+            ctx.tenant_id,
+            actor_id=ctx.actor_id,
+            requester_id=ctx.requester_id,
+            category_id=ctx.category_id,
+            read_snapshot=True,
+        ) as s:
+            return inputs(s, ctx, product_id, data)
+
+    @app.post("/v1/categories/{category_id}/products/{product_id}/configurations/price-import/inputs")
+    def price_import_inputs(
+        product_id: UUID, data: PriceImportRequest, ctx: Context = auth_dependency
+    ):
+        """READ (F6): unit prices from a parsed original; saving is the cost command."""
+        from pdos_next.domain.builds.configurations.price_import import inputs
 
         with tenant_session(
             engine,
