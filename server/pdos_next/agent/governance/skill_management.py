@@ -7,6 +7,7 @@ from pydantic import Field
 from sqlalchemy import select, text
 
 from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
+from pdos_next.agent.governance.default_skills import DEFAULT_ENABLED_SKILLS
 from pdos_next.agent.kernel.prompts import PromptCatalog
 from pdos_next.agent.model_configuration.commands import CurrentAdministrator
 from pdos_next.agent.model_configuration.ports import ManagementContext
@@ -148,6 +149,7 @@ def reading(session, ctx):
                 "content": skill.content if skill else None,
                 "evaluation_suite": skill.metadata.get("evaluation_suite") if skill else None,
                 "enabled": bool(row and row.enabled),
+                "recommended": key in DEFAULT_ENABLED_SKILLS,
                 "revision": row.revision if row else 0,
                 "receipt_id": str(row.receipt_id) if row and row.receipt_id else None,
                 "qualification_record": "revoked"

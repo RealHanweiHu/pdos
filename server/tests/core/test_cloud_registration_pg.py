@@ -139,6 +139,17 @@ def test_self_registration_creates_isolated_workspace_with_budget_and_category(s
         ).all()
         assert "account.self_register" in events
 
+        # P250 ④: the suggested skill packages start enabled, without any qualification.
+        from pdos_next.agent.governance.default_skills import DEFAULT_ENABLED_SKILLS
+        from pdos_next.agent.session.models import TenantSkillEnablement
+
+        skills = s.scalars(
+            select(TenantSkillEnablement).where(TenantSkillEnablement.tenant_id == new_tenant)
+        ).all()
+        assert {row.skill_key for row in skills} == DEFAULT_ENABLED_SKILLS
+        assert all(row.enabled and row.revision == 1 for row in skills)
+        assert all(row.qualification_id is None and not row.pilot for row in skills)
+
     # Duplicate login name is rejected globally across tenants.
     dup = setup.client.post(
         "/v1/auth/register",

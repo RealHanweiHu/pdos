@@ -107,6 +107,7 @@ def register_routes(app, engine, auth_engine, auth_dependency):
             data.password,
             data.workspace_name,
             x_pdos_client_address,
+            engine=engine,
         )
 
     @app.post("/v1/auth/invitations/inspect")

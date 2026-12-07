@@ -1,6 +1,8 @@
 export type AgentSkill = {
   skill_key: string; purpose: string; skill_version: string | null; skill_digest: string | null;
   available: boolean; operations: string[]; enabled: boolean; revision: number; receipt_id: string | null;
+  /** P250: the server's suggested set, on by default for a new workspace. */
+  recommended?: boolean;
   qualification_record: "recorded" | "not_recorded" | "revoked";
   content?: string | null; evaluation_suite?: unknown;
 };

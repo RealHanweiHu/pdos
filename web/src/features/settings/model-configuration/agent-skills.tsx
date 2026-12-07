@@ -19,11 +19,13 @@ export function PromptAssetView({ prompt }: { prompt: PromptReading }) {
   </details>;
 }
 
+/** The server names its suggested set (P250); this copy only covers an older API. */
 const PILOT_RECOMMENDED_SKILLS = new Set([
   "category_framing", "competitor_comparison", "proposal_drafting", "public_research",
   "option_comparison", "gap_check", "price_band", "work_management", "progress_intake",
   "test_verification", "quality_issue", "change_control", "build_execution", "release_handover",
 ]);
+const isRecommended = (item: AgentSkill) => item.recommended ?? PILOT_RECOMMENDED_SKILLS.has(item.skill_key);
 
 const SKILL_DOMAINS: { title: string; keys: Set<string> }[] = [
   { title: "立项与品类", keys: new Set(["category_framing", "competitor_comparison", "proposal_drafting", "option_comparison", "gap_check", "price_band"]) },
@@ -136,14 +138,14 @@ export function ConnectedAgentSkills({ api, principalId, categoryId }: { api: Wo
     catch { if (epoch.current === current) setError("技能变更已保存；列表没有读出来，请刷新。"); }
   }
   const disabled = busy || !reading?.can_edit || !!preview || !!pending || broken;
-  const pendingPilotSkills = reading?.items.filter(item => PILOT_RECOMMENDED_SKILLS.has(item.skill_key) && item.available && !item.enabled) ?? [];
+  const pendingPilotSkills = reading?.items.filter(item => isRecommended(item) && item.available && !item.enabled) ?? [];
   function enablePilotRecommended() {
     if (!pendingPilotSkills.length) return;
     void run(async current => {
       let enabledCount = 0;
       const snapshot = await load(current);
       if (!snapshot.can_edit) throw new Error("当前身份已无技能管理权限，请刷新核对。");
-      const targets = snapshot.items.filter(row => PILOT_RECOMMENDED_SKILLS.has(row.skill_key) && row.available && !row.enabled);
+      const targets = snapshot.items.filter(row => isRecommended(row) && row.available && !row.enabled);
       for (const actual of targets) {
         if (epoch.current !== current) return;
         const command: SkillCommand = {
@@ -162,13 +164,13 @@ export function ConnectedAgentSkills({ api, principalId, categoryId }: { api: Wo
       if (epoch.current === current) setNotice(`已批量启用 ${enabledCount} 项试点推荐技能。`);
     });
   }
-  const primarySkills = reading?.items.filter(item => item.enabled || PILOT_RECOMMENDED_SKILLS.has(item.skill_key)) ?? [];
-  const otherSkills = reading?.items.filter(item => !item.enabled && !PILOT_RECOMMENDED_SKILLS.has(item.skill_key)) ?? [];
+  const primarySkills = reading?.items.filter(item => item.enabled || isRecommended(item)) ?? [];
+  const otherSkills = reading?.items.filter(item => !item.enabled && !isRecommended(item)) ?? [];
   const skillStatus = (item: AgentSkill) => !item.available
     ? { label: "暂不可用", cls: "bg-muted text-muted-foreground" }
     : item.enabled
       ? { label: "已开启", cls: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" }
-      : PILOT_RECOMMENDED_SKILLS.has(item.skill_key)
+      : isRecommended(item)
         ? { label: "建议开启", cls: "bg-primary/10 text-primary" }
         : { label: "已关闭", cls: "bg-muted text-muted-foreground" };
   const renderSkillRow = (item: AgentSkill) => {

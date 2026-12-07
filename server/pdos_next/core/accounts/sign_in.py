@@ -5,6 +5,7 @@ the constants here mirror them for messages and checks, and are never sent to th
 database as policy.
 """
 
+import logging
 import os
 import re
 import secrets
@@ -19,6 +20,8 @@ from pdos_next.core.service import digest
 from pdos_next.errors import DomainError
 
 from . import passwords
+
+logger = logging.getLogger(__name__)
 
 SESSION_LIFETIME = timedelta(days=7)
 IDLE_TIMEOUT = timedelta(hours=12)
@@ -261,6 +264,8 @@ def register_workspace(
     password: str,
     workspace_name: str | None,
     source: str | None,
+    *,
+    engine=None,
 ) -> dict:
     if not self_registration_enabled():
         raise DomainError(
@@ -306,7 +311,25 @@ def register_workspace(
         raise DomainError("LOGIN_NAME_TAKEN", "这个登录名已被使用，请换一个。", 409)
     if state != "registered":
         raise DomainError("VALIDATION_FAILED", "注册未完成，请重试。", 400)
+    if engine is not None:
+        _enable_default_skills(engine, row["session_tenant"], row["session_principal"])
     return _issued(session_token, row)
+
+
+def _enable_default_skills(engine, tenant, founder) -> None:
+    """P250 ④: switch on the suggested skill packages for the new workspace.
+
+    The workspace already exists; if this step fails the founder can still turn the
+    same packages on from the skills settings page, so registration is not undone.
+    """
+    from pdos_next.agent.governance.default_skills import enable_defaults
+    from pdos_next.core.database import tenant_session
+
+    try:
+        with tenant_session(engine, tenant, actor_id=founder, requester_id=founder) as session:
+            enable_defaults(session, tenant)
+    except Exception:
+        logger.exception("default skill enablement failed for new workspace %s", tenant)
 
 
 def inspect_workspace_invite(auth_engine, token: str) -> dict:
