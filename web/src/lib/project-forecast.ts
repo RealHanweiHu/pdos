@@ -1,5 +1,5 @@
 // D47 forecast refresh (P82 D181, P58, P66): a system recompute that never changes
-// the plan, the baseline or any commitment. Pure helpers, no transport.
+// the plan or the baseline. Pure helpers, no transport.
 
 export type Window = { earliest: string | null; latest: string | null };
 export type ForecastTask = {
@@ -7,12 +7,11 @@ export type ForecastTask = {
   start: Window; finish: Window; float_minutes: number | null; working_float_minutes: number | null; critical: boolean | null;
   issues: string[]; depends_on: string[]; planned_finish: string | null; planned_latest_finish: string | null; shift_minutes: number | null;
 };
-export type ForecastCommitment = { commitment_id: string; key: string | null; promised_at: string | null; forecast_finish: string | null; impact: "later" | "within" | "unknown"; fulfilled: boolean };
 export type ForecastResult = {
   status: "complete" | "partial" | "invalid"; float_status: "calculated" | "not_calculated"; critical_path: string[];
   project_finish: Window; planned_finish: string | null; as_of: string; as_of_day: string;
   calendar: { key: string; version: string; timezone: string; label: string | null };
-  tasks: ForecastTask[]; commitments: ForecastCommitment[]; issues: string[]; effect: string; plan: { id: string; revision: number };
+  tasks: ForecastTask[]; issues: string[]; effect: string; plan: { id: string; revision: number };
 };
 export type ForecastRecord = { id: string; revision: number; plan_id: string; plan_revision: number; status: string; input_sha256: string; created_at: string; kind: "system_recompute"; result: ForecastResult };
 export type ForecastView = {
@@ -23,7 +22,6 @@ export type ForecastView = {
 export type RefreshCommand = { command_id: string; idempotency_key: string; product_id: string; expected_revision: number; operation: "work.forecast.refresh"; source_read_set: []; payload: { project_id: string; plan: { id: string; revision: number }; expected_input_sha256: string } };
 
 export const originNames: Record<ForecastTask["origin"], string> = { estimate: "按估时", actual_and_remaining: "已开始", actual_anchor: "已完成（实际）" };
-export const impactNames: Record<ForecastCommitment["impact"], string> = { later: "预测晚于承诺", within: "在承诺内", unknown: "无法比较" };
 export const issueNames: Record<string, string> = {
   remaining_estimate_required: "已开始，缺剩余工期估计",
   work_duration_unknown: "工期上限未知",

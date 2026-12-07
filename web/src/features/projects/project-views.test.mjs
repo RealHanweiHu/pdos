@@ -91,12 +91,12 @@ test("the approved three views use one authorized read set and open the correct 
   elements(tree, e => e.type === "button" && e.props.className === undefined && elements(e, child => child.type === "h2").length > 0)[0].props.onClick();
   assert.deepEqual(opened.pop(), ["project", "cat", "one"]);
   viewButtons()[2].props.onClick(); tree = page.render();
-  for (const label of ["基线", "预测", "承诺", "实际"]) assert.ok(markup(tree).includes(label));
+  for (const label of ["基线", "预测", "实际"]) assert.ok(markup(tree).includes(label));
   // Timeline: one row per project; the project name opens the project and the dates open the plan.
   const { ProjectTimeline, timelineOf } = load(path.join(directory, "project-timeline.tsx"));
   const timeline = elements(tree, e => e.type?.name === "ProjectTimeline")[0].props;
   assert.deepEqual(timeline.entries.map(item => item.project.name), ["合成项目 one", "合成项目 two"]);
-  // Only the forecast range was read, so only it is drawn: no baseline, commitment or actual is guessed.
+  // Only the forecast range was read, so only it is drawn: no baseline or actual is guessed.
   const { marks, spread } = timelineOf(timeline.entries[0]);
   assert.deepEqual(marks.map(mark => mark.kind), ["forecast"]); assert.match(marks[0].label, /10-24 — 10-28/);
   assert.deepEqual(spread, ["2026-10-24", "2026-10-28"]);
@@ -106,15 +106,15 @@ test("the approved three views use one authorized read set and open the correct 
   assert.equal(elements(tree, e => e.props?.draggable).length, 0);
   assert.deepEqual(calls.map(call => call.path), ["v1/personal/projects?page_size=100&view=navigation", "v1/personal/projects?page_size=100"]);
 });
-test("the timeline keeps the four times apart and never draws a reversed or missing date", () => {
-  const dates = { 基线: { label: "10月20日" }, 预测: { label: "10月24日 — 10月28日" }, 承诺: { label: "10月26日、10月30日" }, 实际: { label: "未知" } };
+test("the timeline keeps the three times apart and never draws a reversed or missing date", () => {
+  const dates = { 基线: { label: "10月20日" }, 预测: { label: "10月24日 — 10月28日" }, 实际: { label: "未知" } };
   const base = { phase: "工程验证", lead: "合成负责人", next: null, gateDates: "", note: "" };
   const page = driver(ProjectDirectoryView, { initialView: "时间轴", onOpenProject() {}, onOpenPlan() {}, entries: [
-    { ...base, id: "a", name: "甲", health: "正常", dates, milestones: { baseline: "2026-10-20T00:00:00Z", forecastEarliest: "2026-10-24T00:00:00Z", forecastLatest: "2026-10-28T00:00:00Z", commitments: ["2026-10-26T00:00:00Z", "2026-10-30T00:00:00Z"], actual: null } },
-    { ...base, id: "b", name: "乙", health: null, dates, milestones: { baseline: null, forecastEarliest: "2026-10-29T00:00:00Z", forecastLatest: "2026-10-24T00:00:00Z", commitments: [], actual: null } },
+    { ...base, id: "a", name: "甲", health: "正常", dates, milestones: { baseline: "2026-10-20T00:00:00Z", forecastEarliest: "2026-10-24T00:00:00Z", forecastLatest: "2026-10-28T00:00:00Z", actual: null } },
+    { ...base, id: "b", name: "乙", health: null, dates, milestones: { baseline: null, forecastEarliest: "2026-10-29T00:00:00Z", forecastLatest: "2026-10-24T00:00:00Z", actual: null } },
   ] });
   const tree = page.render(), lanes = elements(tree, e => e.type?.name === "Swimlanes")[0].props.lanes;
-  assert.deepEqual(lanes[0].items.map(item => [item.id, item.tone]), [["baseline", "neutral"], ["forecast", "info"], ["commitment-0", "primary"], ["commitment-1", "primary"]]);
+  assert.deepEqual(lanes[0].items.map(item => [item.id, item.tone]), [["baseline", "neutral"], ["forecast", "info"]]);
   assert.deepEqual(lanes[1].items, []); assert.match(lanes[1].sub, /日期未知/);
   // Health summary counts an unread health as 未知, not 正常.
   const health = elements(tree, e => e.type?.name === "StackedBar")[0].props.segments;

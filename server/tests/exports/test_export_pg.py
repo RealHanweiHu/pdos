@@ -143,7 +143,7 @@ def test_project_export_matches_page_for_two_roles_and_hides_private_project(wor
         assert len(audits(setup)) == before + 1
         # D279: discussions and comments follow the reader's audience like the page.
         assert workbook.sheetnames == [
-            "说明", "任务", "风险与待决项", "承诺", "项目周报", "讨论与评论"
+            "说明", "任务", "风险与待决项", "项目周报", "讨论与评论"
         ]
         tasks = data_rows(workbook["任务"])
         assert len(tasks) == len(page.json()["tasks"]) == 1
@@ -231,7 +231,6 @@ def test_my_work_export_reads_personal_queues_and_audit_is_private(work):
         "待我验收",
         "外部等待",
         "我的任务",
-        "我的承诺",
     ]
     received = data_rows(workbook["待我接收"])
     assert len(received) == page.json()["total_records"] >= 1

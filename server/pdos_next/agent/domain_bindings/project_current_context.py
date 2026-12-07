@@ -169,15 +169,6 @@ class OpenItem(StrictModel):
     record_status: str
 
 
-class Commitment(StrictModel):
-    reference: Link
-    task_id: str
-    promisor_id: str
-    recipient_id: str
-    promised_at: str | None = None
-    fulfilled: bool
-
-
 class LegacyCurrentFacts(StrictModel):
     version: str = LEGACY_KIND
     as_of: str
@@ -187,8 +178,6 @@ class LegacyCurrentFacts(StrictModel):
     governance: Governance
     open_items: list[OpenItem] = Field(default_factory=list)
     open_items_has_more: bool = False
-    commitments: list[Commitment] = Field(default_factory=list)
-    commitments_has_more: bool = False
     references: list[Link] = Field(default_factory=list)
     complete: bool = True
     missing: list[str] = Field(default_factory=list)
@@ -499,34 +488,6 @@ def _collect(session, ctx, project, *, version=KIND):
         )
         if link:
             references.append(link)
-        promises = native["commitments"]
-        value.commitments_has_more = len(promises) > LIMIT
-        for promise in _bounded(promises, missing, "commitments_truncated"):
-            row = session.get(WorkCommitmentVersion, UUID(promise["id"]))
-            try:
-                if row is None:
-                    raise DomainError("SOURCE_UNAVAILABLE", "承诺依据不可读。", 403)
-                sources_current(session, ctx, project.product_id, row.source_basis)
-                promise_proof, _, _ = _source_proof(session, ctx, row.reads)
-                refs.extend(promise_proof)
-                link = _link(
-                    project, "work_commitment", row.id, row.revision, row.receipt_id, tab="work"
-                )
-                value.commitments.append(
-                    Commitment(
-                        reference=link,
-                        task_id=promise["task_id"],
-                        promisor_id=promise["promisor_id"],
-                        recipient_id=promise["recipient_id"],
-                        promised_at=promise["promised_at"],
-                        fulfilled=promise["fulfilled"],
-                    )
-                )
-                references.append(link)
-            except DomainError as error:
-                if error.code not in EXPECTED_MISSING:
-                    raise
-                missing.add("commitment_sources_unavailable")
     except DomainError as error:
         if error.code not in EXPECTED_MISSING:
             raise

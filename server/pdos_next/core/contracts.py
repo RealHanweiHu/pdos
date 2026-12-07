@@ -535,12 +535,6 @@ from pdos_next.domain.automations.schemas import PAYLOADS as AUTOMATION_PAYLOADS
 
 PAYLOADS.update(AUTOMATION_PAYLOADS)
 
-from pdos_next.domain.projects.fulfillment.schemas import (  # noqa: E402
-    PAYLOADS as FULFILLMENT_PAYLOADS,
-)
-
-PAYLOADS.update(FULFILLMENT_PAYLOADS)
-
 from pdos_next.domain.projects.risk.schemas import PAYLOADS as RISK_FOLLOWUP_PAYLOADS  # noqa: E402
 
 PAYLOADS.update(RISK_FOLLOWUP_PAYLOADS)

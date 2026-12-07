@@ -1,12 +1,9 @@
 """Actual owner proposals and assignee consent cannot bypass task versions or authority."""
 
-from copy import deepcopy
-from datetime import timedelta
 from uuid import UUID, uuid4
 
 import pytest
 
-from pdos_next.core.models import now
 from pdos_next.domain.projects.work.change_schemas import DECIDE, PROPOSE
 from pdos_next.domain.projects.work.constants import ACCEPT, ASSIGN, CREATE, REVISE
 from tests.projects.work_pg.test_workflow import (
@@ -74,14 +71,7 @@ def accepted_task(case, key, assignee, *, outcome_key=None):
     execute(
         case,
         ACCEPT,
-        payload(
-            case,
-            task=task(case, "assigned"),
-            promise={
-                "promised_at": (now() + timedelta(days=2)).isoformat(),
-                "original_timezone": "UTC",
-            },
-        ),
+        payload(case, task=task(case, "assigned")),
         actor=assignee,
     )
     return task(case, "accepted")
@@ -115,10 +105,9 @@ def decide(case, request, revision, decision, actor):
     )
 
 
-def test_reassignment_requires_current_assignee_and_keeps_promise_history(work):  # noqa: F811
+def test_reassignment_request_is_applied_by_the_current_assignee(work):  # noqa: F811
     setup = work.setup
     ref = accepted_task(work, "Reassignment scope", setup.peer)
-    before = deepcopy(workspace(work)["commitments"][0])
     change = payload(work, task=ref, assignee_id=str(setup.human), recipient_id=str(setup.human))
     request = propose(work, ASSIGN, change)
     from tests.projects.cockpit_pg.test_cockpit import read_overview
@@ -142,16 +131,12 @@ def test_reassignment_requires_current_assignee_and_keeps_promise_history(work):
     result = workspace(work)
     assert result["change_requests"][0]["state"] == "applied"
     receipt_id = result["change_requests"][0]["applied_receipt_id"]
-    original = next(row for row in result["commitments"] if row["id"] == before["id"])
-    assert original["status"] == "released_by_reassignment"
-    assert original["promised_at"] == before["promised_at"]
-    assert original["release"]["receipt_id"] == receipt_id
+    assert receipt_id
     assert not [item for item in read_overview(setup, setup.product, work.project_id, setup.human)
                 ["actions"]["items"] if item["type"] == "task_change"]
     again = send(work, cmd(setup, ASSIGN, apply, source=work.source["id"]), preview=True)
     assert again.status_code == 409
     execute(work, ACCEPT, payload(work, task=current))
-    assert len(workspace(work)["commitments"]) == 1
 
 
 @pytest.mark.parametrize("shared_key", [False, True])
@@ -182,7 +167,6 @@ def test_merge_requires_both_accepted_scopes_and_atomic_source_cancellation(work
     assert retained["merged_outcome_links"] == change.get("outcome_links", [])
     assert cancelled["state"] == "cancelled"
     assert cancelled["cancellation"]["superseded_by"]["id"] == target["id"]
-    assert any(row["status"] == "released_by_cancellation" for row in result["commitments"])
     assert result["change_requests"][0]["state"] == "applied"
     assert result["change_requests"][0]["applied_receipt_id"]
 

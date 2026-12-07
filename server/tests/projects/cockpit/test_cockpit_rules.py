@@ -8,12 +8,11 @@ from pdos_next.domain.projects.governance.rules import HEALTH_RULES
 AT = datetime(2026, 11, 9, 8, 0, tzinfo=UTC)
 
 
-def timeline(forecast=None, baseline=None, promised=(), actual=None):
+def timeline(forecast=None, baseline=None, actual=None):
     return {
         "task_key": "gate",
         "forecast": {"latest_finish": forecast} if forecast else None,
         "baseline": {"latest_finish": baseline} if baseline else None,
-        "commitments": [{"promised_at": value, "fulfilled": done} for value, done in promised],
         "actual": actual,
     }
 
@@ -32,15 +31,13 @@ def test_every_rule_is_versioned_and_health_tiers_follow_p61():
     assert {rule["id"] for rule in HEALTH_RULES} <= set(ids)
 
 
-def test_slip_compares_forecast_with_baseline_and_open_commitments_only():
+def test_slip_compares_forecast_with_baseline_only():
     assert rules.slip(None)["state"] == "unknown"
     assert rules.slip(timeline())["state"] == "unknown"
     late = rules.slip(timeline("2026-12-10", "2026-12-01"))
     assert (late["state"], late["against"]) == ("late", ["基线"])
-    promised = rules.slip(timeline("2026-12-10", None, [("2026-12-05T00:00:00Z", False)]))
-    assert promised["against"] == ["承诺"]
-    # A fulfilled promise no longer counts against the forecast.
-    kept = rules.slip(timeline("2026-12-10", "2026-12-20", [("2026-12-05T00:00:00Z", True)]))
+    # D853: there is no promise to compare with; without a baseline the slip is unknown.
+    kept = rules.slip(timeline("2026-12-10", "2026-12-20"))
     assert kept["state"] == "on_track"
     assert rules.slip(timeline("2026-12-10", None))["state"] == "unknown"
     assert rules.slip(timeline("2026-12-10", "2026-12-01", actual="2026-12-09"))["state"] == "done"

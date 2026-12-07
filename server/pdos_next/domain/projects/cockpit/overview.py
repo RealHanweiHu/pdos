@@ -124,7 +124,7 @@ def _health(gov, at):
         for check in checks
         if check["state"] != "READY"
     ]
-    # P253 step 3: lateness is open tasks past their due date (own, else once-promised).
+    # P253: lateness is open tasks past their own due date.
     overdue = [item["task_id"] for item in gov.get("overdue_tasks") or ()]
     health["basis"] = {
         "gate_state": gov["gate"]["state"],
@@ -138,17 +138,6 @@ def _health(gov, at):
 
 def _next_node(gov, people):
     timeline = gov["timeline"] if gov["stages"] else None
-    commitments = []
-    for c in (timeline or {}).get("commitments", []):
-        commitments.append(
-            {
-                "id": c["id"],
-                "promised_at": c["promised_at"],
-                "fulfilled": c["fulfilled"],
-                "promisor": people(c["promisor_id"]),
-                "recipient": people(c["recipient_id"]),
-            }
-        )
     current = gov["current_stage"]
     return {
         "name": f"{current['name']}出口" if current else None,
@@ -161,7 +150,6 @@ def _next_node(gov, people):
             }
             if (timeline or {}).get("forecast")
             else None,
-            "commitments": commitments,
             "actual": (timeline or {}).get("actual"),
         },
         "slip": rules.slip(timeline),
@@ -337,7 +325,6 @@ def _failure_summary(failures):
 
 def overview(s, ctx, product_id, project_id):
     from pdos_next.domain.projects.external_wait.views import workspace as wait_workspace
-    from pdos_next.domain.projects.governance.service import promise_facts
     from pdos_next.domain.projects.team.service import view as team_view
     from pdos_next.domain.projects.work import owner as work_owner
     from pdos_next.domain.projects.work.views import workspace as work_workspace
@@ -364,23 +351,15 @@ def overview(s, ctx, product_id, project_id):
         gate_checks = gov["gate"]["checks"]
 
     work = _section(lambda: work_workspace(s, ctx, product_id, project_id))
-    # The governance view already carries the same promise facts; read them once.
-    promises = (
-        gov["commitments"]
-        if gov.get("available") is not False
-        else _section(lambda: promise_facts(s, ctx, product_id, project_id))
-    )
     waits = _section(lambda: wait_workspace(s, ctx, product_id, project_id))
     team = _section(lambda: team_view(s, ctx, product_id, project_id))
 
     tasks = work.get("tasks", []) if work.get("available") is not False else []
-    task_by_id = {task["task_id"]: task for task in tasks}
     wait_rows = waits.get("waits", []) if waits.get("available") is not False else []
-    promise_rows = promises if isinstance(promises, list) else []
 
     g0_preload = work.get("g0_open_items", []) if work.get("available") is not False else ()
     updates_preload = work.get("updates", [])[:1] if work.get("available") is not False else ()
-    # Batch-preload all principal names referenced by tasks, promises, waits, G0 items and updates.
+    # Batch-preload all principal names referenced by tasks, waits, G0 items and updates.
     people.preload(
         [
             *(
@@ -395,11 +374,6 @@ def overview(s, ctx, product_id, project_id):
                     wait.get("responsible_id"),
                     (wait.get("transfer") or {}).get("to_id"),
                 )
-            ),
-            *(
-                uid
-                for promise in promise_rows
-                for uid in (promise.get("promisor_id"), promise.get("recipient_id"))
             ),
             *(
                 uid
@@ -556,50 +530,6 @@ def overview(s, ctx, product_id, project_id):
                                          "revision": None},
                 )
             )
-    for promise in promise_rows:
-        task = task_by_id.get(promise["task_id"])
-        if (
-            promise["fulfilled"]
-            or not task
-            or not task.get("submission")
-            or task.get("assignee_id") != promise["promisor_id"]
-        ):
-            continue
-        actions.append(
-            _action(
-                "decide",
-                "promise_review",
-                f"承诺待核对履行：{task['title']}",
-                "承诺人已有实际提交，接收人尚未核对履行。",
-                people(promise["recipient_id"]),
-                due_at=promise["promised_at"],
-                view="plan",
-                panel="commitments",
-                source={"type": "commitment", "id": promise["id"], "revision": None},
-            )
-        )
-
-    # Key commitments: the gate milestone's first, then every open one by date.
-    gate_ids = {c["id"] for c in (next_node.get("times") or {}).get("commitments", [])}
-    open_promises = [p for p in promise_rows if not p["fulfilled"]]
-    open_promises.sort(
-        key=lambda p: (p["id"] not in gate_ids, p["promised_at"] is None, p["promised_at"] or "")
-    )
-    key_commitments = [
-        {
-            "id": p["id"],
-            "title": task_by_id[p["task_id"]]["title"]
-            if p["task_id"] in task_by_id
-            else "任务暂不可读",
-            "promisor": people(p["promisor_id"]),
-            "recipient": people(p["recipient_id"]),
-            "promised_at": p["promised_at"],
-            "for_gate": p["id"] in gate_ids,
-            "overdue": rules.overdue(at, p["promised_at"]),
-        }
-        for p in open_promises[:5]
-    ]
-
     # Risks, problems, overdue waits and what falls due within seven days.
     g0_items = work.get("g0_open_items", []) if work.get("available") is not False else []
     risks = [
@@ -628,17 +558,18 @@ def overview(s, ctx, product_id, project_id):
         if wait["state"] == "open" and rules.wait_overdue(wait.get("clock"))
     ]
     due = []
-    for p in open_promises:
-        if rules.due_soon(at, p["promised_at"]):
+    # P253 / D853: a task's own due date is what falls due; promises are gone.
+    for task in tasks:
+        if task.get("state") in {"assigned", "accepted", "in_progress"} and rules.due_soon(
+            at, task.get("due_at")
+        ):
             due.append(
                 {
-                    "kind": "commitment",
-                    "id": p["id"],
-                    "title": task_by_id[p["task_id"]]["title"]
-                    if p["task_id"] in task_by_id
-                    else "任务暂不可读",
-                    "responsible": people(p["promisor_id"]),
-                    "due_at": p["promised_at"],
+                    "kind": "task",
+                    "id": task["task_id"],
+                    "title": task["title"],
+                    "responsible": people(task.get("assignee_id")),
+                    "due_at": task["due_at"],
                 }
             )
     for item in g0_items:
@@ -755,12 +686,11 @@ def overview(s, ctx, product_id, project_id):
             "items": rules.sort_actions(actions),
             "partial_reasons": [
                 section["reason"]
-                for section in (gov, work, waits, promises)
+                for section in (gov, work, waits)
                 if isinstance(section, dict) and section.get("available") is False
             ],
         },
         "next_build": _section(lambda: _next_build(s, ctx, product_id, project_id)),
-        "key_commitments": key_commitments,
         "risks": {
             "risks": risks,
             "issues": issues,

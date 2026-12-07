@@ -37,10 +37,6 @@ export function timelineOf(entry: PortfolioProject) {
   const range = projectForecast(entry), early = dayOf(range.earliest), late = dayOf(range.latest);
   if (baseline) marks.push({ kind: "baseline", day: baseline, label: `${gate} 基线 ${short(baseline)}` });
   if (early ?? late) marks.push({ kind: "forecast", day: (early ?? late)!, label: `${gate} 预测 ${early && late && early !== late ? `${short(early)} — ${short(late)}` : short((early ?? late)!)}` });
-  for (const promise of t?.commitments ?? []) {
-    const day = dayOf(promise.promised_at);
-    if (day) marks.push({ kind: "commitment", day, label: `${gate} 承诺 ${short(day)}${promise.fulfilled ? "（已兑现）" : ""}` });
-  }
   if (actual) marks.push({ kind: "actual", day: actual, label: `${gate} 实际 ${short(actual)}` });
   const start = dayOf(t?.forecast?.earliest_start ?? t?.baseline?.earliest_start);
   // The current-stage bar needs a gate milestone; a plan-only forecast is the whole project's end, not this stage's.

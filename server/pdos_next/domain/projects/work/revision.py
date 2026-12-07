@@ -1,11 +1,10 @@
-"""Named maintenance keeps the active framework's promised execution coverage."""
+"""Named maintenance keeps the active framework's planned execution coverage."""
 
 from sqlalchemy import select
 
 from pdos_next.domain.projects.models import PlanRevision, ProjectTask
 from pdos_next.errors import DomainError
 
-from .models import WorkCommitmentCurrent, WorkCommitmentVersion
 from .owner import current_task_query
 from .rules import require
 
@@ -24,24 +23,6 @@ def validate_revision(s, ctx, project, before, after, *, removed_task_ids=(), so
         "FORBIDDEN_SCOPE",
         403,
     )
-    if after.state != "cancelled":
-        promised = s.scalars(
-            select(WorkCommitmentVersion)
-            .join(
-                WorkCommitmentCurrent, WorkCommitmentCurrent.version_id == WorkCommitmentVersion.id
-            )
-            .where(
-                WorkCommitmentVersion.tenant_id == ctx.tenant_id,
-                WorkCommitmentVersion.project_id == project.id,
-                WorkCommitmentVersion.task_id == before.task_id,
-            )
-        )
-        keys = {value.key for value in after.outcomes}
-        require(
-            all(set(value.outcome_keys) <= keys for value in promised),
-            "现有个人承诺仍引用这些成果，请先由承诺人办理范围调整。",
-            "VERSION_CONFLICT",
-        )
     plan = s.get(PlanRevision, project.current_plan_id) if project.current_plan_id else None
     if plan is None or not project.framework_id:
         return

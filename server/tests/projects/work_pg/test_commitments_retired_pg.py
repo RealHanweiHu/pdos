@@ -1,10 +1,8 @@
-"""P253 step 3 on real PostgreSQL: internal commitments are retired.
+"""P253 step 3 on real PostgreSQL: an external wait can name the task it holds up.
 
-A date an assignee once promised lives on as the task's effective due date: the task view shows
-it as the due date, the due-date reminders and project health read it, and the first task
-edit makes it the task's own. Promise reminders and promise reviews are gone from “我的工作”.
-An external wait can name the task it holds up; the task then shows as blocked, and the
-database refuses a wait that names a task version outside its project.
+The task then shows as blocked, and the database refuses a wait that names a task version
+outside its project. (D853 removed internal commitments from the code; the tests that read
+an old promise as a task's due date went with them.)
 """
 
 from datetime import timedelta
@@ -16,27 +14,13 @@ from sqlalchemy.engine import Engine
 from pdos_next.core.models import now
 from pdos_next.core.safety import verify_test_target
 from pdos_next.domain.projects.external_wait import service as wait_service
-from pdos_next.domain.projects.work.constants import ACCEPT, REVISE
 from projects.external_wait_pg.test_workflow import create_record
 from projects.external_wait_pg.test_workflow import execute as record_wait
 from projects.external_wait_pg.test_workflow import inputs as wait_inputs
 from projects.work_pg import test_workflow as flow
-from projects.work_pg.test_due_dates_pg import _assign, _create, _row, _same
+from projects.work_pg.test_due_dates_pg import _assign, _create, _row
 from projects.work_pg.test_workflow import original_security_work  # noqa: F401
 from projects.work_pg.test_workflow import work as work  # noqa: F401
-
-
-def _promised(work, days):
-    """The legacy path: an accept that still carried a promise (existing records only)."""
-    setup = work.setup
-    proposed = _create(work)
-    assigned = _assign(work, proposed, setup.peer)
-    at = (now() + timedelta(days=days)).replace(microsecond=0)
-    flow.execute(work, ACCEPT, flow.payload(
-        work, task=assigned,
-        promise={"promised_at": at.isoformat(), "original_timezone": "UTC", "calendar_id": None},
-    ), actor=setup.peer)
-    return at
 
 
 def _kinds(work, queue, actor=None):
@@ -52,36 +36,6 @@ def _governance(work):
     )
     assert response.status_code == 200, response.text
     return response.json()
-
-
-def test_once_promised_date_is_the_due_date_until_the_first_edit(work):
-    verify_test_target(work.setup.admin)
-    peer = work.setup.peer
-    promised = _promised(work, 3)
-    row = _row(work)
-    assert _same(row["due_at"], promised.isoformat()) and row["due_from"] == "commitment"
-    later = (now() + timedelta(days=8)).replace(microsecond=0)
-    flow.execute(work, REVISE, flow.payload(
-        work, task=flow.task(work, "accepted"), action="edit", due_at=later.isoformat(),
-        reason="改为任务自己的截止日期",
-    ), actor=peer)
-    row = _row(work)
-    assert _same(row["due_at"], later.isoformat()) and "due_from" not in row
-
-
-def test_overdue_promise_reaches_people_as_a_late_task_not_as_a_promise(work):
-    verify_test_target(work.setup.admin)
-    setup = work.setup
-    _promised(work, -10)
-    mine = _kinds(work, "decide", actor=setup.peer)
-    assert mine["my_task_due"]["details"]["phase"] == "overdue"
-    assert "my_commitment_due" not in mine
-    owner = _kinds(work, "decide")
-    assert "task_overdue" in owner and "commitment_due" not in owner
-    assert "promise_review" not in _kinds(work, "verify")
-    gov = _governance(work)
-    assert [item["task_id"] for item in gov["overdue_tasks"]] == [str(work.task_id)]
-    assert gov["health"]["state"] == "risk" and "截止日期" in gov["health"]["reason"]
 
 
 def test_wait_naming_a_task_shows_it_blocked_until_it_closes(work):

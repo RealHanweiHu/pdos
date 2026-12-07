@@ -1,6 +1,6 @@
 ---
 key: progress_intake
-version: 0.2.0-draft
+version: 0.2.1-draft
 purpose: 从项目消息、纪要或文件抽取进展，引用原文准备外部等待、供方承诺、本人任务或样件候选，对不上对象的记为观察。
 row_schemas:
   - {kind: progress_fact, version: "1"}
@@ -24,7 +24,6 @@ allowed_operations:
   - {tool: skill.load, tier: READ, note: "按事实去向加载本技能的 wait、supply、task、sample 组"}
   - {tool: work.task.read, tier: READ, note: "任务当前版本、受派人、接收人与成果键"}
   - {tool: work.external_wait.read, tier: READ, note: "本项目外部等待当前版本"}
-  - {tool: work.commitment.read, tier: READ, note: "本项目个人承诺当前版本"}
   - {tool: project.team.read, tier: READ, note: "成员与角色，用于把原文里的人对上成员"}
   - {tool: build.read, tier: READ, note: "本项目 Build 当前版本与物料"}
   - {tool: product.baseline.read, tier: READ, note: "已发布 BOM 的物料名称，用来把原文里的料名对上物料"}

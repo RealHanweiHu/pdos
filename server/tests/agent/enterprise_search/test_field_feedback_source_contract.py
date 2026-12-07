@@ -25,7 +25,7 @@ def test_registered_generic_search_accepts_native_field_without_an_extra_tool():
     # P76 + P202 + D675 + P1-4 + D790 + P226: without a loaded skill only core reads/research,
     # 5 analysis reads and project.status.read are disclosed; calc.* and checklist require skills.
     names = {tool["name"] for tool in disclosure(registry)}
-    assert len(names) == 43
+    assert len(names) == 42  # D853 retired work.commitment.read
     assert {"assistant.search", "memory.search", "my_work.read", "work.specification.read"} <= names
     assert "work.reference.checklist.read" not in names
     assert not any(spec.tier == "READ" and name.startswith("field.")

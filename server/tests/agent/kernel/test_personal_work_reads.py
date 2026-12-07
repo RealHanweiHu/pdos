@@ -279,7 +279,9 @@ def test_wording_names_every_kind_board_and_queue_the_read_can_return():
     assert set(reads.WORDING["kinds"]) == set(boards.BOARD_OF)
     assert set(reads.WORDING["boards"]) == set(boards.BOARDS)
     assert set(get_args(State)) <= set(reads.WORDING["states"])
-    assert {"tasks", "commitments", "received", "projects"} <= set(reads.WORDING["queues"])
+    assert {"tasks", "projects"} <= set(reads.WORDING["queues"])
+    # D853: the promise queues are gone with internal commitments.
+    assert not {"commitments", "received"} & set(reads.WORDING["queues"])
     assert all(isinstance(text, str) and text for group in ("queues", "boards", "kinds", "states")
                for text in reads.WORDING[group].values())
 

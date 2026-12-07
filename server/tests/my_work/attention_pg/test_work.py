@@ -1,11 +1,10 @@
-"""Actual current Task/Promise/G0 actions drive a side-effect-free personal inbox."""
+"""Actual current Task/G0 actions drive a side-effect-free personal inbox."""
 
 # ruff: noqa: F811 - imported fixtures intentionally register their dependency tree
 
 from uuid import UUID
 
 from g0_fixture import read_proposal, run_command
-from projects.fulfillment_pg import test_workflow as fulfillment
 from projects.work_pg import test_workflow as flow
 from projects.work_pg.test_workflow import (
     original_security_work,  # noqa: F401
@@ -16,7 +15,6 @@ from sqlalchemy import event
 from pdos_next.domain.projects.work.constants import (
     ACCEPT,
     ASSIGN,
-    COMMIT,
     CREATE,
     REVIEW,
     START,
@@ -28,14 +26,14 @@ def board(work, person):
     from pdos_next.core.service import Context
     from pdos_next.domain.my_work import boards
 
-    before = fulfillment.snapshots(work)
+    before = flow.snapshots(work)
     value = boards.read(work.setup.engine, Context(work.setup.tenant, person, person))
-    assert fulfillment.snapshots(work) == before
+    assert flow.snapshots(work) == before
     return value
 
 
 def page(work, queue, *, actor=None, cursor=None, size=20, status=200):
-    before, statements = fulfillment.snapshots(work), []
+    before, statements = flow.snapshots(work), []
 
     def capture(_connection, _cursor, statement, *_args):
         statements.append(statement)
@@ -53,7 +51,7 @@ def page(work, queue, *, actor=None, cursor=None, size=20, status=200):
     finally:
         event.remove(work.setup.engine, "before_cursor_execute", capture)
     assert response.status_code == status, response.text
-    assert fulfillment.snapshots(work) == before
+    assert flow.snapshots(work) == before
     assert not any(
         s.lstrip().upper().startswith(("INSERT ", "UPDATE ", "DELETE ")) for s in statements
     )
@@ -66,7 +64,7 @@ def page(work, queue, *, actor=None, cursor=None, size=20, status=200):
     return value
 
 
-def test_actual_task_receipt_and_promise_fulfillment_disappear_independently(work):
+def test_actual_task_receipt_and_review_leave_the_queues_in_turn(work):
     def step(operation, *, actor=None, **fields):
         return flow.execute(work, operation, flow.payload(work, **fields), actor=actor)[1]
 
@@ -80,38 +78,26 @@ def test_actual_task_receipt_and_promise_fulfillment_disappear_independently(wor
     work.task_id = UUID(created["result"]["task_id"])
     assigned = step(
         ASSIGN,
-        task=fulfillment._task_ref(created),
+        task=flow.task_ref(created),
         assignee_id=str(work.setup.peer),
         recipient_id=str(work.setup.human),
     )
     first = page(work, "receive", actor=work.setup.peer, size=1)
     assert first["total_records"] == 1 and first["items"][0]["source"]["id"] == str(work.task_id)
     assert page(work, "receive")["total_records"] == 0
-    accepted = step(ACCEPT, task=fulfillment._task_ref(assigned), actor=work.setup.peer)
+    accepted = step(ACCEPT, task=flow.task_ref(assigned), actor=work.setup.peer)
     assert page(work, "receive", actor=work.setup.peer)["total_records"] == 0
-    step(
-        COMMIT,
-        task=fulfillment._task_ref(accepted),
-        actor=work.setup.peer,
-        recipient_id=str(work.setup.human),
-        outcome_keys=["drawing"],
-        promised_at=None,
-        original_timezone="Asia/Shanghai",
-        calendar_id=None,
-        replaces=None,
-    )
     assert page(work, "verify")["total_records"] == 0
     started = step(
-        START, task=fulfillment._task_ref(accepted), actor=work.setup.peer, **flow.clock_fields()
+        START, task=flow.task_ref(accepted), actor=work.setup.peer, **flow.clock_fields()
     )
-    # P236: a task and my promise on it are one row of 要我干活, not two.
+    # P236: a started task is one row of 要我干活 (D853: there is no promise kind any more).
     doing = board(work, work.setup.peer)
-    assert doing["counts"]["do"] == 1 and doing["kinds"]["commitment"] == 0
+    assert doing["counts"]["do"] == 1 and "commitment" not in doing["kinds"]
     assert [row["kind"] for row in doing["boards"]["do"]] == ["task"]
     assert doing["boards"]["do"][0]["key"].startswith("task:")
-    # P253 step 3: what someone once promised me is no longer listed as something I wait on.
     waiting = board(work, work.setup.human)
-    assert waiting["kinds"]["received"] == 0 and waiting["counts"]["wait"] == 0
+    assert "received" not in waiting["kinds"] and waiting["counts"]["wait"] == 0
     # A second submitted task keeps two things in the recipient's queue for the cursor checks.
     other = step(
         CREATE,
@@ -122,27 +108,29 @@ def test_actual_task_receipt_and_promise_fulfillment_disappear_independently(wor
     )
     other = step(
         ASSIGN,
-        task=fulfillment._task_ref(other),
+        task=flow.task_ref(other),
         assignee_id=str(work.setup.peer),
         recipient_id=str(work.setup.human),
     )
-    other = step(ACCEPT, task=fulfillment._task_ref(other), actor=work.setup.peer)
-    other = step(
-        START, task=fulfillment._task_ref(other), actor=work.setup.peer, **flow.clock_fields()
-    )
+    other = step(ACCEPT, task=flow.task_ref(other), actor=work.setup.peer)
+    other = step(START, task=flow.task_ref(other), actor=work.setup.peer, **flow.clock_fields())
     step(
         SUBMIT,
-        task=fulfillment._task_ref(other),
+        task=flow.task_ref(other),
         actor=work.setup.peer,
         **flow.clock_fields(),
         results=[
-            {"key": "drawing", "text": "Second drawing", "status": "present",
-             "sources": [work.source]}
+            {
+                "key": "drawing",
+                "text": "Second drawing",
+                "status": "present",
+                "sources": [work.source],
+            }
         ],
     )
     submitted = step(
         SUBMIT,
-        task=fulfillment._task_ref(started),
+        task=flow.task_ref(started),
         actor=work.setup.peer,
         **flow.clock_fields(),
         results=[
@@ -154,8 +142,7 @@ def test_actual_task_receipt_and_promise_fulfillment_disappear_independently(wor
             }
         ],
     )
-    # P236: the submitted task is the one thing waiting on its recipient; the promise on the
-    # same task is not a second item while the task itself is still to be reviewed.
+    # P236: each submitted task is one thing waiting on its recipient.
     both = page(work, "verify")
     assert [item["kind"] for item in both["items"]] == ["task", "task"]
     handed_in = board(work, work.setup.peer)
@@ -163,7 +150,7 @@ def test_actual_task_receipt_and_promise_fulfillment_disappear_independently(wor
     assert {row["kind"] for row in handed_in["boards"]["wait"]} == {"submitted"}
     assert handed_in["counts"]["late"] == 0
     reviewing = board(work, work.setup.human)
-    assert reviewing["kinds"]["verify"] == 2 and reviewing["kinds"]["received"] == 0
+    assert reviewing["kinds"]["verify"] == 2
     assert reviewing["counts"]["do"] == 2 and reviewing["counts"]["wait"] == 0
     current = page(work, "verify", size=1)
     assert current["total_records"] == 2 and current["next_cursor"]
@@ -173,15 +160,14 @@ def test_actual_task_receipt_and_promise_fulfillment_disappear_independently(wor
     page(work, "receive", cursor=current["next_cursor"], status=422)
     step(
         REVIEW,
-        task=fulfillment._task_ref(submitted),
+        task=flow.task_ref(submitted),
         decision="accepted",
         **flow.clock_fields(),
-        checks=fulfillment._checks("drawing"),
+        checks=flow.checks("drawing"),
     )
-    # P253 step 3: once the task is decided nothing about the old promise remains to review.
+    # Once one task is decided only the other remains to review.
     pending = page(work, "verify")
     assert [item["kind"] for item in pending["items"]] == ["task"]
-    assert board(work, work.setup.human)["kinds"]["received"] == 0
     assert [item["kind"] for item in page(work, "verify")["items"]] == ["task"]
     page(work, "verify", cursor=current["next_cursor"], status=403)
 

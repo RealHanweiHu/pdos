@@ -17,21 +17,19 @@ export function timelineWidth(times: number[], zoom: PlanZoom, today = Date.now(
 }
 
 /**
- * The date the next gate is held to: its earliest open commitment, else its approved baseline. Never a forecast —
+ * The date the next gate is held to: its approved baseline (D853: no internal commitments). Never a forecast —
  * a forecast is what the plan says, not what anyone agreed to.
  */
-export function gateDue(governance?: Project["governance"]): { at: string; basis: "承诺" | "基线" } | null {
+export function gateDue(governance?: Project["governance"]): { at: string; basis: "基线" } | null {
   const timeline = governance?.timeline;
   if (!timeline) return null;
-  const promised = timeline.commitments.filter(item => !item.fulfilled && validTime(item.promised_at)).map(item => item.promised_at as string).sort((a, b) => Date.parse(a) - Date.parse(b));
-  if (promised.length) return { at: promised[0], basis: "承诺" };
   const baseline = timeline.baseline?.latest_finish;
   return validTime(baseline) ? { at: baseline, basis: "基线" } : null;
 }
 
 /** Tasks that must land before the next gate (its own task and the current stage's tasks) yet are forecast to finish after it. */
 export function lateTasks(value: PlanForecast, governance?: Project["governance"]): Map<string, { days: number; basis: "承诺" | "基线" }> {
-  const due = gateDue(governance), late = new Map<string, { days: number; basis: "承诺" | "基线" }>();
+  const due = gateDue(governance), late = new Map<string, { days: number; basis: "基线" }>();
   if (!due) return late;
   const gateTask = governance?.timeline?.task_key, stage = governance?.current_stage?.key;
   for (const task of value.tasks) {

@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
  * take their numbers from here, so they cannot disagree with each other or with 小Pai.
  */
 export type BoardKey = "decide" | "do" | "wait";
-export type BoardKind = "decide" | "receive" | "pai" | "task" | "verify" | "risk" | "commitment" | "test" | "external" | "received";
+export type BoardKind = "decide" | "receive" | "pai" | "task" | "verify" | "risk" | "test" | "external";
 export type PersonalBoards = {
   version: "personal-boards/v1"; principal_id: string; as_of: string;
   counts: Record<BoardKey | "reminder" | "late", number>;
@@ -36,8 +36,8 @@ type Api = <T>(path: string) => Promise<T>;
  */
 export type BoardPlacement = { placed: Map<string, BoardPlace>; unsure: Set<string> };
 const cutKinds: Record<string, string[]> = {
-  decide: ["decide"], receive: ["receive"], verify: ["verify", "received"], external: ["external"],
-  tasks: ["task", "commitment"], commitments: ["commitment"], received: ["received"], test: ["test"],
+  decide: ["decide"], receive: ["receive"], verify: ["verify"], external: ["external"],
+  tasks: ["task"], test: ["test"],
   pai: ["pai"], projects: ["task", "risk"],
 };
 export function boardPlacement(page: Pick<PersonalBoards, "boards" | "truncated"> | null | undefined): BoardPlacement | null {
@@ -59,7 +59,7 @@ export function boardPlacement(page: Pick<PersonalBoards, "boards" | "truncated"
 
 export const personalBoardsPath = "v1/personal/boards";
 const countKeys = ["decide", "do", "wait", "reminder", "late"] as const;
-const kindKeys: BoardKind[] = ["decide", "receive", "pai", "task", "verify", "risk", "commitment", "test", "external", "received"];
+const kindKeys: BoardKind[] = ["decide", "receive", "pai", "task", "verify", "risk", "test", "external"];
 const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
 const count = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0;
 

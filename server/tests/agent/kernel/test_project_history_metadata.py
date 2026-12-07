@@ -20,7 +20,6 @@ def binding():
                  metadata_snapshot={"version": "project-current-metadata/v1",
                      "project_revision": 1, "current_plan_id": None,
                      "tasks": {"items": [], "has_more": False},
-                     "task_commitments": {"items": [], "has_more": False},
                      "named_status": None, "governance": None})
     return run, value
 
@@ -75,7 +74,7 @@ def test_legacy_projection_retains_source_acl_without_inventing_pointer_history(
 def test_pointer_query_is_one_bounded_union_without_source_or_business_body():
     sql = str(pointers.statement({uuid4(), uuid4()}).compile(dialect=postgresql.dialect()))
     assert "UNION ALL" in sql and "row_number()" in sql
-    assert "work_task_currents" in sql and "work_commitment_currents" in sql
+    assert "work_task_currents" in sql and "work_commitment_currents" not in sql
     assert "history_project_scopes" in sql and "conversation_project_metadata" in sql
     for forbidden in (".body", ".content", ".source_basis", ".command", ".reads", ".title"):
         assert forbidden not in sql
@@ -108,26 +107,29 @@ def test_current_membership_and_plan_are_current_but_append_or_pointer_change_up
     assert state_for(context, []) == "hidden"
 
 
-def test_commitment_pointer_changes_are_compared_only_on_the_same_bounded_task_set():
+def test_older_snapshot_with_promise_pointers_reads_updated_and_newer_ones_need_none():
+    """D853: promises are no longer current pointers; a snapshot that listed one has changed."""
     run, value = binding()
     task = {"task_id": str(uuid4()), "version_id": str(uuid4()), "revision": 1}
-    promise = {"task_id": task["task_id"], "series_id": str(uuid4()),
-               "promisor_id": str(uuid4()), "recipient_id": str(uuid4()),
-               "version_id": str(uuid4()), "revision": 1}
     value["metadata_snapshot"]["tasks"]["items"] = [task]
-    value["metadata_snapshot"]["task_commitments"]["items"] = [promise]
-    context = acl.project_context(value, run)[1]
     rows = [{"kind": "project", "project_id": str(run.project_id), "position": 0,
              "metadata": {"project_revision": 1, "current_plan_id": None}},
             {"kind": "tasks", "project_id": str(run.project_id), "position": 1,
-             "metadata": task},
-            {"kind": "task_commitments", "project_id": str(run.project_id), "position": 1,
-             "metadata": promise}]
-    assert state_for(context, rows) == "current"
-    changed = deepcopy(rows)
-    changed[2]["metadata"]["revision"] = 2
-    assert state_for(context, changed) == "updated"
-    assert state_for(context, rows[:1]) == "updated"
+             "metadata": task}]
+    assert state_for(acl.project_context(value, run)[1], rows) == "current"
+    empty = deepcopy(value)
+    empty["metadata_snapshot"]["task_commitments"] = {"items": [], "has_more": False}
+    assert state_for(acl.project_context(empty, run)[1], rows) == "current"
+    promise = {"task_id": task["task_id"], "series_id": str(uuid4()),
+               "promisor_id": str(uuid4()), "recipient_id": str(uuid4()),
+               "version_id": str(uuid4()), "revision": 1}
+    older = deepcopy(empty)
+    older["metadata_snapshot"]["task_commitments"]["items"] = [promise]
+    assert state_for(acl.project_context(older, run)[1], rows) == "updated"
+    broken = deepcopy(empty)
+    broken["metadata_snapshot"]["task_commitments"] = {"items": []}
+    with pytest.raises(ValueError):
+        acl.project_context(broken, run)
 
 
 def test_has_more_and_named_pointer_changes_annotate_without_treating_unknown_as_no_record():

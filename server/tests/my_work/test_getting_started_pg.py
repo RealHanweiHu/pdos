@@ -366,7 +366,6 @@ def test_my_work_read_shares_exact_steps_and_drops_when_dismissed(setup):
 
 def test_project_owner_and_engineer_tracks_follow_facts_and_independent_dismiss(setup):
     """OB-3, OB-4, OB-5, OB-7, OB-9: project owner + engineer tracks and read latency."""
-    from projects.fulfillment_pg import test_workflow as fulfillment
     from projects.work_pg import test_workflow as flow
     from team_fixture import add_member, remove_member
 
@@ -450,7 +449,7 @@ def test_project_owner_and_engineer_tracks_follow_facts_and_independent_dismiss(
         ASSIGN,
         flow.payload(
             work,
-            task=fulfillment._task_ref(t1),
+            task=flow.task_ref(t1),
             assignee_id=str(engineer),
             recipient_id=str(setup.human),
         ),
@@ -469,7 +468,7 @@ def test_project_owner_and_engineer_tracks_follow_facts_and_independent_dismiss(
     t1_accepted = flow.execute(
         work,
         ACCEPT,
-        flow.payload(work, task=fulfillment._task_ref(t1_assigned)),
+        flow.payload(work, task=flow.task_ref(t1_assigned)),
         actor=engineer,
     )[1]
     eng_accepted = steps(get(setup, engineer))
@@ -480,7 +479,7 @@ def test_project_owner_and_engineer_tracks_follow_facts_and_independent_dismiss(
     flow.execute(
         work,
         START,
-        flow.payload(work, task=fulfillment._task_ref(t1_accepted), **flow.clock_fields()),
+        flow.payload(work, task=flow.task_ref(t1_accepted), **flow.clock_fields()),
         actor=engineer,
     )
     assert steps(get(setup, engineer))["first_progress_update"]["state"] == "done"

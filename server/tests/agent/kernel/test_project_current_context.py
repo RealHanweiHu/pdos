@@ -82,9 +82,9 @@ def native(project, *, state="UNKNOWN"):
                           "required_source_read_set": []},
             "timeline": {"task_key": "evt-exit", "baseline": {"latest_finish": "2026-10-30"},
                          "forecast": {"latest_finish": "2026-11-02", "estimate": "RAW_PLAN"},
-                         "actual": None, "commitments": []},
+                         "actual": None},
             "history": [{"id": str(uuid4()), "revision": 4, "receipt_id": str(uuid4())}],
-            "completed": False, "commitments": [], "health": {"state": "RAW_HEALTH"},
+            "completed": False, "health": {"state": "RAW_HEALTH"},
             "bindings": {"do_not_copy": "RAW_BINDING"}}
 
 
@@ -418,18 +418,10 @@ def test_model_or_peer_context_cannot_classify_a_project_run(reading):
             facts.bind(reading, ctx, reading.project)
 
 
-def test_current_commitment_reuses_native_promisor_and_fixed_source_basis(reading):
-    f = reading
-    row = NS(id=uuid4(), revision=2, receipt_id=uuid4(), reads=[], source_basis={"artifacts": []})
-    f.rows[facts.WorkCommitmentVersion, row.id] = row
-    promise = {"id": str(row.id), "task_id": str(uuid4()), "promisor_id": str(uuid4()),
-               "recipient_id": str(uuid4()), "promised_at": None, "fulfilled": False}
-    f.native["commitments"] = [promise]
-    value, *_ = facts._collect(f, f.ctx, f.project)
-    assert value.commitments[0].promisor_id == promise["promisor_id"]
-    assert value.commitments[0].promised_at is None and not value.commitments[0].fulfilled
-    assert value.commitments[0].reference.receipt_id == str(row.receipt_id)
-    assert f.verified == [(f, f.ctx, f.project.product_id, row.source_basis)]
+def test_current_facts_carry_no_promise_list(reading):
+    """D853: internal commitments are gone; the governance read no longer lists them."""
+    value, *_ = facts._collect(reading, reading.ctx, reading.project)
+    assert "commitments" not in value.model_dump()
 
 
 def test_server_basis_requires_actual_context_projection_and_never_invents_rag_lookup(

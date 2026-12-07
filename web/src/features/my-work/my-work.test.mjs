@@ -125,11 +125,11 @@ test("a test-start read failure does not erase tasks or paused conversations",as
  elements(section(active,"我的工作视图"),item=>item.type==="button"&&item.props.children==="承诺")[0].props.onClick();component.render();component.mount();await tick();assert.ok(list(component.render()).props.readings.some(item=>item.error.includes("合成开测承诺读取失败")));
 });
 const workItems=load(path.join(webRoot,"src/features/my-work/lib/my-work-items.ts"));
-test("task attention deduplicates the same task, never its independent commitment or a similarly named task",()=>{
- const task={id:"task",task:{id:"task",title:"同名工作",state:"assigned",revision:2},category:{id:"cat",name:"品类"},project:{id:"project",name:"项目"},assignee:null,recipient:null,commitment:{id:"promise",promised_at:"2026-10-25T01:00:00Z",original_timezone:"America/Los_Angeles",outcome_keys:["proof"]},timing:"pending"};
+test("task attention deduplicates the same task, never a similarly named task",()=>{
+ const task={id:"task",task:{id:"task",title:"同名工作",state:"assigned",revision:2},category:{id:"cat",name:"品类"},project:{id:"project",name:"项目"},assignee:null,recipient:null};
  const attention={id:"task:task",kind:"task",queue:"receive",source:{id:"task"},details:{},category:task.category,project:task.project,title:task.task.title,state:"assigned",reason:"本人承接",responsible:{name:"本人"},due_at:null,valid_until:null,target:"project"};
  const combined=workItems.responsibilityRows([attention],[task,{...task,id:"other",task:{...task.task,id:"other"}}],[],[]);assert.equal(combined.length,2);assert.equal(combined.filter(item=>item.kind==="receive").length,1);
- const promises=workItems.commitmentRows([task],[]);assert.equal(promises.length,1);assert.equal(promises[0].due,"2026-10-24");assert.match(JSON.stringify(promises[0].facts),/不代替承诺履行结论/);
+ assert.deepEqual(workItems.testStartRows([]),[]);assert.equal("commitmentRows" in workItems,false);
  assert.equal(workItems.workDate(null),null);assert.equal(workItems.workDate("2026-10-25","America/Los_Angeles"),"2026-10-25");
 });
 const {MyWorkList}=load(path.join(directory,"my-work-list.tsx"));
@@ -183,16 +183,16 @@ test("U12: the open tab is read from and written to the address; 总览 is the b
   assert.equal(workTabSearch("?area=work&decide=r1&candidate=e1&tab=active", "commitments"), "?area=work&tab=commitments");
 });
 
-test("U9: 承诺 lists both directions on one page and words its count and empty state as promises", async () => {
+test("U9 / D853: 承诺 lists the test-start promises and words its count and empty state as promises", async () => {
   const fixture = apiFixture({ promiseItems: [promiseItem] }), component = driver(defaultProps(fixture.api));
   component.render(); component.mount(); await tick();
   elements(section(component.render(), "我的工作视图"), item => item.type === "button" && item.props.children === "承诺")[0].props.onClick();
   component.render(); component.mount(); await tick();
   const tree = component.render(), props = list(tree).props;
-  assert.deepEqual(props.groups.map(group => [group.label, group.kinds]), [["我答应别人的", ["commitment", "test"]], ["别人答应我的", ["received"]]]);
+  assert.deepEqual(props.groups.map(group => [group.label, group.kinds]), [["我答应别人的", ["test"]]]);
   assert.equal(props.wording.unit, "承诺");
   assert.equal(elements(tree, item => item.props?.["aria-label"] === "承诺方向").length, 0);
-  assert.ok(props.readings.some(item => item.name === "给我的承诺") && props.readings.some(item => item.name === "交付承诺"));
+  assert.deepEqual(props.readings.map(item => item.name), ["开测承诺"]);
   const empty = renderToStaticMarkup(React.createElement(MyWorkList, { rows: [], readings: [], wording: props.wording, onOpenProject() {}, onOpenRun() {} }));
   assert.match(empty, /0 项承诺/); assert.match(empty, /没有在途的承诺/); assert.doesNotMatch(empty, /需要关注/);
 });

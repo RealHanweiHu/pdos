@@ -35,10 +35,9 @@ export function PlanTimeline({ value, governance, zoom = "month" }: { value: Pla
   if (timeline) {
     if (valid(timeline.baseline?.latest_finish)) gate.push({ id: "baseline", title: "基线", start: timeline.baseline.latest_finish, tone: "neutral", meta: "批准基线" });
     if (valid(timeline.forecast?.latest_finish)) gate.push({ id: "forecast", title: "预测", start: timeline.forecast.latest_finish, tone: "info", meta: "门禁预测完成" });
-    timeline.commitments.forEach((commitment, index) => { if (valid(commitment.promised_at)) gate.push({ id: `commitment-${index}`, title: "承诺", start: commitment.promised_at, tone: "primary", meta: commitment.fulfilled ? "已履行" : "责任人的承诺" }); });
     if (valid(timeline.actual)) gate.push({ id: "actual", title: "实际", start: timeline.actual, tone: "success", meta: "实际完成" });
   }
-  if (gate.length) lanes.unshift({ id: "gate", label: governance?.next_gate_name ? `门禁 · ${governance.next_gate_name}` : "门禁", sub: "基线 / 预测 / 承诺 / 实际", items: gate });
+  if (gate.length) lanes.unshift({ id: "gate", label: governance?.next_gate_name ? `门禁 · ${governance.next_gate_name}` : "门禁", sub: "基线 / 预测 / 实际", items: gate });
   const times = lanes.flatMap(lane => lane.items.flatMap(item => [item.start, item.end])).filter(valid).map(text => Date.parse(text));
   if (!times.length) return <p className="subtle" role="status">还没有带日期的计划任务。</p>;
   // The shared Swimlanes fits its track to the container; the zoom sets how wide that container is and this wrapper scrolls it.

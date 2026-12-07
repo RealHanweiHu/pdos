@@ -1,7 +1,7 @@
-"""One actual work/commitment/result loop, with local synthetic original evidence.
+"""One actual work/result loop, with local synthetic original evidence.
 
 The existing setup owns identity and isolated DB provisioning. This module never
-inserts a task, commitment or status fact directly, grants qualification, calls a
+inserts a task or status fact directly, grants qualification, calls a
 model or sends external data. Only root runs this PG/HTTP checkpoint.
 """
 
@@ -43,7 +43,6 @@ from pdos_next.domain.projects.work import service
 from pdos_next.domain.projects.work.constants import (
     ACCEPT,
     ASSIGN,
-    COMMIT,
     CREATE,
     OPERATIONS,
     REVIEW,
@@ -53,8 +52,6 @@ from pdos_next.domain.projects.work.constants import (
 )
 from pdos_next.domain.projects.work.models import (
     ProjectStatusUpdate,
-    WorkCommitmentCurrent,
-    WorkCommitmentVersion,
     WorkTaskCurrent,
     WorkTaskVersion,
 )
@@ -64,8 +61,6 @@ from projects.test_project_first_plan import cmd
 MODELS = (
     WorkTaskVersion,
     WorkTaskCurrent,
-    WorkCommitmentVersion,
-    WorkCommitmentCurrent,
     ProjectStatusUpdate,
     Receipt,
     Audit,
@@ -92,7 +87,7 @@ def work(request):
             setup,
             visibility="category",
             name="Synthetic named work loop",
-            purpose="Actual work acceptance with bounded independent commitments",
+            purpose="Actual work acceptance and recipient review",
         )
         original_id = uploaded(
             security,
@@ -210,11 +205,7 @@ def execute(work, operation, value, *, actor=None, before_save=None):
     assert response.status_code == 200, response.text
     receipt = response.json()
     assert receipt["subject_type"] == (
-        "work_commitment"
-        if operation == COMMIT
-        else "project_status_update"
-        if operation == STATUS
-        else "work_task"
+        "project_status_update" if operation == STATUS else "work_task"
     )
     assert receipt["operation"] == operation
     assert_atom(work, command, receipt, actor=actor)
@@ -229,7 +220,9 @@ def workspace(work, *, actor=None):
     assert response.status_code == 200, response.text
     assert snapshots(work) == before
     value = response.json()
-    assert all(isinstance(value[key], list) for key in ("tasks", "commitments", "updates"))
+    assert all(isinstance(value[key], list) for key in ("tasks", "updates"))
+    # D853: internal commitments are gone; the workspace no longer lists them.
+    assert "commitments" not in value
     return value
 
 
@@ -246,13 +239,7 @@ def task(work, expected):
 def assert_atom(work, command, receipt, *, actor=None):
     actor = actor or work.setup.human
     operation = command["operation"]
-    model = (
-        WorkCommitmentVersion
-        if operation == COMMIT
-        else ProjectStatusUpdate
-        if operation == STATUS
-        else WorkTaskVersion
-    )
+    model = ProjectStatusUpdate if operation == STATUS else WorkTaskVersion
     with scoped(work, actor) as session:
         row = session.get(model, UUID(receipt["subject_id"]))
         saved = session.get(Receipt, UUID(receipt["id"]))
@@ -298,7 +285,28 @@ def clock_fields():
     return {"actual_at": now().isoformat(), "original_timezone": TIMEZONE, "calendar_id": None}
 
 
-def test_named_work_commitments_return_and_acceptance_are_one_real_loop(work, monkeypatch):
+def task_ref(receipt):
+    """The task version a work receipt saved, as the next command names it."""
+    return {"id": receipt["result"]["task_id"], "revision": receipt["subject_revision"]}
+
+
+def checks(*keys, rejected=()):
+    """One recipient check per outcome key; the named keys are rejected."""
+    return [
+        {
+            "key": key,
+            "decision": "rejected" if key in rejected else "accepted",
+            "reason": (
+                "The original submitted outcome is incomplete"
+                if key in rejected
+                else "Recipient checked this exact original submitted outcome"
+            ),
+        }
+        for key in keys
+    ]
+
+
+def test_named_work_return_and_acceptance_are_one_real_loop(work, monkeypatch):
     setup = work.setup
     saved_commands = []
 
@@ -322,14 +330,13 @@ def test_named_work_commitments_return_and_acceptance_are_one_real_loop(work, mo
     )
     work.task_id = UUID(created["result"]["task_id"])
     initial = task(work, "proposed")
-    assert initial["revision"] == 1 and workspace(work)["commitments"] == []
+    assert initial["revision"] == 1
     assigned = save(
         ASSIGN,
         payload(work, task=initial, assignee_id=str(setup.peer), recipient_id=str(setup.human)),
     )
     assigned_ref = task(work, "assigned")
     assert assigned["result"]["task_id"] == str(work.task_id)
-    assert workspace(work)["commitments"] == []
     refused(work, ACCEPT, payload(work, task=assigned_ref), actor=setup.human)
     refused(
         work, ACCEPT, payload(work, task=assigned_ref), actor=setup.other_human, expected=(403, 404)
@@ -356,45 +363,7 @@ def test_named_work_commitments_return_and_acceptance_are_one_real_loop(work, mo
         before_save=reject_changed_preview,
     )
     accepted_ref = task(work, "accepted")
-    assert workspace(work)["commitments"] == []
     refused(work, START, payload(work, task=assigned_ref, **clock_fields()), actor=setup.peer)
-    for recipient, promised_at in (
-        (setup.human, None),
-        (setup.peer, (now() + timedelta(days=1)).isoformat()),
-    ):
-        save(
-            COMMIT,
-            payload(
-                work,
-                task=accepted_ref,
-                recipient_id=str(recipient),
-                outcome_keys=["drawing", "inspection"],
-                promised_at=promised_at,
-                original_timezone=TIMEZONE,
-                calendar_id=None,
-                replaces=None,
-            ),
-            actor=setup.peer,
-        )
-    commitments = workspace(work)["commitments"]
-    assert len(commitments) == 2
-    with scoped(work) as session:
-        facts = list(
-            session.scalars(
-                select(WorkCommitmentVersion).where(WorkCommitmentVersion.task_id == work.task_id)
-            )
-        )
-        currents = list(
-            session.scalars(
-                select(WorkCommitmentCurrent).where(WorkCommitmentCurrent.task_id == work.task_id)
-            )
-        )
-        assert len(facts) == len(currents) == 2
-        assert {row.recipient_id for row in facts} == {setup.human, setup.peer}
-        assert all(row.promisor_id == setup.peer and row.revision == 1 for row in facts)
-        assert sum(row.promised_at is None for row in facts) == 1
-        assert all(row.original_timezone == TIMEZONE and row.calendar_id is None for row in facts)
-        retained_commitments = {row.id: deepcopy(row.body) for row in facts}
     save(START, payload(work, task=accepted_ref, **clock_fields()), actor=setup.peer)
     started_ref = task(work, "in_progress")
 
@@ -543,7 +512,7 @@ def test_named_work_commitments_return_and_acceptance_are_one_real_loop(work, mo
         ),
     )
     final = workspace(work)
-    assert len(final["updates"]) == 1 and len(final["commitments"]) == 2
+    assert len(final["updates"]) == 1
     with scoped(work) as session:
         versions = list(
             session.scalars(
@@ -569,8 +538,6 @@ def test_named_work_commitments_return_and_acceptance_are_one_real_loop(work, mo
         assert versions[-1].body["submission"]["results"][1]["status"] == "present"
         assert versions[-1].body["review"]["decision"] == "accepted"
         assert versions[-1].body["actual_start"] == versions[3].body["actual_start"]
-        for identity, body in retained_commitments.items():
-            assert session.get(WorkCommitmentVersion, identity).body == body
         update_row = session.scalar(
             select(ProjectStatusUpdate).where(ProjectStatusUpdate.project_id == work.project_id)
         )
@@ -664,7 +631,8 @@ def test_named_work_commitments_return_and_acceptance_are_one_real_loop(work, mo
     assert snapshots(work) == before_refusal
 
 
-def test_one_acceptance_records_a_separate_commitment_and_replays(work):
+def test_acceptance_carries_no_promise_and_replays(work):
+    """D853: an accept is only the assignee taking the task; a promise is refused."""
     created = execute(
         work,
         CREATE,
@@ -687,8 +655,7 @@ def test_one_acceptance_records_a_separate_commitment_and_replays(work):
         ),
     )
     current = task(work, "assigned")
-    assert workspace(work)["commitments"] == []
-    command, receipt = execute(
+    refused(
         work,
         ACCEPT,
         payload(
@@ -700,14 +667,11 @@ def test_one_acceptance_records_a_separate_commitment_and_replays(work):
             },
         ),
         actor=work.setup.peer,
+        expected=(422,),
     )
+    command, receipt = execute(work, ACCEPT, payload(work, task=current), actor=work.setup.peer)
     assert send(work, command, actor=work.setup.peer).json()["id"] == receipt["id"]
-    view = workspace(work)
-    assert view["tasks"][0]["state"] == "accepted"
-    assert len(view["commitments"]) == 1
-    assert view["commitments"][0]["task_revision"] == view["tasks"][0]["revision"]
-    assert view["commitments"][0]["promised_at"]
-    assert view["commitments"][0]["id"] != receipt["subject_id"]
+    assert workspace(work)["tasks"][0]["state"] == "accepted"
 
 
 def test_stage_approval_carries_named_due_work_into_next_exit(work):

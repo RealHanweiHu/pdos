@@ -130,8 +130,6 @@ T1_OPERATIONS = frozenset(
         "work.task.assign",
         "work.task.revise",
         "work.task.accept",
-        "work.commitment.accept",
-        "work.commitment.review",
         "work.task.start",
         "work.task.submit",
         "work.task.review",
@@ -363,10 +361,6 @@ def handler(operation):
         )
 
         return supply_commitment_service
-    if operation == "work.commitment.review":
-        from pdos_next.domain.projects.fulfillment import service as fulfillment_service
-
-        return fulfillment_service
     if operation in {"ai.automation.draft.save", "ai.automation.activate", "ai.automation.pause"}:
         from pdos_next.domain.automations import service as automation_service
 
@@ -376,7 +370,6 @@ def handler(operation):
         "work.task.assign",
         "work.task.revise",
         "work.task.accept",
-        "work.commitment.accept",
         "work.task.start",
         "work.task.submit",
         "work.task.review",

@@ -34,7 +34,7 @@ export type RoleCapacityView = {
   roles: RoleCapacityRow[];
   collision_count: number;
 };
-export type PlanComparison = { commitments?: {id:string;task_title:string;promisor_id:string;recipient_id:string;promised_at:string|null;forecast:string|null;impact:string}[]; catalog: { items: ResourceOption[]; coordinators: {id: string; name: string}[] }; resources: ResourceAnalysis | null; role_capacity?: RoleCapacityView | null; proposal_id: string | null };
+export type PlanComparison = { catalog: { items: ResourceOption[]; coordinators: {id: string; name: string}[] }; resources: ResourceAnalysis | null; role_capacity?: RoleCapacityView | null; proposal_id: string | null };
 export function ResourceInputs({api,productId,draft,onChange}:{api:ProjectApi;productId:string;draft:ProjectDraft;onChange:(v:ProjectDraft)=>void}) {
   const [value,setValue]=useState<PlanComparison | null>(null), [error,setError]=useState("");
   useEffect(()=>{let active=true; void api<PlanComparison>(`v1/products/${productId}/projects/${draft.projectId}/plan-comparison`).then(v=>{if(active){setValue(v);setError("");}}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[api,productId,draft.projectId]);

@@ -9,8 +9,6 @@ from .constants import ACCEPT, ASSIGN, CREATE, REVIEW, REVISE, START, STEP_BACK,
 from .schemas import (
     PAYLOADS,
     Cancellation,
-    CommitmentAcceptPayload,
-    CommitmentSnapshot,
     Review,
     StatusPlan,
     StatusUpdatePayload,
@@ -59,7 +57,7 @@ def transition(
     consented=False,
     step=None,
 ):
-    """Return one new snapshot, never mutate the old plan or create a commitment."""
+    """Return one new snapshot, never mutate the old plan."""
     payload = PAYLOADS[operation].model_validate(payload)
     at = _at(at)
     if operation == CREATE:
@@ -261,59 +259,6 @@ def transition(
     else:
         raise DomainError("VALIDATION_FAILED", "此操作不是任务状态迁移。", 422)
     return TaskSnapshot.model_validate(data)
-
-
-def commitment_plan(payload, *, task, actor_id, previous=None, at):
-    payload = CommitmentAcceptPayload.model_validate(payload)
-    task = TaskSnapshot.model_validate(task)
-    at = _at(at)
-    require(
-        payload.task.id == task.task_id and payload.task.revision == task.revision,
-        "任务版本已变化。",
-        "VERSION_CONFLICT",
-    )
-    require(task.assignee_id == actor_id, "只有已开始的本人可作出承诺。", "FORBIDDEN_SCOPE", 403)
-    require(
-        task.state in {"accepted", "in_progress", "submitted"},
-        "先承接责任；已完成任务不新增未结承诺。",
-    )
-    require(
-        set(payload.outcome_keys) <= {value.key for value in task.outcomes},
-        "承诺结果范围超出任务。",
-        "VALIDATION_FAILED",
-        422,
-    )
-    revision = 1
-    if previous is None:
-        require(payload.replaces is None, "没有原承诺不能声明替代版本。", "VERSION_CONFLICT")
-    else:
-        previous = CommitmentSnapshot.model_validate(previous)
-        require(
-            payload.replaces is not None and payload.replaces.revision == previous.revision,
-            "必须精确替代当前承诺。",
-            "VERSION_CONFLICT",
-        )
-        require(
-            (previous.task_id, previous.promisor_id, previous.recipient_id)
-            == (task.task_id, actor_id, payload.recipient_id),
-            "不同任务、承诺人或接收人的承诺不能合并。",
-            "FORBIDDEN_SCOPE",
-            403,
-        )
-        revision = previous.revision + 1
-    return CommitmentSnapshot(
-        revision=revision,
-        task_id=task.task_id,
-        task_revision=task.revision,
-        promisor_id=actor_id,
-        recipient_id=payload.recipient_id,
-        outcome_keys=payload.outcome_keys,
-        promised_at=payload.promised_at,
-        original_timezone=payload.original_timezone,
-        calendar_id=payload.calendar_id,
-        replaces=payload.replaces,
-        recorded_at=at,
-    )
 
 
 def status_plan(payload, *, tasks=(), actor_id, at):

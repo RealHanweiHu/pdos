@@ -45,7 +45,7 @@ test("external wait read and inputs preserve exact project scope and original bo
   assert.equal(h.calls[0].init.cache,"no-store");
 });
 test("external wait inputs cannot become another work operation or use the generic input entry", async () => {
-  for(const [endpoint,operation] of [[root+"/external-waits/inputs","work.task.create"],[inputs,"work.external_wait.record"],[root+"/fulfillment/inputs","work.external_wait.record"]]) {
+  for(const [endpoint,operation] of [[root+"/external-waits/inputs","work.task.create"],[inputs,"work.external_wait.record"]]) {
     const h=harness();assert.equal((await h.send(endpoint,{method:"POST",body:command(operation)})).status,422);assert.equal(h.calls.length,0);
   }
 });

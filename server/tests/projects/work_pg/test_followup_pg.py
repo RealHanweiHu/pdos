@@ -16,9 +16,8 @@ from sqlalchemy import text
 
 from pdos_next.core.models import now
 from pdos_next.domain.projects.work import business_days
-from pdos_next.domain.projects.work.constants import ACCEPT, ASSIGN, COMMIT, CREATE, START, STATUS
+from pdos_next.domain.projects.work.constants import ACCEPT, ASSIGN, CREATE, REVISE, START, STATUS
 from projects.external_wait_pg import test_workflow as waits
-from projects.fulfillment_pg import test_workflow as fulfillment
 from projects.work_pg import test_workflow as flow
 from projects.work_pg.test_workflow import (
     original_security_work,  # noqa: F401
@@ -106,7 +105,7 @@ def test_unanswered_and_not_progressed_are_separate_owner_clocks(work):
     assigned = step(
         work,
         ASSIGN,
-        task=fulfillment._task_ref(created),
+        task=flow.task_ref(created),
         assignee_id=str(setup.peer),
         recipient_id=str(setup.human),
     )
@@ -129,7 +128,7 @@ def test_unanswered_and_not_progressed_are_separate_owner_clocks(work):
     # Only the project owner is escalated to; the assignee sees nothing here.
     assert unanswered not in decide(work, actor=setup.peer)
 
-    accepted = step(work, ACCEPT, task=fulfillment._task_ref(assigned), actor=setup.peer)
+    accepted = step(work, ACCEPT, task=flow.task_ref(assigned), actor=setup.peer)
     items = decide(work)
     # Accepting answers the assignment; the not-progressed clock starts fresh.
     assert unanswered not in items and not_progressed not in items
@@ -141,20 +140,17 @@ def test_unanswered_and_not_progressed_are_separate_owner_clocks(work):
     assert "“收到”不算推进" in items[not_progressed]["reason"]
 
     due = now() + timedelta(hours=2)
-    step(
+    accepted = step(
         work,
-        COMMIT,
-        task=fulfillment._task_ref(accepted),
+        REVISE,
+        task=flow.task_ref(accepted),
         actor=setup.peer,
-        recipient_id=str(setup.human),
-        outcome_keys=["drawing"],
-        promised_at=due.isoformat(),
-        original_timezone="Asia/Shanghai",
-        calendar_id=None,
-        replaces=None,
+        action="edit",
+        due_at=due.isoformat(),
+        reason="执行人定下截止日期",
     )
-    # P252 item 1 / P253 step 3: the promised date is the task's due date; its holder hears
-    # first (my_task_due), the owner only two working days after it.
+    # P252 item 1: the task's due date reaches its holder first (my_task_due), the owner only
+    # two working days after it.
     assert not any(key.startswith("task_overdue:") for key in decide(work))
     mine = next(
         i for k, i in decide(work, actor=setup.peer).items() if k.startswith("my_task_due:")
@@ -164,7 +160,7 @@ def test_unanswered_and_not_progressed_are_separate_owner_clocks(work):
     step(
         work,
         START,
-        task=fulfillment._task_ref(accepted),
+        task=flow.task_ref(accepted),
         actor=setup.peer,
         **flow.clock_fields(),
     )
@@ -189,7 +185,7 @@ def test_owner_is_not_escalated_to_themself(work):
     assigned = step(
         work,
         ASSIGN,
-        task=fulfillment._task_ref(created),
+        task=flow.task_ref(created),
         assignee_id=str(work.setup.human),
         recipient_id=str(work.setup.peer),
     )

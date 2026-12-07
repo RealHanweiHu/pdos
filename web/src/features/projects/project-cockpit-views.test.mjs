@@ -144,8 +144,8 @@ test("cockpit is one line of text counts and health-grouped rows compared by exi
   html = markup(tree); assert.match(html, /待我决定/);
 });
 
-test("整体状态 charts follow the shown projects; 已滑期 filters; the timeline keeps four separate times and skips unknown ones", async () => {
-  const onTrack = { ...row(5, "normal").next_node, times: { baseline: "2026-12-01", forecast: null, commitments: [{ promised_at: "2026-12-05", fulfilled: false }], actual: null }, slip: { state: "on_track", reason: "预测不晚于基线与承诺" } };
+test("整体状态 charts follow the shown projects; 已滑期 filters; the timeline keeps three separate times and skips unknown ones", async () => {
+  const onTrack = { ...row(5, "normal").next_node, times: { baseline: "2026-12-01", forecast: null, actual: null }, slip: { state: "on_track", reason: "预测不晚于基线" } };
   const rows = [row(3, "blocked"), row(4, "risk", { risk_count: 0 }), row(5, "normal", { next_node: onTrack, risk_count: 0, stage: { adopted: false, stages: [], current: null, completed: false } })];
   const component = driver(ProjectManagerCockpit, { api: async () => cockpit(rows), principalId: id(10), onOpenProject() {} });
   component.render(); component.mount(); await tick(); let tree = component.render(); let html = markup(tree);
@@ -156,7 +156,7 @@ test("整体状态 charts follow the shown projects; 已滑期 filters; the time
   const risks = elements(tree, e => e.type?.name === "BarList" && e.props.label === "各项目开放风险数")[0].props.items; assert.deepEqual(risks.map(item => [item.label, item.value]), [["合成项目 3", 2]]);
   // Timeline: separate marks; the unknown forecast and actual of project 5 are not drawn.
   const lane5 = elements(tree, e => e.type?.name === "Swimlanes" && e.props.label === "各项目下一节点时间")[0].props.lanes.find(lane => lane.label === "合成项目 5");
-  assert.deepEqual(lane5.items.map(item => item.title), ["基线", "承诺"]);
+  assert.deepEqual(lane5.items.map(item => item.title), ["基线"]);
   // Clicking 已滑期 narrows rows and every chart to the slipped projects only.
   elements(tree, e => e.type === "button" && e.props.title?.startsWith("滑期节点"))[0].props.onClick(); tree = component.render(); html = markup(tree);
   assert.equal(elements(tree, e => e.type?.name === "Row").length, 2); assert.doesNotMatch(html, /合成项目 5/);
@@ -209,19 +209,19 @@ test("overview and manager cockpit render fixed framework outcomes and separate 
   assert.doesNotMatch(rendered, /阶段节点未建/);
 });
 
-test("overview keeps the four node times apart, counts exit conditions on the current stage, and shows one feed at a time", async () => {
+test("overview keeps the three node times apart, counts exit conditions on the current stage, and shows one feed at a time", async () => {
   const model = overview();
-  model.next_node.times = { task_key: null, baseline: "2026-12-01", forecast: { earliest: "2026-12-05", latest: "2026-12-09" }, commitments: [], actual: null };
+  model.next_node.times = { task_key: null, baseline: "2026-12-01", forecast: { earliest: "2026-12-05", latest: "2026-12-09" }, actual: null };
   model.next_node.exit_conditions = Array.from({ length: 7 }, (_, n) => ({ key: `c${n}`, label: `合成条件 ${n}`, state: n < 2 ? "READY" : n === 2 ? "BLOCKED" : "UNKNOWN", state_label: n < 2 ? "满足" : n === 2 ? "阻塞" : "未知" }));
   const feed = (id, text) => React.createElement(OverviewFeed, { key: id, id, label: { activity: "动态", discussions: "讨论", notes: "备忘" }[id] }, React.createElement("p", null, text));
   const opened = [];
   const component = driver(ProjectOverviewView, { api: async () => model, scope, principalId: id(10), onOpen: (...args) => opened.push(args), onWriteUpdate() {}, notifications: React.createElement("span", null, "合成通知设置"), initialFeed: "discussions", children: [feed("activity", "合成动态内容"), feed("discussions", "合成讨论内容"), feed("notes", "合成备忘内容")] });
   component.render(); component.mount(); await tick(); let tree = component.render(); let html = markup(tree);
-  // Four separate cells; unknown stays text.
+  // Three separate cells (D853: no promise row); unknown stays text.
   const cells = elements(tree, e => e.type === "dt").map(e => e.props.children);
-  assert.deepEqual(cells, ["基线", "预测", "承诺", "实际"]);
+  assert.deepEqual(cells, ["基线", "预测", "实际"]);
   for (const text of ["12月01日", "12月05日 — 12月09日", "出口条件 2/7", "全部 7 项", "合成通知设置"]) assert.ok(html.includes(text), text);
-  assert.equal((html.match(/<dd>未知<\/dd>/g) ?? []).length, 2);
+  assert.equal((html.match(/<dd>未知<\/dd>/g) ?? []).length, 1);
   // The stage flow opens 阶段与门禁.
   elements(tree, e => e.type === "button" && e.props["aria-current"] === "step")[0].props.onClick();
   assert.deepEqual(opened, [["gates"]]);

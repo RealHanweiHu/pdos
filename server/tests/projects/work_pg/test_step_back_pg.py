@@ -4,20 +4,18 @@
 `work.task.start`, sent exactly as the chat's “撤回这一项” sends it (candidate-undo.tsx): no
 sources, the product revision from the project-work view, straight to the command route with
 the P241 one-step confirmation. The task returns exactly to the step before; anything else
-(a later step, another person, a standing commitment, chaining step-backs) is refused, and the
-database guard (migration s0_0970) refuses it even if the service check is skipped.
+(a later step, another person, chaining step-backs) is refused, and the database guard
+(migration s0_0970) refuses it even if the service check is skipped.
 """
 
-from datetime import timedelta
 from uuid import uuid4
 
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
 
-from pdos_next.core.models import now
 from pdos_next.core.safety import verify_test_target
 from pdos_next.domain.projects.work import service
-from pdos_next.domain.projects.work.constants import ACCEPT, ASSIGN, COMMIT, START
+from pdos_next.domain.projects.work.constants import ACCEPT, ASSIGN, START
 from projects.work_pg import test_workflow as flow
 from projects.work_pg.test_workflow import original_security_work  # noqa: F401
 from projects.work_pg.test_workflow import work as work  # noqa: F401
@@ -101,39 +99,20 @@ def test_someone_else_cannot_step_back_the_assignees_acceptance(work):
     assert flow.task(work, "accepted")
 
 
-def _committed(work):
-    setup = work.setup
+def test_database_refuses_the_step_back_even_when_the_service_check_is_skipped(work, monkeypatch):
+    """A step-back of a step-back passes a lenient service check but not the database."""
+    verify_test_target(work.setup.admin)
     assigned = _assigned(work)
     flow.execute(work, ACCEPT, flow.payload(work, task=assigned, reason="我来接"))
-    flow.execute(work, COMMIT, flow.payload(
-        work, task=flow.task(work, "accepted"), recipient_id=str(setup.peer),
-        outcome_keys=["report"], promised_at=(now() + timedelta(days=2)).isoformat(),
-        original_timezone=flow.TIMEZONE, calendar_id=None, replaces=None, reason="两天内交",
-    ))
-    return flow.task(work, "accepted")
+    response = _step_back(work, flow.task(work, "accepted"))
+    assert response.status_code == 200, response.text
+    back = flow.task(work, "assigned")
 
-
-def test_acceptance_with_a_standing_commitment_is_not_taken_back(work):
-    verify_test_target(work.setup.admin)
-    accepted = _committed(work)
-    response = _step_back(work, accepted)
-    assert response.status_code == 409, response.text
-    assert "承诺" in response.text
-    assert flow.task(work, "accepted")
-
-
-def test_database_refuses_the_step_back_even_when_the_service_check_is_skipped(work, monkeypatch):
-    verify_test_target(work.setup.admin)
-    accepted = _committed(work)
-    original = service._last_step
-
-    def without_commitment_check(s, ctx, task_row):
+    def as_if_an_acceptance(s, ctx, task_row):
         before = s.get(service.WorkTaskVersion, task_row.previous_id)
-        return (task_row.operation, task_row.actor_id, before.body) if before else original(
-            s, ctx, task_row
-        )
+        return (ACCEPT, task_row.actor_id, before.body) if before else None
 
-    monkeypatch.setattr(service, "_last_step", without_commitment_check)
+    monkeypatch.setattr(service, "_last_step", as_if_an_acceptance)
     raised = []
 
     def capture(context):
@@ -141,9 +120,9 @@ def test_database_refuses_the_step_back_even_when_the_service_check_is_skipped(w
 
     event.listen(Engine, "handle_error", capture)
     try:
-        response = _step_back(work, accepted)
+        response = _step_back(work, back)
     finally:
         event.remove(Engine, "handle_error", capture)
     assert response.status_code == 422, response.text
-    assert any("Step back cannot leave a commitment" in message for message in raised), raised
-    assert flow.task(work, "accepted")
+    assert any("Step back restores the actor" in message for message in raised), raised
+    assert flow.task(work, "assigned")

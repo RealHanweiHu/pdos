@@ -370,17 +370,6 @@ def tick(engine, ref, *, ports=None):
                 # Persisted below through a separate narrow technical transaction.
                 raise DomainError("CANCELLED_RUN", "GOAL_REACHED")
             if condition == "waiting":
-                if relative is not None and relative["origin"].get("source_kind") == "commitment":
-                    for attempt in s.scalars(
-                        select(Attempt).where(
-                            Attempt.service_grant_id == grant.id, Attempt.state == "queued"
-                        )
-                    ):
-                        if (
-                            attempt.trigger_kind == "relative_milestone"
-                            and attempt.trigger_key != relative["target_key"]
-                        ):
-                            suppress(s, attempt, "SOURCE_SUPERSEDED")
                 return {"state": "active", "wake_at": wake_at.isoformat()}
             if spec.trigger_kind == "schedule":
                 config = Schedule.model_validate(spec.trigger_config)
@@ -430,14 +419,6 @@ def tick(engine, ref, *, ports=None):
             )
             targets = set()
             for attempt in pending:
-                if (
-                    relative is not None
-                    and relative["origin"].get("source_kind") == "commitment"
-                    and attempt.trigger_kind == "relative_milestone"
-                    and attempt.trigger_key != relative["target_key"]
-                ):
-                    suppress(s, attempt, "SOURCE_SUPERSEDED")
-                    continue
                 target = (attempt.origin.get("subject_type"), attempt.origin.get("subject_id"))
                 if attempt.trigger_kind == "domain_event" and target in targets:
                     suppress(s, attempt, "SOURCE_SUPERSEDED")

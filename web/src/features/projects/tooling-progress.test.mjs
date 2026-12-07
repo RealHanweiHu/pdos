@@ -74,7 +74,7 @@ test("节点、模具轮次与在途等待各自写明执行人、问题对策�
   assert.match(page, /模具节点 · 3/);
   assert.match(page, /模具 T1 样品<small>试模<\/small>.*合成工程师<\/td><td>待开始/);
   assert.match(page, /开模 3D 与图纸放行<small>开模<\/small>.*尚未建任务/);
-  assert.match(page, /跟模具厂要 T0 首样<small>手建任务<\/small><\/td><td>未排期<small>执行人承诺 1月30日<\/small><\/td><td>未分派<\/td><td>已完成<\/td><td>2月1日 验收/);
+  assert.match(page, /跟模具厂要 T0 首样<small>手建任务<\/small><\/td><td>未排期<small>截止 1月30日<\/small><\/td><td>未分派<\/td><td>已完成<\/td><td>2月1日 验收/);
   assert.match(page, /SYN-HOUSING · 模具版本 A1/);
   assert.match(page, /供方编号 SUP-TOOL-001 · 2 穴 · 已试模 2 轮 · 修模 1 次 · 模具版本改过 1 次/);
   assert.match(page, /<strong>T0<\/strong>.*模具版本 A0 · 合成试模轮次 · 未接受/);

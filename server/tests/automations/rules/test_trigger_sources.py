@@ -14,7 +14,7 @@ from pdos_next.domain.automations import trigger_sources as sources
 from pdos_next.domain.automations.schemas import Conditions, RelativeTrigger
 from pdos_next.domain.projects.models import PlanRevision, ProjectTask
 from pdos_next.domain.projects.work.models import WorkTaskCurrent
-from pdos_next.domain.projects.work.schemas import CommitmentSnapshot, TaskSnapshot
+from pdos_next.domain.projects.work.schemas import TaskSnapshot
 from pdos_next.errors import DomainError
 
 AT = datetime(2026, 10, 18, 10, tzinfo=UTC)
@@ -80,43 +80,6 @@ def case(monkeypatch):
             **{clock: (AT + timedelta(hours=i)).isoformat() for i, clock in enumerate(CLOCKS)},
         },
     )
-    commitment_id, series = uuid4(), uuid4()
-    commitment = SimpleNamespace(
-        **scope,
-        id=commitment_id,
-        revision=3,
-        series_id=series,
-        task_id=task_id,
-        task_revision=5,
-        promisor_id=promisor,
-        recipient_id=owner_id,
-        promised_at=AT,
-        original_timezone="Asia/Shanghai",
-        calendar_id=None,
-        owner_id=owner_id,
-        visibility="category",
-    )
-    commitment_pointer = SimpleNamespace(
-        **scope,
-        version_id=commitment_id,
-        revision=3,
-        series_id=series,
-        task_id=task_id,
-        promisor_id=promisor,
-        recipient_id=owner_id,
-    )
-    promise = CommitmentSnapshot(
-        revision=3,
-        task_id=task_id,
-        task_revision=5,
-        promisor_id=promisor,
-        recipient_id=owner_id,
-        outcome_keys=("report",),
-        promised_at=AT,
-        original_timezone="Asia/Shanghai",
-        calendar_id=None,
-        recorded_at=AT,
-    )
     task_snapshot = TaskSnapshot(
         task_id=task_id,
         revision=5,
@@ -137,41 +100,28 @@ def case(monkeypatch):
         project=project,
         plan=plan,
         plan_task=plan_task,
-        commitment=commitment,
-        commitment_pointer=commitment_pointer,
-        promise=promise,
         task_snapshot=task_snapshot,
         task_row=task_row,
         task_pointer=task_pointer,
     )
     value.sql = ReadSQL(value)
     value.project_read = Mock(return_value=project)
-    value.commitment_read = Mock(return_value=(commitment, promise, commitment_pointer))
     value.task_read = Mock(return_value=(task_row, task_snapshot, task_pointer))
     value.access = Mock()
-    value.fulfillment_read = Mock(return_value=False)
     monkeypatch.setattr(sources.owner, "project", value.project_read)
-    monkeypatch.setattr(sources.owner, "commitment", value.commitment_read)
     monkeypatch.setattr(sources.owner, "task", value.task_read)
     monkeypatch.setattr(sources, "require_access", value.access)
-    monkeypatch.setattr(sources, "commitment_fulfilled", value.fulfillment_read)
     return value
 
 
-def relative(case, *, source_kind="plan_task", **values):
+def relative(case, **values):
     config = {
-        "source_kind": source_kind,
+        "source_kind": "plan_task",
         "project_id": case.project.id,
         "task_id": case.plan_task.id,
         "clock": "latest_finish",
         "offset_seconds": -60,
     }
-    if source_kind == "commitment":
-        config.update(
-            clock="promised_at",
-            promisor_id=case.commitment.promisor_id,
-            recipient_id=case.commitment.recipient_id,
-        )
     return SimpleNamespace(product_id=case.pid, trigger_config=RelativeTrigger(**(config | values)))
 
 
@@ -198,7 +148,6 @@ def test_plan_uses_exact_selected_forecast_clock_and_original_context(case, cloc
     assert len(first["target_key"]) < 200
     json.dumps(first["origin"])
     case.project_read.assert_called_with(case.sql, case.ctx, case.pid, case.project.id)
-    case.commitment_read.assert_not_called()
     params = case.sql.statements[1].compile().params.values()
     assert {
         case.ctx.tenant_id,
@@ -244,48 +193,22 @@ def test_target_changes_with_actual_plan_version_instead_of_guessing_a_latest_pl
     assert changed["scheduled_at"] == original["scheduled_at"]
 
 
-def test_commitment_keeps_actual_promisor_recipient_version_and_nullable_date(case):
-    spec = relative(case, source_kind="commitment", offset_seconds=-3600)
-    result = sources.relative_due(case.sql, case.ctx, spec)
-    assert result["scheduled_at"] == AT - timedelta(hours=1)
-    assert result["origin"]["clock"] == "promised_at"
-    assert result["origin"]["commitment_id"] == str(case.commitment.id)
-    assert result["origin"]["commitment_revision"] == 3
-    assert result["origin"]["task_revision"] == 5
-    assert result["origin"]["calendar_id"] is None
-    case.commitment_read.assert_called_once_with(
-        case.sql,
-        case.ctx,
-        case.pid,
-        case.commitment.task_id,
-        case.commitment.promisor_id,
-        case.commitment.recipient_id,
-    )
-    assert case.sql.statements == []
-    case.commitment.promised_at = None
-    case.promise = case.promise.model_copy(update={"promised_at": None})
-    case.commitment_read.return_value = (case.commitment, case.promise, case.commitment_pointer)
-    unknown = sources.relative_due(case.sql, case.ctx, spec)
-    assert unknown["scheduled_at"] is None and unknown["origin"]["source_at"] is None
-    assert unknown["target_key"] != result["target_key"]
-
-
-@pytest.mark.parametrize("fault", ["missing", "project", "recipient", "current", "time"])
-def test_missing_or_mismatched_commitment_cannot_fall_back_to_plan_forecast(case, fault):
-    spec = relative(case, source_kind="commitment")
-    if fault == "missing":
-        case.commitment_read.return_value = (None, None, None)
-    elif fault == "project":
-        case.commitment.project_id = uuid4()
-    elif fault == "recipient":
-        case.commitment_pointer.recipient_id = uuid4()
-    elif fault == "current":
-        case.commitment_pointer.version_id = uuid4()
-    else:
-        case.commitment.promised_at = AT + timedelta(days=1)
-    with pytest.raises(DomainError):
-        sources.relative_due(case.sql, case.ctx, spec)
-    assert case.sql.statements == []
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"source_kind": "commitment"},
+        {"clock": "promised_at"},
+        {"promisor_id": uuid4()},
+        {"recipient_id": uuid4()},
+    ],
+)
+def test_promise_clocks_are_gone_and_never_fall_back_to_a_plan_forecast(case, change):
+    """D853: internal commitments were removed; a saved promise source is refused, not guessed."""
+    config = relative(case).trigger_config.model_dump(mode="json") | {
+        key: str(value) if not isinstance(value, str) else value for key, value in change.items()
+    }
+    with pytest.raises(ValueError):
+        RelativeTrigger.model_validate(config)
 
 
 def test_no_condition_task_is_eligible_without_reading_unrelated_objects(case):

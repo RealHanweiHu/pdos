@@ -60,7 +60,6 @@ export function ProjectManagerCockpit({ api, principalId, onOpenProject }: Props
     const times = row.next_node.times, items: LaneItem[] = [];
     if (times.baseline) items.push({ id: `${row.project.id}:b`, title: "基线", start: times.baseline, tone: "neutral" });
     if (times.forecast) items.push({ id: `${row.project.id}:f`, title: "预测", start: times.forecast, tone: "info" });
-    times.commitments.forEach((c, index) => { if (c.promised_at) items.push({ id: `${row.project.id}:c${index}`, title: c.fulfilled ? "承诺（已履行）" : "承诺", start: c.promised_at, tone: "primary" }); });
     if (times.actual) items.push({ id: `${row.project.id}:a`, title: "实际", start: times.actual, tone: "success" });
     return { id: row.project.id, label: row.project.name, sub: row.next_node.name ?? "下一节点未知", onOpen: () => onOpenProject(row.project.category.id, row.project.id), items };
   });
@@ -92,7 +91,7 @@ export function ProjectManagerCockpit({ api, principalId, onOpenProject }: Props
         <h3>下一节点</h3>
         <div className={s.panelBody}>
           <Donut label="下一节点状态" segments={slipCounts.map(item => ({ key: item.label, value: item.count, tone: item.tone }))} center={<><b>{slipCounts[0].count}</b><small>已滑期</small></>}/>
-          <div className={s.legend}>{slipCounts.map(item => item.key === "late" ? <button type="button" key={item.key} className={s.count} title="滑期节点：预测晚于基线或承诺" aria-pressed={view.focus === "slipped"} onClick={() => focus("slipped")}><span className={s.dot} data-tone={item.tone} aria-hidden="true"/>{item.label}<b>{item.count}</b></button> : <span key={item.key} className={s.legendItem}><span className={s.dot} data-tone={item.tone} aria-hidden="true"/>{item.label}<b>{item.count}</b></span>)}</div>
+          <div className={s.legend}>{slipCounts.map(item => item.key === "late" ? <button type="button" key={item.key} className={s.count} title="滑期节点：预测晚于基线" aria-pressed={view.focus === "slipped"} onClick={() => focus("slipped")}><span className={s.dot} data-tone={item.tone} aria-hidden="true"/>{item.label}<b>{item.count}</b></button> : <span key={item.key} className={s.legendItem}><span className={s.dot} data-tone={item.tone} aria-hidden="true"/>{item.label}<b>{item.count}</b></span>)}</div>
         </div>
       </div>
       <div className={s.panel}>
@@ -159,7 +158,6 @@ function Row({ row, principalId, onOpenProject }: { row: CockpitRow; principalId
   const conditions = row.exit_conditions.filter(item => !outcomeKeys.has(item.key));
   const checks = [...conditions.map(c => ({ key: c.key, label: c.label, state: c.state, stateLabel: c.state_label })), ...(row.exit_outcomes.available ? row.exit_outcomes.items.map(item => ({ key: item.key, label: item.label, state: item.state, stateLabel: item.state_label })) : [])];
   const met = checks.filter(item => conditionTone(item.state) === "met").length;
-  const promised = times.commitments.filter(c => c.promised_at).map(c => dateText(c.promised_at)).join("、") || "未知";
   const slip = row.next_node.slip.state;
   const owner = row.project.owner.id === principalId ? "本人负责" : row.project.owner.name ?? "负责人未知";
   return <li className={s.row}>
@@ -180,8 +178,8 @@ function Row({ row, principalId, onOpenProject }: { row: CockpitRow; principalId
         <div><dt>单件成本差额</dt><dd>{row.metrics?.cost_delta == null ? "待核对" : `${row.metrics.cost_delta} ${row.metrics.currency}`}</dd></div>
         <div><dt>未关问题</dt><dd>{row.metrics?.open_issues ?? "待核对"}</dd></div>
       </dl>
-      {times.baseline || times.forecast || times.actual || times.commitments.some(c => c.promised_at) ?
-      <details><summary>节点日期明细</summary><dl className={s.times}><div><dt>基线</dt><dd>{dateText(times.baseline)}</dd></div><div><dt>预测</dt><dd>{dateText(times.forecast)}</dd></div><div><dt>承诺</dt><dd>{promised}</dd></div><div><dt>实际</dt><dd>{dateText(times.actual)}</dd></div></dl></details>
+      {times.baseline || times.forecast || times.actual ?
+      <details><summary>节点日期明细</summary><dl className={s.times}><div><dt>基线</dt><dd>{dateText(times.baseline)}</dd></div><div><dt>预测</dt><dd>{dateText(times.forecast)}</dd></div><div><dt>实际</dt><dd>{dateText(times.actual)}</dd></div></dl></details>
         : <a className={s.chip} href={projectWorkspaceHref(row.project.category.id, row.project.product.id, row.project.id, "plan")}>查看项目计划</a>}
 
     </div>

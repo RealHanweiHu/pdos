@@ -125,24 +125,19 @@ def test_actual_current_task_plan_unknown_and_peer_receipt_match_owner_guards(ta
     work, setup = tasks, tasks.setup
     flow.execute(work, flow.ACCEPT, flow.payload(work, task=flow.task(work, "assigned")),
                  actor=setup.peer)
-    _, commitment = flow.execute(work, flow.COMMIT, flow.payload(
-        work, task=flow.task(work, "accepted"), recipient_id=str(setup.human),
-        outcome_keys=["review"], promised_at="2026-11-10T02:00:00Z",
-        original_timezone="Asia/Shanghai", calendar_id=None, replaces=None,
-    ), actor=setup.peer)
     current, statements = measured(work)
     tasks_by_id = {task.task_id: task for task in current[0]}
     pressure, humidity = tasks_by_id[str(work.pressure_id)], tasks_by_id[str(work.humidity_id)]
     assert pressure.record_status == "accepted" and pressure.assignee_id == str(setup.peer)
     assert pressure.plan.latest_finish == "2026-11-08T02:00:00Z"
     assert pressure.plan.date_nature == "forecast" and pressure.plan.state == "available"
-    assert pressure.commitments[0].reference.receipt_id == commitment["id"]
-    assert pressure.commitments[0].promised_at.startswith("2026-11-10")
+    # D853: a task carries no promise any more.
+    assert not hasattr(pressure, "commitments")
     assert humidity.assignee_id is None and humidity.plan.latest_finish is None
-    assert humidity.plan.unknown_reasons and humidity.commitments == []
+    assert humidity.plan.unknown_reasons
     assert not current[6] and {row["artifact_id"] for row in current[3]} == {work.source["id"]}
     assert all(sum(marker in sql for sql in statements) == 1 for marker in (
-        "project_work_task_heads", "project_work_commitment_heads", "project_work_receipt_groups"))
+        "project_work_task_heads", "project_work_receipt_groups"))
     with flow.scoped(work) as session:
         for ref in current[2]:
             if ref["kind"] == "work_task":

@@ -26,8 +26,8 @@ CLOSED_ITEM_STATUSES = frozenset({"done", "closed", "cancelled"})
 # Which board each kind of row sits on; the page lays its rows out by the same table.
 BOARD_OF = {
     "decide": "decide", "pai": "decide",
-    "receive": "do", "task": "do", "verify": "do", "risk": "do", "commitment": "do", "test": "do",
-    "external": "wait", "received": "wait",
+    "receive": "do", "task": "do", "verify": "do", "risk": "do", "test": "do",
+    "external": "wait",
     # P236: work I handed in is with its recipient now, so it waits on them, not on me.
     "submitted": "wait",
 }

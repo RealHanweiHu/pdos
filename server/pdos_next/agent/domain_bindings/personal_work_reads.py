@@ -25,7 +25,7 @@ from pdos_next.domain.categories.preproject.models import Proposal
 from pdos_next.domain.my_work import attention as personal_attention
 from pdos_next.domain.my_work import project_work as personal_project_work
 from pdos_next.domain.projects.models import Project
-from pdos_next.domain.projects.work.models import WorkCommitmentVersion, WorkTaskVersion
+from pdos_next.domain.projects.work.models import WorkTaskVersion
 from pdos_next.errors import DomainError
 
 from .execution import check_run_binding
@@ -352,7 +352,6 @@ def _read_project_work(
     as_of,
     mark_private=False,
 ):
-    committed = queue in personal_project_work.COMMITMENT_QUEUES
     base = personal_project_work._records(ctx, queue)
     if category_id is not None:
         base = base.where(WorkTaskVersion.category_id == category_id)
@@ -375,11 +374,7 @@ def _read_project_work(
         if not allow_private:
             base = base.where(public_filter)
 
-    identity, created = (
-        (WorkCommitmentVersion.id, WorkCommitmentVersion.created_at)
-        if committed
-        else (WorkTaskVersion.task_id, WorkTaskVersion.created_at)
-    )
+    identity, created = WorkTaskVersion.task_id, WorkTaskVersion.created_at
     query = base
     if cursor is not None:
         try:
@@ -391,7 +386,7 @@ def _read_project_work(
             raise DomainError("FORBIDDEN_SCOPE", "分页位置已不属于当前可读队列，请刷新。", 403)
         personal_project_work._entry(anchor, ctx, queue, as_of)
         total = session.scalar(select(func.count()).select_from(base.subquery()))
-        anchor_created = anchor["commitment_created_at" if committed else "task_created_at"]
+        anchor_created = anchor["task_created_at"]
         query = query.where(
             or_(created < anchor_created, and_(created == anchor_created, identity < anchor_id))
         )

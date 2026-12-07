@@ -1122,20 +1122,6 @@
       "tier": "T0",
       "source": "v1.1 附录 A"
     },
-    "work.commitment.accept": {
-      "when": "承诺人本人对具体接收者和成果范围作出或续版承诺；未知日期保留 null",
-      "produces": "commitment.accepted",
-      "limit": "预填候选，须一次实质确认后才生效。",
-      "tier": "T1",
-      "source": "v1.1 附录 A"
-    },
-    "work.commitment.review": {
-      "when": "原接收者核对当前承诺、任务与真实提交；全部已承诺成果接收才履行",
-      "produces": null,
-      "limit": "预填候选，须一次实质确认后才生效。",
-      "tier": "T1",
-      "source": "DC-11 档位政策"
-    },
     "work.external_wait.record": {
       "when": "按原件登记外部等待的建立、发起、送达、回复、关闭或责任移交事实；未知送达不启动有效等待",
       "produces": "external_wait.recorded",
@@ -1469,13 +1455,6 @@
       "when": "读取当前或指定计划版本的排期任务、前置依赖、关键路径与总浮动天数",
       "produces": null,
       "limit": "仅确定性排期结构快照，不含来源正文。",
-      "tier": "READ",
-      "source": "确认稿 P143"
-    },
-    "work.commitment.read": {
-      "when": "按任务、承诺人或游标分页读取当前项目的具名时间承诺及履约状态",
-      "produces": null,
-      "limit": "仅本人可读范围内的结构化承诺版本与时间。",
       "tier": "READ",
       "source": "确认稿 P143"
     },

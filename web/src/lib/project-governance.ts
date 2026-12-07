@@ -9,7 +9,7 @@ export type ReviewMetric = {warnings?:string[];stage?:string;key:string;name:str
 export type MetricInput = {kind?:"pilot_result"|"test_result";id:string;revision:number;run_id:string;run_revision:number;result:string;final:boolean;basis_sha256:string;required_source_read_set:{artifact_id:string;expected_revision:number}[]};
 export type MetricBinding = {kind?:"pilot_result"|"test_result";id:string;revision:number};
 export type GateFact = {framework_review?:FrameworkReview;review_metrics?:ReviewMetric[];stage_id:string|null;state:GateState;checks:GateCheck[];maturity:Record<string,GateCheck>;review_current?:boolean;required_source_read_set:{artifact_id:string;expected_revision:number}[]};
-export type GateTimeline = { task_key: string | null; baseline: TaskForecast | null; forecast: TaskForecast | null; commitments: {id:string;promisor_id:string;recipient_id:string;promised_at:string|null;fulfilled:boolean}[]; actual:string|null };
+export type GateTimeline = { task_key: string | null; baseline: TaskForecast | null; forecast: TaskForecast | null; actual:string|null };
 export type GovernanceSummary = { current_stage: StageFact | null; stages: StageFact[]; health:{state:string;label:string;reason:string}; gate_state:GateState; next_gate_name:string|null; timeline:GateTimeline|null; completed:boolean };
 export type OutcomeWaiverBasis = {
  framework:{id:string;revision:number}; definition:{id:string;revision:number};

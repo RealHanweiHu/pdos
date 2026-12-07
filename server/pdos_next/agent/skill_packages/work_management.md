@@ -1,6 +1,6 @@
 ---
 key: work_management
-version: 0.1.16-draft
+version: 0.1.17-draft
 purpose: 按真实项目和原件起草任务、计划、阶段办理与外部等待，协助本人分派、开始、完成与验收任务并维护截止日期，起草具名状态摘要及风险跟进；不代替实际人员开始、完成、验收或批准。
 input_schema:
   type: object
@@ -228,7 +228,7 @@ preload_when: []
 - T0 工具声明不授予启用或资格；技能包变更后按原政策重新审阅。自动化运行不因此取得业务写权限。
 - T1 只预填供实际本人确认。AI 不冒充执行人、验收人或风险办理人；其他人尚未确认时如实说明等待本人。
 - 工具返回的当前回执才是已保存依据。
-- 当前任务用 `work.task.read` 核对（历史承诺记录可用 `work.commitment.read` 查，只作历史）；`conversation.history` 仅供续接，`evidence.search` 仅找来源。页面未提供当前对象或工具返回版本已变化时，不猜版本或连续盲写。
+- 当前任务用 `work.task.read` 核对；`conversation.history` 仅供续接，`evidence.search` 仅找来源。页面未提供当前对象或工具返回版本已变化时，不猜版本或连续盲写。
 - 外部等待的 source_claim 与实际送达事实分开；模型不会把聊天转述升格为实际送达、对方答复或回复。
 - 此包不授予具名基线批准、变更关闭、CAPA有效性、正式发布或真实外发。
 

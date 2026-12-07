@@ -78,13 +78,13 @@ export function personalAttentionHref(value: PersonalAttentionItem) {
   // P254: a category without a process template opens that category's template settings.
   if (value.target === "category") return `/?${new URLSearchParams({ area: "settings", settings: "frameworks", category: value.category.id })}`;
   if (!value.project) return null;
-  // A task item opens that task's detail, not just the project; a commitment to check
-  // opens 计划 → 承诺与外部等待, where the fulfilment is recorded.
+  // A task item opens that task's detail, not just the project; an external wait opens
+  // 计划 → 外部等待与风险.
   const linkedTaskId = typeof value.details.task_id === "string" && uuid(value.details.task_id) ? value.details.task_id : null;
   const place: Record<string, string> =
     value.kind === "task" || value.kind.startsWith("task_") || value.kind === "my_task_due" || linkedTaskId
       ? { projectView: "tasks", task: linkedTaskId ?? value.source.id }
-      : value.kind === "promise_review" || value.kind === "my_commitment_due" || value.kind === "external_wait"
+      : value.kind === "external_wait"
         ? { projectView: "plan", panel: "commitments" }
         : value.kind === "supply_commitment_check"
           ? { projectView: "builds", panel: "supply" }

@@ -17,7 +17,6 @@ PROJECT_READS = {
     "work.specification.read",
     "work.task.read",
     "work.plan.read",
-    "work.commitment.read",
     "work.external_wait.read",
     "project.team.read",
     "project.status.read",

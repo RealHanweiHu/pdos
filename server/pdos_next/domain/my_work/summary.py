@@ -34,7 +34,6 @@ from pdos_next.domain.my_work.summary_schemas import (
 from pdos_next.domain.my_work.views import _personal
 from pdos_next.domain.projects.models import Project
 from pdos_next.domain.projects.work.models import (
-    WorkCommitmentVersion,
     WorkTaskVersion,
 )
 from pdos_next.domain.projects.work_summaries import latest as latest_named_updates
@@ -125,7 +124,7 @@ def _work_page(session, ctx, queue, selection, as_of, *, product_id=None):
         product=WorkTaskVersion.product_id, product_id=product_id,
     )
     total = session.scalar(select(func.count()).select_from(query.subquery()))
-    model = WorkCommitmentVersion if queue == "commitments" else WorkTaskVersion
+    model = WorkTaskVersion
     rows = (
         session.execute(
             query.order_by(model.created_at.desc(), model.id.desc()).limit(
@@ -213,46 +212,36 @@ def _attention(row):
 
 
 def _task(row, person_id):
-    task, promise = row["task"], row["commitment"]
-    waiting = promise is None and task["state"] == "submitted"
+    task = row["task"]
+    waiting = task["state"] == "submitted"
     who = row["recipient"] if waiting else row["assignee"]
     return _item(
-        identity=("own_promise:" if promise else "own_task:") + row["id"],
-        kind="own_promise" if promise else "own_task",
+        identity="own_task:" + row["id"],
+        kind="own_task",
         group="waiting" if waiting else "action",
         title=task["title"],
         source=ObjectRef(
-            kind="work_commitment" if promise else "work_task",
+            kind="work_task",
             id=row["id"],
-            version_id=promise["id"] if promise else task["version_id"],
-            revision=promise["revision"] if promise else task["revision"],
+            version_id=task["version_id"],
+            revision=task["revision"],
             category_id=row["category"]["id"],
             product_id=row["product"]["id"],
             project_id=row["project"]["id"],
         ),
         recorded_at=row["recorded_at"],
-        state="recorded" if promise else task["state"],
+        state=task["state"],
         relationship=Relationship(
-            kind="named_promisor" if promise else "named_assignee",
-            text="你是这条已登记承诺的承诺人；履行仍须独立核对。"
-            if promise
-            else "你是当前任务版本具名指定的执行人。",
+            kind="named_assignee",
+            text="你是当前任务版本具名指定的执行人。",
         ),
         next_step=NextStep(
             kind="navigation",
-            text="核对原承诺及其履行记录。"
-            if promise
-            else "核对已提交成果的接收情况。"
-            if waiting
-            else "在原任务继续办理。",
-            responsible=Person(id=person_id)
-            if promise
-            else Person.model_validate(who)
-            if who
-            else None,
+            text="核对已提交成果的接收情况。" if waiting else "在原任务继续办理。",
+            responsible=Person.model_validate(who) if who else None,
         ),
         url=_url(row["category"]["id"], row["project"]["id"]),
-        facts={"task": task, "commitment_as_recorded": promise},
+        facts={"task": task},
     )
 
 

@@ -49,7 +49,7 @@ export function formatProjectDate(value: string | null): string {
 export function forecastAxis(entries: PortfolioProject[]): { start: number; end: number } | null {
   const points = entries.flatMap(entry => {
     const timeline = entry.project.governance?.timeline;
-    return [...Object.values(projectForecast(entry)), timeline?.baseline?.latest_finish, timeline?.actual, ...(timeline?.commitments.map(c => c.promised_at) ?? [])].filter((date): date is string => !!date && Number.isFinite(Date.parse(date))).map(Date.parse);
+    return [...Object.values(projectForecast(entry)), timeline?.baseline?.latest_finish, timeline?.actual].filter((date): date is string => !!date && Number.isFinite(Date.parse(date))).map(Date.parse);
   });
   if (!points.length) return null;
   return { start: Math.min(...points) - 86_400_000, end: Math.max(...points) + 86_400_000 };

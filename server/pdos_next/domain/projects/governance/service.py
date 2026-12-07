@@ -369,7 +369,7 @@ def gate(s, ctx, pid, project, body, *, stage=None, reference=None, include_foll
 
 
 def overdue_tasks(s, ctx, pid, project_id):
-    """P253 step 3: open tasks past their effective due date (own, else once-promised)."""
+    """P253: open tasks past their due date."""
     from sqlalchemy import func
 
     from pdos_next.domain.projects.work.effective_due import due_at
@@ -407,54 +407,6 @@ def overdue_tasks(s, ctx, pid, project_id):
         }
         for task_id, title, assignee, at in rows
     ]
-
-
-def promise_facts(s, ctx, pid, project_id):
-    from pdos_next.domain.projects.fulfillment.models import WorkCommitmentReviewCurrent
-    from pdos_next.domain.projects.work.models import (
-        WorkCommitmentCurrent,
-        WorkCommitmentVersion,
-        WorkTaskVersion,
-    )
-
-    rows = s.execute(
-        select(WorkCommitmentVersion, WorkTaskVersion)
-        .join(WorkCommitmentCurrent, WorkCommitmentCurrent.version_id == WorkCommitmentVersion.id)
-        .join(
-            WorkTaskVersion,
-            (WorkTaskVersion.task_id == WorkCommitmentVersion.task_id)
-            & (WorkTaskVersion.revision == WorkCommitmentVersion.task_revision),
-        )
-        .where(
-            WorkCommitmentVersion.tenant_id == ctx.tenant_id,
-            WorkCommitmentVersion.product_id == pid,
-            WorkCommitmentVersion.project_id == project_id,
-        )
-    ).all()
-    fulfilled = set(
-        s.scalars(
-            select(WorkCommitmentReviewCurrent.commitment_id).where(
-                WorkCommitmentReviewCurrent.tenant_id == ctx.tenant_id,
-                WorkCommitmentReviewCurrent.product_id == pid,
-                WorkCommitmentReviewCurrent.state == "fulfilled",
-            )
-        )
-    )
-    results = []
-    for promise, task in rows:
-        b = promise.body
-        results.append(
-            {
-                "id": str(promise.id),
-                "task_id": str(promise.task_id),
-                "plan_task": task.body.get("plan_task"),
-                "promisor_id": str(promise.promisor_id),
-                "recipient_id": str(promise.recipient_id),
-                "promised_at": b.get("promised_at"),
-                "fulfilled": promise.id in fulfilled,
-            }
-        )
-    return results
 
 
 def _customer_acceptances(s, ctx, pid, project_id):
@@ -548,7 +500,6 @@ def view(s, ctx, pid, project_id, *, summary_only=False):
         if next_stage and not summary_only
         else None
     )
-    promises = promise_facts(s, ctx, pid, project.id)
     late_tasks = overdue_tasks(s, ctx, pid, project.id)
     overdue = len(late_tasks)
     valid_review = bool(
@@ -570,24 +521,10 @@ def view(s, ctx, pid, project_id, *, summary_only=False):
         ),
         None,
     )
-    matching_ids = (
-        {
-            str(t.id)
-            for t in s.scalars(
-                select(ProjectTask).where(
-                    ProjectTask.project_id == project.id, ProjectTask.key == task_key
-                )
-            )
-        }
-        if task_key
-        else set()
-    )
-    gate_promises = [p for p in promises if p["plan_task"] and p["plan_task"]["id"] in matching_ids]
     timeline = {
         "task_key": task_key,
         "baseline": baseline_task,
         "forecast": planned,
-        "commitments": gate_promises,
         "actual": None,
     }
     if displayed:
@@ -668,7 +605,6 @@ def view(s, ctx, pid, project_id, *, summary_only=False):
         "next_gate": next_result,
         "baseline": body["baseline"],
         "review": review,
-        "commitments": promises,
         "history": history,
         "can_manage": project.owner_id == ctx.requester_id,
         "available_follow_ups": follow_ups.available(s, project)

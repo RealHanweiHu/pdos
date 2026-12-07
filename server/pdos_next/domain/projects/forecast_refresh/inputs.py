@@ -6,7 +6,7 @@ linked to its planned tasks. A finished planned task is fixed at its actual
 times and releases its successors at its actual finish; every unfinished task
 is computed by the planning engine, which yields ranges, float and the
 critical path only when the data allows it (AT-18). Nothing here changes a
-plan, a baseline or a commitment (I08, P58).
+plan or a baseline (I08, P58).
 """
 
 from dataclasses import dataclass
@@ -49,7 +49,6 @@ class Inputs:
     as_of: datetime
     as_of_day: str
     input_sha256: str
-    commitments: list
     calendar_basis: dict | None = None
 
 
@@ -141,8 +140,6 @@ def _work_facts(s, ctx, product_id, project_id, keys_by_task):
 
 
 def gather(s, ctx, product_id, project, *, at):
-    from pdos_next.domain.projects.governance.service import promise_facts
-
     require(project.current_plan_id is not None, "项目还没有应用的计划，无法重算预测。")
     plan = s.scalar(
         select(PlanRevision).where(
@@ -192,22 +189,6 @@ def gather(s, ctx, product_id, project, *, at):
         if value is not None
     ]
     as_of = max([datetime.combine(local_day, time.min, tzinfo=zone).astimezone(UTC), *recorded])
-    commitments = [
-        {
-            "commitment_id": item["id"],
-            "task_id": item["task_id"],
-            "plan_task_id": item["plan_task"]["id"] if item["plan_task"] else None,
-            "promised_at": item["promised_at"],
-            "fulfilled": item["fulfilled"],
-        }
-        for item in sorted(promise_facts(s, ctx, product_id, project.id), key=lambda row: row["id"])
-    ]
-    keys = {str(identity): key for key, identity in task_ids.items()}
-    for item in commitments:
-        item["key"] = keys.get(item["plan_task_id"]) if item["plan_task_id"] else None
-        if item["plan_task_id"] and item["key"] is None:
-            old = s.get(ProjectTask, UUID(item["plan_task_id"]))
-            item["key"] = old.key if old is not None and old.project_id == project.id else None
     material = {
         "composition": COMPOSITION,
         "algorithm_version": ALGORITHM_VERSION,
@@ -215,7 +196,6 @@ def gather(s, ctx, product_id, project, *, at):
         "proposal": {"id": str(proposal.id), "revision": proposal.revision},
         "schedule": schedule.model_dump(mode="json"),
         "facts": facts,
-        "commitments": commitments,
         "as_of_day": local_day.isoformat(),
         **({"calendar_basis": calendar_basis} if calendar_basis else {}),
     }
@@ -228,7 +208,6 @@ def gather(s, ctx, product_id, project, *, at):
         as_of=as_of,
         as_of_day=local_day.isoformat(),
         input_sha256=digest(material),
-        commitments=commitments,
         calendar_basis=calendar_basis,
     )
 
@@ -410,22 +389,6 @@ def compute(inputs):
         "earliest": _iso(max(_instant(value) for value in earliest)) if all(earliest) else None,
         "latest": _iso(max(_instant(value) for value in latest)) if all(latest) else None,
     }
-    by_key = {row["key"]: row for row in ordered}
-    commitments = []
-    for item in inputs.commitments:
-        row = by_key.get(item["key"]) if item["key"] else None
-        forecast = row["finish"]["latest"] if row else None
-        commitments.append(
-            {
-                **item,
-                "forecast_finish": forecast,
-                "impact": "unknown"
-                if not forecast or not item["promised_at"]
-                else "later"
-                if _instant(forecast) > _instant(item["promised_at"])
-                else "within",
-            }
-        )
     issues = sorted({code for row in ordered for code in row["issues"]})
     status = (
         "complete"
@@ -458,10 +421,8 @@ def compute(inputs):
         "project_finish": project_finish,
         "planned_finish": plan.forecast.get("earliest_finish"),
         "tasks": ordered,
-        "commitments": commitments,
         "issues": issues,
         "effect": (
-            "系统重算：只写新的预测；计划版本、计划任务、基线与承诺都不变。"
-            "预测晚于承诺时只显示差异。"
+            "系统重算：只写新的预测；计划版本、计划任务与基线都不变。"
         ),
     }

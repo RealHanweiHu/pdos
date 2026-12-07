@@ -3,7 +3,6 @@
 CREATE = "work.task.create"
 ASSIGN = "work.task.assign"
 ACCEPT = "work.task.accept"
-COMMIT = "work.commitment.accept"
 START = "work.task.start"
 SUBMIT = "work.task.submit"
 REVIEW = "work.task.review"
@@ -15,7 +14,6 @@ OPERATIONS = {
     CREATE: ("T0", "task.created"),
     ASSIGN: ("T1", "task.assigned"),
     ACCEPT: ("T1", "task.accepted"),
-    COMMIT: ("T1", "commitment.accepted"),
     START: ("T1", "task.started"),
     SUBMIT: ("T1", "task.submitted"),
     REVIEW: ("T1", "task.reviewed"),

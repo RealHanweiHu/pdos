@@ -49,7 +49,7 @@ def plan_input(**durations):
     )
 
 
-def inputs(current, baseline, *, facts=None, commitments=(), as_of=START):
+def inputs(current, baseline, *, facts=None, as_of=START):
     planned = schedule(baseline).model_dump(mode="json")
     plan = SimpleNamespace(id=uuid4(), revision=1, forecast=planned)
     return Inputs(
@@ -61,7 +61,6 @@ def inputs(current, baseline, *, facts=None, commitments=(), as_of=START):
         as_of=datetime.fromisoformat(as_of.replace("Z", "+00:00")),
         as_of_day="2026-11-02",
         input_sha256="0" * 64,
-        commitments=list(commitments),
     )
 
 
@@ -156,38 +155,8 @@ def test_started_task_without_a_remaining_estimate_is_unknown():
     assert result["status"] == "partial"
 
 
-def test_forecast_later_than_a_commitment_is_shown_and_the_commitment_is_kept():
+def test_result_names_no_promise_impact():
+    """D853: internal commitments are gone, so the forecast reports no promise impact."""
     baseline = plan_input()
-    delayed = plan_input(A=8 * DAY)
-    commitments = [
-        {
-            "commitment_id": "c1",
-            "task_id": "t1",
-            "plan_task_id": None,
-            "key": "X",
-            "promised_at": "2026-11-05T09:00:00+00:00",
-            "fulfilled": False,
-        },
-        {
-            "commitment_id": "c2",
-            "task_id": "t2",
-            "plan_task_id": None,
-            "key": "Z",
-            "promised_at": "2026-11-20T09:00:00+00:00",
-            "fulfilled": False,
-        },
-        {
-            "commitment_id": "c3",
-            "task_id": "t3",
-            "plan_task_id": None,
-            "key": "Y",
-            "promised_at": None,
-            "fulfilled": False,
-        },
-    ]
-    result = compute(inputs(delayed, baseline, commitments=commitments))
-    impacts = {row["commitment_id"]: row["impact"] for row in result["commitments"]}
-    assert impacts == {"c1": "later", "c2": "within", "c3": "unknown"}
-    kept = {row["commitment_id"]: row["promised_at"] for row in result["commitments"]}
-    assert kept["c1"] == "2026-11-05T09:00:00+00:00"
-    assert "承诺都不变" in result["effect"]
+    result = compute(inputs(plan_input(A=8 * DAY), baseline))
+    assert "commitments" not in result

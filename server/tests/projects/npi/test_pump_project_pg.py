@@ -322,7 +322,7 @@ def test_g0_pins_published_framework_and_t1_rejects_redline_gap(setup, engines, 
         for item in initial_work["tasks"]
         if item["state"] == "assigned"
     } == {"task_pvt", "task_mp"}
-    assert initial_work["commitments"] == []
+    assert "commitments" not in initial_work  # D853: no internal promises
     generated = next(
         item for item in initial_work["tasks"] if item["plan_task"] == source["plan_task"]
     )
@@ -357,16 +357,14 @@ def test_g0_pins_published_framework_and_t1_rejects_redline_gap(setup, engines, 
     assert assignment["operation"] == "work.task.assign"
     work_route = f"/v1/categories/{setup.category}/products/{setup.product}/project-work"
     work_read = work_route + f"?project_id={project.project_id}"
-    assert setup.client.get(work_read, headers=setup.headers).json()["commitments"] == []
     accept = cmd(
         setup,
         "work.task.accept",
         {
             "project_id": str(project.project_id),
             "sources": [],
-            "reason": "本人承接及确认日期",
+            "reason": "本人承接",
             "task": {**task_ref, "revision": 2},
-            "promise": {"promised_at": "2026-12-03T12:00:00Z", "original_timezone": "UTC"},
         },
     )
     assert post(setup, accept, True).status_code == 403
@@ -391,16 +389,7 @@ def test_g0_pins_published_framework_and_t1_rejects_redline_gap(setup, engines, 
         ]
         == actual_task["time_basis"]
     )
-    assert work["commitments"][0]["promisor_id"] == str(setup.peer)
-    assert work["commitments"][0]["receipt_id"] != recorded.json()["id"]
-    fulfillment = setup.client.get(
-        work_route + f"/fulfillment?project_id={project.project_id}", headers=peer_headers
-    )
-    assert fulfillment.status_code == 200, fulfillment.text
-    waiting = next(
-        item for item in fulfillment.json()["commitments"] if item["task_id"] == generated["id"]
-    )
-    assert waiting["sources"] == [] and waiting["can_review"] is False
+    assert "commitments" not in work
     uncovered = setup.client.post(
         command_path + "/preview",
         headers=peer_headers,

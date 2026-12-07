@@ -32,17 +32,17 @@ const row = (id, kind, title, due = null) => ({ id, title, project: "合成项�
 test("every work kind lands on exactly one of 要我拍板 / 要我干活 / 等别人", () => {
   assert.deepEqual(Object.keys(boardOf).sort(), Object.keys(workKindNames).sort());
   assert.deepEqual(new Set(Object.values(boardOf)), new Set(["decide", "do", "wait"]));
-  const grouped = boardRows([row("a", "task", "后", "2026-12-09"), row("b", "decide", "决定"), row("c", "task", "无期限"), row("d", "task", "先", "2026-12-01"), row("e", "external", "等外部"), row("f", "received", "答应我的")]);
-  assert.deepEqual(grouped.do.map(item => item.title), ["先", "后", "无期限"]);
+  const grouped = boardRows([row("a", "task", "后", "2026-12-09"), row("b", "decide", "决定"), row("c", "task", "无期限"), row("d", "task", "先", "2026-12-01"), row("e", "external", "等外部"), row("f", "test", "开测承诺")]);
+  assert.deepEqual(grouped.do.map(item => item.title), ["先", "后", "无期限", "开测承诺"]);
   assert.deepEqual(grouped.decide.map(item => item.title), ["决定"]);
-  assert.deepEqual(grouped.wait.map(item => item.title), ["等外部", "答应我的"]);
+  assert.deepEqual(grouped.wait.map(item => item.title), ["等外部"]);
 });
 
 test("P236: one row per responsibility — the server's list decides which rows show and on which board", () => {
-  const rows = [row("task:t1", "task", "结构 3D 设计"), row("commitment:c1", "commitment", "结构 3D 设计", "2026-12-03"), row("task:t2", "task", "模具 T1 样品"), row("attention:v1", "verify", "验收滤网仓"), row("received:r1", "received", "验收滤网仓")];
+  const rows = [row("task:t1", "task", "结构 3D 设计"), row("task:t2", "task", "模具 T1 样品"), row("attention:v1", "verify", "验收滤网仓"), row("attention:v2", "verify", "验收滤网仓")];
   const placed = new Map([["task:t1", { board: "do", due: "2026-12-03T09:00:00Z", late: false }], ["task:t2", { board: "wait", due: null, late: false }], ["attention:v1", { board: "do", due: null, late: false }]]);
   const grouped = boardRows(rows, { placed, unsure: new Set() });
-  // The task keeps the promised day; the promise on it is not listed again.
+  // The task takes the server's due day; a row the server did not list is not shown again.
   assert.deepEqual(grouped.do.map(item => [item.id, item.due]), [["task:t1", "2026-12-03"], ["attention:v1", null]]);
   // Handed-in work waits on its recipient; what is mine to review is not also "waiting on others".
   assert.deepEqual(grouped.wait.map(item => item.id), ["task:t2"]);
@@ -58,7 +58,7 @@ test("the first screen shows the three boards and folds the earlier counts, week
   const html = renderToStaticMarkup(React.createElement(MyWorkOverview, {
     name: "合成成员", now: new Date("2026-11-26T09:00:00"), onOpen() {}, onPick() {},
     rows: [row("r1", "decide", "定样件方案"), row("r2", "pai", "小Pai 候选"), row("r3", "task", "改底座图纸", "2026-11-20"), row("r4", "external", "等供方回图")],
-    promises: [row("p1", "received", "别人答应我的报告"), row("p2", "commitment", "我答应的图纸")],
+    promises: [row("p2", "test", "我答应的开测")],
   }));
   const boards = html.indexOf("要我拍板"), more = html.indexOf("<details");
   assert.ok(boards >= 0 && html.indexOf("要我干活") > boards && html.indexOf("等别人") > boards);
@@ -70,8 +70,9 @@ test("the first screen shows the three boards and folds the earlier counts, week
   // U8: the fold uses the list page's group names, not a second set of its own.
   assert.doesNotMatch(html, /要我处理|小Pai 等我/);
   assert.match(html, /data-board="decide"[\s\S]*定样件方案[\s\S]*小Pai 候选/);
-  assert.match(html, /data-board="do"[\s\S]*改底座图纸[\s\S]*逾期 11月20日[\s\S]*我答应的图纸/);
-  assert.match(html, /data-board="wait"[\s\S]*等供方回图[\s\S]*别人答应我的报告/);
+  assert.match(html, /data-board="do"[\s\S]*改底座图纸[\s\S]*逾期 11月20日[\s\S]*我答应的开测/);
+  assert.match(html, /data-board="wait"[\s\S]*等供方回图/);
+  assert.doesNotMatch(html, /答应我</);
 });
 
 test("while reads run an empty board says so instead of claiming nothing waits", () => {

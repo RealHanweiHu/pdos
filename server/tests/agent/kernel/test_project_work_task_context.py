@@ -1,7 +1,7 @@
 """Current task projections, batch metadata guards and exact legacy compatibility."""
 
 from copy import deepcopy
-from datetime import UTC, date, datetime
+from datetime import date
 from types import SimpleNamespace as NS
 from uuid import uuid4
 
@@ -33,7 +33,7 @@ class Reading:
         self.info = {"scope": (tenant, human, human, category)}
         self.project = NS(id=identity, tenant_id=tenant, category_id=category,
                           product_id=product, current_plan_id=None, revision=1)
-        self.heads, self.promises, self.queries, self.source_rows = [], [], [], {}
+        self.heads, self.queries, self.source_rows = [], [], {}
         self.proofs = {}
 
     def execute(self, statement):
@@ -41,8 +41,6 @@ class Reading:
         sql = str(statement)
         if "project_work_task_heads" in sql:
             return Rows(self.heads)
-        if "project_work_commitment_heads" in sql:
-            return Rows(self.promises)
         assert "project_work_receipt_groups" in sql
         return Rows(list(self.proofs.values()))
 
@@ -128,7 +126,7 @@ def collect(reading):
     return work.collect(reading, reading.ctx, reading.project, link=reading.link)
 
 
-def test_current_assignee_plan_unknown_and_commitment_are_separate():
+def test_current_assignee_and_plan_unknown_are_separate():
     reading = Reading()
     first = task(reading, assigned=True)
     task_id, plan = planned(reading, first)
@@ -141,7 +139,8 @@ def test_current_assignee_plan_unknown_and_commitment_are_separate():
     assert actual.reference.id == str(first.id)
     assert actual.reference.receipt_id == str(first.receipt_id)
     assert actual.plan.state == "available" and actual.plan.date_nature == "forecast"
-    assert actual.plan.latest_finish == "2026-11-08T02:00:00Z" and actual.commitments == []
+    assert actual.plan.latest_finish == "2026-11-08T02:00:00Z"
+    assert "commitments" not in actual.model_dump()  # D853
     assert actual.plan.task_reference.id == str(task_id.id)
     assert unknown.assignee_id is unknown.assignee_name is None
     assert unknown.plan.latest_finish is None and unknown.plan.unknown_reasons
@@ -150,6 +149,7 @@ def test_current_assignee_plan_unknown_and_commitment_are_separate():
     assert "RAW_GOAL" not in str([value.model_dump() for value in values])
     assert {ref["kind"] for ref in refs} == {"work_task", "plan_task", "plan"}
     assert snapshot["tasks"]["items"][0]["version_id"] == str(first.id)
+    assert "task_commitments" not in snapshot
 
 
 def test_heads_and_sources_query_count_is_constant_with_twenty_distinct_roots():
@@ -165,7 +165,7 @@ def test_heads_and_sources_query_count_is_constant_with_twenty_distinct_roots():
                             if query.column_descriptions[0].get("entity") is Artifact)
         sql = str(source_query)
         assert "artifact_versions.content," not in sql and "FOR UPDATE" not in sql
-    assert counts == [5, 5]
+    assert counts == [4, 4]
 
 
 @pytest.mark.parametrize("field,value", [
@@ -244,34 +244,6 @@ def test_bounded_twenty_rows_and_cross_scope_are_not_silently_projected():
     with pytest.raises(DomainError) as failed:
         collect(reading)
     assert failed.value.reason == "INTEGRITY_MISMATCH"
-
-
-def test_actual_commitment_has_its_own_series_and_date_not_the_plan_forecast():
-    reading = Reading()
-    assigned = task(reading, assigned=True)
-    planned(reading, assigned)
-    row = deepcopy(assigned)
-    row.id, row.receipt_id, row.series_id = uuid4(), uuid4(), uuid4()
-    row.operation = "work.commitment.accept"
-    row.task_revision = assigned.revision
-    row.promisor_id = reading.heads[0][4]
-    row.recipient_id = reading.ctx.requester_id
-    row.body = {"revision": 1, "task_id": str(assigned.task_id), "task_revision": 1,
-                "promisor_id": str(row.promisor_id), "recipient_id": str(row.recipient_id),
-                "outcome_keys": ["review"], "promised_at": "2026-11-10T02:00:00Z",
-                "original_timezone": "UTC", "recorded_at": datetime.now(UTC).isoformat()}
-    row.body_sha256 = digest(row.body)
-    row.promised_at = datetime(2026, 11, 10, 2, tzinfo=UTC)
-    pointer = NS(**{key: getattr(row, key) for key in (*work.BINDING, "task_id", "revision")})
-    reading.promises = [(row, pointer)]
-    proof(reading, row, actor=row.promisor_id)
-    actual, _, refs, _, _, _, missing, metadata = collect(reading)
-    commitment = actual[0].commitments[0]
-    assert commitment.reference.id == str(row.id) and commitment.series_id == str(row.series_id)
-    assert commitment.promised_at.startswith("2026-11-10")
-    assert actual[0].plan.latest_finish.startswith("2026-11-08")
-    assert not missing and "work_commitment" in {ref["kind"] for ref in refs}
-    assert metadata["task_commitments"]["items"][0]["series_id"] == str(row.series_id)
 
 
 def test_sql_scope_keyset_order_and_actual_plan_are_closed():

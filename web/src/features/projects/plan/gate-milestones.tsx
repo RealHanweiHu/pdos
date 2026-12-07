@@ -14,11 +14,9 @@ export function GateMilestones({ governance, timezone }: { governance?: Project[
     catch { return value.toLocaleDateString("zh-CN", { month: "numeric", day: "numeric" }); }
   };
   const timeline = governance?.timeline;
-  const commitments = timeline?.commitments ?? [];
   const cells: [string, string, string?][] = [
     ["基线", date(timeline?.baseline?.latest_finish)],
     ["预测", date(timeline?.forecast?.latest_finish)],
-    ["承诺", commitments.length ? commitments.map(item => date(item.promised_at)).join("、") : "暂无", commitments.length && commitments.every(item => item.fulfilled) ? "已履行" : undefined],
     ["实际", date(timeline?.actual)],
   ];
   const name = governance?.next_gate_name ?? (governance?.completed ? "门禁已全部通过" : "下一门禁");

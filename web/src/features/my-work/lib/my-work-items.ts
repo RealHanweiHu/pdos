@@ -19,8 +19,6 @@ export type WorkKind =
   | "task"
   | "risk"
   | "pai"
-  | "commitment"
-  | "received"
   | "test";
 export const workKindNames: Record<WorkKind, string> = {
   decide: "待决定",
@@ -30,8 +28,6 @@ export const workKindNames: Record<WorkKind, string> = {
   task: "任务",
   risk: "风险",
   pai: "小Pai",
-  commitment: "交付承诺",
-  received: "给我的承诺",
   test: "开测承诺",
 };
 export type WorkRow = {
@@ -42,7 +38,7 @@ export type WorkRow = {
   productId?: string;
   categoryId?: string;
   duePrompt?: boolean;
-  /** Who promised whom, for commitment rows. */
+  /** Who promised whom, for test-start promise rows. */
   party?: string;
   kind: WorkKind;
   state: string;
@@ -201,50 +197,9 @@ export function taskRow(item: PersonalWorkItem): WorkRow {
     },
   };
 }
-export function commitmentRows(
-  tasks: PersonalWorkItem[],
-  starts: PersonalTestStartPromise[],
-): WorkRow[] {
-  const rows: WorkRow[] = tasks.flatMap((item) => {
-    const c = item.commitment;
-    if (!c) return [];
-    return [
-      {
-        id: `commitment:${c.id}`,
-        title: item.task.title,
-        project: item.project.name,
-        kind: "commitment",
-        state:
-          item.timing === "overdue"
-            ? "期限已过"
-            : item.timing === "pending"
-              ? "尚未到期"
-              : "日期未知",
-        due: workDate(c.promised_at, c.original_timezone),
-        dateKind: "承诺",
-        party: `我 → ${item.recipient?.name ?? "接收人未记录"}`,
-        facts: [
-          ["接收人", item.recipient?.name ?? "尚未记录"],
-          ["成果范围", c.outcome_keys.join("、")],
-          ["承诺原值", `${c.promised_at ?? "未知"} · ${c.original_timezone}`],
-          ["任务进展", stateNames[item.task.state]],
-          [
-            "履行结论",
-            "请进入项目核对；任务验收和期限状态不代替承诺履行结论。",
-          ],
-        ],
-        target: {
-          href: `/?${new URLSearchParams({
-            area: "cockpit",
-            category: item.category.id,
-            project: item.project.id,
-            projectView: "tasks",
-            task: item.task.id,
-          })}`,
-        },
-      } as WorkRow,
-    ];
-  });
+/** 开测承诺 (D853: internal task commitments are gone; test-start promises remain). */
+export function testStartRows(starts: PersonalTestStartPromise[]): WorkRow[] {
+  const rows: WorkRow[] = [];
   for (const item of starts)
     rows.push({
       id: `test:${item.id}`,
@@ -283,44 +238,6 @@ export function commitmentRows(
       target: { href: testStartWorkbenchHref(item) },
     });
   return sortWorkRows(rows);
-}
-const timingNames = { overdue: "期限已过", pending: "尚未到期", unknown: "日期未知" } as const;
-/** 别人承诺给我的 (P35, D38): the promisor's open commitments to me, newest facts only. */
-export function receivedRows(items: PersonalWorkItem[]): WorkRow[] {
-  return sortWorkRows(
-    items.flatMap((item) => {
-      const c = item.commitment;
-      if (!c) return [];
-      return [
-        {
-          id: `received:${c.id}`,
-          title: item.task.title,
-          project: item.project.name,
-          party: `${item.promisor?.name ?? "承诺人未取得姓名"} → 我`,
-          kind: "received",
-          state: timingNames[item.timing ?? "unknown"],
-          due: workDate(c.promised_at, c.original_timezone),
-          dateKind: "承诺",
-          facts: [
-            ["承诺人", item.promisor?.name ?? "未取得姓名"],
-            ["成果范围", c.outcome_keys.join("、")],
-            ["承诺原值", `${c.promised_at ?? "未知"} · ${c.original_timezone}`],
-            ["任务进展", stateNames[item.task.state]],
-            ["履行结论", "由你在项目中核对接收；聊天回复或任务状态不代表承诺已履行。"],
-          ],
-          target: {
-            href: `/?${new URLSearchParams({
-              area: "cockpit",
-              category: item.category.id,
-              project: item.project.id,
-              projectView: "tasks",
-              task: item.task.id,
-            })}`,
-          },
-        } as WorkRow,
-      ];
-    }),
-  );
 }
 export function sortWorkRows(rows: WorkRow[]) {
   return rows.sort(

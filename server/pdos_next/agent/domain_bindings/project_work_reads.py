@@ -1,6 +1,6 @@
 """Run-bound structural reads for project execution (P143), in the requester's Human snapshot.
 
-Exposes paginated tasks, scheduled plan tasks/dependencies, commitments, external waits,
+Exposes paginated tasks, scheduled plan tasks/dependencies, external waits,
 and current team staffing so 小Pai can inspect >20 items, critical-path floats, and role
 ownership without raw source bodies or counterparty prose leaving their source ports.
 """
@@ -22,7 +22,6 @@ from pdos_next.core.schema_base import StrictModel
 from pdos_next.core.service import Context, digest, require_access
 from pdos_next.domain.projects.external_wait.models import ExternalWaitCurrent, ExternalWaitVersion
 from pdos_next.domain.projects.external_wait.schemas import Snapshot as WaitSnapshot
-from pdos_next.domain.projects.fulfillment.models import WorkCommitmentReviewCurrent
 from pdos_next.domain.projects.models import (
     PlanRevision,
     ProjectTask,
@@ -32,8 +31,6 @@ from pdos_next.domain.projects.models import (
 from pdos_next.domain.projects.team import service as team_service
 from pdos_next.domain.projects.work.models import (
     BINDING,
-    WorkCommitmentCurrent,
-    WorkCommitmentVersion,
     WorkTaskCurrent,
     WorkTaskVersion,
 )
@@ -59,12 +56,6 @@ class TaskReadInput(PageInput):
 class PlanReadInput(PageInput):
     plan_id: UUID | None = None
     task_key: str | None = Field(default=None, min_length=1, max_length=80)
-
-
-class CommitmentReadInput(PageInput):
-    series_id: UUID | None = None
-    task_id: UUID | None = None
-    promisor_id: UUID | None = None
 
 
 class ExternalWaitReadInput(PageInput):
@@ -95,7 +86,6 @@ MAX_SUPPLY_BUILDS = 10
 SCHEMAS = {
     "work.task.read": TaskReadInput,
     "work.plan.read": PlanReadInput,
-    "work.commitment.read": CommitmentReadInput,
     "work.external_wait.read": ExternalWaitReadInput,
     "project.team.read": ProjectTeamReadInput,
     # Retrieval fast path: where the project stands, same source as the overview page.
@@ -161,30 +151,6 @@ def _task_item(row: WorkTaskVersion) -> dict:
         ),
     }
 
-
-def _commitment_item(row: WorkCommitmentVersion, review_state: str | None) -> dict:
-    return {
-        "id": str(row.series_id),
-        "series_id": str(row.series_id),
-        "version_id": str(row.id),
-        "revision": row.revision,
-        "project_id": str(row.project_id),
-        "task_id": str(row.task_id),
-        "task_revision": row.task_revision,
-        "promisor_id": str(row.promisor_id),
-        "recipient_id": str(row.recipient_id),
-        "outcome_keys": list(row.outcome_keys),
-        "promised_at": row.promised_at.isoformat() if row.promised_at else None,
-        "original_timezone": row.original_timezone,
-        "calendar_id": str(row.calendar_id) if row.calendar_id else None,
-        "record_status": review_state or "recorded",
-        "receipt_id": str(row.receipt_id),
-        "created_at": row.created_at.isoformat(),
-        "object_url": (
-            f"/?area=cockpit&category={row.category_id}"
-            f"&project={row.project_id}&projectView=tasks&task={row.task_id}"
-        ),
-    }
 
 
 def _wait_item(row: ExternalWaitVersion) -> dict:
@@ -298,8 +264,6 @@ class ProjectWorkReads:
             return self._read_plan(session, ctx, project, product, payload, allow_private)
         if name == "work.task.read":
             return self._read_tasks(session, ctx, project, product, payload, allow_private)
-        if name == "work.commitment.read":
-            return self._read_commitments(session, ctx, project, product, payload, allow_private)
         if name == "supply.commitment.read":
             return self._read_supply(session, ctx, project, product, payload, allow_private)
         return self._read_waits(session, ctx, project, product, payload, allow_private)
@@ -505,72 +469,6 @@ class ProjectWorkReads:
         if payload.task_id is not None and not rows:
             raise DomainError("FORBIDDEN_SCOPE", "对象不在本次运行的可读出站范围。", 403)
         items = [_task_item(row) for row in rows[: payload.page_size]]
-        return {
-            "project_id": str(project.id),
-            "product_id": str(product.id),
-            "projection": PROJECTION,
-            "basis_status": "not_assessed",
-            "items": items,
-            "has_more": len(rows) > payload.page_size,
-            "next_cursor": items[-1]["id"] if len(rows) > payload.page_size else None,
-        }
-
-    def _read_commitments(self, session, ctx, project, product, payload, allow_private):
-        current, version = WorkCommitmentCurrent, WorkCommitmentVersion
-        query = (
-            select(version)
-            .select_from(current)
-            .join(
-                version,
-                and_(
-                    _same(
-                        current,
-                        version,
-                        (
-                            *BINDING,
-                            "task_id",
-                            "promisor_id",
-                            "recipient_id",
-                            "series_id",
-                            "revision",
-                        ),
-                    ),
-                    current.version_id == version.id,
-                ),
-            )
-            .where(
-                current.tenant_id == ctx.tenant_id,
-                current.category_id == ctx.category_id,
-                current.product_id == product.id,
-                current.project_id == project.id,
-                _visible(current, allow_private),
-            )
-        )
-        if payload.series_id is not None:
-            query = query.where(current.series_id == payload.series_id)
-        if payload.task_id is not None:
-            query = query.where(current.task_id == payload.task_id)
-        if payload.promisor_id is not None:
-            query = query.where(current.promisor_id == payload.promisor_id)
-        if payload.cursor is not None:
-            query = query.where(current.series_id > payload.cursor)
-        rows = list(session.scalars(query.order_by(current.series_id).limit(payload.page_size + 1)))
-        if payload.series_id is not None and not rows:
-            raise DomainError("FORBIDDEN_SCOPE", "对象不在本次运行的可读出站范围。", 403)
-        page = rows[: payload.page_size]
-        reviews = {}
-        if page:
-            reviews = {
-                row.commitment_id: row.state
-                for row in session.scalars(
-                    select(WorkCommitmentReviewCurrent).where(
-                        WorkCommitmentReviewCurrent.tenant_id == ctx.tenant_id,
-                        WorkCommitmentReviewCurrent.project_id == project.id,
-                        WorkCommitmentReviewCurrent.commitment_id.in_([r.id for r in page]),
-                    )
-                )
-            }
-        items = [_commitment_item(row, reviews.get(row.id)) for row in page]
         return {
             "project_id": str(project.id),
             "product_id": str(product.id),

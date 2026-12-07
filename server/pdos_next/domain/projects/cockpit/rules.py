@@ -35,9 +35,9 @@ RULES = (
     },
     {
         "id": "cockpit.slip",
-        "version": 1,
-        "text": "节点滑期：关联门禁里程碑的预测最晚完成晚于基线，或晚于任一未履行的承诺；"
-        "缺少预测、基线和承诺时为“未知”。只看当前值，不回溯本周内何时变化。",
+        "version": 2,
+        "text": "节点滑期：关联门禁里程碑的预测最晚完成晚于基线；"
+        "缺少预测或基线时为“未知”。只看当前值，不回溯本周内何时变化。",
     },
     {
         "id": "cockpit.actions",
@@ -50,7 +50,7 @@ RULES = (
     {
         "id": "cockpit.due_soon",
         "version": 1,
-        "text": f"未来 {DUE_SOON_DAYS} 天到期：未履行承诺的承诺时间、G0 待办的期限落在今天起 "
+        "text": f"未来 {DUE_SOON_DAYS} 天到期：任务截止日期、G0 待办的期限落在今天起 "
         f"{DUE_SOON_DAYS} 天内；任务本身没有期限字段，不以计划预测充当期限。",
     },
     {
@@ -158,31 +158,21 @@ def delay_days(timeline):
 
 
 def slip(timeline):
-    """Compare the bound gate milestone's forecast with baseline and open commitments."""
+    """Compare the bound gate milestone's forecast with its baseline."""
     if not timeline:
         return {"state": "unknown", "reason": "尚未采用阶段模板或未关联门禁里程碑"}
     forecast = aware((timeline.get("forecast") or {}).get("latest_finish"))
     baseline = aware((timeline.get("baseline") or {}).get("latest_finish"))
-    promised = [
-        aware(c.get("promised_at"))
-        for c in timeline.get("commitments") or []
-        if c.get("promised_at") and not c.get("fulfilled")
-    ]
-    promised = [value for value in promised if value]
     if timeline.get("actual"):
         return {"state": "done", "reason": "节点已有具名阶段决定"}
     if forecast is None:
         return {"state": "unknown", "reason": "关联门禁里程碑没有可读预测"}
-    against = []
+    # D853: internal commitments are gone; a node slips against its baseline only.
     if baseline and forecast > baseline:
-        against.append("基线")
-    if any(forecast > value for value in promised):
-        against.append("承诺")
-    if against:
-        return {"state": "late", "reason": f"预测晚于{'和'.join(against)}", "against": against}
-    if baseline is None and not promised:
-        return {"state": "unknown", "reason": "没有基线或承诺可比较"}
-    return {"state": "on_track", "reason": "预测不晚于基线与承诺"}
+        return {"state": "late", "reason": "预测晚于基线", "against": ["基线"]}
+    if baseline is None:
+        return {"state": "unknown", "reason": "没有基线可比较"}
+    return {"state": "on_track", "reason": "预测不晚于基线"}
 
 
 def due_soon(at, value):

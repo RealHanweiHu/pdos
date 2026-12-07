@@ -7,7 +7,7 @@ import { projectWorkspaceHref } from "@/lib/project-workspace-navigation";
 import { inboxRoot, type InboxState } from "./lib/inbox";
 
 export type Reminder = {
-  id: string; kind: "task_date" | "commitment" | "external_check"; title: string;
+  id: string; kind: "task_date" | "external_check"; title: string;
   phase: "due_soon" | "overdue" | "check"; due_at: string; due_date: string | null;
   zone: string; recipient_name: string | null; project_name: string;
   category_id: string; product_id: string; project_id: string; task_id: string | null;
@@ -16,8 +16,7 @@ export type Reminder = {
 
 export function describeReminder(row: Reminder) {
   if (row.kind === "external_check") return "外部事项到了跟进时间";
-  const subject = row.kind === "task_date" ? "任务" : "承诺交付";
-  return subject + (row.phase === "overdue" ? "已逾期" : "即将到期");
+  return "任务" + (row.phase === "overdue" ? "已逾期" : "即将到期");
 }
 
 export function reminderDeadline(row: Reminder) {

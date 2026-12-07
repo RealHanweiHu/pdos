@@ -29,8 +29,8 @@ const manufacturingPublicationCommands = new Set(["npi.manufacturing_baseline.pu
 const nativePilotPaths = /^v1\/products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/pilots(?:\/inputs|\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})?$/i;
 const nativePilotCommands = new Set(["npi.pilot.create", "npi.pilot.result.record"]);
 const releasePaths = /^v1\/products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/(?:release\/inputs|release-packages(?:\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})?)$/i;
-const projectWorkPaths = /^v1\/products\/[a-f0-9-]{36}\/project-work(?:\/templates|\/status-cadence|\/status-draft|\/activity|\/fulfillment(?:\/inputs)?|\/external-waits(?:\/inputs)?|\/risks(?:\/inputs)?|\/inputs)?$/i;
-const projectWorkCommands = new Set(["work.task.change.propose", "work.task.change.decide", "work.risk.followup.record", "work.external_wait.record", "work.task.create", "work.task.assign", "work.task.revise", "work.task.accept", "work.commitment.accept", "work.commitment.review", "work.task.start", "work.task.submit", "work.task.review", "work.status_update.create"]);
+const projectWorkPaths = /^v1\/products\/[a-f0-9-]{36}\/project-work(?:\/templates|\/status-cadence|\/status-draft|\/activity|\/external-waits(?:\/inputs)?|\/risks(?:\/inputs)?|\/inputs)?$/i;
+const projectWorkCommands = new Set(["work.task.change.propose", "work.task.change.decide", "work.risk.followup.record", "work.external_wait.record", "work.task.create", "work.task.assign", "work.task.revise", "work.task.accept", "work.task.start", "work.task.submit", "work.task.review", "work.status_update.create"]);
 const knowledgeExperiencePaths = /^v1\/(?:products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/)?experience(?:\/inputs)?$/i;
 const fieldFeedbackPaths = /^v1\/(?:products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/)?field-feedback(?:\/inputs)?$/i;
 const fieldCommands = new Set(["field.feedback.create", "field.feedback.locate", "field.feedback.action.record", "field.feedback.followup.link"]);
@@ -501,7 +501,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
     const searching = pathname === "v1/personal/search";
     const projectWorkQueue = pathname === "v1/personal/project-work";
     for (const [key, value] of request.nextUrl.searchParams) {
-      const valid = projectWorkQueue ? (key === "queue" ? ["receive", "verify", "tasks", "commitments", "received"].includes(value)
+      const valid = projectWorkQueue ? (key === "queue" ? ["receive", "verify", "tasks"].includes(value)
         : key === "page_size" ? /^[1-9]\d*$/.test(value) && Number(value) <= 100
         : key === "cursor" && uuid.test(value))
         : searching ? (key === "q" ? !!value.trim() && value.length <= 200
@@ -829,7 +829,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
     if (projectWork && request.method === "POST") {
       let value: unknown;
       try {value=JSON.parse(body??"");} catch {return Response.json({code:"VALIDATION_FAILED",message:"请提交完整项目工作原请求。"},{status:422});}
-      if (!validProjectWorkCommand(value,path[2],categoryId!) || !isRecord(value) || (pathname.endsWith("/risks/inputs") ? value.operation !== "work.risk.followup.record" : pathname.endsWith("/external-waits/inputs") ? value.operation !== "work.external_wait.record" : pathname.endsWith("/fulfillment/inputs") ? value.operation !== "work.commitment.review" : ["work.commitment.review", "work.external_wait.record", "work.risk.followup.record"].includes(String(value.operation)))) return Response.json({code:"VALIDATION_FAILED",message:"请固定本型号项目与已登记办理操作。"},{status:422});
+      if (!validProjectWorkCommand(value,path[2],categoryId!) || !isRecord(value) || (pathname.endsWith("/risks/inputs") ? value.operation !== "work.risk.followup.record" : pathname.endsWith("/external-waits/inputs") ? value.operation !== "work.external_wait.record" : ["work.external_wait.record", "work.risk.followup.record"].includes(String(value.operation)))) return Response.json({code:"VALIDATION_FAILED",message:"请固定本型号项目与已登记办理操作。"},{status:422});
     }
     if (releaseException && request.method === "POST") {
       let value: unknown;

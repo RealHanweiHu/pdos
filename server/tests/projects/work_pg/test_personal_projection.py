@@ -9,11 +9,10 @@ import os
 import re
 from copy import copy
 from dataclasses import replace
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from hashlib import sha256
 from types import SimpleNamespace
 from uuid import UUID, uuid4
-from zoneinfo import ZoneInfo
 
 import pytest
 from g0_fixture import create_g0_project
@@ -26,7 +25,6 @@ from pdos_next.core.safety import verify_test_target
 from pdos_next.domain.projects.work.constants import (
     ACCEPT,
     ASSIGN,
-    COMMIT,
     CREATE,
     REVIEW,
     START,
@@ -40,7 +38,8 @@ from projects.work_pg.test_workflow import (
 )
 from projects.work_pg.test_workflow import work as work_case  # noqa: F401
 
-QUEUES = ("receive", "verify", "tasks", "commitments", "received")
+# D853: the promise queues ("commitments", "received") are gone with internal commitments.
+QUEUES = ("receive", "verify", "tasks")
 _WHOLE_PRIVATE_COLUMNS = re.compile(
     r'\b[\w"]+\.(?:body|command|source_basis)\s*(?=,|as\b|from\b|$)', re.I
 )
@@ -112,23 +111,11 @@ def _page(work, queue, *, actor=None, cursor=None, page_size=20, expected=200):
             "assignee",
             "recipient",
             "recorded_at",
-            "commitment",
-            "timing",
-            "promisor",
         }
         assert set(item["task"]) == {"id", "version_id", "revision", "state", "title", "due_at"}
         assert all(set(item[key]) == {"id", "name"} for key in ("category", "product", "project"))
         assert datetime.fromisoformat(item["recorded_at"]).utcoffset() is not None
-        assert item["timing"] in {None, "unknown", "pending", "overdue"}
-        if queue in {"commitments", "received"}:
-            assert item["commitment"] is not None
-            assert item["id"] == item["commitment"]["id"]
-            side = "promisor_id" if queue == "commitments" else "recipient_id"
-            assert item["commitment"][side] == str(actor)
-            assert item["promisor"]["id"] == item["commitment"]["promisor_id"]
-        else:
-            assert item["id"] == item["task"]["id"] and item["commitment"] is None
-            assert item["promisor"] is None
+        assert item["id"] == item["task"]["id"]
     if value["next_cursor"] is not None:
         assert value["items"] and value["next_cursor"] == value["items"][-1]["id"]
     return value
@@ -315,49 +302,14 @@ def test_actual_personal_queues_follow_named_work_across_categories_and_current_
     assert _ids(_page(work, "receive", actor=setup.peer)) == {cross_ref["id"]}
     assert _ids(_page(work, "tasks", actor=setup.peer)) == {core_ref["id"]}
     _page(work, "receive", actor=setup.peer, cursor=core_ref["id"], expected=403)
-    promised = (now() + timedelta(days=1)).astimezone(ZoneInfo("Asia/Shanghai"))
-    commitments = []
-    for recipient, at in ((setup.human, None), (setup.peer, promised.isoformat())):
-        commitments.append(
-            _save(
-                work,
-                COMMIT,
-                actor=setup.peer,
-                task=current,
-                recipient_id=str(recipient),
-                outcome_keys=["drawing", "inspection"],
-                promised_at=at,
-                original_timezone="Asia/Shanghai",
-                calendar_id=None,
-                replaces=None,
-            )
+    # D853: the old promise queues are refused like any other unknown queue.
+    for queue in ("commitments", "received"):
+        response = setup.client.get(
+            "/v1/personal/project-work",
+            params={"queue": queue, "page_size": 20},
+            headers=flow.headers(work, setup.peer),
         )
-    promise_page = _page(work, "commitments", actor=setup.peer)
-    assert _ids(promise_page) == {row["subject_id"] for row in commitments}
-    assert _page(work, "commitments")["items"] == []
-    by_recipient = {row["commitment"]["recipient_id"]: row for row in promise_page["items"]}
-    null = by_recipient[str(setup.human)]
-    bounded = by_recipient[str(setup.peer)]
-    assert null["commitment"]["promised_at"] is None and null["timing"] == "unknown"
-    assert bounded["timing"] == "pending"
-    assert datetime.fromisoformat(bounded["commitment"]["promised_at"]).astimezone(
-        UTC
-    ) == promised.astimezone(UTC)
-    assert all(
-        row["commitment"]["original_timezone"] == "Asia/Shanghai"
-        and row["commitment"]["calendar_id"] is None
-        and row["commitment"]["task_revision"] == 3
-        for row in promise_page["items"]
-    )
-    _all_pages(work, "commitments", _ids(promise_page), actor=setup.peer)
-    _page(work, "commitments", cursor=commitments[0]["subject_id"], expected=403)
-    # D38: the recipient sees what others promised to them, with the promisor named.
-    given = _page(work, "received")
-    assert _ids(given) == {null["id"]}
-    assert given["items"][0]["promisor"]["id"] == str(setup.peer)
-    assert given["items"][0]["recipient"]["id"] == str(setup.human)
-    assert _ids(_page(work, "received", actor=setup.peer)) == {bounded["id"]}
-    _page(work, "received", cursor=bounded["id"], expected=403)
+        assert response.status_code == 422, response.text
     # The caller loses only one category; another category's active task remains.
     with Session(setup.admin) as s, s.begin():
         s.execute(
@@ -456,25 +408,6 @@ def test_actual_personal_queues_follow_named_work_across_categories_and_current_
         assert _page(work, queue, actor=setup.peer)["items"] == []
     assert _page(work, "verify")["items"] == []
     _page(work, "tasks", actor=setup.peer, cursor=core_ref["id"], expected=403)
-    # Task acceptance does not silently fulfill or close independent promises.
-    retained_promises = _page(work, "commitments", actor=setup.peer)
-    assert _ids(retained_promises) == _ids(promise_page)
-    assert all(
-        row["task"]["state"] == "completed"
-        and row["task"]["revision"] == 8
-        and row["commitment"]["task_revision"] == 3
-        for row in retained_promises["items"]
-    )
-    assert {row["id"]: row["commitment"] for row in retained_promises["items"]} == {
-        row["id"]: row["commitment"] for row in promise_page["items"]
-    }
-    assert (
-        _page(work, "commitments", actor=setup.peer, cursor=commitments[0]["subject_id"])[
-            "total_records"
-        ]
-        == 2
-    )
-    assert len(flow.workspace(work)["commitments"]) == 2
     # Latest named updates are a separate metadata projection with fixed refs.
     assert _status_summary(work, work.project_id) is None
     original = _save(

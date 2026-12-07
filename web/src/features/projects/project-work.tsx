@@ -2,7 +2,7 @@
 
 import { formatDay, formatMoment } from "@/lib/format-time";
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowClockwise, ArrowsLeftRight, CalendarBlank, CalendarCheck, CaretDown, CaretRight, CaretUp, CheckCircle, Circle, CircleHalf, ClipboardText, Columns, DotsThree, List, MagnifyingGlass, Notebook, PencilSimpleLine, Plus, ShieldWarning, Sparkle, X, XCircle } from "@phosphor-icons/react";
+import { ArrowClockwise, ArrowsLeftRight, CalendarBlank, CaretDown, CaretRight, CaretUp, CheckCircle, Circle, CircleHalf, ClipboardText, Columns, DotsThree, List, MagnifyingGlass, Notebook, PencilSimpleLine, Plus, ShieldWarning, Sparkle, X, XCircle } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { ListSkeleton } from "@/components/ui/list-states";
 import { OnboardingHint } from "@/features/my-work/getting-started";
@@ -45,7 +45,6 @@ const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 const pad = (n: number) => String(n).padStart(2, "0");
 function localDateTimeInput(d: Date) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; }
 function localNow() { return localDateTimeInput(new Date()); }
-function toLocalDateTimeInput(value: string) { if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return `${value}T00:00`; const d = new Date(value); return Number.isFinite(d.getTime()) ? localDateTimeInput(d) : ""; }
 function localInstant(value: string | undefined) { return value && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?$/.test(value) ? new Date(value).toISOString() : value; }
 // Dates read in words: "10月20日" this year, with the year otherwise; instants as "10/20 14:30".
 // D799: every date and time on this page goes through the shared formatter (viewer's zone).
@@ -59,7 +58,6 @@ const dueInstant = (day?: string) => day && /^\d{4}-\d{2}-\d{2}$/.test(day) ? ne
 const overdue = (value: string | null | undefined, state: string) => { if (!value || ["completed", "cancelled"].includes(state)) return false; const at = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T23:59:59`).getTime() : Date.parse(value); return Number.isFinite(at) && at < Date.now(); };
 const resultWords: Record<string, string> = { present: "已提供", partial: "部分提供", missing: "尚缺" };
 const checkWords: Record<string, string> = { accepted: "验收通过", rejected: "不满足", unknown: "待核实" };
-const commitmentWords: Record<string, string> = { superseded: "已被新承诺替代", released_by_reassignment: "因改派解除", released_by_cancellation: "因任务取消失效" };
 type SidePanel = "changes" | "risks" | "updates";
 const panelTitles: Record<SidePanel, string> = { changes: "改派与合并", risks: "风险跟进", updates: "周报记录" };
 const timeLabel = (value: string) => formatMoment(value, { form: "long", empty: value });
@@ -79,15 +77,9 @@ function draftPayload(local: WorkLocal, task: WorkTask | undefined, scope: WorkS
   let payload: Record<string, unknown>;
   switch (local.operation) {
     case "work.task.create": payload = { ...base, title: d.title, goal: d.goal, outcomes: JSON.parse(d.outcomes ?? "[]"), plan_task: d.planTask ? JSON.parse(d.planTask) : null, ...(d.npiTemplate ? { npi_template: JSON.parse(d.npiTemplate) } : {}), g0_open_item: g0, ...(dueInstant(d.dueDate) ? { due_at: dueInstant(d.dueDate) } : {}) }; break;
-    case "work.task.revise": payload = {...base, task:target, action:d.action ?? "edit", ...(d.action === "merge" ? {merge_from:JSON.parse(d.mergeFrom ?? "[]"),...(array<unknown>(d.outcomeLinks,[]).length?{outcome_links:JSON.parse(d.outcomeLinks!)}:{})} : {}), ...(d.action === "split" ? {split_into:JSON.parse(d.splitInto ?? "[]")} : {}), ...(["cancel","split"].includes(d.action ?? "edit") ? {} : {title:d.title,goal:d.goal,outcomes:JSON.parse(d.outcomes ?? "[]")}), ...((d.action ?? "edit") === "edit" && dueInstant(d.dueDate) && (d.dueDate !== dueDay(task?.due_at) || task?.due_from === "commitment") ? { due_at: dueInstant(d.dueDate) } : {})}; break;
+    case "work.task.revise": payload = {...base, task:target, action:d.action ?? "edit", ...(d.action === "merge" ? {merge_from:JSON.parse(d.mergeFrom ?? "[]"),...(array<unknown>(d.outcomeLinks,[]).length?{outcome_links:JSON.parse(d.outcomeLinks!)}:{})} : {}), ...(d.action === "split" ? {split_into:JSON.parse(d.splitInto ?? "[]")} : {}), ...(["cancel","split"].includes(d.action ?? "edit") ? {} : {title:d.title,goal:d.goal,outcomes:JSON.parse(d.outcomes ?? "[]")}), ...((d.action ?? "edit") === "edit" && dueInstant(d.dueDate) && d.dueDate !== dueDay(task?.due_at) ? { due_at: dueInstant(d.dueDate) } : {})}; break;
     case "work.task.assign": payload = { ...base, task: target, assignee_id: d.assignee, recipient_id: d.recipient || d.assignee, ...(dueInstant(d.dueDate) && d.dueDate !== dueDay(task?.due_at) ? { due_at: dueInstant(d.dueDate) } : {}) }; break;
-    case "work.task.accept":
-      if (d.datePending !== "yes" && !d.promisedAt) throw new Error("请选择承诺日期或日期待定。");
-      payload = { ...base, task: target, ...(d.datePending === "yes" ? {} : {
-        promise: {promised_at: localInstant(d.promisedAt), original_timezone: d.timezone || zone(), calendar_id: null},
-      }) };
-      break;
-    case "work.commitment.accept": payload = { ...base, task: target, recipient_id: d.recipient, outcome_keys: JSON.parse(d.outcomeKeys ?? "[]"), promised_at: localInstant(d.promisedAt) || null, original_timezone: d.timezone, calendar_id: null, replaces: d.replaces ? JSON.parse(d.replaces) : null }; break;
+    case "work.task.accept": payload = { ...base, task: target }; break;
     case "work.task.start": payload = { ...base, task: target, actual_at: localInstant(d.actualAt), original_timezone: d.timezone, calendar_id: null }; break;
     // A provided or partial result without its own sources cites the materials chosen above; only the
     // advanced field can narrow it. Nobody should have to hand-write source JSON to submit work.
@@ -267,17 +259,7 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
         quickDraft.timezone = zone();
         quickDraft.reason = "本人开始任务";
       } else {
-        const planned = selected.plan_task ? plan?.project?.tasks.find(row => (row.lineage_ids ?? [row.id]).includes(selected.plan_task!.id)) : undefined;
-        const finish = selected.time_basis ? selected.time_basis.forecast_finish : planned?.forecast.latest_finish;
-        const prefilled = finish ? toLocalDateTimeInput(finish) : "";
-        if (prefilled) {
-          quickDraft.promisedAt = prefilled;
-          quickDraft.timezone = zone();
-          quickDraft.reason = "本人一键承接并采用当前预测完成时间";
-        } else {
-          quickDraft.datePending = "yes";
-          quickDraft.reason = "本人一键承接任务（承诺日期待定）";
-        }
+        quickDraft.reason = "本人接受任务";
       }
       const nextLocal: WorkLocal = { ...localRef.current, operation, taskId: selected.id, draft: quickDraft, receipt: null, completed: null };
       const command = newWorkCommand(scope, data?.product_revision ?? productRevision, operation, draftPayload(nextLocal, selected, scope), selected);
@@ -303,11 +285,6 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
  if (saveEvent({ ...localRef.current, pending, receipt: null, completed: null })) { setPrepared(null); void run(pending); } }
   function select(operation: WorkOperation, selected?: WorkTask) { if (busy || local.pending || prepared || !storageOk) return; setEditorOpen(true);
     const selectedDraft = draftFor(selected, operation);
-    if (operation === "work.task.accept" && selected?.plan_task) {
-      const planned = plan?.project?.tasks.find(row => (row.lineage_ids ?? [row.id]).includes(selected.plan_task!.id));
-      const finish = selected.time_basis ? selected.time_basis.forecast_finish : planned?.forecast.latest_finish;
-      if (finish) selectedDraft.promisedAt = toLocalDateTimeInput(finish);
-    }
     saveEvent({ ...localRef.current, operation, taskId: selected?.id ?? "", draft: selectedDraft, receipt: null, completed: null }); setError(""); requestAnimationFrame(()=>document.querySelector<HTMLElement>('[aria-label="任务办理表单"]')?.scrollIntoView({block:"start",behavior:"smooth"})); }
   function continueG0(item: WorkG0OpenItem) {
     if (!editable || item.task || data?.tasks.some(row => row.g0_open_item?.id === item.id && row.g0_open_item.decision_id === item.decision_id)) return;
@@ -378,17 +355,14 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
   const planTasks = currentPlanTasks.filter(row => matchesStage([planTaskStage(row.forecast)]) && !data?.tasks.some(task => task.plan_task && (row.lineage_ids ?? [row.id]).includes(task.plan_task.id)) && matches(row.forecast.title) && (!ownerFilter || ownerFilter === "unassigned") && (!stateFilter || stateFilter === "planned") && (!sourceFilter || "plan" === sourceFilter));
   const taskDates = (row: WorkTask) => {
     const g0 = data?.g0_open_items?.find(item => item.id === row.g0_open_item?.id);
-    // P253: the task's due date (the server already falls back to a once-promised date).
+    // P253: the task's own due date.
     return row.due_at ? {value:row.due_at,kind:"截止"} : g0?.due_date ? {value:g0.due_date,kind:"安排"} : null;
   };
   // The confirmation states the facts being signed in words; the raw payload stays one click away.
   const previewFacts = (payload: Record<string, unknown>): [string, string][] => {
     const rows: [string, string][] = [];
-    const promise = payload.promise as { promised_at?: string } | null | undefined;
     if (typeof payload.assignee_id === "string") rows.push(["执行人", name(payload.assignee_id)]);
     if (typeof payload.recipient_id === "string") rows.push(["验收人", payload.recipient_id === payload.assignee_id ? "不需要验收" : name(payload.recipient_id)]);
-    if (promise?.promised_at) rows.push(["承诺时间", timeLabel(promise.promised_at)]);
-    if (typeof payload.promised_at === "string") rows.push(["承诺时间", timeLabel(payload.promised_at)]);
     if (typeof payload.actual_at === "string") rows.push(["实际发生时间", timeLabel(payload.actual_at)]);
     if (typeof payload.decision === "string") rows.push(["本次决定", payload.decision === "accepted" ? "验收通过" : "退回修改"]);
     // What is actually being handed over or judged, per outcome, by its name.
@@ -432,7 +406,7 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
   const dateCell = (value: string | null | undefined, kind: string, state: string) => { const late = overdue(value, state); return <span className={styles.propDate} data-overdue={late || undefined} title={value ? `${kind} ${dayLabel(value, true)}${late ? " · 已逾期" : ""}` : undefined}>{dayLabel(value)}</span>; };
   const historyWords = (entry: WorkTask["history"][number]) => entry.action === "create" ? "创建了任务" : entry.action === "assign" ? "分派了任务" : entry.action === "accept" ? "接受了任务" : entry.action === "start" ? "开始了任务" : entry.action === "submit" ? (entry.state === "completed" ? "完成了任务" : "提交了成果，等验收") : entry.action === "review" ? (entry.state === "completed" ? "验收通过" : "退回修改") : entry.state === "cancelled" ? "取消了任务" : entry.action === "revise" ? "修改了任务" : "更新了任务";
   const eventRow = (icon: ReactNode, who: string | null, text: ReactNode, at: string, extra?: ReactNode) => <><div className={styles.eventLine}><span className={styles.eventIcon}>{icon}</span><span className={styles.eventText}>{who && <strong>{who}</strong>}{text}</span><time dateTime={at} title={timeLabel(at)}>{shortTime(at)}</time></div>{extra && <div className={styles.eventExtra}>{extra}</div>}</>;
-  // One time-ordered record per thing that happened to the task: its own history, what was handed over and judged, and the promises made on it.
+  // One time-ordered record per thing that happened to the task: its own history, and what was handed over and judged.
   const activityEvents = (row: WorkTask): ActivityEvent[] => {
     if (!data) return [];
     const outcomeText = (key: string) => row.outcomes.find(outcome => outcome.key === key)?.text || key;
@@ -453,10 +427,6 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
     if (row.submission && !submitId) events.push({ id: "submission", at: row.submission.at, node: eventRow(<TaskStateIcon state={ownTask(row) ? "completed" : "submitted"} label={ownTask(row) ? "已完成" : "待验收"} size={12}/>, row.assignee_id ? name(row.assignee_id) : null, ownTask(row) ? "完成了任务" : "提交了成果", row.submission.at, submission) });
     if (row.review && !reviewId) events.push({ id: "review", at: row.review.at, node: eventRow(<TaskStateIcon state={row.review.decision === "accepted" ? "completed" : "in_progress"} label={row.review.decision === "accepted" ? "已验收" : "退回修改"} size={12}/>, name(row.review.actor_id), row.review.decision === "accepted" ? "验收通过" : "退回修改", row.review.at, review) });
     if (row.cancellation && !cancelId) events.push({ id: "cancellation", at: row.cancellation.recorded_at, node: eventRow(<TaskStateIcon state="cancelled" label="已取消" size={12}/>, name(row.cancellation.actor_id), "取消了任务", row.cancellation.recorded_at, cancel) });
-    for (const value of data.commitments.filter(item => item.task_id === row.id)) {
-      events.push({ id: `commitment:${value.id}:${value.revision}`, at: value.created_at, node: eventRow(<CalendarCheck size={13} aria-hidden="true"/>, name(value.promisor_id), <>承诺{value.promised_at ? ` ${dayLabel(value.promised_at, true)} 前` : "（日期待定）"}交付给 {name(value.recipient_id)}{value.status !== "current" && <span className={styles.eventTag}>{commitmentWords[value.status] ?? value.status}</span>}</>, value.created_at, row.outcomes.length > 1 && value.outcome_keys.length ? <p>成果：{value.outcome_keys.map(outcomeText).join("、")}</p> : undefined) });
-      if (value.release) events.push({ id: `release:${value.id}`, at: value.release.recorded_at, node: eventRow(<CalendarCheck size={13} aria-hidden="true"/>, name(value.release.actor_id), "解除了承诺", value.release.recorded_at, value.release.reason ? <p>{value.release.reason}</p> : undefined) });
-    }
     return events;
   };
   // Without the comment thread (inline rows) the same records show on their own; older ones fold.
@@ -513,7 +483,7 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
         <div><dt>状态</dt><dd><TaskStateIcon state={viewState(row)} label={stateLabel(row)}/>{stateLabel(row)}{row.blocked && <span className={styles.warn} title={row.blocked.title ?? undefined}>等外部：{row.blocked.title ?? "外部事项"}</span>}</dd></div>
         <div><dt>执行人</dt><dd>{person(row.assignee_id)}</dd></div>
         <div><dt>验收人</dt><dd>{row.recipient_id && row.recipient_id === row.assignee_id ? <span className={styles.unset}>不需要验收</span> : person(row.recipient_id)}</dd></div>
-        <div><dt>截止</dt><dd>{row.due_at ? <><span data-overdue={overdue(row.due_at, row.state) || undefined} className={styles.dateValue}>{dayLabel(row.due_at, true)}</span>{row.due_from === "commitment" && <span className={styles.unset} title="这项任务还没有自己的截止日期，先沿用执行人原先给的日期；修改任务时会存为任务的截止日期。">（原定日期）</span>}{row.time_basis?.forecast_finish && Date.parse(row.time_basis.forecast_finish) > Date.parse(row.due_at) && <span className={styles.warn}>预测更晚</span>}</> : <span className={styles.unset}>未设</span>}</dd></div>
+        <div><dt>截止</dt><dd>{row.due_at ? <><span data-overdue={overdue(row.due_at, row.state) || undefined} className={styles.dateValue}>{dayLabel(row.due_at, true)}</span>{row.time_basis?.forecast_finish && Date.parse(row.time_basis.forecast_finish) > Date.parse(row.due_at) && <span className={styles.warn}>预测更晚</span>}</> : <span className={styles.unset}>未设</span>}</dd></div>
         {(() => {
           const assignNote = [...row.history].reverse().find(h => h.action === "assign" && h.reason && h.reason.trim() && !["页面办理", "项目负责人分派任务"].includes(h.reason.trim()))?.reason?.trim();
           const submitNote = [...row.history].reverse().find(h => h.action === "submit" && h.reason && h.reason.trim() && h.reason.trim() !== "页面办理")?.reason?.trim();
@@ -654,14 +624,7 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
         {local.operation === "work.task.assign" && <label>截止日期（可选）<input type="date" value={d.dueDate ?? ""} onChange={e => change("dueDate", e.target.value)}/></label>}
         {local.operation === "work.task.assign" && assignRole && <p className={styles.note}>{assignees.some(v => v.roleHint) ? `建议角色：${assignRole.name}（也可直接分派给其他项目成员）。` : `建议角色：${assignRole.name}；团队中暂无人标注该角色，你仍可直接分派给其他项目成员。`}</p>}
         {local.operation === "work.task.assign" && <label>验收人（可选）<select value={d.recipient === d.assignee ? "" : d.recipient ?? ""} onChange={e => change("recipient", e.target.value)}><option value="">不需要验收：执行人完成即完成</option>{members.filter(v => v.id !== d.assignee).map(v => <option key={v.id} value={v.id}>{v.name}</option>)}</select></label>}
-        {local.operation === "work.commitment.accept" && <label>承诺接收人<select value={d.recipient ?? ""} onChange={e => change("recipient", e.target.value)}><option value="">请选择接收人</option>{members.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}</select></label>}
-        {local.operation === "work.task.accept" && <>
-          <label>承诺日期（按本机时间）<input type="datetime-local" value={d.promisedAt ?? ""} disabled={d.datePending === "yes"} onChange={event => change("promisedAt", event.target.value)} /></label>
-          <label className={styles.inline}><input type="checkbox" checked={d.datePending === "yes"} onChange={event => change("datePending", event.target.checked ? "yes" : "no")} />日期待定</label>
-          <p className={styles.note}>{d.datePending === "yes" ? "本次只承接，承诺日期待补。" : `承诺接收人 · ${members.find(person => person.id === task?.recipient_id)?.name ?? "指定成果接收人"}`}</p>
-        </>}
-        {local.operation === "work.commitment.accept" && <><label>承诺时间（按本机时间，未知留空）<input type="datetime-local" value={d.promisedAt ?? ""} onChange={e => change("promisedAt", e.target.value)}/></label><div>本次承诺成果{task?.outcomes.map(row => { const selected = array<string>(d.outcomeKeys, []); return <label className={styles.inline} key={row.key}><input type="checkbox" checked={selected.includes(row.key)} onChange={e => change("outcomeKeys", json(e.target.checked ? [...selected, row.key] : selected.filter(v => v !== row.key)))}/>{row.text}</label>; })}</div><label>替代原承诺<select value={d.replaces ?? ""} onChange={e => change("replaces", e.target.value)}><option value="">新增（没有前承诺）</option>{data.commitments.filter(v => v.task_id === task?.id && v.promisor_id === principalId && v.status === "current").map(v => <option key={v.id} value={JSON.stringify({ id: v.id, revision: v.revision })}>当前承诺 v{v.revision} · {print(v.promised_at)}</option>)}</select></label></>}
-        {["work.commitment.accept", "work.task.start", "work.task.submit", "work.task.review"].includes(local.operation) && <details className={styles.details}><summary>发生时间与时区（默认当前本机时间 · {d.timezone || zone()}）</summary>
+        {["work.task.start", "work.task.submit", "work.task.review"].includes(local.operation) && <details className={styles.details}><summary>发生时间与时区（默认当前本机时间 · {d.timezone || zone()}）</summary>
           {["work.task.start", "work.task.submit", "work.task.review"].includes(local.operation) && <label>实际发生时间（按本机时间）<input type="datetime-local" value={d.actualAt ?? ""} onChange={e => change("actualAt", e.target.value)}/></label>}
           <label>发生地时区<input value={d.timezone ?? ""} onChange={e => change("timezone", e.target.value)}/></label>
         </details>}
@@ -675,7 +638,7 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
           <p>“按当前事实起草”由规则把上次周报以来登记的任务、阶段、成本和问题写成文字，不经过模型；“让小Pai 起草”会准备一条待你确认的候选。每个项目默认在上次更新 5 个工作日后提醒你，打开即按事实起草好；要换成固定周期或让小Pai 自动起草，到 <a href={`/?area=settings&settings=pai&sub=rules&category=${categoryId}`}>设置 → 小Pai与模型 → 自动化</a> 设定项目周报周期。</p>
         </div><label>本期进展<textarea value={d.factSummary ?? ""} onChange={e => change("factSummary", e.target.value)}/></label><label>下一步<textarea value={d.nextSteps ?? ""} onChange={e => change("nextSteps", e.target.value)}/></label><div>引用任务当前版本{data.tasks.map(row => <label key={row.id} className={styles.inline}><input type="checkbox" checked={taskRefs.some(v => v.id === row.id)} onChange={e => change("taskRefs", json(e.target.checked ? [...taskRefs.filter(v => v.id !== row.id), { id: row.id, revision: row.revision }] : taskRefs.filter(v => v.id !== row.id)))}/>{row.title}</label>)}</div></>}
         <label>{local.operation === "work.task.review" && d.decision === "returned" ? "退回理由（必填）" : "说明（可选）"}<textarea value={d.reason ?? ""} onChange={e => change("reason", e.target.value)}/></label>{!assignHasBasis && <WorkSourcePicker api={api} scope={scope} projectVisibility={data.project.visibility} disabled={!editable || !mayAct} value={array<WorkSource>(d.sources, [])} onChange={sources => change("sources", json(sources))}/>}
-        <Button type="button" disabled={!editable || !mayAct} onClick={start}>{local.operation === "work.task.create" ? (d.assignee ? "创建并分派" : "创建任务") : local.operation === "work.task.revise" ? (["cancel", "split", "merge"].includes(d.action ?? "") ? "下一步" : "保存修改") : ({ "work.task.assign": "确认分派", "work.task.accept": "确认承接", "work.commitment.accept": "保存承诺", "work.task.start": "确认开工", "work.task.submit": task && ownTask(task) ? "确认完成" : "确认提交", "work.task.review": d.decision === "returned" ? "确认退回" : "确认验收", "work.status_update.create": "发布周报" } as Record<string, string>)[local.operation] ?? workOperationNames[local.operation]}</Button>
+        <Button type="button" disabled={!editable || !mayAct} onClick={start}>{local.operation === "work.task.create" ? (d.assignee ? "创建并分派" : "创建任务") : local.operation === "work.task.revise" ? (["cancel", "split", "merge"].includes(d.action ?? "") ? "下一步" : "保存修改") : ({ "work.task.assign": "确认分派", "work.task.accept": "确认承接", "work.task.start": "确认开工", "work.task.submit": task && ownTask(task) ? "确认完成" : "确认提交", "work.task.review": d.decision === "returned" ? "确认退回" : "确认验收", "work.status_update.create": "发布周报" } as Record<string, string>)[local.operation] ?? workOperationNames[local.operation]}</Button>
       </fieldset>{!canWrite && <p className={styles.note}>你在本项目只能查看。</p>}{!mayAct && canWrite && <p className={styles.note}>{local.operation === "work.task.create" && !createG0Ready ? "原 G0 事项已关联任务、已变化或尚未读回，请从原事项选择同一任务或刷新核对。" : "这个任务现在不能执行这个操作。"}</p>}</section> : null;
   // What an unfinished operation was about, so the person can tell it from the task they are looking at now.
   const pendingSubject = (pending: WorkPending) => {

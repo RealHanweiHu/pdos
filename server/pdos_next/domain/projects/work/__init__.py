@@ -1,1 +1,1 @@
-"""Project work responsibility, commitments and named status updates."""
+"""Project work responsibility and named status updates."""

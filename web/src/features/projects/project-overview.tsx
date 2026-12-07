@@ -101,7 +101,6 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
   const build = available(data.next_build) ? data.next_build : null;
   const duty = available(data.agent_duty) ? data.agent_duty : null;
   const ruleExceptions = data.agent_exceptions && available(data.agent_exceptions) ? data.agent_exceptions : null;
-  const commitments = data.key_commitments;
   const showFeed = (id: string) => { setFeed(id); setVisited(old => old.includes(id) ? old : [...old, id]); };
   const checkRow = (item: ExitCondition & { detail?: string }) => <li key={item.key} data-state={item.state} title={item.detail}><StateIcon state={item.state}/><span>{item.label}</span><b>{item.state_label}</b></li>;
 
@@ -169,15 +168,6 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
             {build.build.source_status !== "current" && <span className={own.warn}>依据的配置已变更，请重新核对</span>}
           </> : <span className={own.muted}>无{build.unavailable_count ? `（另有 ${build.unavailable_count} 个轮次暂时读不到）` : ""}</span>}
         </Prop>
-        <Prop label="关键承诺" link={<button type="button" className={own.propLink} onClick={() => onOpen("plan", "commitments")}>承诺与外部等待<ArrowRight size={11} aria-hidden="true"/></button>}>
-          {commitments.length ? <>
-            <span className={own.strong}>{commitments.length} 项未履行</span>
-            <ul className={own.mini}>{commitments.slice(0, 2).map(c => <li key={c.id} title={`${who(c.promisor, principalId, c.promisor?.id)} → ${who(c.recipient, principalId, c.recipient?.id)}`}>
-              <span>{c.title}{c.for_gate && <b className={own.kind} data-kind="decide">门禁</b>}</span>
-              <small data-overdue={c.overdue || undefined}>{c.promised_at ? dateText(c.promised_at) : "未给日期"}{c.overdue ? " · 已逾期" : ""}</small>
-            </li>)}</ul>
-          </> : <span className={own.muted}>没有未履行的承诺</span>}
-        </Prop>
         <Prop label="小Pai 近期改动">
           {!duty ? <span className={own.muted}>{data.agent_duty.available ? "" : data.agent_duty.reason}</span>
             : <span className={own.line} title={duty.items.map(i => `${i.label} ${i.count} 次`).join("、")}>{duty.total ? `近 ${duty.window_days} 天 ${duty.total} 次：${duty.items.map(i => `${i.label} ${i.count}`).join("、")}` : `近 ${duty.window_days} 天没有改动`}</span>}
@@ -213,11 +203,10 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
 
         <Block title="下一节点" className={own.nodeBlock} tail={node?.name ? <span className={own.nodeName}>{node.name}</span> : undefined}>
           {!node ? <Quiet>{available(data.next_node) ? "" : data.next_node.reason}</Quiet> : <div className={own.nodeCard}>
-            {node.times.baseline || node.times.forecast?.earliest || node.times.forecast?.latest || node.times.actual || node.times.commitments.some(c => c.promised_at) ?
+            {node.times.baseline || node.times.forecast?.earliest || node.times.forecast?.latest || node.times.actual ?
             <dl className={own.times}>
               <div data-unknown={!node.times.baseline || undefined}><dt>基线</dt><dd>{dateText(node.times.baseline)}</dd></div>
               <div data-unknown={!node.times.forecast || undefined}><dt>预测</dt><dd>{node.times.forecast ? node.times.forecast.earliest === node.times.forecast.latest ? dateText(node.times.forecast.earliest) : `${dateText(node.times.forecast.earliest)} — ${dateText(node.times.forecast.latest)}` : "未知"}</dd></div>
-              <div data-unknown={!node.times.commitments.length || undefined}><dt>承诺</dt><dd>{node.times.commitments.length ? node.times.commitments.map(c => `${dateText(c.promised_at)}${c.fulfilled ? "（已履行）" : ""}`).join("、") : "未知"}</dd></div>
               <div data-unknown={!node.times.actual || undefined}><dt>实际</dt><dd>{dateText(node.times.actual)}</dd></div>
             </dl>
             : <p>暂无可见排期 · <button type="button" className={own.propLink} onClick={() => onOpen("plan")}>查看项目计划</button></p>}

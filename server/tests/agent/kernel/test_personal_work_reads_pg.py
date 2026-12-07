@@ -7,7 +7,6 @@ from uuid import UUID, uuid4
 import pytest
 from g0_fixture import read_proposal, run_command
 from projects.discussions_pg.test_handover_and_tasks import private_work  # noqa: F401
-from projects.fulfillment_pg import test_workflow as fulfillment
 from projects.work_pg import test_workflow as flow
 from projects.work_pg.test_workflow import (
     original_security_work,  # noqa: F401
@@ -23,7 +22,7 @@ from pdos_next.agent.session.run_store import KernelStore, create_run
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Grant, Principal
 from pdos_next.core.service import Context
-from pdos_next.domain.projects.work.constants import ACCEPT, ASSIGN, COMMIT, CREATE, START, SUBMIT
+from pdos_next.domain.projects.work.constants import ACCEPT, ASSIGN, CREATE, START, SUBMIT
 from pdos_next.errors import DomainError
 
 
@@ -106,11 +105,11 @@ def _open_run(
     return scope, PersonalWorkReads(store, None)
 
 
-def test_personal_work_read_aggregates_tasks_promises_attention_and_isolates_peers(work):
+def test_personal_work_read_aggregates_tasks_attention_and_isolates_peers(work):
     def step(operation, *, actor=None, **fields):
         return flow.execute(work, operation, flow.payload(work, **fields), actor=actor)[1]
 
-    # Task 1: assigned to peer -> accepted -> promised -> started (in_progress)
+    # Task 1: assigned to peer -> accepted -> started (in_progress)
     t1 = step(
         CREATE,
         title="EVT 结构件图纸冻结",
@@ -121,24 +120,13 @@ def test_personal_work_read_aggregates_tasks_promises_attention_and_isolates_pee
     t1_id = UUID(t1["result"]["task_id"])
     t1_assigned = step(
         ASSIGN,
-        task=fulfillment._task_ref(t1),
+        task=flow.task_ref(t1),
         assignee_id=str(work.setup.peer),
         recipient_id=str(work.setup.human),
     )
-    t1_accepted = step(ACCEPT, task=fulfillment._task_ref(t1_assigned), actor=work.setup.peer)
+    t1_accepted = step(ACCEPT, task=flow.task_ref(t1_assigned), actor=work.setup.peer)
     step(
-        COMMIT,
-        task=fulfillment._task_ref(t1_accepted),
-        actor=work.setup.peer,
-        recipient_id=str(work.setup.human),
-        outcome_keys=["cad"],
-        promised_at=None,
-        original_timezone="Asia/Shanghai",
-        calendar_id=None,
-        replaces=None,
-    )
-    step(
-        START, task=fulfillment._task_ref(t1_accepted), actor=work.setup.peer, **flow.clock_fields()
+        START, task=flow.task_ref(t1_accepted), actor=work.setup.peer, **flow.clock_fields()
     )
 
     # Task 2: assigned to peer (stays in receive queue)
@@ -152,7 +140,7 @@ def test_personal_work_read_aggregates_tasks_promises_attention_and_isolates_pee
     t2_id = UUID(t2["result"]["task_id"])
     t2_assigned = step(
         ASSIGN,
-        task=fulfillment._task_ref(t2),
+        task=flow.task_ref(t2),
         assignee_id=str(work.setup.peer),
         recipient_id=str(work.setup.human),
     )
@@ -168,17 +156,17 @@ def test_personal_work_read_aggregates_tasks_promises_attention_and_isolates_pee
     t3_id = UUID(t3["result"]["task_id"])
     t3_assigned = step(
         ASSIGN,
-        task=fulfillment._task_ref(t3),
+        task=flow.task_ref(t3),
         assignee_id=str(work.setup.peer),
         recipient_id=str(work.setup.human),
     )
-    t3_accepted = step(ACCEPT, task=fulfillment._task_ref(t3_assigned), actor=work.setup.peer)
+    t3_accepted = step(ACCEPT, task=flow.task_ref(t3_assigned), actor=work.setup.peer)
     t3_started = step(
-        START, task=fulfillment._task_ref(t3_accepted), actor=work.setup.peer, **flow.clock_fields()
+        START, task=flow.task_ref(t3_accepted), actor=work.setup.peer, **flow.clock_fields()
     )
     step(
         SUBMIT,
-        task=fulfillment._task_ref(t3_started),
+        task=flow.task_ref(t3_started),
         actor=work.setup.peer,
         **flow.clock_fields(),
         results=[{"key": "emc", "text": "预扫通过", "status": "present", "sources": [work.source]}],
@@ -281,7 +269,7 @@ def test_personal_work_read_aggregates_tasks_promises_attention_and_isolates_pee
     }
     assert set(human_all["overview"]["counts"]) == {"decide", "do", "wait", "late"}
     assert human_all["overview"]["kinds"] == page["kinds"]
-    assert page["kinds"]["verify"] == 1 and page["kinds"]["received"] == 0
+    assert page["kinds"]["verify"] == 1 and "received" not in page["kinds"]
     assert page["counts"]["do"] == 1 and page["counts"]["wait"] == 0
     assert page["counts"]["reminder"] == 1
     assert [item["id"] for item in human_all["projects"]["items"]] == [
@@ -330,7 +318,7 @@ def test_personal_work_read_aggregates_tasks_promises_attention_and_isolates_pee
         peer_scope, {"queue": "receive"}, peer_port.call(peer_scope, {"queue": "receive"})
     )
     before_receive = peer_port.call(peer_scope, {"queue": "receive"})
-    step(ACCEPT, task=fulfillment._task_ref(t2_assigned), actor=work.setup.peer)
+    step(ACCEPT, task=flow.task_ref(t2_assigned), actor=work.setup.peer)
     with pytest.raises(DomainError) as stale:
         peer_port.restore(peer_scope, {"queue": "receive"}, before_receive)
     assert stale.value.code == "SOURCE_STALE"
@@ -352,11 +340,11 @@ def test_personal_work_read_respects_private_context_and_category_scope_bounds(p
     task_id = UUID(created["result"]["task_id"])
     assigned = step(
         ASSIGN,
-        task=fulfillment._task_ref(created),
+        task=flow.task_ref(created),
         assignee_id=str(private_work.setup.human),
         recipient_id=str(private_work.setup.human),
     )
-    step(ACCEPT, task=fulfillment._task_ref(assigned), actor=private_work.setup.human)
+    step(ACCEPT, task=flow.task_ref(assigned), actor=private_work.setup.human)
 
     # P222: a non-private personal run shows the owner's private task and marks the read.
     public_scope, public_port = _open_run(

@@ -10,7 +10,6 @@ from pdos_next.domain.projects.work import rules
 from pdos_next.domain.projects.work.constants import (
     ACCEPT,
     ASSIGN,
-    COMMIT,
     CREATE,
     REVIEW,
     REVISE,
@@ -92,7 +91,7 @@ def submitted(status="present"):
 
 
 def test_schema_has_only_closed_operation_fields_and_exact_original_references():
-    assert set(PAYLOADS) == {CREATE, ASSIGN, ACCEPT, COMMIT, START, SUBMIT, REVIEW, REVISE, STATUS}
+    assert set(PAYLOADS) == {CREATE, ASSIGN, ACCEPT, START, SUBMIT, REVIEW, REVISE, STATUS}
     for extra in (
         {"visibility": "category"},
         {"owner_id": str(OWNER)},
@@ -276,57 +275,30 @@ def test_start_submission_review_have_monotone_actual_times():
         )
 
 
-def test_commitments_are_per_recipient_with_explicit_unknown_date():
+def test_acceptance_refuses_a_promise():
+    """D853: an accept carries no promise; the assignee only takes the task."""
     task = accepted()
-
-    def make(recipient, **other):
-        return payload(
-            COMMIT,
+    with pytest.raises(ValidationError):
+        payload(
+            ACCEPT,
             task=ref(task),
-            recipient_id=str(recipient),
-            outcome_keys=["report"],
-            promised_at=None,
-            original_timezone="Asia/Shanghai",
-            calendar_id=None,
-            **other,
+            promise={"promised_at": AT.isoformat(), "original_timezone": "Asia/Shanghai"},
         )
-
-    a = rules.commitment_plan(make(RECIPIENT), task=task, actor_id=PERSON, at=AT)
-    b = rules.commitment_plan(make(OTHER), task=task, actor_id=PERSON, at=AT)
-    assert a.recipient_id != b.recipient_id and a.promised_at is None
-    with pytest.raises(DomainError):
-        rules.commitment_plan(
-            make(OTHER, replaces={"id": str(uuid4()), "revision": 1}),
-            task=task,
-            actor_id=PERSON,
-            previous=a,
-            at=AT,
-        )
-    revised = rules.commitment_plan(
-        make(RECIPIENT, replaces={"id": str(uuid4()), "revision": 1}),
-        task=task,
-        actor_id=PERSON,
-        previous=a,
-        at=AT,
-    )
-    assert revised.revision == 2 and a.revision == 1
 
 
 def test_aware_times_normalize_utc_and_timezone_is_validated_without_inventing_calendar():
     task = accepted()
     value = payload(
-        COMMIT,
+        START,
         task=ref(task),
-        recipient_id=str(RECIPIENT),
-        outcome_keys=["report"],
-        promised_at="2026-10-18T18:30:00+08:00",
+        actual_at="2026-10-18T18:30:00+08:00",
         original_timezone="Asia/Shanghai",
         calendar_id=None,
     )
-    assert value.promised_at.isoformat() == "2026-10-18T10:30:00+00:00"
-    for change in ({"promised_at": "2026-10-18T18:30:00"}, {"original_timezone": "Made/Up"}):
+    assert value.actual_at.isoformat() == "2026-10-18T10:30:00+00:00"
+    for change in ({"actual_at": "2026-10-18T18:30:00"}, {"original_timezone": "Made/Up"}):
         with pytest.raises(ValidationError):
-            PAYLOADS[COMMIT].model_validate({**value.model_dump(), **change})
+            PAYLOADS[START].model_validate({**value.model_dump(), **change})
 
 
 def test_named_status_update_only_references_actual_fixed_tasks():

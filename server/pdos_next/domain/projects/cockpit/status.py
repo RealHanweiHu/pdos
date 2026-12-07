@@ -25,7 +25,7 @@ GUIDANCE = (
 
 
 def _overdue(gov, health, people):
-    """P253 step 3: open tasks past their due date (own, else the once-promised date)."""
+    """P253: open tasks past their own due date."""
     return [
         {
             "task_id": item["task_id"],

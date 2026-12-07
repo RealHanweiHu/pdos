@@ -9,13 +9,13 @@ import s from "./project-directory-view.module.css";
 
 export type ProjectDirectoryDate = { label: string; position?: number; description?: string };
 /** Raw milestone instants. The four times stay separate; a missing one is null, never filled in. */
-export type ProjectMilestones = { baseline: string | null; forecastEarliest: string | null; forecastLatest: string | null; commitments: string[]; actual: string | null };
+export type ProjectMilestones = { baseline: string | null; forecastEarliest: string | null; forecastLatest: string | null; actual: string | null };
 export type ProjectDirectoryEntry = {
   id: string; name: string; code?: string; phase: string | null; health: string | null;
   lead: string; next: string | null; gateDates: string; note: string;
   statusUpdateMissing?: boolean;
   stages?: string[]; at?: number;
-  dates: Record<"基线" | "预测" | "承诺" | "实际", ProjectDirectoryDate>;
+  dates: Record<"基线" | "预测" | "实际", ProjectDirectoryDate>;
   milestones?: ProjectMilestones;
 };
 
@@ -73,7 +73,6 @@ function projectLane(p: ProjectDirectoryEntry, onOpenProject: (id: string) => vo
     const earliest = valid(m.forecastEarliest) ? m.forecastEarliest : null, latest = valid(m.forecastLatest) ? m.forecastLatest : null;
     if (earliest && latest ? Date.parse(earliest) <= Date.parse(latest) : earliest || latest)
       items.push({ id: "forecast", title: "预测", start: earliest ?? latest, end: earliest && latest ? latest : null, tone: "info", meta: `${p.dates.预测.label} · 点开查看计划`, onOpen: plan });
-    m.commitments.filter(valid).forEach((at, index) => items.push({ id: `commitment-${index}`, title: `承诺 ${md(at)}`, start: at, tone: "primary", meta: "责任人的承诺 · 点开查看计划", onOpen: plan }));
     if (valid(m.actual)) items.push({ id: "actual", title: `实际 ${md(m.actual)}`, start: m.actual, tone: "success", meta: "实际完成 · 点开查看计划", onOpen: plan });
   }
   return { id: p.id, label: p.name, sub: [p.phase ?? "阶段未提供", items.length ? "" : "日期未知"].filter(Boolean).join(" · "), onOpen: () => onOpenProject(p.id), items };
@@ -119,7 +118,7 @@ export function ProjectDirectoryView({ entries, phaseOrder = [], onOpenProject, 
         </button>)}
       </section>; })}
     </div> : timeline ? timeline : lanes.some(lane => lane.items.length) ? <div className={s.timeline}>
-      <p className={s.legend}><span data-kind="基线"><i/>基线</span><span data-kind="预测"><i/>预测</span><span data-kind="承诺"><i/>承诺</span><span data-kind="实际"><i/>实际</span><small>点项目名打开项目，点日期查看计划。</small></p>
+      <p className={s.legend}><span data-kind="基线"><i/>基线</span><span data-kind="预测"><i/>预测</span><span data-kind="实际"><i/>实际</span><small>点项目名打开项目，点日期查看计划。</small></p>
       <Swimlanes label="项目时间轴" laneHeading="项目" lanes={lanes}/>
     </div> : <p className={s.emptyNote} role="status">还没有带日期的里程碑。</p>)}
   </div>;

@@ -1,9 +1,9 @@
-"""Task, personal commitment and named status writes through the common command UOW."""
+"""Task and named status writes through the common command UOW."""
 
 from copy import deepcopy
 from dataclasses import dataclass
 from hashlib import sha256
-from uuid import uuid4, uuid5
+from uuid import uuid4
 
 from sqlalchemy import select
 
@@ -15,9 +15,7 @@ from pdos_next.domain.projects.models import PlanRevision, ProjectTask
 
 from . import g0_sources, owner, plan_sources, rules
 from .constants import (
-    ACCEPT,
     ASSIGN,
-    COMMIT,
     CREATE,
     REVIEW,
     REVISE,
@@ -27,12 +25,10 @@ from .constants import (
 )
 from .models import (
     ProjectStatusUpdate,
-    WorkCommitmentCurrent,
-    WorkCommitmentVersion,
     WorkTaskCurrent,
     WorkTaskVersion,
 )
-from .schemas import PAYLOADS, CommitmentAcceptPayload, VersionRef
+from .schemas import PAYLOADS
 
 category_lifecycle_fence = True
 semantic = rules.semantic
@@ -54,7 +50,6 @@ class Validated:
     review: dict
     confirmation_id: object = None
     used: bool = False
-    commitment: CommitmentAcceptPayload | None = None
     merges: tuple = ()
     business_epoch: int | None = None
 
@@ -151,8 +146,7 @@ def _assignment_member(s, ctx, command, identity):
 def _last_step(s, ctx, task_row):
     """P250 / D816: the task's newest step and the version before it, for `step_back`.
 
-    Returns (operation, actor, body before the step). Taking back an acceptance is refused while
-    the person's own commitment on this task still stands: it promises from an accepted task.
+    Returns (operation, actor, body before the step).
     """
     if task_row is None or task_row.previous_id is None:
         return None
@@ -164,18 +158,6 @@ def _last_step(s, ctx, task_row):
     )
     if before is None:
         return None
-    if before.state not in {"accepted", "in_progress"}:
-        promised = s.scalar(
-            select(WorkCommitmentCurrent.series_id).where(
-                WorkCommitmentCurrent.tenant_id == ctx.tenant_id,
-                WorkCommitmentCurrent.task_id == task_row.task_id,
-            ).limit(1)
-        )
-        rules.require(
-            promised is None,
-            "这项任务已有本人的个人承诺，先调整或撤回承诺，再撤回承接。",
-            "VERSION_CONFLICT",
-        )
     return task_row.operation, task_row.actor_id, before.body
 
 
@@ -223,7 +205,6 @@ def validate(s, ctx, command, product, payload):
         cid
         for cid in (
             getattr(payload, "calendar_id", None),
-            getattr(getattr(payload, "promise", None), "calendar_id", None),
         )
         if cid is not None
     ]
@@ -482,31 +463,6 @@ def validate(s, ctx, command, product, payload):
                 removed_task_ids={row.task_id for row in merges},
                 source_basis=source_basis,
             )
-    elif command.operation == COMMIT:
-        grant = member(s, ctx, payload.recipient_id)
-        rules.require(
-            grant.can_write, "承诺接收者须为当前可办理的品类成员。", "FORBIDDEN_SCOPE", 403
-        )
-        previous, old, pointer = owner.commitment(
-            s, ctx, product.id, payload.task.id, ctx.requester_id, payload.recipient_id, lock=True
-        )
-        rules.require(
-            (previous is None and payload.replaces is None)
-            or (
-                previous is not None
-                and payload.replaces == VersionRef(id=previous.id, revision=previous.revision)
-            ),
-            "必须精确替代同接收者的当前承诺。",
-            "VERSION_CONFLICT",
-        )
-        if previous is not None:
-            owner.sources_current(s, ctx, product.id, previous.source_basis)
-            source_basis = _merge_basis(previous.source_basis, source_basis)
-            if plan_basis is not None:
-                source_basis["npi_plan_task"] = deepcopy(plan_basis)
-        plan = rules.commitment_plan(
-            payload, task=task_snapshot, actor_id=ctx.requester_id, previous=old, at=at
-        )
     else:
         rules.require(
             command.operation == STATUS and ctx.requester_id == project.owner_id,
@@ -526,20 +482,6 @@ def validate(s, ctx, command, product, payload):
             # private executor artifacts that the project owner cannot read.
             snapshots.append(snapshot)
         plan = rules.status_plan(payload, tasks=tuple(snapshots), actor_id=ctx.requester_id, at=at)
-    commitment = None
-    if command.operation == ACCEPT and payload.promise is not None:
-        grant = member(s, ctx, plan.recipient_id)
-        rules.require(grant.can_write, "成果接收者已失去办理权限。", "FORBIDDEN_SCOPE", 403)
-        commitment = CommitmentAcceptPayload(
-            project_id=project.id,
-            task=VersionRef(id=plan.task_id, revision=plan.revision),
-            recipient_id=plan.recipient_id,
-            outcome_keys=tuple(item.key for item in plan.outcomes),
-            reason=payload.reason,
-            sources=tuple(refs),
-            **payload.promise.model_dump(),
-        )
-        rules.commitment_plan(commitment, task=plan, actor_id=ctx.requester_id, at=at)
 
     review = {
         "operation": command.operation,
@@ -555,7 +497,6 @@ def validate(s, ctx, command, product, payload):
         "after": _without_recorded(plan.model_dump(mode="json")),
         "sources": [ref.model_dump(mode="json") for ref in refs],
         "source_basis": source_basis,
-        **({"commitment": semantic(commitment)} if commitment else {}),
         **(
             {
                 "merge_effects": [
@@ -574,7 +515,7 @@ def validate(s, ctx, command, product, payload):
             else {}
         ),
         "effect": (
-            "责任承接、对接收者的承诺、成果提交和验收分别保存；"
+            "任务分派、开始、成果提交和验收分别保存；"
             "周报仅追加引用，不改四时间或业务状态。"
         ),
     }
@@ -591,7 +532,6 @@ def validate(s, ctx, command, product, payload):
         [item.model_dump(mode="json") for item in command.source_read_set],
         source_basis,
         review,
-        commitment=commitment,
         merges=merges,
         business_epoch=proof.business_epoch,
     )
@@ -600,7 +540,7 @@ def validate(s, ctx, command, product, payload):
 
 
 def confirmation_subject(s, ctx, command, product, payload):
-    # The saved review also fixes the exact task/commitment version and material.
+    # The saved review also fixes the exact task version and material.
     return "product", product
 
 
@@ -758,48 +698,6 @@ def apply_validated(s, ctx, command, product, payload, value):
             from pdos_next.domain.projects.npi.origins import attach
 
             attach(s, ctx, row)
-    elif command.operation == COMMIT:
-        identity = uuid4()
-        previous = value.previous
-        row = WorkCommitmentVersion(
-            id=identity,
-            revision=plan.revision,
-            series_id=previous.series_id if previous else identity,
-            replaces_id=previous.id if previous else None,
-            replaces_revision=previous.revision if previous else None,
-            task_id=plan.task_id,
-            task_revision=plan.task_revision,
-            promisor_id=plan.promisor_id,
-            recipient_id=plan.recipient_id,
-            outcome_keys=list(plan.outcome_keys),
-            promised_at=plan.promised_at,
-            original_timezone=plan.original_timezone,
-            calendar_id=plan.calendar_id,
-            **data,
-        )
-        s.add(row)
-        s.flush([row])
-        if value.pointer is None:
-            s.add(
-                WorkCommitmentCurrent(
-                    tenant_id=row.tenant_id,
-                    category_id=row.category_id,
-                    product_id=product.id,
-                    project_id=row.project_id,
-                    owner_id=row.owner_id,
-                    visibility=row.visibility,
-                    task_id=row.task_id,
-                    promisor_id=row.promisor_id,
-                    recipient_id=row.recipient_id,
-                    series_id=row.series_id,
-                    version_id=row.id,
-                    revision=row.revision,
-                )
-            )
-        else:
-            value.pointer.version_id, value.pointer.revision = row.id, row.revision
-        kind = "work_commitment"
-        row.action_result = {"task_id": str(row.task_id), "recipient_id": str(row.recipient_id)}
     else:
         row = ProjectStatusUpdate(
             id=uuid4(),
@@ -840,25 +738,6 @@ def finalize_receipt(s, ctx, command, product, payload, subject, receipt):
         from .merge import finish
 
         finish(s, ctx, command, product, subject, value.merges)
-    if value.commitment is not None:
-        from pdos_next.core.contracts import Command
-        from pdos_next.core.service import execute, preview_command
-
-        command_id = uuid5(command.command_id, COMMIT)
-        commitment = Command(
-            command_id=command_id,
-            idempotency_key=str(command_id),
-            operation=COMMIT,
-            category_id=ctx.category_id,
-            product_id=product.id,
-            expected_revision=product.revision,
-            source_read_set=command.source_read_set,
-            payload=value.commitment.model_dump(mode="json"),
-        )
-        # The parent proof already includes this exact recipient, due date and results.
-        # Use the same transaction and the ordinary commitment owner, receipt and ledger.
-        prepared = preview_command(s, ctx, commitment)
-        execute(s, ctx, Command.model_validate(prepared["command"]))
 
 
 def auto_accept_if_assigned(s, ctx, product, command, payload):

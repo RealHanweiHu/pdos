@@ -240,11 +240,6 @@ def read(s, ctx, pid, project_id, timezone=None):
         .order_by(WorkTaskVersion.created_at, WorkTaskVersion.revision)
     ):
         events.setdefault(task_id, []).append((action, decision))
-    # P253 step 3: one date per task, its effective due date (own, else its assignee's
-    # once-promised date); there are no separate commitment dates any more.
-    from .effective_due import fallback_dates
-
-    promised = fallback_dates(s, ctx, pid, project.id, current)
     names = {}
 
     def person(identity):
@@ -262,11 +257,9 @@ def read(s, ctx, pid, project_id, timezone=None):
     for row in current:
         happened = events.get(row.task_id, ())
         actions = {action for action, _ in happened}
-        promised_at = promised.get(row.task_id)
-        # P253: the task's own due date wins over the once-promised date.
+        # P253: a task's one date is its own due date.
         due = row.body.get("due_at")
-        if due:
-            promised_at = datetime.fromisoformat(due.replace("Z", "+00:00"))
+        promised_at = datetime.fromisoformat(due.replace("Z", "+00:00")) if due else None
         item = {
             "id": str(row.task_id),
             "revision": row.revision,

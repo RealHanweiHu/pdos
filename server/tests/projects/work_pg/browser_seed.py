@@ -41,15 +41,12 @@ from pdos_next.core.service import Context, digest, material_digest
 from pdos_next.domain.projects.models import Project
 from pdos_next.domain.projects.work import service
 from pdos_next.domain.projects.work.constants import (
-    COMMIT,
     CREATE,
     OPERATIONS,
     STATUS,
 )
 from pdos_next.domain.projects.work.models import (
     ProjectStatusUpdate,
-    WorkCommitmentCurrent,
-    WorkCommitmentVersion,
     WorkTaskCurrent,
     WorkTaskVersion,
 )
@@ -61,8 +58,6 @@ _MAXIMUM_WAIT_SECONDS = 1200
 _MODELS = (
     WorkTaskVersion,
     WorkTaskCurrent,
-    WorkCommitmentVersion,
-    WorkCommitmentCurrent,
     ProjectStatusUpdate,
 )
 
@@ -219,11 +214,7 @@ def _common_atom(work, row_id, model, operation, actor):
         assert receipt.command_id == row.command_id
         assert receipt.subject_id == row.id and receipt.subject_revision == row.revision
         assert receipt.subject_type == (
-            "work_commitment"
-            if model is WorkCommitmentVersion
-            else "project_status_update"
-            if model is ProjectStatusUpdate
-            else "work_task"
+            "project_status_update" if model is ProjectStatusUpdate else "work_task"
         )
         assert receipt.actor_id == receipt.requester_id == actor
         assert receipt.run_id is receipt.agent_run_id is None
@@ -342,33 +333,15 @@ def _after(work, before, source_before):
             8,
             "completed",
         )
-        commitments = new[WorkCommitmentVersion]
-        assert {row.recipient_id for row in commitments} == {setup.human, setup.peer}
-        assert all(
-            row.task_id == task_id
-            and row.task_revision == 3
-            and row.promisor_id == setup.peer
-            and row.revision == 1
-            and row.replaces_id is None
-            for row in commitments
-        )
-        assert {row.version_id for row in new[WorkCommitmentCurrent]} == {
-            row.id for row in commitments
-        }
         update = new[ProjectStatusUpdate][0]
         assert update.actor_id == setup.human and update.task_refs == [
             {"id": str(task_id), "revision": 8}
         ]
         atoms = [(row.id, WorkTaskVersion, row.operation, row.actor_id) for row in tasks]
-        atoms.extend((row.id, WorkCommitmentVersion, COMMIT, setup.peer) for row in commitments)
         atoms.append((update.id, ProjectStatusUpdate, STATUS, setup.human))
         result = {
             "task": {"id": str(task_id), "revision": 8},
             "task_fact_count": 8,
-            "commitments": [
-                {"id": str(row.id), "revision": row.revision, "recipient_id": str(row.recipient_id)}
-                for row in commitments
-            ],
             "status_update": {"id": str(update.id), "revision": 1},
             "original_rows_unchanged": True,
             "source_unchanged": True,
@@ -450,7 +423,7 @@ def run_browser_seed(work):
                 "maximum_wait_seconds": wait_seconds,
                 "boundary": (
                     "Only existing human/peer logins and actual source references. Root UI "
-                    "creates one new task, two separate recipient commitments, partial "
+                    "creates one new task, partial "
                     "submission and owner return, complete submission and owner acceptance, "
                     "and one named status update. No automatic command, permission renewal, "
                     "model call or external action."

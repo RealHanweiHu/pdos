@@ -86,21 +86,20 @@ export function ProjectList({ api, principalId = "", onOpenProject, onOpenPlan =
   const entries: ProjectDirectoryEntry[] = source.map(entry => {
     const forecast = projectForecast(entry);
     const governance = entry.project.governance, timeline = governance?.timeline;
-    const commitments = timeline?.commitments.filter(c => c.promised_at) ?? [];
     return {
       id: entry.project.id, name: entry.project.name, phase: governance?.current_stage?.name ?? (governance?.completed ? "阶段已完成" : null), health: governance?.health.label ?? null,
       stages: governance?.stages.map(s => s.name), at: governance?.stages.findIndex(s => s.status === "current"),
-      lead: projectOwner(entry), next: governance?.next_gate_name ?? null, gateDates: commitments.length || timeline?.forecast?.latest_finish ? [commitments.length ? `承诺 ${commitments.map(c => dateLabel(c.promised_at)).join("、")}` : "", timeline?.forecast?.latest_finish ? `预测 ${dateLabel(timeline.forecast.latest_finish)}` : ""].filter(Boolean).join(" · ") : "日期未定",
+      lead: projectOwner(entry), next: governance?.next_gate_name ?? null, gateDates: timeline?.forecast?.latest_finish ? `预测 ${dateLabel(timeline.forecast.latest_finish)}` : "日期未定",
       note: entry.project.latest_status_update?.fact_summary || entry.project.purpose,
       statusUpdateMissing: entry.project.status_update_missing === true,
       dates: {
         基线: { label: dateLabel(timeline?.baseline?.latest_finish ?? null) },
         预测: { label: forecast.earliest === forecast.latest ? dateLabel(forecast.latest) : `${dateLabel(forecast.earliest)} — ${dateLabel(forecast.latest)}`,
           description: timeline?.task_key ? "明确关联的门禁里程碑预测" : "项目计划完成时间预测；尚未关联门禁里程碑" },
-        承诺: { label: commitments.map(c => dateLabel(c.promised_at)).join("、") || "未提供", description: "各责任人对接收者的原承诺分别保留" }, 实际: { label: dateLabel(timeline?.actual ?? null) },
+        实际: { label: dateLabel(timeline?.actual ?? null) },
       },
       // Raw instants for the timeline; each of the four times stays its own mark.
-      milestones: { baseline: timeline?.baseline?.latest_finish ?? null, forecastEarliest: forecast.earliest, forecastLatest: forecast.latest, commitments: commitments.map(c => c.promised_at!), actual: timeline?.actual ?? null },
+      milestones: { baseline: timeline?.baseline?.latest_finish ?? null, forecastEarliest: forecast.earliest, forecastLatest: forecast.latest, actual: timeline?.actual ?? null },
     };
   });
   function open(id: string, action: (categoryId: string, projectId: string) => void) {

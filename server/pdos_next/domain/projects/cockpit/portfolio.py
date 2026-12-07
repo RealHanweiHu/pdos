@@ -136,10 +136,6 @@ def _row(entry, *, risk_count, project_set, principal_id, resource_conflict=Fals
             "times": {
                 "baseline": ((timeline or {}).get("baseline") or {}).get("latest_finish"),
                 "forecast": ((timeline or {}).get("forecast") or {}).get("latest_finish"),
-                "commitments": [
-                    {"promised_at": c["promised_at"], "fulfilled": c["fulfilled"]}
-                    for c in (timeline or {}).get("commitments", [])
-                ],
                 "actual": (timeline or {}).get("actual"),
             },
             "slip": rules.slip(timeline),

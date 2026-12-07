@@ -10,12 +10,10 @@ from pdos_next.core.service import require_access
 from . import owner
 from .models import (
     ProjectStatusUpdate,
-    WorkCommitmentCurrent,
-    WorkCommitmentVersion,
     WorkTaskCurrent,
     WorkTaskVersion,
 )
-from .schemas import CommitmentSnapshot, TaskSnapshot
+from .schemas import TaskSnapshot
 
 
 def _time(value):
@@ -120,17 +118,6 @@ def task_view(row, history):
             }
             for value in history
         ],
-    }
-
-
-def commitment_view(row, current=True):
-    value = CommitmentSnapshot.model_validate(row.body)
-    return {
-        **value.model_dump(mode="json"),
-        "id": str(row.id),
-        "receipt_id": str(row.receipt_id),
-        "status": "current" if current else "superseded",
-        "created_at": row.created_at.isoformat(),
     }
 
 
@@ -340,17 +327,6 @@ def workspace(s, ctx, pid, project_id):
         history_by_task.setdefault(row.task_id, []).append(row)
 
     current_rows = [version_by_id.get(pointer.version_id) for pointer in pointers]
-    commitment_rows = list(
-        s.scalars(
-            select(WorkCommitmentVersion)
-            .where(
-                WorkCommitmentVersion.tenant_id == ctx.tenant_id,
-                WorkCommitmentVersion.product_id == pid,
-                WorkCommitmentVersion.project_id == project_id,
-            )
-            .order_by(WorkCommitmentVersion.created_at, WorkCommitmentVersion.id)
-        )
-    )
     update_rows = list(
         s.scalars(
             select(ProjectStatusUpdate)
@@ -363,7 +339,7 @@ def workspace(s, ctx, pid, project_id):
         )
     )
     verified_receipts = owner.retained_batch(
-        s, ctx, pid, [*current_rows, *commitment_rows, *update_rows]
+        s, ctx, pid, [*current_rows, *update_rows]
     )
     birth_receipt_ids = {
         history_by_task[row.task_id][0].receipt_id
@@ -381,9 +357,6 @@ def workspace(s, ctx, pid, project_id):
             verified_receipts[rec.id] = rec
 
     blocked = _blocked(s, ctx, pid, project_id, current_rows)
-    from .effective_due import fallback_dates
-
-    promised = fallback_dates(s, ctx, pid, project_id, current_rows)
     tasks = []
     for row in current_rows:
         history = history_by_task.get(row.task_id, [])
@@ -402,13 +375,6 @@ def workspace(s, ctx, pid, project_id):
                 **task_view(row, history),
                 "time_basis": times.get(str(row.task_id)),
                 "blocked": blocked.get(str(row.task_id)),
-                # P253 step 3: a task without its own due date shows its assignee's promised
-                # date as the due date; the first task edit makes it the task's own.
-                **(
-                    {"due_at": promised[row.task_id].isoformat(), "due_from": "commitment"}
-                    if row.task_id in promised and row.state != "cancelled"
-                    else {}
-                ),
                 **({"authorship": authorship} if authorship else {}),
             }
         )
@@ -423,43 +389,6 @@ def workspace(s, ctx, pid, project_id):
                         "revision": original["revision"],
                     }
                 )
-    currents = {
-        row.version_id
-        for row in s.scalars(
-            select(WorkCommitmentCurrent).where(
-                WorkCommitmentCurrent.tenant_id == ctx.tenant_id,
-                WorkCommitmentCurrent.product_id == pid,
-                WorkCommitmentCurrent.project_id == project_id,
-            )
-        )
-    }
-    commitments = []
-    from pdos_next.domain.projects.fulfillment.models import WorkCommitmentReviewCurrent
-
-    fulfilled = set(
-        s.scalars(
-            select(WorkCommitmentReviewCurrent.commitment_id).where(
-                WorkCommitmentReviewCurrent.tenant_id == ctx.tenant_id,
-                WorkCommitmentReviewCurrent.project_id == project_id,
-                WorkCommitmentReviewCurrent.state == "fulfilled",
-            )
-        )
-    )
-    for row in commitment_rows:
-        value = commitment_view(row, row.id in currents)
-        task = by_identity.get(str(row.task_id))
-        if task and task["cancellation"] and row.id in currents and row.id not in fulfilled:
-            value.update(
-                status="released_by_cancellation",
-                release={**task["cancellation"], "receipt_id": task["history"][-1]["receipt_id"]},
-            )
-        elif row.id in currents and row.id not in fulfilled:
-            from .reassignment import release_from_history
-
-            reassigned = release_from_history(history_by_task.get(row.task_id, ()), row)
-            if reassigned:
-                value.update(status="released_by_reassignment", release=reassigned)
-        commitments.append(value)
     updates = [update_view(row) for row in update_rows]
     members = [
         {"id": str(person.id), "name": person.name, "can_write": grant.can_write}
@@ -503,7 +432,6 @@ def workspace(s, ctx, pid, project_id):
         "task_roles": task_roles,
         "tasks": tasks,
         "g0_open_items": native_items,
-        "commitments": commitments,
         "updates": updates,
         "change_requests": change_workspace(s, ctx, project),
         "as_of": now().isoformat(),

@@ -7,13 +7,11 @@ from uuid import UUID, uuid4
 from pdos_next.domain.projects.work.constants import (
     ACCEPT,
     ASSIGN,
-    COMMIT,
     CREATE,
     START,
     STATUS,
     SUBMIT,
 )
-from projects.fulfillment_pg import test_workflow as fulfillment
 from projects.work_pg import test_workflow as flow
 from projects.work_pg.test_workflow import (
     original_security_work,  # noqa: F401
@@ -53,28 +51,17 @@ def test_draft_states_the_period_and_publishes_through_the_owner_s_own_command(w
 
     handed = step(
         ASSIGN,
-        task=fulfillment._task_ref(create("合成结构 3D 设计")),
+        task=flow.task_ref(create("合成结构 3D 设计")),
         assignee_id=str(work.setup.peer),
         recipient_id=str(work.setup.human),
     )
-    handed = step(ACCEPT, task=fulfillment._task_ref(handed), actor=work.setup.peer)
-    step(
-        COMMIT,
-        task=fulfillment._task_ref(handed),
-        actor=work.setup.peer,
-        recipient_id=str(work.setup.human),
-        outcome_keys=["drawing"],
-        promised_at=None,
-        original_timezone="Asia/Shanghai",
-        calendar_id=None,
-        replaces=None,
-    )
+    handed = step(ACCEPT, task=flow.task_ref(handed), actor=work.setup.peer)
     handed = step(
-        START, task=fulfillment._task_ref(handed), actor=work.setup.peer, **flow.clock_fields()
+        START, task=flow.task_ref(handed), actor=work.setup.peer, **flow.clock_fields()
     )
     handed = step(
         SUBMIT,
-        task=fulfillment._task_ref(handed),
+        task=flow.task_ref(handed),
         actor=work.setup.peer,
         **flow.clock_fields(),
         results=[
@@ -84,7 +71,7 @@ def test_draft_states_the_period_and_publishes_through_the_owner_s_own_command(w
     )
     waiting = step(
         ASSIGN,
-        task=fulfillment._task_ref(create("合成模具 T1 样品")),
+        task=flow.task_ref(create("合成模具 T1 样品")),
         assignee_id=str(work.setup.peer),
         recipient_id=str(work.setup.human),
     )
@@ -106,7 +93,7 @@ def test_draft_states_the_period_and_publishes_through_the_owner_s_own_command(w
         ),
     ]
     # The tasks named are referenced at the revision just read, and their own sources are offered.
-    assert value["task_refs"] == [fulfillment._task_ref(handed), fulfillment._task_ref(waiting)]
+    assert value["task_refs"] == [flow.task_ref(handed), flow.task_ref(waiting)]
     assert value["sources"] == [work.source]
     assert "没有经过模型" in value["basis"]
 

@@ -29,7 +29,8 @@ from pdos_next.domain.projects.work.constants import ACCEPT, ASSIGN, CREATE
 from pdos_next.errors import DomainError
 from tests.agent.kernel.graph_inline import InlineRun
 from tests.automations.pg.test_service_automation_pg import _activate, _ready, _spec
-from tests.automations.pg.test_service_relative_pg import _commit
+from tests.automations.pg.test_service_relative_pg import _dated_plan_task
+from tests.projects.test_forecast_refresh_pg import applied_plan
 from tests.projects.work_pg import test_workflow as flow
 from tests.projects.work_pg.test_workflow import original_security_work  # noqa: F401
 from tests.projects.work_pg.test_workflow import work as work_case  # noqa: F401
@@ -385,19 +386,18 @@ def test_actual_relative_service_run_inherits_its_explicit_clock_project(
     flow.execute(
         work, ACCEPT, flow.payload(work, task=flow.task(work, "assigned")), actor=setup.peer
     )
-    _commit(work, setup.human, (now() - timedelta(minutes=1)).isoformat())
+    applied_plan(work)
+    plan_task_id, _, source_at = _dated_plan_task(work)
     spec = _spec(
         setup,
         wallet,
         kind="relative_milestone",
         config={
-            "source_kind": "commitment",
+            "source_kind": "plan_task",
             "project_id": str(work.project_id),
-            "task_id": str(work.task_id),
-            "clock": "promised_at",
-            "promisor_id": str(setup.peer),
-            "recipient_id": str(setup.human),
-            "offset_seconds": 0,
+            "task_id": str(plan_task_id),
+            "clock": "earliest_finish",
+            "offset_seconds": int((now() - timedelta(minutes=1) - source_at).total_seconds()),
             "expires_at": None,
         },
     )

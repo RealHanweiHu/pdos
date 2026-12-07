@@ -12,7 +12,7 @@ mod._compile(ts.transpileModule(readFileSync(mod.id, "utf8"), { compilerOptions:
 const { boardPlacement, boardsMaxAgeMs, boardsReadKey, parsePersonalBoards, readPersonalBoards } = mod.exports;
 const me = "11111111-1111-4111-8111-111111111111";
 const page = (decide = 1) => ({ version: "personal-boards/v1", principal_id: me, as_of: "2026-11-29T00:00:00Z", counts: { decide, do: 0, wait: 0, reminder: decide, late: 0 },
-  kinds: { decide: 0, receive: 0, pai: decide, task: 0, verify: 0, risk: 0, commitment: 0, test: 0, external: 0, received: 0 }, truncated: [], unavailable_runs: 0, run_decisions: { runs: [] } });
+  kinds: { decide: 0, receive: 0, pai: decide, task: 0, verify: 0, risk: 0, test: 0, external: 0 }, truncated: [], unavailable_runs: 0, run_decisions: { runs: [] } });
 
 test("the first page load shares the shell's read; a refresh is one new read shared by its callers", async () => {
   let calls = 0;
@@ -48,10 +48,10 @@ test("P236: the page places its rows by the server's list; a cut-short queue kee
   // Work handed in sits with what I wait on, though the page still knows it as a task row.
   assert.equal(placed.get("task:t2").board, "wait");
   assert.equal(unsure.size, 0);
-  // 30 小Pai packages cut short: only 小Pai rows may be missing from the list, promises are still exact.
+  // 30 小Pai packages cut short: only 小Pai rows may be missing from the list, tasks are still exact.
   assert.deepEqual([...boardPlacement({ boards, truncated: ["pai"] }).unsure], ["pai"]);
-  assert.deepEqual([...boardPlacement({ boards, truncated: ["tasks"] }).unsure].sort(), ["commitment", "task"]);
-  assert.ok(boardPlacement({ boards, truncated: ["something-new"] }).unsure.has("received"));
+  assert.deepEqual([...boardPlacement({ boards, truncated: ["tasks"] }).unsure].sort(), ["task"]);
+  assert.ok(boardPlacement({ boards, truncated: ["something-new"] }).unsure.has("external"));
   // An older server or a malformed row: the page keeps its own placement.
   assert.equal(boardPlacement({ truncated: [] }), null);
   assert.equal(boardPlacement({ boards: { ...boards, do: [{ kind: "task" }] }, truncated: [] }), null);

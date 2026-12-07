@@ -11,8 +11,8 @@ audit and request keys are the page's own. Nothing here reads a model argument a
 policy fact (non-negotiable 2).
 
 Eligible only when every fact holds; otherwise the candidate card stays as before:
-- the operation is in the closed list below, and the frozen command stays within what its
-  reverse takes back (an acceptance with a promise also writes a commitment: a card);
+- the operation is in the closed list below (since D853 an acceptance carries no promise,
+  so its reverse takes back everything it wrote);
 - the Run is the requester's own interactive conversation in the main scope: not an
   automation, DingTalk, an answer to a follow-up action, or a shared discussion thread;
 - the requester is an active human;
@@ -90,22 +90,10 @@ def adopted_count(session, run):
     )
 
 
-def _reversible(spec, command):
-    """The frozen command stays within what its reverse can take back alone."""
-    if spec.name == "work.task.accept":
-        # An acceptance carrying a promise also writes a commitment, which step_back will not
-        # leave behind: that one stays a card.
-        payload = getattr(command, "payload", None)
-        payload = payload if isinstance(payload, dict) else (command or {}).get("payload")
-        return isinstance(payload, dict) and payload.get("promise") is None
-    return True
-
-
 def eligible(owner, session, scope, spec, intent_key, command=None):
     """True when this generic candidate may be adopted at once. Fails closed."""
     if (
         spec.name not in OPERATIONS
-        or not _reversible(spec, command)
         or spec.tier != "T1"
         or spec.prepare_only
         or scope.isolation != "main"

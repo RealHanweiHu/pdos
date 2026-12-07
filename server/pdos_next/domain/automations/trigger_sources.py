@@ -13,7 +13,6 @@ from pdos_next.domain.projects.work.models import WorkTaskCurrent
 from pdos_next.errors import DomainError
 from pdos_next.schemas.planning import CalendarRef
 
-from .fulfillment_sources import commitment_fulfilled
 from .schemas import Conditions, RelativeTrigger
 
 _INSTANT = TypeAdapter(AwareDatetime)
@@ -132,54 +131,6 @@ def relative_due(s, ctx, spec):
             "clock": config.clock,
             "calendar_ref": calendar,
             "original_timezone": _timezone(calendar["timezone"]),
-            "source_at": source_at.isoformat() if source_at is not None else None,
-            "offset_seconds": config.offset_seconds,
-        }
-    else:
-        row, snapshot, pointer = owner.commitment(
-            s, ctx, pid, config.task_id, config.promisor_id, config.recipient_id
-        )
-        _scope(row, ctx, pid, project.id)
-        _scope(pointer, ctx, pid, project.id)
-        _require(
-            snapshot is not None
-            and pointer.version_id == row.id
-            and pointer.revision == row.revision == snapshot.revision
-            and pointer.series_id == row.series_id
-            and pointer.task_id == row.task_id == snapshot.task_id == config.task_id
-            and pointer.promisor_id == row.promisor_id == snapshot.promisor_id == config.promisor_id
-            and pointer.recipient_id
-            == row.recipient_id
-            == snapshot.recipient_id
-            == config.recipient_id,
-            "承诺时间须来自所选任务、承诺人和接收者的当前实际记录。",
-        )
-        goal_reached = commitment_fulfilled(s, ctx, row)
-        source_at = _instant(snapshot.promised_at)
-        _require(
-            _instant(row.promised_at) == source_at
-            and row.original_timezone == snapshot.original_timezone
-            and row.calendar_id == snapshot.calendar_id
-            and row.task_revision == snapshot.task_revision,
-            "实际承诺时钟与固定快照不一致。",
-            "INTEGRITY_MISMATCH",
-            409,
-        )
-        origin = {
-            "source_kind": "commitment",
-            "category_id": str(ctx.category_id),
-            "product_id": str(pid),
-            "project_id": str(project.id),
-            "task_id": str(row.task_id),
-            "task_revision": row.task_revision,
-            "commitment_id": str(row.id),
-            "commitment_revision": row.revision,
-            "series_id": str(pointer.series_id),
-            "promisor_id": str(row.promisor_id),
-            "recipient_id": str(row.recipient_id),
-            "clock": "promised_at",
-            "calendar_id": str(snapshot.calendar_id) if snapshot.calendar_id is not None else None,
-            "original_timezone": _timezone(snapshot.original_timezone),
             "source_at": source_at.isoformat() if source_at is not None else None,
             "offset_seconds": config.offset_seconds,
         }

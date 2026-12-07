@@ -87,12 +87,12 @@ test("risk routes keep read and material methods separate and inputs have no que
 });
 
 test("risk inputs accept only risk follow-up and refuse other material entry points", async () => {
-  for (const operation of ["work.task.create", "work.commitment.review", "work.external_wait.record", "risk.approve"]) {
+  for (const operation of ["work.task.create", "work.external_wait.record", "risk.approve"]) {
     const h = harness();
     assert.equal((await h.send(inputs, { method: "POST", body: { ...command(), operation } })).status, 422);
     assert.equal(h.calls.length, 0);
   }
-  for (const path of [`${root}/inputs`, `${root}/fulfillment/inputs`, `${root}/external-waits/inputs`]) {
+  for (const path of [`${root}/inputs`, `${root}/external-waits/inputs`]) {
     const h = harness();
     assert.equal((await h.send(path, { method: "POST", body: command() })).status, 422);
     assert.equal(h.calls.length, 0);

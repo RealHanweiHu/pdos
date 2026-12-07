@@ -1,7 +1,7 @@
 """小Pai 自动化规则例外接入概览与驾驶舱（D401）。
 
 The same two always-on deterministic templates the owner sees in “要我决定”
-(承诺到期提醒, 外部等待升级) are counted per project under each reader's own
+(任务到期提醒, 外部等待升级) are counted per project under each reader's own
 access: the owner and a project member see the count, an outsider sees no row,
 and the overview lists the item with its rule label. Nothing is written and no
 model is called.
@@ -17,9 +17,7 @@ from projects.cockpit_pg.test_cockpit import read_cockpit, read_overview, row_fo
 from projects.work_pg.test_workflow import (  # noqa: F401
     ACCEPT,
     ASSIGN,
-    COMMIT,
     CREATE,
-    TIMEZONE,
     execute,
     original_security_work,
     payload,
@@ -28,7 +26,7 @@ from projects.work_pg.test_workflow import (  # noqa: F401
 )
 
 
-def _promised_task(work, promised_at):
+def _due_task(work, due_at):
     setup = work.setup
     created = execute(
         work,
@@ -39,6 +37,7 @@ def _promised_task(work, promised_at):
             goal="Deliver a reviewable pump drawing",
             outcomes=[{"key": "drawing", "text": "Fixed drawing outcome", "required": True}],
             plan_task=None,
+            due_at=due_at.isoformat(),
         ),
     )[1]
     work.task_id = UUID(created["result"]["task_id"])
@@ -53,32 +52,17 @@ def _promised_task(work, promised_at):
         ),
     )
     execute(work, ACCEPT, payload(work, task=task(work, "assigned")), actor=setup.peer)
-    execute(
-        work,
-        COMMIT,
-        payload(
-            work,
-            task=task(work, "accepted"),
-            recipient_id=str(setup.human),
-            outcome_keys=["drawing"],
-            promised_at=promised_at.isoformat(),
-            original_timezone=TIMEZONE,
-            calendar_id=None,
-            replaces=None,
-        ),
-        actor=setup.peer,
-    )
 
 
-def test_due_commitment_is_counted_as_a_rule_exception_per_reader(work):
+def test_due_task_is_counted_as_a_rule_exception_per_reader(work):
     setup = work.setup
     verify_test_target(setup.admin)
     before = read_cockpit(setup, setup.human)
     assert before["summary"]["agent_exceptions"]["available"] is True
     assert row_for(before, work.project_id)["agent_exceptions"] == 0
 
-    # The assignee promised the drawing within the hour; the outcome is not submitted.
-    _promised_task(work, now() + timedelta(hours=1))
+    # The drawing is due within the hour; the outcome is not submitted.
+    _due_task(work, now() + timedelta(hours=1))
 
     owner = read_cockpit(setup, setup.human)
     row = row_for(owner, work.project_id)
@@ -101,7 +85,6 @@ def test_due_commitment_is_counted_as_a_rule_exception_per_reader(work):
     assert exceptions["available"] is True and exceptions["count"] == 1
     assert exceptions["counts_as_todo"] is False
     [item] = exceptions["items"]
-    # P253 step 3: the once-promised date is the task's due date; the rule is task_due.
     assert item["rule"] == "task_due" and item["rule_label"] == "任务到期"
     assert item["phase"] == "due_soon" and item["title"] == "Synthetic pump drawing"
     assert item["rule_owner_id"] == str(setup.human)

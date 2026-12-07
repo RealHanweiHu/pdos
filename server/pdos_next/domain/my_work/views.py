@@ -544,7 +544,7 @@ class TestStartPromisePage(ProjectPage):
 
 
 class PersonalProjectWorkPage(ProjectPage):
-    queue: Literal["receive", "verify", "tasks", "commitments", "received"]
+    queue: Literal["receive", "verify", "tasks"]
     page_size: int = Field(default=20, ge=1, le=100)
 
 

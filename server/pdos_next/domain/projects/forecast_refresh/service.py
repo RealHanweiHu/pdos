@@ -2,7 +2,7 @@
 
 The refresh is a "系统重算" (P66): no model, no revert, not a 小Pai action. It
 writes only a new forecast record and its project Current; plan revisions,
-planned tasks, baselines and commitments are never touched (I08, P58).
+planned tasks and baselines are never touched (I08, P58).
 """
 
 from dataclasses import dataclass

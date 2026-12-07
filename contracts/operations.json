@@ -129,8 +129,8 @@
       "ai_execution": "一次确认后",
       "event": "commitment.accepted",
       "stage": "S1",
-      "implementation": "implemented_local_slice",
-      "payload_schema": "payloads.schema.json"
+      "implementation": "retired_p253",
+      "note": "Retired by D853 (P253): internal commitments are no longer recorded; external agreements are external waits. The frozen v1.1 row stays as written; the decision record governs."
     },
     {
       "operation": "work.plan.propose",

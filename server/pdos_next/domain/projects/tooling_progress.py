@@ -29,8 +29,6 @@ from pdos_next.domain.projects.external_wait.models import (
 from pdos_next.domain.projects.models import ProjectTask
 from pdos_next.domain.projects.work import owner
 from pdos_next.domain.projects.work.models import (
-    WorkCommitmentCurrent,
-    WorkCommitmentVersion,
     WorkTaskCurrent,
     WorkTaskVersion,
 )
@@ -111,23 +109,6 @@ def _milestones(s, ctx, pid, project, names):
             .order_by(WorkTaskCurrent.created_at, WorkTaskCurrent.id)
         )
     )
-    promised = {
-        row.task_id: row.promised_at
-        for row in s.scalars(
-            select(WorkCommitmentVersion)
-            .join(
-                WorkCommitmentCurrent,
-                (WorkCommitmentCurrent.tenant_id == WorkCommitmentVersion.tenant_id)
-                & (WorkCommitmentCurrent.version_id == WorkCommitmentVersion.id),
-            )
-            .where(
-                WorkCommitmentCurrent.tenant_id == ctx.tenant_id,
-                WorkCommitmentCurrent.product_id == pid,
-                WorkCommitmentCurrent.project_id == project.id,
-            )
-        )
-    }
-
     def carried(row):
         # Only the rows shown are checked against their fixed digest and command group.
         body = owner.retained(s, ctx, pid, row).body
@@ -136,7 +117,8 @@ def _milestones(s, ctx, pid, project, names):
             "id": str(row.task_id),
             "state": row.state,
             "assignee": names(body.get("assignee_id")),
-            "promised_at": _iso(promised.get(row.task_id)),
+            # D853: the task's own due date (internal promises are gone).
+            "promised_at": body.get("due_at"),
             "submitted_at": (submission.get("time") or {}).get("actual_at"),
             "accepted_at": (review.get("time") or {}).get("actual_at")
             if review.get("decision") == "accepted"

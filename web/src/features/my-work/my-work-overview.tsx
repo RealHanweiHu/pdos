@@ -5,8 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ArrowRight, FileText } from "@phosphor-icons/react";
 import type { browserApi } from "@/lib/browser-api";
 import { readRunActivity, type ActivityRun } from "@/lib/portfolio-reads";
-import { commitmentRows, receivedRows, workKindNames, type WorkKind, type WorkRow } from "@/features/my-work/lib/my-work-items";
-import { usePersonalProjectWork } from "@/features/my-work/lib/personal-project-work";
+import { testStartRows, workKindNames, type WorkKind, type WorkRow } from "@/features/my-work/lib/my-work-items";
 import { boardPlacement, usePersonalBoards, type BoardPlacement, type PersonalBoards } from "@/features/my-work/lib/personal-boards";
 import { decisionTitle, runTitle, type RunDecision } from "@/features/my-work/lib/run-decisions";
 import { useMyWorkPromises } from "./my-work-promises";
@@ -24,19 +23,19 @@ export type ContinueItem = { id: string; title: string; meta: string; onOpen: ()
 
 const groupOf: Record<WorkKind, OverviewGroup> = {
   decide: "attention", receive: "attention", verify: "attention", external: "attention", risk: "attention",
-  task: "task", pai: "pai", commitment: "promise", received: "promise", test: "promise",
+  task: "task", pai: "pai", test: "promise",
 };
 /** Daily boards: what waits on my call, what is mine to do, and what I wait on from others. */
 export type Board = "decide" | "do" | "wait";
 export const boardOf: Record<WorkKind, Board> = {
   decide: "decide", pai: "decide",
-  receive: "do", task: "do", verify: "do", risk: "do", commitment: "do", test: "do",
-  external: "wait", received: "wait",
+  receive: "do", task: "do", verify: "do", risk: "do", test: "do",
+  external: "wait",
 };
 const boards: { key: Board; title: string; note: string; empty: string; group: OverviewGroup }[] = [
   { key: "decide", title: "要我拍板", note: "审批与小Pai 草案", empty: "暂无待拍板事项", group: "attention" },
-  { key: "do", title: "要我干活", note: "待开始、进行中与待验收", empty: "暂无待办任务", group: "task" },
-  { key: "wait", title: "等别人", note: "外部回复与对方承诺", empty: "暂无等待事项", group: "promise" },
+  { key: "do", title: "要我干活", note: "接收、验证、我的任务、风险与开测承诺", empty: "暂无待办任务", group: "task" },
+  { key: "wait", title: "等别人", note: "外部回复", empty: "暂无等待事项", group: "promise" },
 ];
 /** Rows per board, overdue and soonest first; rows without a date keep their order after them. */
 export function boardRows(rows: WorkRow[], placement?: BoardPlacement | null) {
@@ -116,7 +115,7 @@ export function MyWorkOverview({ name, rows, promises, continueItems = [], conti
   problems?: string[];
   /** What is mine to handle now (decide / receive / verify / tasks / 小Pai). */
   rows: WorkRow[];
-  /** 我答应的 and 答应我的. */
+  /** 我答应的开测 (D853: internal task commitments are gone). */
   promises: WorkRow[];
   continueItems?: ContinueItem[];
   now?: Date;
@@ -186,7 +185,7 @@ export function MyWorkOverview({ name, rows, promises, continueItems = [], conti
       <Stat pending={pending} label="要我验证" value={groupCount(of("verify").length, k => k.verify)} sub={dueText(of("verify"), "没有等你验证的事")} onPick={pick("attention")} />
       <Stat pending={pending} label="我的任务" value={groupCount(tasks.length, k => k.task + k.risk)} sub={tasks[0]?.title ?? "没有进行中的任务"} onPick={pick("task")} />
       <Stat pending={pending} label="等外部回复" value={groupCount(of("external").length, k => k.external)} sub={dueText(of("external"), "没有在等的外部回复")} onPick={pick("attention")} />
-      <Stat pending={pending} label="承诺" value={groupCount(promised.length, k => k.commitment + k.received + k.test)} sub={late ? `${late} 项已过承诺日` : dueText(promised, "没有在途的承诺")} onPick={pick("promise")} />
+      <Stat pending={pending} label="承诺" value={groupCount(promised.length, k => k.test)} sub={late ? `${late} 项已过承诺日` : dueText(promised, "没有在途的承诺")} onPick={pick("promise")} />
     </div>
 
     <Section title="本周" note={`${shortDate(days[0].day)} 至 ${shortDate(days[6].day)}`} more={onCalendar && { label: "打开日历", onClick: onCalendar }}>
@@ -214,7 +213,7 @@ export function MyWorkOverview({ name, rows, promises, continueItems = [], conti
       <Section title="承诺" more={onPick && promised.length > 3 ? { label: "全部", onClick: () => onPick("promise") } : undefined}>
         {promised.length ? <ul className={styles.cards}>
           {promised.slice(0, 4).map(row => <li key={row.id}><button type="button" className={styles.promise} onClick={() => onOpen(row)}>
-            <span className={styles.pill} data-kind={row.kind === "received" ? "theirs" : "mine"}>{row.kind === "received" ? "答应我" : "我答应"}</span>
+            <span className={styles.pill} data-kind="mine">我答应</span>
             <span className={styles.promiseText}>{row.party ? `${row.party.replace(/^我 → |→ 我$/, "").trim()} · ` : ""}{row.title}</span>
             <span className={styles.promiseDue} data-late={!!row.due && row.due < today || undefined}>{row.due ? shortDate(row.due) : "未定"}</span>
           </button></li>)}
@@ -262,8 +261,6 @@ export function MyWorkOverviewPanel({ api, session, reload, rows, decisionRuns, 
 }) {
   // Start the shared server boards read before sibling queue hooks so they reuse the same snapshot.
   const boards = usePersonalBoards(api, session.principal_id, reload);
-  const mine = usePersonalProjectWork(api, session.principal_id, reload, "commitments");
-  const theirs = usePersonalProjectWork(api, session.principal_id, reload, "received");
   const starts = useMyWorkPromises(api, session.principal_id, reload);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [waiting, setWaiting] = useState<{ key: string; runs: ActivityRun[]; error: string } | null>(null);
@@ -276,11 +273,11 @@ export function MyWorkOverviewPanel({ api, session, reload, rows, decisionRuns, 
     return () => { live = false; };
   }, [api, key, externalWaiting]);
   const paused = externalWaiting ? (waitingLoaded ? waitingRuns : null) : (waiting?.key === key ? waiting.runs : null);
-  const loading = mine.status === "loading" || theirs.status === "loading" || (starts.totalRecords === null && !starts.error) || !paused;
+  const loading = (starts.totalRecords === null && !starts.error) || !paused;
   const pausedError = externalWaiting ? (waitingError ?? "") : (waiting?.key === key ? waiting.error : "");
-  const failed = [mine.error, theirs.error, starts.error, pausedError].filter(Boolean);
+  const failed = [starts.error, pausedError].filter(Boolean);
   return <MyWorkOverview name={session.name} rows={[...rows, ...paiRows(decisionRuns, paused ?? [])]}
-    promises={[...commitmentRows(mine.items, starts.items), ...receivedRows(theirs.items)]}
+    promises={testStartRows(starts.items)}
     pending={pending || loading} problems={[...(problems ?? []), ...failed, ...(boards.error ? [boards.error] : [])]}
     totals={boards.status === "failed" ? undefined : boards.page}
     onAdvancedToggle={open => { if (open) setAdvancedOpen(true); }}

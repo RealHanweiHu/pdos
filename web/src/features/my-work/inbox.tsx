@@ -500,7 +500,7 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
       search: [row.title, row.project_name, describeReminder(row), reminderDeadline(row), row.recipient_name].join(" "),
       detail: <>
         <p className={styles.lead}>{describeReminder(row)}</p>
-        <p>{external ? "你负责跟进这项外部等待，下次内部检查时间" : row.kind === "commitment" ? "你承诺向" + (row.recipient_name ?? "接收人") + "交付，承诺时间" : "你负责这项任务，登记的截止日期"}：{reminderDeadline(row)}</p>
+        <p>{external ? "你负责跟进这项外部等待，下次内部检查时间" : "你负责这项任务，登记的截止日期"}：{reminderDeadline(row)}</p>
         <p className={styles.caption}>任务提前一个工作日提醒，按周一至周五估算，未扣节假日与停线。</p>
       </>,
       openLabel: external ? "查看外部等待" : "查看任务", href: reminderHref(row),

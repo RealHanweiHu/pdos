@@ -1521,51 +1521,6 @@
       "title": "SelectedSource",
       "type": "object"
     },
-    "project_current_Commitment": {
-      "additionalProperties": false,
-      "properties": {
-        "reference": {
-          "$ref": "#/$defs/project_current_Link"
-        },
-        "task_id": {
-          "title": "Task Id",
-          "type": "string"
-        },
-        "promisor_id": {
-          "title": "Promisor Id",
-          "type": "string"
-        },
-        "recipient_id": {
-          "title": "Recipient Id",
-          "type": "string"
-        },
-        "promised_at": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Promised At"
-        },
-        "fulfilled": {
-          "title": "Fulfilled",
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "reference",
-        "task_id",
-        "promisor_id",
-        "recipient_id",
-        "fulfilled"
-      ],
-      "title": "Commitment",
-      "type": "object"
-    },
     "project_current_Gate": {
       "additionalProperties": false,
       "properties": {
@@ -2180,18 +2135,6 @@
           "title": "Open Items Has More",
           "type": "boolean"
         },
-        "commitments": {
-          "items": {
-            "$ref": "#/$defs/project_current_Commitment"
-          },
-          "title": "Commitments",
-          "type": "array"
-        },
-        "commitments_has_more": {
-          "default": false,
-          "title": "Commitments Has More",
-          "type": "boolean"
-        },
         "references": {
           "items": {
             "$ref": "#/$defs/project_current_Link"
@@ -2326,18 +2269,6 @@
         },
         "plan": {
           "$ref": "#/$defs/project_current_TaskPlan"
-        },
-        "commitments": {
-          "items": {
-            "$ref": "#/$defs/project_current_TaskCommitment"
-          },
-          "title": "Commitments",
-          "type": "array"
-        },
-        "commitments_has_more": {
-          "default": false,
-          "title": "Commitments Has More",
-          "type": "boolean"
         }
       },
       "required": [
@@ -2347,51 +2278,6 @@
         "record_status"
       ],
       "title": "Task",
-      "type": "object"
-    },
-    "project_current_TaskCommitment": {
-      "additionalProperties": false,
-      "properties": {
-        "reference": {
-          "$ref": "#/$defs/project_current_Reference"
-        },
-        "series_id": {
-          "title": "Series Id",
-          "type": "string"
-        },
-        "task_revision": {
-          "title": "Task Revision",
-          "type": "integer"
-        },
-        "promisor_id": {
-          "title": "Promisor Id",
-          "type": "string"
-        },
-        "recipient_id": {
-          "title": "Recipient Id",
-          "type": "string"
-        },
-        "promised_at": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Promised At"
-        }
-      },
-      "required": [
-        "reference",
-        "series_id",
-        "task_revision",
-        "promisor_id",
-        "recipient_id"
-      ],
-      "title": "TaskCommitment",
       "type": "object"
     },
     "project_current_TaskPlan": {

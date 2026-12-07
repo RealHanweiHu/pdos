@@ -36,10 +36,9 @@ export type ProjectOverview = {
   project: { id: string; revision: number; name: string; status: string; visibility: string; owner: Person; product: { id: string; name: string } };
   stage: { available: boolean; reason: string | null; template?: { id: string; name: string } | null; stages: { key?: string; name: string; status: "passed" | "current" | "upcoming" }[]; current?: { key: string; name: string } | null; completed?: boolean };
   health: (Health & { basis: { gate_state: string; conditions: { key: string; label: string; state: string }[]; overdue_tasks: string[]; review_pending: boolean; stage_adopted: boolean } }) | Unavailable;
-  next_node: { name: string | null; times: { task_key: string | null; baseline: string | null; forecast: { earliest: string | null; latest: string | null } | null; commitments: { id: string; promised_at: string | null; fulfilled: boolean; promisor: Person | null; recipient: Person | null }[]; actual: string | null }; slip: Slip; exit_conditions: ExitCondition[]; exit_outcomes: ExitOutcomes } | Unavailable;
+  next_node: { name: string | null; times: { task_key: string | null; baseline: string | null; forecast: { earliest: string | null; latest: string | null } | null; actual: string | null }; slip: Slip; exit_conditions: ExitCondition[]; exit_outcomes: ExitOutcomes } | Unavailable;
   actions: { available: boolean; items: OverviewAction[]; partial_reasons: string[] };
   next_build: { available: true; build: { id: string; name: string; type: string; purpose: string; planned_quantity: string; unit: string; planned_start: string | null; planned_end: string | null; verification_objectives: string; source_status: string; engineering_configuration: { name: string; revision: number }; manufacturing_configuration: { name: string; revision: number } } | null; not_started: number; unavailable_count: number } | Unavailable;
-  key_commitments: { id: string; title: string; promisor: Person | null; recipient: Person | null; promised_at: string | null; for_gate: boolean; overdue: boolean }[];
   risks: {
     risks: { id: string; title: string; responsible: Person | null; due_date: string | null; state: string }[];
     issues: { id: string; title: string; status: string; risk: string | null; risk_label: string; owner: Person | null }[] | Unavailable;
@@ -73,7 +72,7 @@ export type CockpitRow = {
   stage: { adopted: boolean; stages: { name: string; status: "passed" | "current" | "upcoming" }[]; current: string | null; completed: boolean };
   health: Health;
   metrics?: { open_issues: number; cost_delta: string | null; currency: string | null };
-  next_node: { name: string | null; delay_days?: number | null; times: { baseline: string | null; forecast: string | null; commitments: { promised_at: string | null; fulfilled: boolean }[]; actual: string | null }; slip: Slip };
+  next_node: { name: string | null; delay_days?: number | null; times: { baseline: string | null; forecast: string | null; actual: string | null }; slip: Slip };
   exit_conditions: ExitCondition[];
   exit_outcomes: ExitOutcomes;
   latest_update: { first_sentence: string | null; actor: Person; created_at: string } | null;

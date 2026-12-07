@@ -23,9 +23,9 @@ from pdos_next.domain.projects.models import PlanRevision, ProjectTask
 from pdos_next.domain.projects.work import g0_sources
 from pdos_next.domain.projects.work.constants import OPERATIONS
 from pdos_next.domain.projects.work.models import (
-    WorkCommitmentCurrent, WorkCommitmentVersion, WorkTaskCurrent, WorkTaskVersion,
+    WorkTaskCurrent, WorkTaskVersion,
 )
-from pdos_next.domain.projects.work.schemas import CommitmentSnapshot, TaskSnapshot
+from pdos_next.domain.projects.work.schemas import TaskSnapshot
 from pdos_next.agent.enterprise_search.safety import safe_originals
 from pdos_next.errors import DomainError
 from pdos_next.core.schema_base import StrictModel
@@ -59,15 +59,6 @@ class TaskPlan(StrictModel):
     unknown_reasons: list[str] = Field(default_factory=list)
 
 
-class TaskCommitment(StrictModel):
-    reference: Reference
-    series_id: str
-    task_revision: int
-    promisor_id: str
-    recipient_id: str
-    promised_at: str | None = None
-
-
 class Task(StrictModel):
     reference: Reference
     task_id: str
@@ -76,8 +67,6 @@ class Task(StrictModel):
     assignee_id: str | None = None
     assignee_name: str | None = None
     plan: TaskPlan = Field(default_factory=TaskPlan)
-    commitments: list[TaskCommitment] = Field(default_factory=list)
-    commitments_has_more: bool = False
 
 
 def _same(left, right, fields):
@@ -104,18 +93,6 @@ def task_query(ctx, project):
                      current.product_id == project.product_id, current.project_id == project.id)
             .order_by(*task_order(current)).limit(LIMIT + 1)
             .prefix_with("/* project_work_task_heads */"))
-
-
-def commitment_query(ctx, project, identities):
-    current, version = WorkCommitmentCurrent, WorkCommitmentVersion
-    return (select(version, current).select_from(current).join(version, and_(
-        _same(current, version, (*BINDING, "task_id", "promisor_id", "recipient_id",
-                                "series_id", "revision")), current.version_id == version.id,
-    )).where(current.tenant_id == ctx.tenant_id, current.category_id == ctx.category_id,
-             current.product_id == project.product_id, current.project_id == project.id,
-             current.task_id.in_(identities))
-            .order_by(current.task_id, current.series_id).limit(LIMIT + 1)
-            .prefix_with("/* project_work_commitment_heads */"))
 
 
 def _integrity(condition):
@@ -307,28 +284,12 @@ def collect(session, ctx, project, *, link):
         "tasks": {"items": [{"task_id": str(row[0].task_id),
                               "version_id": str(row[0].id), "revision": row[0].revision}
                              for row in rows], "has_more": has_more},
-        "task_commitments": {"items": [], "has_more": False},
     }
     if not rows:
         return [], has_more, [], [], False, {"internal"}, missing, metadata_snapshot
     versions = [row[0] for row in rows]
-    promises = session.execute(commitment_query(
-        ctx, project, [row.task_id for row in versions],
-    )).all()
-    promises_more, promises = len(promises) > LIMIT, promises[:LIMIT]
-    metadata_snapshot["task_commitments"] = {
-        "items": [{"task_id": str(row.task_id), "version_id": str(row.id),
-                   "revision": row.revision, "series_id": str(row.series_id),
-                   "promisor_id": str(row.promisor_id), "recipient_id": str(row.recipient_id)}
-                  for row, _pointer in promises], "has_more": promises_more,
-    }
-    all_versions = [*versions, *(row[0] for row in promises)]
-    groups = _groups(session, ctx, project, all_versions)
-    sources = _sources(session, ctx, project, all_versions)
-    by_task = defaultdict(list)
-    for commitment, pointer in promises:
-        _integrity(_scope(ctx, project, commitment) and _scope(ctx, project, pointer))
-        by_task[commitment.task_id].append(commitment)
+    groups = _groups(session, ctx, project, versions)
+    sources = _sources(session, ctx, project, versions)
     tasks, refs, proof, private, categories = [], [], [], False, {"internal"}
 
     def retained(row):
@@ -357,8 +318,7 @@ def collect(session, ctx, project, *, link):
         task = Task(reference=ref, task_id=str(row.task_id), title=snapshot.title,
                     record_status=row.state,
                     assignee_id=str(snapshot.assignee_id) if snapshot.assignee_id else None,
-                    assignee_name=assignee_name if assignee_id == snapshot.assignee_id else None,
-                    commitments_has_more=promises_more)
+                    assignee_name=assignee_name if assignee_id == snapshot.assignee_id else None)
         refs.append(ref)
         if row.source_basis.get("g0_open_item"):
             refs.append(link("project_open_item", row.source_basis["g0_open_item"]["id"]))
@@ -381,26 +341,6 @@ def collect(session, ctx, project, *, link):
                     unknown_reasons=list(planned.forecast.get("unknown_reasons", [])),
                 )
                 refs.extend([task.plan.task_reference, task.plan.plan_reference])
-        for promise in by_task[row.task_id]:
-            if not retained(promise):
-                continue
-            value = CommitmentSnapshot.model_validate(promise.body)
-            _integrity((value.task_id, value.revision, value.task_revision, value.promisor_id,
-                        value.recipient_id) == (promise.task_id, promise.revision,
-                                               promise.task_revision, promise.promisor_id,
-                                               promise.recipient_id))
-            promise_ref = link("work_commitment", promise.id, promise.revision, promise.receipt_id)
-            refs.append(promise_ref)
-            if promise.source_basis.get("g0_open_item"):
-                refs.append(link("project_open_item", promise.source_basis["g0_open_item"]["id"]))
-            task.commitments.append(TaskCommitment(
-                reference=promise_ref, series_id=str(promise.series_id),
-                task_revision=value.task_revision,
-                promisor_id=str(value.promisor_id), recipient_id=str(value.recipient_id),
-                promised_at=value.promised_at.isoformat() if value.promised_at else None,
-            ))
         tasks.append(task)
-    if promises_more:
-        missing.add("task_commitments_truncated")
     refs = [ref.model_dump(mode="json") if isinstance(ref, Reference) else ref for ref in refs]
     return tasks, has_more, refs, proof, private, categories, missing, metadata_snapshot

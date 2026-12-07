@@ -18,7 +18,7 @@ from pydantic import (
 
 from pdos_next.schemas.verification.contracts import SourceRef
 
-from .constants import ACCEPT, ASSIGN, COMMIT, CREATE, REVIEW, REVISE, START, STATUS, SUBMIT
+from .constants import ACCEPT, ASSIGN, CREATE, REVIEW, REVISE, START, STATUS, SUBMIT
 
 Text = Annotated[str, Field(min_length=1, max_length=4000)]
 Key = Annotated[str, Field(min_length=1, max_length=120)]
@@ -236,35 +236,8 @@ class ClockFields(DTO):
         return value
 
 
-class PromiseOnAccept(ClockFields):
-    promised_at: AwareDatetime
-
-
 class TaskAcceptPayload(ConfirmedPayload):
     task: VersionRef
-    promise: PromiseOnAccept | None = None
-
-    @model_serializer(mode="wrap")
-    def serialize(self, handler):
-        result = handler(self)
-        if self.promise is None:
-            result.pop("promise", None)
-        return result
-
-
-class CommitmentAcceptPayload(ConfirmedPayload, ClockFields):
-    task: VersionRef
-    recipient_id: UUID
-    outcome_keys: tuple[Key, ...] = Field(min_length=1)
-    promised_at: AwareDatetime | None
-    replaces: VersionRef | None = None
-
-    @field_validator("outcome_keys")
-    @classmethod
-    def distinct(cls, values):
-        if len(set(values)) != len(values):
-            raise ValueError("Commitment outcome identities cannot repeat")
-        return values
 
 
 class TaskStartPayload(ConfirmedPayload, ClockFields):
@@ -347,7 +320,6 @@ PAYLOADS = {
     CREATE: TaskCreatePayload,
     ASSIGN: TaskAssignPayload,
     ACCEPT: TaskAcceptPayload,
-    COMMIT: CommitmentAcceptPayload,
     START: TaskStartPayload,
     SUBMIT: TaskSubmitPayload,
     REVIEW: TaskReviewPayload,
@@ -436,18 +408,6 @@ class TaskSnapshot(DTO):
         if (self.state == "cancelled") != (self.cancellation is not None):
             raise ValueError("Cancelled work requires its named cancellation fact")
         return self
-
-
-class CommitmentSnapshot(ClockFields):
-    revision: int = Field(ge=1)
-    task_id: UUID
-    task_revision: int = Field(ge=1)
-    promisor_id: UUID
-    recipient_id: UUID
-    outcome_keys: tuple[Key, ...]
-    promised_at: AwareDatetime | None
-    replaces: VersionRef | None = None
-    recorded_at: AwareDatetime
 
 
 class StatusPlan(DTO):

@@ -81,7 +81,7 @@ function MilestoneRow({ row, now }: { row: ToolingMilestone; now: Date }) {
   const actual = task?.accepted_at ? `${formatDay(task.accepted_at, { now })} 验收` : task?.submitted_at ? `${formatDay(task.submitted_at, { now })} 已提交` : "—";
   return <tr>
     <td>{row.title}<small>{[row.stage_name ?? null, row.key ? null : "手建任务"].filter(Boolean).join(" · ") || "计划任务"}</small></td>
-    <td>{row.planned_finish ? formatDay(row.planned_finish, { now }) : "未排期"}{task?.promised_at && <small>执行人承诺 {formatDay(task.promised_at, { now })}</small>}</td>
+    <td>{row.planned_finish ? formatDay(row.planned_finish, { now }) : "未排期"}{task?.promised_at && <small>截止 {formatDay(task.promised_at, { now })}</small>}</td>
     <td>{task ? personName(task.assignee) : "—"}</td>
     <td>{task ? taskStates[task.state] ?? task.state : "尚未建任务"}</td>
     <td>{actual}</td>

@@ -269,7 +269,7 @@ def test_g0_native_task_lifecycle_preserves_private_sources_and_open_risk(work, 
     final = view()
     risk = next(x for x in final["g0_open_items"] if x["id"] == item["id"])
     assert risk["task"] == dict(id=tid, revision=6, state="completed") and risk["kind"] == "risk"
-    assert len(final["tasks"]) == 1 and not final["commitments"]
+    assert len(final["tasks"]) == 1 and "commitments" not in final
     with Session(work.admin) as s:
         original = s.get(ProjectOpenItem, UUID(item["id"]))
         assert original.status == "open" and str(original.g0_decision_id) == item["decision_id"]

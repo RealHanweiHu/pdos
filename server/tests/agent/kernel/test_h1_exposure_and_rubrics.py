@@ -44,7 +44,7 @@ def _draft_skill_operations() -> dict[str, frozenset[str]]:
 
 def test_d780_human_only_stays_in_domain_catalog_and_out_of_agent_space():
     registry = default_registry()
-    assert len(HUMAN_ONLY) == 29  # +2 P253 step 3: internal commitment commands
+    assert len(HUMAN_ONLY) == 27
 
     main_disclosable = {item["name"] for item in registry.definitions("main")}
     all_catalog = {spec.name for spec in registry.specs(include_human_only=True)}

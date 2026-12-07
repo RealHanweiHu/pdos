@@ -9,7 +9,6 @@ DingTalk or follow-up-action Run, or a T2 / unlisted operation (Run facts the da
 not let a test rewrite, checked on ``eligible`` directly).
 """
 
-from datetime import timedelta
 from types import SimpleNamespace
 from uuid import UUID, uuid4
 
@@ -24,7 +23,6 @@ from pdos_next.agent.domain_bindings import instructed_direct
 from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 from pdos_next.agent.kernel.bindings import execution_key
 from pdos_next.agent.session.models import AgentRun, AgentToolCall
-from pdos_next.core.models import now
 from pdos_next.core.safety import verify_test_target
 from pdos_next.domain.knowledge.scope_notes.models import ScopeNoteVersion
 from pdos_next.domain.projects.work.constants import ACCEPT, ASSIGN, START
@@ -128,22 +126,6 @@ def test_own_task_start_in_conversation_is_adopted_and_steps_back(work):
     assert flow.task(work, "accepted")
 
 
-def test_acceptance_with_a_promise_keeps_the_card(work):
-    """It would also write a commitment, which step_back does not take back."""
-    verify_test_target(work.setup.admin)
-    assigned = _assigned(work)
-    f = _run(work, ACCEPT)
-    promise = {
-        "promised_at": (now() + timedelta(days=2)).isoformat(),
-        "original_timezone": flow.TIMEZONE, "calendar_id": None,
-    }
-    kept = _prepare(work, f, ACCEPT, flow.payload(
-        work, task=assigned, reason="我来接，周五前交", promise=promise,
-    ))
-    assert kept["state"] == "candidate" and kept["requires_human"] is True
-    assert flow.task(work, "assigned")
-
-
 def test_card_is_kept_after_outside_content_was_read(work):
     verify_test_target(work.setup.admin)
     assigned = _assigned(work)
@@ -219,7 +201,6 @@ def test_run_facts_outside_the_requesters_own_conversation_keep_the_card(facts):
 
 @pytest.mark.parametrize("spec", [
     SimpleNamespace(name="work.baseline.approve", tier="T2", prepare_only=False),
-    SimpleNamespace(name="work.commitment.accept", tier="T1", prepare_only=False),
     SimpleNamespace(name="work.task.submit", tier="T1", prepare_only=False),
     SimpleNamespace(name="scope_note.save", tier="T1", prepare_only=True),
 ])

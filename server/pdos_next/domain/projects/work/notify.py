@@ -14,7 +14,7 @@ from pdos_next.domain.my_work.notifications import agent_mentions
 from pdos_next.domain.my_work.notifications import service as notifications
 from pdos_next.domain.projects.team import handover
 
-from .constants import ACCEPT, ASSIGN, COMMIT, CREATE, REVIEW, REVISE, START, STATUS, SUBMIT
+from .constants import ACCEPT, ASSIGN, CREATE, REVIEW, REVISE, START, STATUS, SUBMIT
 
 TASK_REASONS = {
     ASSIGN: "task.assigned",
@@ -206,20 +206,6 @@ def after_task(s, ctx, operation, row):
         handover.settle(s, ctx, project_id)
 
 
-def after_commitment(s, ctx, row):
-    notifications.emit(
-        s,
-        ctx,
-        row.recipient_id,
-        "follow",
-        "commitment.accepted",
-        project_id=row.project_id,
-        kind="work_task",
-        subject_id=row.task_id,
-        latest={"promised_at": row.promised_at.isoformat() if row.promised_at else None},
-    )
-
-
 def after_status(s, ctx, row):
     """Members follow a project's status updates by default (§8)."""
     from pdos_next.domain.projects.team.models import ProjectMember
@@ -246,9 +232,7 @@ def after_status(s, ctx, row):
 
 
 def after(s, ctx, operation, row):
-    if operation == COMMIT:
-        after_commitment(s, ctx, row)
-    elif operation == STATUS:
+    if operation == STATUS:
         after_status(s, ctx, row)
     else:
         after_task(s, ctx, operation, row)

@@ -33,6 +33,16 @@ for entry in data["items"]:
     if entry["operation"] in PAYLOADS:
         entry["implementation"] = "implemented_local_slice"
         entry["payload_schema"] = "payloads.schema.json"
+    elif entry["operation"] == "work.commitment.accept":
+        # D853 (P253): retired; external agreements are recorded on external waits.
+        entry["implementation"] = "retired_p253"
+        entry.pop("payload_schema", None)
+        entry.pop("api_binding", None)
+        entry["note"] = (
+            "Retired by D853 (P253): internal commitments are no longer recorded; external "
+            "agreements are external waits. The frozen v1.1 row stays as written; the "
+            "decision record governs."
+        )
     elif entry["operation"] == "project.create":
         entry["implementation"] = "g0_atomic_materialization_only"
         entry.pop("payload_schema", None)

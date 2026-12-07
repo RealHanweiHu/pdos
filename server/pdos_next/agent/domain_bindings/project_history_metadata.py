@@ -14,7 +14,6 @@ def statement(identities):
     from pdos_next.domain.projects.models import Project
     from pdos_next.domain.projects.work.models import (
         ProjectStatusUpdate,
-        WorkCommitmentCurrent,
         WorkTaskCurrent,
     )
 
@@ -47,21 +46,6 @@ def statement(identities):
     members(WorkTaskCurrent, "tasks", (
         ("task_id", WorkTaskCurrent.task_id), ("version_id", WorkTaskCurrent.version_id),
         ("revision", WorkTaskCurrent.revision)), task_order(WorkTaskCurrent), LIMIT + 1)
-    task_scope = select(WorkTaskCurrent.task_id, func.row_number().over(
-        partition_by=WorkTaskCurrent.project_id,
-        order_by=task_order(WorkTaskCurrent)).label("position")).join(projects, (
-            WorkTaskCurrent.project_id == projects.c.id)
-            & (WorkTaskCurrent.tenant_id == projects.c.tenant_id)
-            & (WorkTaskCurrent.category_id == projects.c.category_id)
-            & (WorkTaskCurrent.product_id == projects.c.product_id)).subquery()
-    members(WorkCommitmentCurrent, "task_commitments", (
-        ("task_id", WorkCommitmentCurrent.task_id), ("series_id", WorkCommitmentCurrent.series_id),
-        ("promisor_id", WorkCommitmentCurrent.promisor_id),
-        ("recipient_id", WorkCommitmentCurrent.recipient_id),
-        ("version_id", WorkCommitmentCurrent.version_id),
-        ("revision", WorkCommitmentCurrent.revision)),
-        (WorkCommitmentCurrent.task_id, WorkCommitmentCurrent.series_id), LIMIT + 1,
-        task_ids=select(task_scope.c.task_id).where(task_scope.c.position <= LIMIT))
     members(ProjectStatusUpdate, "named_status", (
         ("id", ProjectStatusUpdate.id), ("revision", ProjectStatusUpdate.revision)),
         (ProjectStatusUpdate.created_at.desc(), ProjectStatusUpdate.id.desc()), 1)
@@ -97,8 +81,11 @@ def states(session, contexts):
                       for key in ("project_revision", "current_plan_id"))
         task_scope_changed = False
         for key in ("tasks", "task_commitments"):
-            if key == "task_commitments" and task_scope_changed:
-                continue  # This fixed task set already differs from today's bounded set.
+            if key == "task_commitments" and (task_scope_changed or key not in expected):
+                # Either the fixed task set already differs from today's bounded set, or the
+                # snapshot is newer than D853 and has no promise pointers. An older snapshot that
+                # listed promises now reads "updated": the promises are no longer current.
+                continue
             members = [item for _position, item in sorted(actual["members"].get(key, []))]
             different = (members[:LIMIT] != expected[key]["items"]
                          or (len(members) > LIMIT) != expected[key]["has_more"])

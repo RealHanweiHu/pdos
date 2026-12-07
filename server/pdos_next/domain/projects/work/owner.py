@@ -15,9 +15,9 @@ from pdos_next.domain.change.implementation_owner import common_group, common_gr
 from pdos_next.domain.projects.models import Project
 
 from .constants import OPERATIONS
-from .models import WorkCommitmentCurrent, WorkCommitmentVersion, WorkTaskCurrent, WorkTaskVersion
+from .models import WorkTaskCurrent, WorkTaskVersion
 from .rules import require
-from .schemas import CommitmentSnapshot, TaskSnapshot
+from .schemas import TaskSnapshot
 
 
 def handover_lane(s, ctx, payload):
@@ -200,23 +200,6 @@ def task(s, ctx, pid, task_id, *, revision=None, lock=False, fixed=False):
         "任务快照与固定记录不一致。",
         "INTEGRITY_MISMATCH",
     )
-    return row, snapshot, pointer
-
-
-def commitment(s, ctx, pid, task_id, actor_id, recipient_id, *, lock=False):
-    query = select(WorkCommitmentCurrent).where(
-        WorkCommitmentCurrent.tenant_id == ctx.tenant_id,
-        WorkCommitmentCurrent.product_id == pid,
-        WorkCommitmentCurrent.task_id == task_id,
-        WorkCommitmentCurrent.promisor_id == actor_id,
-        WorkCommitmentCurrent.recipient_id == recipient_id,
-    )
-    pointer = s.scalar(query.with_for_update() if lock else query)
-    if pointer is None:
-        return None, None, None
-    row = retained(s, ctx, pid, s.get(WorkCommitmentVersion, pointer.version_id))
-    snapshot = CommitmentSnapshot.model_validate(row.body)
-    require(snapshot.revision == row.revision, "承诺快照与版本不一致。", "INTEGRITY_MISMATCH")
     return row, snapshot, pointer
 
 

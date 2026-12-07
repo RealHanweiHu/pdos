@@ -43,7 +43,7 @@ QUEUE_TITLES = {
     "verify": "待我验收",
     "external": "外部等待",
 }
-WORK_TITLES = {"tasks": "我的任务", "commitments": "我的承诺"}
+WORK_TITLES = {"tasks": "我的任务"}
 VISIBILITY = {"private": "私有", "category": "品类内", "audience": "指定受众"}
 
 
@@ -106,7 +106,7 @@ def _task_values(view, people):
 
 def project(s, ctx, product_id, project_id) -> ExportView:
     from pdos_next.domain.projects.risk.models import ProjectRiskFollowup
-    from pdos_next.domain.projects.work.models import WorkCommitmentVersion, WorkTaskVersion
+    from pdos_next.domain.projects.work.models import WorkTaskVersion
     from pdos_next.domain.projects.work.service import workspace
     from pdos_next.domain.projects.work.views import task_view
 
@@ -126,17 +126,6 @@ def project(s, ctx, product_id, project_id) -> ExportView:
             .order_by(WorkTaskVersion.task_id, WorkTaskVersion.revision)
         ):
             versions.setdefault(str(row.task_id), []).append(row)
-    commitment_rows = {
-        str(row.id): row
-        for row in s.scalars(
-            select(WorkCommitmentVersion).where(
-                WorkCommitmentVersion.tenant_id == ctx.tenant_id,
-                WorkCommitmentVersion.id.in_(
-                    [_uuid(c["id"]) for c in data["commitments"]] or [UUID(int=0)]
-                ),
-            )
-        )
-    }
     risk_ids = [
         _uuid(item["risk_followup"]["current"]["id"])
         for item in data["g0_open_items"]
@@ -157,13 +146,11 @@ def project(s, ctx, product_id, project_id) -> ExportView:
         ctx,
         actors=[
             *(v.actor_id for v in every),
-            *(r.actor_id for r in commitment_rows.values()),
             *(r.actor_id for r in risk_rows.values()),
             *(u["actor_id"] for u in data["updates"]),
         ],
         receipts=[
             *(v.receipt_id for v in every),
-            *(r.receipt_id for r in commitment_rows.values()),
             *(r.receipt_id for r in risk_rows.values()),
             *(u["receipt_id"] for u in data["updates"]),
         ],
@@ -211,23 +198,6 @@ def project(s, ctx, product_id, project_id) -> ExportView:
             )
         )
 
-    commitments = []
-    for value in data["commitments"]:
-        row = commitment_rows.get(value["id"])
-        commitments.append(
-            SheetRow(
-                {
-                    "task": value["task_id"],
-                    "promisor": _name(people, value["promisor_id"]),
-                    "recipient": _name(people, value["recipient_id"]),
-                    "outcomes": value["outcome_keys"],
-                    "promised_at": value["promised_at"],
-                    "status": "当前" if value["status"] == "current" else "已被取代",
-                    "recorded_at": value["recorded_at"],
-                },
-                ai_row=bool(row) and prov.ai(actor=row.actor_id, receipt=row.receipt_id),
-            )
-        )
     updates = [
         SheetRow(
             {
@@ -271,19 +241,6 @@ def project(s, ctx, product_id, project_id) -> ExportView:
                     Column("follow_summary", "跟进摘要", 36),
                 ),
                 tuple(risk_sheet),
-            ),
-            Sheet(
-                "承诺",
-                (
-                    Column("task", "任务编号", 38),
-                    Column("promisor", "承诺人", 12),
-                    Column("recipient", "接收人", 12),
-                    Column("outcomes", "承诺交付物", 24),
-                    Column("promised_at", "承诺日期", 24),
-                    Column("status", "状态", 10),
-                    Column("recorded_at", "记录时间", 24),
-                ),
-                tuple(commitments),
             ),
             Sheet(
                 "项目周报",
@@ -336,7 +293,7 @@ def my_work(s, ctx) -> ExportView:
     from pdos_next.domain.my_work import attention, project_work
     from pdos_next.domain.projects.external_wait.models import ExternalWaitVersion
     from pdos_next.domain.projects.risk.models import ProjectRiskFollowup
-    from pdos_next.domain.projects.work.models import WorkCommitmentVersion, WorkTaskVersion
+    from pdos_next.domain.projects.work.models import WorkTaskVersion
 
     queues, as_of = {}, None
     for queue in QUEUE_TITLES:
@@ -355,9 +312,6 @@ def my_work(s, ctx) -> ExportView:
                 versions[item["source"]["version_id"]] = item["kind"]
     for item in work["tasks"]:
         task_ids.add(_uuid(item["task"]["id"]))
-    for item in work["commitments"]:
-        task_ids.add(_uuid(item["task"]["id"]))
-        versions[item["commitment"]["id"]] = "commitment"
     writers = {}
     if task_ids:
         for row in s.scalars(
@@ -369,7 +323,6 @@ def my_work(s, ctx) -> ExportView:
         ):
             writers[("task", str(row.task_id))] = (row.actor_id, row.receipt_id)
     for model, kinds in (
-        (WorkCommitmentVersion, {"promise_review", "commitment"}),
         (ExternalWaitVersion, {"external_wait", "external_wait_transfer"}),
         (ProjectRiskFollowup, {"project_risk"}),
     ):
@@ -435,10 +388,7 @@ def my_work(s, ctx) -> ExportView:
     for queue, title in WORK_TITLES.items():
         rows = []
         for item in work[queue]:
-            commitment = item.get("commitment") or {}
             ai = drafted(("task", item["task"]["id"]))
-            if queue == "commitments":
-                ai = drafted(("version", commitment["id"]), subject=commitment["id"])
             rows.append(
                 SheetRow(
                     {
@@ -446,12 +396,7 @@ def my_work(s, ctx) -> ExportView:
                         "state": TASK_STATES.get(item["task"]["state"], item["task"]["state"]),
                         "assignee": (item.get("assignee") or {}).get("name"),
                         "recipient": (item.get("recipient") or {}).get("name"),
-                        "promised_at": commitment.get("promised_at"),
-                        "timing": {
-                            "overdue": "已过承诺日期",
-                            "pending": "未到承诺日期",
-                            "unknown": "未定日期",
-                        }.get(item.get("timing")),
+                        "due_at": item["task"].get("due_at"),
                         **{
                             k: (item.get(k) or {}).get("name")
                             for k in ("category", "product", "project")
@@ -471,8 +416,7 @@ def my_work(s, ctx) -> ExportView:
             Column("project", "项目", 18),
             Column("recorded_at", "记录时间", 24),
         ]
-        if queue == "commitments":
-            columns[4:4] = [Column("promised_at", "承诺日期", 24), Column("timing", "日期状态", 14)]
+        columns[4:4] = [Column("due_at", "截止日期", 24)]
         sheets.append(Sheet(title, tuple(columns), tuple(rows)))
     return ExportView(
         view="my_work",

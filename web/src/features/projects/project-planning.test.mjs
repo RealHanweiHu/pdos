@@ -256,21 +256,21 @@ test("new NPI duration sources enter the exact read set and conflicting versions
   assert.throws(()=>planSourceReads(basis,[{artifact_id:identity,expected_revision:1}]),/不同版本/);
   assert.throws(()=>planSourceReads({tasks:{report:{sources:[{kind:"artifact",id:identity,revision:0}]}}},[]));
 });
-test("the plan timeline groups tasks by stage, keeps the gate's four times as separate marks and never draws a reversed bar", () => {
+test("the plan timeline groups tasks by stage, keeps the gate's three times as separate marks and never draws a reversed bar", () => {
   const { PlanTimeline } = load(path.join(directory, "plan/plan-timeline.tsx"));
   const task = (key, stage, start, finish) => ({ key, title: `任务 ${key}`, discipline: "engineering", depends_on: [], duration_min_minutes: 60, duration_max_minutes: 120, estimate_source: null, stage_keys: stage ? [stage] : [], earliest_start: start, earliest_finish: finish, latest_start: start, latest_finish: finish, calendar_ref: {}, unknown_reasons: [], blocked_by: [] });
   const value = { tasks: [task("a", "evt", "2030-01-02T01:00:00Z", "2030-01-09T09:00:00Z"), task("b", "dvt", "2030-01-20T01:00:00Z", "2030-01-10T09:00:00Z"), task("c", null, null, null)] };
-  const governance = { stages: [{ key: "evt", name: "工程验证" }, { key: "dvt", name: "设计验证" }], next_gate_name: "G2", timeline: { task_key: "a", baseline: { latest_finish: "2030-01-08T09:00:00Z" }, forecast: { latest_finish: "2030-01-09T09:00:00Z" }, commitments: [{ promised_at: "2030-01-10T09:00:00Z", fulfilled: false }, { promised_at: null, fulfilled: false }], actual: null } };
+  const governance = { stages: [{ key: "evt", name: "工程验证" }, { key: "dvt", name: "设计验证" }], next_gate_name: "G2", timeline: { task_key: "a", baseline: { latest_finish: "2030-01-10T09:00:00Z" }, forecast: { latest_finish: "2030-01-09T09:00:00Z" }, actual: null } };
   const lanesOf = element => elements(element, e => Array.isArray(e.props?.lanes))[0].props.lanes;
   const lanes = lanesOf(PlanTimeline({ value, governance }));
   assert.deepEqual(lanes.map(lane => lane.label), ["门禁 · G2", "工程验证", "设计验证", "未分阶段"]);
-  assert.deepEqual(lanes[0].items.map(item => [item.title, item.tone]), [["基线", "neutral"], ["预测", "info"], ["承诺", "primary"]]);
+  assert.deepEqual(lanes[0].items.map(item => [item.title, item.tone]), [["基线", "neutral"], ["预测", "info"]]);
   assert.equal(lanes[1].items[0].tone, "primary"); assert.equal(lanes[1].items[0].end, "2030-01-09T09:00:00Z");
   assert.equal(lanes[2].items[0].start, null); assert.equal(lanes[2].items[0].end, null);
-  // A stage task forecast past the gate's open commitment turns warning and says by how much; the gate task keeps its own tone.
+  // A stage task forecast past the gate's baseline turns warning and says by how much (D853: no promise to compare); the gate task keeps its own tone.
   const late = lanesOf(PlanTimeline({ value: { tasks: [...value.tasks, task("d", "evt", "2030-01-05T01:00:00Z", "2030-01-13T09:00:00Z")] }, governance: { ...governance, current_stage: { key: "evt", name: "工程验证" } } }));
   const lateItem = late[1].items.find(item => item.id === "d");
-  assert.equal(lateItem.tone, "warning"); assert.match(lateItem.meta, /晚于门禁承诺 3 天/);
+  assert.equal(lateItem.tone, "warning"); assert.match(lateItem.meta, /晚于门禁基线 3 天/);
   assert.equal(late[1].items.find(item => item.id === "a").tone, "primary");
   const unestimated = lanesOf(PlanTimeline({ value: { tasks: [{ ...task("e", null, "2030-01-02T01:00:00Z", "2030-01-03T09:00:00Z"), duration_max_minutes: null }] } }))[0].items[0];
   assert.equal(unestimated.tone, "neutral"); assert.equal(unestimated.meta, "排期信息不全");
@@ -278,18 +278,18 @@ test("the plan timeline groups tasks by stage, keeps the gate's four times as se
   assert.match(renderToStaticMarkup(empty), /还没有带日期的计划任务/);
 });
 
-test("the adopted plan opens on the timeline, flags late and unestimated tasks and keeps the gate's four times in separate cells", () => {
+test("the adopted plan opens on the timeline, flags late and unestimated tasks and keeps the gate's three times in separate cells", () => {
   const { PlanBoard } = load(path.join(directory, "plan/plan-board.tsx"));
   const task = (key, finish, extra = {}) => ({ key, title: `任务 ${key}`, discipline: "engineering", depends_on: [], duration_min_minutes: 60, duration_max_minutes: 120, estimate_source: null, stage_keys: ["evt"], earliest_start: "2030-01-02T01:00:00Z", earliest_finish: finish, latest_start: "2030-01-02T01:00:00Z", latest_finish: finish, calendar_ref: {}, unknown_reasons: [], blocked_by: [], ...extra });
   const value = { calendar_ref: { timezone: "Asia/Shanghai" }, warnings: [], tasks: [task("a", "2030-01-09T09:00:00Z"), task("b", "2030-01-20T09:00:00Z"), task("c", "2030-01-05T09:00:00Z", { duration_max_minutes: null })] };
-  const governance = { stages: [{ key: "evt", name: "工程验证" }], current_stage: { key: "evt", name: "工程验证" }, next_gate_name: "G2", timeline: { task_key: "a", baseline: null, forecast: { latest_finish: "2030-01-09T09:00:00Z" }, commitments: [{ promised_at: "2030-01-10T09:00:00Z", fulfilled: false }], actual: null } };
+  const governance = { stages: [{ key: "evt", name: "工程验证" }], current_stage: { key: "evt", name: "工程验证" }, next_gate_name: "G2", timeline: { task_key: "a", baseline: { latest_finish: "2030-01-10T09:00:00Z" }, forecast: { latest_finish: "2030-01-09T09:00:00Z" }, actual: null } };
   const html = renderToStaticMarkup(React.createElement(PlanBoard, { value, governance }));
   assert.match(html, /aria-pressed="true"[^>]*>时间线</); assert.match(html, /aria-label="计划时间线"/);
   assert.match(html, /1 项晚于门禁/); assert.match(html, /排期信息不全 1 项/);
   const cells = [...html.matchAll(/<span>(基线|预测|承诺|实际)<\/span><p>([^<]*)/g)].map(match => [match[1], match[2]]);
-  assert.deepEqual(cells, [["基线", "未知"], ["预测", "2030/1/9"], ["承诺", "2030/1/10"], ["实际", "未知"]]);
-  const none = renderToStaticMarkup(React.createElement(PlanBoard, { value, governance: { ...governance, timeline: { ...governance.timeline, commitments: [] } } }));
-  assert.match(none, /<span>承诺<\/span><p>暂无/); assert.doesNotMatch(none, /晚于门禁/);
+  assert.deepEqual(cells, [["基线", "2030/1/10"], ["预测", "2030/1/9"], ["实际", "未知"]]);
+  const none = renderToStaticMarkup(React.createElement(PlanBoard, { value, governance: { ...governance, timeline: { ...governance.timeline, baseline: null } } }));
+  assert.match(none, /<span>基线<\/span><p>未知/); assert.doesNotMatch(none, /晚于门禁|<span>承诺</);
 });
 
 test("1-click category standard NPI plan adoption works deterministically even when AI generation failed", async () => {

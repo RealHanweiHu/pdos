@@ -58,7 +58,8 @@ class EventTrigger(DTO):
 
 
 class RelativeTrigger(DTO):
-    source_kind: Literal["plan_task", "commitment"]
+    # D853: internal commitments are gone; only plan-task clocks remain.
+    source_kind: Literal["plan_task"]
     project_id: UUID
     task_id: UUID
     clock: Literal[
@@ -71,12 +72,7 @@ class RelativeTrigger(DTO):
 
     @model_validator(mode="after")
     def valid(self):
-        if self.source_kind == "commitment":
-            if self.clock != "promised_at" or self.promisor_id is None or self.recipient_id is None:
-                raise ValueError(
-                    "A promise requires the actual promisor, recipient and promise clock"
-                )
-        elif (
+        if (
             self.clock == "promised_at"
             or self.promisor_id is not None
             or self.recipient_id is not None

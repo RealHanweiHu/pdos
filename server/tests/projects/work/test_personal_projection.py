@@ -12,7 +12,7 @@ from sqlalchemy.engine import Engine
 
 from pdos_next.core.service import Context
 from pdos_next.domain.my_work import project_work as projection
-from pdos_next.domain.projects.work.models import WorkCommitmentVersion, WorkTaskVersion
+from pdos_next.domain.projects.work.models import WorkTaskVersion
 from pdos_next.errors import DomainError
 
 AT = datetime(2026, 10, 18, 9, tzinfo=UTC)
@@ -26,13 +26,9 @@ def head(ctx, queue="receive", ordinal=1, **changes):
         "receive": "assigned",
         "verify": "submitted",
         "tasks": "accepted",
-        "commitments": "in_progress",
-        "received": "in_progress",
     }[queue]
-    assignee = uuid4() if queue in {"verify", "received"} else ctx.requester_id
-    recipient = ctx.requester_id if queue in {"verify", "received"} else uuid4()
-    # "commitments": I promised; "received": someone else promised to me (D38).
-    promisor = uuid4() if queue == "received" else ctx.requester_id
+    assignee = uuid4() if queue == "verify" else ctx.requester_id
+    recipient = ctx.requester_id if queue == "verify" else uuid4()
     row = {f"task_{key}": value for key, value in binding.items()}
     row.update(
         task_id=version,
@@ -71,35 +67,6 @@ def head(ctx, queue="receive", ordinal=1, **changes):
         if prefix == "project":
             for key in ("product_id", "owner_id", "visibility"):
                 row[f"project_{key}"] = binding[key]
-    if queue in {"commitments", "received"}:
-        commitment_id, series = UUID(int=200 - ordinal), uuid4()
-        for key, value in binding.items():
-            row[f"commitment_{key}"] = row[f"commitment_pointer_{key}"] = value
-        row.update(
-            commitment_id=commitment_id,
-            commitment_series_id=series,
-            commitment_revision=2,
-            commitment_task_id=stable,
-            commitment_task_revision=3,
-            commitment_promisor_id=promisor,
-            commitment_recipient_id=recipient,
-            commitment_outcome_keys=["report"],
-            commitment_promised_at=AT + timedelta(hours=1),
-            commitment_original_timezone="Asia/Shanghai",
-            commitment_calendar_id=None,
-            commitment_created_at=AT - timedelta(hours=1),
-            commitment_pointer_id=uuid4(),
-            promisor_name="可读承诺人",
-        )
-        for key, value in {
-            "task_id": stable,
-            "promisor_id": promisor,
-            "recipient_id": recipient,
-            "series_id": series,
-            "version_id": commitment_id,
-            "revision": 2,
-        }.items():
-            row[f"commitment_pointer_{key}"] = value
     row.update(changes)
     return row
 
@@ -194,19 +161,17 @@ def test_exact_dto_uses_stable_task_and_current_fact_refs(world):
                     "revision": 5,
                     "state": "assigned",
                     "title": row["task_title"],
+                    "due_at": None,
                 },
                 "assignee": {"id": row["assignee_id"], "name": row["assignee_name"]},
                 "recipient": {"id": row["recipient_id"], "name": row["recipient_name"]},
                 "recorded_at": row["task_created_at"].isoformat(),
-                "commitment": None,
-                "timing": None,
-                "promisor": None,
             }
         ],
     }
 
 
-@pytest.mark.parametrize("queue", ["receive", "verify", "tasks", "commitments", "received"])
+@pytest.mark.parametrize("queue", ["receive", "verify", "tasks"])
 def test_each_queue_has_its_actual_current_state_and_person_predicate(world, queue):
     world.rows = [head(world.ctx, queue)]
     result = read(world, queue)
@@ -214,21 +179,9 @@ def test_each_queue_has_its_actual_current_state_and_person_predicate(world, que
     records = projection._records(world.ctx, queue)
     sql = query_sql(records)
     assert str(world.ctx.requester_id) in sql
-    if queue in {"commitments", "received"}:
-        side = "promisor_id" if queue == "commitments" else "recipient_id"
-        assert f"work_commitment_versions.{side} =" in sql
-        assert result["items"][0]["promisor"] == {
-            "id": str(world.rows[0]["commitment_promisor_id"]),
-            "name": "可读承诺人",
-        }
-        assert "work_task_versions.state != 'completed'" not in sql
-        assert result["items"][0]["id"] == str(world.rows[0]["commitment_id"])
-        assert result["items"][0]["commitment"]["task_revision"] == 3
-        assert result["items"][0]["task"]["revision"] == 5
-    else:
-        assert "work_task_versions.state IN" in sql
-        for state in projection.TASK_STATES[queue]:
-            assert f"'{state}'" in sql
+    assert "work_task_versions.state IN" in sql
+    for state in projection.TASK_STATES[queue]:
+        assert f"'{state}'" in sql
 
 
 def test_tasks_excludes_assigned_and_verify_tracks_actual_recipient(world):
@@ -236,28 +189,6 @@ def test_tasks_excludes_assigned_and_verify_tracks_actual_recipient(world):
     assert_invalid(world, "tasks")
     world.rows = [head(world.ctx, "verify", recipient_id=str(uuid4()))]
     assert_invalid(world, "verify")
-
-
-@pytest.mark.parametrize(
-    "minutes,timing", [(None, "unknown"), (-1, "overdue"), (0, "pending"), (1, "pending")]
-)
-def test_commitment_preserves_unknown_date_original_timezone_and_each_receiver(
-    world, minutes, timing
-):
-    promised = None if minutes is None else AT + timedelta(minutes=minutes)
-    world.rows = [
-        head(world.ctx, "commitments", ordinal=index, commitment_promised_at=promised)
-        for index in (1, 2)
-    ]
-    world.total = 2
-    result = read(world, "commitments")
-    assert len(result["items"]) == 2
-    assert result["items"][0]["recipient"]["id"] != result["items"][1]["recipient"]["id"]
-    for item in result["items"]:
-        assert item["timing"] == timing
-        assert item["commitment"]["original_timezone"] == "Asia/Shanghai"
-        assert item["commitment"]["calendar_id"] is None
-        assert item["commitment"]["promised_at"] == (promised.isoformat() if promised else None)
 
 
 def test_name_visibility_never_removes_actual_action_or_receiver(world):
@@ -291,11 +222,11 @@ def test_page_lookahead_is_not_silently_truncated_and_count_is_whole_queue(world
     assert "ORDER BY work_task_versions.created_at DESC, work_task_versions.task_id DESC" in sql
 
 
-@pytest.mark.parametrize("queue", ["receive", "commitments"])
+@pytest.mark.parametrize("queue", ["receive", "tasks"])
 def test_cursor_rechecks_same_queue_current_visibility_and_exact_identity(world, queue):
     world.rows = [head(world.ctx, queue)]
     world.anchor = head(world.ctx, queue, ordinal=0)
-    identity = world.anchor["commitment_id" if queue == "commitments" else "task_task_id"]
+    identity = world.anchor["task_task_id"]
     read(world, queue, cursor=str(identity))
     anchor = world.queries[1]
     assert identity in anchor.compile().params.values()
@@ -324,31 +255,12 @@ def test_broken_current_or_scope_metadata_fails_whole_page(world, changes):
     assert_invalid(world)
 
 
-def test_commitment_current_chain_and_actual_promisor_cannot_drift(world):
-    world.rows = [head(world.ctx, "commitments", commitment_pointer_recipient_id=uuid4())]
-    assert_invalid(world, "commitments")
-    world.rows = [head(world.ctx, "commitments", commitment_promisor_id=uuid4())]
-    assert_invalid(world, "commitments")
-    # D38: a promise to me must still name me as its recipient on both heads.
-    world.rows = [head(world.ctx, "received", commitment_recipient_id=uuid4())]
-    assert_invalid(world, "received")
-    world.rows = [head(world.ctx, "received", commitment_pointer_promisor_id=uuid4())]
-    assert_invalid(world, "received")
-    world.rows = [
-        head(
-            world.ctx,
-            "commitments",
-            task_state="completed",
-            pointer_state="completed",
-            snapshot_state="completed",
-        )
-    ]
-    item = read(world, "commitments")["items"][0]
-    assert item["task"]["state"] == "completed"
-    assert item["commitment"]["id"] == str(world.rows[0]["commitment_id"])
-    assert item["commitment"]["task_revision"] == 3
-    assert item["timing"] == "pending"
-    assert not {"fulfilled", "completed", "closed", "status"} & set(item["commitment"])
+def test_promise_queues_are_gone(world):
+    """D853: "commitments" and "received" are refused like any other unknown queue."""
+    for queue in ("commitments", "received"):
+        with pytest.raises(DomainError) as error:
+            projection.read(world.session, world.ctx, queue)
+        assert error.value.status == 422
 
 
 def test_empty_queue_has_real_zero_without_losing_contract(world):
@@ -404,13 +316,12 @@ def test_projection_is_column_only_joins_current_exact_scope_and_never_loads_his
             "set_config",
         ):
             assert forbidden not in sql
-        assert "LEFT OUTER JOIN principals AS assignee" in sql
-        assert "LEFT OUTER JOIN principals AS recipient" in sql
+        # Names are read in one batch after the page limit, never joined per row.
+        assert "principals" not in sql
         for key in (*projection.BINDING, "task_id", "revision", "state"):
             assert f"work_task_versions.{key} = work_task_currents.{key}" in sql
         assert "work_task_versions.id = work_task_currents.version_id" in sql
         for value in query.selected_columns:
             original = getattr(value, "element", value)
             assert not original.compare(WorkTaskVersion.body)
-            assert not original.compare(WorkCommitmentVersion.body)
         assert all(item["expr"] is not item["entity"] for item in query.column_descriptions)

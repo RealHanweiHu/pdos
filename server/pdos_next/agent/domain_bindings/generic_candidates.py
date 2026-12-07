@@ -84,8 +84,6 @@ OPERATION_LABELS: dict[str, str] = {
     "work.task.review": "验收任务成果",
     "work.task.assign": "分派任务",
     "work.task.revise": "修订任务",
-    # P253 step 3: work.commitment.accept / .review are no longer offered (internal
-    # commitments retired); their commands stay only for existing records.
     "quality.issue.triage": "分拣品质问题",
     # Batch 3 (D787 / D712 ratchet 45 -> 19): remaining 26 T1 commands across families.
     "field.feedback.action.record": "登记现场反馈措施",
@@ -116,9 +114,6 @@ OPERATION_LABELS: dict[str, str] = {
     "npi.work_instruction.record": "登记作业指导书",
 }
 OPERATIONS = frozenset(OPERATION_LABELS)
-# P253 step 3: internal commitments are retired. Their commands stay in the catalog only for
-# existing records and are human-only, so they are neither offered nor owed a candidate.
-RETIRED = frozenset({"work.commitment.accept", "work.commitment.review"})
 
 # Normalization modes before rollback-subtransaction dry-run preview (D712 / D787):
 # - "payload": inputs(s, ctx, pid, command) -> {payload, required_source_read_set}

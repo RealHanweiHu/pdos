@@ -108,9 +108,9 @@ def assert_native_tasks(work, plan, latest_receipts, facts):
     assert facts["project_revision"] == plan["project_revision"]
     assert facts["complete"] is True and facts["missing"] == []
     assert facts["tasks_has_more"] is False
-    assert facts["commitments"] == [] and facts["commitments_has_more"] is False
+    assert "commitments" not in facts and "commitments_has_more" not in facts  # D853
     workspace = flow.workspace(work)
-    assert workspace["commitments"] == []
+    assert "commitments" not in workspace
     actual = {row["title"]: row for row in workspace["tasks"]}
     assert set(actual) == set(TITLES.values())
     tasks = {row["title"]: row for row in facts["tasks"]}
@@ -141,7 +141,7 @@ def assert_native_tasks(work, plan, latest_receipts, facts):
         assert row["assignee_name"] == (peer_name if key == "pressure" else None)
         assert native["plan_task"] == {
             "id": plan["tasks"][key]["id"], "revision": plan["revision"]}
-        assert row["commitments"] == [] and row["commitments_has_more"] is False
+        assert "commitments" not in row and "commitments_has_more" not in row
         projected = row["plan"]
         assert projected["state"] == "available" and projected["date_nature"] == "forecast"
         for reference, kind, identity in (

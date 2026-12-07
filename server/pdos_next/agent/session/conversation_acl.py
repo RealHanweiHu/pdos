@@ -65,7 +65,6 @@ PROJECT = {
     "quality.issue.read": "issue_version",
     "test.run.read": "test_version",
     "work.task.read": "work_task",
-    "work.commitment.read": "work_commitment",
     "work.external_wait.read": "external_wait",
 }
 
@@ -199,7 +198,10 @@ def project_context(binding, run):
     if snapshot is not None:
         if snapshot.get("version") != "project-current-metadata/v1":
             raise ValueError("Unknown retained project pointer snapshot")
+        # D853: snapshots stopped carrying "task_commitments"; older ones keep theirs.
         for key in ("tasks", "task_commitments"):
+            if key == "task_commitments" and key not in snapshot:
+                continue
             if (not isinstance(snapshot.get(key), dict)
                     or not isinstance(snapshot[key].get("items"), list)
                     or type(snapshot[key].get("has_more")) is not bool):

@@ -125,11 +125,14 @@ def test_database_refuses_a_due_date_slipped_into_another_action(work, monkeypat
     proposed = _create(work, _day(5))
     assigned = _assign(work, proposed, work.setup.human)
     original = rules.transition
+    # One fixed value: preview and send must slip the same date, or the confirmation (not the
+    # database guard this test is about) refuses it when the two straddle a second.
+    smuggled = _day(30)
 
     def slipped(operation, payload, **kwargs):
         snapshot = original(operation, payload, **kwargs)
         if operation == ACCEPT:
-            return snapshot.model_copy(update={"due_at": _day(30)})
+            return snapshot.model_copy(update={"due_at": smuggled})
         return snapshot
 
     monkeypatch.setattr(rules, "transition", slipped)
@@ -152,7 +155,7 @@ def test_database_refuses_a_due_date_slipped_into_another_action(work, monkeypat
 
 def _decide(work, actor=None):
     return {item["kind"]: item for item in page(work, "decide", actor=actor)["items"]
-            if item["kind"] in {"my_task_due", "task_overdue", "my_commitment_due"}}
+            if item["kind"] in {"my_task_due", "task_overdue"}}
 
 
 def test_assignee_is_reminded_first_and_owner_only_two_working_days_late(work):

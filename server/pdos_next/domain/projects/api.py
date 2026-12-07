@@ -166,42 +166,7 @@ def register_routes(app, engine, auth_dependency):
                 or proposal.tenant_id != ctx.tenant_id
             ):
                 raise DomainError("FORBIDDEN_SCOPE", "计划候选不在当前项目范围。", 403)
-            from pdos_next.domain.projects.governance.service import promise_facts
-
-            from .models import ProjectTask
-
-            promises = promise_facts(s, ctx, product_id, project_id)
-            for promise in promises:
-                original_task = (
-                    s.get(ProjectTask, UUID(promise["plan_task"]["id"]))
-                    if promise["plan_task"]
-                    else None
-                )
-                predicted = (
-                    next(
-                        (
-                            t
-                            for t in proposal.forecast["tasks"]
-                            if original_task and t["key"] == original_task.key
-                        ),
-                        None,
-                    )
-                    if proposal
-                    else None
-                )
-                promise["forecast"] = predicted["latest_finish"] if predicted else None
-                promise["task_title"] = original_task.title if original_task else "未关联计划任务"
-                from .resources import instant
-
-                promise["impact"] = (
-                    "unknown"
-                    if not promise["forecast"] or not promise["promised_at"]
-                    else "later"
-                    if instant(promise["forecast"]) > instant(promise["promised_at"])
-                    else "within"
-                )
             return {
-                "commitments": promises,
                 "project_id": str(project.id),
                 "project_revision": project.revision,
                 "catalog": catalog(s, ctx, product_id, project_id),

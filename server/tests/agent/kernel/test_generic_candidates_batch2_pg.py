@@ -7,7 +7,6 @@ with one confirmation as the requester, and read back as adopted with its own re
 """
 
 from copy import deepcopy
-from datetime import timedelta
 from uuid import UUID
 
 import pytest
@@ -21,7 +20,6 @@ from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 from pdos_next.agent.kernel.bindings import execution_key
 from pdos_next.agent.session.models import AgentEvent, AgentRun
 from pdos_next.agent.session.run_store import KernelStore
-from pdos_next.core.models import now
 from pdos_next.core.safety import verify_test_target
 from pdos_next.core.service import Context
 from pdos_next.domain.projects.work.constants import ACCEPT, ASSIGN, CREATE, REVIEW, START, SUBMIT
@@ -32,8 +30,6 @@ from tests.agent.kernel.test_snapshot_proof_transactions import model_for
 GROUPS = {
     "work.task.accept": ("delivery",),
     "work.task.review": ("delivery",),
-    "work.commitment.review": ("delivery",),
-    "work.commitment.accept": ("delivery",),
     "work.task.assign": ("plan",),
     "work.task.revise": ("plan",),
 }
@@ -144,7 +140,7 @@ def test_task_assign_revise_accept_and_review_candidates_save_like_the_page(work
     # 承接 as a candidate.
     _adopt(work, ACCEPT, flow.payload(work, task=revised, reason="本人承接泵测报告"))
     accepted = flow.task(work, "accepted")
-    # P253 step 3: internal commitments are retired; 小Pai is not offered the command.
+    # P253 / D853: internal commitments are retired; the command no longer exists.
     _retired("work.commitment.accept")
     # Start and submit go through the page here (progress-intake candidates cover those);
     # acceptance by the recipient is the next test.
@@ -165,8 +161,6 @@ def test_task_review_is_a_candidate_and_promise_review_is_retired(work):
     ))
     flow.execute(work, ACCEPT, flow.payload(
         work, task=flow.task(work, "assigned"),
-        promise={"promised_at": (now() + timedelta(days=3)).isoformat(),
-                 "original_timezone": flow.TIMEZONE},
     ), actor=setup.peer)
     flow.execute(work, START, flow.payload(
         work, task=flow.task(work, "accepted"), **flow.clock_fields(),
@@ -197,8 +191,7 @@ def test_task_review_is_a_candidate_and_promise_review_is_retired(work):
 
 
 def _retired(operation):
-    from pdos_next.agent.domain_bindings.tools import HUMAN_ONLY, default_registry
+    """D853: the command no longer exists at all, for people or for 小Pai."""
+    from pdos_next.core.contracts import PAYLOADS
 
-    assert operation in HUMAN_ONLY and operation in generic_candidates.RETIRED
-    assert operation not in generic_candidates.OPERATIONS
-    assert default_registry().get(operation).exposure == "human_only"
+    assert operation not in PAYLOADS and operation not in generic_candidates.OPERATIONS

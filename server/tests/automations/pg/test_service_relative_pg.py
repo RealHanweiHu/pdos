@@ -1,11 +1,12 @@
-"""Actual per-recipient promise clocks drive one bounded service rule.
+"""An actual plan-task clock drives one bounded service rule.
 
-Only root runs this isolated PG/HTTP case. Real work/confirmation/source owners
-remain in the path; explicit past due declarations do not backdate recorded facts
-or change the server clock. No model, network or business-row insertion is used.
+Only root runs this isolated PG/HTTP case. Real plan/work/confirmation/source owners
+remain in the path; the offset moves the due moment relative to the plan's own date and
+never backdates a recorded fact or changes the server clock. No model, network or
+business-row insertion is used. (D853: plan-task clocks are the only relative source
+since internal commitments were removed.)
 """
 
-from copy import deepcopy
 from datetime import datetime, timedelta
 from uuid import UUID
 
@@ -17,21 +18,23 @@ from pdos_next.agent.session.models import AgentRun
 from pdos_next.core.models import now
 from pdos_next.domain.automations import service_runtime
 from pdos_next.domain.automations.service_models import AutomationServiceAttempt
+from pdos_next.domain.projects.models import Project, ProjectTask
 from pdos_next.domain.projects.work.constants import (
     ACCEPT,
     ASSIGN,
-    COMMIT,
     CREATE,
     REVIEW,
     START,
     SUBMIT,
 )
-from pdos_next.domain.projects.work.models import WorkCommitmentCurrent, WorkCommitmentVersion
 from tests.automations.pg.test_manual_workflow import reading
 from tests.automations.pg.test_service_automation_pg import _activate, _ready, _spec, _state
+from tests.projects.test_forecast_refresh_pg import applied_plan
 from tests.projects.work_pg import test_workflow as flow
 from tests.projects.work_pg.test_workflow import original_security_work  # noqa: F401
 from tests.projects.work_pg.test_workflow import work as work_case  # noqa: F401
+
+CLOCK = "earliest_finish"
 
 
 @pytest.fixture
@@ -42,25 +45,6 @@ def relative_work(request):
 def _save(work, operation, *, actor=None, **values):
     _, receipt = flow.execute(work, operation, flow.payload(work, **values), actor=actor)
     return receipt
-
-
-def _commit(work, recipient, promised_at, previous=None):
-    return _save(
-        work,
-        COMMIT,
-        actor=work.setup.peer,
-        task=flow.task(work, "accepted"),
-        recipient_id=str(recipient),
-        outcome_keys=["drawing"],
-        promised_at=promised_at,
-        original_timezone=flow.TIMEZONE,
-        calendar_id=None,
-        replaces=(
-            {"id": previous["subject_id"], "revision": previous["subject_revision"]}
-            if previous
-            else None
-        ),
-    )
 
 
 def _attempts(setup, grant_id):
@@ -74,22 +58,50 @@ def _attempts(setup, grant_id):
         )
 
 
-def _retained_promises(work):
+def _dated_plan_task(work):
+    """The first task of the applied plan whose forecast has the selected clock."""
     with Session(work.setup.admin) as session:
-        rows = session.scalars(
-            select(WorkCommitmentVersion).where(WorkCommitmentVersion.task_id == work.task_id)
+        project = session.get(Project, work.project_id)
+        tasks = session.scalars(
+            select(ProjectTask)
+            .where(ProjectTask.plan_id == project.current_plan_id)
+            .order_by(ProjectTask.key)
         ).all()
-        return {str(row.id): deepcopy(row.body) for row in rows}
+        for task in tasks:
+            if isinstance(task.forecast, dict) and task.forecast.get(CLOCK):
+                return task.id, task.key, datetime.fromisoformat(task.forecast[CLOCK])
+    raise AssertionError("The applied plan has no task with a dated forecast")
 
 
-def test_actual_recipient_null_then_revised_due_clocks_and_completed_condition_stop(relative_work):
+def _relative_rule(work, wallet, plan_task_id, offset_seconds, *, conditions=None):
+    spec = _spec(
+        work.setup,
+        wallet,
+        kind="relative_milestone",
+        config={
+            "source_kind": "plan_task",
+            "project_id": str(work.project_id),
+            "task_id": str(plan_task_id),
+            "clock": CLOCK,
+            "offset_seconds": offset_seconds,
+            "expires_at": None,
+        },
+    )
+    if conditions is not None:
+        spec["conditions"] = conditions
+    return _activate(work.setup, spec)
+
+
+def test_actual_plan_clock_admits_once_and_completed_condition_stops(relative_work):
     work, setup = relative_work, relative_work.setup
     wallet = _ready(setup)
+    applied_plan(work)
+    plan_task_id, plan_key, source_at = _dated_plan_task(work)
     created = _save(
         work,
         CREATE,
-        title="Synthetic independently promised drawing",
-        goal="Keep the actual recipient, clock and fixed promise source traceable",
+        title="Synthetic drawing kept to the plan clock",
+        goal="Keep the actual plan clock and the work task traceable",
         outcomes=[{"key": "drawing", "text": "Traceable drawing outcome", "required": True}],
         plan_task=None,
     )
@@ -102,76 +114,27 @@ def test_actual_recipient_null_then_revised_due_clocks_and_completed_condition_s
         recipient_id=str(setup.human),
     )
     _save(work, ACCEPT, actor=setup.peer, task=flow.task(work, "assigned"))
-    # The other receiver already has a due date: the selected null receiver must
-    # stay unknown rather than accidentally borrowing that sibling promise.
-    unknown = _commit(work, setup.human, None)
-    sibling = _commit(work, setup.peer, (now() - timedelta(minutes=10)).isoformat())
-    original = _retained_promises(work)
-    assert original[unknown["subject_id"]]["promised_at"] is None
-    assert original[sibling["subject_id"]]["recipient_id"] == str(setup.peer)
-    spec = _spec(
-        setup,
-        wallet,
-        kind="relative_milestone",
-        config={
-            "source_kind": "commitment",
-            "project_id": str(work.project_id),
-            "task_id": str(work.task_id),
-            "clock": "promised_at",
-            "promisor_id": str(setup.peer),
-            "recipient_id": str(setup.human),
-            "offset_seconds": 0,
-            "expires_at": None,
-        },
-    )
-    spec["conditions"] = {
+    conditions = {
         "task_id": str(work.task_id),
         "only_states": ["accepted", "in_progress", "submitted"],
         "stop_states": ["completed"],
     }
-    rule_id, ref = _activate(setup, spec)
-    before_unknown = _state(setup)
-    assert service_runtime.tick(setup.engine, ref)["state"] == "active"
-    assert _state(setup) == before_unknown
-    assert _attempts(setup, ref["grant_id"]) == []
-    assert reading(setup, rule_id)["rule"]["admitted_count"] == 0
-    with Session(setup.admin) as session:
-        assert session.scalar(select(AgentRun.id).where(AgentRun.tenant_id == setup.tenant)) is None
 
-    first_at = now() - timedelta(minutes=5)
-    first = _commit(work, setup.human, first_at.isoformat(), unknown)
-    assert first["subject_revision"] == 2
+    # Due five minutes ago, whatever the plan's own date: the offset carries the difference.
+    due = int((now() - timedelta(minutes=5) - source_at).total_seconds())
+    rule_id, ref = _relative_rule(work, wallet, plan_task_id, due, conditions=conditions)
     assert service_runtime.tick(setup.engine, ref)["state"] == "active"
-    first_attempts = _attempts(setup, ref["grant_id"])
-    assert len(first_attempts) == 1 and first_attempts[0]["state"] == "admitted"
-    first_origin = first_attempts[0]["origin"]
-    assert first_origin["commitment_id"] == first["subject_id"]
-    assert first_origin["commitment_revision"] == 2
-    assert first_origin["promisor_id"] == str(setup.peer)
-    assert first_origin["recipient_id"] == str(setup.human)
-    assert datetime.fromisoformat(first_origin["source_at"]) == first_at
-    assert first_origin["original_timezone"] == flow.TIMEZONE
+    admitted = _attempts(setup, ref["grant_id"])
+    assert len(admitted) == 1 and admitted[0]["state"] == "admitted"
+    origin = admitted[0]["origin"]
+    assert origin["source_kind"] == "plan_task" and origin["clock"] == CLOCK
+    assert origin["task_id"] == str(plan_task_id) and origin["task_key"] == plan_key
+    assert datetime.fromisoformat(origin["source_at"]) == source_at
+    assert origin["offset_seconds"] == due
     before_repeat = _state(setup)
     assert service_runtime.tick(setup.engine, ref)["state"] == "active"
     assert _state(setup) == before_repeat
-
-    second_at = now() - timedelta(minutes=2)
-    second = _commit(work, setup.human, second_at.isoformat(), first)
-    assert second["subject_revision"] == 3
-    assert service_runtime.tick(setup.engine, ref)["state"] == "active"
-    admitted = _attempts(setup, ref["grant_id"])
-    assert len(admitted) == 2 and all(row["state"] == "admitted" for row in admitted)
-    assert len({row["trigger_key"] for row in admitted}) == 2
-    assert len({row["run_id"] for row in admitted}) == 2
-    by_source = {row["origin"]["commitment_id"]: row for row in admitted}
-    assert set(by_source) == {first["subject_id"], second["subject_id"]}
-    assert by_source[first["subject_id"]]["origin"] == first_origin
-    assert (
-        datetime.fromisoformat(by_source[second["subject_id"]]["origin"]["source_at"]) == second_at
-    )
-    assert reading(setup, rule_id)["rule"]["admitted_count"] == 2
-    retained_before_completion = _retained_promises(work)
-    assert all(retained_before_completion[key] == body for key, body in original.items())
+    assert reading(setup, rule_id)["rule"]["admitted_count"] == 1
 
     _save(
         work,
@@ -201,9 +164,7 @@ def test_actual_recipient_null_then_revised_due_clocks_and_completed_condition_s
         task=flow.task(work, "submitted"),
         decision="accepted",
         **flow.clock_fields(),
-        checks=[
-            {"key": "drawing", "decision": "accepted", "reason": "Named synthetic outcome review"}
-        ],
+        checks=flow.checks("drawing"),
     )
     flow.task(work, "completed")
     assert service_runtime.tick(setup.engine, ref) == {
@@ -213,22 +174,8 @@ def test_actual_recipient_null_then_revised_due_clocks_and_completed_condition_s
     }
     final = reading(setup, rule_id)
     assert final["rule"]["service_grant"]["state"] == "stopped"
-    assert final["rule"]["admitted_count"] == 2
-    assert {row["run_id"] for row in final["runs"]} == {str(row["run_id"]) for row in admitted}
-    assert any(
-        row["decision"] == "suppressed" and row["error_code"] == "GOAL_REACHED"
-        for row in final["triggers"]
-    )
-    assert _retained_promises(work) == retained_before_completion
+    assert final["rule"]["admitted_count"] == 1
+    assert {row["run_id"] for row in final["runs"]} == {str(admitted[0]["run_id"])}
     with Session(setup.admin) as session:
-        currents = session.scalars(
-            select(WorkCommitmentCurrent).where(WorkCommitmentCurrent.task_id == work.task_id)
-        ).all()
-        assert {row.recipient_id for row in currents} == {setup.human, setup.peer}
-        assert {str(row.version_id) for row in currents} == {
-            second["subject_id"],
-            sibling["subject_id"],
-        }
-        for row in admitted:
-            run = session.get(AgentRun, row["run_id"])
-            assert run.state == "queued" and run.cancel_epoch == 0
+        run = session.get(AgentRun, admitted[0]["run_id"])
+        assert run.state == "queued" and run.cancel_epoch == 0

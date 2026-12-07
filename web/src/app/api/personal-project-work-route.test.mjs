@@ -29,7 +29,7 @@ function harness({ loggedIn = true, unavailable = false } = {}) {
     return routeModule.exports[method](request, { params: Promise.resolve({ path: path.split("?")[0].split("/") }) });
   } };
 }
-for (const queue of ["receive", "verify", "tasks", "commitments"]) test(`personal ${queue} forwards only exact authenticated GET`, async () => {
+for (const queue of ["receive", "verify", "tasks"]) test(`personal ${queue} forwards only exact authenticated GET`, async () => {
   const h = harness(), response = await h.send(`${root}?queue=${queue}&page_size=1&cursor=${cursor}`);
   assert.equal(response.status, 200); assert.equal(h.calls.length, 1);
   assert.equal(h.calls[0].url, `http://synthetic-api.invalid/${root}?queue=${queue}&page_size=1&cursor=${cursor}`);
@@ -38,7 +38,7 @@ for (const queue of ["receive", "verify", "tasks", "commitments"]) test(`persona
 });
 test("invalid personal queue, duplicate and alternate scopes never reach backend", async () => {
   const h = harness();
-  for (const query of ["", "queue=all", "queue=receive&queue=verify", "queue=tasks&actor_id=other", "queue=tasks&category_id=other", "queue=tasks&page_size=0", "queue=tasks&page_size=101", "queue=tasks&page_size=01", "queue=tasks&cursor=bad", `queue=tasks&cursor=${cursor}&cursor=${cursor}`]) assert.equal((await h.send(`${root}?${query}`)).status, 422, query);
+  for (const query of ["", "queue=all", "queue=commitments", "queue=received", "queue=receive&queue=verify", "queue=tasks&actor_id=other", "queue=tasks&category_id=other", "queue=tasks&page_size=0", "queue=tasks&page_size=101", "queue=tasks&page_size=01", "queue=tasks&cursor=bad", `queue=tasks&cursor=${cursor}&cursor=${cursor}`]) assert.equal((await h.send(`${root}?${query}`)).status, 422, query);
   assert.equal(h.calls.length, 0);
 });
 test("personal queue does not accept commands or category override", async () => {

@@ -49,7 +49,7 @@ OWNER_OPERATIONS = frozenset(
         "work.stage.review.submit",
     }
 )
-ASSIGNEE_OPERATIONS = frozenset({"work.task.accept", "work.commitment.accept"})
+ASSIGNEE_OPERATIONS = frozenset({"work.task.accept"})
 RECIPIENT_OPERATIONS = frozenset({"work.task.review"})
 HANDLER_LABELS = {
     "owner": "项目负责人",

@@ -26,8 +26,7 @@ import { MyWorkList, type WorkGroup, type WorkListWording, type WorkReading } fr
 import { usePersonalAttention } from "@/features/my-work/lib/personal-attention";
 import {
   responsibilityRows,
-  commitmentRows,
-  receivedRows,
+  testStartRows,
   taskRow,
   sortWorkRows,
   workKindNames,
@@ -64,7 +63,7 @@ export function workTabSearch(search: string, view: View): string {
   return text ? `?${text}` : "";
 }
 const wordings: Partial<Record<View, WorkListWording>> = {
-  commitments: { unit: "承诺", reading: "正在读取承诺", emptyTitle: "没有在途的承诺", emptyHint: "你答应别人的交付、别人答应你的交付，都会出现在这里。" },
+  commitments: { unit: "承诺", reading: "正在读取承诺", emptyTitle: "没有在途的承诺", emptyHint: "你答应的开测时间会出现在这里。" },
   completed: { unit: "已完成", reading: "正在读取已完成的任务", emptyTitle: "还没有已完成的任务", emptyHint: "你名下的任务完成后会列在这里。" },
 };
 
@@ -140,20 +139,6 @@ export function MyWork({
     session.principal_id,
     reload,
     "tasks",
-  );
-  const commitmentWork = usePersonalProjectWork(
-    api,
-    session.principal_id,
-    reload,
-    "commitments",
-    view === "commitments",
-  );
-  const receivedWork = usePersonalProjectWork(
-    api,
-    session.principal_id,
-    reload,
-    "received",
-    view === "commitments",
   );
   // 记忆 M3 (P88; D508): review items assigned to me and routes of my own corrections.
   // Only shown on the 待我处理 tab, so avoid querying on the default 总览 view.
@@ -238,8 +223,8 @@ export function MyWork({
     view === "active"
       ? responsibilityRows(attention, taskWork.items, items)
       : view === "commitments"
-        // U9: both directions on one page, so the tab is never empty while the overview counts a promise.
-        ? [...commitmentRows(commitmentWork.items, promises.items), ...receivedRows(receivedWork.items)]
+        // D853: internal task commitments are gone; the test-start promises remain here.
+        ? testStartRows(promises.items)
         : sortWorkRows(
             taskWork.items
               .filter((item) => item.task.state === "completed")
@@ -280,8 +265,6 @@ export function MyWork({
         ]
       : view === "commitments"
         ? [
-            read("给我的承诺", receivedWork),
-            read("交付承诺", commitmentWork),
             {
               name: "开测承诺",
               loading: promises.totalRecords === null && !promises.error,
@@ -374,15 +357,14 @@ export function MyWork({
         ]
       : view === "commitments"
         ? [
-            { key: "promised", label: "我答应别人的", kinds: ["commitment", "test"] },
-            { key: "received", label: "别人答应我的", kinds: ["received"] },
+            { key: "promised", label: "我答应别人的", kinds: ["test"] },
           ]
         : undefined;
 
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const workTone = (row: WorkRow): VizTone => {
     if (row.due && Date.parse(row.due) < today.getTime() && !["已验收", "已完成", "已履行"].includes(row.state)) return "danger";
-    return row.kind === "decide" || row.kind === "pai" ? "primary" : row.kind === "external" ? "warning" : row.kind === "risk" ? "danger" : row.kind === "verify" || row.kind === "receive" || row.kind === "test" ? "info" : row.kind === "received" ? "success" : "neutral";
+    return row.kind === "decide" || row.kind === "pai" ? "primary" : row.kind === "external" ? "warning" : row.kind === "risk" ? "danger" : row.kind === "verify" || row.kind === "receive" || row.kind === "test" ? "info" : "neutral";
   };
   const listedDecisionRuns = decisionRuns.filter(listedRun);
   // P242: include waitingRuns in swimlanes/calendar so list, badge, swimlanes and inbox stay consistent.

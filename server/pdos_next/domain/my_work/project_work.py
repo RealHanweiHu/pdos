@@ -2,28 +2,22 @@
 
 from datetime import UTC, datetime
 from uuid import UUID
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from sqlalchemy import String, and_, cast, func, or_, select
-from sqlalchemy.orm import aliased
+from sqlalchemy import and_, func, or_, select
 
 from pdos_next.core import models
 from pdos_next.domain.my_work.views import _personal
-from pdos_next.domain.projects.fulfillment.models import WorkCommitmentReviewCurrent
 from pdos_next.domain.projects.models import Project
 from pdos_next.domain.projects.work import effective_due
 from pdos_next.domain.projects.work.models import (
-    WorkCommitmentCurrent,
-    WorkCommitmentVersion,
     WorkTaskCurrent,
     WorkTaskVersion,
 )
 from pdos_next.errors import DomainError
 
 VERSION = "personal-project-work/v1"
-QUEUES = frozenset({"receive", "verify", "tasks", "commitments", "received"})
-# "commitments": what I promised; "received": what others promised to me (P35, D38).
-COMMITMENT_QUEUES = frozenset({"commitments", "received"})
+# D853: the promise queues ("commitments", "received") are gone with internal commitments.
+QUEUES = frozenset({"receive", "verify", "tasks"})
 SCOPE = ("tenant_id", "category_id", "product_id", "project_id")
 BINDING = (*SCOPE, "owner_id", "visibility")
 TASK_STATES = {
@@ -41,13 +35,8 @@ def _records(ctx, queue):
     """Select current identity/configuration heads, never full frozen documents."""
     Category, Product = models.Category, models.Product
     task, pointer = WorkTaskVersion, WorkTaskCurrent
-    reassigned = aliased(WorkTaskVersion, name="reassigned_work")
-    commitment, commitment_pointer = WorkCommitmentVersion, WorkCommitmentCurrent
-    committed = queue in COMMITMENT_QUEUES
     body_assignee = task.body["assignee_id"].astext
-    recipient_id = (
-        cast(commitment.recipient_id, String) if committed else task.body["recipient_id"].astext
-    )
+    recipient_id = task.body["recipient_id"].astext
     heads = [
         ("task", task, ("id", *BINDING, "task_id", "revision", "state", "created_at")),
         ("pointer", pointer, ("id", *BINDING, "task_id", "version_id", "revision", "state")),
@@ -59,44 +48,6 @@ def _records(ctx, queue):
             ("id", "tenant_id", "category_id", "product_id", "owner_id", "visibility", "name"),
         ),
     ]
-    if committed:
-        heads.extend(
-            (
-                (
-                    "commitment",
-                    commitment,
-                    (
-                        "id",
-                        *BINDING,
-                        "series_id",
-                        "revision",
-                        "task_id",
-                        "task_revision",
-                        "promisor_id",
-                        "recipient_id",
-                        "outcome_keys",
-                        "promised_at",
-                        "original_timezone",
-                        "calendar_id",
-                        "created_at",
-                    ),
-                ),
-                (
-                    "commitment_pointer",
-                    commitment_pointer,
-                    (
-                        "id",
-                        *BINDING,
-                        "task_id",
-                        "promisor_id",
-                        "recipient_id",
-                        "series_id",
-                        "version_id",
-                        "revision",
-                    ),
-                ),
-            )
-        )
     query = (
         select(
             *(
@@ -142,66 +93,13 @@ def _records(ctx, queue):
             ),
         )
     )
-    if committed:
-        # The pointer and the version both carry the side the caller stands on.
-        side = "promisor_id" if queue == "commitments" else "recipient_id"
-        query = (
-            query.join(
-                commitment_pointer,
-                and_(
-                    _same(commitment_pointer, task, (*BINDING, "task_id")),
-                    getattr(commitment_pointer, side) == ctx.requester_id,
-                ),
-            )
-            .join(
-                commitment,
-                and_(
-                    _same(
-                        commitment,
-                        commitment_pointer,
-                        (
-                            *BINDING,
-                            "task_id",
-                            "promisor_id",
-                            "recipient_id",
-                            "series_id",
-                            "revision",
-                        ),
-                    ),
-                    commitment.id == commitment_pointer.version_id,
-                ),
-            )
-            .where(
-                commitment_pointer.tenant_id == ctx.tenant_id,
-                getattr(commitment_pointer, side) == ctx.requester_id,
-                pointer.tenant_id == ctx.tenant_id,
-                pointer.state != "cancelled",
-                task.state != "cancelled",
-                ~select(reassigned.id).where(
-                    reassigned.tenant_id == commitment.tenant_id,
-                    reassigned.project_id == commitment.project_id,
-                    reassigned.task_id == commitment.task_id,
-                    reassigned.revision > commitment.task_revision,
-                    reassigned.action == "assign",
-                ).correlate(commitment).exists(),
-                getattr(commitment, side) == ctx.requester_id,
-                ~select(WorkCommitmentReviewCurrent.id)
-                .where(
-                    _same(WorkCommitmentReviewCurrent, commitment, BINDING),
-                    WorkCommitmentReviewCurrent.commitment_id == commitment.id,
-                    WorkCommitmentReviewCurrent.state == "fulfilled",
-                )
-                .exists(),
-            )
-        )
-    else:
-        query = query.where(
-            pointer.tenant_id == ctx.tenant_id,
-            pointer.state.in_(TASK_STATES[queue]),
-            task.state.in_(TASK_STATES[queue]),
-            (task.body["recipient_id"].astext if queue == "verify" else body_assignee)
-            == str(ctx.requester_id),
-        )
+    query = query.where(
+        pointer.tenant_id == ctx.tenant_id,
+        pointer.state.in_(TASK_STATES[queue]),
+        task.state.in_(TASK_STATES[queue]),
+        (task.body["recipient_id"].astext if queue == "verify" else body_assignee)
+        == str(ctx.requester_id),
+    )
     return query.where(task.tenant_id == ctx.tenant_id)
 
 
@@ -244,8 +142,6 @@ def _principal_names(s, ctx, rows, queue):
             raw = row.get(key)
             if raw is not None:
                 person_ids.add(_uuid(raw))
-        if queue in COMMITMENT_QUEUES and row.get("commitment_promisor_id") is not None:
-            person_ids.add(_uuid(row["commitment_promisor_id"]))
     if not person_ids:
         return {}
     return dict(
@@ -312,73 +208,9 @@ def _entry(row, ctx, queue, as_of, names=None):
         _person(row["assignee_id"], _name_for(row["assignee_id"], "assignee_name")),
         _person(row["recipient_id"], _name_for(row["recipient_id"], "recipient_name")),
     )
-    commitment, timing, promisor = None, None, None
     recorded = row["task_created_at"]
     identity = row["task_task_id"]
-    if queue in COMMITMENT_QUEUES:
-        side = "promisor_id" if queue == "commitments" else "recipient_id"
-        _matches(
-            row,
-            "commitment",
-            {**binding, "task_id": row["task_task_id"], side: ctx.requester_id},
-        )
-        _matches(
-            row,
-            "commitment_pointer",
-            {
-                **binding,
-                "task_id": row["task_task_id"],
-                "promisor_id": row["commitment_promisor_id"],
-                "recipient_id": row["commitment_recipient_id"],
-                "series_id": row["commitment_series_id"],
-                "version_id": row["commitment_id"],
-                "revision": row["commitment_revision"],
-            },
-        )
-        if (
-            row["task_state"]
-            not in {"proposed", "assigned", "accepted", "in_progress", "submitted", "completed"}
-            or not 1 <= row["commitment_task_revision"] <= row["task_revision"]
-            or row["commitment_revision"] < 1
-            or recipient is None
-            or recipient["id"] != str(row["commitment_recipient_id"])
-        ):
-            _invalid()
-        keys = row["commitment_outcome_keys"]
-        if (
-            not isinstance(keys, list)
-            or not keys
-            or any(not isinstance(key, str) or not key.strip() for key in keys)
-            or len(keys) != len(set(keys))
-        ):
-            _invalid()
-        try:
-            ZoneInfo(row["commitment_original_timezone"])
-        except (TypeError, ValueError, ZoneInfoNotFoundError):
-            _invalid()
-        promised = row["commitment_promised_at"]
-        promised = _aware(promised) if promised is not None else None
-        commitment = {
-            "id": str(row["commitment_id"]),
-            "revision": row["commitment_revision"],
-            "task_revision": row["commitment_task_revision"],
-            "promisor_id": str(row["commitment_promisor_id"]),
-            "recipient_id": str(row["commitment_recipient_id"]),
-            "outcome_keys": list(keys),
-            "promised_at": promised.isoformat() if promised is not None else None,
-            "original_timezone": row["commitment_original_timezone"],
-            "calendar_id": str(row["commitment_calendar_id"])
-            if row["commitment_calendar_id"] is not None
-            else None,
-        }
-        # Date status alone cannot establish fulfillment, even after task completion.
-        timing = "unknown" if promised is None else "overdue" if promised < as_of else "pending"
-        identity, recorded = row["commitment_id"], row["commitment_created_at"]
-        promisor = _person(
-            row["commitment_promisor_id"],
-            _name_for(row["commitment_promisor_id"], "promisor_name"),
-        )
-    elif (
+    if (
         row["task_state"] not in TASK_STATES[queue]
         or (recipient if queue == "verify" else assignee) is None
         or (recipient if queue == "verify" else assignee)["id"] != str(ctx.requester_id)
@@ -401,9 +233,6 @@ def _entry(row, ctx, queue, as_of, names=None):
         "assignee": assignee,
         "recipient": recipient,
         "recorded_at": _aware(recorded).isoformat(),
-        "commitment": commitment,
-        "timing": timing,
-        "promisor": promisor,
     }
 
 
@@ -428,11 +257,7 @@ def read(s, ctx, queue, cursor=None, page_size=20):
             raise DomainError("VALIDATION_FAILED", "分页位置须为此队列事项 UUID。", 422) from None
     as_of = _aware(s.scalar(select(func.transaction_timestamp())))
     records = _records(ctx, queue)
-    identity, created = (
-        (WorkCommitmentVersion.id, WorkCommitmentVersion.created_at)
-        if queue in COMMITMENT_QUEUES
-        else (WorkTaskVersion.task_id, WorkTaskVersion.created_at)
-    )
+    identity, created = WorkTaskVersion.task_id, WorkTaskVersion.created_at
     page = records
     if cursor is not None:
         anchor = s.execute(records.where(identity == cursor)).mappings().first()
@@ -440,9 +265,7 @@ def read(s, ctx, queue, cursor=None, page_size=20):
             raise DomainError("FORBIDDEN_SCOPE", "分页位置已不属于当前可读队列，请刷新。", 403)
         _entry(anchor, ctx, queue, as_of, names=_principal_names(s, ctx, [anchor], queue))
         total = s.scalar(select(func.count()).select_from(records.subquery()))
-        anchor_created = anchor[
-            "commitment_created_at" if queue in COMMITMENT_QUEUES else "task_created_at"
-        ]
+        anchor_created = anchor["task_created_at"]
         page = page.where(
             or_(created < anchor_created, and_(created == anchor_created, identity < cursor))
         )

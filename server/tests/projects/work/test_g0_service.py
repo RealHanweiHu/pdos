@@ -10,7 +10,7 @@ from pydantic import ValidationError
 from pdos_next.core.contracts import Command
 from pdos_next.core.service import Context
 from pdos_next.domain.projects.work import rules, service
-from pdos_next.domain.projects.work.constants import ACCEPT, COMMIT, CREATE, STATUS
+from pdos_next.domain.projects.work.constants import ACCEPT, CREATE, STATUS
 from pdos_next.domain.projects.work.schemas import PAYLOADS, TaskSnapshot
 
 
@@ -85,8 +85,8 @@ def test_legacy_task_snapshot_continues_with_an_explicit_nullable_native_origin(
     assert result.g0_open_item is None and result.state == "accepted"
 
 
-@pytest.mark.parametrize("operation", [ACCEPT, COMMIT])
-def test_empty_task_sources_require_the_actual_existing_native_basis(monkeypatch, operation):
+def test_empty_task_sources_require_the_actual_existing_native_basis(monkeypatch):
+    operation = ACCEPT
     actor, tenant, category, pid, project_id, tid = (uuid4() for _ in range(6))
     ctx = Context(tenant, actor, actor, category_id=category)
     task = TaskSnapshot(
@@ -113,23 +113,16 @@ def test_empty_task_sources_require_the_actual_existing_native_basis(monkeypatch
     monkeypatch.setattr(service.owner, "after_fact", lambda *a, **kw: None)
     monkeypatch.setattr(service, "human", lambda *a, **kw: None)
     monkeypatch.setattr(service, "member", lambda *a, **kw: SimpleNamespace(can_write=True))
-    monkeypatch.setattr(service.owner, "commitment", lambda *a, **kw: (None, None, None))
     monkeypatch.setattr(
         service,
         "direct_source_basis",
         lambda *a, **kw: ([], False),
-    )
-    extra = (
-        dict(recipient_id=actor, outcome_keys=["result"], promised_at=None,
-             original_timezone="UTC")
-        if operation == COMMIT else {}
     )
     p = PAYLOADS[operation](
         project_id=project_id,
         sources=[],
         reason="P245 optional sources allowed",
         task=dict(id=tid, revision=2),
-        **extra,
     )
     command = Command(
         command_id=uuid4(),
@@ -147,8 +140,5 @@ def test_empty_task_sources_require_the_actual_existing_native_basis(monkeypatch
         def get_transaction(self):
             return self
 
-    if operation == COMMIT:
-        task = TaskSnapshot(**{**task.model_dump(), "state": "accepted"})
-        monkeypatch.setattr(service.owner, "task", lambda *a, **kw: (row, task, object()))
     validated = service.validate(Uow(), ctx, command, SimpleNamespace(id=pid, revision=1), p)
     assert validated.sources == []
