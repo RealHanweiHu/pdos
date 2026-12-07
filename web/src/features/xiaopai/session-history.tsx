@@ -13,6 +13,7 @@ import { SessionDeleteConfirm } from "./session-delete";
 import styles from "./session-history.module.css";
 import { goalTitle } from "@/lib/goal-title";
 import { relativeTime } from "@/lib/notifications";
+import { RUN_STATUS } from "@/lib/display-terms";
 
 type Props = {
   api: PaiSessionApi; scope: { categoryId: string | null; proposalId?: string | null; projectId?: string | null }; principalId?: string;
@@ -22,7 +23,7 @@ type Props = {
   onSelectConversation?: (item: PaiConversation) => void;
   onSelectRun: (runId: string, sessionId: string) => void; onClearSelection: (opening?: boolean) => void; onPermissionDenied?: () => void;
 };
-const labels: Record<string, string> = { queued: "等待执行", running: "执行中", waiting_input: "待答复", completed: "已完成", partial: "部分结果", failed: "未完成", cancelled: "已取消" };
+const labels = RUN_STATUS;
 const friendlyTime = (value: string) => new Date(value).toLocaleString("zh-CN", { year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
 const message = (failure: unknown) => failure instanceof Error ? failure.message : "会话读取暂不可用。";
 

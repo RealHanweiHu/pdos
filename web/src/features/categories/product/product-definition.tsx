@@ -1,5 +1,6 @@
 "use client";
 
+import { definitionAudience, definitionState } from "@/lib/display-terms";
 import { formatDay, formatMoment } from "@/lib/format-time";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowClockwise, FileText, Plus, Trash } from "@phosphor-icons/react";
@@ -18,9 +19,6 @@ type Props = { compact?: boolean; product: Product; principalId: string; sources
 type Pending = { command_id: string; idempotency_key: string; operation: "product.definition.draft"; product_id: string; expected_revision: number; source_read_set: { artifact_id: string; expected_revision: number }[]; payload: DefinitionPayload };
 type LocalDraft = { payload: DefinitionPayload; pending: Pending | null };
 const listFields = [ ["use_cases", "使用场景"], ["requirements", "要求"], ["constraints", "成本 / 市场 / 专业约束"], ["unknowns", "仍待确认的事项"], ["exclusions", "本轮排除范围"] ] as const;
-// 一个版本只显示一个状态；立项时固定的版本虽然不公开给整个品类，但评审人和项目团队能读（P229），不能写成“仅本人”（走查 PM11）。
-const definitionState = (item: { status: string; sealed: boolean }) => item.status === "published" ? "已发布" : item.sealed ? "立项定版" : "草稿";
-const definitionAudience = (item: { visibility: string; sealed: boolean }) => item.visibility === "category" ? "品类成员可读" : item.visibility === "audience" ? "指定评审人可读" : item.sealed ? "本人、评审人与项目团队可读" : "仅本人";
 const emptyPayload = (product: Product): DefinitionPayload => ({ title: `${product.name} · 定义草稿`, purpose: product.purpose, visibility: "private", parent_definition_id: null, expected_parent_revision: null, use_cases: [], requirements: [], constraints: [], unknowns: [], exclusions: [], sources: [], specs: [], change_reason: "" });
 const nullable = (value: string) => value.trim() || null;
 const lines = (value: string) => value.split("\n");

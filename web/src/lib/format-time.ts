@@ -68,3 +68,55 @@ export function formatMoment(value: string | number | Date | null | undefined, o
   const at = parts(date, timeZone);
   return `${dayText(at.year, at.month, at.day, form, parts(now, timeZone).year)} ${at.time}`;
 }
+
+/** Zones offered when a person enters a time (D849); the viewer's own zone is added when missing. */
+export const ENTRY_TIME_ZONES: readonly { zone: string; label: string }[] = [
+  { zone: "Asia/Shanghai", label: "北京时间" },
+  { zone: "Asia/Ho_Chi_Minh", label: "越南时间" },
+  { zone: "Asia/Bangkok", label: "泰国时间" },
+  { zone: "Asia/Kolkata", label: "印度时间" },
+  { zone: "Asia/Tokyo", label: "日本时间" },
+  { zone: "Europe/Berlin", label: "中欧时间" },
+  { zone: "Europe/London", label: "英国时间" },
+  { zone: "America/New_York", label: "美国东部时间" },
+  { zone: "America/Los_Angeles", label: "美国西部时间" },
+  { zone: "UTC", label: "协调世界时" },
+];
+
+function zoneOffsetMinutes(at: number, zone: string): number {
+  const name = new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "longOffset" }).formatToParts(new Date(at)).find(part => part.type === "timeZoneName")?.value ?? "GMT";
+  const match = /GMT([+-])(\d{2}):?(\d{2})?/.exec(name);
+  return match ? (match[1] === "-" ? -1 : 1) * (Number(match[2]) * 60 + Number(match[3] ?? 0)) : 0;
+}
+const pad = (value: number) => String(value).padStart(2, "0");
+function offsetText(minutes: number) {
+  const sign = minutes < 0 ? "-" : "+", whole = Math.abs(minutes);
+  return `${sign}${pad(Math.floor(whole / 60))}:${pad(whole % 60)}`;
+}
+
+/**
+ * A wall-clock time typed in a date-time control ("2026-12-08T18:00") read in `zone`, as the
+ * instant the server stores ("2026-12-08T18:00:00+08:00"). Null when either part is unusable.
+ */
+export function zonedInstant(local: string, zone: string): string | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(local.trim());
+  if (!match) return null;
+  try { new Intl.DateTimeFormat("en-US", { timeZone: zone }); } catch { return null; }
+  const [, y, mo, d, h, mi, s = "00"] = match, wall = Date.UTC(+y, +mo - 1, +d, +h, +mi, +s);
+  if (!Number.isFinite(wall)) return null;
+  // Two passes settle the offset across a daylight-saving change.
+  let offset = zoneOffsetMinutes(wall, zone);
+  offset = zoneOffsetMinutes(wall - offset * 60_000, zone);
+  return `${y}-${mo}-${d}T${h}:${mi}:${s}${offsetText(offset)}`;
+}
+
+/** The control value ("2026-12-08T18:00") for an instant shown in `zone`; "" when unreadable. */
+export function zonedLocal(value: string | null | undefined, zone: string): string {
+  const date = value ? new Date(value) : null;
+  if (!date || !Number.isFinite(date.getTime())) return "";
+  let found: Record<string, string>;
+  try {
+    found = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(date).map(part => [part.type, part.value]));
+  } catch { return ""; }
+  return `${found.year}-${found.month}-${found.day}T${found.hour}:${found.minute}`;
+}

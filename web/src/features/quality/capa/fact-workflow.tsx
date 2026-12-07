@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowClockwise, CheckCircle, WarningCircle, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
+import { audienceText } from "@/lib/display-terms";
 import { eventTime, eventTimezone, record, snapshot, same, type MaterialRef } from "./ui-contract";
 import { factCanPrepare, factHostBasis, factIdentity, factSourceKey, factRecordTiming, observationOperation, reviewOperation, validFactHost, readFactBusinessReview,
   type FactBusinessReview, type FactCommand, type FactHost, type FactOperation, type FactPayload,
@@ -311,7 +312,7 @@ function FactForm({ host, disabled, onSubmit }: { host: FactHost; disabled: bool
   }
   return <form className={`panel space-y-4 ${wrap}`} onSubmit={e => { e.preventDefault(); if (disabled || !factCanPrepare(host, operation)) return;
     try { setError(""); onSubmit(operation, payload()); } catch (failure) { setError(failure instanceof Error ? failure.message : "请检查填写内容。"); } }}>
-    <h3 className="font-semibold">填写</h3><p className="text-sm">用途：{host.binding.purpose} · {host.binding.visibility === "private" ? "仅本人" : "品类共享"} · 问题第 {host.binding.current_issue.revision} 版</p>
+    <h3 className="font-semibold">填写</h3><p className="text-sm">用途：{host.binding.purpose} · {audienceText(host.binding.visibility)} · 问题第 {host.binding.current_issue.revision} 版</p>
     <label className="block space-y-1 text-sm"><span>操作</span><select disabled={disabled} className={input} value={operation} onChange={e => setOperation(e.target.value as FactOperation)}><option value={observationOperation}>记录观察</option><option value={reviewOperation}>独立复核（本人签字）</option></select></label>
     <fieldset disabled={disabled || !factCanPrepare(host, operation)} className="min-w-0 space-y-4">
       <label className="block space-y-1 text-sm"><span>可见范围</span><select className={input} value={visibility} onChange={e => setVisibility(e.target.value as "private" | "category" | "audience")}><option value="private">仅本人</option>{host.binding.visibility === "category" && <option value="category">品类共享</option>}</select></label>

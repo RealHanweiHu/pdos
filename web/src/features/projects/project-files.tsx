@@ -6,13 +6,14 @@ import { Button } from "@/components/ui/button";
 import type { browserApi } from "@/lib/browser-api";
 import { parseStateNames, scanStateNames, securityFor, type OriginalFile } from "@/lib/original-security";
 import styles from "./project-files.module.css";
+import { audienceText } from "@/lib/display-terms";
 
 const fileIcon = (name: string) => /\.pdf$/i.test(name) ? FilePdf : /\.xlsx?$/i.test(name) ? FileXls : /\.csv$/i.test(name) ? FileCsv : FileText;
 const iconKind = (name: string) => /\.pdf$/i.test(name) ? "pdf" : /\.xlsx?$/i.test(name) ? "xls" : /\.csv$/i.test(name) ? "csv" : "txt";
 const sizeText = (bytes: number) => bytes < 1024 ? `${bytes} B` : bytes < 1048576 ? `${Math.ceil(bytes / 1024)} KB` : `${(bytes / 1048576).toFixed(1)} MB`;
 /** Only states that need attention are shown; a parsed file needs no label. */
 const attention = (status: string) => status === "parsed" ? "" : parseStateNames[status] ?? "状态未知";
-const visibilityName = (value?: string) => value === "private" ? "仅本人" : value === "category" ? "品类成员" : "按原件授权";
+const visibilityName = (value?: string) => audienceText(value, "按原件授权");
 /** A same-named copy is told apart by its order; `revision` is the product's, so it can repeat across copies. */
 const copyLabel = (_item: OriginalFile, index: number) => `第 ${index + 1} 份`;
 
@@ -80,7 +81,7 @@ export function ProjectFiles({ api, categoryId, productId, manageHref, onUpload 
         <div className={styles.detailHead}><div><strong>{selected.title || selected.filename}</strong>{selected.title && selected.title !== selected.filename && <small>{selected.filename}</small>}</div><Button size="icon-sm" variant="ghost" aria-label="关闭文件详情" onClick={() => setSelectedId("")}><X/></Button></div>
         <dl className={styles.facts}>
           {selected.source_label && <><dt>来源</dt><dd>{selected.source_label}</dd></>}
-          <dt>可见范围</dt><dd>{selected.visibility === "private" ? "仅本人可见" : selected.visibility === "category" ? "品类成员可见" : "按原件授权可见"}</dd>
+          <dt>可见范围</dt><dd>{`${visibilityName(selected.visibility)}可见`}</dd>
           <dt>安全扫描</dt><dd>{scanStateNames[securityFor(selected).state]}</dd>
           <dt>文字</dt><dd>{parseStateNames[selected.status] ?? "状态未知"}</dd>
           <dt>大小</dt><dd>{sizeText(selected.byte_count)}</dd>

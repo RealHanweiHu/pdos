@@ -1,4 +1,5 @@
 import { isLatestDefinition, plainReference, type DefinitionPayload, type DefinitionReadSpec, type DefinitionReference, type DefinitionRevision, type DefinitionSpec } from "@/lib/product-view";
+import { VARIANT_KIND } from "@/lib/display-terms";
 
 export type VariantOverrides = Partial<Pick<DefinitionPayload, "title" | "purpose" | "use_cases" | "requirements" | "constraints" | "unknowns" | "exclusions">> & { specs?: Omit<DefinitionSpec, "owner_id" | "state">[] };
 export type VariantRevision = {
@@ -17,7 +18,7 @@ export type DerivePayload = { name: string; kind: Variant["kind"]; applicability
 export type RebasePayload = { variant_id: string; expected_variant_revision: number; parent_definition_id: string; expected_parent_revision: number; choices: RebaseChoice[]; sources: DefinitionReference[]; reason: string; confirmation_token?: string };
 export type VariantCommand = { command_id: string; idempotency_key: string; operation: "product.variant.derive" | "product.variant.rebase"; product_id: string; expected_revision: number; source_read_set: { artifact_id: string; expected_revision: number }[]; payload: DerivePayload | RebasePayload };
 export type VariantPreview = { confirmation_token: string; parent_definition_id: string; parent_revision: number; variant_revision: number | null; visibility: string; applicability: string[]; before: DefinitionPayload | null; after: DefinitionPayload; changes: ThreeWayChange[]; reason: string; effect: string };
-export const kindLabels = { customer: "客户范围", region: "地区范围", configuration: "配置范围" };
+export const kindLabels = VARIANT_KIND as Record<"customer" | "region" | "configuration", string>;
 export const changeLabels = { parent_only: "只有父版变化", child_only: "只有派生覆盖", same_change: "父版与派生相同变化", conflict: "双方不同变化，需选择" };
 export const fieldLabels: Record<string, string> = { title: "名称", purpose: "用途", use_cases: "使用场景", requirements: "要求", constraints: "约束", unknowns: "未知项", exclusions: "排除范围" };
 const modernGuidance = "此定义包含完整规格或固定来源，不能使用旧版派生覆盖。请在定义条目中续版修订，或通过立项书办理派生。";

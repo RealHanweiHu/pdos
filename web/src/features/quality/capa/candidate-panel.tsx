@@ -10,6 +10,7 @@ import { candidateBusinessReview, candidatePanelScopeValid, candidateReadCancell
   CandidatePanelScopeError, normalizeCandidatePanel, type CandidatePanelContext,
   type CandidatePanelData, type CandidateBusinessReview } from "./candidate-panel-contract";
 import { record, type Read } from "./ui-contract";
+import { audienceText } from "@/lib/display-terms";
 
 export type CandidatePanelProps = {
   product: { id: string; revision: number }; principalId: string; issueId: string | null;
@@ -177,7 +178,7 @@ function BusinessReview({ reading: r, host, reads }: { reading: CandidateBusines
     {r.synthetic && <p className="rounded-lg border border-primary p-3 text-sm">合成演练数据，不是真实生产记录。</p>}
     <section className="space-y-2"><h4 className="font-medium">范围</h4><p>{r.title}</p><p>用途：{r.purpose}</p>
       <p>原失败第 {r.origin_revision} 版 · 当前第 {r.current_revision} 版</p>
-      <p>可见范围：{r.visibility === "private" ? "仅本人" : "本型号成员"} · 来源 {r.source_count} 份</p>
+      <p>可见范围：{audienceText(r.visibility)} · 来源 {r.source_count} 份</p>
       <p>保存原因：{r.reason}</p></section>
     <section className="space-y-3"><h4 className="font-medium">原失败实测值与工况</h4>
       {r.failures.map((f, index) => <article key={f.identity} className={`space-y-2 rounded-lg border p-3 text-sm ${wrap}`}>

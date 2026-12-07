@@ -17,13 +17,13 @@ type Props = { definition: Definition; product: { id: string; revision: number }
 const LISTS = [["use_cases", "使用场景"], ["requirements", "需求"], ["constraints", "约束"], ["exclusions", "排除项"], ["unknowns", "未知项"]] as const;
 type Change = { path: string; before: unknown; after: unknown };
 const FIELD_NAMES: Record<string, string> = { title: "标题", purpose: "目的", ...Object.fromEntries(LISTS) };
-const valueText = (value: unknown) => Array.isArray(value) ? (value.join("、") || "空") : typeof value === "string" ? (value || "空") : JSON.stringify(value);
+const valueText = (value: unknown) => Array.isArray(value) ? (value.join("、") || "空") : typeof value === "string" ? (value || "空") : value == null ? "空" : typeof value === "number" || typeof value === "boolean" ? String(value) : "（结构化内容）";
 
 export function DefinitionHeaderUpdate({ definition, product, api, onSaved }: Props) {
   const action = useNamedAction(api);
   const [title, setTitle] = useState(definition.title), [purpose, setPurpose] = useState(definition.purpose), [reason, setReason] = useState("");
   const [lists, setLists] = useState<Record<string, string>>(() => Object.fromEntries(LISTS.map(([key]) => [key, (definition[key] ?? []).join("\n")])));
-  if (definition.status === "published" || definition.variant_id) return <p className="subtle text-xs">{definition.status === "published" ? "规格已冻结，修改须走变更单。" : "派生型号的定义不能在这里修改。"}</p>;
+  if (definition.status === "published" || definition.variant_id) return <p className="subtle text-xs">{definition.status === "published" ? "定义已发布，不能在这里修改，须走工程变更。" : "变体的定义不能在这里修改。"}</p>;
   const changes = (action.prepared?.review.changes ?? []) as Change[];
   return <details className="space-y-3 rounded-lg border border-border p-3">
     <summary className="cursor-pointer text-sm font-medium"><NotePencil aria-hidden className="mr-1 inline" size={14}/>修改定义（生成第 {definition.revision + 1} 版草稿）</summary>

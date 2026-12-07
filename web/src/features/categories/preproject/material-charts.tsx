@@ -5,6 +5,7 @@ import { BarList, DotPlot, StackedBar, type DotPoint, type VizTone } from "@/com
 import type { CategoryParameter } from "@/lib/category-materials";
 import { decimalText, isLatestDefinition, type DefinitionList, type DefinitionRevision } from "@/lib/product-view";
 import c from "./material-charts.module.css";
+import { PRICE_TYPE } from "@/lib/display-terms";
 
 /**
  * Charts over the category's shared materials (竞品库 / 用户声音 / 法规认证).
@@ -21,7 +22,7 @@ const rows = (value: unknown) => Array.isArray(value) ? value.filter(record) : [
 const text = (value: unknown, fallback: string) => typeof value === "string" && value.trim() ? value.trim() : typeof value === "number" ? String(value) : fallback;
 const numeric = (value: unknown) => typeof value === "number" && Number.isFinite(value) ? value : typeof value === "string" && /^[+-]?\d+(\.\d+)?$/.test(value.trim()) ? Number(value.trim()) : undefined;
 const natures: Record<string, { label: string; tone: VizTone }> = { measured: { label: "实测", tone: "info" }, claimed: { label: "宣传", tone: "warning" }, inferred: { label: "推断", tone: "neutral" }, unknown: { label: "性质未知", tone: "neutral" } };
-const priceTypes: Record<string, { label: string; tone: VizTone }> = { retail: { label: "零售价", tone: "primary" }, promo: { label: "促销价", tone: "warning" }, unknown: { label: "类型未知", tone: "neutral" } };
+const priceTypes: Record<string, { label: string; tone: VizTone }> = { retail: { label: PRICE_TYPE.retail, tone: "primary" }, promo: { label: PRICE_TYPE.promo, tone: "warning" }, wholesale: { label: PRICE_TYPE.wholesale, tone: "info" }, target: { label: PRICE_TYPE.target, tone: "neutral" }, unknown: { label: PRICE_TYPE.unknown, tone: "neutral" } };
 const competitorName = (item: Item) => text(item.content.model, text(item.content.brand, "未命名竞品"));
 const legendOf = (used: Set<string>, table: Record<string, { label: string; tone: VizTone }>) => Object.entries(table).filter(([key]) => used.has(key)).map(([, entry]) => entry);
 

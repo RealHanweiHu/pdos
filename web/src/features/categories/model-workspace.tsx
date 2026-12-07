@@ -9,6 +9,7 @@ import { ArrowLeft, ArrowRight, CaretDown, GitBranch } from "@phosphor-icons/rea
 import { browserApi } from "@/lib/browser-api";
 import { categoryTransport } from "@/lib/category-transport";
 import { readProjectIndex } from "@/lib/portfolio-reads";
+import { definitionAudience, definitionState } from "@/lib/display-terms";
 import { decimalText, isLatestDefinition, type DefinitionList, type DefinitionReadSpec, type DefinitionRevision } from "@/lib/product-view";
 import { kindLabels, type Variant, type VariantList } from "./lib/variant-view";
 import type { PlatformList } from "./lib/platform-view";
@@ -38,7 +39,6 @@ function requestedPanel(): Panel | "" {
   if (requested === "files") return "originals";
   return panels.find(([id]) => id === requested)?.[0] ?? "";
 }
-const visibilityName = (value: string) => value === "private" ? "仅本人" : value === "audience" ? "指定评审人" : "品类成员";
 
 export function ModelWorkspace({ categoryId, categoryName, productId, onBack, onPaiContext }: { categoryId: string; categoryName?: string; productId: string; onBack: () => void; onPaiContext: (context: PaiContext | null) => void }) {
   const [tab, setTab] = useState<Tab>(() => requestedPanel() || "overview");
@@ -123,8 +123,8 @@ export function ModelWorkspace({ categoryId, categoryName, productId, onBack, on
               {definitions.length + variants.length > 0 ? <ol className={styles.lineage} aria-label="版本与派生">
                 {[...definitions].sort((a, b) => b.revision - a.revision).map(item => <li key={item.id}>
                   <i aria-hidden="true" data-state={item.status}/>
-                  <button type="button" onClick={() => choose("definition")}><strong>{item.title} · v{item.revision}</strong><small>{item.parent_definition_id ? `续自 v${definitions.find(parent => parent.id === item.parent_definition_id)?.revision ?? "前一版"} · ${definitionDifference(item)}` : `首版 · ${item.specs.length} 项规格`} · {visibilityName(item.visibility)}</small></button>
-                  <span className={styles.chips}>{item === latest && <StatusChip tone="primary">当前</StatusChip>}<StatusChip tone={item.status === "published" ? "success" : "neutral"}>{item.status === "published" ? "已发布" : "草稿"}</StatusChip></span>
+                  <button type="button" onClick={() => choose("definition")}><strong>{item.title} · v{item.revision}</strong><small>{item.parent_definition_id ? `续自 v${definitions.find(parent => parent.id === item.parent_definition_id)?.revision ?? "前一版"} · ${definitionDifference(item)}` : `首版 · ${item.specs.length} 项规格`} · {definitionAudience(item)}</small></button>
+                  <span className={styles.chips}>{item === latest && <StatusChip tone="primary">当前</StatusChip>}<StatusChip tone={item.status === "published" ? "success" : "neutral"}>{definitionState(item)}</StatusChip></span>
                 </li>)}
                 {variants.map(variant => <li key={variant.id} data-branch="">
                   <i aria-hidden="true" data-state="variant"/>
@@ -153,7 +153,7 @@ export function ModelWorkspace({ categoryId, categoryName, productId, onBack, on
             <span className={styles.muted}>{published && published !== latest ? `已发布 v${published.revision}` : !published ? "还没有发布版本" : "是最新的已发布版本"}</span>
             {(overview!.definitions.value!.unavailable_count ?? 0) > 0 && <span className={styles.warn}>另有 {overview!.definitions.value!.unavailable_count} 个版本的原文需要重新核对</span>}
           </> : <span className={styles.muted}>还没有定义</span>)}</Prop>
-          <Prop label="可见范围">{latest ? visibilityName(latest.visibility) : <span className={styles.muted}>—</span>}</Prop>
+          <Prop label="可见范围">{latest ? definitionAudience(latest) : <span className={styles.muted}>—</span>}</Prop>
           <Prop label="平台" link={<button type="button" className={styles.propLink} onClick={() => choose("variants")}>管理<ArrowRight size={11} aria-hidden="true"/></button>}>{fact(overview, overview?.platforms, () => linked.length ? <span className={styles.tags}>{linked.map(platform => <span key={platform.id} className="workspace-chip" title={platform.code}>{platform.name}</span>)}</span> : <span className={styles.muted}>还没有关联平台</span>)}</Prop>
           <Prop label="派生">{fact(overview, overview?.variants, () => variants.length ? `${variants.length} 个` : <span className={styles.muted}>没有派生</span>)}</Prop>
         </aside>

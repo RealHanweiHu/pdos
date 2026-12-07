@@ -3,6 +3,7 @@ import { eventTime, eventTimezone, json, positive, record, same, validMaterial, 
   validReads, validScope, uuid, type JsonObject, type MaterialRef, type Missing, type Read,
   type Scope, type Authority, type Evaluation, type SourceState } from "./ui-contract";
 import type { CandidateFailurePairMapping } from "./candidate-form-contract";
+import { audienceText } from "@/lib/display-terms";
 
 export const factWorkflowSchema = "pdos-capa-fact-workflow-v1" as const;
 export const observationOperation = "quality.capa.observation.record" as const;
@@ -222,7 +223,7 @@ export function readFactBusinessReview(host: FactHost, review: Record<string, un
   const rawRefs: FactSource[] = [...p.sources, p.at.source];
   const sections: FactBusinessReview["sections"] = [{ title: "问题与用途", rows: [
     { label: "用途", value: host.binding.purpose },
-    { label: "可见范围", value: p.visibility === "private" ? "仅本人" : "品类共享" },
+    { label: "可见范围", value: audienceText(p.visibility) },
     { label: "规则", value: chosen.label },
   ] }, { title: "时间与说明", rows: [
     { label: "发生时间", value: p.at.occurred_at }, { label: "时区", value: p.at.original_timezone },

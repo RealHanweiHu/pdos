@@ -8,9 +8,9 @@ import type { browserApi } from "@/lib/browser-api";
 import { categoryMatrixPath, isCategoryMatrixResponse, matrixBreaks, type CategoryMatrixResponse, type MatrixBand, type MatrixBasis, type MatrixPlacement, type MatrixSegment } from "@/lib/category-matrix";
 import { ProposalSourceInspector } from "./proposal-source-inspector";
 import styles from "./category-matrix.module.css";
+import { priceTypeText } from "@/lib/display-terms";
 
 type Props = { categoryId: string; api: typeof browserApi; onOpenProduct: (productId: string) => void };
-const priceTypes: Record<string, string> = { retail: "零售", wholesale: "批发", promo: "促销", target: "目标价", unknown: "未知" };
 const reasonLabels: Record<string, string> = {
   segment_missing: "未登记明确的细分关联", segment_unavailable: "固定细分不可读", segment_withdrawn: "细分已撤回",
   price_unknown: "价格未知", price_invalid: "价格不可用", price_source_unavailable: "价格来源不可用", currency_missing: "币种未提供",
@@ -40,7 +40,7 @@ function bandLabel(band: MatrixBand) {
 }
 
 function PriceBasis({ value }: { value: MatrixBasis }) {
-  return <dl className={styles.basis}>{[["币种", value.currency], ["价格类型", value.basis ? priceTypes[value.basis] ?? value.basis : null], ["日期", value.as_of], ["含税", value.includes_tax], ["含运费", value.includes_shipping], ["地区", value.region], ["渠道", value.channel]].map(([label, content]) => <div key={String(label)}><dt>{label}</dt><dd>{print(content)}</dd></div>)}</dl>;
+  return <dl className={styles.basis}>{[["币种", value.currency], ["价格类型", value.basis ? priceTypeText(value.basis) : null], ["日期", value.as_of], ["含税", value.includes_tax], ["含运费", value.includes_shipping], ["地区", value.region], ["渠道", value.channel]].map(([label, content]) => <div key={String(label)}><dt>{label}</dt><dd>{print(content)}</dd></div>)}</dl>;
 }
 
 function Placement({ item, onOpenProduct }: { item: MatrixPlacement; onOpenProduct: Props["onOpenProduct"] }) {
@@ -48,7 +48,7 @@ function Placement({ item, onOpenProduct }: { item: MatrixPlacement; onOpenProdu
   return <div className={styles.placement} data-kind={item.subject.type}>
     <div className={styles.objectHeading}>{own ? <button type="button" onClick={() => onOpenProduct(item.subject.id)}>{item.subject.label}<ArrowRight size={11} aria-hidden="true"/></button> : <span>{item.subject.label}</span>}<span className={styles.amount}>{cleanAmount(price.amount)} · {price.currency == null ? "币种未知" : print(price.currency)}</span></div>
     <details className={styles.provenance}><summary>原口径与来源</summary>
-      <dl className={styles.priceDetails}>{[["对象版本", item.subject.revision], ["价格类型", (price.basis ?? price.price_type) ? priceTypes[String(price.basis ?? price.price_type)] ?? (price.basis ?? price.price_type) : null], ["价格日期", price.as_of ?? price.observed_on], ["含税", price.includes_tax], ["含运费", price.includes_shipping], ["地区", price.region], ["渠道", price.channel]].map(([label, content]) => <div key={String(label)}><dt>{print(label)}</dt><dd>{print(content)}</dd></div>)}</dl>
+      <dl className={styles.priceDetails}>{[["价格类型", (price.basis ?? price.price_type) ? priceTypeText(price.basis ?? price.price_type) : null], ["价格日期", price.as_of ?? price.observed_on], ["含税", price.includes_tax], ["含运费", price.includes_shipping], ["地区", price.region], ["渠道", price.channel]].map(([label, content]) => <div key={String(label)}><dt>{print(label)}</dt><dd>{print(content)}</dd></div>)}</dl>
       <ProposalSourceInspector sources={item.source_refs} label="价格来源"/>
       {price.g0_source !== undefined && <details className={styles.fixedSource}><summary>固定立项价格依据</summary><pre>{JSON.stringify(price.g0_source, null, 2)}</pre></details>}
     </details>

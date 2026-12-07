@@ -7,6 +7,7 @@ import { factReceipt, restoreFactLocal } from "./fact-workflow-state";
 import { factCandidateSelectionMatches, factIdentity, factPendingCandidate, readFactBusinessReview, validFactHost, type FactHost } from "./fact-workflow-contract";
 import type { MaterialRef } from "./ui-contract";
 import type { CandidatePanelProps } from "./candidate-panel";
+import { audienceText } from "@/lib/display-terms";
 
 function clearFactStorage(productId: string, principalId: string, issueId: string): boolean {
   let saved = false;
@@ -129,7 +130,7 @@ function ScopedFactPanel({ product, principalId, issueId, api, onSaved, onPendin
             void read().catch(() => {});
           }}>
           <option value="">选择复验材料</option>
-          {host.candidate_options?.map(c => <option key={c.ref.id} value={c.ref.id}>{c.label} · 对应 {c.mapping_count} 项 · {c.visibility === "private" ? "仅本人" : "品类共享"}</option>)}
+          {host.candidate_options?.map(c => <option key={c.ref.id} value={c.ref.id}>{c.label} · 对应 {c.mapping_count} 项 · {audienceText(c.visibility)}</option>)}
         </select>
         <span className="subtle">切换会丢弃未提交的填写。</span>
       </label>}
