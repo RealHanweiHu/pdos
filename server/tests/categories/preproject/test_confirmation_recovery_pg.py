@@ -101,8 +101,18 @@ def test_resume_after_expiry_preserves_unconsumed_proof_and_recovers_same_reques
         original = preview(data)
         token = token_from(original)
         before = counts(work)
-        # Deterministic equivalent of a host pause crossing the real 10-minute TTL.
+        # Deterministic equivalent of a host pause crossing the TTL. Category creation
+        # keeps 10 minutes; P241 gave T1 previews 24 hours, longer than a sign-in
+        # session stays idle, so that proof is expired in place.
         at[0] += timedelta(minutes=15)
+        if entry != "category_candidate":
+            with Session(work.admin) as s, s.begin():
+                row = s.scalar(
+                    select(model).where(
+                        model.tenant_id == work.tenant, model.token_hash == digest(token)
+                    )
+                )
+                row.expires_at = at[0] - timedelta(seconds=1)
         refused = commit(original)
         assert refused.status_code == 409, refused.text
         assert refused.json()["code"] == "CONFIRMATION_REQUIRED"

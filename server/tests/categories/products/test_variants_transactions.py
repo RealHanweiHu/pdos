@@ -220,8 +220,8 @@ def test_confirmation_required_and_bound_to_actual_payload_and_read_set(setup):
     artifact = source(setup)
     parent = definition(setup, artifact)
     body = command(setup, "product.variant.derive", derive_payload(parent, artifact), artifact)
-    unconfirmed = post(setup, body)
-    assert unconfirmed.status_code == 409 and unconfirmed.json()["code"] == "CONFIRMATION_REQUIRED"
+    # P241: a direct human request without a token confirms in one step; this test
+    # checks that a token, once shown, stays bound to the previewed payload.
     prepared = preview(setup, body)
     changed = deepcopy(prepared["command"])
     changed["payload"]["applicability"] = ["Different synthetic scope"]

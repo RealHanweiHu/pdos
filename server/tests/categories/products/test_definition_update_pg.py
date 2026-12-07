@@ -116,8 +116,6 @@ def test_update_creates_next_draft_copies_items_and_keeps_the_read_revision(setu
 
 def test_update_needs_one_confirmation_a_change_and_the_exact_revision(setup):
     parent_id, _ = draft(setup)
-    unconfirmed = post(setup, command(setup, OPERATION, header(parent_id)))
-    assert unconfirmed.status_code == 409 and unconfirmed.json()["code"] == "CONFIRMATION_REQUIRED"
     same = rows(setup, DefinitionRevision, id=parent_id)[0]
     unchanged = preview(
         setup,
@@ -153,6 +151,10 @@ def test_update_needs_one_confirmation_a_change_and_the_exact_revision(setup):
         setup, command(setup, OPERATION, header(parent_id, requirements=["A"], exclusions=["A"]))
     )
     assert invalid.status_code == 422
+    # P241: the owner's own direct request without a token confirms in one step.
+    one_step = post(setup, command(setup, OPERATION, header(parent_id)))
+    assert one_step.status_code == 200, one_step.text
+    assert len(rows(setup, DefinitionRevision, product_id=setup.product)) == 2
 
 
 def test_ai_identity_cannot_update_the_definition(setup):

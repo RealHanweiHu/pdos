@@ -102,7 +102,9 @@ def downgrade():
     _replace_fn("public.assert_work_task(uuid,uuid)", _NEW_START, _OLD_START)
     _replace_fn(
         "public.assert_work_task_g0_source(uuid,uuid)",
-        "OR coalesce(native,'null'::jsonb)<>'null'::jsonb\n",
+        # upgrade() leaves the clause's indented line behind empty; restore it verbatim
+        # so s0_0892's downgrade still recognises the body (D871).
+        "OR coalesce(native,'null'::jsonb)<>'null'::jsonb\n   \n",
         f"OR coalesce(native,'null'::jsonb)<>'null'::jsonb\n   {_OLD_G0_SOURCES}\n",
     )
     for table, name, check_sql in (

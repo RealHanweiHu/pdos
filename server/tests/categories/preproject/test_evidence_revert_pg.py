@@ -272,10 +272,8 @@ def test_t0_claim_and_link_whole_run_revert_is_one_named_confirmation_and_replay
         evidence.claim["id"],
         evidence.link["id"],
     }
-    without_confirmation = deepcopy(command)
-    without_confirmation["payload"].pop("confirmation_token")
-    denied = post(work, without_confirmation)
-    assert denied.status_code == 409 and denied.json()["code"] == "CONFIRMATION_REQUIRED"
+    # P241: a direct human request without a token would confirm in one step; this
+    # test checks the shown token is the one consumed.
     done = post(work, command)
     assert done.status_code == 200, done.text
     assert post(work, command).json() == done.json()
