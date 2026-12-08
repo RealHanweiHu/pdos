@@ -67,34 +67,44 @@ function SpotCheckQueue({ api, view, categoryId, categoryRevision, onRecorded }:
   const [preview, setPreview] = useState<Preview | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState(""), [notice, setNotice] = useState("");
   const focus = useRef<HTMLElement>(null);
   useEffect(() => { if (preview) focus.current?.focus(); }, [preview]);
+  // D415: when a confirm got no answer, the page re-reads; finding this run among the marks
+  // means it was saved, so the person is told instead of retrying into "已标注".
+  const pendingRun = preview ? String(preview.review.run_id) : "";
+  const savedMark = pendingRun ? current.spot_checks.find(mark => mark.run_id === pendingRun) : undefined;
+  const recovered = savedMark ? `这次抽检标注已经保存（网络中断后已核对）· 记录 ${savedMark.id}` : "";
+  const shown = savedMark ? null : preview;
+  // A run that is no longer waiting (just marked) is not offered again.
+  const chosen = queue.some(item => item.run_id === run) ? run : "";
   async function act(action: () => Promise<void>) {
     setBusy(true); setError("");
     try { await action(); } catch (failure) { setError((failure as Error).message); } finally { setBusy(false); }
   }
-  const ready = !!run && (outcome !== "critical_error" || kinds.length > 0) && (outcome === "correct" || !!note.trim());
+  const ready = !!chosen && (outcome !== "critical_error" || kinds.length > 0) && (outcome === "correct" || !!note.trim());
   return <section aria-label="抽检复核队列" className="space-y-3 rounded-lg border border-border p-3">
     <h4 className="font-medium">抽检复核队列 · 待标注 {queue.length} 次</h4>
     <p className="text-muted-foreground">当前工作区管理员本人标注抽中的运行。普通错误计入人工修改率；关键错误立即暂停该资格。标注人会记录在案，已写入的内容不变。</p>
-    {error && <p role="alert" className="break-words text-destructive">{error}</p>}{notice && <p role="status" className="break-all">{notice}</p>}
+    {error && !recovered && <p role="alert" className="break-words text-destructive">{error}</p>}{(recovered || notice) && <p role="status" className="break-all">{recovered || notice}</p>}
     {current.spot_checks.length > 0 && <details><summary className="cursor-pointer">已标注 {current.spot_checks.length} 次</summary><ul className="mt-2 space-y-1">{current.spot_checks.map(mark => <li key={mark.id} className="break-words"><span className="break-all">{mark.run_id}</span> · {spotOutcomes[mark.outcome]} · {mark.reviewed_by_name}{mark.critical_kinds.length > 0 && <span className="block">{mark.critical_kinds.map(kind => criticalKinds[kind]).join("；")}</span>}{mark.note && <span className="block text-muted-foreground">{mark.note}</span>}</li>)}</ul></details>}
-    {queue.length > 0 && <fieldset disabled={busy || !!preview} className="space-y-3">
-      <label className="block space-y-1"><span>抽中的运行</span><select className={fieldClass} value={run} onChange={event => setRun(event.target.value)}><option value="">请选择运行</option>{queue.map(item => <option key={item.run_id} value={item.run_id}>{formatMoment(item.first_at)} · {sampleReasons[item.reason]} · {item.run_id.slice(0, 8)}</option>)}</select></label>
+    {queue.length > 0 && <fieldset disabled={busy || !!shown} className="space-y-3">
+      <label className="block space-y-1"><span>抽中的运行</span><select className={fieldClass} value={chosen} onChange={event => setRun(event.target.value)}><option value="">请选择运行</option>{queue.map(item => <option key={item.run_id} value={item.run_id}>{formatMoment(item.first_at)} · {sampleReasons[item.reason]} · {item.run_id.slice(0, 8)}</option>)}</select></label>
       <label className="block space-y-1"><span>抽检结论</span><select className={fieldClass} value={outcome} onChange={event => { setOutcome(event.target.value as SpotOutcome); setKinds([]); }}>{Object.entries(spotOutcomes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
       {outcome === "critical_error" && <fieldset className="space-y-1"><legend>关键错误类别（至少一类）</legend>{(Object.keys(criticalKinds) as CriticalKind[]).map(kind => <label key={kind} className="flex items-start gap-2"><input type="checkbox" className="mt-1" checked={kinds.includes(kind)} onChange={event => setKinds(old => event.target.checked ? [...old, kind] : old.filter(value => value !== kind))} /><span>{criticalKinds[kind]}</span></label>)}</fieldset>}
       {outcome !== "correct" && <label className="block space-y-1"><span>具体问题</span><textarea className={fieldClass} rows={2} maxLength={2000} value={note} onChange={event => setNote(event.target.value)} /></label>}
       <Button disabled={!ready} onClick={() => void act(async () => {
-        const result = await api<Preview>("v1/commands/preview", { command_id: crypto.randomUUID(), idempotency_key: crypto.randomUUID(), category_id: categoryId, product_id: null, operation: "ai.skill.spot_check.record", expected_revision: categoryRevision, source_read_set: [], payload: { skill_key: view.skill_key, run_id: run, outcome, critical_kinds: kinds, note } });
+        const result = await api<Preview>("v1/commands/preview", { command_id: crypto.randomUUID(), idempotency_key: crypto.randomUUID(), category_id: categoryId, product_id: null, operation: "ai.skill.spot_check.record", expected_revision: categoryRevision, source_read_set: [], payload: { skill_key: view.skill_key, run_id: chosen, outcome, critical_kinds: kinds, note } });
         setPreview(result); setNotice("");
       })}>预览抽检标注</Button>
     </fieldset>}
     {!queue.length && <p className="text-muted-foreground">当前样本已全部标注。</p>}
-    {preview && <section ref={focus} tabIndex={-1} aria-label="确认抽检标注" className="space-y-2 rounded-lg border border-primary/40 p-3">
-      <p className="font-medium">确认抽检标注 · {String(preview.review.outcome_label)}</p>
-      <p className="break-all">运行 {String(preview.review.run_id)} · {String(preview.review.sample_reason)}</p>
-      {Array.isArray(preview.review.critical_kinds) && preview.review.critical_kinds.length > 0 && <p>{(preview.review.critical_kinds as string[]).join("；")}</p>}
-      <p className={preview.review.outcome === "critical_error" ? "font-medium text-destructive" : undefined}>{preview.review.effect}</p>
-      <div className="flex flex-wrap gap-2"><Button disabled={busy || !proofClockCurrent("T1", preview.expires_at)} onClick={() => void act(async () => {
-        const receipt = await api<{ id: string }>("v1/commands", preview.command);
+    {shown && <section ref={focus} tabIndex={-1} aria-label="确认抽检标注" className="space-y-2 rounded-lg border border-primary/40 p-3">
+      <p className="font-medium">确认抽检标注 · {String(shown.review.outcome_label)}</p>
+      <p className="break-all">运行 {String(shown.review.run_id)} · {String(shown.review.sample_reason)}</p>
+      {Array.isArray(shown.review.critical_kinds) && shown.review.critical_kinds.length > 0 && <p>{(shown.review.critical_kinds as string[]).join("；")}</p>}
+      <p className={shown.review.outcome === "critical_error" ? "font-medium text-destructive" : undefined}>{shown.review.effect}</p>
+      <div className="flex flex-wrap gap-2"><Button disabled={busy || !proofClockCurrent("T1", shown.expires_at)} onClick={() => void act(async () => {
+        let receipt: { id: string };
+        try { receipt = await api<{ id: string }>("v1/commands", shown.command); }
+        catch (failure) { onRecorded(); throw new Error(`${(failure as Error).message} 正在重新读取，若这次标注其实已保存会自动显示。`); }
         setPreview(null); setRun(""); setOutcome("correct"); setKinds([]); setNote("");
         setNotice(`抽检标注已保存 · 记录 ${receipt.id}`); onRecorded();
       })}>确认保存标注</Button><Button variant="outline" disabled={busy} onClick={() => setPreview(null)}>返回</Button></div>
