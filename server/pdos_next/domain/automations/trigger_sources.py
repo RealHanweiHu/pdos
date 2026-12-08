@@ -9,6 +9,7 @@ from sqlalchemy import select
 from pdos_next.core.service import digest, require_access
 from pdos_next.domain.projects.models import PlanRevision, ProjectTask
 from pdos_next.domain.projects.work import owner
+from pdos_next.domain.projects.work.forecast import dates_by_plan_key
 from pdos_next.domain.projects.work.models import WorkTaskCurrent
 from pdos_next.errors import DomainError
 from pdos_next.schemas.planning import CalendarRef
@@ -114,6 +115,17 @@ def relative_due(s, ctx, spec):
             "INTEGRITY_MISMATCH",
             409,
         )
+        # P264 / D859 part 2: the clock is the date of the task this plan item became,
+        # computed from the tasks; the stored plan forecast only while no task exists yet.
+        became = dates_by_plan_key(s, ctx, project).get(task.key)
+        if became is not None and config.clock != "promised_at":
+            forecast = {
+                **forecast,
+                config.clock: became["forecast"][config.clock],
+                "calendar_ref": {
+                    key: became["calendar"][key] for key in ("key", "version", "timezone")
+                },
+            }
         try:
             calendar = CalendarRef.model_validate(forecast["calendar_ref"]).model_dump(mode="json")
         except ValidationError:
@@ -128,6 +140,7 @@ def relative_due(s, ctx, spec):
             "plan_revision": plan.revision,
             "task_id": str(task.id),
             "task_key": task.key,
+            **({"work_task_id": became["forecast"]["task_id"]} if became else {}),
             "clock": config.clock,
             "calendar_ref": calendar,
             "original_timezone": _timezone(calendar["timezone"]),

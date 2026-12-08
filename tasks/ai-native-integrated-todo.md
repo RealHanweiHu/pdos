@@ -2116,10 +2116,10 @@ D500 也要随技能包升级跟进。服务器已有默认记忆配方；当前
   - 以下各处改指任务 id：门禁里程碑、外部等待锚点、团队负荷与资源、开模进度、自动化相对时钟、小Pai 的 `work.plan.read` 与任务上下文。
   - 后续阶段的任务一开始就建出来，门禁通过前不能开始。
   - 页面：“计划”页签并入“任务”（列表 / 时间线），外部等待进任务页，资源需求进团队页，去掉“会议”页签。
-- D859 🟡 退役旧表（12-08 开工，分三部分，见 [P258 实施记录](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p258)：① 读日期和角色的地方改读任务；② 门禁里程碑、自动化相对时钟、外部等待锚点改指任务 id，迁移 `s0_0982`；③ 退役写入方并删表）
+- D859 🟡 退役旧表（12-08 开工，分三部分，见 [P258 实施记录](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p258)：① 读日期和角色的地方改读任务；② 自动化相对时钟、外部等待锚点改读任务日期；③ 看板、小Pai 计划读取、开模进度改读任务日期（D881）并退役预测刷新，迁移 `s0_0982`。12-08 按 [P264](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p264) 收窄：采用过的计划留作内部历史，不再删计划表）
   - 第一部分 ✅（12-08）：我的工作项目列表的预计完工、小Pai 项目与任务上下文的日期、团队负荷改为按任务排期算；自己带排期的任务小Pai 也能看到日期；团队负荷不再只看有计划的项目。证据：`test_task_schedule_pg` 新增团队负荷与小Pai 任务日期随任务改期而变的用例；上下文、团队、我的工作相关用例见提交说明。
-  - 迁移把预览库当前计划中还没有对应任务的计划任务转成待分派任务，带依赖。
-  - 删除 `project_tasks`、`task_dependencies`、`project_work_packages`、`plan_proposals`、`plan_revisions`、`work_forecast_*`、`projects.current_plan_id`，以及 `work.plan.propose`、`work.forecast.refresh` 与相应契约、测试夹具。
+  - 第二部分 ✅（12-08）：自动化相对时钟改取计划项对应任务算出的日期（没有任务时仍取计划日期），触发记录另记对应任务；外部等待锚点只作标识，不用改。证据：`test_service_relative_pg` 断言时钟等于任务算出的日期并带 `work_task_id`；`test_trigger_sources` 26 项通过。
+  - ~~删除计划各表与 `projects.current_plan_id`~~：按 P264 不删，留作内部历史；只删 `work_forecast_*` 和 `work.forecast.refresh`。
   - 工作管理技能包升版并重审。
   - D881：小Pai 读取、看板等仍读存储计划预测的地方改用 `work/forecast.py` 的 `project_forecast`，与任务页同一来源。
 

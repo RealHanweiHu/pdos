@@ -21,6 +21,13 @@ AT = datetime(2026, 10, 18, 10, tzinfo=UTC)
 CLOCKS = ("earliest_start", "earliest_finish", "latest_start", "latest_finish")
 
 
+@pytest.fixture(autouse=True)
+def _no_task_dates(monkeypatch):
+    """These fakes script every query; the task-date clock (P264) is tested on PG."""
+    monkeypatch.setattr(sources, "dates_by_plan_key", lambda *_args: {})
+
+
+
 class ReadSQL:
     def __init__(self, case):
         self.case, self.statements = case, []

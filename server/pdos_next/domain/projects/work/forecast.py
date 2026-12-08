@@ -386,6 +386,7 @@ def dates_by_plan_key(s, ctx, project):
     if not rows:
         return {}
     computed = project_forecast(s, ctx, project, rows)
+    calendar = computed.get("calendar")
     items = dict(
         s.execute(
             select(ProjectTask.id, ProjectTask.key).where(
@@ -413,5 +414,9 @@ def dates_by_plan_key(s, ctx, project):
                 "latest_finish": window["finish"]["latest"],
             }
 
-        result[key] = {"planned": shape(value["planned"]), "forecast": shape(value["forecast"])}
+        result[key] = {
+            "planned": shape(value["planned"]),
+            "forecast": shape(value["forecast"]),
+            "calendar": calendar,
+        }
     return result

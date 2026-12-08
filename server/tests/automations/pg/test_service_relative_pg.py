@@ -19,6 +19,7 @@ from pdos_next.core.models import now
 from pdos_next.domain.automations import service_runtime
 from pdos_next.domain.automations.service_models import AutomationServiceAttempt
 from pdos_next.domain.projects.models import Project, ProjectTask
+from pdos_next.domain.projects.work import owner
 from pdos_next.domain.projects.work.constants import (
     ACCEPT,
     ASSIGN,
@@ -27,6 +28,7 @@ from pdos_next.domain.projects.work.constants import (
     START,
     SUBMIT,
 )
+from pdos_next.domain.projects.work.forecast import dates_by_plan_key
 from tests.automations.pg.test_manual_workflow import reading
 from tests.automations.pg.test_service_automation_pg import _activate, _ready, _spec, _state
 from tests.projects.test_forecast_refresh_pg import applied_plan
@@ -55,6 +57,15 @@ def _attempts(setup, grant_id):
                 .where(AutomationServiceAttempt.service_grant_id == UUID(grant_id))
                 .order_by(AutomationServiceAttempt.created_at, AutomationServiceAttempt.id)
             ).mappings()
+        )
+
+
+def _computed(work, key):
+    """P264 / D859 part 2: the clock of the task the plan item became, computed from tasks."""
+    with flow.scoped(work) as session:
+        project = owner.project(session, work.setup.ctx, work.setup.product, work.project_id)
+        return datetime.fromisoformat(
+            dates_by_plan_key(session, work.setup.ctx, project)[key]["forecast"][CLOCK]
         )
 
 
@@ -96,7 +107,9 @@ def test_actual_plan_clock_admits_once_and_completed_condition_stops(relative_wo
     work, setup = relative_work, relative_work.setup
     wallet = _ready(setup)
     applied_plan(work)
-    plan_task_id, plan_key, source_at = _dated_plan_task(work)
+    plan_task_id, plan_key, _stored = _dated_plan_task(work)
+    # Adopting the plan made the item a task; the clock is that task's computed date.
+    source_at = _computed(work, plan_key)
     created = _save(
         work,
         CREATE,
@@ -129,6 +142,7 @@ def test_actual_plan_clock_admits_once_and_completed_condition_stops(relative_wo
     origin = admitted[0]["origin"]
     assert origin["source_kind"] == "plan_task" and origin["clock"] == CLOCK
     assert origin["task_id"] == str(plan_task_id) and origin["task_key"] == plan_key
+    assert origin["work_task_id"]
     assert datetime.fromisoformat(origin["source_at"]) == source_at
     assert origin["offset_seconds"] == due
     before_repeat = _state(setup)
