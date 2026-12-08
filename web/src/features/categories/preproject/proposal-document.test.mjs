@@ -110,7 +110,7 @@ function environment(t, props = { categoryId: "category-a", proposalId: "proposa
   t.after(() => { mounted.unmount(); Object.assign(globalThis, saved); });
   function respond(call, value, status = 200) {
     assert.ok(call, "Expected an actual pending request"); call.done = true;
-    call.resolve({ ok: status >= 200 && status < 300, status, json: async () => value });
+    call.resolve({ ok: status >= 200 && status < 300, status, headers: new Headers(), json: async () => value });
   }
   const pending = predicate => calls.find(call => !call.done && predicate(call));
   return { ...mounted, calls, respond, pending, windowEvents, documentEvents, store };

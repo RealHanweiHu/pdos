@@ -1342,6 +1342,9 @@ import pdos_next.agent.model_configuration.persistence  # noqa: E402,F401
 Base.metadata.tables["definition_revisions"].append_constraint(
     UniqueConstraint("tenant_id", "category_id", "id", name="definition_category_identity")
 )
+# D896: proposals (referenced by agent_session_bindings) registers with the rest; it
+# used to arrive only through the retired fulfillment models (s0_0978).
+import pdos_next.domain.categories.preproject.models  # noqa: E402,F401
 import pdos_next.domain.categories.preproject.category_models  # noqa: E402,F401
 import pdos_next.domain.categories.preproject.category_creation_models  # noqa: E402,F401
 import pdos_next.domain.categories.preproject.evidence_models  # noqa: E402,F401

@@ -482,9 +482,11 @@ def _read_turn(stack):
     from pdos_next.providers.agent_wire import tool_name
     from pdos_next.providers.types import ProviderUsage
 
-    arguments = {"artifact_ids": [stack.f.arguments["artifact_id"]]}
+    # D899: the active prompt discloses reads through the D792 facade only.
+    arguments = {"kind": "assistant_materials",
+                 "params": {"artifact_ids": [stack.f.arguments["artifact_id"]]}}
     return ModelTurn(
-        calls=(ToolCall(id="read", name="assistant.materials.read", arguments=arguments),),
+        calls=(ToolCall(id="read", name="workspace.inspect", arguments=arguments),),
         usage=ProviderUsage(20, 10),
         # Provider-private protocol data for the next request of the same route, in the
         # exact shape the real wire layer validates before it re-sends it.
@@ -494,7 +496,7 @@ def _read_turn(stack):
                 "role": "assistant", "content": "",
                 "reasoning_content": "PRIVATE-REASONING-MARK",
                 "tool_calls": [{"id": "read", "type": "function", "function": {
-                    "name": tool_name("assistant.materials.read"),
+                    "name": tool_name("workspace.inspect"),
                     "arguments": json.dumps(arguments),
                 }}],
             },
@@ -525,7 +527,8 @@ def test_read_results_and_provider_continuation_stay_in_the_ledger(setup, monkey
         "PRIVATE-REASONING-MARK"
     )
     assert "provider_continuation_ref" not in assistant
-    assert ("assistant.materials.read", "completed") in harness.row(setup, run_id).calls
+    # The ledger keeps the facade call the model made (D792).
+    assert ("workspace.inspect", "completed") in harness.row(setup, run_id).calls
 
 
 def test_partial_result_lists_full_actions_restored_from_the_ledger(setup, monkeypatch):
@@ -559,7 +562,9 @@ def _blocking_read(monkeypatch, name="assistant.materials.read"):
     original = BoundHost._registered_read
 
     def slow(self, scope, spec, *args, **kwargs):
-        if spec.name == name:
+        # A facade call (D792) carries the registered read it dispatches to as ``target``.
+        target = kwargs.get("target")
+        if name in {spec.name, target[0].name if target else None}:
             entered.set()
             assert release.wait(30)
         return original(self, scope, spec, *args, **kwargs)

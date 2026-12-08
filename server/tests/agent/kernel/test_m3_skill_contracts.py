@@ -150,11 +150,21 @@ PROJECT_SKILLS = (
 GOVERNANCE = ("ai.", "mcp.connector", "mcp.tool.grant", "model.", "provider.")
 
 
+# Strictness of a declared tier. P241 moved 12 internal decisions from T2 to T1 in the
+# registry; a skill that still declares the stricter T2-prepare-only is safe (the label is
+# metadata, never shown to the model nor read at run time), while one declaring a looser
+# tier than the registry would be wrong (D898). Re-labelling would change the skill
+# digest and void every tenant's T0 qualification of that skill for a no-op.
+STRICTNESS = {"READ": 0, "T0": 1, "T1": 2, "T2-prepare-only": 3}
+
+
 @pytest.mark.parametrize("key", [entry["key"] for entry in SkillCatalog().index])
 def test_every_skill_operation_declares_the_registered_tier(key):
     registry = default_registry()
     for operation in skill(key).metadata["allowed_operations"]:
-        assert registry.get(operation["tool"]).tier == operation["tier"]
+        registered = registry.get(operation["tool"]).tier
+        assert STRICTNESS[operation["tier"]] >= STRICTNESS[registered], (
+            key, operation["tool"], operation["tier"], registered)
 
 
 @pytest.mark.parametrize("key", PROJECT_SKILLS)

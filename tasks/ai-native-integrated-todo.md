@@ -2044,10 +2044,10 @@ D500 也要随技能包升级跟进。服务器已有默认记忆配方；当前
 - D852 ⬜ 技能包与工具说明里的“提案”“G0”随各技能包下一次修订改为“立项书”“立项”；`proposal_drafting` 下次修订时学会写 `net_price`。
 - D894 ✅ 任务表单的截止日按浏览器本地时区取当天 18:00（`web/src/features/projects/project-work.tsx` 的 `dueInstant`），浏览器不在北京时区时存下的时刻会偏，可能偏一天。改为按任务计时的时区（暂为 `Asia/Shanghai`，见 D443）生成时刻。12-07 业务设计过度防御评估会话发现；该文件有别的会话未提交的改动，等其提交后改。 **12-08 已改并提交**：`dueDay` 与 `dueInstant` 都按 `Asia/Shanghai` 读写（北京时区全年 +08:00），浏览器时区不再影响存下的时刻；在 `TZ=America/Los_Angeles` 下跑 `project-work.test.mjs` 35 项通过。
 - D895 ✅ 任务操作保存成功后仍提示“还不确定是否已保存”（同一会话 12-07 在预览上看到，`project-work.tsx` 的待办操作区）。先复现，再定位是回执没清掉本地待办记录，还是重新读取前就渲染了。与 D894 同一文件，同时改。 **12-08 已改并提交**：原因是 `runProjectWorkRequest` 在请求途中页面重新挂载（运行代次变了）时直接丢掉已核实的回执，本机留着“执行中”记录。现在核实过的保存一律回调 `onSaved`；页面已换代时只清掉同一条命令的本机待办（同一实例更新状态，已卸载则改本机存储），新增 `lib/project-work.test.ts` 用例。余项：已重新挂载且已读入旧记录的新实例仍会显示一次，点“重试提交”按同一幂等键重放，不会重复写入。`lib/project-work.test.ts` 另有 4 项在 HEAD 上同样失败（G0 待办与来源相关），不是这次引入的。
-- D896 ⬜ `server/tests/agent/kernel/test_standalone_import.py` 6 项在干净 HEAD 上失败（`agent_session_bindings` 外键找不到 `proposals` 表），12-08 简化项目管理会话发现，非新改动引入。查清哪次提交带入后修。
-- D897 ⬜ `web/src/features/categories/preproject/proposal-document.test.mjs` 的“dictionary picker”用例在干净 HEAD 上失败（12-08 知识会话发现）。
-- D898 ⬜ `test_m3_skill_contracts.py::test_every_skill_operation_declares_the_registered_tier` 对 build_execution、change_control、quality_issue、test_verification、work_management 五个技能在干净 HEAD 上失败（12-08 核对）。技能声明的档位与附录 A 登记不一致，逐项对齐。
-- D899 ⬜ `test_xiaopai_graph_plugin_pg.py` 两项（读取结果与服务商续写留账、部分结果从账恢复动作）在干净 HEAD 上失败（12-08 核对）。
+- D896 ✅ `server/tests/agent/kernel/test_standalone_import.py` 6 项在干净 HEAD 上失败（`agent_session_bindings` 外键找不到 `proposals` 表），12-08 简化项目管理会话发现，非新改动引入。查清哪次提交带入后修。 **12-08 已修并提交**：根因是 s0_0978 删掉的 fulfillment 模型原本顺带注册了 `proposals` 表；`core/models.py` 现在直接导入 `domain/categories/preproject/models`，6 项与登记完整性用例通过。
+- D897 ✅ `web/src/features/categories/preproject/proposal-document.test.mjs` 的“dictionary picker”用例在干净 HEAD 上失败（12-08 知识会话发现）。 **12-08 已修并提交**：`browserApi` 现在会读响应头，用例里的假 `fetch` 响应缺 `headers`；补上后全文件 25 项通过。
+- D898 ✅ `test_m3_skill_contracts.py::test_every_skill_operation_declares_the_registered_tier` 对 build_execution、change_control、quality_issue、test_verification、work_management 五个技能在干净 HEAD 上失败（12-08 核对）。技能声明的档位与附录 A 登记不一致，逐项对齐。 **12-08 已修并提交**：P241 把 12 项内部决定从 T2 降为 T1，技能元数据仍写 T2-prepare-only。该标签不进模型、运行时不读，改它会改变技能 digest、让各租户该技能的 T0 资格全部失效，所以不改技能；契约改为“技能声明的档位只能等于或严于登记档位”，60 项通过。
+- D899 ✅ `test_xiaopai_graph_plugin_pg.py` 两项（读取结果与服务商续写留账、部分结果从账恢复动作）在干净 HEAD 上失败（12-08 核对）。 **12-08 已修并提交**：两项用例的脚本仍直接调 `assistant.materials.read`，而现行提示词只经 D792 门面 `workspace.inspect` 披露读取；改为门面调用并让阻塞钩子认门面的目标读取，全文件 21 项通过。
 
 <a id="w19-diagnosability"></a>
 
