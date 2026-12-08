@@ -9,7 +9,7 @@ import styles from "./personal-memory.module.css";
 type Api = typeof browserApi;
 const path = "v1/personal/memory-policy";
 
-/** 租户记忆策略（P86 第 9 项；团队备忘复核期限 P87 第 4 项）：管理员只看启用状态和条目数量，看不到任何条目内容。 */
+/** 工作区记忆策略（P86 第 9 项；团队备忘复核期限 P87 第 4 项）：管理员只看启用状态和条目数量，看不到任何条目内容。 */
 export function MemoryPolicySettings({ api = browserApi }: { api?: Api }) {
   const [value, setValue] = useState<TenantStatistics | null>(null);
   const [draft, setDraft] = useState<Pick<TenantPolicy, "notes_enabled" | "proposals_enabled" | "work_state_idle_days" | "scope_note_review_days"> | null>(null);
@@ -34,9 +34,9 @@ export function MemoryPolicySettings({ api = browserApi }: { api?: Api }) {
     } catch (failure) { setError(failure instanceof Error ? failure.message : "保存未完成。"); }
     finally { setBusy(false); }
   }
-  if (!value || !draft) return <section className={styles.panel} aria-label="租户记忆策略"><h2>租户记忆策略</h2>{error ? <><p role="alert">{error}</p><Button size="sm" variant="outline" onClick={() => setAttempt(n => n + 1)}>重新读取</Button></> : <p role="status">正在读取记忆策略…</p>}</section>;
-  return <section className={styles.panel} aria-label="租户记忆策略">
-    <div className={styles.heading}><h2>租户记忆策略</h2><span className={styles.meta}>第 {value.policy.revision} 版{value.policy.default ? "（默认）" : ""}</span></div>
+  if (!value || !draft) return <section className={styles.panel} aria-label="工作区记忆策略"><h2>工作区记忆策略</h2>{error ? <><p role="alert">{error}</p><Button size="sm" variant="outline" onClick={() => setAttempt(n => n + 1)}>重新读取</Button></> : <p role="status">正在读取记忆策略…</p>}</section>;
+  return <section className={styles.panel} aria-label="工作区记忆策略">
+    <div className={styles.heading}><h2>工作区记忆策略</h2><span className={styles.meta}>第 {value.policy.revision} 版{value.policy.default ? "（默认）" : ""}</span></div>
     <p className={styles.note}>{value.note} 当前 {value.owners_with_notes} 人共有 {value.active_notes} 条有效记忆。</p>
     {notice && <p role="status" className={styles.notice}>{notice}</p>}
     <fieldset className={styles.fields} disabled={busy}>

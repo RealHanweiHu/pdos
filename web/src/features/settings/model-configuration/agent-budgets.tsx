@@ -201,7 +201,7 @@ export function MemberAgentBudgets({ api, principalId, categoryId }: { api: Work
     <p className="text-sm text-muted-foreground">成员没有预算时，小Pai 对其第一次提问就会停下。为成员办理或停用预算须确认一次，记录里会写明分配人与成员。</p>
     {error && <p role="alert" className="break-words text-sm text-destructive">{error}</p>}
     {busy && !rows.length && <p role="status" className="text-sm">正在读取成员与预算…</p>}
-    {!busy && !others.length && !error && <p className="text-sm">当前租户没有其他在用成员。</p>}
+    {!busy && !others.length && !error && <p className="text-sm">当前工作区没有其他在用成员。</p>}
     {!!others.length && <ul className="divide-y divide-border rounded-lg border border-border">{others.map(row => <li key={row.principal_id} className="flex flex-wrap items-center justify-between gap-3 p-3">
       <div className="min-w-0 space-y-1"><p className="font-medium">{row.name}</p><p className={`text-sm ${row.budget ? "text-muted-foreground" : "text-destructive"}`}>{memberSummary(row)}</p></div>
       <Button variant={selected?.principal_id === row.principal_id ? "default" : "outline"} aria-pressed={selected?.principal_id === row.principal_id} onClick={() => setSelected(row)}>{row.budget ? "调整预算" : "办理预算"}</Button>

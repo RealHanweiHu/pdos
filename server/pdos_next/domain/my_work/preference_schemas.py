@@ -27,6 +27,9 @@ class Preferences(StrictModel):
     # many items need me. Stored with the rest; never part of a Run's context.
     default_home: DefaultHome = "work"
     pending_reminders: bool = Field(default=True, strict=True)
+    # D811 F7: 立项书 this person archived from their own list. Hides them for this person
+    # only; nobody else's list, access or the proposal itself changes.
+    archived_proposal_ids: list[UUID] = Field(default_factory=list, max_length=500)
 
     @field_validator("department")
     @classmethod
@@ -35,7 +38,7 @@ class Preferences(StrictModel):
             raise ValueError("Department must be a single display label")
         return value or None
 
-    @field_validator("favorite_category_ids", "favorite_project_ids")
+    @field_validator("favorite_category_ids", "favorite_project_ids", "archived_proposal_ids")
     @classmethod
     def unique_ids(cls, value):
         if len(value) != len(set(value)):

@@ -222,7 +222,7 @@ export function CategoryCreateForm({ candidate, runId, disabled = false, api = p
       <p>你的权限：创建后你是品类负责人，可管理本品类的型号与立项书，并为同事授权。</p>
       <p>小Pai权限：{preview.allow_xiaopai ? "随创建一并授予（可随时收回）" : "不授予"}</p>
       {preview.candidate && preview.candidate.sources.length > 0 && <><h4>随草案保存的来源</h4><SourceList sources={preview.candidate.sources}/></>}
-      <p className={styles.muted}>确认后会同时启用小Pai 按品类推荐的研发流程模板（新品与派生，需租户管理员身份），之后可在设置里更换。</p>
+      <p className={styles.muted}>确认后会同时启用小Pai 按品类推荐的研发流程模板（新品与派生，需工作区管理员身份），之后可在设置里更换。</p>
       <p className={styles.muted}>请在 {formatMoment(preview.expires_at)} 前确认。</p>
     </section>}
     {!archived && <div className={styles.actions}>{preview

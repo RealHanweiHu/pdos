@@ -93,7 +93,7 @@ test("a breached or missing exemption is stated, and an incomplete value is not 
   const breached = renderToStaticMarkup(React.createElement(PrivateDraftExemptionStatus, { value: { ...exemption, active: false, breach: "critical_spot_check" } }));
   assert.match(breached, /已降回一次确认：抽检发现关键错误/);
   const compact = renderToStaticMarkup(React.createElement(PrivateDraftExemptionStatus, { value: { ...exemption, active: false, model_version: null }, compact: true }));
-  assert.match(compact, /未生效：当前没有可用的租户模型/);
+  assert.match(compact, /未生效：当前没有可用的工作区模型/);
   assert.doesNotMatch(compact, /阈值/);
   assert.equal(privateDraftExemption(null), null);
   assert.equal(privateDraftExemption({ ...exemption, operations: [] }), null);

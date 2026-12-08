@@ -294,7 +294,47 @@ def _subject_text(s, ctx, row, names):
     return {"title": "项目动态", "snippet": None, "target": {"view": "now"}}
 
 
-def item_view(s, ctx, row, names, projects):
+def settle(s, ctx, recipient, reason, kind, subject_id):
+    """D809 U10: a request the recipient has now acted on no longer waits as unread."""
+    at = now()
+    for row in s.scalars(
+        select(Notification)
+        .where(
+            Notification.tenant_id == ctx.tenant_id,
+            Notification.recipient_id == recipient,
+            Notification.reason == reason,
+            Notification.subject_kind == kind,
+            Notification.subject_id == subject_id,
+            Notification.read_at.is_(None),
+        )
+        .with_for_update()
+    ):
+        row.read_at = at
+
+
+def _settled_reviews(s, ctx, page):
+    """Submitted results already accepted or returned: their "等你验收" is history now."""
+    from pdos_next.domain.projects.work.models import WorkTaskCurrent
+
+    ids = {
+        row.subject_id
+        for row in page
+        if row.reason == "task.submitted" and row.subject_kind == "work_task"
+    }
+    if not ids:
+        return set()
+    return {
+        current.task_id
+        for current in s.scalars(
+            select(WorkTaskCurrent).where(
+                WorkTaskCurrent.tenant_id == ctx.tenant_id, WorkTaskCurrent.task_id.in_(ids)
+            )
+        )
+        if current.state != "submitted"
+    }
+
+
+def item_view(s, ctx, row, names, projects, settled=frozenset()):
     project = projects.get(row.project_id)
     body = _subject_text(s, ctx, row, names)
     actors = [names.get(identity, "成员") for identity in row.actor_ids]
@@ -303,7 +343,9 @@ def item_view(s, ctx, row, names, projects):
         "category": row.category,
         "category_label": CATEGORY_LABELS[row.category],
         "reason": row.reason,
-        "reason_label": REASON_LABELS.get(row.reason, "有新变化"),
+        "reason_label": "提交了成果，已经处理"
+        if row.subject_id in settled and row.reason == "task.submitted"
+        else REASON_LABELS.get(row.reason, "有新变化"),
         "subject_kind": row.subject_kind,
         "subject_id": str(row.subject_id),
         "thread_id": str(row.thread_id) if row.thread_id else None,
@@ -378,6 +420,7 @@ def listing(s, ctx, query: Query):
             )
         )
     }
+    settled = _settled_reviews(s, ctx, page)
     counts = dict(
         s.execute(
             select(Notification.category, func.count())
@@ -394,7 +437,7 @@ def listing(s, ctx, query: Query):
         ).all()
     )
     return {
-        "items": [item_view(s, ctx, row, names, projects) for row in page],
+        "items": [item_view(s, ctx, row, names, projects, settled) for row in page],
         "next_before": page[-1].change_seq if len(found) > query.page_size else None,
         "unread": {key: counts.get(key, 0) for key in CATEGORY_LABELS},
         "cursor": cursor(s, ctx)["cursor"],

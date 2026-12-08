@@ -28,7 +28,7 @@ export function privateDraftExemption(value: unknown): PrivateDraftExemption | n
 export function exemptionState(value: PrivateDraftExemption) {
   if (value.active) return "生效中：只写本人私有草稿时不需要资格，直接保存并署小Pai 名。";
   if (value.breach) return `已降回一次确认：${breachLabels[value.breach] ?? value.breach}。`;
-  if (!value.model_version) return "未生效：当前没有可用的租户模型。";
+  if (!value.model_version) return "未生效：当前没有可用的工作区模型。";
   return "未生效：技能未启用、资格已撤销或质量暂停，私有草稿也走一次确认。";
 }
 

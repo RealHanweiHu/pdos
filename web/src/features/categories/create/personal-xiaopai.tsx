@@ -146,7 +146,7 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, init
       if (skill?.enabled && skill.available && skill.skill_version && skill.skill_digest) {
         setGuideSkill({ key: skill.skill_key, version: skill.skill_version, digest: skill.skill_digest });
       } else {
-        setGuideError("品类引导暂不可用，请租户管理员检查「品类边界澄清」是否已启用，再重试。");
+        setGuideError("品类引导暂不可用，请工作区管理员检查「品类边界澄清」是否已启用，再重试。");
       }
     }).catch(() => { if (active) setGuideError("暂时无法读取品类引导，你可以保留回答并重试。"); });
     return () => { active = false; };

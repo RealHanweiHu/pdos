@@ -23,7 +23,7 @@ export const genericCandidateLabels: Record<string, string> = {
   "product.definition.update": "更新型号定义", "product.definition.review": "评审型号定义",
   "product.variant.derive": "派生型号草稿", "product.variant.rebase": "型号变体变基",
   "engineering.bom.revise": "修订 BOM", "engineering.configuration.create": "建立工程配置", "engineering.interface.update": "更新接口合同",
-  "build.create": "新建试制 Build", "build.start": "启动试制 Build", "build.configuration.actual.record": "登记实作配置",
+  "build.create": "新建试制轮次", "build.start": "开始试制轮次", "build.configuration.actual.record": "登记实作配置",
   "build.output.record": "登记试制产出", "build.sample.allocate": "分配样件", "build.sample.readiness.record": "登记样件就绪",
   "npi.process.revise": "修订工艺路线", "npi.tooltrial.create": "登记试模记录",
   "cost.inputs.record": "登记成本输入", "supply.snapshot.record": "登记供料快照",
@@ -31,7 +31,7 @@ export const genericCandidateLabels: Record<string, string> = {
   "work.stage.review.submit": "提交阶段门禁评审", "work.task.change.propose": "发起已开始任务变更", "work.task.change.decide": "回复任务变更请求",
   "work.plan.apply": "应用项目计划", "verification.method.prepare": "准备验证方法",
   // D712 第二批：页面上要先过 inputs() 的高频写操作，服务器在记候选时已按同一 inputs() 补齐读集。
-  "work.task.accept": "承接任务", "work.task.review": "验收任务成果", "work.task.assign": "分派任务", "work.task.revise": "修订任务",
+  "work.task.accept": "承接任务", "work.task.start": "开始任务", "work.task.review": "验收任务成果", "work.task.assign": "分派任务", "work.task.revise": "修订任务",
   "quality.issue.triage": "分拣品质问题",
   // D787 / D712 第三批：剩余 26 项 T1 写操作全量收口（与 generic_candidates.OPERATION_LABELS 一致）。
   "field.feedback.action.record": "登记现场反馈措施", "field.feedback.followup.link": "关联现场反馈后续", "field.feedback.locate": "定位现场反馈",

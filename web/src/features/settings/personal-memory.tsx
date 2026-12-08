@@ -302,7 +302,7 @@ function ProactiveSetting({ api, settings, onSaved }: { api: Api; settings: Owne
   }
   return <div className={styles.setting}>
     <label><input type="checkbox" checked={!settings.proactive_off} disabled={busy || !settings.proposals_enabled} onChange={event => void change(!event.target.checked)}/>允许小Pai在我对同一件事纠正两次以上时主动提议（每个会话最多一次）</label>
-    <p className={styles.meta}>{settings.proposals_enabled ? settings.effect : "管理员已在本租户关闭小Pai的主动提议。"}</p>
+    <p className={styles.meta}>{settings.proposals_enabled ? settings.effect : "管理员已在本工作区关闭小Pai的主动提议。"}</p>
     {error && <p role="alert" className={styles.error}>{error}</p>}
   </div>;
 }
@@ -330,7 +330,7 @@ export function PersonalMemory({ api = browserApi }: { api?: Api }) {
   return <section className={styles.panel} aria-label="我的记忆">
     <div className={styles.heading}><h2>我的记忆</h2><span className={styles.meta}>{view.notes.active_count}/{view.notes.limit} 条</span></div>
     <p className={styles.note}>仅你本人可见。小Pai只能提议，你确认后才会写入；记忆不是业务事实，也不授予任何权限，和业务数据冲突时以业务数据为准。</p>
-    {!enabled && <p role="status" className={styles.disabled}>管理员已在本租户关闭自由文本记忆：已有条目不再带入对话，你仍可以查看和删除。</p>}
+    {!enabled && <p role="status" className={styles.disabled}>管理员已在本工作区关闭自由文本记忆：已有条目不再带入对话，你仍可以查看和删除。</p>}
     {notice && <p role="status" className={styles.notice}>{notice}</p>}
     {error && <p role="alert" className={styles.error}>{error}</p>}
     {pending.length > 0 && <div className={styles.block}><h3>待你确认的提议（{pending.length}）</h3>{pending.map(item => <CandidateCard key={item.candidate_id} api={api} candidate={item} onDecided={refresh}/>)}</div>}

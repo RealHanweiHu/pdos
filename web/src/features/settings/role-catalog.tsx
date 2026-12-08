@@ -74,7 +74,7 @@ export function RoleCatalogSettings() {
 
   return <section className="space-y-4 pt-4" aria-label="项目角色目录">
     <header className="flex flex-wrap items-center justify-between gap-2">
-      <div><h2 className="font-semibold">项目角色目录</h2>{catalog && <p className={styles.note}>{catalog.revision ? `已发布 v${catalog.revision}` : "租户默认目录"}</p>}</div>
+      <div><h2 className="font-semibold">项目角色目录</h2>{catalog && <p className={styles.note}>{catalog.revision ? `已发布 v${catalog.revision}` : "工作区默认目录"}</p>}</div>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" variant="ghost" disabled={busy} onClick={() => {setDraft(null); setAttempt(value => value + 1);}}>刷新目录</Button>
         {catalog?.can_publish && !draft && hasPilotExtraRoles && <Button size="sm" variant="outline" disabled={busy} onClick={applyInflatorPilotPack}>按充气泵试点收敛</Button>}

@@ -67,11 +67,20 @@ export function ProjectWorkspace({ entry, api, session, onOpenRun, onAskPai, onR
       window.history.replaceState(null, "", `?${params}`);
     }
   }
-  const [planView, setPlanView] = useState<"milestones" | "resources" | "commitments">(() => typeof window !== "undefined" && initialView === "plan" && new URLSearchParams(window.location.search).get("panel") === "commitments" ? "commitments" : "milestones");
+  // D809 U12: the plan's sub-view is in the address (panel=resources|commitments), so a refresh or a shared link opens it.
+  const [planView, setPlanView] = useState<"milestones" | "resources" | "commitments">(() => {
+    const panel = typeof window !== "undefined" && initialView === "plan" ? new URLSearchParams(window.location.search).get("panel") : null;
+    return panel === "commitments" || panel === "resources" ? panel : "milestones";
+  });
   const [visitedMilestones, setVisitedMilestones] = useState(() => planView === "milestones");
   const [visitedPlanWork, setVisitedPlanWork] = useState(() => planView !== "milestones");
   function choosePlanView(next: "milestones" | "resources" | "commitments") {
     setPlanView(next);
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (next === "milestones") params.delete("panel"); else params.set("panel", next);
+      if (`?${params}` !== window.location.search) window.history.replaceState(null, "", `?${params}`);
+    }
     if (next === "milestones") setVisitedMilestones(true);
     else setVisitedPlanWork(true);
   }

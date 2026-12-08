@@ -28,3 +28,11 @@
 .finderRow small { display:block; margin-top:5px; color:var(--text-subtle); font-size:11px; }
 .finderRow:hover { color:var(--primary); }
 .finderRow:focus-visible { outline:2px solid var(--ring); outline-offset:3px; }
+
+/* D811 F7: personal archive. */
+.archiveTools { display:flex; gap:12px; margin:0 0 8px; }
+.archiveTools > button { color:var(--text-subtle); font-size:12px; white-space:nowrap; }
+.archiveTools > button[aria-pressed=true] { color:var(--foreground); }
+.archiveBar { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:0 0 12px; font-size:12px; }
+.pickRow { display:flex; align-items:center; gap:10px; }
+.pickRow > a { flex:1; min-width:0; }

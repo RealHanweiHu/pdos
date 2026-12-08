@@ -165,6 +165,10 @@ def after_task(s, ctx, operation, row):
             latest=latest,
         )
         exclude.append(recipient)
+    if operation == REVIEW:
+        # D809 U10: whoever accepted or returned the result has handled the "等你验收" that
+        # asked them to; it stops counting as unread in their inbox.
+        notifications.settle(s, ctx, ctx.requester_id, "task.submitted", "work_task", task_id)
     returned = operation == REVIEW and row.state != "completed"
     if returned and assignee:
         # A returned result is work back on the assignee, not a passing change: it

@@ -51,7 +51,7 @@ export function impactLines(name: string, impact: MemberImpact, change: "revoke"
 }
 
 /**
- * 品类成员（确认稿 P136）。授权与收回都是品类负责人本人的具名决定（T2），
+ * 品类成员（确认稿 P136）。授权与收回都是品类负责人本人签批，
  * 每次只在本人点第二次确认后提交；其他成员只读名单。
  */
 export function CategoryMembersRow({ categoryId, api, initialData, deferFetch = false }: { categoryId: string; api: Api; initialData?: CategoryMembersReading | null; deferFetch?: boolean }) {

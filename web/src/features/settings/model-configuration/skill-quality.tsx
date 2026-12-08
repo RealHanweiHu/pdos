@@ -32,7 +32,7 @@ export function SkillQualityHoldsBanner({ holds }: { holds: QualityHold[] | null
   return <section role="alert" aria-label="待复审的技能资格" className="space-y-2 rounded-lg border border-destructive/50 bg-destructive/5 p-3 text-sm">
     <h3 className="font-medium text-destructive">待复审 · {holds.length} 项自动执行资格已降回一次确认</h3>
     <ul className="space-y-1">{holds.map(hold => <li key={hold.id} className="break-words"><span className="font-medium">{skillTitle(hold.skill_key)}</span> · {hold.skill_version} / {hold.model_version}<span className="block">{holdSummary(hold)} · {formatMoment(hold.created_at)}</span>{hold.basis_run_ids.length > 0 && <span className="block break-all text-muted-foreground">依据运行：{hold.basis_run_ids.join("、")}</span>}</li>)}</ul>
-    <p className="text-muted-foreground">恢复须在降级之后重新登记本人审阅，再由资格负责人或租户管理员批准；时间流逝不会自动恢复。</p>
+    <p className="text-muted-foreground">恢复须在降级之后重新登记本人审阅，再由资格负责人或工作区管理员批准；时间流逝不会自动恢复。</p>
   </section>;
 }
 
@@ -52,7 +52,7 @@ export function SkillQualityPanel({ api, skill, categoryId, categoryRevision, on
   const refresh = () => { setBusy(true); setEpoch(value => value + 1); onChanged?.(); };
   return <section aria-label="运行指标与自动降级" className="space-y-3 rounded-lg border border-border p-3 text-sm">
     <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-medium">运行指标与自动降级</h3><Button variant="outline" disabled={busy} onClick={refresh}>刷新指标</Button></div>
-    <p className="text-muted-foreground">按“租户 × 技能包 × 模型版本”按运行记录和之后的人工动作直接算出，不经模型判断。超过阈值或抽检发现关键错误时降回一次确认，只有重新审阅并由负责人批准后才恢复自动写入。</p>
+    <p className="text-muted-foreground">按“工作区 × 技能包 × 模型版本”按运行记录和之后的人工动作直接算出，不经模型判断。超过阈值或抽检发现关键错误时降回一次确认，只有重新审阅并由负责人批准后才恢复自动写入。</p>
     {busy && <p role="status">正在读取运行指标…</p>}
     {error && <p role="alert" className="break-words text-destructive">{error}</p>}
     {view && <SkillQualityBody view={view} />}
@@ -74,7 +74,7 @@ function SpotCheckQueue({ api, view, categoryId, categoryRevision, onRecorded }:
   const ready = !!run && (outcome !== "critical_error" || kinds.length > 0) && (outcome === "correct" || !!note.trim());
   return <section aria-label="抽检复核队列" className="space-y-3 rounded-lg border border-border p-3">
     <h4 className="font-medium">抽检复核队列 · 待标注 {queue.length} 次</h4>
-    <p className="text-muted-foreground">当前租户管理员本人标注抽中的运行。普通错误计入人工修改率；关键错误立即暂停该资格。标注人会记录在案，已写入的内容不变。</p>
+    <p className="text-muted-foreground">当前工作区管理员本人标注抽中的运行。普通错误计入人工修改率；关键错误立即暂停该资格。标注人会记录在案，已写入的内容不变。</p>
     {error && <p role="alert" className="break-words text-destructive">{error}</p>}{notice && <p role="status" className="break-all">{notice}</p>}
     {current.spot_checks.length > 0 && <details><summary className="cursor-pointer">已标注 {current.spot_checks.length} 次</summary><ul className="mt-2 space-y-1">{current.spot_checks.map(mark => <li key={mark.id} className="break-words"><span className="break-all">{mark.run_id}</span> · {spotOutcomes[mark.outcome]} · {mark.reviewed_by_name}{mark.critical_kinds.length > 0 && <span className="block">{mark.critical_kinds.map(kind => criticalKinds[kind]).join("；")}</span>}{mark.note && <span className="block text-muted-foreground">{mark.note}</span>}</li>)}</ul></details>}
     {queue.length > 0 && <fieldset disabled={busy || !!preview} className="space-y-3">

@@ -12,7 +12,7 @@ export type XiaopaiAccess = {
 };
 
 /**
- * 小Pai 在本品类的授权（确认稿 P125）。授予与收回都是品类负责人本人的具名决定（T2），
+ * 小Pai 在本品类的授权（确认稿 P125）。授予与收回都是品类负责人本人签批，
  * 这里只在本人点第二次确认后提交；其他成员只看状态。
  */
 export function XiaopaiAccessRow({ categoryId, api, onChange, initialData, deferFetch = false }: { categoryId: string; api: Api; onChange?: (access: XiaopaiAccess) => void; initialData?: XiaopaiAccess | null; deferFetch?: boolean }) {

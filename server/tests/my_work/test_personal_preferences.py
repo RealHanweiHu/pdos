@@ -14,6 +14,7 @@ from pdos_next.core.service import Context
 from pdos_next.domain.my_work.preference_models import PersonalPreference
 from pdos_next.domain.my_work.preference_schemas import Preferences, PreferenceSave
 from pdos_next.domain.my_work.preferences import (
+    CONTEXT_EXCLUDED,
     CONTEXT_SCHEMA,
     context_preferences,
     read,
@@ -31,6 +32,8 @@ from pdos_next.errors import DomainError
     {"favorite_project_ids": [str(uuid4()) for _ in range(11)]},
     {"default_home": "settings"}, {"default_home": "https://example.invalid"},
     {"pending_reminders": "yes"}, {"pending_reminders": 1},
+    {"archived_proposal_ids": [str(uuid4())] * 2},
+    {"archived_proposal_ids": [str(uuid4()) for _ in range(501)]},
 ])
 def test_settings_reject_authority_learning_unknown_fields_and_unbounded_values(body):
     with pytest.raises(ValidationError):
@@ -121,6 +124,11 @@ def test_interface_settings_default_to_my_work_with_reminders_and_stay_out_of_ru
                 "department": None, "favorite_category_ids": [], "favorite_project_ids": []}
     restored = Preferences.model_validate(old_body)
     assert restored.default_home == "work" and restored.pending_reminders is True
+    # D811 F7: archived 立项书 are a list setting of this person only; old rows read empty.
+    assert restored.archived_proposal_ids == []
+    archived = Preferences(archived_proposal_ids=[uuid4()])
+    assert len(archived.model_dump(mode="json")["archived_proposal_ids"]) == 1
+    assert "archived_proposal_ids" in CONTEXT_EXCLUDED
     chosen = Preferences(default_home="inbox", pending_reminders=False)
     assert chosen.model_dump(mode="json")["default_home"] == "inbox"
     assert chosen.model_dump(mode="json")["pending_reminders"] is False

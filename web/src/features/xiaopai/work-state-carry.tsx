@@ -14,7 +14,7 @@ type State = {
   constraints: { id: string; text: string; origin?: "human" | "human_confirmed" }[];
   /** 小Pai 提议的转述约束：本人确认前不进入工作状态（P85）。 */
   pending_constraints?: { id: string; text: string }[];
-  /** 闲置超过租户时效：不自动带入，可一键恢复（P85）。 */
+  /** 闲置超过工作区时效：不自动带入，可一键恢复（P85）。 */
   stale?: { revision: number; idle_days: number; limit_days: number; parked: boolean };
   exclusions: { id: string; reason: string }[];
   focus_objects: { id: string; kind: string; version: number | null; note?: string; title?: string }[];

@@ -28,7 +28,7 @@ type Removal = { command: Command; name: string; value: string; version: number;
 type Failure = Error & { status?: number; code?: string; detail?: { reason?: string } };
 const nullable = (value: string) => value.trim() || null;
 const uuid = /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i;
-const refsLabel: Record<ItemReference["type"], string> = { human: "具名陈述", artifact: "原文资料", original: "原始文件", snapshot: "网页快照", knowledge: "品类资料", parameter: "规格字典", definition: "固定定义", claim: "事实" };
+const refsLabel: Record<ItemReference["type"], string> = { human: "本人说明", artifact: "原文资料", original: "原始文件", snapshot: "网页快照", knowledge: "品类资料", parameter: "规格字典", definition: "固定定义", claim: "事实" };
 const staleReasons = new Set(["definition_item_moved", "definition_item_removed", "definition_not_current", "parent_version_moved", "product_version_moved", "definition_consumed"]);
 // These responses precede effects; execute checks both saved-receipt paths before owner validation.
 const editRejections = new Set(["definition_locked", "definition_item_key_immutable", "definition_item_key_taken",
@@ -89,7 +89,7 @@ function DraftActions(props: Props) {
         const raw = window.sessionStorage.getItem(storageKey);
         if (raw) {
           const entry = recovered(JSON.parse(raw), props);
-          if (!entry) throw new Error("原操作恢复记录不完整，请核对原回执后再办理。");
+          if (!entry) throw new Error("原操作恢复记录不完整，请核对回执后再办理。");
           setJournal(entry);
           if (entry.hidden) { denied.current = true; setDefinition(null); }
         }
@@ -114,7 +114,7 @@ function DraftActions(props: Props) {
   function fail(failure: unknown) {
     const value = failure as Failure;
     if (value.status === 401 || value.status === 403) clearPrivate();
-    setError(value.message || "当前结果不可用，请保留原请求核对。");
+    setError(value.message || "当前结果不可用，请刷新后核对。");
   }
   function remember(entry: Journal) {
     window.sessionStorage.setItem(storageKey, JSON.stringify(entry)); setJournal(entry);
@@ -150,7 +150,7 @@ function DraftActions(props: Props) {
       // Failed write-ahead storage stops sending. Leaving never cancels an in-flight command.
       remember({ state: "unknown", command: request });
       const receipt = await api<Receipt>("v1/commands", request);
-      if (!matchesReceipt(receipt, request, principalId)) throw new Error("回执与原操作尚未匹配，请按原请求核对。");
+      if (!matchesReceipt(receipt, request, principalId)) throw new Error("回执与原操作尚未匹配，请刷新后核对。");
       committed = true;
       const complete: Journal = { state: "complete", command: request, receipt };
       // Preserve success for remount even when this scope was left while awaiting the receipt.
@@ -233,9 +233,9 @@ function DraftActions(props: Props) {
     {journal?.state === "complete" && <p role="status" className="break-all text-sm">已取得保存记录：{journal.receipt?.id}</p>}
     {pending && <section className="rounded-lg border border-primary p-3 space-y-3"><p>{journal?.state === "rejected" ? "原操作已明确拒绝，未新增修改。请重新读取，再准备新操作。" : "原操作结果仍待核对。离开页面不会撤销已发送请求。"}</p>
       {journal?.reason === "definition_consumed" && <p>此版本已被固定引用，请保留原版并从最新固定版本续版。</p>}
-      {journal?.state === "unknown" ? <Button disabled={busy || !ready} onClick={() => void submit(journal.command)}>按原请求核对结果</Button> : <Button disabled={busy || !ready} onClick={() => void reload(true)}>重新读取后准备新操作</Button>}
+      {journal?.state === "unknown" ? <Button disabled={busy || !ready} onClick={() => void submit(journal.command)}>核对上次保存的结果</Button> : <Button disabled={busy || !ready} onClick={() => void reload(true)}>重新读取后准备新操作</Button>}
     </section>}
-    {!definition ? <p className="text-sm text-muted-foreground">当前定义内容已隐藏。恢复权限后可明确重新读取；待核对原请求保留。</p> : <>
+    {!definition ? <p className="text-sm text-muted-foreground">当前定义内容已隐藏。恢复权限后可明确重新读取；上次未完成的保存会保留。</p> : <>
       <p className="text-sm">固定定义 v{definition.revision} · {definition.status === "published" ? "已发布" : definition.sealed ? "立项定版" : "草稿"}。续版保留完整内容与原来源，新版为独立草稿。</p>
       {!latest && <p className="text-sm text-muted-foreground">请在当前最新的同类定义版本办理续版或条目修订。</p>}
       <fieldset disabled={disabled || !latest} className="min-w-0 space-y-3"><label>续版原因<textarea aria-label="续版原因" value={reason} maxLength={2000} onChange={event => setReason(event.target.value)}/></label><Button type="button" disabled={disabled || !latest} onClick={continueDraft}>保留完整内容，创建新草稿</Button></fieldset>
@@ -253,11 +253,11 @@ function DraftActions(props: Props) {
         {([ ["unit", "单位"], ["condition_note", "工况说明"], ["verification_method", "核对方法"], ["acceptance_criterion", "验收判据"], ["reason", "依据或未知说明"] ] as const).map(([name, label]) => <label key={name}>{label}<textarea aria-label={label} value={editor.content[name] ?? ""} onChange={event => editContent({ [name]: nullable(event.target.value) })}/></label>)}
         <label>测试条件（每行一项）<textarea value={editor.content.test_conditions.join("\n")} onChange={event => editContent({ test_conditions: event.target.value.split("\n") })}/></label>
         <div className="grid gap-3 sm:grid-cols-2"><label>要求程度<select value={editor.content.modality ?? ""} onChange={event => editContent({ modality: (event.target.value || null) as ItemContent["modality"] })}>{Object.entries({ "": "未记录", must: "必须", should: "应当", may: "可以", prohibited: "禁止", unstated: "未说明" }).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
-        <label>事实性质<select value={editor.content.nature} onChange={event => editContent({ nature: event.target.value as ItemContent["nature"] })}>{Object.entries({ observed: "亲历观察", extracted: "原文抽取", computed: "确定性计算", inferred: "推断", decided: "人的取舍" }).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+        <label>事实性质<select value={editor.content.nature} onChange={event => editContent({ nature: event.target.value as ItemContent["nature"] })}>{Object.entries({ observed: "亲历观察", extracted: "原文抽取", computed: "按规则计算", inferred: "推断", decided: "人的取舍" }).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
         <label>确认状态<select aria-label="确认状态" value={editor.content.item_status} onChange={event => editContent({ item_status: event.target.value as ItemContent["item_status"] })}>{Object.entries({ unknown: "未知 / 未确认", expert_pending: "待专业核对", confirmed: "本人确认", ai_draft: "保留候选状态" }).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
         <label>负责人<select value={editor.content.owner_id ?? ""} onChange={event => editContent({ owner_id: event.target.value || null })}><option value="">未指定</option><option value={principalId}>我负责</option>{editor.content.owner_id && editor.content.owner_id !== principalId && <option value={editor.content.owner_id}>保留原负责人</option>}</select></label></div>
         {structuredEntries("exceptions", "例外")}{structuredEntries("applicable_variants", "适用变体")}
-        <section className="space-y-3"><h4 className="font-medium">固定来源</h4>{editor.refs.map((ref, index) => <div key={index} className="rounded-lg border border-border p-3 text-sm"><p className="break-words">{ref.type === "human" && ref.id === principalId ? "本人的具名陈述" : props.sources.find(source => source.id === ref.id)?.title ?? refsLabel[ref.type]} · v{ref.version}{ref.line ? ` · 原文第${ref.line}行` : ""}</p>{(ref.quote || ref.statement) && <p className="break-words">{ref.quote ?? ref.statement}</p>}<details className="mt-2"><summary className="cursor-pointer text-muted-foreground">核对固定来源编号</summary><p className="break-all mt-1">{ref.id}</p></details><Button type="button" variant="ghost" size="sm" onClick={() => setEditor({ ...editor, refs: editor.refs.filter((_, position) => position !== index) })}>移除此来源</Button></div>)}
+        <section className="space-y-3"><h4 className="font-medium">固定来源</h4>{editor.refs.map((ref, index) => <div key={index} className="rounded-lg border border-border p-3 text-sm"><p className="break-words">{ref.type === "human" && ref.id === principalId ? "本人的说明" : props.sources.find(source => source.id === ref.id)?.title ?? refsLabel[ref.type]} · v{ref.version}{ref.line ? ` · 原文第${ref.line}行` : ""}</p>{(ref.quote || ref.statement) && <p className="break-words">{ref.quote ?? ref.statement}</p>}<details className="mt-2"><summary className="cursor-pointer text-muted-foreground">核对固定来源编号</summary><p className="break-all mt-1">{ref.id}</p></details><Button type="button" variant="ghost" size="sm" onClick={() => setEditor({ ...editor, refs: editor.refs.filter((_, position) => position !== index) })}>移除此来源</Button></div>)}
           <label>原文资料<select aria-label="原文资料" value={sourceId} onChange={event => { setSourceId(event.target.value); setQuote(""); }}><option value="">选择实际资料</option>{props.sources.filter(item => item.status === "active").map(item => <option key={item.id} value={item.id}>{item.title} · v{item.revision}</option>)}</select></label>
           <label>原文行号<input aria-label="原文行号" inputMode="numeric" value={line} onChange={event => setLine(event.target.value)}/></label><label>精确摘录<textarea aria-label="精确摘录" value={quote} onChange={event => setQuote(event.target.value)}/></label><Button type="button" variant="outline" onClick={addSource}>加入原文来源</Button>
           <label>本人说明<textarea aria-label="本人说明" value={statement} onChange={event => setStatement(event.target.value)} placeholder="仅填写你本人实际作出的陈述"/></label><Button type="button" variant="outline" disabled={!statement.trim()} onClick={() => { if (statement.trim()) { setEditor({ ...editor, refs: [...editor.refs, projectReference({ type: "human", id: principalId, version: 1, statement: statement.trim() })] }); setStatement(""); } }}>加入本人陈述</Button>

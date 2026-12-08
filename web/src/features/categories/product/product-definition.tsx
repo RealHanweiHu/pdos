@@ -167,7 +167,7 @@ function DefinitionPanel({ product, principalId, sources, api, onSaved, onAccess
     let committed = false;
     try {
       const receipt = await api<{ id: string; subject_type: string; subject_id: string }>("v1/commands", request);
-      if (!receipt.id || receipt.subject_type !== "definition_revision" || !receipt.subject_id) throw new Error("保存结果尚未确认，请保留原请求重试。");
+      if (!receipt.id || receipt.subject_type !== "definition_revision" || !receipt.subject_id) throw new Error("保存结果尚未确认，再试一次不会重复保存。");
       if (!alive.current) return;
       committed = true;
       setPending(null); store(payload, null);
@@ -194,7 +194,7 @@ function DefinitionPanel({ product, principalId, sources, api, onSaved, onAccess
     {error && <p role="alert" className="break-words rounded-lg border border-destructive p-3 text-destructive">{error}</p>}
     {notice && <p role="status" className="rounded-lg border border-border p-3">{notice}</p>}
     {unavailable > 0 && <p className="subtle">{unavailable} 个版本的来源权限需要重核，派生正文已隐藏。</p>}
-    {pending && <div className="rounded-lg border border-primary p-4"><p className="mb-2 font-medium">此保存结果仍待确认</p><p className="subtle mb-3">保留原内容与请求编号。重试会核对同一请求，不另建定义。</p><div className="flex flex-wrap gap-2"><Button disabled={busy} onClick={() => void submit(pending)}>按原请求重试定义保存</Button><Button variant="outline" disabled={busy} onClick={() => setEditorOpen(true)}>查看原内容</Button></div></div>}
+    {pending && <div className="rounded-lg border border-primary p-4"><p className="mb-2 font-medium">此保存结果仍待确认</p><p className="subtle mb-3">保留原内容与请求编号。重试会核对同一请求，不另建定义。</p><div className="flex flex-wrap gap-2"><Button disabled={busy} onClick={() => void submit(pending)}>再试一次（不会重复保存）</Button><Button variant="outline" disabled={busy} onClick={() => setEditorOpen(true)}>查看原内容</Button></div></div>}
     <RetainedSheet open={showEditor} title={payload.parent_definition_id ? "续写定义草稿" : "准备首版定义"} onClose={() => setEditorOpen(false)}>
       <div id={`definition-editor-pane-${product.id}`}>
       <ReadingPanel title={payload.parent_definition_id ? `续写固定草稿 v${payload.expected_parent_revision}` : "准备首版定义"}>

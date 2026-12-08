@@ -191,7 +191,7 @@ export function ConnectedProviderAgreements({ api, principalId, categoryId }: { 
     </form>}
     {preview && <section aria-label="本人批准协议登记" className="space-y-3 rounded-lg border border-primary/40 p-3">
       <h3 className="font-medium">确认按已签约协议登记</h3><Review request={preview} />
-      <p className="text-sm text-muted-foreground">点击批准后，会以你的名义记录这项决定，适用于当前租户的所有品类。登记本身不调用外部服务，实际调用仍会核对当前范围、资格和预算。</p>
+      <p className="text-sm text-muted-foreground">点击批准后，会以你的名义记录这项决定，适用于当前工作区的所有品类。登记本身不调用外部服务，实际调用仍会核对当前范围、资格和预算。</p>
       <div className="flex flex-wrap gap-2"><Button disabled={busy || !reading?.can_edit} onClick={() => void run(current => save(preview, current))}>本人批准登记</Button><Button variant="outline" disabled={busy} onClick={() => setPreview(null)}>返回修改</Button></div>
     </section>}
   </section>;

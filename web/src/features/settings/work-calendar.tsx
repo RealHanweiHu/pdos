@@ -69,7 +69,7 @@ export function WorkCalendarSettings({ api = browserApi }: { api?: Api }) {
     </nav>
     {editing ? <Editor editing={editing} setEditing={setEditing} busy={busy} onSave={save} onCancel={() => { setEditing(null); setError(""); }}/>
       : current ? <CalendarView calendar={current} canManage={listing.can_manage} onEdit={() => edit(current)} api={api}/>
-        : <p className={styles.muted}>{listing.can_manage ? "还没有登记任何日历。建立工厂日历后，排期按它扣除节假日与停线。" : "还没有登记任何日历，请联系租户管理员登记。"}</p>}
+        : <p className={styles.muted}>{listing.can_manage ? "还没有登记任何日历。建立工厂日历后，排期按它扣除节假日与停线。" : "还没有登记任何日历，请联系工作区管理员登记。"}</p>}
   </section>;
 }
 

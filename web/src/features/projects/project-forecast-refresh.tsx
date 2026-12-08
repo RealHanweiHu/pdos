@@ -85,7 +85,7 @@ export function ProjectForecastRefresh({ api, product, projectId, titles, onAppl
         </ul>
       </div>}
       {simulation && (sandboxOpen || simulation.drivers.length === 0) && <details open={sandboxOpen} onToggle={e => setSandboxOpen((e.currentTarget as HTMLDetailsElement).open)} className="rounded-lg border border-border p-3 space-y-3" aria-label="重排沙盒">
-        <summary className="cursor-pointer font-medium text-xs">确定性重排沙盒（模拟压缩/顺延关键任务工期，不改当前计划）</summary>
+        <summary className="cursor-pointer font-medium text-xs">试算重排（模拟压缩/顺延关键任务工期，不改当前计划）</summary>
         <p className="subtle text-xs">
           调整工期观察对总完工预测的净影响（自动计入浮时吸收与并行次关键路径切换）：
           <strong>{simulation.projectedDeltaMinutes === 0 ? "当前总工期无变化" : simulation.projectedDeltaMinutes < 0 ? `预计提前 ${Number((Math.abs(simulation.projectedDeltaMinutes) / 480).toFixed(1))} 个工作日` : `预计顺延 ${Number((simulation.projectedDeltaMinutes / 480).toFixed(1))} 个工作日`}</strong>
@@ -108,7 +108,7 @@ export function ProjectForecastRefresh({ api, product, projectId, titles, onAppl
             const deltaMinutes = Object.fromEntries(activeDeltaEntries.map(([k, days]) => [k, Math.round(days * 480)]));
             const desc = activeDeltaEntries.map(([k, days]) => `${titles[k] ?? k}${days > 0 ? `+${days}` : days}工作日`).join("、");
             onApplySandbox(deltaMinutes, `基于关键路径沙盒调整工期（${desc}），预计总完工变动 ${Number((simulation.projectedDeltaMinutes / 480).toFixed(1))} 工作日`);
-          }}>转入计划草案生成候选（T1）</Button>}
+          }}>转成计划草案（确认后才保存）</Button>}
           <Button type="button" size="sm" variant="ghost" onClick={() => setDeltas({})}>重置沙盒</Button>
         </div>}
       </details>}

@@ -594,7 +594,7 @@ test("a disabled category skill explains how to enable the guide", async t => {
   } });
   component.render(); component.mountEffects(); await tick();
   const [status] = elements(component.render(), element => element.type === "p" && element.props?.role === "status");
-  assert.match(status.props.children, /请租户管理员检查「品类边界澄清」/);
+  assert.match(status.props.children, /请工作区管理员检查「品类边界澄清」/);
   assert.ok(button(component.render(), "重试品类引导"));
   component.unmount();
 });

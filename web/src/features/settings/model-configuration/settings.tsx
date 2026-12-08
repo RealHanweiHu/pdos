@@ -13,7 +13,7 @@ const emptyMetadata: ModelMetadata = {
 const inputClass = "w-full min-w-0 rounded-lg border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
 
 export function ModelConfigurationSettings(props: ModelConfigurationProps) {
-  return <section className="grid min-w-0 gap-4 rounded-lg border border-border bg-card p-4" aria-label="租户模型配置">
+  return <section className="grid min-w-0 gap-4 rounded-lg border border-border bg-card p-4" aria-label="工作区模型配置">
     <div><h2 className="text-base font-semibold">当前模型</h2></div>
     {props.reading ? <div className="grid gap-1 text-sm">
       <p className="font-medium">{props.reading.metadata.model} <span className="ml-1 text-xs font-normal text-muted-foreground">{props.reading.enabled ? "已开启" : "已关闭"}</span></p>
@@ -37,7 +37,7 @@ export function ModelConfigurationSettings(props: ModelConfigurationProps) {
           <div className="grid gap-1 rounded-md border border-border/70 bg-muted/30 p-3 text-xs text-muted-foreground" aria-label="能力档位与同级切流">
             <p className="font-medium text-foreground">能力档位路由（标准 / 快速 / 深度推理）</p>
             <p>抽取/对比：{props.tierPolicy.tiers.extract ?? "fast"} · 深度推理：{Object.entries(props.tierPolicy.tiers).filter(([, t]) => t === "reasoning").map(([k]) => k).join("、") || "按宿主配置按需绑定"}</p>
-            <p>同级白名单切流：{props.tierPolicy.failover_count ? `已配置 ${props.tierPolicy.failover_count} 条备用路由` : "未配置备用路由"}</p>
+            <p>同档位备用模型切换：{props.tierPolicy.failover_count ? `已配置 ${props.tierPolicy.failover_count} 条备用路由` : "未配置备用路由"}</p>
           </div>
         )}
         <SettingsEditor key={`${props.reading?.version_id ?? "new"}:${props.reading?.revision ?? 0}`} {...props} />

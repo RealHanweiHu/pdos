@@ -204,6 +204,11 @@ def test_task_comments_anchor_versions_and_work_notifications(private_work):
     assert [(n["reason"], n["reason_label"]) for n in assigned] == [
         ("task.returned", "退回了成果，请补齐后重新提交")
     ]
+    # D809 U10: the owner who returned it has handled their "等你验收"; it is read and
+    # says so, instead of still asking them to review.
+    handled = [n for n in h.notes(setup, owner)["items"] if n["reason"] == "task.submitted"]
+    assert handled and all(n["read"] for n in handled)
+    assert {n["reason_label"] for n in handled} == {"提交了成果，已经处理"}
 
 
 def test_member_created_task_reaches_the_owner_for_assignment(private_work):

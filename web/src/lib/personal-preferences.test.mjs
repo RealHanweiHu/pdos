@@ -19,6 +19,7 @@ test("finite explicit DTO rejects identities, inferred authority, coercions and 
   const body = { expected_revision: 0, preferences: values.newPersonalPreferences() };
   assert.equal(values.validPreferenceSave(body), true);
   assert.equal(values.validPreferenceSave({ ...body, preferences: { ...body.preferences, default_home: "cockpit" } }), true);
+  assert.equal(values.validPreferenceSave({ ...body, preferences: { ...body.preferences, archived_proposal_ids: [uuid] } }), true);
   assert.equal(values.validPreferenceSave({ ...body, preferences: { ...body.preferences, default_home: "inbox", pending_reminders: false } }), true);
   for (const preferences of [
     { ...body.preferences, requester_id: uuid }, { ...body.preferences, role: "administrator" },
@@ -28,6 +29,8 @@ test("finite explicit DTO rejects identities, inferred authority, coercions and 
     { ...body.preferences, favorite_project_ids: Array.from({ length: 11 }, () => uuid) },
     { ...body.preferences, default_home: "settings" }, { ...body.preferences, default_home: ["inbox"] },
     { ...body.preferences, pending_reminders: "false" }, { ...body.preferences, pending_reminders: 1 },
+    { ...body.preferences, archived_proposal_ids: [uuid, uuid.toUpperCase()] }, { ...body.preferences, archived_proposal_ids: ["not-an-id"] },
+    { ...body.preferences, archived_proposal_ids: Array.from({ length: 501 }, (_, n) => `11111111-1111-4111-8111-${String(n).padStart(12, "0")}`) },
     Object.fromEntries(Object.entries(body.preferences).filter(([key]) => key !== "default_home")),
   ]) assert.equal(values.validPreferenceSave({ ...body, preferences }), false);
   for (const expected_revision of [-1, 0.5, true, "1", 2147483647]) assert.equal(values.validPreferenceSave({ ...body, expected_revision }), false);
