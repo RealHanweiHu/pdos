@@ -60,6 +60,7 @@ READS = frozenset(
         "my_work.read",
         "project.status.read",
         "project.team.read",
+        "project.tooling_progress.read",
         "supply.commitment.read",
         "work.external_wait.read",
         "work.plan.read",

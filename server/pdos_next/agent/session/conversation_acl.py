@@ -90,6 +90,8 @@ CURRENT_ONLY = frozenset({
     "work.specification.read", "work.reference.checklist.read", "project.team.read",
     # P226: stage, health, slip and open issues move daily; a later turn reads them again.
     "project.status.read",
+    # D806: trials, tasks and mold-maker waits change often; a later turn reads them again.
+    "project.tooling_progress.read",
     # P149: supplier commitments change often; a later turn reads them again.
     "supply.commitment.read",
     # D675: personal cross-project attention changes continuously; a later turn reads live state.
@@ -339,7 +341,7 @@ def collect_call(name, args, value, run):
         for item in value.get("items", []):
             if item.get("id"):
                 deps.append(dependency("plan_task", item["id"]))
-    elif name in {"project.team.read", "project.status.read"}:
+    elif name in {"project.team.read", "project.status.read", "project.tooling_progress.read"}:
         if value.get("project_id"):
             deps.append(dependency("project", value["project_id"]))
         if value.get("product_id"):

@@ -4,12 +4,16 @@ One view of a project's tooling work, composed from facts the project already ho
 plan tasks and the work tasks that carry them out, tooling records with their tool-trial
 rounds, and the external waits on the mold maker. Nothing here decides, previews or
 writes, and nothing is estimated: a figure with no recorded fact behind it is ``None``.
+
+The page reads everything its member may see. 小Pai reads the same composition with
+``include_private=False`` unless its run has private project material bound (D806):
+then only category-visible plans, tasks, tooling, trials, builds and waits take part.
 """
 
 import re
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import select, true
 
 from pdos_next.core.models import Principal, now
 from pdos_next.core.service import require_access
@@ -26,7 +30,7 @@ from pdos_next.domain.projects.external_wait.models import (
     ExternalWaitCurrent,
     ExternalWaitVersion,
 )
-from pdos_next.domain.projects.models import ProjectTask
+from pdos_next.domain.projects.models import PlanRevision, ProjectTask
 from pdos_next.domain.projects.work import owner
 from pdos_next.domain.projects.work.models import (
     WorkTaskCurrent,
@@ -49,6 +53,11 @@ MOLD_WORDS = ("模具", "开模", "试模", "修模", "模厂", "模流")
 # "T0"/"T1"… as a round name, not part of a part number such as "ST12" or "T100".
 _ROUND = re.compile(r"(?<![A-Za-z0-9])T\s?([0-9])(?![A-Za-z0-9])", re.IGNORECASE)
 STEPS = ("award", "t0", "t1")
+
+
+def _shown(model, include_private):
+    """Row security decides what a member reads; a model egress also needs category scope."""
+    return true() if include_private else model.visibility == "category"
 
 
 def mold_text(*texts):
@@ -76,7 +85,18 @@ def _iso(value):
     return value.isoformat() if value is not None else None
 
 
-def _milestones(s, ctx, pid, project, names):
+def _milestones(s, ctx, pid, project, names, include_private=True):
+    plan_shown = project.current_plan_id is not None and (
+        include_private
+        or s.scalar(
+            select(PlanRevision.id).where(
+                PlanRevision.tenant_id == ctx.tenant_id,
+                PlanRevision.id == project.current_plan_id,
+                PlanRevision.visibility == "category",
+            )
+        )
+        is not None
+    )
     planned = (
         list(
             s.scalars(
@@ -90,7 +110,7 @@ def _milestones(s, ctx, pid, project, names):
                 .order_by(ProjectTask.key)
             )
         )
-        if project.current_plan_id
+        if plan_shown
         else []
     )
     work = list(
@@ -105,6 +125,7 @@ def _milestones(s, ctx, pid, project, names):
                 WorkTaskCurrent.tenant_id == ctx.tenant_id,
                 WorkTaskCurrent.product_id == pid,
                 WorkTaskCurrent.project_id == project.id,
+                _shown(WorkTaskCurrent, include_private),
             )
             .order_by(WorkTaskCurrent.created_at, WorkTaskCurrent.id)
         )
@@ -179,7 +200,7 @@ def _milestones(s, ctx, pid, project, names):
     return rows
 
 
-def _molds(s, ctx, pid, project, names):
+def _molds(s, ctx, pid, project, names, include_private=True):
     tooling = list(
         s.scalars(
             select(ToolingVersion)
@@ -192,6 +213,7 @@ def _molds(s, ctx, pid, project, names):
                 ToolingVersion.tenant_id == ctx.tenant_id,
                 ToolingVersion.product_id == pid,
                 ToolingVersion.project_id == project.id,
+                _shown(ToolingCurrent, include_private),
             )
             .order_by(ToolingVersion.created_at, ToolingVersion.id)
         )
@@ -206,6 +228,7 @@ def _molds(s, ctx, pid, project, names):
                 ToolTrialVersion.product_id == pid,
                 ToolTrialVersion.project_id == project.id,
                 ToolTrialVersion.tooling_id.in_([row.record_id for row in tooling]),
+                _shown(ToolTrialVersion, include_private),
             )
             .order_by(ToolTrialVersion.created_at, ToolTrialVersion.id)
         )
@@ -218,6 +241,7 @@ def _molds(s, ctx, pid, project, names):
                     Build.tenant_id == ctx.tenant_id,
                     Build.product_id == pid,
                     Build.id.in_({trial.build_id for trial in trials}),
+                    _shown(Build, include_private),
                 )
             )
         }
@@ -273,7 +297,7 @@ def _molds(s, ctx, pid, project, names):
     return molds, {trial.build_id for trial in trials}
 
 
-def _waits(s, ctx, pid, project, milestone_ids, build_ids, names):
+def _waits(s, ctx, pid, project, milestone_ids, build_ids, names, include_private=True):
     rows, others, at = [], 0, now()
     for row in s.scalars(
         select(ExternalWaitVersion)
@@ -287,6 +311,7 @@ def _waits(s, ctx, pid, project, milestone_ids, build_ids, names):
             ExternalWaitCurrent.category_id == ctx.category_id,
             ExternalWaitCurrent.product_id == pid,
             ExternalWaitCurrent.project_id == project.id,
+            _shown(ExternalWaitCurrent, include_private),
         )
         .order_by(ExternalWaitCurrent.created_at, ExternalWaitCurrent.id)
     ):
@@ -397,7 +422,7 @@ def summarize(milestones, molds, waits):
     }
 
 
-def read(s, ctx, pid, project_id):
+def read(s, ctx, pid, project_id, *, include_private=True):
     require_access(s, ctx, pid)
     project = owner.project(s, ctx, pid, project_id)
     people = {}
@@ -413,12 +438,13 @@ def read(s, ctx, pid, project_id):
 
     stages = _stages(s, ctx, project)
     stage_names = {stage["key"]: stage["name"] for stage in stages}
-    milestones = _milestones(s, ctx, pid, project, names)
+    milestones = _milestones(s, ctx, pid, project, names, include_private)
     for row in milestones:
         row["stage_name"] = stage_names.get(row["stage"])
-    molds, build_ids = _molds(s, ctx, pid, project, names)
+    molds, build_ids = _molds(s, ctx, pid, project, names, include_private)
     waits, other_waits = _waits(
-        s, ctx, pid, project, {row["id"] for row in milestones if row["id"]}, build_ids, names
+        s, ctx, pid, project, {row["id"] for row in milestones if row["id"]}, build_ids, names,
+        include_private,
     )
     return {
         "version": VERSION,

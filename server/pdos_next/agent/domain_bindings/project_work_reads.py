@@ -72,6 +72,10 @@ class ProjectStatusReadInput(StrictModel):
     """No parameters: the project is the one bound to this run."""
 
 
+class ToolingProgressReadInput(StrictModel):
+    """No parameters: the tooling progress of the project bound to this run (D806, P232)."""
+
+
 class SupplyCommitmentReadInput(StrictModel):
     build_id: UUID | None = Field(
         default=None,
@@ -92,6 +96,8 @@ SCHEMAS = {
     "project.status.read": ProjectStatusReadInput,
     # P149: progress intake revises an existing supplier commitment instead of a duplicate.
     "supply.commitment.read": SupplyCommitmentReadInput,
+    # D806: the 开模进度 page's own composition, read as the requester.
+    "project.tooling_progress.read": ToolingProgressReadInput,
 }
 
 PLAN_FORECAST_KEYS = (
@@ -260,6 +266,14 @@ class ProjectWorkReads:
             from pdos_next.domain.projects.cockpit.status import status
 
             return status(session, ctx, product, project, include_private=bool(allow_private))
+        if name == "project.tooling_progress.read":
+            from pdos_next.domain.projects import tooling_progress
+
+            view = tooling_progress.read(
+                session, ctx, product.id, project.id, include_private=bool(allow_private)
+            )
+            # Top-level identities let the conversation ACL close over this project.
+            return {"project_id": str(project.id), "product_id": str(product.id), **view}
         if name == "work.plan.read":
             return self._read_plan(session, ctx, project, product, payload, allow_private)
         if name == "work.task.read":

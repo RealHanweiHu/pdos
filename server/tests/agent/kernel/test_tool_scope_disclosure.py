@@ -20,6 +20,7 @@ PROJECT_READS = {
     "work.external_wait.read",
     "project.team.read",
     "project.status.read",
+    "project.tooling_progress.read",
     "supply.commitment.read",
 }
 
