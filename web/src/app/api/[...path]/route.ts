@@ -519,9 +519,9 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
         : key === "page_size" ? /^[1-9]\d*$/.test(value) && Number(value) <= 100
         : key === "cursor" && uuid.test(value))
         : searching ? (key === "q" ? !!value.trim() && value.length <= 200
-        : key === "kind" ? ["all", "category", "project", "product", "proposal"].includes(value)
+        : key === "kind" ? ["all", "category", "project", "product", "proposal", "task", "issue", "file"].includes(value)
         : key === "page_size" ? /^[1-9]\d*$/.test(value) && Number(value) <= 100
-        : key === "cursor" && /^(?:category|project|product|proposal):[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}:[a-f0-9]{16}$/.test(value))
+        : key === "cursor" && /^(?:category|project|product|proposal|task|issue|file):[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}:[a-f0-9]{16}$/.test(value))
         // D795 (P237): the status card in 小Pai's welcome asks for the person's projects with the boards.
         : pathname === "v1/personal/boards" ? key === "projects" && value === "true"
         // D812 (P240): the weekly page writes its dates in the reader's own zone.

@@ -667,6 +667,12 @@ test("对象搜索保持个人只读路径和文字，不放行伪造范围或�
   const query = new URLSearchParams({ q: "100%_充气", kind: "project", page_size: "20", cursor: `project:${product}:0123456789abcdef` }).toString();
   assert.equal((await h.send("v1/personal/search", { unscoped: true, query })).response.status, 200);
   assert.equal(h.calls[0].url, `http://synthetic-api.invalid/v1/personal/search?${query}`);
+  // F5: tasks, issues and files are searchable kinds, with their own cursors.
+  for (const kind of ["task", "issue", "file"]) {
+    const found = harness();
+    const params = new URLSearchParams({ q: "卡扣", kind, cursor: `${kind}:${product}:0123456789abcdef` }).toString();
+    assert.equal((await found.send("v1/personal/search", { unscoped: true, query: params })).response.status, 200, kind);
+  }
   for (const value of [
     { method: "POST" as const, query: "q=x", status: 405 },
     { query: "", status: 422 }, { query: "q=%20", status: 422 },
