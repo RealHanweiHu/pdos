@@ -46,6 +46,9 @@
 .facts dd { margin: 0; overflow-wrap: anywhere; }
 .manage { align-self: flex-start; display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 999px; background: var(--muted); color: var(--foreground); font-size: 13px; text-decoration: none; }
 .manage:hover { background: color-mix(in srgb, var(--muted) 70%, var(--foreground) 6%); }
+/* D367: comments make the panel taller than the window; it scrolls on its own. */
+.detail { max-height: calc(100dvh - 140px); overflow-y: auto; }
+.commentsPending { color: var(--text-subtle); font-size: 12px; }
 @media (max-width: 900px) {
   .layout[data-detail] { grid-template-columns: minmax(0, 1fr); }
   .detail { position: static; border-left: 0; border-top: 1px solid var(--border-soft); padding: 16px 0 0; }

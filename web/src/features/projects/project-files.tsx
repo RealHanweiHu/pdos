@@ -7,6 +7,7 @@ import type { browserApi } from "@/lib/browser-api";
 import { parseStateNames, scanStateNames, securityFor, type OriginalFile } from "@/lib/original-security";
 import styles from "./project-files.module.css";
 import { audienceText } from "@/lib/display-terms";
+import { ObjectComments } from "./discussion-thread";
 
 const fileIcon = (name: string) => /\.pdf$/i.test(name) ? FilePdf : /\.xlsx?$/i.test(name) ? FileXls : /\.csv$/i.test(name) ? FileCsv : FileText;
 const iconKind = (name: string) => /\.pdf$/i.test(name) ? "pdf" : /\.xlsx?$/i.test(name) ? "xls" : /\.csv$/i.test(name) ? "csv" : "txt";
@@ -24,7 +25,7 @@ function groupByName(items: OriginalFile[]): Group[] {
   return [...groups].map(([name, files]) => ({ name, items: files }));
 }
 
-export function ProjectFiles({ api, categoryId, productId, manageHref, onUpload }: { api: typeof browserApi; categoryId: string; productId: string; productName?: string; manageHref: string; onUpload?: () => void }) {
+export function ProjectFiles({ api, categoryId, productId, projectId, manageHref, onUpload }: { api: typeof browserApi; categoryId: string; productId: string; projectId?: string; productName?: string; manageHref: string; onUpload?: () => void }) {
   const [query, setQuery] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [selectedId, setSelectedId] = useState("");
@@ -87,6 +88,10 @@ export function ProjectFiles({ api, categoryId, productId, manageHref, onUpload 
           <dt>大小</dt><dd>{sizeText(selected.byte_count)}</dd>
         </dl>
         <a className={styles.manage} href={manageHref}>扫描、下载与来源</a>
+        {/* D367: 文档评论 under the project, keyed by the registered document; the server checks the audience. */}
+        {projectId && (selected.artifact_id
+          ? <ObjectComments key={selected.artifact_id} api={api} scope={{ categoryId, productId, projectId }} subjectType="artifact" subjectId={selected.artifact_id}/>
+          : <p className={styles.commentsPending}>文件登记为文档后才能评论。</p>)}
       </aside>}
     </div>
   </section>;

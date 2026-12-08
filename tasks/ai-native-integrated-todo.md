@@ -945,7 +945,7 @@ W3c · 想法已变但没有记录
     - 证据：见上面链接（PG 用例、前端检查、合同校验、迁移往返、浏览器亮暗与 375px 走查）。
     - 余项：D410–D417。
 - D366 讨论与评论首批只挂项目、任务、文档；问题、Build、提案条目下的评论未接（设计稿 §6.1 列出的其余对象），需要时按同一受众复核方式扩展 `discussion_subject_open` 与 `discussion_person_open`。 **12-07 核对：仍需代码或测试**（[核对记录](../docs/reports/evidence/debt-triage-20261207/README.md)）
-- D367 文档评论只有后端与 PG 测试，前端文件页尚无评论入口。 **12-07 核对：仍需代码或测试**（[核对记录](../docs/reports/evidence/debt-triage-20261207/README.md)）
+- D367 ✅ 文档评论只有后端与 PG 测试，前端文件页尚无评论入口。 **12-07 核对：仍需代码或测试**（[核对记录](../docs/reports/evidence/debt-triage-20261207/README.md)） **12-07 完成**：项目“文件”页的文件详情里接上“文档评论”（复用任务评论的 `ObjectComments`，按登记后的文档 `artifact_id` 走 `comments/artifact/{id}`，受众由服务器照旧核对）；未登记为文档的原件提示“文件登记为文档后才能评论”。tsc、eslint 通过；预览当时未运行，未在浏览器里走查。
 - D368 @对象只支持任务引用（渲染为标签），设计稿 §7.1 的“被提及于”反向链接列表未做。 **12-07 核对：仍需代码或测试**（[核对记录](../docs/reports/evidence/debt-triage-20261207/README.md)）
 - D369 通知合并窗口 10 分钟是代码常量（P41 第 9 项要求租户可改的缺省值），租户设置入口未做；小Pai 主动提及的冷却期已随 ⑥ 实现（缺省 1 个工作日，同为常量，租户可改并入 D391）。 **12-07 核对：仍需代码或测试**（[核对记录](../docs/reports/evidence/debt-triage-20261207/README.md)）
 - D370 收件箱已按 [P129](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p129) 分为五栏。系统按当前责任与可见范围显示任务期限、个人承诺交付和外部跟进提醒，支持已读、归档与返回原事项。工作定向提醒、订阅变化、自动化例外分栏读取。“我的摘要 → 未读关注摘要”可查看未读关注变化，合入定时摘要推送仍待接入。手机及钉钉提及推送仍属第二批（P41 第 5 项）。[截止、改派、权限和阅读状态回归](../server/tests/my_work/inbox/test_deadlines.py) · [五栏切换](../web/src/features/my-work/inbox.test.mjs)。 **12-07 核对：仍需代码或测试**（[核对记录](../docs/reports/evidence/debt-triage-20261207/README.md)）
