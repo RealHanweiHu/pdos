@@ -78,10 +78,10 @@ export const lessonBlockedLabels: Record<string, string> = {
 };
 
 /** The prefilled T0 command I submit myself, with my own edits to title and lesson. */
-export function lessonCommand(draft: LessonCommand, edits: { title: string; lesson: string }) {
+export function lessonCommand(draft: LessonCommand, edits: { title: string; lesson: string; visibility?: "private" | "category" }) {
   return {
     ...draft, command_id: globalThis.crypto.randomUUID(), idempotency_key: globalThis.crypto.randomUUID(),
-    payload: { ...draft.payload, title: edits.title.trim(), lesson: edits.lesson.trim() },
+    payload: { ...draft.payload, title: edits.title.trim(), lesson: edits.lesson.trim(), ...(edits.visibility ? { visibility: edits.visibility } : {}) },
   };
 }
 export const lessonCommandPath = (draft: LessonCommand) => `v1/categories/${draft.category_id}/commands`;

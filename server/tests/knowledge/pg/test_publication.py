@@ -656,3 +656,47 @@ def test_actual_planned_build_result_becomes_scoped_candidate_and_named_rule(kno
     assert visible_rule["usability"]["state"] == "current"
     assert visible_rule["candidate"] == {"id": candidate_id, "revision": 1}
     assert visible_rule["nature"] == "synthetic"
+
+
+def test_owner_withdraws_shared_experience_by_narrowing_and_never_widens(knowledge_work):
+    """P263: shared experience can be withdrawn to its owner; nothing widens it again."""
+    work = knowledge_work
+    created = prepare(
+        work,
+        command(work, CANDIDATE_OP, candidate_payload(work, visibility="category"),
+                category_only=True),
+    )
+    response = send(work, created)
+    assert response.status_code == 200, response.text
+    _body, candidate_id = exact_group(work, created, response.json())
+    assert workspace(work, category_only=True)["candidates"][0]["visibility"] == "category"
+
+    withdrawn = prepare(
+        work,
+        command(
+            work,
+            CANDIDATE_OP,
+            candidate_payload(work, candidate={"id": candidate_id, "revision": 1},
+                              visibility="private", reason="撤回：不再给本品类成员看"),
+            category_only=True,
+        ),
+    )
+    response = send(work, withdrawn)
+    assert response.status_code == 200, response.text
+    current = workspace(work, category_only=True)["candidates"]
+    assert [(row["id"], row["revision"], row["visibility"]) for row in current] == [
+        (candidate_id, 2, "private")
+    ]
+
+    widened = prepare(
+        work,
+        command(
+            work,
+            CANDIDATE_OP,
+            candidate_payload(work, candidate={"id": candidate_id, "revision": 2},
+                              visibility="category"),
+            category_only=True,
+        ),
+        expected=403,
+    )
+    assert widened.json()["code"] == "FORBIDDEN_SCOPE"

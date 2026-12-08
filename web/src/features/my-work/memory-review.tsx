@@ -32,10 +32,13 @@ function detail(item: ReviewItem) {
 }
 
 /* 问题关闭后的知识候选预填: what the issue record says, locked to its model, Build and condition.
-   确认入库 submits knowledge.candidate.create as me (private), then marks this item adopted. */
+   记成经验 submits knowledge.candidate.create as me, shared with the category when the server
+   offered that (P263) unless I keep it to myself, then marks this item adopted. */
 function LessonBody({ api, item, lesson, onChanged }: { api: MemoryReviewApi; item: ReviewItem; lesson: Lesson; onChanged: () => void }) {
   const [title, setTitle] = useState(String(lesson.draft?.payload.title ?? ""));
   const [text, setText] = useState(String(lesson.draft?.payload.lesson ?? ""));
+  const shareable = lesson.draft?.payload.visibility === "category";
+  const [shared, setShared] = useState(shareable);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const confirm = async () => {
@@ -43,7 +46,7 @@ function LessonBody({ api, item, lesson, onChanged }: { api: MemoryReviewApi; it
     setBusy(true); setError("");
     try {
       const receipt = await api<{ subject_id: string; result?: { candidate_id?: string } }>(
-        lessonCommandPath(lesson.draft), lessonCommand(lesson.draft, { title, lesson: text }));
+        lessonCommandPath(lesson.draft), lessonCommand(lesson.draft, { title, lesson: text, visibility: shareable && shared ? "category" : "private" }));
       await api(reviewDecisionPath(item.item_id), {
         request_key: requestKey(), decision: "adopted", candidate_id: receipt.result?.candidate_id ?? receipt.subject_id,
       });
@@ -66,8 +69,9 @@ function LessonBody({ api, item, lesson, onChanged }: { api: MemoryReviewApi; it
           <input aria-label="知识候选标题" maxLength={200} value={title} onChange={event => setTitle(event.target.value)}/>
           <textarea aria-label="经验内容" maxLength={4000} rows={5} value={text} onChange={event => setText(event.target.value)}/>
           <div className={styles.actions}>
-            <Button size="sm" disabled={busy || !title.trim() || !text.trim()} onClick={confirm}>确认入库</Button>
-            <span>以你本人身份记为知识候选，仅你可见；不会自动发布为设计规则。</span>
+            <Button size="sm" disabled={busy || !title.trim() || !text.trim()} onClick={confirm}>记成经验</Button>
+            {shareable && <label><input type="checkbox" checked={shared} onChange={event => setShared(event.target.checked)}/>本品类成员可见</label>}
+            <span>{shareable && shared ? "以你本人身份记下，本品类成员在“知识 · 经验与规则”里能看到，之后可以撤回。" : "以你本人身份记下，仅你可见。"}只有发布为设计规则才需要具名审批。</span>
           </div>
         </>
       )}

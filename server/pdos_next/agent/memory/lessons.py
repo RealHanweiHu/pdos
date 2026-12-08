@@ -16,9 +16,10 @@ No model is called and nothing is stored here:
   count; CAPA review records and command receipts are listed but are no root source.
   ``distillation.admit`` makes the final call, the same check a drafting run gets.
 * **confirmation**: the owner submits ``knowledge.candidate.create`` themself (T0,
-  private by default) with ``draft`` as the starting point, then marks the item
-  adopted with the candidate's id. ``adopt`` only checks that this candidate is
-  theirs, on this issue's product and project, and built from this issue's evidence.
+  shared with the category by default when the project is, P263) with ``draft`` as
+  the starting point, then marks the item adopted with the candidate's id. ``adopt``
+  only checks that this candidate is theirs, on this issue's product and project, and
+  built from this issue's evidence.
 """
 
 from sqlalchemy import select
@@ -147,7 +148,7 @@ def _lines(issue):
                      "decided_at": effect.at.isoformat()}
 
 
-def _draft(version, issue, product, locks, originals, actions, effectiveness):
+def _draft(version, issue, product, locks, originals, actions, effectiveness, shared=False):
     where = "；".join(f"型号 {lock['model']}，Build {lock['build']}，工况 {lock['condition']}"
                      for lock in locks)
     lesson = "\n".join((
@@ -170,7 +171,9 @@ def _draft(version, issue, product, locks, originals, actions, effectiveness):
         "payload": {
             "candidate": None,
             "project_id": str(version.project_id),
-            "visibility": "private",
+            # P263: shared with the category by default when the project and model are; the owner
+            # can still keep it to themself, and the server re-checks the scope on submit.
+            "visibility": "category" if shared else "private",
             "title": f"案例：{issue.title}"[:200],
             "lesson": lesson[:4000],
             "evidence_summary": (
@@ -180,12 +183,12 @@ def _draft(version, issue, product, locks, originals, actions, effectiveness):
                 f"单个案例，只适用于：{where}。未在其他型号、Build 或工况验证，不作通则。")[:4000],
             "result_receipts": [],
             "sources": sources,
-            "reason": "品质问题关闭后由问题记录预填（P160），问题负责人核对后提交。",
+            "reason": "品质问题关闭后由问题记录预填（P160、P263），问题负责人核对后提交。",
         },
     }
 
 
-def build(version, issue, product, locks, evidence, category_id):
+def build(version, issue, product, locks, evidence, category_id, shared=False):
     """The prefilled candidate from facts already read; deterministic, no model."""
     originals = [item for item in evidence if item["state"] == "original"]
     actions, effectiveness = _lines(issue)
@@ -228,7 +231,7 @@ def build(version, issue, product, locks, evidence, category_id):
         "draft": None,
     }
     if blocked is None:
-        draft = _draft(version, issue, product, locks, originals, actions, effectiveness)
+        draft = _draft(version, issue, product, locks, originals, actions, effectiveness, shared)
         draft["category_id"] = str(category_id)
         value["draft"] = draft
     return value
@@ -247,8 +250,14 @@ def prefill(session, row):
     product, locks = _locks(session, version, issue)
     if product is None:
         return None
+    from pdos_next.domain.projects.models import Project
+
+    project_visibility = session.scalar(
+        select(Project.visibility).where(Project.id == version.project_id))
+    shared = (project_visibility == "category"
+              and getattr(product, "visibility", "category") == "category")
     return build(version, issue, product, locks, _evidence(session, version.issue_snapshot),
-                 row.category_id)
+                 row.category_id, shared)
 
 
 def adopt(session, ctx, row, candidate_id):

@@ -143,10 +143,20 @@ def validate(s, ctx, command, product, payload):
         private |= result_private
         if payload.candidate is not None:
             prior, pointer = owner.current(s, ctx, payload.candidate, lock=True)
+            # P263: the owner may withdraw shared experience by narrowing it to themself;
+            # a continuation never widens it and AI never narrows a human's sharing.
+            narrowed = (
+                prior.visibility == "category"
+                and visibility == "private"
+                and ctx.actor_id == ctx.requester_id
+                and not ctx.run_id
+                and not ctx.agent_run_id
+            )
             rules.require(
-                (prior.product_id, prior.project_id, prior.owner_id, prior.visibility)
-                == (product.id, project_id, ctx.requester_id, visibility),
-                "候选续版须保留原范围、所有者和可见性。",
+                (prior.product_id, prior.project_id, prior.owner_id)
+                == (product.id, project_id, ctx.requester_id)
+                and (prior.visibility == visibility or narrowed),
+                "候选续版须保留原范围和所有者；可见范围只能由本人从品类共享收回为仅自己。",
                 "FORBIDDEN_SCOPE",
                 403,
             )
@@ -443,6 +453,8 @@ def apply_validated(s, ctx, command, product, payload, value):
         )
     else:
         value.pointer.version_id, value.pointer.revision = row.id, row.revision
+        # P263: a withdrawn candidate's pointer narrows with the version it points to.
+        value.pointer.visibility = row.visibility
     from .assistant_reviews import append as append_review
 
     append_review(

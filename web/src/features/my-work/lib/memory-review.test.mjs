@@ -62,4 +62,8 @@ test("a lesson prefill parses only with its locked conditions and a T0 draft (P1
   assert.equal(command.payload.title, "改过的标题");
   assert.equal(command.operation, "knowledge.candidate.create");
   assert.ok(command.command_id && command.idempotency_key && command.command_id !== command.idempotency_key);
+  // P263: the owner may keep a shareable lesson to themself; nothing else in the payload moves.
+  const shared = { ...lesson.draft, payload: { ...lesson.draft.payload, visibility: "category" } };
+  assert.equal(lessonCommand(shared, { title: "案例", lesson: "现象" }).payload.visibility, "category");
+  assert.equal(lessonCommand(shared, { title: "案例", lesson: "现象", visibility: "private" }).payload.visibility, "private");
 });

@@ -60,7 +60,7 @@ export function CapaEffectiveness({ api, product, projectId, principalId, onSave
         {!action.prepared && <Button size="sm" variant="outline" disabled={action.busy || executor} onClick={decide}>提交决定</Button>}
       </div>}
     </>}
-    {action.prepared && <NamedCommandReview prepared={action.prepared} busy={action.busy} onCancel={action.cancel} onConfirm={() => void action.confirm("quality_issue", "有效性决定已保存。", async () => { await refresh(); await onSaved?.(); })}>
+    {action.prepared && <NamedCommandReview prepared={action.prepared} busy={action.busy} onCancel={action.cancel} onConfirm={() => void action.confirm("quality_issue", outcome === "effective" ? "有效性决定已保存，问题已关闭。问题负责人会在“我的工作 · 记忆复核”收到按这条问题预填的经验，一键记下后本品类成员就能看到。" : "有效性决定已保存。", async () => { await refresh(); await onSaved?.(); })}>
       <p className="text-xs">决定后问题状态：{statusNames[String(action.prepared.review.status_after)] ?? String(action.prepared.review.status_after)} · 观察截止：{timeText((action.prepared.review.observation as { after?: string })?.after)}</p>
     </NamedCommandReview>}
   </section>;

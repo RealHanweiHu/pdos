@@ -168,17 +168,24 @@ def policy_sql(*, candidate_result_acl: str = RESULT_ACL, rule_result_acl: str =
             statements.extend(
                 (
                     f'CREATE POLICY knowledge_advance ON public."{name}" FOR UPDATE TO pdos_next_app USING({write} AND {read}) WITH CHECK({write} AND {_scope_read(name)})',
-                    f'GRANT UPDATE(version_id,revision) ON public."{name}" TO pdos_next_app',
+                    # P263: a candidate's pointer narrows with a withdrawn version; a rule's never moves scope.
+                    f'GRANT UPDATE(version_id,revision{",visibility" if name == CANDIDATE_CURRENT else ""}) ON public."{name}" TO pdos_next_app',
                 )
             )
     return tuple(statements)
 
 
-def current_guard(table, version_table):
+def current_guard(table, version_table, narrowable=False):
+    # P263: only a candidate pointer may narrow category -> private, never widen.
+    moving = "'version_id','revision','visibility'" if narrowable else "'version_id','revision'"
+    narrowing = (
+        " AND (NEW.visibility=OLD.visibility OR (OLD.visibility='category' AND NEW.visibility='private'))"
+        if narrowable else ""
+    )
     return f"""
 BEGIN
  IF TG_OP='INSERT' AND NEW.revision=1 THEN RETURN NEW;
- ELSIF TG_OP='UPDATE' AND (to_jsonb(NEW)-ARRAY['version_id','revision']) IS NOT DISTINCT FROM (to_jsonb(OLD)-ARRAY['version_id','revision'])
+ ELSIF TG_OP='UPDATE' AND (to_jsonb(NEW)-ARRAY[{moving}]) IS NOT DISTINCT FROM (to_jsonb(OLD)-ARRAY[{moving}]){narrowing}
   AND NEW.revision=OLD.revision+1 AND EXISTS(SELECT 1 FROM public.{version_table} v WHERE v.tenant_id=NEW.tenant_id
    AND v.id=NEW.version_id AND v.revision=NEW.revision AND v.previous_id=OLD.version_id AND v.previous_revision=OLD.revision) THEN RETURN NEW;
  END IF;
@@ -225,7 +232,7 @@ def guard_functions():
         stem = "knowledge_candidate" if table == CANDIDATE_CURRENT else "knowledge_rule"
         values.extend(
             (
-                (f"protect_{stem}_current", "", current_guard(table, version), "trigger"),
+                (f"protect_{stem}_current", "", current_guard(table, version, table == CANDIDATE_CURRENT), "trigger"),
                 (f"require_{stem}_current", "", current_atom(table, version, identity), "trigger"),
             )
         )
@@ -442,8 +449,10 @@ BEGIN
   SELECT * INTO STRICT prior FROM public.knowledge_candidate_versions WHERE tenant_id=t AND id=v.previous_id;
   IF payload->'candidate' IS DISTINCT FROM jsonb_build_object('id',v.candidate_id,'revision',v.previous_revision)
    OR v.command->'review'->'before' IS DISTINCT FROM prior.body
-   OR ROW(v.category_id,v.product_id,v.project_id,v.owner_id,v.visibility,v.candidate_id)
-    IS DISTINCT FROM ROW(prior.category_id,prior.product_id,prior.project_id,prior.owner_id,prior.visibility,prior.candidate_id) THEN
+   OR ROW(v.category_id,v.product_id,v.project_id,v.owner_id,v.candidate_id)
+    IS DISTINCT FROM ROW(prior.category_id,prior.product_id,prior.project_id,prior.owner_id,prior.candidate_id)
+   OR (v.visibility<>prior.visibility AND NOT (prior.visibility='category' AND v.visibility='private'
+    AND EXISTS(SELECT 1 FROM public.principals h WHERE h.tenant_id=t AND h.id=v.actor_id AND h.kind='human'))) THEN
    RAISE EXCEPTION 'Knowledge candidate continuation cannot replace its fixed scope or predecessor' USING ERRCODE='23514'; END IF;
   IF EXISTS(SELECT 1 FROM public.principals actor WHERE actor.tenant_id=t AND actor.id=v.actor_id AND actor.kind='agent')
    AND (prior.actor_id<>v.actor_id OR NOT EXISTS(SELECT 1 FROM public.principals author WHERE author.tenant_id=t AND author.id=prior.actor_id AND author.kind='agent')

@@ -118,6 +118,14 @@ function ruleView(seed, title) {
     as_of: at,
   };
 }
+function candidateView(seed, title) {
+  return { ...ruleView(seed, "旧规则"), rules: [], candidates: [{
+    id: id(seed), revision: 1, version_id: id(seed + 1000), project_id: id(30), owner_id: principalId, visibility: "category",
+    title, lesson: "现象与措施", evidence_summary: "问题记录引用原件 1 份", applicability_hypothesis: "单个案例", sources: [source()],
+    result_receipts: [], author_id: principalId, origin: "human", created_at: at, can_revise: true,
+    history: [{ id: id(seed + 1000), revision: 1, actor_id: principalId, created_at: at, receipt_id: id(seed + 5000) }],
+  }] };
+}
 function productRow(categoryId, n, name) {
   return { id: id(n), category_id: categoryId, visibility: "category", name, purpose: "型号用途", revision: 1, status: "active" };
 }
@@ -298,6 +306,16 @@ test("401 aborts queued reads immediately and clears rendered rows", async t => 
 
   const html = env.html();
   assert.match(html, /品类一暂不可读/);
-  assert.match(html, /暂无已发布规则/);
+  assert.match(html, /还没有经验或规则/);
   assert.equal(requested.some(r => r.includes(cat3.id)), false);
+});
+
+test("P263: the default filter lists experience a person recorded next to published rules", async t => {
+  const cat = { id: id(10), name: "音频类" };
+  const api = async route => route.endsWith("/products") ? [productRow(cat.id, 11, "A1"), productRow(cat.id, 12, "A2")]
+    : route.endsWith(`${id(11)}/experience`) ? candidateView(301, "经验-A1") : route.endsWith(`${id(12)}/experience`) ? ruleView(302, "规则-A2") : emptyCategoryView();
+  const env = mount(t, [cat], api); await env.flush(8);
+  const html = env.html();
+  assert.match(html, /经验-A1/); assert.match(html, /经验候选 · 人工记录/); assert.match(html, /规则-A2/);
+  assert.match(html, /<option value="current" selected="">当前有效<\/option>/);
 });

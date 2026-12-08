@@ -405,14 +405,14 @@ def lock(**changes):
             "build_id": str(uuid4()), "build_revision": 2, "item_id": "drop-0", **changes}
 
 
-def built(issue, snapshot, evidence, locks=None):
+def built(issue, snapshot, evidence, locks=None, shared=False):
     from pdos_next.agent.memory import lessons
 
     version = SimpleNamespace(issue_snapshot=snapshot, revision=issue.revision,
                               product_id=PRODUCT, project_id=PROJECT)
     product = SimpleNamespace(revision=4, name="P-200 车载气泵")
     return lessons.build(version, issue, product, [lock()] if locks is None else locks,
-                         evidence, uuid4())
+                         evidence, uuid4(), shared)
 
 
 def test_t25_one_root_per_artifact_and_t26_xiaopai_output_is_not_evidence():
@@ -449,10 +449,26 @@ def test_prefill_is_a_case_record_locked_to_model_build_and_condition():
     assert draft["operation"] == "knowledge.candidate.create"
     assert draft["source_read_set"] == [{"artifact_id": str(report), "expected_revision": 1}]
     payload = CandidatePayload.model_validate(draft["payload"])
+    # Not shared unless the caller says the project and model are category-visible.
     assert payload.visibility == "private" and payload.project_id == PROJECT
     assert "单个案例" in payload.applicability_hypothesis
     for part in ("P-200 车载气泵", "EVT-1（EVT，第 2 版）", "测试项 drop-0"):
         assert part in payload.applicability_hypothesis
+
+
+def test_prefill_is_shared_with_the_category_when_its_project_is():
+    """P263: the owner's one click shares the case with category members unless they keep it."""
+    from pdos_next.agent.memory.lessons import build
+    from pdos_next.domain.knowledge.schemas import CandidatePayload
+
+    report = uuid4()
+    issue, snapshot = closed_issue(report)
+    evidence = [{"id": str(report), "revision": 1, "positions": ["第 3 页"], "title": "报告",
+                 "state": "original"}]
+    shared = built(issue, snapshot, evidence, shared=True)
+    assert CandidatePayload.model_validate(shared["draft"]["payload"]).visibility == "category"
+    assert built(issue, snapshot, evidence)["draft"]["payload"]["visibility"] == "private"
+    assert build.__defaults__ == (False,)
 
 
 def test_prefill_without_a_person_uploaded_original_cannot_be_confirmed():
