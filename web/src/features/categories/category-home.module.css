@@ -97,7 +97,7 @@
 .categorySelect select { width: 200px; padding: 5px 8px; font-size: 12px; }
 .dialogHeading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
 .dialogHeading h2 { font-size: 16px; font-weight: 550; }
-@media (max-width: 640px) { .categoryHead { flex-wrap: wrap; } .title h1 { font-size: 20px; } .listToolbar { flex-wrap: wrap; } .search { width: 160px; } .categoryRow, .categoryColumns { grid-template-columns: minmax(100px, 1fr) minmax(100px, 1.5fr) 14px; gap: 10px; padding-inline: 4px; } .tabs > button { min-height: 44px; } }
+@media (max-width: 640px) { .categoryHead { flex-wrap: wrap; } .title h1 { font-size: 20px; } .listToolbar { flex-wrap: wrap; } .search { width: 160px; } .categoryRow, .categoryColumns { grid-template-columns: minmax(100px, 1fr) minmax(100px, 1.5fr) 14px; gap: 10px; padding-inline: 4px; } .tabs { flex-wrap: nowrap; gap: 16px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; } .tabs::-webkit-scrollbar { display: none; } .tabs > button { min-height: 44px; flex: none; } }
 .listToolbar { flex-wrap: wrap; gap: 8px; }
 .listToolbar > span { white-space: nowrap; flex-shrink: 0; }
 .listToolbar > select { width: auto; min-width: 100px; flex: 0 0 auto; font-size: 12px; }
