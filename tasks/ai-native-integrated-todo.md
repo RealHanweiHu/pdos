@@ -134,7 +134,7 @@ AI-Native 项目管理与 NPI 框架 2.0 核心闭环（11-22，[设计稿](../d
 
 **W2 仓库整理（工程卫生；一个会话，删除类逐项经你同意；前置 D60）**
 - D09 ✅ 清理 iCloud 编号副本（11-01 整仓重组已清；`.local/` 内的旧副本未动）：源码和测试树 14 个、`web/src` 7 个（不加过滤时 lint 会失败），以及 `docs/design/README 2/3.md` 等。`tests/.../test_run_continuation 2.py` 可能被 pytest 收集。
-- D10 `~/Documents/pdos-ui-linear` 工作树断链：`.git` 指向已不存在的旧路径。它只含原工程 `web/` 在 09-29 的 4 个提交，09-30 已整合。建议移除工作树，分支留作历史。 **12-08 用户同意移除**：分支已留作标签 `archive/branch/ui/linear-restyle`，文件夹 09-29 后无改动；但它在 iCloud 文稿里，本机命令行移到废纸篓或移出 iCloud 都卡在 iCloud（无权限读写废纸篓），已停下、文件夹完好（23 项、1.2 GB）。〔你〕在访达里把它拖进废纸篓即可。 **12-07 核对：需你本人**（[核对记录](../docs/reports/evidence/debt-triage-20261207/README.md)）
+- D10 ✅ `~/Documents/pdos-ui-linear` 工作树断链：`.git` 指向已不存在的旧路径。它只含原工程 `web/` 在 09-29 的 4 个提交，09-30 已整合。建议移除工作树，分支留作历史。 **12-08 用户同意移除**：分支已留作标签 `archive/branch/ui/linear-restyle`，文件夹 09-29 后无改动；但它在 iCloud 文稿里，本机命令行移到废纸篓或移出 iCloud 都卡在 iCloud（无权限读写废纸篓），已停下、文件夹完好（23 项、1.2 GB）。12-08 用户改为同意永久删除，已删除（1.2 GB，未经废纸篓）；分支历史在标签 `archive/branch/ui/linear-restyle`。 **12-07 核对：需你本人**（[核对记录](../docs/reports/evidence/debt-triage-20261207/README.md)）
 - D11 ✅ 11-22 核对：`pdos-searxng-1` 已按 `infra/compose.yaml` 从现仓库重建并在运行（settings 挂 `infra/searxng/settings.yml`，只监听 127.0.0.1:8888），两份预览宿主配置的 `research` 块都指向它。当天实测一次查询返回 20 条，但 brave 限流、duckduckgo 要验证码、wikipedia 和 wikidata 拒绝访问，免费元搜索只能当回退，见 D62。余项：本机 65 个容器里 50 个已退出、1 个反复重启，`~/Documents/ai-native-R` 空目录还在；清理属于删除，逐项经你同意后做。原记录：`pdos-searxng-1` 已退出 3 周，仍挂旧路径，settings 挂载是空目录，需要从现仓库重建。
 - D12 ✅ 历史 `codex/*` 分支（s0-*、sprint-*、p1、vnext、m3-after-b8）建议清理。sprint-4/5、unify 有本地独有的提交，删除前要确认。 **12-07 核对：已完成**（[核对记录](../docs/reports/evidence/debt-triage-20261207/README.md)）
 - D13 预览遗留： **12-07 核对：仍需代码或测试**（[核对记录](../docs/reports/evidence/debt-triage-20261207/README.md)）
