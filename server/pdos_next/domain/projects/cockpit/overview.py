@@ -93,6 +93,40 @@ def _action(kind, kind_of, title, reason, responsible, *, due_at=None, view, pan
     }
 
 
+def _offered_handoffs(s, ctx, product_id, project_id):
+    """D408: this project's verification requests whose sample handoff is offered, under
+    the reader's own access (current version only)."""
+    from pdos_next.domain.verification.preparation.models import (
+        FormalVerificationCurrent,
+        FormalVerificationRequest,
+    )
+
+    request, current = FormalVerificationRequest, FormalVerificationCurrent
+    rows = s.execute(
+        select(request.request_id, request.revision, request.request_snapshot["title"].astext)
+        .join(
+            current,
+            (current.tenant_id == request.tenant_id)
+            & (current.request_id == request.request_id)
+            & (current.request_version_id == request.id),
+        )
+        .where(
+            request.tenant_id == ctx.tenant_id,
+            request.product_id == product_id,
+            request.project_id == project_id,
+            request.status == "offered",
+        )
+        .order_by(request.created_at, request.request_id)
+        .limit(20)
+    ).all()
+    return {
+        "items": [
+            {"id": str(identity), "revision": revision, "title": title or "验证请求"}
+            for identity, revision, title in rows
+        ]
+    }
+
+
 def _governance(s, ctx, product_id, project_id):
     from pdos_next.domain.projects.governance.service import view
 
@@ -500,6 +534,27 @@ def overview(s, ctx, product_id, project_id):
                     source=source,
                 )
             )
+    # D408: a sample handoff offered to quality waits on whoever holds the receiving
+    # authorization; there is no single named receiver, so the role is shown.
+    for offered in _section(lambda: _offered_handoffs(s, ctx, product_id, project.id)).get(
+        "items", ()
+    ):
+        actions.append(
+            _action(
+                "receive",
+                "verification_handoff_offered",
+                f"交样待品质接收：{offered['title']}",
+                "交样已提出，等待有交样接收授权的品质人员接收或退回缺项。",
+                {"id": None, "name": "品质（有交样接收授权的人）"},
+                view="builds",
+                panel="handoff",
+                source={
+                    "type": "verification_request",
+                    "id": offered["id"],
+                    "revision": offered["revision"],
+                },
+            )
+        )
     for change in work.get("change_requests", ()):
         if change["state"] not in {"pending", "ready"}:
             continue
