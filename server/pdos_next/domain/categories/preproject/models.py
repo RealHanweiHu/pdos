@@ -17,8 +17,10 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-import pdos_next.agent.session.models  # noqa: F401 -- lazy FK metadata
+import pdos_next.agent.session.models  # noqa: F401,E402 -- lazy FK metadata
 from pdos_next.core.models import Base, Row
+
+from .fk import category_fk, principal_fk, proposal_fk  # noqa: F401 -- re-exported (D461)
 
 
 class PreparedCandidate(Row, Base):
@@ -46,21 +48,6 @@ class PreparedCandidate(Row, Base):
     )
 
 
-def category_fk():
-    return ForeignKeyConstraint(
-        ["tenant_id", "category_id"], ["categories.tenant_id", "categories.id"]
-    )
-
-
-def proposal_fk():
-    return ForeignKeyConstraint(
-        ["tenant_id", "category_id", "proposal_id"],
-        ["proposals.tenant_id", "proposals.category_id", "proposals.id"],
-    )
-
-
-def principal_fk(column):
-    return ForeignKeyConstraint(["tenant_id", column], ["principals.tenant_id", "principals.id"])
 
 
 class Proposal(Row, Base):

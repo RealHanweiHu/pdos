@@ -3,7 +3,6 @@
 from datetime import datetime
 from uuid import UUID
 
-from pdos_next.core.models import Base, Row
 from sqlalchemy import (
     CheckConstraint,
     DateTime,
@@ -16,7 +15,9 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from .models import category_fk, principal_fk
+from pdos_next.core.models import Base, Row
+
+from .fk import category_fk, principal_fk
 
 
 class KnowledgeEntry(Row, Base):
