@@ -28,6 +28,38 @@ export function parseEvalCases(raw: string): EvalCase[] {
   }
   return value as EvalCase[];
 }
+/** D415: one case as the form holds it; list fields are one entry per line. */
+export type EvalCaseForm = { case_id: string; case_type: EvalCase["case_type"]; category_ref: string; material_kind: EvalCase["material_kind"]; inputs: string; must_cover: string; must_not: string; keep_unknown: string; traps: string; key_points: string };
+export const evalListFields = [["inputs", "输入（每行一项）", 20], ["must_cover", "必须覆盖", 30], ["must_not", "不得出现", 30], ["keep_unknown", "应保持未知", 30], ["traps", "陷阱", 20], ["key_points", "参考要点", 20]] as const;
+export const blankEvalCase = (index: number, categoryRef = ""): EvalCaseForm => ({ case_id: `N-${String(index + 1).padStart(2, "0")}`, case_type: "N", category_ref: categoryRef, material_kind: "synthetic", inputs: "", must_cover: "", must_not: "", keep_unknown: "", traps: "", key_points: "" });
+const lines = (value: string) => value.split("\n").map(line => line.trim()).filter(Boolean);
+/** The same rules the server applies (EvalCase), said per case so the person can fix it here. */
+export function evalCasesFromForms(forms: EvalCaseForm[]): EvalCase[] {
+  if (forms.length < 1 || forms.length > 60) throw new Error("评测集须有 1–60 个案例。");
+  const ids = new Set<string>();
+  return forms.map((form, index) => {
+    const at = `第 ${index + 1} 个案例`, caseId = form.case_id.trim();
+    if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$/.test(caseId)) throw new Error(`${at}：编号只用字母、数字和 . _ : -，以字母或数字开头。`);
+    if (ids.has(caseId)) throw new Error(`${at}：编号 ${caseId} 重复。`);
+    ids.add(caseId);
+    const categoryRef = form.category_ref.trim();
+    if (!categoryRef || categoryRef.length > 160) throw new Error(`${at}：请填写品类标识（不超过 160 字）。`);
+    const value: EvalCase = { case_id: caseId, case_type: form.case_type, category_ref: categoryRef, material_kind: form.material_kind, inputs: [] };
+    for (const [field, label, max] of evalListFields) {
+      const entries = lines(form[field]);
+      if (entries.length > max) throw new Error(`${at}：${label}最多 ${max} 条。`);
+      if (entries.some(entry => entry.length > 1000)) throw new Error(`${at}：${label}每条不超过 1000 字。`);
+      value[field] = entries;
+    }
+    if (!value.inputs.length) throw new Error(`${at}：请至少写一项输入。`);
+    if (!value.must_cover?.length && !value.must_not?.length && !value.keep_unknown?.length) throw new Error(`${at}：请至少写一条必须覆盖、不得出现或应保持未知。`);
+    return value;
+  });
+}
+/** A pasted or earlier JSON list, back into forms (so switching views loses nothing). */
+export function evalFormsFromCases(cases: EvalCase[]): EvalCaseForm[] {
+  return cases.map(item => ({ case_id: item.case_id, case_type: item.case_type, category_ref: item.category_ref, material_kind: item.material_kind, inputs: (item.inputs ?? []).join("\n"), must_cover: (item.must_cover ?? []).join("\n"), must_not: (item.must_not ?? []).join("\n"), keep_unknown: (item.keep_unknown ?? []).join("\n"), traps: (item.traps ?? []).join("\n"), key_points: (item.key_points ?? []).join("\n") }));
+}
 export type CaseReference = { batch_id: string; index: number };
 export type ReviewPayload = { skill_key: string; skill_digest: string; tool_digest: string; model_digest: string; prompt_digest: string; cases: ReviewCase[]; personally_reviewed: true; eval_set_id?: string; eval_case_ids?: string[]; confirmation_token?: string };
 export type QualificationPayload = { skill_key: string; expected_revision: number; decision: "批准" | "撤销"; reason: string; case_refs: CaseReference[]; skill_digest?: string; tool_digest?: string; model_digest?: string; prompt_digest?: string; approval_token?: string };

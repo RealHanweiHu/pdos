@@ -3,7 +3,7 @@
 import { formatMoment } from "@/lib/format-time";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { parseEvalCases, type EvalSet } from "@/features/settings/lib/skill-qualification";
+import { blankEvalCase, evalCasesFromForms, evalFormsFromCases, evalListFields, parseEvalCases, type EvalCaseForm, type EvalSet } from "@/features/settings/lib/skill-qualification";
 import { proofClockCurrent } from "@/lib/proof-clock";
 import type { WorkspaceTransport } from "@/lib/workspace-api";
 
@@ -15,6 +15,15 @@ type Preview = { command: Record<string, unknown>; expires_at: string | null; re
 // user's own reviews can cite. Registering grants no qualification.
 export function SkillEvalSets({ api, skill, categoryId, categoryRevision, sets, canEdit, onRegistered }: { api: WorkspaceTransport; skill: string; categoryId: string; categoryRevision: number; sets: EvalSet[]; canEdit: boolean; onRegistered: () => void }) {
   const [title, setTitle] = useState(""), [raw, setRaw] = useState(""), [signed, setSigned] = useState(false);
+  // D415: cases are entered field by field; pasting a JSON list stays available.
+  const [mode, setMode] = useState<"form" | "json">("form"), [forms, setForms] = useState<EvalCaseForm[]>(() => [blankEvalCase(0)]);
+  const edit = (index: number, patch: Partial<EvalCaseForm>) => { setForms(old => old.map((form, at) => at === index ? { ...form, ...patch } : form)); setSigned(false); };
+  function switchTo(next: "form" | "json") {
+    setError("");
+    if (next === "json") { setRaw(JSON.stringify(forms.map((form, index) => { try { return evalCasesFromForms([form])[0]; } catch { return { ...blankEvalCase(index), ...form }; } }), null, 2)); setMode("json"); return; }
+    if (!raw.trim()) { setMode("form"); return; }
+    try { setForms(evalFormsFromCases(parseEvalCases(raw))); setMode("form"); } catch (failure) { setError(`${(failure as Error).message} 请先改好 JSON，或清空后再切换。`); }
+  }
   const [preview, setPreview] = useState<Preview | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState(""), [notice, setNotice] = useState("");
   const focus = useRef<HTMLElement>(null);
   useEffect(() => { if (preview) focus.current?.focus(); }, [preview]);
@@ -31,10 +40,23 @@ export function SkillEvalSets({ api, skill, categoryId, categoryRevision, sets, 
     {canEdit && <details className="space-y-3"><summary className="cursor-pointer font-medium">登记新版本评测集</summary>
       <fieldset disabled={busy || !!preview} className="mt-3 space-y-3">
         <label className="block space-y-1"><span>评测集名称</span><input className={fieldClass} maxLength={200} value={title} onChange={event => setTitle(event.target.value)} /></label>
-        <label className="block space-y-1"><span>案例清单（JSON 数组，字段按评测规则 §5.2）</span><textarea className={`${fieldClass} font-mono text-xs`} rows={8} value={raw} placeholder={example} onChange={event => { setRaw(event.target.value); setSigned(false); }} /></label>
+        <div className="flex flex-wrap items-center gap-2"><span>案例</span><Button size="xs" variant={mode === "form" ? "default" : "outline"} aria-pressed={mode === "form"} onClick={() => switchTo("form")}>逐项填写</Button><Button size="xs" variant={mode === "json" ? "default" : "outline"} aria-pressed={mode === "json"} onClick={() => switchTo("json")}>粘贴 JSON</Button></div>
+        {mode === "json"
+          ? <label className="block space-y-1"><span>案例清单（JSON 数组，字段按评测规则 §5.2）</span><textarea className={`${fieldClass} font-mono text-xs`} rows={8} value={raw} placeholder={example} onChange={event => { setRaw(event.target.value); setSigned(false); }} /></label>
+          : <ol className="space-y-3">{forms.map((form, index) => <li key={index} className="space-y-2 rounded-lg border border-border p-2" aria-label={`案例 ${index + 1}`}>
+            <div className="grid gap-2 sm:grid-cols-4">
+              <label className="block space-y-1"><span>编号</span><input className={fieldClass} maxLength={80} value={form.case_id} onChange={event => edit(index, { case_id: event.target.value })} /></label>
+              <label className="block space-y-1"><span>类型</span><select className={fieldClass} value={form.case_type} onChange={event => edit(index, { case_type: event.target.value as EvalCaseForm["case_type"] })}>{(["C", "D", "N", "M"] as const).map(type => <option key={type} value={type}>{type}</option>)}</select></label>
+              <label className="block space-y-1"><span>品类标识</span><input className={fieldClass} maxLength={160} value={form.category_ref} onChange={event => edit(index, { category_ref: event.target.value })} /></label>
+              <label className="block space-y-1"><span>材料</span><select className={fieldClass} value={form.material_kind} onChange={event => edit(index, { material_kind: event.target.value as EvalCaseForm["material_kind"] })}><option value="synthetic">合成</option><option value="own">自有</option></select></label>
+            </div>
+            {evalListFields.map(([field, label]) => <label key={field} className="block space-y-1"><span>{label}</span><textarea className={fieldClass} rows={field === "inputs" ? 2 : 1} value={form[field]} onChange={event => edit(index, { [field]: event.target.value })} /></label>)}
+            {forms.length > 1 && <Button size="xs" variant="ghost" onClick={() => { setForms(old => old.filter((_, at) => at !== index)); setSigned(false); }}>删除这个案例</Button>}
+          </li>)}</ol>}
+        {mode === "form" && forms.length < 60 && <Button size="xs" variant="outline" onClick={() => { setForms(old => [...old, blankEvalCase(old.length, old.at(-1)?.category_ref ?? "")]); setSigned(false); }}>再加一个案例</Button>}
         <label className="flex items-start gap-2"><input type="checkbox" className="mt-1" checked={signed} onChange={event => setSigned(event.target.checked)} /><span>参考要点由我本人或我指定的人员编写并签名。</span></label>
-        <Button disabled={!title.trim() || !raw.trim() || !signed} onClick={() => void act(async () => {
-          const cases = parseEvalCases(raw);
+        <Button disabled={!title.trim() || (mode === "json" && !raw.trim()) || !signed} onClick={() => void act(async () => {
+          const cases = mode === "json" ? parseEvalCases(raw) : evalCasesFromForms(forms);
           const result = await api<Preview>("v1/commands/preview", { command_id: crypto.randomUUID(), idempotency_key: crypto.randomUUID(), category_id: categoryId, product_id: null, operation: "ai.skill.eval_set.register", expected_revision: categoryRevision, source_read_set: [], payload: { skill_key: skill, title, cases, reference_points_signed: true } });
           setPreview(result); setNotice("");
         })}>预览登记评测集</Button>
@@ -47,7 +69,7 @@ export function SkillEvalSets({ api, skill, categoryId, categoryRevision, sets, 
       <p>{preview.review.effect}</p>
       <div className="flex flex-wrap gap-2"><Button disabled={busy || !proofClockCurrent("T1", preview.expires_at)} onClick={() => void act(async () => {
         const receipt = await api<{ id: string }>("v1/commands", preview.command);
-        setPreview(null); setTitle(""); setRaw(""); setSigned(false);
+        setPreview(null); setTitle(""); setRaw(""); setSigned(false); setForms([blankEvalCase(0)]);
         setNotice(`评测集已登记 · 记录 ${receipt.id}`); onRegistered();
       })}>确认登记</Button><Button variant="outline" disabled={busy} onClick={() => setPreview(null)}>返回</Button></div>
     </section>}

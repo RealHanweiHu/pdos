@@ -45,3 +45,17 @@ test("evaluation case lists are parsed as unique case ids before the server vali
   assert.equal(parseEvalCases(JSON.stringify([{ case_id: "N-01" }, { case_id: "N-02" }])).length, 2);
   for (const raw of ["{", "[]", JSON.stringify([{ case_id: "" }]), JSON.stringify([{ case_id: "A" }, { case_id: "A" }]), JSON.stringify({ case_id: "A" })]) assert.throws(() => parseEvalCases(raw));
 });
+
+test("D415: eval cases are entered field by field under the server's own rules", async () => {
+  const { blankEvalCase, evalCasesFromForms, evalFormsFromCases } = await import("./skill-qualification");
+  const form = { ...blankEvalCase(0, "auto-tire-inflator"), inputs: "录制的研究快照 v1\n\n 第二份 ", must_cover: "标注未知的工况" };
+  const [one] = evalCasesFromForms([form]);
+  assert.deepEqual(one, { case_id: "N-01", case_type: "N", category_ref: "auto-tire-inflator", material_kind: "synthetic", inputs: ["录制的研究快照 v1", "第二份"], must_cover: ["标注未知的工况"], must_not: [], keep_unknown: [], traps: [], key_points: [] });
+  // Round trip: switching to JSON and back loses nothing.
+  assert.deepEqual(evalCasesFromForms(evalFormsFromCases([one])), [one]);
+  for (const [bad, message] of [
+    [[], /1–60/], [[form, form], /重复/], [[{ ...form, case_id: "-x" }], /编号/], [[{ ...form, category_ref: " " }], /品类标识/],
+    [[{ ...form, inputs: "" }], /至少写一项输入/], [[{ ...form, must_cover: "" }], /必须覆盖、不得出现或应保持未知/],
+    [[{ ...form, traps: Array.from({ length: 21 }, (_, n) => `t${n}`).join("\n") }], /陷阱最多 20 条/],
+  ] as const) assert.throws(() => evalCasesFromForms(bad as never), message);
+});
