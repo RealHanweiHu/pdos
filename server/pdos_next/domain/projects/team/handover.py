@@ -86,6 +86,12 @@ def settle(s, ctx, project_id):
 
 def mine(s, ctx):
     """Projects where the requester is in handover, each with only their own open items."""
+    from sqlalchemy import select
+
+    from pdos_next.domain.projects.external_wait.models import (
+        ExternalWaitCurrent,
+        ExternalWaitVersion,
+    )
     from pdos_next.domain.projects.work.models import WorkTaskCurrent, WorkTaskVersion
     from pdos_next.domain.projects.work.views import task_view
 
@@ -139,6 +145,30 @@ def mine(s, ctx):
                 )
                 if key in view
             }
+        # D372: the person's own open external waits, with what a handover action cites.
+        waits = []
+        for item in own:
+            if item["kind"] != "external_wait":
+                continue
+            current = s.scalar(
+                select(ExternalWaitCurrent).where(
+                    ExternalWaitCurrent.tenant_id == ctx.tenant_id,
+                    ExternalWaitCurrent.project_id == project.project_id,
+                    ExternalWaitCurrent.wait_id == UUID(item["subject_id"]),
+                )
+            )
+            version = s.get(ExternalWaitVersion, current.version_id) if current else None
+            if version is None:
+                continue
+            waits.append(
+                {
+                    "id": str(current.wait_id),
+                    "revision": current.revision,
+                    "state": current.state,
+                    "title": (version.body or {}).get("title") or item["label"],
+                    "sources": version.sources,
+                }
+            )
         owner = s.execute(
             text("SELECT name FROM principals WHERE tenant_id=:t AND id=:id"),
             {"t": ctx.tenant_id, "id": project.owner_id},
@@ -163,6 +193,7 @@ def mine(s, ctx):
                 "items": own,
                 "counts": counts(own),
                 "tasks": list(tasks.values()),
+                "waits": waits,
             }
         )
     return {

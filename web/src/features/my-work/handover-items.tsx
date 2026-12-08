@@ -8,6 +8,7 @@ import type { browserApi } from "@/lib/browser-api";
 import type { HandoverEntry, HandoverView } from "@/lib/notifications";
 import { newWorkCommand, runProjectWorkRequest, workPreviewCurrent, type WorkPayload, type WorkPrepared, type WorkScope, type WorkTask } from "@/lib/project-work";
 import { ObjectComments } from "@/features/projects/discussion-thread";
+import { newExternalWaitCommand, runExternalWaitRequest, type ExternalWaitPayload } from "@/features/projects/lib/external-waits";
 import styles from "./handover-items.module.css";
 
 const STATES: Record<string, string> = { assigned: "待开始", accepted: "待开始", in_progress: "进行中", submitted: "待验收" };
@@ -63,6 +64,46 @@ function TaskActions({ api, entry, task, principalId, onDone }: { api: typeof br
   </form>;
 }
 
+type Wait = NonNullable<HandoverEntry["waits"]>[number];
+
+/**
+ * D372: hand an open external wait to the project owner, or close it with its result. Both
+ * cite the wait's own sources, as task submissions do here; the owner accepts a hand-over.
+ */
+function WaitActions({ api, entry, wait, principalId, onDone }: { api: typeof browserApi; entry: HandoverEntry; wait: Wait; principalId: string; onDone: () => void }) {
+  const scope = useMemo<WorkScope>(() => ({ categoryId: entry.project.category_id, productId: entry.project.product_id, projectId: entry.project.id, principalId }), [entry, principalId]);
+  const [choice, setChoice] = useState<"transfer" | "close" | null>(null), [result, setResult] = useState("");
+  const [busy, setBusy] = useState(false), [error, setError] = useState(""), [done, setDone] = useState(""), active = useRef(true);
+  useEffect(() => { active.current = true; return () => { active.current = false; }; }, []);
+  if (wait.state !== "open") return <p className={styles.note}>这条外部等待已关闭；负责人确认后交接完成。</p>;
+  if (done) return <p className={styles.note} role="status">{done}</p>;
+  const save = async () => {
+    if (!choice || (choice === "close" && !result.trim())) return;
+    setBusy(true); setError("");
+    try {
+      const payload = {
+        project_id: entry.project.id, wait: { id: wait.id, revision: wait.revision }, sources: wait.sources,
+        reason: choice === "transfer" ? "交接期本人把外部等待交给项目负责人" : "交接期本人关闭外部等待",
+        record: choice === "transfer" ? { action: "transfer_request", to_id: entry.project.owner_id } : { action: "close", result: result.trim() },
+      } as unknown as ExternalWaitPayload;
+      const command = newExternalWaitCommand(scope, entry.project.product_revision, payload);
+      const saved = await runExternalWaitRequest(api, { stage: "inputs", command }, scope, () => undefined, () => active.current);
+      if (saved && active.current) { setDone(choice === "transfer" ? `已交给${entry.project.owner_name}，对方接手后交接完成。` : "已关闭这条外部等待。"); onDone(); }
+    } catch (failure) { if (active.current) setError(failure instanceof Error ? failure.message : "未保存，请重试。"); }
+    finally { if (active.current) setBusy(false); }
+  };
+  return <div className={styles.submit} role="group" aria-label="办理外部等待">
+    <p className={styles.note}>依据沿用这条等待已固定的来源；需要补充资料请联系负责人。</p>
+    {!choice && <div className={styles.actions}><Button size="sm" onClick={() => setChoice("transfer")}>交给{entry.project.owner_name}</Button><Button size="sm" variant="outline" onClick={() => setChoice("close")}>关闭等待</Button></div>}
+    {choice === "close" && <label><span>结果</span><input aria-label="外部等待的结果" placeholder="写明对方怎么回复的，或内部怎么处理的" maxLength={2000} value={result} onChange={event => setResult(event.target.value)}/></label>}
+    {choice && <div className={styles.actions}>
+      <Button size="sm" disabled={busy || (choice === "close" && !result.trim())} onClick={() => void save()}>{busy ? "保存中…" : choice === "transfer" ? `确认交给${entry.project.owner_name}` : "确认关闭"}</Button>
+      <Button size="sm" variant="ghost" disabled={busy} onClick={() => { setChoice(null); setError(""); }}>返回</Button>
+    </div>}
+    {error && <p role="alert" className={styles.error}>{error}</p>}
+  </div>;
+}
+
 /** P56: after removal, only the person's own unhanded items stay visible and actionable here. */
 export function HandoverItems({ api, principalId }: { api: typeof browserApi; principalId: string }) {
   const [view, setView] = useState<HandoverView | null>(null), [error, setError] = useState(""), [open, setOpen] = useState<string | null>(null);
@@ -80,9 +121,13 @@ export function HandoverItems({ api, principalId }: { api: typeof browserApi; pr
       <h3>{entry.project.name}</h3>
       <p className={styles.note}>你已于 {entry.project.left_at ? formatDay(entry.project.left_at, { form: "long" }) : "近期"} 移出本项目；交接完成后此项目对你不再可见。负责人：{entry.project.owner_name}。</p>
       <ul className={styles.items}>{entry.items.map(item => <li key={`${item.kind}:${item.subject_id}`}>
-        <button type="button" aria-expanded={open === item.subject_id} disabled={!item.task_id} onClick={() => setOpen(value => value === item.subject_id ? null : item.subject_id)}>
+        <button type="button" aria-expanded={open === item.subject_id} disabled={!item.task_id && item.kind !== "external_wait"} onClick={() => setOpen(value => value === item.subject_id ? null : item.subject_id)}>
           <span className={styles.kind}>{item.kind_label}</span><span className={styles.label}>{item.label}</span><span className={styles.state}>{STATES[item.state] ?? item.state}</span>
         </button>
+        {open === item.subject_id && item.kind === "external_wait" && (() => {
+          const wait = entry.waits?.find(row => row.id === item.subject_id);
+          return wait ? <div className={styles.detail}><WaitActions api={api} entry={entry} wait={wait} principalId={principalId} onDone={() => void load()}/></div> : <p className={styles.note}>这条外部等待的资料暂不可读，请联系负责人。</p>;
+        })()}
         {open === item.subject_id && item.task_id && (() => {
           const task = entry.tasks.find(row => row.task_id === item.task_id);
           return task ? <div className={styles.detail}>

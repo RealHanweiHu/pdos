@@ -23,6 +23,8 @@ export type HandoverEntry = {
   items: { kind: string; kind_label: string; subject_id: string; task_id: string | null; label: string; state: string }[];
   counts: { tasks: number; commitments: number; external_waits: number };
   tasks: { id: string; task_id: string; version_id: string; revision: number; state: string; title: string; goal: string; outcomes: { key: string; text: string; required: boolean }[]; sources?: unknown[]; recipient_id: string | null }[];
+  /** D372: the person's own open external waits, with the sources a handover action cites. */
+  waits?: { id: string; revision: number; state: string; title: string; sources: unknown[] }[];
 };
 export type HandoverView = { items: HandoverEntry[]; scope_note: string };
 
