@@ -4,15 +4,39 @@ The explicit seven-day calendar is a fixture estimate, not a real organization
 calendar or a commitment. Source prose never becomes a fabricated tool result.
 """
 
+from contextlib import contextmanager
+from datetime import UTC, datetime
+
+import pytest
 from projects.test_project_first_plan import accepted, cmd, post
 
 from pdos_next.core.models import Principal
 from pdos_next.domain.projects.schemas import PlanProposePayload
 from pdos_next.domain.projects.service import calculate
+from pdos_next.domain.projects.work import forecast as task_dates
 from tests.projects.work_pg import test_workflow as flow
 
 TITLES = {"pressure": "接头耐压复验", "humidity": "密封圈湿热复验"}
 UNKNOWN_DURATION = {"DURATION_MIN_UNKNOWN", "DURATION_MAX_UNKNOWN"}
+# P264: 小Pai reads the dates the task page computes from the tasks, with its codes.
+TASK_UNKNOWN_DURATION = {"work_duration_unknown"}
+START = datetime(2026, 11, 8, 1, tzinfo=UTC)
+
+
+@contextmanager
+def today_is_plan_start():
+    """P264: task dates are computed from the tasks and counted from today. CTX-04's
+    expected answer names 2026-11-08, so the replay pins today to the plan's start;
+    nothing has started, so the forecast equals the plan's registered dates."""
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return START if tz is None else START.astimezone(tz)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(task_dates, "datetime", Clock)
+        yield
 
 
 def proposal_payload(project_id, revision):
@@ -39,15 +63,15 @@ def proposal_payload(project_id, revision):
     }
 
 
-def assert_forecast(tasks):
-    """Both the production pure calculation and native saved forecast must agree."""
+def assert_forecast(tasks, unknown=UNKNOWN_DURATION):
+    """The plan's pure calculation, its saved forecast and the task-computed dates agree."""
     assert set(tasks) == set(TITLES)
     pressure, humidity = tasks["pressure"], tasks["humidity"]
     for field in ("earliest_finish", "latest_finish"):
         assert pressure[field] == "2026-11-08T02:00:00Z"
         assert humidity[field] is None
     assert pressure["unknown_reasons"] == []
-    assert set(humidity["unknown_reasons"]) == UNKNOWN_DURATION
+    assert set(humidity["unknown_reasons"]) == unknown
 
 
 def native_plan(work):
@@ -145,9 +169,10 @@ def assert_native_tasks(work, plan, latest_receipts, facts):
             assert reference in facts["references"]
         assert "promised_at" not in row and "promised_at" not in projected
         expected = plan["tasks"][key]["forecast"]
-        for field in ("earliest_finish", "latest_finish", "unknown_reasons"):
+        for field in ("earliest_finish", "latest_finish"):
             assert projected[field] == expected[field]
-    assert_forecast({key: tasks[title]["plan"] for key, title in TITLES.items()})
+    assert_forecast({key: tasks[title]["plan"] for key, title in TITLES.items()},
+                    unknown=TASK_UNKNOWN_DURATION)
     return {"tasks": facts["tasks"],
             "assignee_alias_basis": "题内周柯映射到实际合成人员ID；不把项目owner当负责人",
             "actual_assignee_name": peer_name}

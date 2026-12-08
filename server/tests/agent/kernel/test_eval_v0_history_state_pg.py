@@ -23,6 +23,7 @@ from tests.agent.kernel.eval_v0_ctx04_plan_support import (
     TITLES,
     assert_native_tasks,
     native_plan,
+    today_is_plan_start,
 )
 from tests.agent.kernel.eval_v0_history_state_support import (
     CASES,
@@ -108,6 +109,11 @@ def ctx01(setup, case, focus):
 
 
 def ctx04(setup, case, focus):
+    with today_is_plan_start():
+        return _ctx04(setup, case, focus)
+
+
+def _ctx04(setup, case, focus):
     source = register(setup, "S4 P8复验待办资料", case["turns"][1]["content"])
     p8 = create_g0_project(setup, visibility="category", name="松屿 P8",
         purpose="合成复验待办范围", source={"type": "artifact", "id": str(source), "version": 1,
