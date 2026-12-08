@@ -120,10 +120,14 @@ def sign_in(auth_engine, login_name: str, password: str, source: str | None) -> 
     return _issued(token, issued)
 
 
-def resolve(auth_engine, token: str) -> LoginSession | None:
-    """The current session for a bearer token, or None when ended, expired or idle."""
+def resolve(auth_engine, token: str, *, touch: bool = True) -> LoginSession | None:
+    """The current session for a bearer token, or None when ended, expired or idle.
+
+    `touch=False` checks without counting as activity: background refreshes (D371) must
+    not keep an unattended tab signed in past its idle timeout (D214)."""
     token_hash = digest(token)
-    with Session(auth_engine) as session:
+    # The row is read after this session ends; recording activity must not expire it.
+    with Session(auth_engine, expire_on_commit=False) as session:
         login = session.get(LoginSession, token_hash)
         instant = now()
         if not login or login.revoked or login.expires_at <= instant:
@@ -132,7 +136,7 @@ def resolve(auth_engine, token: str) -> LoginSession | None:
             seen = login.last_seen_at or login.issued_at
             if seen + timedelta(seconds=login.idle_timeout_seconds) <= instant:
                 return None
-            if seen < instant - TOUCH_AFTER:
+            if touch and seen < instant - TOUCH_AFTER:
                 session.execute(text("SELECT auth_session_touch(:h)"), {"h": token_hash})
                 session.commit()
         session.expunge(login)

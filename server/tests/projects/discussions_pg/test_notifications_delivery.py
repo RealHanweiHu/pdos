@@ -271,3 +271,36 @@ def test_customer_private_document_comments_follow_its_audience(setup):
     assert retracted.status_code == 200
     rows, _ = exported(peer)
     assert [(row["body"], row["state"]) for row in rows] == [("已撤回", "已撤回")]
+
+
+def test_polling_fallback_checks_the_session_without_counting_as_activity(setup):
+    """D371: the 30-second fallback, like the stream, never keeps an idle tab signed in."""
+    from pdos_next.core.models import LoginSession
+    from pdos_next.core.service import digest
+
+    key = digest(setup.tokens[setup.peer])
+    earlier = now() - timedelta(minutes=20)
+
+    def seen():
+        with Session(setup.admin) as s:
+            return s.get(LoginSession, key).last_seen_at
+
+    with Session(setup.admin) as s, s.begin():
+        row = s.get(LoginSession, key)
+        row.idle_timeout_seconds, row.last_seen_at = 3600, earlier
+    polled = setup.client.get(
+        "/v1/personal/notifications/changes", headers=h.headers(setup, setup.peer)
+    )
+    assert polled.status_code == 200, polled.text
+    assert seen() == earlier
+    # Opening the inbox is the person's own activity and still counts.
+    opened = setup.client.get("/v1/personal/notifications", headers=h.headers(setup, setup.peer))
+    assert opened.status_code == 200, opened.text
+    assert seen() > earlier
+    # Once idle past the timeout, the fallback is refused like any other request.
+    with Session(setup.admin) as s, s.begin():
+        s.get(LoginSession, key).last_seen_at = now() - timedelta(hours=2)
+    ended = setup.client.get(
+        "/v1/personal/notifications/changes", headers=h.headers(setup, setup.peer)
+    )
+    assert ended.status_code == 401

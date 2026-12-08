@@ -46,6 +46,10 @@ from pdos_next.errors import DomainError
 from pdos_next.originals.access import object_reference, original_view, require_original, upload
 from pdos_next.originals.object_storage import StorageFailure
 
+# D371: background refreshes that check the session without counting as activity, like
+# the live stream's re-checks (D74/D214). The 30-second fallback when the stream is down.
+PASSIVE_PATHS = frozenset({"/v1/personal/notifications/changes"})
+
 
 def create_app(
     engine=None,
@@ -392,8 +396,9 @@ def create_app(
             raise DomainError("UNAUTHENTICATED", "需要有效会话。", 401)
         from pdos_next.core.accounts.sign_in import resolve
 
-        # Revoked, expired and idle sessions all end here (D214).
-        login = resolve(auth_engine, authorization[7:])
+        # Revoked, expired and idle sessions all end here (D214). A background refresh
+        # checks the session without counting as the person's activity (D371).
+        login = resolve(auth_engine, authorization[7:], touch=request.url.path not in PASSIVE_PATHS)
         if login is None:
             raise DomainError("UNAUTHENTICATED", "会话已失效，请重新登录。", 401)
         category_path = request.path_params.get("category_id")
