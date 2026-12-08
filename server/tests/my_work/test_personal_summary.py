@@ -307,6 +307,12 @@ def test_service_reads_selected_project_and_actual_latest_named_status_without_m
 
     monkeypatch.setattr(personal_summary_quality, "read", lambda *_a, **_k: ([], []))
     monkeypatch.setattr(personal_summary_gates, "read", lambda *_a, **_k: ([], []))
+    # The unread follow digest (D370) is read from the notification list; PG covers it.
+    monkeypatch.setattr(
+        summary,
+        "_follow_digest",
+        lambda *_a, **_k: ([], summary.Coverage(source="follow_digest", returned=0)),
+    )
     value = summary.read(
         session, case.ctx, Selection(groups=("following",), followed_project_ids=(case.project,))
     )

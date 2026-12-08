@@ -32,6 +32,7 @@ KINDS = (
     "verification_result_return",
     "supply_commitment",
     "project_update",
+    "follow_change",
     "quality_issue_opened",
     "capa_observation_due",
     "upcoming_stage_gate",

@@ -395,6 +395,57 @@ def compose(ctx, selection, as_of, rows, coverage, *, previous=None):
     )
 
 
+def _follow_digest(session, ctx, selection, product_id):
+    """D370: the person's unread follow changes held for the daily digest (§8).
+
+    Read through the notification list itself, so each one is the reader's own row and
+    its text is read from the subject under their access right now; read or archived
+    ones are gone from it, as in the inbox.
+    """
+    from pdos_next.domain.my_work.notifications import service as notifications
+
+    page = notifications.listing(session, ctx, notifications.Query(view="digest", page_size=LIMIT))
+    rows = []
+    for note in page["items"]:
+        project = note["project"]
+        if not _selected(selection, project["category_id"]) or (
+            product_id is not None and project["product_id"] != str(product_id)
+        ):
+            continue
+        rows.append(
+            _item(
+                identity="follow_change:" + note["id"],
+                kind="follow_change",
+                group="following",
+                title=f"{project['name']} · {note['title']}",
+                source=ObjectRef(
+                    kind=note["subject_kind"],
+                    id=note["subject_id"],
+                    category_id=project["category_id"],
+                    product_id=project["product_id"],
+                    project_id=project["id"],
+                ),
+                recorded_at=datetime.fromisoformat(note["last_at"]),
+                state="unread_follow_change",
+                relationship=Relationship(
+                    kind="follower", text="你关注的事项有变化，尚未在收件箱读过。"
+                ),
+                next_step=NextStep(
+                    kind="navigation",
+                    text=f"{'、'.join(note['actors']) or '有人'}{note['reason_label']}"
+                    + (f"（共 {note['event_count']} 次）" if note["event_count"] > 1 else ""),
+                ),
+                url=_url(project["category_id"], project["id"]),
+                facts={"reason": note["reason"], "event_count": note["event_count"]},
+            )
+        )
+    return rows, Coverage(
+        source="follow_digest",
+        returned=len(rows),
+        has_more=page["next_before"] is not None,
+    )
+
+
 def read(
     session, ctx, selection: Selection, *, previous: Baseline | None = None, product_id=None,
 ):
@@ -505,6 +556,10 @@ def read(
                 unavailable=len(selection.followed_project_ids) - len(projects),
             )
         )
+    if "following" in selection.groups:
+        follow_rows, follow_coverage = _follow_digest(session, ctx, selection, product_id)
+        rows.extend(follow_rows)
+        coverage.append(follow_coverage)
     from pdos_next.domain.my_work import summary_gates as personal_summary_gates
     from pdos_next.domain.my_work import summary_quality as personal_summary_quality
 
