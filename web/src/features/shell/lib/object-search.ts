@@ -17,7 +17,7 @@ export function searchHref(item: SearchItem): string | null {
   const project = item.project_id && uuid.test(item.project_id) ? item.project_id : null;
   if (item.kind === "task" && project) return `?${new URLSearchParams({ area: "cockpit", category: item.category_id, project, projectView: "tasks", task: item.id })}`;
   if (item.kind === "issue" && project) return `?${new URLSearchParams({ area: "cockpit", category: item.category_id, project, projectView: "issues", panel: "project-issues" })}`;
-  if (item.kind === "file") return `?${new URLSearchParams({ area: "knowledge", category: item.category_id, bench: "knowledge", view: "sources", ...(item.product_id && uuid.test(item.product_id) ? { product: item.product_id } : {}) })}`;
+  if (item.kind === "file") return `?${new URLSearchParams({ area: "knowledge", category: item.category_id, bench: "knowledge", view: "files", ...(item.product_id && uuid.test(item.product_id) ? { product: item.product_id } : {}) })}`;
   return null;
 }
 

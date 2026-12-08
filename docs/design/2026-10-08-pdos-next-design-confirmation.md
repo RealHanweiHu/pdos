@@ -3959,6 +3959,21 @@ P206 将主循环固定在标准档，日常问答和跨资料分析因而争用
 - 影响范围：`agent/session/node_spans.py`、`run_trace.py`、`api.py`（新端点、事件流排除 `node_span`、`accepted` 带请求编号），`domain_bindings/node_host.py`、`subtasks/plugin_graph.py`（节点记录），`ops/request_context.py`、`ops/metrics.py`（请求编号与计时），Web BFF `[...path]/route.ts`（放行 `trace`、转发编号与计时），`features/xiaopai/run-trace.tsx`（处理过程里的“耗时与调用链”），`tools/xiaopai_trace.py`、`tools/perf_baseline.py`。
 - 验证：见清单 [W19](../../tasks/ai-native-integrated-todo.md#w19-diagnosability) 与[证据](../reports/evidence/w19-diagnosability-20261207/README.md)。
 
+<a id="p260"></a>
+
+### P260 品类成员可以只读查看品类资料；“产品”入口按可读品类显示（2026-12-07 定，依 11-17 决策权；按走查 U17、EN3；细化 P15、P255）
+
+- 起因：走查 U17：产品页的品类列表只列有产品管理权限的品类，而知识、设置、立项书里能看到另一个品类。EN3：工程师侧栏没有“产品”入口，竞品库、规格字典、用户声音只对有产品管理权限的人开放。服务器本来按品类授权让成员读品类资料（`product_management` 只是界面上的能力标记，见 `core/category_capabilities.py`），是界面把门关了。11-30 的处理只是在产品页加了一行“另有 N 个品类你可以查看但不能管理”，人还是进不去。另外，P255 里称作“来源与原件工作台”的型号页 `bench=knowledge`，其“来源与事实”标签实际是该型号的经验候选与配置规则，名不副实。
+- 决定：
+  1. 侧栏“产品”按“有可读品类”显示；品类列表列出全部可读品类，没有产品管理权限的标“只读”。
+  2. 打开只读品类：品类首页照常显示品类资料各视图（概览、竞品库、规格字典、用户声音、法规认证、品类矩阵）和型号列表；不显示改品类信息、导入、新增、编辑、维护细分、让小Pai 起草或完善资料、标准品核对、小Pai 授权、新建立项书；型号行不能打开。页首写明修改资料、起草立项书请联系品类负责人。
+  3. 型号工作台（`bench=products`）和立项书列表仍只对有产品管理权限的人开放；项目工作台仍按项目成员关系。不改。
+  4. 型号页 `bench=knowledge` 区改称“经验与原件”，标签为“经验与规则”“原件”。原件标签和“型号 → 研究 → 原件”重复，但旧地址 `area=knowledge&bench=knowledge&product=…` 是没有产品管理权限的成员读某个型号经验和原件的唯一路径，所以保留。全局搜索里的文件结果改为打开“原件”标签，不再落到经验与规则。
+  5. 品类首页研究视图底部的“查看资料与来源”去掉（资料就在当页，按钮打开的其实是某个型号的经验与规则）；型号和规格字典视图底部的“打开品类工作台”只对有产品管理权限的人显示。
+- 不改变：读写权限仍由服务器按品类授权判定，界面隐藏只是不给出会被拒的操作；产品管理权限的授予与收回（`category.member.grant`，品类负责人具名 T2）；P15 中立项书入口、G0 评审人须有产品管理权限等规则。
+- 判据：没有产品管理权限的品类成员能从侧栏“产品”进入品类列表，打开只读品类首页看到竞品库、规格字典、用户声音，页面上没有编辑、导入和起草按钮；带 `bench=products` 的链接仍显示“没有产品管理权限”；全局搜索的文件结果打开原件。
+- 影响范围：`features/shell/app-shell.tsx`（入口与路由判定）、`features/categories/category-workspace.tsx`、`category-home.tsx`（`readOnly`）、`preproject/category-matrix.tsx`（型号链接可选）、`features/shell/lib/workspace-navigation.ts`、`workspace-experience.tsx`、`features/shell/lib/object-search.ts`。
+
 <a id="p261"></a>
 
 ### P261 小Pai 提及冷却与技能抽检周界改按租户工厂日历；通知缺省值由租户管理员维护（细化 P41 第 9、10 项，修改 P110 第 4 项的“北京时间”；Claude 2026-12-08 按“决策权”一节定）

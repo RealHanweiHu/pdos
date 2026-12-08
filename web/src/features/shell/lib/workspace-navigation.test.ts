@@ -17,11 +17,16 @@ test("分享地址往返保持产品范围与实际测试步骤", () => {
 });
 
 test("切换到无子步骤的视图会删除旧步骤并保留既有定位参数", () => {
-  const target = resolveWorkspaceLocation("?bench=knowledge&view=files&product=one");
+  const target = resolveWorkspaceLocation("?bench=projects&view=files&product=one");
   const url = workspaceHref(target, "?task=launch&record=retained");
   assert.equal(new URLSearchParams(url).has("task"), false);
   assert.equal(new URLSearchParams(url).get("record"), "retained");
   assert.equal(workspaceEntry(resolveWorkspaceLocation(url)).panel, "originals");
+});
+
+test("型号的经验与原件区：经验与规则在前，原件保留给没有产品管理权限的成员（P260）", () => {
+  assert.equal(workspaceEntry(resolveWorkspaceLocation("?bench=knowledge&product=one")).label, "经验与规则");
+  assert.equal(workspaceEntry(resolveWorkspaceLocation("?bench=knowledge&view=files&product=one")).panel, "originals");
 });
 
 test("未接入竞品和评审入口不会触发写入或映射成已实现工作", () => {

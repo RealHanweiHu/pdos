@@ -256,3 +256,17 @@ for (const [name, props, administrator, search, expected] of [
     assert.equal(links.includes("立项书"), false);
   });
 }
+test("P260: a member without product management sees 产品, the category list and a read-only home, but not a model bench", async t => {
+  const env = environment(t, "?area=category", { categories: [category(1, true), category(2)] }); await env.flush();
+  assert.ok(elements(env.tree(), node => node.props?.["aria-label"] === "产品").length > 0);
+  let area = env.nodes("CategoryArea")[0]; assert.deepEqual(area.props.categories.map(item => item.id), [id(1)]); assert.deepEqual(area.props.readableCategories.map(item => item.id), [id(1), id(2)]);
+  await env.navigate(`?area=category&category=${id(2)}`);
+  area = env.nodes("CategoryArea")[0]; assert.equal(area.props.categoryId, id(2));
+  await env.navigate(`?area=category&category=${id(2)}&bench=products&product=${id(20)}`);
+  assert.equal(env.nodes("CategoryArea").length, 0); assert.match(text(env.content()), /没有产品管理权限/);
+});
+test("P260: with only readable categories the 产品 entry and list still appear", async t => {
+  const env = environment(t, "?area=category", { categories: [category(2)] }); await env.flush();
+  assert.ok(elements(env.tree(), node => node.props?.["aria-label"] === "产品").length > 0);
+  assert.equal(env.nodes("CategoryArea").length, 1);
+});

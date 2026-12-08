@@ -44,8 +44,8 @@ function ProductTabs({ current, proposalCategoryId }: { current: "categories" | 
 export function CategoryArea({ area, categories, readableCategories = categories, categoryId, principalId, projectId, onSelectCategory, onStartCategoryGuide, onCategoryCreated, onPaiContext, onOpenPai }: {
   area: "category" | "knowledge";
   categories: Category[];
-  /** Every category this person can read; 产品 lists only the ones they manage and says so (U17). */
-  readableCategories?: { id: string; name: string }[];
+  /** Every category this person can read. 产品 lists them all; the ones they do not manage open read-only (U17, P260). */
+  readableCategories?: Category[];
   categoryId: string;
   principalId: string;
   projectId: string;
@@ -69,6 +69,7 @@ export function CategoryArea({ area, categories, readableCategories = categories
   const bench = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("bench") ?? "" : "";
   const proposals = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("focus") === "proposals";
   const category = categories.find(item => item.id === categoryId);
+  const readOnlyCategory = !category ? readableCategories.find(item => item.id === categoryId) : undefined;
   const openCreateCategory = useCallback(() => {
     setCategoryDialogKey(value => value + 1);
     if (!categoryDialog.current?.open) categoryDialog.current?.showModal();
@@ -94,7 +95,9 @@ export function CategoryArea({ area, categories, readableCategories = categories
 
   if (!categoryId) {
     const viewOnly = readableCategories.filter(item => !categories.some(managed => managed.id === item.id));
-    const visible = categories.filter(item => `${item.name} ${item.purpose}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+    const matches = (item: Category) => `${item.name} ${item.purpose}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
+    const visible = [...categories, ...(area === "category" ? viewOnly : [])].filter(matches);
+    const managed = new Set(categories.map(item => item.id));
     return <>
       <div className="workspace-page-heading"><div><h1>产品</h1></div><Button ref={categoryTrigger} size="sm" variant="outline" onClick={openCreateCategory}><Plus aria-hidden="true"/>创建品类</Button></div>
       <ProductTabs current="categories" proposalCategoryId={categories[0]?.id}/>
@@ -103,10 +106,9 @@ export function CategoryArea({ area, categories, readableCategories = categories
         <span className={styles.cardIcon} aria-hidden="true"><Cube size={16}/></span>
         <strong>{item.name}</strong>
         <span className={styles.cardPurpose}>{item.purpose || "未填写主要场景"}</span>
-        <span className={styles.cardFoot}><span>{item.readable_product_count ?? "—"} 个型号</span>{!!item.my_draft_count && <span>我的草稿 {item.my_draft_count}</span>}<Person name={item.owner_name}/></span>
+        <span className={styles.cardFoot}>{!managed.has(item.id) && <span className="workspace-chip" title="你是本品类成员，没有产品管理权限">只读</span>}<span>{item.readable_product_count ?? "—"} 个型号</span>{!!item.my_draft_count && <span>我的草稿 {item.my_draft_count}</span>}<Person name={item.owner_name}/></span>
       </button></li>)}</ul>
-      {visible.length === 0 && <p className={styles.empty}>{query ? "没有匹配的品类" : "这里列出你能管理的品类，目前还没有。点击「创建品类」可以自己填写新建，也可以让小Pai 帮你建一个；要管理已有品类，请品类负责人为你开通产品管理权限。"}</p>}
-      {area === "category" && !query.trim() && viewOnly.length > 0 && <p className={styles.empty} role="note">这里只列你有产品管理权限的品类。另有 {viewOnly.length} 个品类你可以查看但不能管理：{viewOnly.map(item => item.name).join("、")}；它们的经验、规则和核实答案在“知识”里，需要管理请联系品类负责人。</p>}
+      {visible.length === 0 && <p className={styles.empty}>{query ? "没有匹配的品类" : "这里列出你能管理或查看的品类，目前还没有。点击「创建品类」可以自己填写新建，也可以让小Pai 帮你建一个；要管理已有品类，请品类负责人为你开通产品管理权限。"}</p>}
       <dialog ref={categoryDialog} className="m-auto max-h-[85vh] w-[min(640px,calc(100vw-32px))] overflow-y-auto" aria-label="创建品类" onClose={() => categoryTrigger.current?.focus()}>
         <div className={styles.dialogHeading}>
           <h2>创建品类</h2>
@@ -130,6 +132,8 @@ export function CategoryArea({ area, categories, readableCategories = categories
   }
 
   if (!bench && proposals && category) return <section aria-label="立项书"><div className="workspace-page-heading"><div><h1>产品</h1></div><Button ref={proposalTrigger} size="sm" variant="outline" onClick={() => proposalDialog.current?.showModal()}><Plus/>新建立项书</Button></div><ProductTabs current="proposals" proposalCategoryId={categoryId}/><ProposalList key={categoryId} categories={categories} categoryId={categoryId} api={browserApi}/><dialog ref={proposalDialog} className="m-auto max-h-[85vh] w-[min(640px,calc(100vw-32px))] overflow-y-auto" aria-label="新建立项书" onClose={() => proposalTrigger.current?.focus()}><div className={styles.dialogHeading}><h2>新建立项书</h2><Button size="icon" variant="ghost" aria-label="关闭新建立项书" onClick={() => proposalDialog.current?.close()}><X/></Button></div><button type="button" className={`${styles.paiCreate} mb-4`} onClick={() => { proposalDialog.current?.close(); askAboutMaterial({ kind: "proposal", title: `${category.name} · 新立项书`, draft: { category_name: category.name, purpose: category.purpose }, request: { id: crypto.randomUUID(), prompt: "请根据当前品类的竞品、用户声音和规格字典，起草一份私有立项书。先读取可用资料并列出待补充问题，提供可编辑候选，确认后保存。" } }); }}><Sparkle size={16}/>与小Pai一起起草<ArrowUpRight size={14}/></button><ProposalCreateForm key={`${principalId}:${categoryId}`} categoryId={categoryId} principalId={principalId} api={browserApi} onCreated={id => { proposalDialog.current?.close(); router.push(`/categories/${categoryId}/proposals/${id}`); }}/></dialog></section>;
+
+  if (!bench && area === "category" && readOnlyCategory) return <CategoryHome key={categoryId} readOnly categoryId={categoryId} categoryName={readOnlyCategory.name} categoryPurpose={readOnlyCategory.purpose ?? ""} categoryOwner={readOnlyCategory.owner_name} api={browserApi} onBack={() => onSelectCategory("")} onOpenWorkbench={openWorkbench} onPaiContext={updateMaterialContext} onOpenPai={askAboutMaterial} />;
 
   if (!bench && area === "category") {
     return <>

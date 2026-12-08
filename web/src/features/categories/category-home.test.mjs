@@ -149,3 +149,17 @@ test("competitor and voice views open MarketImportSheet in matching mode and sco
   component.setProps({ categoryId: "33333333-3333-4333-8333-333333333333", categoryName: "另一个品类" }); tree = component.render();
   assert.equal(elements(tree, e => e.props?.initialMode).length, 0);
 });
+test("P260: a member without product management reads every material view but gets no edit, import, draft or model link", async () => {
+  const calls = [], opened = [];
+  const component = driver({ categoryId: category, categoryName: "合成品类", api: api(calls), readOnly: true, onOpenPai() { opened.push("pai"); }, onOpenWorkbench(...args) { opened.push(args); } });
+  switchView(component.render(), "竞品库"); component.render(); component.mount(); await tick();
+  let tree = component.render(), html = markup(tree);
+  assert.match(html, /合成品牌/); assert.match(html, /联系品类负责人/);
+  for (const label of ["编辑", "导入 CSV/XLSX", "小Pai新增", "新增竞品", "维护细分", "手动新建立项书", "让小Pai 起草立项书", "查看资料与来源", "打开品类工作台"]) assert.ok(!html.includes(`>${label}<`), label);
+  switchView(tree, "用户声音"); tree = component.render(); html = markup(tree); assert.match(html, /合成场景标签/); assert.ok(!html.includes(">编辑<"));
+  switchView(tree, "型号"); tree = component.render(); html = markup(tree);
+  assert.doesNotMatch(html, /data-preserved="StandardMatch"/);
+  const model = elements(tree, e => e.type === "button" && e.props?.className === "workspace-row")[0];
+  assert.equal(model.props.disabled, true); assert.equal(model.props["aria-label"], "合成型号");
+  assert.deepEqual(opened, []); assert.ok(calls.every(call => call.body === undefined));
+});

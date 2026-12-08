@@ -10,7 +10,7 @@ import { ProposalSourceInspector } from "./proposal-source-inspector";
 import styles from "./category-matrix.module.css";
 import { priceTypeText } from "@/lib/display-terms";
 
-type Props = { categoryId: string; api: typeof browserApi; onOpenProduct: (productId: string) => void };
+type Props = { categoryId: string; api: typeof browserApi; onOpenProduct?: (productId: string) => void };
 const reasonLabels: Record<string, string> = {
   segment_missing: "未登记明确的细分关联", segment_unavailable: "固定细分不可读", segment_withdrawn: "细分已撤回",
   price_unknown: "价格未知", price_invalid: "价格不可用", price_source_unavailable: "价格来源不可用", currency_missing: "币种未提供",
@@ -46,7 +46,7 @@ function PriceBasis({ value }: { value: MatrixBasis }) {
 function Placement({ item, onOpenProduct }: { item: MatrixPlacement; onOpenProduct: Props["onOpenProduct"] }) {
   const own = item.subject.type === "product", price = item.price;
   return <div className={styles.placement} data-kind={item.subject.type}>
-    <div className={styles.objectHeading}>{own ? <button type="button" onClick={() => onOpenProduct(item.subject.id)}>{item.subject.label}<ArrowRight size={11} aria-hidden="true"/></button> : <span>{item.subject.label}</span>}<span className={styles.amount}>{cleanAmount(price.amount)} · {price.currency == null ? "币种未知" : print(price.currency)}</span></div>
+    <div className={styles.objectHeading}>{own && onOpenProduct ? <button type="button" onClick={() => onOpenProduct(item.subject.id)}>{item.subject.label}<ArrowRight size={11} aria-hidden="true"/></button> : <span>{item.subject.label}</span>}<span className={styles.amount}>{cleanAmount(price.amount)} · {price.currency == null ? "币种未知" : print(price.currency)}</span></div>
     <details className={styles.provenance}><summary>原口径与来源</summary>
       <dl className={styles.priceDetails}>{[["价格类型", (price.basis ?? price.price_type) ? priceTypeText(price.basis ?? price.price_type) : null], ["价格日期", price.as_of ?? price.observed_on], ["含税", price.includes_tax], ["含运费", price.includes_shipping], ["地区", price.region], ["渠道", price.channel]].map(([label, content]) => <div key={String(label)}><dt>{print(label)}</dt><dd>{print(content)}</dd></div>)}</dl>
       <ProposalSourceInspector sources={item.source_refs} label="价格来源"/>

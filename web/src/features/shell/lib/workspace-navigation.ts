@@ -6,7 +6,7 @@ export type WorkspaceEntry = { id: string; label: string; panel?: string; planne
 export const workspaceAreas: { id: WorkspaceArea; label: string }[] = [
   { id: "products", label: "型号" },
   { id: "projects", label: "项目" },
-  { id: "knowledge", label: "资料与来源" },
+  { id: "knowledge", label: "经验与原件" },
   { id: "settings", label: "设置" },
 ];
 
@@ -24,7 +24,8 @@ export const workspaceSections: Record<WorkspaceArea, WorkspaceEntry[]> = {
     { id: "field", label: "现场与客户反馈", panel: "field" },
     { id: "reviews", label: "评审与交付", planned: true }, { id: "files", label: "资料", panel: "originals" },
   ],
-  knowledge: [{ id: "sources", label: "来源与事实", panel: "sources" }, { id: "files", label: "原件", panel: "originals" }],
+  // 原件 repeats 型号 → 研究 → 原件 on purpose: this bench is the read path for members without product management (P260).
+  knowledge: [{ id: "sources", label: "经验与规则", panel: "sources" }, { id: "files", label: "原件", panel: "originals" }],
   settings: [{ id: "preferences", label: "外观" }, { id: "models", label: "AI 运行与费用", panel: "accounting" }, { id: "originals", label: "原件保留与隔离", panel: "lifecycle" }],
 };
 

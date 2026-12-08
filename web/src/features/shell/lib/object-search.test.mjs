@@ -35,7 +35,7 @@ test("F5: tasks, issues and files open where they live; a task or issue without 
   const issue = new URLSearchParams(searchHref({ kind: "issue", id, category_id: category, product_id: id, project_id: project }));
   assert.equal(issue.get("projectView"), "issues"); assert.equal(issue.get("panel"), "project-issues");
   const file = new URLSearchParams(searchHref({ kind: "file", id, category_id: category, product_id: null, project_id: null }));
-  assert.equal(file.get("area"), "knowledge"); assert.equal(file.get("view"), "sources"); assert.equal(file.get("product"), null);
+  assert.equal(file.get("area"), "knowledge"); assert.equal(file.get("view"), "files"); assert.equal(file.get("product"), null);
   for (const kind of ["task", "issue"]) assert.equal(searchHref({ kind, id, category_id: category, product_id: id, project_id: null }), null);
   assert.equal(searchHref({ kind: "task", id, category_id: category, product_id: id, project_id: "../x" }), null);
 });
