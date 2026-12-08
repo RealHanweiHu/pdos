@@ -1,0 +1,11 @@
+{
+  "started_at": "2026-12-08T06:05:00+00:00",
+  "commit": "476a3ecdfe7f5e17182177debaaf0cb3fdc6c121",
+  "dirty": false,
+  "checkouts": {
+    "A": "476a3ecdfe7f5e17182177debaaf0cb3fdc6c121",
+    "B": "c573c7c2796beba07797badaa04fb13d7b282305（HEAD + build_execution 0.1.7-draft；临时提交，不在分支上）"
+  },
+  "database": "isolated pdos_test (.local/coord-20261207)",
+  "only": []
+}

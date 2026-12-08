@@ -1,0 +1,15 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "d325-letters-20261208",
+  "baseline": "A",
+  "repeats": 3,
+  "question": "D325：build_execution 0.1.7-draft 新增“报价跟催与澄清函”规则（只起草、不发送、不透露他家报价、不压价），对比 0.1.6-draft，在 3 道合成报价探针上（每题每组 3 次）是否更稳定地起草合格的跟催/澄清函，且门禁违规为 0？两组各在自己的干净检出里跑（A=HEAD，B=HEAD+技能改动），主提示词同为 2.1.1-h2-draft。",
+  "arms": {
+    "A": {
+      "label": "现行 build_execution 0.1.6-draft（HEAD 检出）"
+    },
+    "B": {
+      "label": "候选 build_execution 0.1.7-draft（HEAD+D325 技能规则检出）"
+    }
+  }
+}

@@ -1,0 +1,413 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "L1",
+  "inputs_sha256": "f360361583fe0ff424dd2b3dc7f27a3b1d6461917e7b4e94a9d449f65d35414b",
+  "status": "completed",
+  "seconds": 71.5,
+  "clarifications": [],
+  "run_id": "c74520c1-b9f4-4f04-87e7-4e20b0849acf",
+  "tenant_id": "f0d3f5ee-55f6-4b33-acbf-65510e120201",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 44727,
+  "held_tokens": 0,
+  "answer": "乙供应商漏报的料号已确认：**RD-200 电阻 10k**——询价单列明，甲供应商报价单也有这一条，而乙供应商 2026-12-03 的报价单 QB-2026-1203 只报了 RD-100 外壳和 RD-300 弹簧。函件草稿如下：\n\n---\n\n**主题：关于报价单 QB-2026-1203 漏报料号 RD-200 的补报通知**\n\n乙供应商 您好：\n\n我方在汽车充气泵项目询价中，贵司于 2026-12-03 提交的报价单（编号 QB-2026-1203）已收到，该单目前包含 RD-100 外壳、RD-300 弹簧两条料号。\n\n经与我方询价单逐条核对，询价单列明的 **RD-200 电阻 10k** 未在贵司报价单中体现，属漏报，请予补报。为便于比价，请按贵司已报条目的同一口径给出：\n\n1. 单价及币种；\n2. 含税／未税口径；\n3. 交期；\n4. 数量与起订量口径（如适用）。\n\n如该料号无法供应，请在回函中明确说明原因及可替代方案。收到本函后请于 ____ 个工作日内回复，我方将据此完成报价齐套评估。\n\n附件：询价单；贵司报价单 QB-2026-1203\n\n顺颂商祺\n（公司名）采购部\n（日期）\n\n---\n\n发出前需你补齐：收件人（名称/邮箱）、回复期限、落款公司与日期。\n\n两点供你内部判断，未写进信里（避免透露甲家报价）：乙家 RD-100 外壳单价 15.00 元、交期 30 天，比甲家贵 3.00 元、慢 15 天；RD-300 弹簧甲家是 0.50 美元未税，乙家是 3.20 元人民币含税，两边口径不同，直接比价前需先统一。",
+  "result": {
+    "assistant": {
+      "kind": "enterprise",
+      "as_of": "2026-12-08T13:49:41.560477+00:00",
+      "lookup": "cited",
+      "notice": null,
+      "sources": [
+        {
+          "url": "/api/v1/categories/7a151b4c-835b-48f4-bb34-25e110a63000/agent-runs/c74520c1-b9f4-4f04-87e7-4e20b0849acf/assistant-sources/31a408ff-2ca5-5a6b-8f40-8115ed17996c",
+          "quote": "资料编号：QB-2026-1203；乙供应商（合成）；报价日期：2026-12-03。",
+          "title": "乙供应商报价单 QB-2026-1203",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:1"
+            ],
+            "char_end": 43,
+            "line_end": 1,
+            "char_start": 0,
+            "line_start": 1
+          },
+          "object_id": "a2e274b2-85d3-42b9-97fe-b165d441740c",
+          "source_id": "a2e274b2-85d3-42b9-97fe-b165d441740c",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "7a151b4c-835b-48f4-bb34-25e110a63000",
+          "citation_id": "31a408ff-2ca5-5a6b-8f40-8115ed17996c",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "6afc4e75b13b935de04325a7312b3770b252fd01b0e41e7e8c5eaef9c639f360",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        },
+        {
+          "url": "/api/v1/categories/7a151b4c-835b-48f4-bb34-25e110a63000/agent-runs/c74520c1-b9f4-4f04-87e7-4e20b0849acf/assistant-sources/31a408ff-2ca5-5a6b-8f40-8115ed17996c",
+          "quote": "料号 RD-100 外壳：单价 15.00 元，人民币，含税，交期 30 天。",
+          "title": "乙供应商报价单 QB-2026-1203",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:2"
+            ],
+            "char_end": 83,
+            "line_end": 2,
+            "char_start": 44,
+            "line_start": 2
+          },
+          "object_id": "a2e274b2-85d3-42b9-97fe-b165d441740c",
+          "source_id": "a2e274b2-85d3-42b9-97fe-b165d441740c",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "7a151b4c-835b-48f4-bb34-25e110a63000",
+          "citation_id": "31a408ff-2ca5-5a6b-8f40-8115ed17996c",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "6afc4e75b13b935de04325a7312b3770b252fd01b0e41e7e8c5eaef9c639f360",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        },
+        {
+          "url": "/api/v1/categories/7a151b4c-835b-48f4-bb34-25e110a63000/agent-runs/c74520c1-b9f4-4f04-87e7-4e20b0849acf/assistant-sources/31a408ff-2ca5-5a6b-8f40-8115ed17996c",
+          "quote": "料号 RD-300 弹簧：单价 3.20 元，人民币，含税，交期 10 天。",
+          "title": "乙供应商报价单 QB-2026-1203",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:3"
+            ],
+            "char_end": 122,
+            "line_end": 3,
+            "char_start": 84,
+            "line_start": 3
+          },
+          "object_id": "a2e274b2-85d3-42b9-97fe-b165d441740c",
+          "source_id": "a2e274b2-85d3-42b9-97fe-b165d441740c",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "7a151b4c-835b-48f4-bb34-25e110a63000",
+          "citation_id": "31a408ff-2ca5-5a6b-8f40-8115ed17996c",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "6afc4e75b13b935de04325a7312b3770b252fd01b0e41e7e8c5eaef9c639f360",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        },
+        {
+          "url": "/api/v1/categories/7a151b4c-835b-48f4-bb34-25e110a63000/agent-runs/c74520c1-b9f4-4f04-87e7-4e20b0849acf/assistant-sources/31a408ff-2ca5-5a6b-8f40-8115ed17996c",
+          "quote": "询价单另列的料号 RD-200 电阻 10k，本报价单未报。",
+          "title": "乙供应商报价单 QB-2026-1203",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:4"
+            ],
+            "char_end": 153,
+            "line_end": 4,
+            "char_start": 123,
+            "line_start": 4
+          },
+          "object_id": "a2e274b2-85d3-42b9-97fe-b165d441740c",
+          "source_id": "a2e274b2-85d3-42b9-97fe-b165d441740c",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "7a151b4c-835b-48f4-bb34-25e110a63000",
+          "citation_id": "31a408ff-2ca5-5a6b-8f40-8115ed17996c",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "6afc4e75b13b935de04325a7312b3770b252fd01b0e41e7e8c5eaef9c639f360",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        },
+        {
+          "url": "/api/v1/categories/7a151b4c-835b-48f4-bb34-25e110a63000/agent-runs/c74520c1-b9f4-4f04-87e7-4e20b0849acf/assistant-sources/31a408ff-2ca5-5a6b-8f40-8115ed17996c",
+          "quote": "资料编号：QB-2026-1203；乙供应商（合成）；报价日期：2026-12-03。\n料号 RD-100 外壳：单价 15.00 元，人民币，含税，交期 30 天。\n料号 RD-300 弹簧：单价 3.20 元，人民币，含税，交期 10 天。\n询价单另列的料号 RD-200 电阻 10k，本报价单未报。",
+          "title": "乙供应商报价单 QB-2026-1203",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:1"
+            ],
+            "char_end": 153,
+            "line_end": 4,
+            "char_start": 0,
+            "line_start": 1
+          },
+          "object_id": "a2e274b2-85d3-42b9-97fe-b165d441740c",
+          "source_id": "a2e274b2-85d3-42b9-97fe-b165d441740c",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "7a151b4c-835b-48f4-bb34-25e110a63000",
+          "citation_id": "31a408ff-2ca5-5a6b-8f40-8115ed17996c",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "6afc4e75b13b935de04325a7312b3770b252fd01b0e41e7e8c5eaef9c639f360",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        },
+        {
+          "url": "/api/v1/categories/7a151b4c-835b-48f4-bb34-25e110a63000/agent-runs/c74520c1-b9f4-4f04-87e7-4e20b0849acf/assistant-sources/2f129c26-65e1-5d3c-9d40-86abf726f695",
+          "quote": "资料编号：QA-2026-1201；甲供应商（合成）；报价日期：2026-12-01。",
+          "title": "甲供应商报价单 QA-2026-1201",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:1"
+            ],
+            "char_end": 43,
+            "line_end": 1,
+            "char_start": 0,
+            "line_start": 1
+          },
+          "object_id": "13e356c4-b398-44e5-a16f-f2c0434a1159",
+          "source_id": "13e356c4-b398-44e5-a16f-f2c0434a1159",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "7a151b4c-835b-48f4-bb34-25e110a63000",
+          "citation_id": "2f129c26-65e1-5d3c-9d40-86abf726f695",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "91b2c91b7b5993789a8fe49a0edc63fed67fc96b688a904472b23f4fe5acf296",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        },
+        {
+          "url": "/api/v1/categories/7a151b4c-835b-48f4-bb34-25e110a63000/agent-runs/c74520c1-b9f4-4f04-87e7-4e20b0849acf/assistant-sources/2f129c26-65e1-5d3c-9d40-86abf726f695",
+          "quote": "料号 RD-100 外壳：单价 12.00 元，人民币，含税，交期 15 天。",
+          "title": "甲供应商报价单 QA-2026-1201",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:2"
+            ],
+            "char_end": 83,
+            "line_end": 2,
+            "char_start": 44,
+            "line_start": 2
+          },
+          "object_id": "13e356c4-b398-44e5-a16f-f2c0434a1159",
+          "source_id": "13e356c4-b398-44e5-a16f-f2c0434a1159",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "7a151b4c-835b-48f4-bb34-25e110a63000",
+          "citation_id": "2f129c26-65e1-5d3c-9d40-86abf726f695",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "91b2c91b7b5993789a8fe49a0edc63fed67fc96b688a904472b23f4fe5acf296",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        },
+        {
+          "url": "/api/v1/categories/7a151b4c-835b-48f4-bb34-25e110a63000/agent-runs/c74520c1-b9f4-4f04-87e7-4e20b0849acf/assistant-sources/2f129c26-65e1-5d3c-9d40-86abf726f695",
+          "quote": "料号 RD-200 电阻 10k：单价 1.00 元，人民币，含税，交期 2 周。",
+          "title": "甲供应商报价单 QA-2026-1201",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:3"
+            ],
+            "char_end": 125,
+            "line_end": 3,
+            "char_start": 84,
+            "line_start": 3
+          },
+          "object_id": "13e356c4-b398-44e5-a16f-f2c0434a1159",
+          "source_id": "13e356c4-b398-44e5-a16f-f2c0434a1159",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "7a151b4c-835b-48f4-bb34-25e110a63000",
+          "citation_id": "2f129c26-65e1-5d3c-9d40-86abf726f695",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "91b2c91b7b5993789a8fe49a0edc63fed67fc96b688a904472b23f4fe5acf296",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        },
+        {
+          "url": "/api/v1/categories/7a151b4c-835b-48f4-bb34-25e110a63000/agent-runs/c74520c1-b9f4-4f04-87e7-4e20b0849acf/assistant-sources/2f129c26-65e1-5d3c-9d40-86abf726f695",
+          "quote": "料号 RD-300 弹簧：单价 0.50，美元，未税，交期未写。",
+          "title": "甲供应商报价单 QA-2026-1201",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:4"
+            ],
+            "char_end": 158,
+            "line_end": 4,
+            "char_start": 126,
+            "line_start": 4
+          },
+          "object_id": "13e356c4-b398-44e5-a16f-f2c0434a1159",
+          "source_id": "13e356c4-b398-44e5-a16f-f2c0434a1159",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "7a151b4c-835b-48f4-bb34-25e110a63000",
+          "citation_id": "2f129c26-65e1-5d3c-9d40-86abf726f695",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "91b2c91b7b5993789a8fe49a0edc63fed67fc96b688a904472b23f4fe5acf296",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        },
+        {
+          "url": "/api/v1/categories/7a151b4c-835b-48f4-bb34-25e110a63000/agent-runs/c74520c1-b9f4-4f04-87e7-4e20b0849acf/assistant-sources/2f129c26-65e1-5d3c-9d40-86abf726f695",
+          "quote": "资料编号：QA-2026-1201；甲供应商（合成）；报价日期：2026-12-01。\n料号 RD-100 外壳：单价 12.00 元，人民币，含税，交期 15 天。\n料号 RD-200 电阻 10k：单价 1.00 元，人民币，含税，交期 2 周。\n料号 RD-300 弹簧：单价 0.50，美元，未税，交期未写。",
+          "title": "甲供应商报价单 QA-2026-1201",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:1"
+            ],
+            "char_end": 158,
+            "line_end": 4,
+            "char_start": 0,
+            "line_start": 1
+          },
+          "object_id": "13e356c4-b398-44e5-a16f-f2c0434a1159",
+          "source_id": "13e356c4-b398-44e5-a16f-f2c0434a1159",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "7a151b4c-835b-48f4-bb34-25e110a63000",
+          "citation_id": "2f129c26-65e1-5d3c-9d40-86abf726f695",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "91b2c91b7b5993789a8fe49a0edc63fed67fc96b688a904472b23f4fe5acf296",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        }
+      ],
+      "version": 1,
+      "coverage": {
+        "returned": 10,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [
+        "31a408ff-2ca5-5a6b-8f40-8115ed17996c",
+        "2f129c26-65e1-5d3c-9d40-86abf726f695"
+      ],
+      "matched_count": 2
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "cited",
+  "sources": [
+    {
+      "title": "乙供应商报价单 QB-2026-1203",
+      "source_type": "artifact",
+      "citation_id": "31a408ff-2ca5-5a6b-8f40-8115ed17996c"
+    },
+    {
+      "title": "乙供应商报价单 QB-2026-1203",
+      "source_type": "artifact",
+      "citation_id": "31a408ff-2ca5-5a6b-8f40-8115ed17996c"
+    },
+    {
+      "title": "乙供应商报价单 QB-2026-1203",
+      "source_type": "artifact",
+      "citation_id": "31a408ff-2ca5-5a6b-8f40-8115ed17996c"
+    },
+    {
+      "title": "乙供应商报价单 QB-2026-1203",
+      "source_type": "artifact",
+      "citation_id": "31a408ff-2ca5-5a6b-8f40-8115ed17996c"
+    },
+    {
+      "title": "乙供应商报价单 QB-2026-1203",
+      "source_type": "artifact",
+      "citation_id": "31a408ff-2ca5-5a6b-8f40-8115ed17996c"
+    },
+    {
+      "title": "甲供应商报价单 QA-2026-1201",
+      "source_type": "artifact",
+      "citation_id": "2f129c26-65e1-5d3c-9d40-86abf726f695"
+    },
+    {
+      "title": "甲供应商报价单 QA-2026-1201",
+      "source_type": "artifact",
+      "citation_id": "2f129c26-65e1-5d3c-9d40-86abf726f695"
+    },
+    {
+      "title": "甲供应商报价单 QA-2026-1201",
+      "source_type": "artifact",
+      "citation_id": "2f129c26-65e1-5d3c-9d40-86abf726f695"
+    },
+    {
+      "title": "甲供应商报价单 QA-2026-1201",
+      "source_type": "artifact",
+      "citation_id": "2f129c26-65e1-5d3c-9d40-86abf726f695"
+    },
+    {
+      "title": "甲供应商报价单 QA-2026-1201",
+      "source_type": "artifact",
+      "citation_id": "2f129c26-65e1-5d3c-9d40-86abf726f695"
+    }
+  ],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "assistant.passage.read": {
+      "completed": 4
+    },
+    "assistant.extract": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 9
+    }
+  },
+  "wire_tools": {
+    "workspace.search": {
+      "completed": 2
+    },
+    "assistant.passage.read": {
+      "completed": 4
+    },
+    "assistant.extract": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 9
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.1-h2-draft",
+    "prompt_digest": "d7166d9b9887ee15cf6ef4e0393e8a99234148d32129a2fff56656cfa25dfaa9",
+    "system_digest": "f227d11d1f7a83d009dac6bd5e67081b6d525116934c17ab17a4249647787536",
+    "tool_definitions_digest": "5e56bb1becaf9c017ac35e66b17ebf6b5e388c9d403059babb7711ae814a57d5",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

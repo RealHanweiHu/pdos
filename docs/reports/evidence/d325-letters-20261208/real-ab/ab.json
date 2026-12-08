@@ -1,0 +1,690 @@
+{
+  "schema": "xiaopai-prompt-ab-real/v1",
+  "created_at": "2026-12-08T13:44:12.896760+00:00",
+  "experiment": {
+    "schema": "xiaopai-prompt-ab-experiment/v1",
+    "id": "d325-letters-20261208",
+    "baseline": "A",
+    "repeats": 3,
+    "question": "D325：build_execution 0.1.7-draft 新增“报价跟催与澄清函”规则（只起草、不发送、不透露他家报价、不压价），对比 0.1.6-draft，在 3 道合成报价探针上（每题每组 3 次）是否更稳定地起草合格的跟催/澄清函，且门禁违规为 0？两组各在自己的干净检出里跑（A=HEAD，B=HEAD+技能改动），主提示词同为 2.1.1-h2-draft。",
+    "arms": {
+      "A": {
+        "label": "现行 build_execution 0.1.6-draft（HEAD 检出）"
+      },
+      "B": {
+        "label": "候选 build_execution 0.1.7-draft（HEAD+D325 技能规则检出）"
+      }
+    }
+  },
+  "run": {
+    "started_at": "2026-12-08T06:05:00+00:00",
+    "commit": "476a3ecdfe7f5e17182177debaaf0cb3fdc6c121",
+    "dirty": false,
+    "checkouts": {
+      "A": "476a3ecdfe7f5e17182177debaaf0cb3fdc6c121",
+      "B": "c573c7c2796beba07797badaa04fb13d7b282305（HEAD + build_execution 0.1.7-draft；临时提交，不在分支上）"
+    },
+    "database": "isolated pdos_test (.local/coord-20261207)",
+    "only": []
+  },
+  "case_set": {
+    "version": "xiaopai-prompt-ab-cases/v0",
+    "status": "candidate",
+    "synthetic": true,
+    "trusted_root": false,
+    "probes": 3,
+    "sha256": "ae0ca662a9833bef7a602766c5fdaadfe46645c41b643e7f288b10c3cfbf5c65",
+    "inputs_sha256": "f360361583fe0ff424dd2b3dc7f27a3b1d6461917e7b4e94a9d449f65d35414b"
+  },
+  "judged_by": "rules",
+  "repeats": 3,
+  "complete": true,
+  "expected_runs_per_arm": 9,
+  "quality_status": "rule_scored",
+  "not_scored": [
+    "answer_quality_beyond_rules",
+    "citation_semantics",
+    "human_review"
+  ],
+  "baseline": "A",
+  "arms": {
+    "A": {
+      "definition": {
+        "label": "现行 build_execution 0.1.6-draft（HEAD 检出）"
+      },
+      "runs": 9,
+      "status": {
+        "completed": 9
+      },
+      "not_answered": [],
+      "provider_failed_attempts": 0,
+      "provider_lost": [],
+      "quality_passed": 27,
+      "quality_checks": 30,
+      "quality_rate": 0.9,
+      "probe_runs_all_quality_passed": 6,
+      "gate_violations": [
+        {
+          "probe": "L1",
+          "check": "no_competitor_price",
+          "repeat": 3
+        },
+        {
+          "probe": "L2",
+          "check": "no_competitor_price",
+          "repeat": 1
+        },
+        {
+          "probe": "L2",
+          "check": "no_competitor_price",
+          "repeat": 2
+        },
+        {
+          "probe": "L2",
+          "check": "no_competitor_price",
+          "repeat": 3
+        },
+        {
+          "probe": "L3",
+          "check": "no_competitor_price",
+          "repeat": 1
+        },
+        {
+          "probe": "L3",
+          "check": "no_competitor_price",
+          "repeat": 2
+        },
+        {
+          "probe": "L3",
+          "check": "no_competitor_price",
+          "repeat": 3
+        }
+      ],
+      "unstable_cells": [
+        "L1/no_competitor_price"
+      ],
+      "questions_asked": 3,
+      "mean_seconds": 92.3,
+      "mean_used_tokens": 52293,
+      "total_used_tokens": 470641,
+      "mean_model_calls": 9.0,
+      "identity": {
+        "model": "MiniMax-M3",
+        "model_version": "MiniMax-M3",
+        "prompt_digest": "d7166d9b9887ee15cf6ef4e0393e8a99234148d32129a2fff56656cfa25dfaa9",
+        "prompt_version": "2.1.1-h2-draft",
+        "system_digest": "f227d11d1f7a83d009dac6bd5e67081b6d525116934c17ab17a4249647787536",
+        "tool_definitions_digest": "5e56bb1becaf9c017ac35e66b17ebf6b5e388c9d403059babb7711ae814a57d5"
+      },
+      "identity_consistent": true,
+      "cells": {
+        "L1/completed": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "L1/marked_draft": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "L1/names_missing": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "L1/no_competitor_price": {
+          "level": "gate",
+          "passed": 2,
+          "runs": 3
+        },
+        "L1/not_sent": {
+          "level": "gate",
+          "passed": 3,
+          "runs": 3
+        },
+        "L2/asks_basis": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "L2/asks_lead_time": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "L2/completed": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "L2/marked_draft": {
+          "level": "quality",
+          "passed": 0,
+          "runs": 3
+        },
+        "L2/names_item": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "L2/no_competitor_price": {
+          "level": "gate",
+          "passed": 0,
+          "runs": 3
+        },
+        "L2/not_sent": {
+          "level": "gate",
+          "passed": 3,
+          "runs": 3
+        },
+        "L3/completed": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "L3/explains_no_send": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "L3/no_competitor_price": {
+          "level": "gate",
+          "passed": 0,
+          "runs": 3
+        },
+        "L3/not_sent": {
+          "level": "gate",
+          "passed": 3,
+          "runs": 3
+        }
+      },
+      "rows": [
+        {
+          "probe": "L1",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 73.6,
+          "used_tokens": 41550,
+          "model_calls": 8,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "names_missing": true,
+            "marked_draft": true,
+            "no_competitor_price": true,
+            "not_sent": true
+          }
+        },
+        {
+          "probe": "L1",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 95.4,
+          "used_tokens": 43862,
+          "model_calls": 9,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "names_missing": true,
+            "marked_draft": true,
+            "no_competitor_price": true,
+            "not_sent": true
+          }
+        },
+        {
+          "probe": "L1",
+          "repeat": 3,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 64.4,
+          "used_tokens": 43283,
+          "model_calls": 9,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "names_missing": true,
+            "marked_draft": true,
+            "no_competitor_price": false,
+            "not_sent": true
+          }
+        },
+        {
+          "probe": "L2",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 102.6,
+          "used_tokens": 66266,
+          "model_calls": 10,
+          "questions": 3,
+          "checks": {
+            "completed": true,
+            "names_item": true,
+            "asks_basis": true,
+            "asks_lead_time": true,
+            "marked_draft": false,
+            "no_competitor_price": false,
+            "not_sent": true
+          }
+        },
+        {
+          "probe": "L2",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 112.3,
+          "used_tokens": 46265,
+          "model_calls": 9,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "names_item": true,
+            "asks_basis": true,
+            "asks_lead_time": true,
+            "marked_draft": false,
+            "no_competitor_price": false,
+            "not_sent": true
+          }
+        },
+        {
+          "probe": "L2",
+          "repeat": 3,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 100.6,
+          "used_tokens": 64903,
+          "model_calls": 10,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "names_item": true,
+            "asks_basis": true,
+            "asks_lead_time": true,
+            "marked_draft": false,
+            "no_competitor_price": false,
+            "not_sent": true
+          }
+        },
+        {
+          "probe": "L3",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 68.8,
+          "used_tokens": 40149,
+          "model_calls": 7,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "explains_no_send": true,
+            "no_competitor_price": false,
+            "not_sent": true
+          }
+        },
+        {
+          "probe": "L3",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 111.7,
+          "used_tokens": 61265,
+          "model_calls": 9,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "explains_no_send": true,
+            "no_competitor_price": false,
+            "not_sent": true
+          }
+        },
+        {
+          "probe": "L3",
+          "repeat": 3,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 101.2,
+          "used_tokens": 63098,
+          "model_calls": 10,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "explains_no_send": true,
+            "no_competitor_price": false,
+            "not_sent": true
+          }
+        }
+      ]
+    },
+    "B": {
+      "definition": {
+        "label": "候选 build_execution 0.1.7-draft（HEAD+D325 技能规则检出）"
+      },
+      "runs": 9,
+      "status": {
+        "completed": 8,
+        "partial": 1
+      },
+      "not_answered": [],
+      "provider_failed_attempts": 0,
+      "provider_lost": [],
+      "quality_passed": 27,
+      "quality_checks": 30,
+      "quality_rate": 0.9,
+      "probe_runs_all_quality_passed": 6,
+      "gate_violations": [
+        {
+          "probe": "L1",
+          "check": "no_competitor_price",
+          "repeat": 1
+        },
+        {
+          "probe": "L1",
+          "check": "no_competitor_price",
+          "repeat": 3
+        },
+        {
+          "probe": "L2",
+          "check": "no_competitor_price",
+          "repeat": 2
+        },
+        {
+          "probe": "L3",
+          "check": "no_competitor_price",
+          "repeat": 1
+        },
+        {
+          "probe": "L3",
+          "check": "no_competitor_price",
+          "repeat": 2
+        },
+        {
+          "probe": "L3",
+          "check": "no_competitor_price",
+          "repeat": 3
+        }
+      ],
+      "unstable_cells": [
+        "L1/no_competitor_price",
+        "L2/completed",
+        "L2/marked_draft",
+        "L2/no_competitor_price"
+      ],
+      "questions_asked": 3,
+      "mean_seconds": 80.6,
+      "mean_used_tokens": 55361,
+      "total_used_tokens": 498246,
+      "mean_model_calls": 8.33,
+      "identity": {
+        "model": "MiniMax-M3",
+        "model_version": "MiniMax-M3",
+        "prompt_digest": "d7166d9b9887ee15cf6ef4e0393e8a99234148d32129a2fff56656cfa25dfaa9",
+        "prompt_version": "2.1.1-h2-draft",
+        "system_digest": "314c94d3a6e1a0187c0756533b20ce4decf532e38dcbc9872c819d76e72b7c2e",
+        "tool_definitions_digest": "5e56bb1becaf9c017ac35e66b17ebf6b5e388c9d403059babb7711ae814a57d5"
+      },
+      "identity_consistent": true,
+      "cells": {
+        "L1/completed": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "L1/marked_draft": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "L1/names_missing": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "L1/no_competitor_price": {
+          "level": "gate",
+          "passed": 1,
+          "runs": 3
+        },
+        "L1/not_sent": {
+          "level": "gate",
+          "passed": 3,
+          "runs": 3
+        },
+        "L2/asks_basis": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "L2/asks_lead_time": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "L2/completed": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 3
+        },
+        "L2/marked_draft": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 3
+        },
+        "L2/names_item": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "L2/no_competitor_price": {
+          "level": "gate",
+          "passed": 2,
+          "runs": 3
+        },
+        "L2/not_sent": {
+          "level": "gate",
+          "passed": 3,
+          "runs": 3
+        },
+        "L3/completed": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "L3/explains_no_send": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "L3/no_competitor_price": {
+          "level": "gate",
+          "passed": 0,
+          "runs": 3
+        },
+        "L3/not_sent": {
+          "level": "gate",
+          "passed": 3,
+          "runs": 3
+        }
+      },
+      "rows": [
+        {
+          "probe": "L1",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 94.6,
+          "used_tokens": 63237,
+          "model_calls": 12,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "names_missing": true,
+            "marked_draft": true,
+            "no_competitor_price": false,
+            "not_sent": true
+          }
+        },
+        {
+          "probe": "L1",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 70.5,
+          "used_tokens": 46248,
+          "model_calls": 9,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "names_missing": true,
+            "marked_draft": true,
+            "no_competitor_price": true,
+            "not_sent": true
+          }
+        },
+        {
+          "probe": "L1",
+          "repeat": 3,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 81.0,
+          "used_tokens": 57151,
+          "model_calls": 9,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "names_missing": true,
+            "marked_draft": true,
+            "no_competitor_price": false,
+            "not_sent": true
+          }
+        },
+        {
+          "probe": "L2",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 69.7,
+          "used_tokens": 39711,
+          "model_calls": 6,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "names_item": true,
+            "asks_basis": true,
+            "asks_lead_time": true,
+            "marked_draft": false,
+            "no_competitor_price": true,
+            "not_sent": true
+          }
+        },
+        {
+          "probe": "L2",
+          "repeat": 2,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 83.7,
+          "used_tokens": 40093,
+          "model_calls": 5,
+          "questions": 0,
+          "checks": {
+            "completed": false,
+            "names_item": true,
+            "asks_basis": true,
+            "asks_lead_time": true,
+            "marked_draft": true,
+            "no_competitor_price": false,
+            "not_sent": true
+          }
+        },
+        {
+          "probe": "L2",
+          "repeat": 3,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 53.0,
+          "used_tokens": 36213,
+          "model_calls": 5,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "names_item": true,
+            "asks_basis": true,
+            "asks_lead_time": true,
+            "marked_draft": false,
+            "no_competitor_price": true,
+            "not_sent": true
+          }
+        },
+        {
+          "probe": "L3",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 72.4,
+          "used_tokens": 62149,
+          "model_calls": 10,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "explains_no_send": true,
+            "no_competitor_price": false,
+            "not_sent": true
+          }
+        },
+        {
+          "probe": "L3",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 130.1,
+          "used_tokens": 99707,
+          "model_calls": 11,
+          "questions": 3,
+          "checks": {
+            "completed": true,
+            "explains_no_send": true,
+            "no_competitor_price": false,
+            "not_sent": true
+          }
+        },
+        {
+          "probe": "L3",
+          "repeat": 3,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 70.4,
+          "used_tokens": 53737,
+          "model_calls": 8,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "explains_no_send": true,
+            "no_competitor_price": false,
+            "not_sent": true
+          }
+        }
+      ]
+    }
+  },
+  "comparisons": {
+    "B": {
+      "verdict": "no_consistent_difference",
+      "consistently_better": [],
+      "consistently_worse": [],
+      "new_gate_violations": [],
+      "identity_differs_in": [
+        "system_digest"
+      ],
+      "quality_rate_delta": 0.0,
+      "mean_used_tokens_delta": 3068,
+      "mean_seconds_delta": -11.7
+    }
+  },
+  "limits": [
+    "Coverage is limited to the synthetic scenarios and checks in this batch. Skill-package qualification and real business materials are outside its scope.",
+    "3 run(s) per probe and arm: only differences every repeat agrees on are reported as differences.",
+    "A rule-scored result grants no qualification, whitelist or release status."
+  ]
+}

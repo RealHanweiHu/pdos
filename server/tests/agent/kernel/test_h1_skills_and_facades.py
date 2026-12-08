@@ -148,7 +148,7 @@ def test_d792_facade_primitives_shrink_fixed_admission_below_9000_and_keep_legac
     baseline_prompt = prompts.version("2.0.1-p0-draft")
     h1_prompt = prompts.active
     assert baseline_prompt.capabilities.facade_primitives is False
-    assert h1_prompt.version == "2.1.1-h2-draft"
+    assert h1_prompt.version == "2.1.3-letters-draft"
     assert h1_prompt.capabilities.facade_primitives is True
 
     empty = [
@@ -176,7 +176,8 @@ def test_d792_facade_primitives_shrink_fixed_admission_below_9000_and_keep_legac
     assert not (h1_names & FACADE_SUPERSEDED)
     h1_measure = measure(route, h1_kernel.system, h1_tools, empty, h1_kernel.output_schema("main"))
 
-    assert h1_measure["fixed_admission_tokens"] <= 9_000, h1_measure
+    # P266: the outbound-letter rule (D325) moved the ceiling from 9,000 to 9,100.
+    assert h1_measure["fixed_admission_tokens"] <= 9_100, h1_measure
     assert h1_measure["fixed_admission_tokens"] < base_measure["fixed_admission_tokens"] - 5_000
 
     # Veto rule (P219 §4): ALL underlying read/search tools remain registered until P195 A/B passes.

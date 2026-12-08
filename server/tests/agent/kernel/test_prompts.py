@@ -23,7 +23,7 @@ def test_active_prompt_is_independent_code_and_composes_the_same_skill_directory
     active = catalog.active
     system, identity = active.compose([{"key": "synthetic", "purpose": "Synthetic only"}])
     # Pinned on purpose: activating another version has to show up in review here.
-    assert active.key == "xiaopai.main" and active.version == "2.1.1-h2-draft"
+    assert active.key == "xiaopai.main" and active.version == "2.1.3-letters-draft"
     assert catalog.version("1.4.3-plain-answers-draft").status == "published"
     assert catalog.version("1.5.1-grounded-reply-draft").status == "published"
     assert catalog.version("1.5.0-native-output-draft").status == "draft"

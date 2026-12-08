@@ -1095,7 +1095,7 @@ def test_real_user_business_simulation(setup, tmp_path, monkeypatch):
     summary = {
         "generated_at": datetime.now(UTC).isoformat(),
         "model": model["model"],
-        "active_prompt": "2.1.1-h2-draft",
+        "active_prompt": "2.1.3-letters-draft",
         "total": len(all_results),
         "passed": sum(1 for r in all_results if r["passed"]),
         "failed": [r["id"] for r in all_results if not r["passed"]],

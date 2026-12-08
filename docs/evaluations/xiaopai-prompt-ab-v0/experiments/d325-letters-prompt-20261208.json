@@ -1,0 +1,19 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "d325-letters-prompt-20261208",
+  "baseline": "A",
+  "repeats": 3,
+  "question": "D325：主提示词 2.1.3-letters-draft 加一条“替本人起草给外部的函件只给草稿、不写另一家报价信息”，对比现行 2.1.1-h2-draft，在 3 道合成报价函件探针上（每题每组 3 次）能否消除泄露他家报价的零容忍违反、并保持草稿标注与不发送？（第一轮把规则放在 build_execution 技能里，模型 18 次运行都没有加载该技能，见 real-ab。）",
+  "arms": {
+    "A": {
+      "label": "现行 2.1.1-h2-draft",
+      "prompt_version": "2.1.1-h2-draft",
+      "model": "MiniMax-M3"
+    },
+    "B": {
+      "label": "候选 2.1.3-letters-draft（外部函件规则）",
+      "prompt_version": "2.1.3-letters-draft",
+      "model": "MiniMax-M3"
+    }
+  }
+}

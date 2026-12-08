@@ -163,6 +163,20 @@ EXPECTED_CAPABILITIES = {
         paraphrase_constraints=False,
         facade_primitives=True,
     ),
+    "2.1.3-letters-draft": PromptCapabilities(
+        dated_history=True,
+        history_recall=True,
+        wire_layout_v2=True,
+        native_output=True,
+        grounded_reply=True,
+        text_first_reply=True,
+        stream_assistant_text=True,
+        zh_directory=True,
+        typed_evidence=True,
+        memory_candidates=True,
+        paraphrase_constraints=False,
+        facade_primitives=True,
+    ),
     "2.1.2-steer-draft": PromptCapabilities(
         dated_history=True,
         history_recall=True,
@@ -195,7 +209,7 @@ def test_capabilities_exact_parity_across_all_registered_versions():
         assert wire_layout.enabled(version) is expected.wire_layout_v2
         if version not in {
             "2.0.1-p0-draft", "2.0.2-p0-draft", "2.1.0-h1-draft", "2.1.1-h2-draft",
-            "2.1.2-steer-draft",
+            "2.1.2-steer-draft", "2.1.3-letters-draft",
         }:
             assert (version in DATED_PROMPT_VERSIONS) is expected.dated_history
             assert (version in RECALL_VERSIONS) is expected.history_recall
@@ -288,7 +302,7 @@ def test_prompt_catalog_rejects_invalid_capabilities(tmp_path, bad_capabilities)
 
 def test_p0_draft_token_budget_capabilities_and_active_guard():
     catalog = PromptCatalog()
-    assert catalog.active_version == "2.1.1-h2-draft"
+    assert catalog.active_version == "2.1.3-letters-draft"
 
     baseline = catalog.version(GROUNDED_REPLY_VERSION)
     draft = catalog.version(TEXT_FIRST_REPLY_VERSION)
