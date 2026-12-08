@@ -37,6 +37,17 @@ def register_routes(app: FastAPI, engine, auth_dependency):
                 s, ctx, product_id, project_id=project_id, history_cursor=history_cursor
             )
 
+    @app.get("/v1/categories/{category_id}/products/{product_id}/release-choices")
+    def release_choices(
+        request: Request, product_id: UUID, project_id: UUID, ctx: Context = auth_dependency
+    ):
+        """D850 M-4: current test runs, issues and changes a release package can cite."""
+        from .choices import release_choices as read
+
+        _query(request, {"project_id"})
+        with session(ctx, reading=True) as s:
+            return read(s, ctx, product_id, project_id=project_id)
+
     @app.get("/v1/categories/{category_id}/products/{product_id}/release-packages/{package_id}")
     def package_detail(
         request: Request, product_id: UUID, package_id: UUID, ctx: Context = auth_dependency

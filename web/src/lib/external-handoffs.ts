@@ -133,3 +133,13 @@ export function restoreHandoffLocal(v: unknown, scope: HandoffScope): HandoffLoc
 }
 export function authorizationDraft(detail: ReleaseDetail, engineering: HandoffRef | null, manufacturing: HandoffRef | null) { const p = detail.package.declaration as Record<string, unknown>; return JSON.stringify({ project_id: detail.project_id, package: { id: detail.id, revision: detail.revision }, engineering_decision: engineering, manufacturing_decision: manufacturing, subject_config: clone(p.subject_config), release_scope: clone(p.release_scope), purpose: p.purpose, visibility: p.visibility ?? "private", destination: { system: "", recipient_id: "" }, external_id: "", mappings: [], manifest: [], sources: clone(p.sources), reason: "" }, null, 2); }
 export function externalReceiptDraft(detail: HandoffDetail) { return JSON.stringify({ handoff: { id: detail.id, revision: detail.revision }, intent: { id: detail.intent.id, revision: detail.intent.revision }, source: null, reason: "" }, null, 2); }
+/** D850 M-4: a cited original line that is a handoff contract, read for the form; null when it is not one. */
+export type HandoffContract = { destination: { system: string; recipient_id: string }; mappings: Record<string, unknown>[]; files: Record<string, unknown>[] };
+export function handoffContractOf(line: string | null | undefined): HandoffContract | null {
+  if (!line || !line.trim().startsWith("{")) return null;
+  let value: unknown;
+  try { value = JSON.parse(line); } catch { return null; }
+  if (!mpRecord(value) || value.schema_version !== "pdos-external-handoff-contract-v1" || !destination(value.destination) || !mappings(value.mappings) || !manifest(value.files)) return null;
+  const target = value.destination as { system: string; recipient_id: string };
+  return { destination: { system: target.system, recipient_id: target.recipient_id }, mappings: clone(value.mappings as Record<string, unknown>[]), files: clone(value.files as Record<string, unknown>[]) };
+}

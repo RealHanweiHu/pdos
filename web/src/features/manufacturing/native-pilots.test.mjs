@@ -92,7 +92,7 @@ test("a known creation success adopts only the returned receipt, refreshes and p
   env.respond(executions(env)[0], { id: id(80), operation: written.operation, subject_type: "pilot_run", subject_id: item.pilot.id, subject_revision: 1 }); await env.flush(); await ready(env, [item]);
   assert.equal(env.local().pending, null); assert.equal(env.local().receipt.id, id(80)); assert.equal(env.local().selectedPilotId, item.pilot.id);
   await click(env, "刷新所选试产"); const reread = env.pending(`/pilots/${item.pilot.id}`); assert.equal(reread.body, undefined); env.respond(reread, item); await env.flush();
-  assert.match(env.html(), /已保存 v1|原准备 v1/); assert.equal(executions(env).length, 1);
+  assert.match(env.html(), /已保存 第 1 版|原准备 第 1 版/); assert.equal(executions(env).length, 1);
   env.remount(); await ready(env, [item]); assert.equal(executions(env).length, 1); assert.equal(env.local().receipt.id, id(80));
 });
 

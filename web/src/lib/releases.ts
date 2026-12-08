@@ -129,3 +129,9 @@ export function withReleaseField(raw: string, name: "purpose" | "reason" | "expi
   try { draft = JSON.parse(raw); } catch { return null; }
   return mpRecord(draft) ? JSON.stringify({ ...draft, [name]: value }, null, 2) : null;
 }
+/** D850 M-4: the stored draft text for a form-edited draft object. */
+export function releaseDraftText(draft: Record<string, unknown>): string { return JSON.stringify(draft, null, 2); }
+/** A new package draft: everything unknown until the person picks it. */
+export function blankAssemblyDraft(projectId: string): Record<string, unknown> {
+  return { project_id: projectId, subject_config: null, release_scope: { quantity: null, unit: null, lots: null, site: null, lines: null, regions: null }, purpose: "", manufacturing_publication: null, verifications: [], pilots: [], residuals: [], exceptions: [], documents: [], limits: [], sources: [], visibility: "private", previous: null, reason: "" };
+}

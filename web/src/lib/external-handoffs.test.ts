@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { blankHandoffLocal, handoffDetail, handoffDraftKey, handoffHistoryPage, handoffInputs, handoffOperations, handoffPrepared, handoffReady, handoffSemantic, newHandoffCommand, parseHandoffPayload, restoreHandoffLocal, runHandoffRequest, type HandoffCommand, type HandoffDetail, type HandoffInputs, type HandoffPending, type HandoffScope } from "./external-handoffs";
+import { blankHandoffLocal, handoffContractOf, handoffDetail, handoffDraftKey, handoffHistoryPage, handoffInputs, handoffOperations, handoffPrepared, handoffReady, handoffSemantic, newHandoffCommand, parseHandoffPayload, restoreHandoffLocal, runHandoffRequest, type HandoffCommand, type HandoffDetail, type HandoffInputs, type HandoffPending, type HandoffScope } from "./external-handoffs";
 
 // Explicit transport substitutes exercise client state, never actual issuer,
 // qualification, source registration, PostgreSQL or external delivery evidence.
@@ -76,4 +76,18 @@ test("actual detail and receipt page must share the selected handoff, intent and
   assert.ok(handoffDetail(value, scope)); assert.equal(handoffDetail(value, { ...scope, projectId: id(90) }), false);
   const receipt = inputs(command(true)).candidate, page = { as_of: value.as_of, items: [{ ...ref(42), sequence: 1, original: receipt.original, source, issuer: receipt.issuer, mismatches: [], receipt_id: id(43), received_at: "2026-10-17T12:00:01Z" }], before_sequence: null };
   assert.ok(handoffHistoryPage(page, value as HandoffDetail)); assert.equal(handoffHistoryPage({ ...page, as_of: { ...value.as_of, epoch: 3 } }, value as HandoffDetail), false);
+});
+
+test("移交合同原文行读出收件方、编号映射和文件清单；别的行不算合同", () => {
+  const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+  const source = { id: id(9), revision: 1, kind: "artifact", position: `line:3;quote_sha256:${"a".repeat(64)}` };
+  const line = JSON.stringify({ schema_version: "pdos-external-handoff-contract-v1", destination: { system: "ERP", recipient_id: "plant-2" },
+    mappings: [{ ref: { kind: "definition", id: id(1), revision: 2 }, external_number: "MAT-1", external_version: "A", sources: [source] }],
+    files: [{ artifact: { id: id(2), revision: 1 }, logical_name: "图纸", content_sha256: "b".repeat(64), external_number: "DOC-1", external_version: "A", sources: [source] }] });
+  const contract = handoffContractOf(line);
+  assert.deepEqual(contract?.destination, { system: "ERP", recipient_id: "plant-2" });
+  assert.equal(contract?.mappings.length, 1);
+  assert.equal(contract?.files.length, 1);
+  assert.equal(handoffContractOf("普通的一行说明"), null);
+  assert.equal(handoffContractOf(JSON.stringify({ schema_version: "other" })), null);
 });

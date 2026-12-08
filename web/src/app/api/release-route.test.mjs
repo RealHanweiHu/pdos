@@ -40,6 +40,14 @@ test("fixed release history and detail use scoped reads", async () => {
   assert.equal((await h.send(`${root}/${id(6)}`)).status, 200);
   assert.ok(h.calls.every(c => c.init.method === "GET" && c.init.body === undefined));
 });
+test("release choices are a scoped GET with exactly one project", async () => {
+  const h = harness(), choices = product + "/release-choices";
+  assert.equal((await h.send(`${choices}?project_id=${id(5)}`)).status, 200);
+  assert.equal(h.calls.length, 1); assert.equal(h.calls[0].init.method, "GET");
+  for (const path of [choices, `${choices}?project_id=${id(5)}&history_cursor=${id(6)}`, `${choices}?project_id=bad`]) assert.equal((await h.send(path)).status, 422);
+  assert.equal((await h.send(`${choices}?project_id=${id(5)}`, { method: "POST", body: {} })).status, 405);
+  assert.equal(h.calls.length, 1);
+});
 for (const path of [root, `${root}?project_id=${id(5)}&project_id=${id(6)}`, `${root}/${id(6)}?revision=1`, `${inputs}?project_id=${id(5)}`])
   test(`ambiguous release range is rejected: ${path}`, async () => {
     const h = harness(); assert.ok([405, 422].includes((await h.send(path)).status)); assert.equal(h.calls.length, 0);

@@ -28,7 +28,7 @@ const manufacturingPublicationPaths = /^v1\/products\/[a-f0-9]{8}-[a-f0-9]{4}-[a
 const manufacturingPublicationCommands = new Set(["npi.manufacturing_baseline.publish"]);
 const nativePilotPaths = /^v1\/products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/pilots(?:\/inputs|\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})?$/i;
 const nativePilotCommands = new Set(["npi.pilot.create", "npi.pilot.result.record"]);
-const releasePaths = /^v1\/products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/(?:release\/inputs|release-packages(?:\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})?)$/i;
+const releasePaths = /^v1\/products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/(?:release\/inputs|release-choices|release-packages(?:\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})?)$/i;
 const projectWorkPaths = /^v1\/products\/[a-f0-9-]{36}\/project-work(?:\/templates|\/status-cadence|\/status-draft|\/activity|\/external-waits(?:\/inputs)?|\/inputs)?$/i;
 const projectWorkCommands = new Set(["work.task.change.propose", "work.task.change.decide", "work.external_wait.record", "work.task.create", "work.task.assign", "work.task.revise", "work.task.accept", "work.task.start", "work.task.submit", "work.task.review", "work.status_update.create"]);
 const knowledgeExperiencePaths = /^v1\/(?:products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/)?experience(?:\/inputs)?$/i;
@@ -674,15 +674,15 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
     }
     if (history && !query.has("project_id")) return Response.json({ code: "VALIDATION_FAILED", message: "请选择移交所属项目。" }, { status: 422 });
   } else if (release) {
-    const input = pathname.endsWith("/inputs"), history = pathname.endsWith("/release-packages");
+    const input = pathname.endsWith("/inputs"), history = pathname.endsWith("/release-packages"), choices = pathname.endsWith("/release-choices");
     const method = input ? "POST" : "GET";
     if (request.method !== method) return Response.json({ code: "VALIDATION_FAILED", message: "此入口不支持这类请求。" }, { status: 405, headers: { Allow: method } });
     for (const [key, value] of request.nextUrl.searchParams) {
-      const valid = history && ["project_id", "history_cursor"].includes(key) && uuid.test(value);
+      const valid = (history && ["project_id", "history_cursor"].includes(key) || choices && key === "project_id") && uuid.test(value);
       if (!valid || query.has(key)) return Response.json({ code: "VALIDATION_FAILED", message: "请选择唯一发布包项目与原历史游标。" }, { status: 422 });
       query.set(key, value);
     }
-    if (history && !query.has("project_id")) return Response.json({ code: "VALIDATION_FAILED", message: "请选择发布包所属项目。" }, { status: 422 });
+    if ((history || choices) && !query.has("project_id")) return Response.json({ code: "VALIDATION_FAILED", message: "请选择发布包所属项目。" }, { status: 422 });
   } else if (nativePilot) {
     const input = pathname.endsWith("/inputs"), history = pathname.endsWith("/pilots");
     const method = input ? "POST" : "GET";

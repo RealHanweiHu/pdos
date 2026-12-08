@@ -30,6 +30,7 @@ from pdos_next.domain.categories.products.models import DefinitionSource
 from pdos_next.domain.change.execution.models import ChangeCurrent, ChangeRequestVersion
 from pdos_next.domain.manufacturing.release import material_owner as owner
 from pdos_next.domain.manufacturing.release import rules, schemas
+from pdos_next.domain.manufacturing.release.choices import release_choices
 from pdos_next.domain.quality.execution.models import QualityIssueCurrent, QualityIssueVersion
 from pdos_next.domain.verification.launch.models import (
     VerificationRunCurrent,
@@ -396,6 +397,23 @@ def test_actual_run_issue_and_change_snapshots_are_fixed_without_closing_issue(w
             ),
         }
     )
+    choices = release_choices(work.s, work.ctx, work.pid, project_id=work.project.id)
+    assert [(row["id"], row["revision"]) for row in choices["test_runs"]] == [(str(run.id), 1)]
+    assert " · 测试 · " in choices["test_runs"][0]["label"]
+    assert {(row["kind"], row["id"], row["revision"]) for row in choices["residuals"]} == {
+        ("issue", str(issue.id), 1),
+        ("change", str(change.id), 1),
+    }
+    assert any("实际SQL形状的未关闭问题" in row["label"] for row in choices["residuals"])
+    # Private records of someone else are not offered (the release owner would refuse them).
+    private = [*work.s.rows[VerificationRunVersion], row, version]
+    owners = [value.owner_id for value in private]
+    for value in private:
+        value.owner_id = uuid4()
+    hidden = release_choices(work.s, work.ctx, work.pid, project_id=work.project.id)
+    assert hidden["test_runs"] == [] and hidden["residuals"] == []
+    for value, owner_id in zip(private, owners, strict=True):
+        value.owner_id = owner_id
     result = work.read_release()
     assert {value.ref.kind for value in result.material.objects} >= {"test_run", "issue", "change"}
     assert issue.status == "open" and result.material.policy is None
