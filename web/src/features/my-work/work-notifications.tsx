@@ -104,7 +104,8 @@ function Avatar({ row, small }: { row: Entry; small?: boolean }) {
 function Byline({ row }: { row: Entry }) {
   const item = row.notification;
   if (!item) return <><strong>{row.source}</strong>{row.category === "agent" && row.line ? ` ${row.line}` : ""}</>;
-  const who = item.actors.length === 0 ? "有人" : item.actors.length === 1 ? item.actors[0] : `${item.actors[0]} 等 ${item.actors.length} 人`;
+  // D396: a rule-triggered mention says whose rule 小Pai acted on, not just "小Pai".
+  const who = item.signature?.trim() || (item.actors.length === 0 ? "有人" : item.actors.length === 1 ? item.actors[0] : `${item.actors[0]} 等 ${item.actors.length} 人`);
   return <><strong>{who}</strong> {item.reason_label}{item.event_count > 1 ? ` · ${item.event_count} 条` : ""}</>;
 }
 /** Where 打开 leads, said plainly. */

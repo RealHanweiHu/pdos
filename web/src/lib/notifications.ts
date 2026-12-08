@@ -14,6 +14,8 @@ export type NotificationItem = {
   actors: string[]; event_count: number; first_at: string; last_at: string; read: boolean;
   snoozed_until: string | null; archived: boolean; delivery: "instant" | "digest"; change_seq: number;
   title: string; snippet: string | null;
+  /** D396: “小Pai · 按某某的规则” when 小Pai mentioned the person under someone's rule. */
+  signature?: string | null;
   target: null | { view: string; thread_id?: string; subject_type?: string; subject_id?: string; message_id?: string | null };
 };
 export type NotificationPage = { items: NotificationItem[]; next_before: number | null; unread: Record<NotificationCategory, number>; cursor: string; merge_window_minutes: number };
