@@ -234,6 +234,7 @@ def test_my_work_export_reads_personal_queues_and_audit_is_private(work):
         "待我验收",
         "外部等待",
         "我的任务",
+        "小Pai 运行",
     ]
     received = data_rows(workbook["待我接收"])
     assert len(received) == page.json()["total_records"] >= 1

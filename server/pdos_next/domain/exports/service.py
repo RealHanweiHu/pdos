@@ -7,7 +7,7 @@ returned only after its audit row is committed; an audit failure returns no file
 
 import hashlib
 import re
-from datetime import UTC
+from datetime import UTC, datetime
 from uuid import uuid4
 
 from pdos_next.core.database import tenant_session
@@ -52,6 +52,27 @@ def _filename(view, title, at):
     return f"{_TITLES[view]}-{stem}-{at:%Y%m%d-%H%M}.xlsx"
 
 
+RUN_PAGES = 10
+
+
+def _agent_runs(engine, ctx):
+    """D425: every run 要我决定 lists, read page by page through its own read (D426)."""
+    from pdos_next.domain.my_work import run_decisions
+
+    runs, unavailable, before, aged_days = [], 0, None, run_decisions.AGED_DAYS
+    for _ in range(RUN_PAGES):
+        page = run_decisions.read(engine, ctx, before=before)
+        seen = {run["run_id"] for run in runs}
+        runs.extend(run for run in page["runs"] if run["run_id"] not in seen)
+        unavailable = max(unavailable, page["unavailable_runs"])
+        aged_days = page["aged_days"]
+        before = page["next_before"]
+        if not before:
+            break
+        before = datetime.fromisoformat(before)
+    return {"runs": runs, "unavailable": unavailable, "aged_days": aged_days, "more": bool(before)}
+
+
 def export(engine, ctx, view, *, product_id=None, project_id=None, bom_id=None, build_id=None):
     _guard(ctx)
     personal = view == "my_work"
@@ -71,7 +92,7 @@ def export(engine, ctx, view, *, product_id=None, project_id=None, bom_id=None, 
         if view == "project":
             data = views.project(s, ctx, product_id, project_id)
         elif view == "my_work":
-            data = views.my_work(s, ctx)
+            data = views.my_work(s, ctx, _agent_runs(engine, ctx))
         elif view == "bom_diff":
             data = views.bom_diff(s, ctx, product_id, bom_id)
         elif view == "test_summary":

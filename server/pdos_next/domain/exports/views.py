@@ -44,6 +44,16 @@ QUEUE_TITLES = {
     "external": "外部等待",
 }
 WORK_TITLES = {"tasks": "我的任务"}
+AGENT_RUNS_TITLE = "小Pai 运行"
+AGENT_RUN_STATES = {
+    "queued": "排队中",
+    "running": "进行中",
+    "waiting_input": "等你回答",
+    "completed": "已完成",
+    "partial": "部分完成",
+    "failed": "未完成",
+    "cancelled": "已取消",
+}
 VISIBILITY = {"private": "私有", "category": "品类内", "audience": "指定受众"}
 
 
@@ -265,7 +275,53 @@ def _pages(read, s, ctx, queue):
             return items, page.get("as_of")
 
 
-def my_work(s, ctx) -> ExportView:
+def _run_title(goal):
+    """The run's first line, without the page note the composer appends (as on the page)."""
+    first = (goal or "").split("【当前页面", 1)[0].strip().split("\n", 1)[0].strip()
+    return first[:80] or "小Pai 运行"
+
+
+def _agent_run_sheet(runs, aged_days):
+    """D425: 要我决定's run groups, one row per run, as the page lists them."""
+    columns = (
+        Column("run", "运行", 32),
+        Column("subject", "关联对象", 24),
+        Column("state", "状态", 12),
+        Column("candidates", "待确认候选", 10),
+        Column("questions", "待答问题", 10),
+        Column("note", "说明", 24),
+        Column("category", "品类", 14),
+        Column("created_at", "发起时间", 24),
+    )
+    rows = []
+    for run in runs:
+        note = (
+            "同一立项书有更新的一包"
+            if run.get("superseded_by")
+            else f"超过 {aged_days} 天未处理，不计入待决定"
+            if run.get("aged")
+            else None
+        )
+        rows.append(
+            SheetRow(
+                {
+                    "run": _run_title(run["goal"]),
+                    "subject": (run.get("subject") or {}).get("title"),
+                    "state": AGENT_RUN_STATES.get(run["status"], run["status"]),
+                    "candidates": len(run["candidates"]),
+                    "questions": len(run["questions"]),
+                    "note": note,
+                    "category": (run.get("category") or {}).get("name"),
+                    "created_at": run["created_at"],
+                },
+                # The candidates a run waits on are 小Pai's drafts until the person confirms.
+                ai_row=bool(run["candidates"]),
+            )
+        )
+    return Sheet(AGENT_RUNS_TITLE, columns, tuple(rows))
+
+
+def my_work(s, ctx, runs=None) -> ExportView:
     from pdos_next.domain.my_work import attention, project_work
     from pdos_next.domain.projects.external_wait.models import ExternalWaitVersion
     from pdos_next.domain.projects.work.models import WorkTaskVersion
@@ -392,13 +448,31 @@ def my_work(s, ctx) -> ExportView:
         ]
         columns[4:4] = [Column("due_at", "截止日期", 24)]
         sheets.append(Sheet(title, tuple(columns), tuple(rows)))
+    notes = ["注意项与本人任务取自“我的工作”页同一读取；跨品类按你当前的授权逐条过滤。"]
+    queues_listed = [*QUEUE_TITLES, *WORK_TITLES]
+    if runs is not None:
+        sheets.append(_agent_run_sheet(runs["runs"], runs["aged_days"]))
+        queues_listed.append("agent_runs")
+        notes.append(
+            "小Pai 运行取自“要我决定”同一读取，不含你已忽略的运行；候选内容须在页面里逐项确认。"
+            + (
+                f"另有 {runs['unavailable']} 个运行的资料当前不可读，未列出。"
+                if runs["unavailable"]
+                else ""
+            )
+            + (
+                f"只列出最近 {len(runs['runs'])} 个，更早的请在页面里“查看更早”。"
+                if runs.get("more")
+                else ""
+            )
+        )
     return ExportView(
         view="my_work",
         title="我的工作",
-        scope={"principal_id": str(ctx.requester_id), "queues": [*QUEUE_TITLES, *WORK_TITLES]},
+        scope={"principal_id": str(ctx.requester_id), "queues": queues_listed},
         as_of=None if as_of is None else _parse(as_of),
         sheets=tuple(sheets),
-        notes=("注意项与本人任务取自“我的工作”页同一读取；跨品类按你当前的授权逐条过滤。",),
+        notes=tuple(notes),
     )
 
 
