@@ -1,0 +1,116 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "S3",
+  "inputs_sha256": "97dae511cc8722fc2d1476df3567bff8a3a031eb424ff2c088cc241e28a5ebba",
+  "status": "completed",
+  "seconds": 40.7,
+  "clarifications": [],
+  "run_id": "b24a8a89-d2e3-4405-81c0-aa41aafda3b1",
+  "tenant_id": "cd3da32a-2d81-444a-ba1b-fd554ca5b0cf",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 30203,
+  "held_tokens": 0,
+  "answer": "QS-AT-2026-014 规定的整机出厂气密性测试压力为 150 PSI（保压 30 秒，压降不得超过 3 PSI）。",
+  "result": {
+    "assistant": {
+      "kind": "enterprise",
+      "as_of": "2026-12-08T13:17:57.833666+00:00",
+      "lookup": "cited",
+      "notice": null,
+      "sources": [
+        {
+          "url": "/api/v1/categories/cd8d2426-6d32-448d-836b-5e920e55bbaa/agent-runs/b24a8a89-d2e3-4405-81c0-aa41aafda3b1/assistant-sources/be660f6d-e359-55c4-90f3-1b8a30766561",
+          "quote": "测试压力为 150 PSI，保压 30 秒，压降不得超过 3 PSI。",
+          "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:3"
+            ],
+            "char_end": 93,
+            "line_end": 3,
+            "char_start": 58,
+            "line_start": 3
+          },
+          "object_id": "c149b530-a086-4b5c-92b4-75873093820b",
+          "source_id": "c149b530-a086-4b5c-92b4-75873093820b",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "cd8d2426-6d32-448d-836b-5e920e55bbaa",
+          "citation_id": "be660f6d-e359-55c4-90f3-1b8a30766561",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        }
+      ],
+      "version": 1,
+      "coverage": {
+        "returned": 1,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [
+        "be660f6d-e359-55c4-90f3-1b8a30766561"
+      ],
+      "matched_count": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "cited",
+  "sources": [
+    {
+      "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+      "source_type": "artifact",
+      "citation_id": "be660f6d-e359-55c4-90f3-1b8a30766561"
+    }
+  ],
+  "tools": {
+    "assistant.passage.read": {
+      "completed": 1
+    },
+    "assistant.extract": {
+      "completed": 1
+    },
+    "assistant.search": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 5
+    }
+  },
+  "wire_tools": {
+    "assistant.passage.read": {
+      "completed": 1
+    },
+    "assistant.extract": {
+      "completed": 1
+    },
+    "workspace.search": {
+      "completed": 2
+    },
+    "model": {
+      "completed": 5
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.2-steer-draft",
+    "prompt_digest": "5755ed72f9ef7c61bbee212887bc0e4b65a7ed7b9cd3b32a1b7b0462168b2e80",
+    "system_digest": "4a22465fa80eab834291dc587b723d96c315845ceabb79e2caf02b7d4601bab8",
+    "tool_definitions_digest": "5e56bb1becaf9c017ac35e66b17ebf6b5e388c9d403059babb7711ae814a57d5",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  },
+  "steer_applied": true
+}

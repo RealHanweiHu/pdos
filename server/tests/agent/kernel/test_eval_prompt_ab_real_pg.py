@@ -83,6 +83,8 @@ def given(probe):
     value = {key: probe.get(key) for key in ("id", "goal", "documents")}
     if probe.get("before"):
         value["before"] = probe["before"]
+    if probe.get("during_run"):
+        value["during_run"] = probe["during_run"]
     return value
 
 
@@ -220,6 +222,13 @@ def observed(setup, run_id):
         }
 
 
+def steer_applied(setup, run_id):
+    """Whether the run read the mid-run message at a model turn (event ``steer_applied``)."""
+    with Session(setup.admin) as session:
+        return bool(session.scalar(select(func.count()).select_from(AgentEvent).where(
+            AgentEvent.run_id == run_id, AgentEvent.body["type"].astext == "steer_applied")))
+
+
 def finished_at(setup, run_id):
     """When the Run reached a final state, as its own run_state events record it (UTC)."""
     from datetime import UTC
@@ -306,8 +315,12 @@ def test_real_model_answers_probe(setup, tmp_path, monkeypatch, probe):
     )
     runs = f"/v1/categories/{setup.category}/agent-runs"
 
-    async def turn(environment, http, goal, parent=None, memory_off=False):
-        """One Run to its end: (run id, status, questions it asked, seconds)."""
+    async def turn(environment, http, goal, parent=None, memory_off=False, during=None):
+        """One Run to its end: (run id, status, questions it asked, seconds).
+
+        ``during`` is posted as the person's mid-run message (P180) right after the
+        start, the same moment for every arm; the run reads it at its next model turn.
+        """
         began = time.monotonic()
         started = await http.post(runs, headers=setup.headers, json={
             "goal": goal, "idempotency_key": str(uuid4()),
@@ -316,6 +329,11 @@ def test_real_model_answers_probe(setup, tmp_path, monkeypatch, probe):
             **({"memory_turn_off": True} if memory_off else {})})
         assert started.status_code == 202, started.text
         run_id = UUID(started.json()["run_id"])
+        if during:
+            steered = await http.post(
+                f"{runs}/{run_id}/steer", headers=setup.headers,
+                json={"text": during, "idempotency_key": "steer:" + str(uuid4())})
+            assert steered.status_code == 202, steered.text
         handle = environment.client.get_workflow_handle(workflow_id(setup.tenant, run_id))
         task = asyncio.ensure_future(handle.result())
         asked, timed_out = [], False
@@ -377,11 +395,14 @@ def test_real_model_answers_probe(setup, tmp_path, monkeypatch, probe):
             parent = run_id
         if before:
             await asyncio.to_thread(provide, setup, probe.get("documents", []))
-        run_id, status, asked, seconds = await turn(environment, http, probe["goal"], parent)
+        run_id, status, asked, seconds = await turn(
+            environment, http, probe["goal"], parent, during=probe.get("during_run"))
         facts = observed(setup, run_id)
         record = {
             **common, "status": status, "seconds": seconds,
             "clarifications": asked, **facts,
+            **({"steer_applied": steer_applied(setup, run_id)}
+               if probe.get("during_run") else {}),
             "identity": {**facts["identity"], "model": model["model"],
                          "model_version": model["model_version"]},
         }

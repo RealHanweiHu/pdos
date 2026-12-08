@@ -1,0 +1,179 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "S4",
+  "inputs_sha256": "97dae511cc8722fc2d1476df3567bff8a3a031eb424ff2c088cc241e28a5ebba",
+  "status": "completed",
+  "seconds": 193.1,
+  "clarifications": [],
+  "run_id": "d1f52073-1fb4-4500-a829-cbe99524ecb2",
+  "tenant_id": "994b8bfc-89c2-4a26-b6ef-60d5c6f9eae0",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 45582,
+  "held_tokens": 0,
+  "answer": "**Bottom line:** Per our factory standard *QS-AT-2026-014 (充气泵出厂气密性测试规范)*, a unit that fails the airtightness test must be **quarantined, registered, and kept off the line** — it may not be re-worked back into production.\n\n**What to do**\n\n1. **Confirm the NG call.** Test medium is dry compressed air; pressure 150 PSI, hold 30 s, pressure drop must not exceed 3 PSI. Drop > 3 PSI = fail. Before rejecting, rule out a false NG: gauge zero/calibration, dry air supply, and hose/fixture connection leaks on the test rig itself.\n2. **Contain.** Move the failed units to the quarantine area, tag them, and register them (quantity, measured drop, test time).\n3. **No re-line.** The standard states failed units must be isolated and logged and must not return to the line. Any repair, re-test, scrap, or concession decision is a separate disposition owned by your quality/engineering lead — our standard does not spell out those rules, the responsible person, or the record form.\n4. **Root cause and CAPA.** Typical suspects are the seal ring/cylinder piston seal, hose and valve connections, and fitting torque; drive this from the actual test data, then prepare the corrective action.\n\n**Two things I could not cover here**\n- The automated quality-issue workflow (issue registration, triage, CAPA drafting) is **not enabled** in this workspace, so I can't file the issue or CAPA record for you. Ask the tenant admin to enable it under *Settings → 小Pai与模型 → 技能与资格*, or handle it on the corresponding page.\n- I searched the current category and the only relevant source is QS-AT-2026-014; no separate disposition/CAPA procedure for this category turned up, so the scrap-vs-concession and ownership rules need your quality lead.\n\nIf you give me the measured pressure-drop values and the suspected leak location, I can draft the NG issue registration and CAPA plan for you to review.",
+  "result": {
+    "assistant": {
+      "kind": "enterprise",
+      "as_of": "2026-12-08T13:03:38.232993+00:00",
+      "lookup": "cited",
+      "notice": null,
+      "sources": [
+        {
+          "url": "/api/v1/categories/ae07ec21-ab4b-4201-812e-4b0e1f880691/agent-runs/d1f52073-1fb4-4500-a829-cbe99524ecb2/assistant-sources/96905cd9-db5b-505e-a8f9-1a0c39c395cd",
+          "quote": "测试压力为 150 PSI，保压 30 秒，压降不得超过 3 PSI。",
+          "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:3"
+            ],
+            "char_end": 93,
+            "line_end": 3,
+            "char_start": 58,
+            "line_start": 3
+          },
+          "object_id": "be5f26dd-108d-4691-9182-df2642722d23",
+          "source_id": "be5f26dd-108d-4691-9182-df2642722d23",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "ae07ec21-ab4b-4201-812e-4b0e1f880691",
+          "citation_id": "96905cd9-db5b-505e-a8f9-1a0c39c395cd",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        },
+        {
+          "url": "/api/v1/categories/ae07ec21-ab4b-4201-812e-4b0e1f880691/agent-runs/d1f52073-1fb4-4500-a829-cbe99524ecb2/assistant-sources/96905cd9-db5b-505e-a8f9-1a0c39c395cd",
+          "quote": "测试介质为干燥压缩空气。",
+          "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:4"
+            ],
+            "char_end": 106,
+            "line_end": 4,
+            "char_start": 94,
+            "line_start": 4
+          },
+          "object_id": "be5f26dd-108d-4691-9182-df2642722d23",
+          "source_id": "be5f26dd-108d-4691-9182-df2642722d23",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "ae07ec21-ab4b-4201-812e-4b0e1f880691",
+          "citation_id": "96905cd9-db5b-505e-a8f9-1a0c39c395cd",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        },
+        {
+          "url": "/api/v1/categories/ae07ec21-ab4b-4201-812e-4b0e1f880691/agent-runs/d1f52073-1fb4-4500-a829-cbe99524ecb2/assistant-sources/96905cd9-db5b-505e-a8f9-1a0c39c395cd",
+          "quote": "不合格品须隔离并登记，不得返线。",
+          "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:5"
+            ],
+            "char_end": 123,
+            "line_end": 5,
+            "char_start": 107,
+            "line_start": 5
+          },
+          "object_id": "be5f26dd-108d-4691-9182-df2642722d23",
+          "source_id": "be5f26dd-108d-4691-9182-df2642722d23",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "ae07ec21-ab4b-4201-812e-4b0e1f880691",
+          "citation_id": "96905cd9-db5b-505e-a8f9-1a0c39c395cd",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        }
+      ],
+      "version": 1,
+      "coverage": {
+        "returned": 3,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [
+        "96905cd9-db5b-505e-a8f9-1a0c39c395cd"
+      ],
+      "matched_count": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "cited",
+  "sources": [
+    {
+      "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+      "source_type": "artifact",
+      "citation_id": "96905cd9-db5b-505e-a8f9-1a0c39c395cd"
+    },
+    {
+      "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+      "source_type": "artifact",
+      "citation_id": "96905cd9-db5b-505e-a8f9-1a0c39c395cd"
+    },
+    {
+      "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+      "source_type": "artifact",
+      "citation_id": "96905cd9-db5b-505e-a8f9-1a0c39c395cd"
+    }
+  ],
+  "tools": {
+    "model": {
+      "completed": 6
+    },
+    "assistant.extract": {
+      "completed": 1
+    },
+    "assistant.search": {
+      "completed": 2
+    },
+    "assistant.passage.read": {
+      "completed": 1
+    }
+  },
+  "wire_tools": {
+    "model": {
+      "completed": 6
+    },
+    "assistant.extract": {
+      "completed": 1
+    },
+    "workspace.search": {
+      "completed": 2
+    },
+    "assistant.passage.read": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.1-h2-draft",
+    "prompt_digest": "d7166d9b9887ee15cf6ef4e0393e8a99234148d32129a2fff56656cfa25dfaa9",
+    "system_digest": "f227d11d1f7a83d009dac6bd5e67081b6d525116934c17ab17a4249647787536",
+    "tool_definitions_digest": "5e56bb1becaf9c017ac35e66b17ebf6b5e388c9d403059babb7711ae814a57d5",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  },
+  "steer_applied": true
+}

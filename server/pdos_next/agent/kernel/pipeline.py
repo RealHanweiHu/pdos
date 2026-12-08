@@ -59,6 +59,8 @@ class BeforeModelContext:
     messages: list[dict]
     server_message: Callable[..., dict]
     steered_messages: list[dict] = field(default_factory=list)
+    # The run's prompt version, for version-bound message types (D740 ④).
+    prompt_version: str | None = None
     is_last_turn: bool = False
     is_stalled: bool = False
     daily: bool = False
@@ -191,10 +193,20 @@ def build_default_pipeline(
     def _steer_notices(ctx: BeforeModelContext) -> BeforeModelContext:
         if ctx.phase != "turn" or not ctx.steered_messages or ctx.daily:
             return ctx
+        from .prompts import capabilities
+
+        own_type = capabilities(ctx.prompt_version).during_run_message
         ctx.messages = [
             *ctx.messages,
             *(
                 ctx.server_message(
+                    "during_run_message",
+                    "requester",
+                    {"message": item["text"]},
+                    legacy="用户在处理过程中补充：" + item["text"],
+                )
+                if own_type
+                else ctx.server_message(
                     "human_answers",
                     "requester",
                     {"during_run": True, "answers": {"message": item["text"]}},

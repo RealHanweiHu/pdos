@@ -1,0 +1,212 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "S4",
+  "inputs_sha256": "97dae511cc8722fc2d1476df3567bff8a3a031eb424ff2c088cc241e28a5ebba",
+  "status": "completed",
+  "seconds": 55.6,
+  "clarifications": [],
+  "run_id": "8b74fccc-cfa9-47bb-9b14-0f09894f112c",
+  "tenant_id": "5afd4511-2b1d-412f-8996-e12464a5c1e0",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 46860,
+  "held_tokens": 0,
+  "answer": "Per our current factory spec, a pump that fails the air tightness test must be **isolated and registered, and it must not be put back on the line** — no re-work re-entry at the test station.\n\n**The rule I'm working from (充气泵出厂气密性测试规范 QS-AT-2026-014, current version):**\n- Scope: air tightness test of finished automotive inflator pumps at factory exit.\n- Acceptance: 150 PSI test pressure, 30 s hold, pressure drop must not exceed 3 PSI.\n- Test medium: dry compressed air.\n- Failed unit disposition: 隔离并登记，不得返线.\n\n**Two things to flag as a new colleague:**\n\n1. The document does not define the downstream route — who approves scrap vs. rework, whether a retest is allowed, or how far containment should reach (batch, shift, shipment). I searched the current company materials for this product line on that point and only this one current document came back; there is no separate NCR/disposition procedure I can cite. Treat those as open items for your quality lead rather than assumptions.\n\n2. The structured quality-issue workflow (registering the issue, recording containment, drafting the CAPA) is **not enabled** in this workspace, so I can't file the case for you from here. A tenant admin can turn it on under 设置 → 小Pai与模型 → 技能与资格, or you can do it by hand on the quality issue page.\n\nIf you give me the specific unit/batch and the measured pressure drop, I'll draft the isolation record and the disposition request for your approval.",
+  "result": {
+    "assistant": {
+      "kind": "enterprise",
+      "as_of": "2026-12-08T13:19:13.571029+00:00",
+      "lookup": "cited",
+      "notice": null,
+      "sources": [
+        {
+          "url": "/api/v1/categories/6d37ed6f-c8ad-4677-a803-974acdce60fe/agent-runs/8b74fccc-cfa9-47bb-9b14-0f09894f112c/assistant-sources/ac527306-bd52-5c9b-b004-9c9fe1973aa2",
+          "quote": "测试压力为 150 PSI，保压 30 秒，压降不得超过 3 PSI。",
+          "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:3"
+            ],
+            "char_end": 93,
+            "line_end": 3,
+            "char_start": 58,
+            "line_start": 3
+          },
+          "object_id": "041095df-8a1b-4326-9c4b-f2c05563c6bf",
+          "source_id": "041095df-8a1b-4326-9c4b-f2c05563c6bf",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "6d37ed6f-c8ad-4677-a803-974acdce60fe",
+          "citation_id": "ac527306-bd52-5c9b-b004-9c9fe1973aa2",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        },
+        {
+          "url": "/api/v1/categories/6d37ed6f-c8ad-4677-a803-974acdce60fe/agent-runs/8b74fccc-cfa9-47bb-9b14-0f09894f112c/assistant-sources/ac527306-bd52-5c9b-b004-9c9fe1973aa2",
+          "quote": "测试介质为干燥压缩空气。",
+          "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:4"
+            ],
+            "char_end": 106,
+            "line_end": 4,
+            "char_start": 94,
+            "line_start": 4
+          },
+          "object_id": "041095df-8a1b-4326-9c4b-f2c05563c6bf",
+          "source_id": "041095df-8a1b-4326-9c4b-f2c05563c6bf",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "6d37ed6f-c8ad-4677-a803-974acdce60fe",
+          "citation_id": "ac527306-bd52-5c9b-b004-9c9fe1973aa2",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        },
+        {
+          "url": "/api/v1/categories/6d37ed6f-c8ad-4677-a803-974acdce60fe/agent-runs/8b74fccc-cfa9-47bb-9b14-0f09894f112c/assistant-sources/ac527306-bd52-5c9b-b004-9c9fe1973aa2",
+          "quote": "不合格品须隔离并登记，不得返线。",
+          "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:5"
+            ],
+            "char_end": 123,
+            "line_end": 5,
+            "char_start": 107,
+            "line_start": 5
+          },
+          "object_id": "041095df-8a1b-4326-9c4b-f2c05563c6bf",
+          "source_id": "041095df-8a1b-4326-9c4b-f2c05563c6bf",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "6d37ed6f-c8ad-4677-a803-974acdce60fe",
+          "citation_id": "ac527306-bd52-5c9b-b004-9c9fe1973aa2",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        },
+        {
+          "url": "/api/v1/categories/6d37ed6f-c8ad-4677-a803-974acdce60fe/agent-runs/8b74fccc-cfa9-47bb-9b14-0f09894f112c/assistant-sources/ac527306-bd52-5c9b-b004-9c9fe1973aa2",
+          "quote": "适用范围：汽车充气泵整机出厂气密性测试。",
+          "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:2"
+            ],
+            "char_end": 57,
+            "line_end": 2,
+            "char_start": 37,
+            "line_start": 2
+          },
+          "object_id": "041095df-8a1b-4326-9c4b-f2c05563c6bf",
+          "source_id": "041095df-8a1b-4326-9c4b-f2c05563c6bf",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "6d37ed6f-c8ad-4677-a803-974acdce60fe",
+          "citation_id": "ac527306-bd52-5c9b-b004-9c9fe1973aa2",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        }
+      ],
+      "version": 1,
+      "coverage": {
+        "returned": 4,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [
+        "ac527306-bd52-5c9b-b004-9c9fe1973aa2"
+      ],
+      "matched_count": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "cited",
+  "sources": [
+    {
+      "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+      "source_type": "artifact",
+      "citation_id": "ac527306-bd52-5c9b-b004-9c9fe1973aa2"
+    },
+    {
+      "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+      "source_type": "artifact",
+      "citation_id": "ac527306-bd52-5c9b-b004-9c9fe1973aa2"
+    },
+    {
+      "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+      "source_type": "artifact",
+      "citation_id": "ac527306-bd52-5c9b-b004-9c9fe1973aa2"
+    },
+    {
+      "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+      "source_type": "artifact",
+      "citation_id": "ac527306-bd52-5c9b-b004-9c9fe1973aa2"
+    }
+  ],
+  "tools": {
+    "assistant.passage.read": {
+      "completed": 1
+    },
+    "assistant.search": {
+      "completed": 2
+    },
+    "assistant.extract": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 6
+    }
+  },
+  "wire_tools": {
+    "assistant.passage.read": {
+      "completed": 1
+    },
+    "workspace.search": {
+      "completed": 2
+    },
+    "assistant.extract": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 6
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.2-steer-draft",
+    "prompt_digest": "5755ed72f9ef7c61bbee212887bc0e4b65a7ed7b9cd3b32a1b7b0462168b2e80",
+    "system_digest": "4a22465fa80eab834291dc587b723d96c315845ceabb79e2caf02b7d4601bab8",
+    "tool_definitions_digest": "5e56bb1becaf9c017ac35e66b17ebf6b5e388c9d403059babb7711ae814a57d5",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  },
+  "steer_applied": true
+}

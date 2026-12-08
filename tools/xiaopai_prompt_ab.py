@@ -5,6 +5,9 @@ calling notes, the model, or simply another checkout of the code. Every arm
 answers the same probes from ``docs/evaluations/xiaopai-prompt-ab-v0/cases.json``
 with the real model, each probe in a new synthetic tenant, ``repeats`` times.
 
+A probe may carry ``during_run``: text the person adds right after the scored turn
+starts (P180, D740); the observation records whether the run read it.
+
 A probe may name earlier turns (``before``): they run first in the same Session and
 are not scored; the probe's own ``goal`` continues from the last of them. An earlier
 turn may be ``aged_days`` old: after it finishes, the runner moves its recorded times
@@ -81,6 +84,9 @@ def given(probe):
     value = {key: probe.get(key) for key in ("id", "goal", "documents")}
     if probe.get("before"):
         value["before"] = probe["before"]
+    # D740: a message the person adds while the scored turn is working (P180).
+    if probe.get("during_run"):
+        value["during_run"] = probe["during_run"]
     return value
 
 
@@ -102,6 +108,9 @@ def load_cases(path=CASES):
             for turn in before
         ):
             raise ValueError(f"Invalid earlier turn in {probe['id']}")
+        during = probe.get("during_run")
+        if during is not None and (not isinstance(during, str) or not 1 <= len(during) <= 2000):
+            raise ValueError(f"Invalid mid-run message in {probe['id']}")
         for name in [*probe.get("documents", []),
                      *(name for turn in before for name in turn.get("documents", []))]:
             if name not in cases["documents"]:

@@ -47,6 +47,9 @@ class PromptCapabilities:
     # D792 (P219): disclose compact Layer-0 facade primitives (workspace.inspect/search)
     # instead of 27 individual always-on read/search tools; legacy prompts keep False.
     facade_primitives: bool = False
+    # D740 ④ (P180): what the person adds mid-run is its own message type,
+    # ``during_run_message``, not a ``human_answers`` flagged ``during_run``.
+    during_run_message: bool = False
 
 
 _CAPABILITY_FIELDS = frozenset(PromptCapabilities.__dataclass_fields__)

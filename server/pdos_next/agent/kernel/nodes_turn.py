@@ -328,7 +328,8 @@ def model(run, state):
     turn_ctx = run.pipeline.run_before_model(BeforeModelContext(
         phase="turn", scope=scope, goal=state["goal"], state=state, loaded=loaded,
         messages=messages, server_message=run.server_message,
-        steered_messages=fresh, is_last_turn=last, is_stalled=stalled, daily=daily,
+        steered_messages=fresh, prompt_version=run.prompt.version,
+        is_last_turn=last, is_stalled=stalled, daily=daily,
     ))
     messages = turn_ctx.messages
     tools_for_call = (

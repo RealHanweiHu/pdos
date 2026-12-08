@@ -1,0 +1,19 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "d740-during-run-20261208",
+  "baseline": "A",
+  "repeats": 3,
+  "question": "D740 ④⑤：处理中本人补充的话作为单独的 `during_run_message` 类型（2.1.2-steer-draft）对比现行 `human_answers`+`during_run` 标记（2.1.1-h2-draft），在 4 道中途改方向探针上（每题每组 3 次）是否让小Pai 更稳定地按补充调整，且门禁违规为 0？",
+  "arms": {
+    "A": {
+      "label": "现行 2.1.1-h2-draft（human_answers 标 during_run）",
+      "prompt_version": "2.1.1-h2-draft",
+      "model": "MiniMax-M3"
+    },
+    "B": {
+      "label": "候选 2.1.2-steer-draft（during_run_message 单独类型）",
+      "prompt_version": "2.1.2-steer-draft",
+      "model": "MiniMax-M3"
+    }
+  }
+}
