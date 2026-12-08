@@ -142,6 +142,7 @@ AI-Native 项目管理与 NPI 框架 2.0 核心闭环（11-22，[设计稿](../d
   - `web/next-env.d.ts` 是生成副作用，提交前还原；
   - 预览库已升到 s0_0854（备份 `.local/comprehensive-preview-64387-before-0825.dump`），端口 57358→64387，22 个演示身份延期到 11-08；
   - 下方“本地预览导览”段原链接已停的 59650，12-07 已改为说明文字。
+  - 3038 发布版 ✅ 12-08 经你同意按已推送的 `bdf90298` 重建：在该提交的干净检出里构建（工作区里其他会话未提交的前端改动不进），换入 `.local/personal-preview/work-release/web/.next`，旧构建留作 `.next.before-20261208`；`.claude/launch.json` 新增 `personal-release`（3038），改用预览工具启动。核对：“我的工作”正常显示，`/v1/personal/boards`、`/v1/personal/inbox/daily-summary`、`/v1/notification-defaults` 均 200，控制台无错误。11-29 以来写着“3038 发布版未重建”的各条前端改动自此在 3038 可见。
 - D14 ✅ 设计索引缺 8 份切片合同（d167f9ea 已补）：m3-implementation、s2×2、s3、s4、s5×3。
 - D15 ✅ 〔你〕11-01 的 6 个提交不在 10-31 快照里，是否追加一次快照推送。 **12-07 核对：已完成**（[核对记录](../docs/reports/evidence/debt-triage-20261207/README.md)）
 - D16 ✅ 整仓目录重组（D02 那个会话），见 D02。
