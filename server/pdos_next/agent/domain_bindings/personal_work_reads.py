@@ -537,12 +537,10 @@ class PersonalWorkReads:
                 raise DomainError(
                     "FORBIDDEN_SCOPE", "工作区与立项就绪度诊断只在个人对话中可读。", 403
                 )
-            if payload.project_query is not None and not personal:
-                raise DomainError(
-                    "FORBIDDEN_SCOPE",
-                    "按项目名称筛选只在个人对话中可用；当前对话已绑定具体范围。",
-                    403,
-                )
+            # D900: in a bound conversation the name filter is set aside, not refused. The
+            # result is what the same call without it returns, so nothing is widened; refusing
+            # left a named-task question with no read at all.
+            query_set_aside = payload.project_query is not None and not personal
             matched_projects = None
             query_not_found = False
             if personal and payload.project_query and project_id is None:
@@ -738,6 +736,11 @@ class PersonalWorkReads:
 
             included = bool(result.pop("_private_seen", False)) and mark_private
             board_page = result.pop("_board_page", None)
+            if query_set_aside:
+                result["project_query_note"] = (
+                    "按项目名称筛选只在个人对话中可用；当前对话已绑定具体范围，"
+                    "以下是该范围内的整体结果，按事项名称查看即可。"
+                )
             if (
                 personal
                 and payload.queue == "all"
