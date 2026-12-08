@@ -11,7 +11,7 @@ import { OnboardingHint } from "./getting-started";
 import { proofClockCurrent } from "@/lib/proof-clock";
 import { CandidateReviewBody } from "@/features/xiaopai/candidate-review";
 import {
-  candidateName, confirmPackage, decisionTitle, inboxStatesPath, initialSelection, listedRun, previewPackage, runTitle, setAsideBody, statusNames,
+  candidateName, confirmPackage, decisionTitle, inboxStatesPath, initialSelection, listedRun, olderRunDecisionsPath, parseOlderRunDecisions, previewPackage, runTitle, setAsideBody, statusNames,
   type PackageFailure, type PackagePreview, type PackageResult, type RunDecision, type RunDecisionsApi, type SetAsideRun,
 } from "@/features/my-work/lib/run-decisions";
 import styles from "./run-decisions.module.css";
@@ -137,11 +137,26 @@ function RunCard({ api, item, focusEvent, asideDisabled, onAside, onOpenRun, onC
   </article>;
 }
 
-export function RunDecisions({ api, runs, setAside = [], setAsideCount, agedDays = 14, focus, truncated = false, unavailable = 0, onOpenRun, onChanged }: { api: RunDecisionsApi; runs: RunDecision[]; setAside?: SetAsideRun[]; setAsideCount?: number; agedDays?: number; focus: { runId: string; eventId: string | null } | null; truncated?: boolean; unavailable?: number; onOpenRun: (runId: string, categoryId: string) => void; onChanged: () => void }) {
+export function RunDecisions({ api, runs: firstRuns, setAside = [], setAsideCount, agedDays = 14, focus, truncated = false, unavailable = 0, onOpenRun, onChanged }: { api: RunDecisionsApi; runs: RunDecision[]; setAside?: SetAsideRun[]; setAsideCount?: number; agedDays?: number; focus: { runId: string; eventId: string | null } | null; truncated?: boolean; unavailable?: number; onOpenRun: (runId: string, categoryId: string) => void; onChanged: () => void }) {
   // D798: 忽略 writes only the person's own inbox state for the run (what 归档 in the inbox
   // writes). The run and its candidates are not touched and can still be confirmed there.
   const [busy, setBusy] = useState(false), [error, setError] = useState(""), [confirmAll, setConfirmAll] = useState(false);
+  // D426: older pages the person asked for, kept with where the next one starts.
+  const [older, setOlder] = useState<RunDecision[]>([]), [olderNext, setOlderNext] = useState<string | null | undefined>(undefined);
+  const runs = [...firstRuns, ...older.filter(item => !firstRuns.some(first => first.run_id === item.run_id))];
+  const oldest = firstRuns.length ? firstRuns[firstRuns.length - 1].created_at : null;
+  const nextBefore = olderNext === undefined ? (truncated ? oldest : null) : olderNext;
   if (!runs.length && !setAside.length) return null;
+  async function loadOlder() {
+    if (busy || !nextBefore) return;
+    setBusy(true); setError("");
+    try {
+      const page = parseOlderRunDecisions(await api<unknown>(olderRunDecisionsPath(nextBefore)));
+      setOlder(previous => [...previous, ...page.runs.filter(item => !previous.some(seen => seen.run_id === item.run_id))]);
+      setOlderNext(page.nextBefore);
+    } catch (failure) { setError(failure instanceof Error ? failure.message : "更早的待决定运行暂时读不出。"); }
+    finally { setBusy(false); }
+  }
   const listed = runs.filter(listedRun), aged = runs.filter(item => item.aged);
   const earlier = (runId: string) => runs.filter(item => item.superseded_by === runId);
   async function change(items: Pick<RunDecision, "run_id" | "reading_token" | "inbox">[], archived: boolean) {
@@ -161,7 +176,7 @@ export function RunDecisions({ api, runs, setAside = [], setAsideCount, agedDays
   const canSetAside = listed.filter(item => item.inbox);
   return <div className={styles.list} aria-label="小Pai 运行的待决定事项">
     <OnboardingHint hintKey="run_decisions" />
-    {(truncated || unavailable > 0) && <p className={styles.note} role="status">{truncated ? "只列出最近 30 个需要你决定的运行，更早的请在小Pai历史中查看。" : ""}{unavailable > 0 ? `另有 ${unavailable} 个运行的资料当前不可读，未列出。` : ""}</p>}
+    {(nextBefore || unavailable > 0) && <p className={styles.note} role="status">{nextBefore ? `已列出最近 ${runs.length} 个需要你决定的运行，还有更早的。` : ""}{unavailable > 0 ? `另有 ${unavailable} 个运行的资料当前不可读，未列出。` : ""}{nextBefore && <> <Button size="xs" variant="ghost" disabled={busy} onClick={() => void loadOlder()}>{busy ? "正在读取…" : "查看更早"}</Button></>}</p>}
     {canSetAside.length > 1 && <div className={styles.toolbar}>
       {confirmAll
         ? <><span>把这 {canSetAside.length} 包都收起？候选不会删除，仍可在各自的对话里确认；运行有新进展时会重新出现。</span><Button size="xs" disabled={busy} onClick={() => void change(canSetAside, true)}>{busy ? "正在忽略…" : `确认忽略 ${canSetAside.length} 包`}</Button><Button size="xs" variant="outline" disabled={busy} onClick={() => setConfirmAll(false)}>取消</Button></>

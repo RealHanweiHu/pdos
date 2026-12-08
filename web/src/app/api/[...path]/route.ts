@@ -524,6 +524,8 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
         : key === "cursor" && /^(?:category|project|product|proposal|task|issue|file):[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}:[a-f0-9]{16}$/.test(value))
         // D795 (P237): the status card in 小Pai's welcome asks for the person's projects with the boards.
         : pathname === "v1/personal/boards" ? key === "projects" && value === "true"
+        // D426: 要我决定 reads its next older page of runs from an exact zoned instant.
+        : pathname === "v1/personal/run-decisions" ? key === "before" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/.test(value)
         // D812 (P240): the weekly page writes its dates in the reader's own zone.
         : pathname === "v1/personal/project-cockpit/weekly" ? key === "timezone" && /^[A-Za-z_]{1,32}(?:\/[A-Za-z0-9_+-]{1,32}){0,2}$/.test(value)
         : collection && (key === "page_size" ? /^[1-9]\d*$/.test(value) && Number(value) <= 200

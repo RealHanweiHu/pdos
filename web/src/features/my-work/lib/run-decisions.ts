@@ -9,7 +9,7 @@ import { parseRunDecisions, runDecisionsPath, type RunCandidate, type RunDecisio
 import { boardsReadKey, readPersonalBoards } from "./personal-boards";
 
 export type { RunDecisionsApi, RunQuestion, RunCandidate, RunDecision, RunDecisionsPage } from "./run-decisions-read";
-export { parseRunDecisions, runDecisionsPath, runTitle, decisionTitle, decideHref, decideTarget, initialSelection, listedRun, setAsideBody, inboxStatesPath } from "./run-decisions-read";
+export { olderRunDecisionsPath, parseOlderRunDecisions, parseRunDecisions, runDecisionsPath, runTitle, decisionTitle, decideHref, decideTarget, initialSelection, listedRun, setAsideBody, inboxStatesPath } from "./run-decisions-read";
 export type { SetAsideRun } from "./run-decisions-read";
 const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
 export const candidateName = (item: RunCandidate) => candidateLabels[item.operation ?? ""] ?? "小Pai 候选";

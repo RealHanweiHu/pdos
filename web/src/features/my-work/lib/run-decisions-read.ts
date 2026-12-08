@@ -31,6 +31,8 @@ export type RunDecisionsPage = {
   version: "personal-run-decisions/v1"; principal_id: string; as_of: string; runs: RunDecision[];
   listed_runs?: number; set_aside_runs?: SetAsideRun[]; set_aside_count?: number; aged_days?: number;
   total_runs: number; candidate_count: number; question_count: number; truncated: boolean; unavailable_runs: number;
+  /** D426: where the next older page starts when this one is truncated. */
+  next_before?: string | null;
 };
 
 const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
@@ -75,6 +77,14 @@ export function parseRunDecisions(value: unknown, principalId: string): RunDecis
   return page;
 }
 export const runDecisionsPath = "v1/personal/run-decisions";
+/** D426: the next older page of runs, read from the oldest run already shown. */
+export const olderRunDecisionsPath = (before: string) => `${runDecisionsPath}?${new URLSearchParams({ before })}`;
+export function parseOlderRunDecisions(value: unknown): { runs: RunDecision[]; nextBefore: string | null } {
+  if (!record(value) || value.version !== "personal-run-decisions/v1" || !Array.isArray(value.runs) || !value.runs.every(run)
+    || typeof value.truncated !== "boolean" || !(value.next_before === undefined || value.next_before === null || timestamp(value.next_before))
+    || new Set(value.runs.map(item => (item as RunDecision).run_id)).size !== value.runs.length) throw new Error("更早的待决定运行未完整取得，请刷新。");
+  return { runs: value.runs as RunDecision[], nextBefore: value.truncated ? (value.next_before as string | null | undefined) ?? null : null };
+}
 export const runTitle = (goal: string) => goalTitle(goal, "小Pai 运行");
 /** What still asks for attention: not aged, and not an earlier package on the same proposal (D798). */
 export const listedRun = (item: Pick<RunDecision, "aged" | "superseded_by">) => !item.aged && !item.superseded_by;

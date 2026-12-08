@@ -630,6 +630,14 @@ test("要我决定 · 小Pai 运行：个人只读读取，整包确认只作为
   const h = harness();
   assert.equal((await h.send("v1/personal/run-decisions", { unscoped: true })).response.status, 200);
   assert.equal(h.calls[0].url, "http://synthetic-api.invalid/v1/personal/run-decisions");
+  // D426: an older page is read from an exact zoned instant; anything else is refused.
+  const older = harness(), before = "2026-12-07T08:30:00.123456+00:00";
+  assert.equal((await older.send("v1/personal/run-decisions", { unscoped: true, query: new URLSearchParams({ before }).toString() })).response.status, 200);
+  for (const bad of ["before=yesterday", "before=2026-12-07T08:30:00", "cursor=x"]) {
+    const refused = harness();
+    assert.equal((await refused.send("v1/personal/run-decisions", { unscoped: true, query: bad })).response.status, 422, bad);
+    assert.equal(refused.calls.length, 0);
+  }
   assert.equal((await h.send("v1/personal/project-work", { unscoped: true, query: "queue=receive&page_size=20" })).response.status, 200);
   assert.equal(h.calls[1].url, "http://synthetic-api.invalid/v1/personal/project-work?queue=receive&page_size=20");
   const body = JSON.stringify({ items: [{ event_id: issue, command: { operation: "platform.link.create" } }] });

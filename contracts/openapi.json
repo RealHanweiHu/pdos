@@ -25553,9 +25553,26 @@
     "/v1/personal/run-decisions": {
       "get": {
         "summary": "Run Decisions",
-        "description": "要我决定 · 小Pai 运行分组 (D78): one category read snapshot per category.",
+        "description": "要我决定 · 小Pai 运行分组 (D78): one category read snapshot per category.\n\nD426: `before` reads the next older page.",
         "operationId": "run_decisions_v1_personal_run_decisions_get",
         "parameters": [
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before"
+            }
+          },
           {
             "name": "authorization",
             "in": "header",

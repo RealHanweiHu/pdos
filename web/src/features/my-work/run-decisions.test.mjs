@@ -154,3 +154,19 @@ test("D798: 忽略 writes the inbox's own run state, and folded packages are lis
   assert.match(onlyAside, /已忽略（1 包）/);
   assert.doesNotMatch(onlyAside, /全部忽略/);
 });
+
+test("D426: an older page carries where the next one starts, and the list offers it", () => {
+  const item = run([candidate(1)]);
+  assert.equal(lib.olderRunDecisionsPath("2026-11-09T01:00:00+00:00"), "v1/personal/run-decisions?before=2026-11-09T01%3A00%3A00%2B00%3A00");
+  const more = lib.parseOlderRunDecisions(page([item], { truncated: true, next_before: "2026-11-09T01:00:00Z" }));
+  assert.deepEqual([more.runs.length, more.nextBefore], [1, "2026-11-09T01:00:00Z"]);
+  assert.equal(lib.parseOlderRunDecisions(page([item], { truncated: false, next_before: "2026-11-09T01:00:00Z" })).nextBefore, null);
+  for (const bad of [null, page([item], { version: "x" }), page([item], { next_before: "昨天" }), page([item, item])])
+    assert.throws(() => lib.parseOlderRunDecisions(bad), /更早的待决定运行未完整取得/);
+
+  const React = dependency("react"), { renderToStaticMarkup } = dependency("react-dom/server");
+  const { RunDecisions } = load(path.join(directory, "run-decisions.tsx"));
+  const props = { api: async () => ({}), focus: null, onOpenRun() {}, onChanged() {}, runs: [item] };
+  assert.match(renderToStaticMarkup(React.createElement(RunDecisions, { ...props, truncated: true })), /已列出最近 1 个需要你决定的运行，还有更早的。[\s\S]*查看更早/);
+  assert.doesNotMatch(renderToStaticMarkup(React.createElement(RunDecisions, props)), /查看更早/);
+});

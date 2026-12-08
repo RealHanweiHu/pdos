@@ -443,7 +443,7 @@ def _fold(groups, as_of):
     return listed
 
 
-def _category_groups(engine, scoped, category, set_aside=()):
+def _category_groups(engine, scoped, category, set_aside=(), before=None):
     """One category's runs in that category's own read snapshot."""
     groups, unavailable, truncated = [], 0, False
     try:
@@ -463,6 +463,7 @@ def _category_groups(engine, scoped, category, set_aside=()):
                         *_mine(scoped),
                         AgentRun.category_id == scoped.category_id,
                         AgentRun.id.notin_(set_aside),
+                        *((AgentRun.created_at < before,) if before is not None else ()),
                         or_(
                             AgentRun.state == "waiting_input",
                             _undecided(scoped, known_keys),
@@ -489,8 +490,11 @@ def _category_groups(engine, scoped, category, set_aside=()):
     return groups, unavailable, truncated
 
 
-def read(engine, ctx):
-    """Newest runs first; at most RUN_LIMIT runs, with `truncated` when more may exist."""
+def read(engine, ctx, before=None):
+    """Newest runs first; at most RUN_LIMIT runs, with `truncated` when more may exist.
+
+    D426: `before` reads the next older page (runs created strictly before it); a truncated
+    page says where to continue in `next_before`."""
     with _open(engine, ctx) as s:
         _personal(s, ctx)
         as_of = s.scalar(select(func.transaction_timestamp()))
@@ -513,6 +517,7 @@ def read(engine, ctx):
                     AgentRun.category_id.is_(None),
                     AgentRun.state == "waiting_input",
                     AgentRun.id.notin_(aside_ids),
+                    *((AgentRun.created_at < before,) if before is not None else ()),
                 )
                 .order_by(AgentRun.created_at.desc(), AgentRun.id.desc())
                 .limit(RUN_LIMIT + 1)
@@ -544,13 +549,16 @@ def read(engine, ctx):
                     replace(ctx, category_id=key),
                     categories[key],
                     aside_ids,
+                    before,
                 )
                 for key in ordered
             ]
             parts = [task.result() for task in tasks]
     else:
         parts = [
-            _category_groups(engine, replace(ctx, category_id=key), categories[key], aside_ids)
+            _category_groups(
+                engine, replace(ctx, category_id=key), categories[key], aside_ids, before
+            )
             for key in ordered
         ]
     for found, missing, cut in parts:
@@ -581,5 +589,6 @@ def read(engine, ctx):
         "candidate_count": sum(len(group["candidates"]) for group in groups),
         "question_count": sum(len(group["questions"]) for group in groups),
         "truncated": truncated,
+        "next_before": groups[-1]["created_at"] if truncated and groups else None,
         "unavailable_runs": unavailable,
     }

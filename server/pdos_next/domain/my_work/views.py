@@ -1,6 +1,7 @@
 """Personal cross-category projections under the caller's ordinary RR/RLS scope."""
 
 from collections import defaultdict
+from datetime import datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -621,11 +622,15 @@ def register_routes(app, engine, auth_dependency):
             )
 
     @app.get("/v1/personal/run-decisions")
-    def run_decisions(ctx: Context = auth_dependency):
-        """要我决定 · 小Pai 运行分组 (D78): one category read snapshot per category."""
+    def run_decisions(before: datetime | None = None, ctx: Context = auth_dependency):
+        """要我决定 · 小Pai 运行分组 (D78): one category read snapshot per category.
+
+        D426: `before` reads the next older page."""
         from pdos_next.domain.my_work.run_decisions import read
 
-        return read(engine, ctx)
+        if before is not None and before.utcoffset() is None:
+            raise DomainError("VALIDATION_FAILED", "翻页时间须带时区。", 422)
+        return read(engine, ctx, before=before)
 
     @app.get("/v1/personal/boards")
     def boards(projects: bool = False, ctx: Context = auth_dependency):
