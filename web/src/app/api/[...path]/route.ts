@@ -316,6 +316,8 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
   const categoryMetadata = pathname === "v1/metadata";
   const categoryHome = Boolean(categoryId) && pathname === "v1/home";
   const categoryParticipants = pathname === "v1/participants";
+  // D338: the members page reads all of the category's project teams at once.
+  const categoryProjectTeams = Boolean(categoryId) && pathname === "v1/project-teams";
   const platform = platformPaths.test(pathname);
   const standardMatch = pathname === "v1/standard-match";
   const marketImportPreview = pathname === "v1/market-imports/preview";
@@ -356,7 +358,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
   const automation = automationPaths.test(pathname);
   const factPath = capaFactPaths.test(pathname);
   const qualityFollowup = qualityFollowupPaths.test(pathname) || capaCandidatePaths.test(pathname) || factPath;
-  if (!categoryRoot && !categoryPreview && !categorySeed && !categoryMembers && !categoryMemberRevoke && !categoryMemberImpact && !categoryXiaopaiAccess && !paths.test(pathname) && !qualityChange && !qualityFollowup && !manufacturingPreparation && !manufacturingPublication && !nativePilot && !release && !externalHandoff && !releaseException && !projectWork && !knowledgeExperience && !answerKnowledge && !knowledgeReminders && !fieldFeedback && !automation && !resourceInspect && !projectPlanning && !npiFrameworks && !supplyCommitments && !exportView && !preproject && !proposalView && !proposalClaim && !agent && !modelConfiguration && !modelConnections && !providerAgreement && !mcpManagement && !agentSkill && !skillQualification && !agentBudget && !categoryKnowledge && !categoryMetadata && !categoryHome && !categoryParticipants && !standardMatch && !marketImportPreview && !categoryOriginalScan && !platform && !personalView && !knowledgeReminders && !personalWorkProducts && !workState && !memory && !enterpriseSearch && !assistantSource && !inbox && !notifications && !projectSets && !roleCatalog && !projectTeam && !projectTracking && !toolingProgress && !discussion && !scopeNotes) return Response.json({ code: "NOT_FOUND", message: "此入口不可用。" }, { status: 404 });
+  if (!categoryRoot && !categoryPreview && !categorySeed && !categoryMembers && !categoryMemberRevoke && !categoryMemberImpact && !categoryXiaopaiAccess && !paths.test(pathname) && !qualityChange && !qualityFollowup && !manufacturingPreparation && !manufacturingPublication && !nativePilot && !release && !externalHandoff && !releaseException && !projectWork && !knowledgeExperience && !answerKnowledge && !knowledgeReminders && !fieldFeedback && !automation && !resourceInspect && !projectPlanning && !npiFrameworks && !supplyCommitments && !exportView && !preproject && !proposalView && !proposalClaim && !agent && !modelConfiguration && !modelConnections && !providerAgreement && !mcpManagement && !agentSkill && !skillQualification && !agentBudget && !categoryKnowledge && !categoryMetadata && !categoryHome && !categoryParticipants && !categoryProjectTeams && !standardMatch && !marketImportPreview && !categoryOriginalScan && !platform && !personalView && !knowledgeReminders && !personalWorkProducts && !workState && !memory && !enterpriseSearch && !assistantSource && !inbox && !notifications && !projectSets && !roleCatalog && !projectTeam && !projectTracking && !toolingProgress && !discussion && !scopeNotes) return Response.json({ code: "NOT_FOUND", message: "此入口不可用。" }, { status: 404 });
   const query = new URLSearchParams();
   if (assistantSource) {
     if (request.method !== "GET") return Response.json({ code: "VALIDATION_FAILED", message: "资料片段只支持读取。" }, { status: 405, headers: { Allow: "GET" } });
@@ -614,7 +616,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
       if (key !== "status" || !["active", "withdrawn"].includes(value) || query.has(key)) return Response.json({ code: "VALIDATION_FAILED", message: "品类概览筛选条件无效。" }, { status: 422 });
       query.set(key, value);
     }
-  } else if (categoryMetadata || categoryParticipants) {
+  } else if (categoryMetadata || categoryParticipants || categoryProjectTeams) {
     const methods = categoryMetadata ? ["GET", "POST"] : ["GET"];
     if (!methods.includes(request.method)) return Response.json({ message: "此入口不支持这类请求。" }, { status: 405, headers: { Allow: methods.join(", ") } });
     if (request.nextUrl.searchParams.size) return Response.json({ message: "品类资料只按当前范围读取。" }, { status: 422 });

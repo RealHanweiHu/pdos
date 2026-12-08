@@ -12,6 +12,7 @@ from . import roles, service
 
 TEAM = "/v1/categories/{category_id}/products/{product_id}/projects/{project_id}/team"
 CATALOG = "/v1/role-catalog"
+CATEGORY_TEAMS = "/v1/categories/{category_id}/project-teams"
 
 
 def register_routes(app, engine, auth_dependency):
@@ -32,6 +33,13 @@ def register_routes(app, engine, auth_dependency):
         _query(request, set())
         with reading(ctx) as s:
             return service.view(s, ctx, product_id, project_id)
+
+    @app.get(CATEGORY_TEAMS)
+    def category_project_teams(request: Request, ctx: Context = auth_dependency):
+        """D338: the members page reads all teams of the category at once."""
+        _query(request, set())
+        with reading(ctx) as s:
+            return service.category_teams(s, ctx)
 
     @app.post(TEAM)
     def set_project_team(

@@ -1040,6 +1040,11 @@ test("品类资料维护、可分派成员与立项书筛选保留品类范围",
  assert.equal(h.calls.at(-1)?.init.body,body);
  assert.equal((await h.send("v1/participants")).response.status,200);
  assert.equal((await h.send("v1/participants",{method:"POST",body})).response.status,405);
+ // D338: the members page reads the category's project teams in one GET, nothing else.
+ assert.equal((await h.send("v1/project-teams")).response.status,200);
+ assert.ok(h.calls.at(-1)?.url.endsWith(`categories/${category}/project-teams`));
+ assert.equal((await h.send("v1/project-teams",{method:"POST",body})).response.status,405);
+ assert.equal((await h.send("v1/project-teams",{query:"limit=5"})).response.status,422);
  assert.equal((await h.send("v1/proposals",{query:"q=搜索&status=draft&page_size=50"})).response.status,200);
  assert.ok(h.calls.at(-1)?.url.includes(`categories/${category}/proposals?`));
  const before=h.calls.length;

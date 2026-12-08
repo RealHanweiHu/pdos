@@ -22,19 +22,43 @@ export function parseTeam(value: unknown, projectId: string): TeamReading {
   return value as TeamReading;
 }
 
-/** Read each visible project's team with bounded concurrency; failures are counted, not hidden. */
+/** D338: a category's teams from one read; null when that read is not available. */
+async function categoryTeams(api: MemberApi, categoryId: string, wanted: ProjectRef[]): Promise<{ teams: TeamReading[]; missing: ProjectRef[] } | null> {
+  let value: unknown;
+  try { value = await api<unknown>(`v1/categories/${categoryId}/project-teams`); } catch { return null; }
+  if (!record(value) || !Array.isArray(value.teams)) return null;
+  const found = new Map<string, unknown>();
+  for (const team of value.teams) if (record(team) && record(team.project) && typeof team.project.id === "string") found.set(team.project.id, team);
+  const teams: TeamReading[] = [], missing: ProjectRef[] = [];
+  for (const project of wanted) {
+    try { teams.push(parseTeam(found.get(project.id), project.id)); } catch { missing.push(project); }
+  }
+  return { teams, missing };
+}
+
+/**
+ * Each visible project's team: one read per category (D338), then each project the
+ * category read did not return on its own with bounded concurrency. Failures are counted,
+ * not hidden.
+ */
 export async function readTeams(api: MemberApi, projects: ProjectRef[], limit = 4): Promise<{ teams: TeamReading[]; unavailable: number }> {
-  const teams: TeamReading[] = [];
+  const teams: TeamReading[] = [], rest: ProjectRef[] = [];
+  const byCategory = new Map<string, ProjectRef[]>();
+  for (const project of projects) byCategory.set(project.categoryId, [...(byCategory.get(project.categoryId) ?? []), project]);
+  for (const [categoryId, wanted] of byCategory) {
+    const read = await categoryTeams(api, categoryId, wanted);
+    if (read) { teams.push(...read.teams); rest.push(...read.missing); } else rest.push(...wanted);
+  }
   let unavailable = 0, next = 0;
   async function worker() {
-    while (next < projects.length) {
-      const project = projects[next++];
+    while (next < rest.length) {
+      const project = rest[next++];
       try {
         teams.push(parseTeam(await api<unknown>(`v1/categories/${project.categoryId}/products/${project.productId}/projects/${project.id}/team`), project.id));
       } catch { unavailable += 1; }
     }
   }
-  await Promise.all(Array.from({ length: Math.min(limit, projects.length) }, worker));
+  await Promise.all(Array.from({ length: Math.min(limit, rest.length) }, worker));
   const order = new Map(projects.map((project, index) => [project.id, index]));
   teams.sort((a, b) => (order.get(a.project.id) ?? 0) - (order.get(b.project.id) ?? 0));
   return { teams, unavailable };

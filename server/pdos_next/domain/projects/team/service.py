@@ -735,3 +735,33 @@ def register_g0(s, ctx, project, people, decision):
         )
     s.flush()
     return [str(person) for person in people]
+
+
+CATEGORY_TEAMS_LIMIT = 200
+
+
+def category_teams(s, ctx):
+    """D338: every project team in the category the reader can open, in one read.
+
+    The same `view` per project under the reader's row security; a project the reader may
+    not open is counted, never shown as "no team"."""
+    human(s, ctx)
+    projects = list(
+        s.scalars(
+            select(Project)
+            .where(Project.tenant_id == ctx.tenant_id, Project.category_id == ctx.category_id)
+            .order_by(Project.created_at, Project.id)
+            .limit(CATEGORY_TEAMS_LIMIT + 1)
+        )
+    )
+    teams, unavailable = [], 0
+    for project in projects[:CATEGORY_TEAMS_LIMIT]:
+        try:
+            teams.append(view(s, ctx, project.product_id, project.id))
+        except DomainError:
+            unavailable += 1
+    return {
+        "teams": teams,
+        "unavailable": unavailable,
+        "truncated": len(projects) > CATEGORY_TEAMS_LIMIT,
+    }

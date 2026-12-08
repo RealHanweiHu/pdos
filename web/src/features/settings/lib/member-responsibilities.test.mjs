@@ -28,6 +28,8 @@ test("team reads are GET-only, bounded, ordered, and an unreadable team is count
   const calls = []; let inFlight = 0, peak = 0;
   const projects = Array.from({ length: 6 }, (_, index) => ({ id: `p${index}`, name: `P${index}`, categoryId: "c", productId: "m" }));
   const api = async (route, body) => {
+    // D338: this server has no category read yet; each team is read on its own.
+    if (route === "v1/categories/c/project-teams") throw new Error("404");
     calls.push([route, body]); inFlight += 1; peak = Math.max(peak, inFlight);
     await new Promise(resolve => setTimeout(resolve, 6 - calls.length));
     inFlight -= 1;
@@ -41,4 +43,19 @@ test("team reads are GET-only, bounded, ordered, and an unreadable team is count
   assert.deepEqual(result.teams.map(item => item.project.id), ["p0", "p1", "p2", "p5"]);
   assert.ok(calls.every(([route, body]) => body === undefined && route === `v1/categories/c/products/m/projects/${route.split("/projects/")[1].split("/")[0]}/team`));
   assert.throws(() => parseTeam({ project: { id: "p", name: "P" }, members: [{ principal_id: "x", name: "X", is_owner: false, roles: [{ key: "k" }] }] }, "p"));
+});
+
+test("D338: one read per category; a project it did not return is read on its own, an unreadable one counted", async () => {
+  const projects = ["p0", "p1", "p2"].map(id => ({ id, name: id, categoryId: "c", productId: "m" }));
+  const calls = [];
+  const api = async route => {
+    calls.push(route);
+    if (route === "v1/categories/c/project-teams") return { teams: [team("p0", [member("eng", "工程师", [])]), team("p2", [member("qa", "品质", [])]), { project: { id: "p9" } }], unavailable: 0, truncated: false };
+    if (route.includes("/projects/p1/")) throw new Error("403");
+    throw new Error(`unexpected ${route}`);
+  };
+  const result = await readTeams(api, projects, 2);
+  assert.deepEqual(result.teams.map(item => item.project.id), ["p0", "p1", "p2"].filter(id => id !== "p1"));
+  assert.equal(result.unavailable, 1);
+  assert.deepEqual(calls, ["v1/categories/c/project-teams", "v1/categories/c/products/m/projects/p1/team"]);
 });
