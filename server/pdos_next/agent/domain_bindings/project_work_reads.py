@@ -447,19 +447,62 @@ class ProjectWorkReads:
                 .order_by(TaskDependency.predecessor_id)
             ):
                 deps[dep.task_id].append(str(dep.predecessor_id))
-        items = [
-            {
-                "id": str(task.id),
-                "key": task.key,
-                "title": task.title,
-                "discipline": discipline,
-                "predecessor_ids": deps[task.id],
-                "forecast": {
-                    k: task.forecast[k] for k in TASK_FORECAST_KEYS if k in (task.forecast or {})
-                },
+        # D881 (P264): for the current plan, dates come from the tasks the items became, as on
+        # the task page; an item without a task, and an older plan version, keep the plan's own.
+        is_current = plan.id == project.current_plan_id
+        became, computed = {}, None
+        if is_current:
+            from pdos_next.domain.projects.work.forecast import current_forecast, dates_by_plan_key
+
+            became = dates_by_plan_key(session, ctx, project)
+            computed = current_forecast(session, ctx, project)
+        items = []
+        for task, discipline in page:
+            stored = {
+                k: task.forecast[k] for k in TASK_FORECAST_KEYS if k in (task.forecast or {})
             }
-            for task, discipline in page
-        ]
+            dates = (became.get(task.key) or {}).get("forecast")
+            if dates is not None:
+                stored.update(
+                    {
+                        k: dates[k]
+                        for k in (
+                            "earliest_start",
+                            "latest_start",
+                            "earliest_finish",
+                            "latest_finish",
+                            "critical",
+                        )
+                    }
+                )
+                stored.pop("total_float_days", None)
+            items.append(
+                {
+                    "id": str(task.id),
+                    "key": task.key,
+                    "title": task.title,
+                    "discipline": discipline,
+                    "predecessor_ids": deps[task.id],
+                    "forecast": stored,
+                    **(
+                        {"task_id": dates["task_id"], "date_basis": "task"}
+                        if dates is not None
+                        else {"date_basis": "plan"}
+                    ),
+                }
+            )
+        plan_forecast = {
+            k: plan.forecast[k] for k in PLAN_FORECAST_KEYS if k in (plan.forecast or {})
+        }
+        if computed is not None and computed["status"] != "no_tasks":
+            plan_forecast.update(
+                earliest_finish=computed["finish"]["earliest"],
+                latest_finish=computed["finish"]["latest"],
+                critical_path=sorted(
+                    key for key, value in became.items() if value["forecast"].get("critical")
+                ),
+            )
+            plan_forecast.pop("total_duration_days", None)
         return {
             "project_id": str(project.id),
             "project_revision": project.revision,
@@ -468,10 +511,8 @@ class ProjectWorkReads:
             "basis_status": "not_assessed",
             "plan_id": str(plan.id),
             "plan_revision": plan.revision,
-            "is_current": plan.id == project.current_plan_id,
-            "plan_forecast": {
-                k: plan.forecast[k] for k in PLAN_FORECAST_KEYS if k in (plan.forecast or {})
-            },
+            "is_current": is_current,
+            "plan_forecast": plan_forecast,
             "items": items,
             "has_more": len(rows) > payload.page_size,
             "next_cursor": items[-1]["id"] if len(rows) > payload.page_size else None,

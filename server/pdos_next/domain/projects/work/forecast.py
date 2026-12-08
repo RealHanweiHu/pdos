@@ -412,6 +412,7 @@ def dates_by_plan_key(s, ctx, project):
                 "latest_start": window["start"]["latest"],
                 "earliest_finish": window["finish"]["earliest"],
                 "latest_finish": window["finish"]["latest"],
+                "critical": window.get("critical"),
             }
 
         result[key] = {

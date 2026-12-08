@@ -320,3 +320,51 @@ def test_team_load_and_xiaopai_context_read_the_tasks_own_schedule(work):
         )
     [seen] = [item for item in tasks if item.task_id == str(work.task_id)]
     assert seen.plan.state == "available" and _at(seen.plan.latest_finish) == _at(after)
+
+
+def test_xiaopai_plan_read_takes_the_dates_of_the_tasks_the_items_became(work):
+    """D881 (P264): 小Pai's `work.plan.read` shows the task page's dates for the current plan."""
+    from plan_task_fixture import applied_plan
+
+    from pdos_next.agent.domain_bindings.project_work_reads import PlanReadInput, ProjectWorkReads
+    from pdos_next.core.models import Product
+
+    verify_test_target(work.setup.admin)
+    applied_plan(work)
+
+    def read():
+        with flow.scoped(work) as session:
+            project = owner.project(session, work.setup.ctx, work.setup.product, work.project_id)
+            product = session.get(Product, work.setup.product)
+            return ProjectWorkReads._read_plan(
+                None, session, work.setup.ctx, project, product, PlanReadInput(), True
+            )
+
+    first = read()
+    assert first["is_current"]
+    linked = [
+        item
+        for item in first["items"]
+        if item["date_basis"] == "task" and item["forecast"].get("latest_finish")
+    ]
+    assert linked, first["items"]
+    item = linked[0]
+    page = {row["id"]: row for row in flow.workspace(work)["tasks"]}
+    row = page[item["task_id"]]
+    assert _at(item["forecast"]["latest_finish"]) == _at(row["time_basis"]["forecast_finish"])
+    assert first["plan_forecast"]["latest_finish"] == flow.workspace(work)["schedule"][
+        "project_finish"
+    ]
+
+    # Lengthen that task: the plan read follows it.
+    work.task_id = UUID(item["task_id"])
+    schedule = dict(row["schedule"])
+    longer = (schedule.get("duration_max_minutes") or 480) + 4800
+    schedule.update(
+        duration_min_minutes=longer,
+        duration_max_minutes=longer,
+        estimate_source=schedule.get("estimate_source") or "人工估计：合成工期",
+    )
+    _edit(work, flow.task(work, row["state"]), schedule)
+    again = {entry["key"]: entry for entry in read()["items"]}[item["key"]]
+    assert _at(again["forecast"]["latest_finish"]) > _at(item["forecast"]["latest_finish"])
