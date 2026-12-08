@@ -152,7 +152,10 @@ def test_named_statement_records_a_commitment_that_is_not_stock(setup, commitmen
     assert receipt["operation"] == OP and receipt["subject_type"] == "supply_commitment"
     assert receipt["result"]["state"] == "open"
     promised = datetime.fromisoformat(PROMISED).astimezone(UTC)
-    assert at(receipt["result"]["check_at"]) == promised + timedelta(days=1)
+    from pdos_next.domain.projects.work.business_days import add_weekdays
+
+    # D315: one working day after the promise, in the recorded zone.
+    assert at(receipt["result"]["check_at"]) == add_weekdays(promised, 1, "Asia/Shanghai")
     after = counts(setup)
     assert after["supply_commitment_versions"] == before["supply_commitment_versions"] + 1
     assert after["supply_commitment_currents"] == before["supply_commitment_currents"] + 1

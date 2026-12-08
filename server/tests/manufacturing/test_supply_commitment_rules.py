@@ -1,6 +1,6 @@
 """Supplier-commitment transitions as pure rules (D47, F25); no DB, model or network."""
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -73,8 +73,13 @@ def step(snapshot, record, *, requester=OWNER, human=True, **values):
 
 
 def test_check_is_one_day_after_the_promise_and_unknown_dates_have_none():
+    from pdos_next.domain.projects.work.business_days import add_weekdays
+
     snapshot = created()
-    assert snapshot.check_at == snapshot.promised_at + timedelta(days=1)
+    # D315: one working day, in the commitment's own zone.
+    assert snapshot.check_at == add_weekdays(
+        snapshot.promised_at, 1, snapshot.original_timezone
+    )
     assert snapshot.time_basis == "human_recorded" and snapshot.responsible_id == OWNER
     undated = rules.transition(
         {**create_payload(), "record": {**create_payload()["record"], "promised_at": None}},
@@ -145,3 +150,17 @@ def test_closed_commitments_reopen_explicitly_before_any_change():
 def test_malformed_declarations_are_refused(payload):
     with pytest.raises(ValidationError):
         Payload.model_validate(payload)
+
+
+def test_d315_check_is_one_working_day_after_the_promise_in_its_own_zone():
+    from datetime import UTC, datetime
+
+    from pdos_next.domain.manufacturing.supply_commitments.rules import check_at
+
+    friday = datetime(2026, 12, 4, 7, 0, tzinfo=UTC)  # Friday 15:00 in Shanghai
+    assert check_at(friday, "Asia/Shanghai") == datetime(2026, 12, 7, 7, 0, tzinfo=UTC)
+    tuesday = datetime(2026, 12, 8, 1, 0, tzinfo=UTC)
+    assert check_at(tuesday, "Asia/Shanghai") == datetime(2026, 12, 9, 1, 0, tzinfo=UTC)
+    assert check_at(friday, None) == check_at(friday, "Asia/Shanghai")
+    assert check_at(friday, "Not/AZone") == check_at(friday, "Asia/Shanghai")
+    assert check_at(None, "Asia/Shanghai") is None

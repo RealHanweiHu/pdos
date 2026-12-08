@@ -1,21 +1,27 @@
 """Finite supplier-commitment transitions; no stock, arrival, reservation or approval."""
 
-from datetime import timedelta
-
+from pdos_next.domain.projects.work.business_days import DEFAULT_TIMEZONE, add_weekdays
 from pdos_next.domain.projects.work.rules import require
 
 from .schemas import Closure, Payload, Snapshot
 
-CHECK_DELAY = timedelta(days=1)
+CHECK_WORKDAYS = 1
 
 
 def semantic(payload):
     return payload.model_dump(mode="json")
 
 
-def check_at(promised_at):
-    """F25: one day after the promised date; an unknown date has no check."""
-    return promised_at + CHECK_DELAY if promised_at is not None else None
+def check_at(promised_at, timezone=None):
+    """F25 / D315: one working day after the promised date, in the commitment's own zone
+    (Monday to Friday until the tenant calendar is connected, like every follow-up rule);
+    an unknown date has no check. Earlier records keep the check they were saved with."""
+    if promised_at is None:
+        return None
+    try:
+        return add_weekdays(promised_at, CHECK_WORKDAYS, timezone or DEFAULT_TIMEZONE)
+    except ValueError:
+        return add_weekdays(promised_at, CHECK_WORKDAYS, DEFAULT_TIMEZONE)
 
 
 def transition(
@@ -66,7 +72,7 @@ def transition(
             quantity=r.quantity,
             unit=r.unit,
             promised_at=r.promised_at,
-            check_at=check_at(r.promised_at),
+            check_at=check_at(r.promised_at, r.original_timezone),
             original_timezone=r.original_timezone,
             text=r.text,
             responsible_id=requester_id,
@@ -106,7 +112,7 @@ def transition(
             quantity=r.quantity,
             unit=r.unit,
             promised_at=r.promised_at,
-            check_at=check_at(r.promised_at),
+            check_at=check_at(r.promised_at, r.original_timezone),
             original_timezone=r.original_timezone,
             text=r.text,
         )

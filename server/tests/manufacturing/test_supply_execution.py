@@ -307,7 +307,8 @@ def test_capture_cannot_move_a_fixed_build_to_another_granted_product(setup, sup
 def test_snapshot_uses_one_common_confirmation_and_one_atomic_receipt(setup, supply_work):
     capture = captured(setup, supply_work)
     command = snapshot_command(setup, supply_work, capture)
-    assert post(setup, command).json()["code"] == "CONFIRMATION_REQUIRED"
+    # P241: the person's own direct save would confirm in one step; this test follows the
+    # shown preview.
     receipt, prepared = accepted(setup, command)
     assert receipt["subject_type"] == "supply_snapshot" and receipt["subject_revision"] == 1
     assert post(setup, prepared).json()["id"] == receipt["id"]
@@ -384,6 +385,13 @@ def test_capture_has_no_material_deadline_but_confirmation_still_expires(setup, 
     assert reviewed.status_code == 200, reviewed.text
     prepared = reviewed.json()["command"]
     advanced = now() + timedelta(minutes=31)
+    # P241 keeps a T1 preview for 24 hours, longer than a sign-in stays idle, so the proof
+    # is expired in place; the capture itself still has no deadline.
+    with Session(setup.admin) as s, s.begin():
+        proof = s.scalar(select(Confirmation).where(
+            Confirmation.token_hash == digest(prepared["payload"]["confirmation_token"])
+        ))
+        proof.expires_at = advanced - timedelta(seconds=1)
     with using_clock(lambda: advanced):
         replay = captured(setup, supply_work, payload=payload)
         assert replay["capture"]["id"] == capture["capture"]["id"]
