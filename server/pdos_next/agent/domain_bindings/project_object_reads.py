@@ -209,6 +209,11 @@ def _query(scope, payload, name, *, private):
                 & (pointer.issue_revision == model.revision)
             ),
         )
+        if selector is None:
+            # D882: a merged issue lives on in the issue it was merged into; the page's issue
+            # list leaves it out, so the list read does too. Read by id it is still returned,
+            # with `merged_into` saying where it went.
+            query = query.where(model.issue_snapshot["merged_into"].astext.is_(None))
     if model is VerificationRunVersion:
         pointer = VerificationRunCurrent
         query = query.join(
@@ -342,6 +347,22 @@ class ProjectObjectReads:
             if selector is not None and not rows:
                 raise DomainError("FORBIDDEN_SCOPE", "对象不在本次运行的可读出站范围。", 403)
             items = [_view(row) for row in rows[: payload.page_size]]
+            if name == "quality.issue.read" and items:
+                # One key of the snapshot, never the snapshot itself.
+                shown = [row.id for row in rows[: payload.page_size]]
+                merged = dict(
+                    session.execute(
+                        select(
+                            QualityIssueVersion.id,
+                            QualityIssueVersion.issue_snapshot["merged_into"].astext,
+                        ).where(
+                            QualityIssueVersion.tenant_id == scope.tenant_id,
+                            QualityIssueVersion.id.in_(shown),
+                        )
+                    ).all()
+                )
+                for row, item in zip(rows, items, strict=False):
+                    item["merged_into"] = merged.get(row.id)
             self.store.authority(session, scope)
             check_run_binding(session.get(AgentRun, scope.run_id), scope, for_write=False)
             return {

@@ -49,7 +49,6 @@ function localInstant(value: string | undefined) { return value && /^\d{4}-\d{2}
 // D799: every date and time on this page goes through the shared formatter (viewer's zone).
 const dayLabel = (value: string | null | undefined, withYear = false) => value ? formatDay(value, { form: withYear ? "long" : "short", empty: value.slice(0, 10) }) : "";
 const shortTime = (value: string) => formatMoment(value, { empty: value });
-// A date is overdue once its whole day has passed and the work is still open.
 // P253: a task's due date is entered as a calendar day and stored as 18:00 that day, local time.
 // D894: a task's due day is read and set in the task clock's zone (Asia/Shanghai, D443),
 // never the browser's own; Shanghai keeps +08:00 all year.
@@ -69,7 +68,11 @@ function draftSchedule(d: WorkDraft): WorkSchedule | null {
   return Object.keys(value).length ? value : null;
 }
 const sameSchedule = (left: WorkSchedule | null | undefined, right: WorkSchedule | null | undefined) => { const norm = (v?: WorkSchedule | null) => JSON.stringify(Object.fromEntries(Object.entries(v ?? {}).sort(([a], [b]) => a.localeCompare(b)))); return norm(left) === norm(right); };
-const overdue = (value: string | null | undefined, state: string) => { if (!value || ["completed", "cancelled"].includes(state)) return false; const at = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T23:59:59`).getTime() : Date.parse(value); return Number.isFinite(at) && at < Date.now(); };
+// D879: the server's overdue rule (`effective_due.OVERDUE_STATES`): a task assigned, accepted or
+// in progress whose own due instant has passed. A proposed or handed-in task, a plan item and a
+// G0 arranged day are not overdue, as on 我的工作 and for 小Pai.
+const OVERDUE_STATES = ["assigned", "accepted", "in_progress"];
+const overdue = (value: string | null | undefined, state: string) => { if (!value || !OVERDUE_STATES.includes(state) || !value.includes("T")) return false; const at = Date.parse(value); return Number.isFinite(at) && at < Date.now(); };
 const resultWords: Record<string, string> = { present: "已提供", partial: "部分提供", missing: "尚缺" };
 const checkWords: Record<string, string> = { accepted: "验收通过", rejected: "不满足", unknown: "待核实" };
 type SidePanel = "changes" | "updates";

@@ -237,6 +237,14 @@ def build(version, issue, product, locks, evidence, category_id, shared=False):
     return value
 
 
+def shared_with_category(issue_visibility, project_visibility, product_visibility):
+    """P263 shares a closed issue's lesson with the category by default; D887: only when the
+    issue itself, its project and its model are all category-visible. A private issue, or one
+    kept to named people (``audience``), stays private: the default must not widen who reads it.
+    """
+    return issue_visibility == project_visibility == product_visibility == "category"
+
+
 def prefill(session, row):
     """The candidate for one lesson item, or None when its issue is no longer readable."""
     from pdos_next.schemas.quality_issues.contracts import Issue
@@ -254,8 +262,8 @@ def prefill(session, row):
 
     project_visibility = session.scalar(
         select(Project.visibility).where(Project.id == version.project_id))
-    shared = (project_visibility == "category"
-              and getattr(product, "visibility", "category") == "category")
+    shared = shared_with_category(
+        version.visibility, project_visibility, getattr(product, "visibility", "category"))
     return build(version, issue, product, locks, _evidence(session, version.issue_snapshot),
                  row.category_id, shared)
 

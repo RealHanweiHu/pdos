@@ -5,6 +5,7 @@ from uuid import NAMESPACE_URL, UUID, uuid5
 
 from pydantic import ValidationError
 from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 
 from pdos_next.agent.kernel.bindings import DomainBinding, WriteSource, execution_key
 from pdos_next.agent.kernel.tool_arguments import tool_arguments
@@ -128,9 +129,13 @@ class DomainCommands:
 
         from .domain_candidates import _admitted_artifact_reads
 
+        # D893: these position fills are best effort inside the command's transaction. Each
+        # read runs in a savepoint so a database error cannot abort the command; only the
+        # expected refusals are absorbed, anything else is a defect and is raised.
         try:
-            admitted = _admitted_artifact_reads(session, run)
-        except Exception:
+            with session.begin_nested():
+                admitted = _admitted_artifact_reads(session, run)
+        except SQLAlchemyError:
             return payload
         if not admitted:
             return payload
@@ -157,9 +162,11 @@ class DomainCommands:
                     continue
                 if key not in cache:
                     try:
-                        row = source_for(session, ctx, run.product_id, UUID(str(raw_id)), rev)
+                        artifact_id = UUID(str(raw_id))
+                        with session.begin_nested():
+                            row = source_for(session, ctx, run.product_id, artifact_id, rev)
                         cache[key] = row.content if row and row.content else None
-                    except Exception:
+                    except (ValueError, DomainError, SQLAlchemyError):
                         cache[key] = None
                 content = cache[key]
                 if not content:
@@ -211,9 +218,9 @@ class DomainCommands:
                 continue
             try:
                 vid = UUID(str(raw_id))
-                row = session.get(WorkTaskVersion, vid)
-            except Exception:
-                row = None
+            except ValueError:  # D893: only a malformed id is expected here
+                continue
+            row = session.get(WorkTaskVersion, vid)
             if (
                 row is not None
                 and row.tenant_id == run.tenant_id

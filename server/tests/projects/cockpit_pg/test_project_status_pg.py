@@ -10,6 +10,7 @@ from g0_fixture import create_g0_project
 
 from pdos_next.core.database import tenant_session
 from pdos_next.core.service import Context, require_access
+from pdos_next.domain import figures
 from pdos_next.domain.projects.cockpit.status import status
 from pdos_next.domain.projects.work import owner as work_owner
 
@@ -62,6 +63,15 @@ def test_status_read_matches_the_overview_page_and_cockpit_row(setup):
     view = read_overview(setup, created.product_id, created.project_id, setup.human)
     row = row_for(read_cockpit(setup, setup.human), created.project_id)
     result = read_status(setup, created.product_id, created.project_id, setup.human)
+
+    # The business-figure registry: every registered figure of the project scene agrees.
+    read = figures.agree("project", {
+        "page.project_overview": view,
+        "page.project_cockpit": row,
+        "xiaopai.project_status": result,
+    })
+    assert read["project.open_issues"]["page.project_cockpit"] == 1
+    assert read["project.open_risks"]["xiaopai.project_status"] >= 1
 
     assert result["project_id"] == str(created.project_id)
     assert result["project_revision"] == view["project"]["revision"]

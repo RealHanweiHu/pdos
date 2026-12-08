@@ -1,10 +1,11 @@
 """Structural read authorization and restoration, without a model or database."""
 
+import re
 from contextlib import contextmanager
 from dataclasses import asdict, replace
 from datetime import UTC, datetime
 from types import SimpleNamespace as NS
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import pytest
 from pydantic import ValidationError
@@ -115,6 +116,25 @@ def test_registered_and_bootstrap_ports_include_revalidation():
         assert name not in {d["name"] for d in registry.definitions("extract")}
 
 
+def selects_body(sql, body):
+    """The body column itself is in the SQL; a `->>` lookup of one key (D882 merged_into) is not."""
+    sql = re.sub(r"%\(\w+\)s", "?", sql)
+    if not body.endswith("snapshot"):
+        return body in sql
+    return re.search(rf"\b{body}\b(?!\s*->>)", sql) is not None
+
+
+def test_issue_list_leaves_merged_issues_out_but_a_read_by_id_keeps_them(port):
+    """D882: the page's issue list leaves a merged issue out; 小Pai's list read does too."""
+    listed, _ = module._query(port.scope, module.IssueInput(), "quality.issue.read", private=False)
+    one, _ = module._query(
+        port.scope, module.IssueInput(issue_id=uuid4()), "quality.issue.read", private=False
+    )
+    sql = str(listed.compile(dialect=postgresql.dialect()))
+    assert "issue_snapshot ->>" in sql and not selects_body(sql, "issue_snapshot")
+    assert "issue_snapshot" not in str(one.compile(dialect=postgresql.dialect()))
+
+
 @pytest.mark.parametrize(
     "name",
     [name for name, schema in module.SCHEMAS.items() if issubclass(schema, module.PageInput)],
@@ -134,7 +154,7 @@ def test_sql_restricts_scope_and_never_selects_bodies(port, name):
         "execution_plan",
         "reason,",
     ):
-        assert body not in sql
+        assert not selects_body(sql, body)
     if name in {"quality.issue.read", "test.run.read"}:
         assert "JOIN" in sql and "_revision =" in sql
 

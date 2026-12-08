@@ -1,6 +1,7 @@
 """Five actual RLS reads and common read ledger; no provider invocation."""
 
 # ruff: noqa: F811 -- imported pytest fixture dependencies are intentional.
+import re
 from dataclasses import replace
 from datetime import timedelta
 from types import SimpleNamespace
@@ -22,14 +23,13 @@ from quality.execution.fixtures import (  # noqa: F401
 from sqlalchemy import event, func, select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.bindings import execution_key
-from pdos_next.agent.session.model_binding import ModelBinding
 from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
-from pdos_next.agent.kernel.disclosure import disclosure
 from pdos_next.agent.domain_bindings.host import BoundHost
-from pdos_next.agent.session.models import AgentToolCall
 from pdos_next.agent.governance.policy import egress
-from pdos_next.agent.kernel.bindings import ReadSource
+from pdos_next.agent.kernel.bindings import ReadSource, execution_key
+from pdos_next.agent.kernel.disclosure import disclosure
+from pdos_next.agent.session.model_binding import ModelBinding
+from pdos_next.agent.session.models import AgentToolCall
 from pdos_next.core.models import Audit, Grant, Outbox, Receipt, RequestKey, now
 from pdos_next.core.service import digest
 from pdos_next.domain.builds.execution.models import BuildLot, SampleUnit
@@ -175,7 +175,11 @@ def test_five_registered_reads_current_pointers_replay_and_revoked_access(qualit
         readers["quality.issue.read"].invoke()
     finally:
         event.remove(work.setup.engine, "before_cursor_execute", capture)
-    assert statements and all("issue_snapshot" not in sql for sql in statements)
+    # D882 reads one key (`->> merged_into`) of the snapshot; the snapshot itself never.
+    assert statements and all(
+        re.search(r"\bissue_snapshot\b(?!\s*->>)", re.sub(r"%\(\w+\)s", "?", sql)) is None
+        for sql in statements
+    )
 
     # The current Issue advances; an old settled read cannot replay an old revision.
     triage(work, first)
@@ -237,3 +241,27 @@ def test_internal_metadata_cannot_leave_provider_with_public_only_agreement(setu
         )
     assert denied.value.detail["reason_key"] == "provider_agreement_category"
     assert client.calls == 0
+
+
+def test_a_merged_issue_is_left_out_of_the_list_and_marked_when_read_by_id(quality_work):
+    """D882: as on the page's issue list, a merged issue is not listed; by id it says where."""
+    from projects.test_project_first_plan import accepted
+    from quality.execution.fixtures import command
+
+    work = quality_work
+    publish_policy(work)
+    first, _ = create_issue(work, 0)
+    second, _ = create_issue(work, 1)
+    target, original = first["result"]["issue_id"], second["result"]["issue_id"]
+    merge = command(work, "quality.issue.merge", {
+        "issue_id": target,
+        "expected_issue_revision": 1,
+        "sources": [{"id": original, "revision": 1}],
+        "reason": "Synthetic human-reviewed common scope",
+    })
+    accepted(work.quality, merge)
+    listed = reader(work, "quality.issue.read", {}).invoke()
+    assert [item["id"] for item in listed["items"]] == [target]
+    assert listed["items"][0]["merged_into"] is None
+    [one] = reader(work, "quality.issue.read", {"issue_id": original}).invoke()["items"]
+    assert one["id"] == original and one["merged_into"] == target

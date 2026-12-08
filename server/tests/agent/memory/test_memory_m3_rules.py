@@ -471,6 +471,18 @@ def test_prefill_is_shared_with_the_category_when_its_project_is():
     assert build.__defaults__ == (False,)
 
 
+def test_prefill_is_not_shared_wider_than_the_issue_itself():
+    """D887: a private or named-people issue keeps its lesson private by default."""
+    from pdos_next.agent.memory.lessons import shared_with_category
+
+    assert shared_with_category("category", "category", "category") is True
+    for issue in ("private", "audience"):
+        assert shared_with_category(issue, "category", "category") is False
+    assert shared_with_category("category", "private", "category") is False
+    assert shared_with_category("category", "category", "private") is False
+    assert shared_with_category("category", None, "category") is False
+
+
 def test_prefill_without_a_person_uploaded_original_cannot_be_confirmed():
     issue, snapshot = closed_issue(uuid4())
     evidence = [{"id": str(uuid4()), "revision": 1, "positions": ["p"], "title": "小Pai 摘要",

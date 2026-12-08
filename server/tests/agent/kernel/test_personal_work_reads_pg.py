@@ -12,6 +12,7 @@ from projects.work_pg.test_workflow import (
     original_security_work,  # noqa: F401
     work,  # noqa: F401
 )
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from pdos_next.agent.domain_bindings import personal_work_reads as module
@@ -247,6 +248,13 @@ def test_personal_work_read_aggregates_tasks_attention_and_isolates_peers(work):
     assert peer_all["buckets"]["decide"]["items"][0]["source"]["id"] == prop_id
     assert peer_all["private_items_excluded"] is False
 
+    # D891: a single queue read names the people as the page does, not as empty names.
+    queue = peer_port.call(peer_scope, {"queue": "tasks"})
+    with Session(work.setup.admin) as s:
+        peer_name = s.scalar(select(Principal.name).where(Principal.id == work.setup.peer))
+    assert peer_name and queue["items"]
+    assert {item["assignee"]["name"] for item in queue["items"]} == {peer_name}
+
     # Human sees only own queues (verify t3), never peer's tasks or G0 reviews.
     human_scope, human_port = _open_run(work, requester_id=work.setup.human)
     human_all = human_port.call(human_scope, {})
@@ -268,6 +276,18 @@ def test_personal_work_read_aggregates_tasks_attention_and_isolates_peers(work):
         key: value for key, value in page["counts"].items() if key != "reminder"
     }
     assert set(human_all["overview"]["counts"]) == {"decide", "do", "wait", "late"}
+    # The business-figure registry: every registered figure of the 我的工作 scene agrees.
+    from pdos_next.domain import figures
+
+    # GET /v1/personal/boards itself: the counts above plus each queue's own page and total.
+    sources = boards.read(
+        work.setup.engine,
+        Context(work.setup.tenant, work.setup.human, work.setup.human),
+        include_sources=True,
+    )
+    read = figures.agree("my_work", {"page.my_work": sources, "xiaopai.personal_work": human_all})
+    assert read["my_work.do"]["page.my_work"] == 1
+    assert read["my_work.queue.verify"]["xiaopai.personal_work"] == 1
     assert human_all["overview"]["kinds"] == page["kinds"]
     assert page["kinds"]["verify"] == 1 and "received" not in page["kinds"]
     assert page["counts"]["do"] == 1 and page["counts"]["wait"] == 0

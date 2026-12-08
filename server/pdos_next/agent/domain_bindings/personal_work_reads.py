@@ -390,7 +390,10 @@ def _read_project_work(
         anchor = session.execute(base.where(identity == anchor_id)).mappings().first()
         if anchor is None:
             raise DomainError("FORBIDDEN_SCOPE", "分页位置已不属于当前可读队列，请刷新。", 403)
-        personal_project_work._entry(anchor, ctx, queue, as_of)
+        personal_project_work._entry(
+            anchor, ctx, queue, as_of,
+            names=personal_project_work._principal_names(session, ctx, [anchor], queue),
+        )
         total = session.scalar(select(func.count()).select_from(base.subquery()))
         anchor_created = anchor["task_created_at"]
         query = query.where(
@@ -406,7 +409,9 @@ def _read_project_work(
     )
     if cursor is None:
         total = rows[0]["total_records"] if rows else 0
-    entries = [personal_project_work._entry(row, ctx, queue, as_of) for row in rows]
+    # D891: the page's names (assignee, recipient), so 小Pai does not report them empty.
+    names = personal_project_work._principal_names(session, ctx, rows, queue)
+    entries = [personal_project_work._entry(row, ctx, queue, as_of, names=names) for row in rows]
     visible = entries[:page_size]
     has_more = len(entries) > page_size
     return {

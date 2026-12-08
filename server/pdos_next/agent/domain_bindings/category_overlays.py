@@ -175,30 +175,34 @@ def _fetch_verified_category_scope_notes(
         cat_uuid = category_id if isinstance(category_id, UUID) else UUID(str(category_id))
     except (TypeError, ValueError):
         return ()
+    from sqlalchemy import select
+    from sqlalchemy.exc import SQLAlchemyError
+
+    from pdos_next.domain.knowledge.scope_notes.models import ScopeNote, ScopeNoteVersion
+
+    # D893: a best-effort read inside the caller's transaction. The savepoint keeps a database
+    # error from aborting that transaction; any other error is a defect and is raised.
     try:
-        from sqlalchemy import select
-
-        from pdos_next.domain.knowledge.scope_notes.models import ScopeNote, ScopeNoteVersion
-
-        rows = session.execute(
-            select(ScopeNote.id, ScopeNoteVersion.revision, ScopeNoteVersion.statement)
-            .join(
-                ScopeNoteVersion,
-                (ScopeNoteVersion.tenant_id == ScopeNote.tenant_id)
-                & (ScopeNoteVersion.note_id == ScopeNote.id)
-                & (ScopeNoteVersion.revision == ScopeNote.current_revision),
-            )
-            .where(
-                ScopeNote.tenant_id == tenant_id,
-                ScopeNote.anchor_kind == "category",
-                ScopeNote.anchor_id == cat_uuid,
-                ScopeNote.status == "active",
-                ScopeNoteVersion.epistemic_state == "verified",
-            )
-            .order_by(ScopeNote.id.asc())
-            .limit(20)
-        ).all()
-    except Exception:
+        with session.begin_nested():
+            rows = session.execute(
+                select(ScopeNote.id, ScopeNoteVersion.revision, ScopeNoteVersion.statement)
+                .join(
+                    ScopeNoteVersion,
+                    (ScopeNoteVersion.tenant_id == ScopeNote.tenant_id)
+                    & (ScopeNoteVersion.note_id == ScopeNote.id)
+                    & (ScopeNoteVersion.revision == ScopeNote.current_revision),
+                )
+                .where(
+                    ScopeNote.tenant_id == tenant_id,
+                    ScopeNote.anchor_kind == "category",
+                    ScopeNote.anchor_id == cat_uuid,
+                    ScopeNote.status == "active",
+                    ScopeNoteVersion.epistemic_state == "verified",
+                )
+                .order_by(ScopeNote.id.asc())
+                .limit(20)
+            ).all()
+    except SQLAlchemyError:
         return ()
     return tuple(
         {
