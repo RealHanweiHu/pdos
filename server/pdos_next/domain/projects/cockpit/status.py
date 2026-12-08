@@ -18,7 +18,8 @@ ISSUE_LIMIT = 20
 # The first real-model ask (2026-11-29) read this, then went on to read commitments,
 # tasks, the plan and the specification for a question this result already answered.
 GUIDANCE = (
-    "阶段、健康度及依据、逾期任务、下一节点与延期天数、概念成本、未关问题都已在本结果内。"
+    "阶段、健康度及依据、逾期任务、下一节点与延期天数、概念成本、未关问题、未关风险都已在本结果内。"
+    "未关问题只含问题与质量问题，风险另列在未关风险里，与概览页一致。"
     "只问这些时直接据此回答，不必再读计划、任务、规格或产品基线。"
     "值为空或状态为未知，表示尚未登记或无法比较，如实说明，不代表读取失败。"
 )
@@ -44,7 +45,8 @@ def _open_issues(s, ctx, project_id, people, *, include_private):
         # RLS lets the requester read their own private issues. A run that is not bound
         # to private project context must not carry them out.
         query = query.where(QualityIssueVersion.visibility != "private")
-    issues = tracking.open_issue_summaries(s, ctx, project_id, people)
+    # D876: the overview's 未关问题 counts issues and quality issues; risks are their own block.
+    issues = tracking.open_issue_summaries(s, ctx, project_id, people, types=("issue",))
     for row in s.scalars(query):
         snapshot = row.issue_snapshot or {}
         issues.append(
@@ -67,6 +69,18 @@ def _open_issues(s, ctx, project_id, people, *, include_private):
         "total": len(issues),
         "items": issues[:ISSUE_LIMIT],
         "truncated": len(issues) > ISSUE_LIMIT,
+    }
+
+
+def _open_risks(s, ctx, project_id, people):
+    """The overview's risk block: open risk-type items of the one issue list (P258)."""
+    risks = tracking.open_issue_summaries(s, ctx, project_id, people, types=("risk",))
+    risks.sort(key=rules.issue_key)
+    return {
+        "available": True,
+        "total": len(risks),
+        "items": risks[:ISSUE_LIMIT],
+        "truncated": len(risks) > ISSUE_LIMIT,
     }
 
 
@@ -106,6 +120,7 @@ def status(s, ctx, product, project, *, include_private=False):
         "open_issues": _section(
             lambda: _open_issues(s, ctx, project.id, people, include_private=include_private)
         ),
+        "open_risks": _section(lambda: _open_risks(s, ctx, project.id, people)),
         "same_source_as": "project_overview",
         "guidance": GUIDANCE,
     }

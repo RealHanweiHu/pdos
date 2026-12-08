@@ -81,17 +81,20 @@ def usage_from(body):
 
 
 def _proxy_transport(proxy):
-    import httpx
+    from pdos_next.core.egress_address import PublicHTTPTransport
 
-    return httpx.HTTPTransport(retries=0, proxy=proxy)
+    # D884: the proxy resolves; the provider host's answer is still checked.
+    return PublicHTTPTransport(retries=0, proxy=proxy, pin=False)
 
 
 class OpenAIEmbeddingClient:
     def __init__(self, *, transport=None, egress_for=None, proxy_transport=_proxy_transport):
         import httpx
 
+        from pdos_next.core.egress_address import PublicHTTPTransport
+
         self.http = httpx.Client(
-            transport=transport or httpx.HTTPTransport(retries=0),
+            transport=transport or PublicHTTPTransport(retries=0),
             trust_env=False,
             follow_redirects=False,
         )

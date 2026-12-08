@@ -21,6 +21,7 @@ import httpx
 
 from pdos_next.agent.kernel.daily_reply import SCHEMA as DAILY_TEXT
 from pdos_next.agent.kernel.types import UNPARSED_ARGUMENTS, ModelTurn, ToolCall
+from pdos_next.core.egress_address import PublicHTTPTransport
 from pdos_next.errors import DomainError
 from pdos_next.providers.agent_wire import (
     ASK_TOOL,
@@ -775,13 +776,14 @@ class StreamAccumulator:
 
 
 def _proxy_transport(proxy):
-    return httpx.HTTPTransport(retries=0, proxy=proxy)
+    # D884: the proxy resolves; the provider host's answer is still checked.
+    return PublicHTTPTransport(retries=0, proxy=proxy, pin=False)
 
 
 class AgentProviderClient:
     def __init__(self, transport=None, *, egress_for=None, proxy_transport=_proxy_transport):
         self.client = httpx.Client(
-            transport=transport or httpx.HTTPTransport(retries=0),
+            transport=transport or PublicHTTPTransport(retries=0),
             trust_env=False,
             follow_redirects=False,
         )

@@ -12,7 +12,7 @@ from typing import Literal
 from uuid import UUID
 
 from pydantic import Field
-from sqlalchemy import and_, select
+from sqlalchemy import and_, case, func, select
 
 from pdos_next.agent.enterprise_search.assistant_sources import human_snapshot
 from pdos_next.agent.kernel.tool_arguments import tool_arguments
@@ -118,11 +118,35 @@ TASK_FORECAST_KEYS = (
 )
 
 
+def _blocked_tasks(session, ctx, product_id, project_id, rows, allow_private):
+    """D878: the work page's blocked rule (`views._blocked`), limited to waits this run may read."""
+    from pdos_next.domain.projects.work.views import _blocked
+
+    found = _blocked(session, ctx, product_id, project_id, rows)
+    if not found or allow_private:
+        return found
+    readable = set(
+        session.scalars(
+            select(ExternalWaitCurrent.wait_id).where(
+                ExternalWaitCurrent.tenant_id == ctx.tenant_id,
+                ExternalWaitCurrent.project_id == project_id,
+                ExternalWaitCurrent.wait_id.in_([UUID(item["wait_id"]) for item in found.values()]),
+                _visible(ExternalWaitCurrent, False),
+            )
+        )
+    )
+    return {
+        task_id: wait
+        for task_id, wait in found.items()
+        if UUID(wait["wait_id"]) in readable
+    }
+
+
 def _same(left, right, fields):
     return and_(*(getattr(left, field) == getattr(right, field) for field in fields))
 
 
-def _task_item(row: WorkTaskVersion) -> dict:
+def _task_item(row: WorkTaskVersion, *, overdue=False, blocked=None) -> dict:
     snapshot = TaskSnapshot.model_validate(row.body)
     checked_role = None
     if row.source_basis.get("npi_plan_task"):
@@ -146,6 +170,10 @@ def _task_item(row: WorkTaskVersion) -> dict:
         if snapshot.plan_task
         else None,
         "checked_plan_role": checked_role,
+        # D878: the page's due date, overdue and blocked facts, computed by its own rules.
+        "due_at": snapshot.due_at.isoformat() if snapshot.due_at else None,
+        "overdue": bool(overdue),
+        "blocked": blocked,
         "g0_open_item": snapshot.g0_open_item.model_dump(mode="json")
         if snapshot.g0_open_item
         else None,
@@ -450,9 +478,21 @@ class ProjectWorkReads:
         }
 
     def _read_tasks(self, session, ctx, project, product, payload, allow_private):
+        from pdos_next.domain.projects.work.effective_due import OVERDUE_STATES, due_at
+
         current, version = WorkTaskCurrent, WorkTaskVersion
+        overdue = case(
+            (
+                and_(
+                    current.state.in_(OVERDUE_STATES),
+                    due_at(version) < func.transaction_timestamp(),
+                ),
+                True,
+            ),
+            else_=False,
+        )
         query = (
-            select(version)
+            select(version, overdue.label("overdue"))
             .select_from(current)
             .join(
                 version,
@@ -477,17 +517,27 @@ class ProjectWorkReads:
             query = query.where(version.body["assignee_id"].astext == str(payload.assignee_id))
         if payload.outcome_key is not None:
             query = query.where(version.body["outcomes"].contains([{"key": payload.outcome_key}]))
+        # D878: the whole filtered count, so "how many tasks" is not counted page by page.
+        total = session.scalar(select(func.count()).select_from(query.subquery()))
         if payload.cursor is not None:
             query = query.where(current.task_id > payload.cursor)
-        rows = list(session.scalars(query.order_by(current.task_id).limit(payload.page_size + 1)))
+        rows = list(session.execute(query.order_by(current.task_id).limit(payload.page_size + 1)))
         if payload.task_id is not None and not rows:
             raise DomainError("FORBIDDEN_SCOPE", "对象不在本次运行的可读出站范围。", 403)
-        items = [_task_item(row) for row in rows[: payload.page_size]]
+        page = rows[: payload.page_size]
+        blocked = _blocked_tasks(
+            session, ctx, product.id, project.id, [row[0] for row in page], allow_private
+        )
+        items = [
+            _task_item(row[0], overdue=row[1], blocked=blocked.get(str(row[0].task_id)))
+            for row in page
+        ]
         return {
             "project_id": str(project.id),
             "product_id": str(product.id),
             "projection": PROJECTION,
             "basis_status": "not_assessed",
+            "total_records": total,
             "items": items,
             "has_more": len(rows) > payload.page_size,
             "next_cursor": items[-1]["id"] if len(rows) > payload.page_size else None,

@@ -26,7 +26,7 @@ function load(filename) {
   return mod.exports;
 }
 const { MyWorkOverview, boardOf, boardRows } = load(path.join(directory, "my-work-overview.tsx"));
-const { workKindNames } = load(path.join(directory, "lib/my-work-items.ts"));
+const { workKindNames, rowLate } = load(path.join(directory, "lib/my-work-items.ts"));
 const row = (id, kind, title, due = null) => ({ id, title, project: "合成项目", kind, state: "待办", due, dateKind: "", facts: [], target: { href: "/x" } });
 
 test("every work kind lands on exactly one of 要我决定 / 要我干活 / 等别人", () => {
@@ -52,6 +52,24 @@ test("P236: one row per responsibility — the server's list decides which rows 
   assert.deepEqual(cut.decide.map(item => item.id), ["pai:r9"]); assert.deepEqual(cut.wait.map(item => item.id), ["task:t2"]);
   // Without a server list the page places every row by its own table, as before.
   assert.equal(boardRows(rows, null).do.length, 4);
+});
+
+test("D879: lateness is the server's — its verdict when it placed the row, else the same instant/date rule", () => {
+  const now = new Date("2026-12-07T20:00:00+08:00");
+  // Due 18:00 the same day: passed, so late — the page used to say "today" while 小Pai said late.
+  assert.equal(rowLate({ ...row("a", "verify", "验收"), due: "2026-12-07", dueAt: "2026-12-07T10:00:00Z" }, now), true);
+  assert.equal(rowLate({ ...row("b", "verify", "验收"), due: "2026-12-07", dueAt: "2026-12-07T15:00:00Z" }, now), false);
+  // Handed in: waits on its recipient, never late.
+  assert.equal(rowLate({ ...row("c", "task", "提交了"), state: "待验收", due: "2026-12-01" }, now), false);
+  // A calendar date is late from the next day on.
+  assert.equal(rowLate(row("d", "risk", "待办", "2026-12-06"), now), true);
+  assert.equal(rowLate(row("e", "risk", "待办", "2026-12-07"), now), false);
+  // The server's verdict wins, both ways.
+  assert.equal(rowLate({ ...row("f", "task", "服务器说未逾期", "2026-12-01"), late: false }, now), false);
+  const placed = new Map([["task:t1", { board: "do", due: "2026-12-07T10:00:00Z", late: true }]]);
+  const [task] = boardRows([row("task:t1", "task", "结构设计")], { placed, unsure: new Set() }).do;
+  assert.equal(task.late, true);
+  assert.equal(rowLate(task, now), true);
 });
 
 test("the first screen shows the three boards and folds the earlier counts, week and promises", () => {

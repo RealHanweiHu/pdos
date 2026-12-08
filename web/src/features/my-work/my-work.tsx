@@ -26,6 +26,7 @@ import { MyWorkList, type WorkGroup, type WorkListWording, type WorkReading } fr
 import { usePersonalAttention } from "@/features/my-work/lib/personal-attention";
 import {
   responsibilityRows,
+  rowLate,
   testStartRows,
   taskRow,
   sortWorkRows,
@@ -361,9 +362,9 @@ export function MyWork({
           ]
         : undefined;
 
-  const today = new Date(); today.setHours(0, 0, 0, 0);
   const workTone = (row: WorkRow): VizTone => {
-    if (row.due && Date.parse(row.due) < today.getTime() && !["已验收", "已完成", "已履行"].includes(row.state)) return "danger";
+    // D879: the same lateness the list, the overview and 小Pai use.
+    if (!["已验收", "已完成", "已履行"].includes(row.state) && rowLate(row, new Date())) return "danger";
     return row.kind === "decide" || row.kind === "pai" ? "primary" : row.kind === "external" ? "warning" : row.kind === "risk" ? "danger" : row.kind === "verify" || row.kind === "receive" || row.kind === "test" ? "info" : "neutral";
   };
   const listedDecisionRuns = decisionRuns.filter(listedRun);

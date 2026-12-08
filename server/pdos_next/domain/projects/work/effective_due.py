@@ -9,6 +9,10 @@ from sqlalchemy import DateTime, cast
 
 from .models import WorkTaskVersion
 
+# States whose passed due date makes a task overdue (D878: the overview count, project health
+# and 小Pai's task read share this one list).
+OVERDUE_STATES = ("assigned", "accepted", "in_progress")
+
 
 def due_at(task=WorkTaskVersion):
     """The task version's own due date (NULL when it has none)."""

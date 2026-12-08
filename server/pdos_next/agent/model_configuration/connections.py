@@ -18,6 +18,7 @@ from pdos_next.agent.model_configuration.host import (
     TenantRuntime,
 )
 from pdos_next.core.clock import now
+from pdos_next.core.egress_address import literal_host_problem
 from pdos_next.errors import DomainError
 from pdos_next.schemas.model_configuration import ModelMetadata
 from pdos_next.schemas.model_configuration.dto import ClosedDTO
@@ -69,6 +70,10 @@ def readings(host, tenant_id):
 def add(host: TenantRuntime, tenant_id: UUID, actor_id: UUID, data: AddConnection):
     if data.metadata.connection_id is not None:
         raise DomainError("VALIDATION_FAILED", "添加服务商须使用新的连接配置。", 422)
+    # D884: a tenant's connection may not point the server at itself or the private network.
+    problem = literal_host_problem(urlsplit(data.metadata.base_url).hostname)
+    if problem:
+        raise DomainError("VALIDATION_FAILED", problem, 422)
     identity = uuid5(NAMESPACE_URL, f"pdos-next:connection:{tenant_id}:{data.request_id}")
     metadata = data.metadata.model_copy(update={"connection_id": identity})
     # This digest stays in private server metadata; neither the key nor its hash is returned.

@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ArrowRight, FileText } from "@phosphor-icons/react";
 import type { browserApi } from "@/lib/browser-api";
 import { readRunActivity, type ActivityRun } from "@/lib/portfolio-reads";
-import { testStartRows, workKindNames, type WorkKind, type WorkRow } from "@/features/my-work/lib/my-work-items";
+import { rowLate, testStartRows, workKindNames, type WorkKind, type WorkRow } from "@/features/my-work/lib/my-work-items";
 import { boardPlacement, usePersonalBoards, type BoardPlacement, type PersonalBoards } from "@/features/my-work/lib/personal-boards";
 import { decisionTitle, runTitle, type RunDecision } from "@/features/my-work/lib/run-decisions";
 import { useMyWorkPromises } from "./my-work-promises";
@@ -45,7 +45,8 @@ export function boardRows(rows: WorkRow[], placement?: BoardPlacement | null) {
     // P236: the server lists one row per responsibility; a row it left out is covered by another,
     // unless its queue was cut short on the server, where the page's own placement stands.
     const place = placement.placed.get(row.id);
-    if (place) grouped[place.board].push(row.due || !place.due ? row : { ...row, due: place.due.length === 10 ? place.due : localDay(new Date(place.due)) });
+    // D879: a placed row carries the server's lateness, the one 小Pai reads.
+    if (place) grouped[place.board].push({ ...row, late: place.late, ...(row.due || !place.due ? {} : { due: place.due.length === 10 ? place.due : localDay(new Date(place.due)) }) });
     else if (placement.unsure.has(row.kind)) grouped[boardOf[row.kind]].push(row);
   }
   for (const list of Object.values(grouped)) list.sort((a, b) => a.due && b.due ? a.due.localeCompare(b.due) : a.due ? -1 : b.due ? 1 : 0);
@@ -70,7 +71,7 @@ export function weekOf(rows: WorkRow[], now: Date) {
   });
   for (const row of rows) {
     if (!row.due) continue;
-    const overdue = row.due < today, slot = days.find(item => item.day === (overdue ? today : row.due));
+    const overdue = rowLate(row, now), slot = days.find(item => item.day === (overdue ? today : row.due));
     slot?.rows.push({ row, overdue });
   }
   return days;
@@ -131,13 +132,13 @@ export function MyWorkOverview({ name, rows, promises, continueItems = [], conti
   const all = [...rows, ...promises];
   const of = (...kinds: WorkKind[]) => all.filter(row => kinds.includes(row.kind));
   const decisions = of("decide", "pai"), tasks = of("task", "risk"), promised = all.filter(row => groupOf[row.kind] === "promise");
-  const soonest = (list: WorkRow[]) => list.map(row => row.due).filter((due): due is string => !!due).sort()[0];
+  const soonest = (list: WorkRow[]) => list.filter(row => !!row.due).sort((a, b) => a.due!.localeCompare(b.due!))[0];
   const dueText = (list: WorkRow[], empty: string) => {
-    const due = soonest(list);
-    if (!due) return list.length ? "都没有期限" : empty;
-    return due < today ? `最早一件已逾期（${shortDate(due)}）` : due === today ? "最早一件今天到期" : `最早一件 ${shortDate(due)} 到期`;
+    const first = soonest(list), due = first?.due;
+    if (!first || !due) return list.length ? "都没有期限" : empty;
+    return rowLate(first, now) ? `最早一件已逾期（${shortDate(due)}）` : due <= today ? "最早一件今天到期" : `最早一件 ${shortDate(due)} 到期`;
   };
-  const late = promised.filter(row => row.due && row.due < today).length;
+  const late = promised.filter(row => rowLate(row, now)).length;
   const hour = localHour(now), greeting = hour < 5 ? "夜深了" : hour < 11 ? "早上好" : hour < 13 ? "中午好" : hour < 18 ? "下午好" : "晚上好";
   const days = weekOf(rows.concat(promises), now);
   const pick = (group: OverviewGroup) => onPick ? () => onPick(group) : undefined;
@@ -163,7 +164,7 @@ export function MyWorkOverview({ name, rows, promises, continueItems = [], conti
           <p className={styles.boardNote}>{item.note}</p>
           {list.length ? <ul className={styles.boardList}>
             {list.slice(0, 5).map(row => {
-              const late = !!row.due && row.due < today;
+              const late = rowLate(row, now);
               return <li key={row.id}><button type="button" className={styles.boardRow} onClick={() => onOpen(row)}>
                 <span className={styles.boardTitle}>{row.title}</span>
                 <span className={styles.boardMeta}>{workKindNames[row.kind]}{row.project ? ` · ${row.project}` : ""}{row.due ? <span data-late={late || undefined}> · {late ? "逾期 " : ""}{shortDate(row.due)}</span> : null}</span>
@@ -215,7 +216,7 @@ export function MyWorkOverview({ name, rows, promises, continueItems = [], conti
           {promised.slice(0, 4).map(row => <li key={row.id}><button type="button" className={styles.promise} onClick={() => onOpen(row)}>
             <span className={styles.pill} data-kind="mine">我答应</span>
             <span className={styles.promiseText}>{row.party ? `${row.party.replace(/^我 → |→ 我$/, "").trim()} · ` : ""}{row.title}</span>
-            <span className={styles.promiseDue} data-late={!!row.due && row.due < today || undefined}>{row.due ? shortDate(row.due) : "未定"}</span>
+            <span className={styles.promiseDue} data-late={rowLate(row, now) || undefined}>{row.due ? shortDate(row.due) : "未定"}</span>
           </button></li>)}
         </ul> : <p className={styles.empty}>{pending ? "正在读取承诺…" : "没有在途的承诺。"}</p>}
       </Section>

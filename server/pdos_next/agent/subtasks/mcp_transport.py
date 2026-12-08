@@ -9,11 +9,17 @@ from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 from pydantic import SecretStr
 
+from pdos_next.core.egress_address import PublicAsyncHTTPTransport
 from pdos_next.errors import DomainError
 
 from .mcp_binding import redact_credential
 
 MAX_RESULT_BYTES = 2_097_152
+
+
+def _public_client(**kwargs):
+    """D884: the connector's credential goes to a public address only."""
+    return httpx.AsyncClient(transport=PublicAsyncHTTPTransport(), **kwargs)
 
 
 class StreamableMcpTransport:
@@ -22,7 +28,7 @@ class StreamableMcpTransport:
 
     async def invoke(self, endpoint, credential, tool, arguments):
         # No ambient proxy, cookies, roots, sampling, elicitation or automatic OAuth.
-        factory = self.client_factory or httpx.AsyncClient
+        factory = self.client_factory or _public_client
         value = credential.get_secret_value() if isinstance(credential, SecretStr) else credential
         async with factory(
             headers={"Authorization": "Bearer " + value},

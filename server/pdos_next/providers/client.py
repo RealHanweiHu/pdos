@@ -11,6 +11,7 @@ import re
 
 import httpx
 
+from pdos_next.core.egress_address import PublicHTTPTransport
 from pdos_next.providers.types import ProviderError, ProviderResponse, ProviderRoute, ProviderUsage
 
 
@@ -140,7 +141,7 @@ def parse_response(body: dict, route: ProviderRoute, request_id=None) -> Provide
 class ProviderClient:
     def __init__(self, transport: httpx.BaseTransport | None = None):
         self._client = httpx.Client(
-            transport=transport or httpx.HTTPTransport(retries=0, trust_env=False),
+            transport=transport or PublicHTTPTransport(retries=0, trust_env=False),
             trust_env=False,
             follow_redirects=False,
         )

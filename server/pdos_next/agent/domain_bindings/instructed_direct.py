@@ -16,8 +16,9 @@ Eligible only when every fact holds; otherwise the candidate card stays as befor
 - the Run is the requester's own interactive conversation in the main scope: not an
   automation, DingTalk, an answer to a follow-up action, or a shared discussion thread;
 - the requester is an active human;
-- the Run has not read outside content (research, MCP, DingTalk, extracted originals),
-  so content read in the same Run cannot steer a direct write (indirect injection);
+- no Run of this conversation has read outside content (research, MCP, DingTalk,
+  extracted originals, another conversation's history), so content read in an earlier turn
+  cannot steer a direct write after a bare "继续" (indirect injection, D885);
 - fewer than ``LIMIT`` candidates were already adopted this way in the Run;
 - the loaded skill is enabled, not revoked, not on a quality hold and under its
   withdrawal threshold (the same gate as the P165 exemption).
@@ -42,7 +43,7 @@ OPERATIONS = frozenset({"scope_note.save", "work.task.accept", "work.task.start"
 LIMIT = 5
 ADOPTED = "adopted"
 OUTSIDE_PREFIXES = ("research.", "mcp.", "dingtalk.")
-OUTSIDE_TOOLS = frozenset({"evidence.extract", "assistant.extract"})
+OUTSIDE_TOOLS = frozenset({"evidence.extract", "assistant.extract", "conversation.history"})
 UNDO_HINTS = {
     "scope_note.save": "要撤回这条备忘，告诉小Pai“撤回刚才的备忘”，或在备忘上停用。",
     "work.task.accept": "已按你的指示承接。要撤回，点这条记录上的“撤回这一项”，任务回到待承接。",
@@ -51,9 +52,23 @@ UNDO_HINTS = {
 
 
 def _outside_content_read(session, run):
+    """D885: outside content read anywhere in this conversation, not only in this Run.
+
+    Earlier turns reach the model through conversation memory, so a page read by research in
+    turn 1 could steer a direct write in turn 3 after the requester only says "继续". Every Run
+    of the conversation (and the Run this one continues) counts; ``conversation.history`` can
+    carry another conversation's research rows, so reading it counts too.
+    """
+    lineage = select(AgentRun.id).where(
+        AgentRun.tenant_id == run.tenant_id,
+        AgentRun.session_id == run.session_id,
+        AgentRun.requester_id == run.requester_id,
+    )
+    runs = [run.id] + ([run.continued_from_id] if run.continued_from_id else [])
     tools = session.scalars(
         select(AgentToolCall.tool).where(
-            AgentToolCall.tenant_id == run.tenant_id, AgentToolCall.run_id == run.id
+            AgentToolCall.tenant_id == run.tenant_id,
+            AgentToolCall.run_id.in_(runs) | AgentToolCall.run_id.in_(lineage),
         )
     ).all()
     return any(tool in OUTSIDE_TOOLS or tool.startswith(OUTSIDE_PREFIXES) for tool in tools)
@@ -134,6 +149,42 @@ def eligible(owner, session, scope, spec, intent_key, command=None):
     return _skill_gate_ok(session, scope, source.skill, model_version=model_version, lock=False)
 
 
+def _record_adoption(session, scope, candidate, command, receipt):
+    """D886: the Run keeps that 小Pai adopted this candidate on the requester's instruction.
+
+    The receipt and request key are the requester's own, exactly as a click on the card; this
+    event, written in the same transaction, is what tells the two apart afterwards. Its id
+    follows the candidate, so a retried adoption (same receipt) does not add a second one.
+    """
+    from uuid import NAMESPACE_URL, uuid5
+
+    event_id = uuid5(NAMESPACE_URL, f"pdos-next:instructed-adoption:{candidate.get('event_id')}")
+    if session.get(AgentEvent, event_id) is not None:
+        return
+    session.add(
+        AgentEvent(
+            id=event_id,
+            tenant_id=scope.tenant_id,
+            run_id=scope.run_id,
+            sequence=session.scalar(
+                select(func.coalesce(func.max(AgentEvent.sequence), 0)).where(
+                    AgentEvent.run_id == scope.run_id
+                )
+            )
+            + 1,
+            body={
+                "type": "domain_candidate_adopted",
+                "by": "instruction",
+                "candidate_event_id": candidate.get("event_id"),
+                "operation": command.operation,
+                "idempotency_key": command.idempotency_key,
+                "receipt_id": str(receipt["id"]),
+            },
+        )
+    )
+    session.flush()
+
+
 def adopt(owner, scope, candidate):
     """Send the frozen candidate as the requester's own command; on refusal keep the card."""
     from pdos_next.core.database import category_transaction
@@ -143,8 +194,13 @@ def adopt(owner, scope, candidate):
     ctx = Context(
         scope.tenant_id, scope.requester_id, scope.requester_id, category_id=scope.category_id
     )
+    def adopt_and_record(s):
+        receipt = execute(s, ctx, command)
+        _record_adoption(s, scope, candidate, command, receipt)
+        return receipt
+
     try:
-        receipt = category_transaction(owner.engine, ctx, lambda s: execute(s, ctx, command))
+        receipt = category_transaction(owner.engine, ctx, adopt_and_record)
     except DomainError:
         # The page path refused (permission, version, state): the person decides on the card.
         return candidate

@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { EmptyState, ListSkeleton } from "@/components/ui/list-states";
 import {
+  rowLate,
   workKindNames,
   type WorkKind,
   type WorkRow,
@@ -111,7 +112,7 @@ export function MyWorkList({
         </span>
         <span
           className={styles.date}
-          data-overdue={!!row.due && row.due < now}
+          data-overdue={rowLate(row, today)}
           title={row.due ? `${row.dateKind} ${row.due}` : "尚未登记期限"}
         >
           {row.due ? `${row.dateKind} ${row.due.slice(5)}` : "—"}

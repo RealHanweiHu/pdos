@@ -372,7 +372,7 @@ def overdue_tasks(s, ctx, pid, project_id):
     """P253: open tasks past their due date."""
     from sqlalchemy import func
 
-    from pdos_next.domain.projects.work.effective_due import due_at
+    from pdos_next.domain.projects.work.effective_due import OVERDUE_STATES, due_at
     from pdos_next.domain.projects.work.models import WorkTaskCurrent, WorkTaskVersion
 
     due = due_at(WorkTaskVersion)
@@ -393,7 +393,7 @@ def overdue_tasks(s, ctx, pid, project_id):
             WorkTaskCurrent.tenant_id == ctx.tenant_id,
             WorkTaskCurrent.product_id == pid,
             WorkTaskCurrent.project_id == project_id,
-            WorkTaskCurrent.state.in_(("assigned", "accepted", "in_progress")),
+            WorkTaskCurrent.state.in_(OVERDUE_STATES),
             due < func.transaction_timestamp(),
         )
         .order_by(due, WorkTaskVersion.task_id)

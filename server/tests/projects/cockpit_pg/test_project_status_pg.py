@@ -47,6 +47,9 @@ def test_status_read_matches_the_overview_page_and_cockpit_row(setup):
     root = overview_path(setup, created.product_id, created.project_id).removesuffix("/overview")
     for body in (
         {"kind": "issue", "source": "tool_trial", "description": "T1 泵筒合模线需复核"},
+        # D876: an open risk is the overview's risk block, not one of its open issues.
+        {"kind": "issue", "type": "risk", "severity": "high", "source": "supplier",
+         "description": "电机供应商交期可能推迟两周"},
         {"kind": "cost", "expected_revision": 0, "currency": "CNY", "estimate": "42.20",
          "basis": "预估电芯、机芯与装配"},
     ):
@@ -73,6 +76,10 @@ def test_status_read_matches_the_overview_page_and_cockpit_row(setup):
     assert result["open_issues"]["total"] == len(view["risks"]["issues"]) == 1
     assert result["open_issues"]["total"] == row["metrics"]["open_issues"]
     assert result["open_issues"]["items"] == view["risks"]["issues"]
+    assert result["open_risks"]["total"] == len(view["risks"]["risks"]) >= 1
+    assert {r["id"] for r in result["open_risks"]["items"]} == {
+        r["id"] for r in view["risks"]["risks"]
+    }
 
     # A category member who is not the owner reads the same facts.
     peer = read_status(setup, created.product_id, created.project_id, setup.peer)

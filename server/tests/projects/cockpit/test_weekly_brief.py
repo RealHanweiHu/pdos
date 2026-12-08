@@ -12,13 +12,14 @@ SINCE, AS_OF = "2026-11-23T02:00:00+00:00", "2026-11-30T02:00:00+00:00"
 
 def _row(key, name, *, state="ok", label="正常", reason=None, stage="设计", delay=None,
          forecast=None, delta=None, open_issues=0, update=None, missing=False, created=None,
-         owner="张三"):
+         owner="张三", slip=None):
     return {
         "project": {"id": key, "name": name, "created_at": created or "2026-10-01T00:00:00+00:00",
                     "owner": {"id": "o", "name": owner}, "category": {"id": "c", "name": "充气泵"}},
         "stage": {"adopted": stage is not None, "current": stage},
         "health": {"state": state, "label": label, "reason": reason},
         "next_node": {"name": f"{stage}出口" if stage else None, "delay_days": delay,
+                      "slip": {"state": slip or ("late" if delay else "on_track")},
                       "times": {"baseline": "2026-12-17T09:00:00+00:00" if forecast else None,
                                 "forecast": forecast}},
         "metrics": {"open_issues": open_issues, "cost_delta": delta, "currency": "CNY"},
@@ -93,6 +94,17 @@ def test_the_page_answers_who_is_late_who_is_over_cost_and_how_many_issues_opene
     ]
     # An update from before the week is shown with its date but not counted as this week's.
     assert page["projects"][2]["update"]["this_week"] is False
+
+
+def test_a_node_finished_late_is_not_a_delayed_project():
+    """D880: the cockpit counts a late next node; one already finished late reads "done"."""
+    board = _board(
+        _row("d1", "充气泵 D1", delay=4, forecast="2026-12-21T09:00:00+00:00", slip="done"),
+        _row("d2", "充气泵 D2", delay=2, forecast="2026-12-19T09:00:00+00:00"),
+    )
+    page = weekly.compose(board, since=SINCE, opened={}, closed={}, gates={}, zone=ZONE)
+    assert [line["id"] for line in page["delayed"]] == ["d2"]
+    assert page["headline"]["delayed"] == 1
 
 
 def test_a_quiet_week_says_so_plainly_and_nothing_is_estimated():

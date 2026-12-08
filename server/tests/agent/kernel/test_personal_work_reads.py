@@ -289,12 +289,29 @@ def test_wording_names_every_kind_board_and_queue_the_read_can_return():
 @pytest.mark.parametrize(("unavailable", "more"), [(0, True), (1, False), (0, False)])
 def test_project_summary_reports_only_verified_totals(unavailable, more):
     result = module._project_counts(
-        [{"health": "有风险", "delay_days": 2}, {"health": None, "delay_days": None}],
+        [{"health": "有风险", "delay_days": 2, "delay_state": "late"},
+         {"health": None, "delay_days": None, "delay_state": "unknown"},
+         # D880: a node finished 3 days late is "done", as on the manager cockpit.
+         {"health": "正常", "delay_days": 3, "delay_state": "done"}],
         unavailable, more,
     )
-    assert result["returned"] == 2
-    assert result["total_records"] == (None if unavailable or more else 2)
+    assert result["returned"] == 3
+    assert result["total_records"] == (None if unavailable or more else 3)
     assert result["summary"] == {
-        "health_counts": {"有风险": 1, "待核对": 1}, "delayed": 1, "delay_unknown": 1,
+        "health_counts": {"有风险": 1, "待核对": 1, "正常": 1}, "delayed": 1, "delay_unknown": 1,
         "complete": not unavailable and not more,
     }
+
+
+def test_board_bucket_reports_the_queue_total_the_page_shows():
+    """D877: the board page holds 20 rows, but its count is the whole queue's."""
+    from pdos_next.agent.domain_bindings import personal_work_reads as reads
+
+    rows = [{"key": f"task:{index}"} for index in range(20)]
+    page = {"items": rows, "next_cursor": "c20", "total_records": 45}
+    bucket = reads._bucket_from_board_page(page, 20)
+    assert bucket["total_records"] == 45 and bucket["has_more"] is True
+    assert len(bucket["items"]) == 20 and bucket["next_cursor"] == "c20"
+    # A page that carries no count keeps the old lower bound.
+    bucket = reads._bucket_from_board_page({"items": rows, "next_cursor": "c20"}, 20)
+    assert bucket["total_records"] == 20 and bucket["has_more"] is True

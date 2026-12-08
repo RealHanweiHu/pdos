@@ -107,11 +107,19 @@ def reads(monkeypatch):
         lambda *_: {"target": {"amount": "39.50", "currency": "CNY"}, "estimate": "42.20",
                     "currency": "CNY", "delta": "2.70", "can_edit": True},
     )
-    monkeypatch.setattr(
-        module.tracking, "open_issue_summaries",
-        lambda *_: [{"id": "i1", "title": "卡扣断裂", "status": "open", "risk": None,
-                     "recorded_at": "2026-11-28T00:00:00+00:00"}],
-    )
+    logged = {
+        "issue": [{"id": "i1", "type": "issue", "title": "卡扣断裂", "status": "open",
+                   "risk": None, "recorded_at": "2026-11-28T00:00:00+00:00"}],
+        "risk": [{"id": "r1", "type": "risk", "title": "电机交期", "status": "open",
+                  "risk": "high", "recorded_at": "2026-11-29T00:00:00+00:00"}],
+    }
+
+    def summaries(*_, types=("issue", "risk")):
+        state.types.append(types)
+        return [item for kind in types for item in logged[kind]]
+
+    state.types = []
+    monkeypatch.setattr(module.tracking, "open_issue_summaries", summaries)
     state.session = session
     return state
 
@@ -126,6 +134,10 @@ def test_status_carries_the_overview_numbers_and_drops_page_affordances(reads):
     assert result["next_node"]["slip"]["state"] == "late"
     assert result["concept_cost"]["delta"] == "2.70" and "can_edit" not in result["concept_cost"]
     assert result["open_issues"]["total"] == 1 and not result["open_issues"]["truncated"]
+    # D876: the overview's open issues leave risks out; they are their own block.
+    assert [item["id"] for item in result["open_issues"]["items"]] == ["i1"]
+    assert [item["id"] for item in result["open_risks"]["items"]] == ["r1"]
+    assert sorted(reads.types) == [("issue",), ("risk",)]
     # Only the open task already past its due date, named, so no second read is needed.
     assert result["health"]["basis"]["overdue_tasks"] == ["t1"]
     assert [item["task_id"] for item in result["overdue_tasks"]["items"]] == ["t1"]
@@ -159,7 +171,9 @@ def test_open_issues_are_capped_with_the_true_total(reads, monkeypatch):
          "recorded_at": f"2026-11-{n % 28 + 1:02d}T00:00:00+00:00"}
         for n in range(module.ISSUE_LIMIT + 5)
     ]
-    monkeypatch.setattr(module.tracking, "open_issue_summaries", lambda *_: many)
+    monkeypatch.setattr(
+        module.tracking, "open_issue_summaries", lambda *_, types=(): many if types == ("issue",) else []
+    )
     issues = module.status(reads.session, CTX, PRODUCT, PROJECT)["open_issues"]
     assert issues["total"] == module.ISSUE_LIMIT + 5 and issues["truncated"] is True
     assert len(issues["items"]) == module.ISSUE_LIMIT

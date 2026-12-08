@@ -4,7 +4,7 @@ A team memo, or accepting a task assigned to the requester, asked for in their o
 conversation is saved at once through the page's own command path (one receipt, candidate
 reads back as adopted, no card), and the requester can take it back alone with the chat's
 “撤回这一项” (memo withdraw; task step_back). Any missing fact keeps the ordinary candidate
-card: outside content read in the Run or the per-Run limit (on PostgreSQL); an automation,
+card: outside content read in any Run of the conversation (D885) or the per-Run limit (on PostgreSQL); an automation,
 DingTalk or follow-up-action Run, or a T2 / unlisted operation (Run facts the database will
 not let a test rewrite, checked on ``eligible`` directly).
 """
@@ -96,6 +96,17 @@ def test_own_task_accept_in_conversation_is_adopted_like_the_page_and_steps_back
     assert receipt["subject_type"] == "work_task"
     assert receipt["result"]["task_id"] == accepted["id"]
     assert receipt["subject_revision"] == accepted["revision"]
+    # D886: the Run records that the write came from the instruction, not a click on the card.
+    from pdos_next.agent.session.models import AgentEvent
+
+    with Session(work.setup.admin) as s:
+        [marked] = s.scalars(select(AgentEvent).where(
+            AgentEvent.run_id == f.scope.run_id,
+            AgentEvent.body["type"].astext == "domain_candidate_adopted",
+        )).all()
+    assert marked.body["by"] == "instruction" and marked.body["operation"] == ACCEPT
+    assert marked.body["receipt_id"] == done["receipt"]["id"]
+    assert marked.body["candidate_event_id"] == done["event_id"]
     # The chat's “撤回这一项” (candidate-undo.tsx taskUndoCommand) takes it back.
     response = _step_back(work, accepted)
     assert response.status_code == 200, response.text
@@ -145,6 +156,36 @@ def test_card_is_kept_after_outside_content_was_read(work):
     assert flow.task(work, "assigned")
     [item] = _feed(work, f)
     assert item["state"] == "pending"
+
+
+def test_card_is_kept_after_an_earlier_turn_of_the_conversation_read_outside_content(work):
+    """D885: turn 1 read a web page; turn 2 is clean; a bare "继续" must not act on that page."""
+    from sqlalchemy import inspect
+
+    verify_test_target(work.setup.admin)
+    assigned = _assigned(work)
+    f = _run(work, ACCEPT)
+    setup = work.setup
+
+    def change(s, run):
+        earlier = AgentRun(**{
+            column.key: getattr(run, column.key)
+            for column in inspect(AgentRun).mapper.column_attrs
+        })
+        earlier.id, earlier.state, earlier.read_sources = uuid4(), "completed", []
+        earlier.intent_key = f"earlier-{uuid4()}"
+        s.add(earlier)
+        s.flush()
+        s.add(AgentToolCall(
+            id=uuid4(), tenant_id=setup.tenant, run_id=earlier.id, call_key=str(uuid4()),
+            input_digest="0" * 64, tool="research.read", state="completed",
+            result={"items": []},
+        ))
+
+    _change_run(work, f, change)
+    kept = _prepare(work, f, ACCEPT, flow.payload(work, task=assigned, reason="继续"))
+    assert kept["state"] == "candidate" and kept["requires_human"] is True
+    assert flow.task(work, "assigned")
 
 
 def test_the_per_run_limit_counts_real_adoptions(work, monkeypatch):

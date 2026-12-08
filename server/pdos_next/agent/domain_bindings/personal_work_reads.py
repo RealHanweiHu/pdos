@@ -170,8 +170,13 @@ def _bucket_from_board_page(page, limit):
     items = list((page or {}).get("items") or ())
     visible = items[:limit]
     has_more = len(items) > limit or bool((page or {}).get("next_cursor"))
+    # D877: the board page is cut to the browser's window, but it still carries the
+    # queue's full count; the page shows that count, so 小Pai reports the same one.
+    total = (page or {}).get("total_records")
+    if not isinstance(total, int) or isinstance(total, bool):
+        total = len(items) if not has_more else max(len(items), limit)
     return {
-        "total_records": len(items) if not has_more else max(len(items), limit),
+        "total_records": total,
         "has_more": has_more,
         "next_cursor": (page or {}).get("next_cursor") if has_more else None,
         "items": visible,
@@ -221,7 +226,8 @@ def _any_private_in_board_sources(session, ctx, page):
 
 
 def _project_counts(items, unavailable_count, has_more):
-    delays = [item["delay_days"] for item in items]
+    # D880: counted as the manager cockpit counts (`rules.slip`), not by delay_days > 0.
+    states = Counter(item.get("delay_state") for item in items)
     complete = not has_more and not unavailable_count
     return {
         "items": items, "returned": len(items), "total_records": len(items) if complete else None,
@@ -229,8 +235,8 @@ def _project_counts(items, unavailable_count, has_more):
         "has_more": has_more,
         "summary": {
             "health_counts": dict(Counter(item["health"] or "待核对" for item in items)),
-            "delayed": sum(days is not None and days > 0 for days in delays),
-            "delay_unknown": delays.count(None),
+            "delayed": states["late"],
+            "delay_unknown": states["unknown"],
             "complete": complete,
         },
     }

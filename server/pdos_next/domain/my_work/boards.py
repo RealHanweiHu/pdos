@@ -91,7 +91,7 @@ def _attention_rows(pages):
 
 
 def project_view(entry):
-    from pdos_next.domain.projects.cockpit.rules import delay_days
+    from pdos_next.domain.projects.cockpit.rules import delay_days, slip
 
     project = entry["project"]
     governance = project.get("governance") or {}
@@ -110,6 +110,9 @@ def project_view(entry):
         "health": health.get("label"),
         "health_reason": health.get("reason"),
         "delay_days": delay_days(governance.get("timeline")),
+        # D880: the cockpit's reading of the next node (late / on_track / done / unknown); a
+        # node already finished late is "done", not counted as a delayed project.
+        "delay_state": slip(governance.get("timeline"))["state"],
         "next_gate": governance.get("next_gate_name"),
         "plan_state": project.get("plan_state"),
         "forecast_finish": (plan.get("forecast") or {}).get("latest_finish"),

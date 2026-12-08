@@ -18,6 +18,7 @@ from pdos_next.agent.session.models import (
     McpToolGrant,
     TenantAdministrator,
 )
+from pdos_next.core.egress_address import literal_host_problem
 from pdos_next.core.models import Category, Grant, Principal, Receipt, RequestKey, now
 from pdos_next.core.request_proof import command_inputs_once
 from pdos_next.core.schema_base import StrictModel
@@ -69,6 +70,10 @@ class AllowConnector(StrictModel):
                 valid = False
             if not valid or any(ord(char) <= 32 for char in value):
                 raise ValueError("请填写不含账号、密钥或片段的 HTTP(S) 服务地址。")
+            # D884: the connector credential may not be sent to this server or its network.
+            problem = literal_host_problem(parts.hostname)
+            if problem:
+                raise ValueError(problem)
         return value
 
     @model_validator(mode="after")

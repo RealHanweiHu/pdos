@@ -113,7 +113,7 @@ def test_internal_category_and_private_context_enforced(harness):
         harness.port.call(harness.scope, {}, name="work.task.read")
 
 
-def test_task_and_wait_items_omit_raw_goal_and_counterparty_prose(harness):
+def test_task_and_wait_items_omit_raw_goal_and_counterparty_prose(harness, monkeypatch):
     tid, wid = UUID(int=101), UUID(int=201)
     task_row = WorkTaskVersion(
         id=UUID(int=1001),
@@ -137,12 +137,27 @@ def test_task_and_wait_items_omit_raw_goal_and_counterparty_prose(harness):
         receipt_id=UUID(int=3001),
         created_at=datetime(2026, 11, 22, tzinfo=UTC),
     )
-    harness.rows = [task_row]
+    task_row.body["due_at"] = "2026-12-01T10:00:00+00:00"
+    # (version, overdue) rows; the total is the whole filtered count.
+    harness.execute_rows = [(task_row, True)]
+    harness.scalar_value = 7
+    wait = {"wait_id": str(wid), "title": "供应商回样"}
+    seen = {}
+
+    def blocked(session, ctx, product_id, project_id, rows, allow_private):
+        seen["rows"], seen["private"] = rows, allow_private
+        return {str(tid): wait}
+
+    monkeypatch.setattr(module, "_blocked_tasks", blocked)
     res = harness.port.call(harness.scope, {}, name="work.task.read")
-    assert len(res["items"]) == 1
+    assert len(res["items"]) == 1 and res["total_records"] == 7
     item = res["items"][0]
     assert item["id"] == str(tid) and item["version_id"] == str(UUID(int=1001))
     assert item["checked_plan_role"] == "electronics"
+    # D878: the page's due date, overdue and blocked facts reach 小Pai.
+    assert item["due_at"] == "2026-12-01T10:00:00+00:00"
+    assert item["overdue"] is True and item["blocked"] == wait
+    assert seen == {"rows": [task_row], "private": False}
     assert item["outcomes"] == [{"key": "evt_samples", "required": True}]
     assert "SECRET_GOAL_TEXT_NEVER_EGRESSED" not in str(res)
     assert "INTERNAL_OUTCOME_PROSE" not in str(res)

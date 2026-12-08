@@ -43,6 +43,10 @@ export type WorkRow = {
   kind: WorkKind;
   state: string;
   due: string | null;
+  /** The original due instant, when the source has one; lateness is judged on it (D879). */
+  dueAt?: string | null;
+  /** The server's verdict (personal boards), when it placed this row (D879). */
+  late?: boolean;
   dateKind: string;
   facts: [string, string][];
   target:
@@ -112,6 +116,7 @@ export function responsibilityRows(
             kind: item.queue,
             state: item.details.due_prompt === true ? `到期追问 · ${stateNames[item.state] ?? "待办理"}` : stateNames[item.state] ?? "待办理",
             due: workDate(item.due_at),
+            dueAt: item.due_at,
             dateKind: "期限",
             facts: [
               ["办理事项", item.reason],
@@ -214,6 +219,8 @@ export function testStartRows(starts: PersonalTestStartPromise[]): WorkRow[] {
         started_late: "晚于承诺开测",
       }[item.timing],
       due: workDate(item.promise.occurred_at, item.promise.original_timezone),
+      // The server's rule for a test-start promise: late only while no start is recorded.
+      late: item.timing === "past_due_no_start_record",
       dateKind: "承诺",
       party: "我 → 接收人未记录",
       facts: [
@@ -238,6 +245,23 @@ export function testStartRows(starts: PersonalTestStartPromise[]): WorkRow[] {
       target: { href: testStartWorkbenchHref(item) },
     });
   return sortWorkRows(rows);
+}
+function localDay(date: Date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+/**
+ * D879: the one lateness rule of 我的工作, the server's (`boards._late`): its own verdict when it
+ * placed the row; else an instant is late once it has passed and a calendar date from the next
+ * day on. Work handed in waits on its recipient and is not late.
+ */
+export function rowLate(row: Pick<WorkRow, "due" | "dueAt" | "late" | "state">, now: Date): boolean {
+  if (row.late !== undefined) return row.late;
+  if (row.state === stateNames.submitted) return false;
+  if (row.dueAt && row.dueAt.length > 10) {
+    const at = Date.parse(row.dueAt);
+    if (!Number.isNaN(at)) return at < now.getTime();
+  }
+  return !!row.due && row.due < localDay(now);
 }
 export function sortWorkRows(rows: WorkRow[]) {
   return rows.sort(

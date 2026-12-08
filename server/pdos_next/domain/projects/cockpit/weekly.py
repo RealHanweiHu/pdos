@@ -183,6 +183,8 @@ def compose(board, *, since, opened, closed, gates, zone=None):
             "baseline": (node.get("times") or {}).get("baseline"),
             "forecast": (node.get("times") or {}).get("forecast"),
             "delay_days": node.get("delay_days"),
+            # D880: "delayed" is the cockpit's late node; one finished late is not listed.
+            "slipped": ((node.get("slip") or {}).get("state")) == "late",
             "cost_delta": str(delta) if delta is not None else None,
             "currency": metrics.get("currency"),
             "cost_note": metrics.get("cost_note"),
@@ -199,7 +201,7 @@ def compose(board, *, since, opened, closed, gates, zone=None):
         })
 
     delayed = sorted(
-        (line for line in lines if (line["delay_days"] or 0) > 0),
+        (line for line in lines if line["slipped"] and (line["delay_days"] or 0) > 0),
         key=lambda line: (-line["delay_days"], line["name"]),
     )
     over = sorted(
