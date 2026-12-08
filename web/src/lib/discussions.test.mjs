@@ -100,3 +100,12 @@ test("run cards say where the reply went without naming any hidden source", () =
 });
 
 function run() { return "00000000-0000-4000-8000-000000000009"; }
+
+test("D368: backlinks are read for one task and a foreign or partial reading is refused", () => {
+  const lib = loaded.exports, scope = { categoryId: me, productId: peer, projectId: outsider };
+  assert.equal(lib.mentionedInPath(scope, peer), `v1/categories/${me}/products/${peer}/projects/${outsider}/tasks/${peer}/mentioned-in`);
+  const item = { thread_id: me, thread_kind: "project", subject_id: outsider, title: "图纸评审", message_id: peer, sequence: 1, author_name: "许晴", at: "2026-12-07T08:00:00Z", excerpt: "先看 @图纸 再定" };
+  assert.deepEqual(lib.parseBacklinks({ task_id: peer, items: [item, { ...item, thread_kind: "build" }] }, peer), [item]);
+  assert.throws(() => lib.parseBacklinks({ task_id: me, items: [] }, peer), /被提及记录未完整取得/);
+  assert.throws(() => lib.parseBacklinks({ task_id: peer }, peer), /被提及记录未完整取得/);
+});

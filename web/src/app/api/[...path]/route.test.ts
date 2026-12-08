@@ -1110,6 +1110,11 @@ test("project discussions and personal notifications keep server scope and stric
     assert.equal(h.calls.at(-1)?.url.includes(`/v1/categories/${category}/products/`), true);
   }
   assert.equal((await h.send(`${project}/mentionable`, { query: `subject_type=work_task&subject_id=${run}` })).response.status, 200);
+  // D368: a task's backlinks are read with GET only, and take no query.
+  assert.equal((await h.send(`${project}/tasks/${run}/mentioned-in`)).response.status, 200);
+  assert.ok(h.calls.at(-1)?.url.endsWith(`/v1/categories/${category}/products/${product}/projects/${issue}/tasks/${run}/mentioned-in`));
+  assert.equal((await h.send(`${project}/tasks/${run}/mentioned-in`, { method: "POST", body })).response.status, 405);
+  assert.equal((await h.send(`${project}/tasks/${run}/mentioned-in`, { query: "before=2" })).response.status, 422);
   for (const path of [`${project}/discussions`, `${project}/discussions/${run}/messages`, `${project}/discussions/${run}/messages/${change}/edit`, `${project}/discussions/${run}/messages/${change}/retract`, `${project}/discussions/${run}/follow`, `${project}/comments/artifact/${run}`, `${project}/discussions/${run}/agent-requests/${change}/share`, `${project}/comments/work_task/${run}/delegate`]) {
     assert.equal((await h.send(path, { method: "POST", body })).response.status, 200, path);
     assert.equal(h.calls.at(-1)?.init.body, body);

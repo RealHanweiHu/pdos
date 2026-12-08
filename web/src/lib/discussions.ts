@@ -51,6 +51,15 @@ const base = ({ categoryId, productId, projectId }: DiscussionScope) => `v1/cate
 export const topicsPath = (scope: DiscussionScope) => `${base(scope)}/discussions`;
 export const threadPath = (scope: DiscussionScope, threadId: string) => `${base(scope)}/discussions/${threadId}`;
 export const commentsPath = (scope: DiscussionScope, subjectType: "work_task" | "artifact", subjectId: string) => `${base(scope)}/comments/${subjectType}/${subjectId}`;
+/** D368: where a task is @-referenced (design §7.1 “被提及于”). */
+export const mentionedInPath = (scope: DiscussionScope, taskId: string) => `${base(scope)}/tasks/${taskId}/mentioned-in`;
+export type Backlink = { thread_id: string; thread_kind: "project" | "work_task" | "artifact"; subject_id: string; title: string; message_id: string; sequence: number; author_name: string; at: string; excerpt: string };
+export function parseBacklinks(value: unknown, taskId: string): Backlink[] {
+  const record = (item: unknown): item is Record<string, unknown> => !!item && typeof item === "object" && !Array.isArray(item);
+  if (!record(value) || value.task_id !== taskId || !Array.isArray(value.items)) throw new Error("被提及记录未完整取得。");
+  return value.items.filter((item): item is Backlink => record(item) && typeof item.thread_id === "string" && ["project", "work_task", "artifact"].includes(String(item.thread_kind))
+    && typeof item.title === "string" && typeof item.excerpt === "string" && typeof item.author_name === "string" && typeof item.at === "string");
+}
 export const mentionablePath = (scope: DiscussionScope, subjectType = "project", subjectId?: string) =>
   `${base(scope)}/mentionable${subjectType === "project" ? "" : `?subject_type=${subjectType}&subject_id=${subjectId}`}`;
 export const messagePath = (scope: DiscussionScope, threadId: string, messageId: string, action: "edit" | "retract") => `${threadPath(scope, threadId)}/messages/${messageId}/${action}`;

@@ -8,8 +8,8 @@ import { avatarStyle } from "@/components/ui/list-rows";
 import type { browserApi } from "@/lib/browser-api";
 import {
   activeQuery, agentReplyPath, agentSharePath, anchorLabel, cardInProgress, cardNote, cardTone, commentsPath, hasAgentMention,
-  insertMention, mentionablePath, mentionChoices, mentionError, messagePath, segments, threadPath,
-  type AgentCard, type AgentReply, type DiscussionMessage, type DiscussionScope, type Mentionable, type ThreadView,
+  insertMention, mentionablePath, mentionChoices, mentionedInPath, mentionError, messagePath, parseBacklinks, segments, threadPath,
+  type AgentCard, type Backlink, type AgentReply, type DiscussionMessage, type DiscussionScope, type Mentionable, type ThreadView,
 } from "@/lib/discussions";
 import { liveDelivery, type LiveMode } from "@/lib/notifications";
 import { excerptable } from "@/lib/progress-intake";
@@ -276,10 +276,31 @@ export function DiscussionThread({ api, scope, target, title, live = true, onCha
 /** Comments under one object (task or document), shown in its detail view. */
 /** With `events`, the comments join those records in one activity feed (the task detail). */
 /** With `delegation`, the task owner can hand the open task to 小Pai here (D395). */
+/** D368: “被提及于” — threads the reader can open where this task is @-referenced. */
+function MentionedIn({ api, scope, taskId }: { api: Api; scope: DiscussionScope; taskId: string }) {
+  const [state, setState] = useState<{ key: string; items: Backlink[] | null; error: string } | null>(null);
+  const { categoryId, productId, projectId } = scope;
+  const key = `${categoryId}:${productId}:${projectId}:${taskId}`;
+  useEffect(() => {
+    let active = true;
+    void api<unknown>(mentionedInPath({ categoryId, productId, projectId }, taskId)).then(value => { if (active) setState({ key, items: parseBacklinks(value, taskId), error: "" }); })
+      .catch(failure => { if (active) setState({ key, items: null, error: (failure as Error).message }); });
+    return () => { active = false; };
+  }, [api, categoryId, productId, projectId, taskId, key]);
+  const current = state?.key === key ? state : null;
+  if (!current || (current.items && !current.items.length)) return null;
+  if (!current.items) return <p className={styles.backlinksNote} role="status">被提及记录暂时读不出：{current.error}</p>;
+  return <section className={styles.backlinks} aria-label="被提及于">
+    <h4>被提及于 <span>{current.items.length}</span></h4>
+    <ul>{current.items.map(item => <li key={item.message_id}><strong>{item.title}</strong><span>{item.author_name} · <time dateTime={item.at}>{formatMoment(item.at)}</time></span>{item.excerpt && <p>{item.excerpt}</p>}</li>)}</ul>
+  </section>;
+}
+
 export function ObjectComments({ api, scope, subjectType, subjectId, onOpenRun, events, delegation }: { api: Api; scope: DiscussionScope; subjectType: "work_task" | "artifact"; subjectId: string; onOpenRun?: (runId: string) => void; events?: ActivityEvent[]; delegation?: { task: { id: string; revision: number; owner_id: string; state: string }; principalId: string; onDelegated?: () => void } }) {
   const [generation, setGeneration] = useState(0);
   const delegate = subjectType === "work_task" && delegation && delegation.task.id === subjectId
     ? <DelegateToPai api={api} scope={scope} task={delegation.task} principalId={delegation.principalId} onDelegated={() => { setGeneration(value => value + 1); delegation.onDelegated?.(); }}/> : null;
-  if (events) return <div className={styles.activityWrap}>{delegate}<DiscussionThread key={generation} api={api} scope={scope} target={{ kind: "object", subjectType, subjectId }} title="活动" events={events} onOpenRun={onOpenRun}/></div>;
-  return <div className={styles.comments}>{delegate}<DiscussionThread key={generation} api={api} scope={scope} target={{ kind: "object", subjectType, subjectId }} title={subjectType === "work_task" ? "任务评论" : "文档评论"} onOpenRun={onOpenRun}/></div>;
+  const backlinks = subjectType === "work_task" ? <MentionedIn api={api} scope={scope} taskId={subjectId}/> : null;
+  if (events) return <div className={styles.activityWrap}>{delegate}{backlinks}<DiscussionThread key={generation} api={api} scope={scope} target={{ kind: "object", subjectType, subjectId }} title="活动" events={events} onOpenRun={onOpenRun}/></div>;
+  return <div className={styles.comments}>{delegate}{backlinks}<DiscussionThread key={generation} api={api} scope={scope} target={{ kind: "object", subjectType, subjectId }} title={subjectType === "work_task" ? "任务评论" : "文档评论"} onOpenRun={onOpenRun}/></div>;
 }

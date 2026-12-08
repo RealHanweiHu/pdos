@@ -351,7 +351,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
   // P34-2/3: project topics, object comments, mention candidates; scope stays in the path.
   // M2b (P87, P121): team scope notes, their linkable sources (D509) and scope recency are read here; every write is a common command.
   const scopeNotes = /^v1\/(?:scope-notes\/(?:category|product|proposal|project)\/[a-f0-9-]{36}(?:\/all)?|scope-note-items\/[a-f0-9-]{36}|scope-note-sources\/(?:category|product|proposal|project)\/[a-f0-9-]{36}|scope-recent\/(?:category|product|proposal|project)\/[a-f0-9-]{36})$/i.test(pathname);
-  const discussion = /^v1\/products\/[a-f0-9-]{36}\/projects\/[a-f0-9-]{36}\/(?:discussions(?:\/[a-f0-9-]{36}(?:\/follow|\/messages(?:\/[a-f0-9-]{36}\/(?:edit|retract))?|\/agent-requests\/[a-f0-9-]{36}\/(?:reply|share|candidates))?)?|comments\/(?:work_task|artifact)\/[a-f0-9-]{36}|comments\/work_task\/[a-f0-9-]{36}\/delegate|mentionable)$/i.test(pathname);
+  const discussion = /^v1\/products\/[a-f0-9-]{36}\/projects\/[a-f0-9-]{36}\/(?:discussions(?:\/[a-f0-9-]{36}(?:\/follow|\/messages(?:\/[a-f0-9-]{36}\/(?:edit|retract))?|\/agent-requests\/[a-f0-9-]{36}\/(?:reply|share|candidates))?)?|comments\/(?:work_task|artifact)\/[a-f0-9-]{36}|comments\/work_task\/[a-f0-9-]{36}\/delegate|mentionable|tasks\/[a-f0-9-]{36}\/mentioned-in)$/i.test(pathname);
   const fieldFeedback = fieldFeedbackPaths.test(pathname);
   const answerKnowledge = /^v1\/experience\/(?:answer-draft|review-draft|verified-answers|gaps(?:\/preview|\/weekly|\/attributions|\/recover)?)$/.test(pathname);
   const knowledgeExperience = knowledgeExperiencePaths.test(pathname);
@@ -407,11 +407,11 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
     if (request.nextUrl.searchParams.size) return Response.json({ code: "VALIDATION_FAILED", message: "团队备忘只按路径中的范围读取。" }, { status: 422 });
   } else if (discussion) {
     // @小Pai (D37 ⑥): the reply is read with GET, a share is a POST of its requester.
-    const read = /\/(?:mentionable|discussions\/[a-f0-9-]{36}|reply|candidates)$/i.test(pathname), write = /\/(?:follow|edit|retract|messages|share|delegate)$/.test(pathname);
+    const read = /\/(?:mentionable|mentioned-in|discussions\/[a-f0-9-]{36}|reply|candidates)$/i.test(pathname), write = /\/(?:follow|edit|retract|messages|share|delegate)$/.test(pathname);
     const methods = read ? ["GET"] : write ? ["POST"] : ["GET", "POST"];
     if (!methods.includes(request.method)) return Response.json({ code: "VALIDATION_FAILED", message: "讨论入口不支持此操作。" }, { status: 405, headers: { Allow: methods.join(", ") } });
     for (const [key, value] of request.nextUrl.searchParams) {
-      const valid = request.method === "GET" && (pathname.endsWith("/mentionable") ? key === "subject_type" && ["project", "work_task", "artifact"].includes(value) || key === "subject_id" && uuid.test(value) : key === "before" && /^[1-9]\d*$/.test(value));
+      const valid = request.method === "GET" && (pathname.endsWith("/mentionable") ? key === "subject_type" && ["project", "work_task", "artifact"].includes(value) || key === "subject_id" && uuid.test(value) : !pathname.endsWith("/mentioned-in") && key === "before" && /^[1-9]\d*$/.test(value));
       if (!valid || query.has(key)) return Response.json({ code: "VALIDATION_FAILED", message: "讨论只按路径中的项目与对象读取。" }, { status: 422 });
       query.set(key, value);
     }

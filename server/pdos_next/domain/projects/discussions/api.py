@@ -17,6 +17,7 @@ TOPICS = PROJECT + "/discussions"
 THREAD = TOPICS + "/{thread_id}"
 COMMENTS = PROJECT + "/comments/{subject_type}/{subject_id}"
 MENTIONABLE = PROJECT + "/mentionable"
+MENTIONED_IN = PROJECT + "/tasks/{task_id}/mentioned-in"
 AGENT_REQUEST = THREAD + "/agent-requests/{request_id}"
 SubjectType = Literal["work_task", "artifact"]
 
@@ -211,6 +212,19 @@ def register_routes(app, engine, auth_dependency, agent_ports=None):
             )
 
         return write(ctx, action)
+
+    @app.get(MENTIONED_IN)
+    def task_mentioned_in(
+        request: Request,
+        product_id: UUID,
+        project_id: UUID,
+        task_id: UUID,
+        ctx: Context = auth_dependency,
+    ):
+        """D368: where a task is @-referenced, from threads the reader can open."""
+        _query(request, set())
+        with reading(ctx) as s:
+            return service.mentioned_in(s, ctx, product_id, project_id, task_id)
 
     @app.get(COMMENTS)
     def object_comments(

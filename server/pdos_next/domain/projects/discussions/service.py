@@ -998,3 +998,70 @@ def export_rows(s, ctx, project_id):
                 }
             )
     return rows
+
+
+MENTIONED_IN_LIMIT = 50
+
+
+def mentioned_in(s, ctx, product_id, project_id, task_id):
+    """D368 (design §7.1 “被提及于”): where this task is @-referenced, newest first.
+
+    Only project-audience readers get backlinks, and each comes from a thread they can
+    open now: project topics, or comments on a task or document they can read. Retracted
+    messages carry no mentions and so never appear."""
+    project = _project(s, ctx, product_id, project_id, lane=_lane("work_task", task_id))
+    _subject(s, ctx, project, "work_task", task_id)
+    if not _full(s, ctx, project):
+        return {"task_id": str(task_id), "items": []}
+    rows = s.execute(
+        select(DiscussionMessage, DiscussionThread)
+        .join(DiscussionThread, DiscussionThread.id == DiscussionMessage.thread_id)
+        .where(
+            DiscussionMessage.tenant_id == ctx.tenant_id,
+            DiscussionThread.project_id == project.id,
+            DiscussionMessage.mentions.contains([{"kind": "task", "id": str(task_id)}]),
+            # Its own comments are not a backlink.
+            ~(
+                (DiscussionThread.subject_type == "work_task")
+                & (DiscussionThread.subject_id == task_id)
+            ),
+        )
+        .order_by(DiscussionMessage.updated_at.desc(), DiscussionMessage.id)
+        .limit(MENTIONED_IN_LIMIT * 2)
+    ).all()
+    titles, items = {}, []
+    for message, thread in rows:
+        if thread.subject_type == "project":
+            title = thread.title or "项目讨论"
+        else:
+            key = (thread.subject_type, thread.subject_id)
+            if key not in titles:
+                try:
+                    found = _subject(s, ctx, project, *key)
+                    titles[key] = f"{OBJECT_TYPES[thread.subject_type]}「{found['title']}」的评论"
+                except DomainError:
+                    titles[key] = None
+            title = titles[key]
+            if title is None:
+                continue
+        items.append((message, thread, title))
+        if len(items) == MENTIONED_IN_LIMIT:
+            break
+    names = _people(s, ctx, {message.author_id for message, _, _ in items})
+    return {
+        "task_id": str(task_id),
+        "items": [
+            {
+                "thread_id": str(thread.id),
+                "thread_kind": thread.subject_type,
+                "subject_id": str(thread.subject_id),
+                "title": title,
+                "message_id": str(message.id),
+                "sequence": message.sequence,
+                "author_name": names.get(message.author_id, "成员"),
+                "at": message.updated_at.isoformat(),
+                "excerpt": " ".join(plain(message.body).split())[:120],
+            }
+            for message, thread, title in items
+        ],
+    }
