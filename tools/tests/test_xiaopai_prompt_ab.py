@@ -333,3 +333,19 @@ def test_summary_scope_reads_only_the_reply_the_person_sees():
     lacks_id = {"id": "x", "level": "quality", "rule": "answer_lacks", "any": ["[0-9a-f]{8}-[0-9a-f]{4}"]}
     assert judge(lacks_id, observation) is False
     assert judge({**lacks_id, "scope": "summary"}, observation) is True
+
+
+def test_a_seeded_workspace_is_part_of_what_the_model_is_given(tmp_path):
+    """D832: status questions ask over seeded work; only the known kind is accepted."""
+    path = CASES.with_name("cases-d832-reasoning-20261208.json")
+    cases = load_cases(path)
+    assert cases["trusted_root"] is False
+    assert {probe.get("workspace") for probe in cases["probes"]} == {"my_work"}
+    without = json.loads(path.read_text())
+    for probe in without["probes"]:
+        probe.pop("workspace")
+    assert inputs_digest(without) != inputs_digest(cases)
+    without["probes"][0]["workspace"] = "everything"
+    (tmp_path / "cases.json").write_text(json.dumps(without, ensure_ascii=False))
+    with pytest.raises(ValueError):
+        load_cases(tmp_path / "cases.json")

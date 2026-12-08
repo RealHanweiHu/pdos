@@ -21,6 +21,10 @@ An arm with none of these is the code as checked out, so a change that needs cod
 Each probe gets a new synthetic tenant, its documents registered through the
 ordinary command, and one new Session through the registered 小Pai workflow.
 
+A probe with ``workspace: "my_work"`` asks as a colleague who holds synthetic project
+tasks (one in progress and past due, one waiting to be accepted, one handed in), so a
+status question reads real work rather than an empty page (D832).
+
 A probe with ``before`` is a conversation: its earlier turns run first in that
 Session, each continued from the one before, and only the last turn is scored.
 ``aged_days`` on an earlier turn moves that Run's recorded times back once it has
@@ -40,6 +44,11 @@ from uuid import UUID, uuid4
 
 import httpx
 import pytest
+from projects.work_pg import test_workflow as flow
+from projects.work_pg.test_workflow import (  # noqa: F401 -- fixtures for workspace probes
+    original_security_work,
+    work,
+)
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 from temporalio.testing import WorkflowEnvironment
@@ -85,6 +94,9 @@ def given(probe):
         value["before"] = probe["before"]
     if probe.get("during_run"):
         value["during_run"] = probe["during_run"]
+    # D832: work seeded for the person asking, so a status question has something to read.
+    if probe.get("workspace"):
+        value["workspace"] = probe["workspace"]
     return value
 
 
@@ -271,6 +283,62 @@ def provide(setup, names):
             "status"] == "ready"
 
 
+def seed_my_work(request, setup):
+    """D832: work for a status question, held by the peer, who then asks.
+
+    The recipe is the one test_personal_work_reads_pg checks against the page's numbers:
+    the peer has two tasks on hand (one in progress, due three days ago; one handed in)
+    and one assignment still to accept.
+    """
+    from datetime import UTC, datetime, timedelta
+
+    from pdos_next.domain.projects.work.constants import ACCEPT, ASSIGN, CREATE, START, SUBMIT
+
+    loop = request.getfixturevalue("work")
+    peer = setup.peer
+
+    def step(operation, *, actor=None, **fields):
+        return flow.execute(loop, operation, flow.payload(loop, **fields), actor=actor)[1]
+
+    def task(title, goal, key, text, due_days):
+        created = step(
+            CREATE, title=title, goal=goal, plan_task=None,
+            outcomes=[{"key": key, "text": text, "required": True}],
+            due_at=(datetime.now(UTC) + timedelta(days=due_days)).isoformat())
+        return step(ASSIGN, task=flow.task_ref(created), assignee_id=str(peer),
+                    recipient_id=str(setup.human))
+
+    late = task("EVT 结构件图纸冻结", "冻结 EVT 外壳图纸", "cad", "3D 图纸", -3)
+    late = step(ACCEPT, task=flow.task_ref(late), actor=peer)
+    step(START, task=flow.task_ref(late), actor=peer, **flow.clock_fields())
+    task("DVT 样机包装确认", "确认包装方案", "pack", "包装单", 5)
+    handed = task("EMC 预扫报告提交", "提交预扫报告", "emc", "EMC 报告", 2)
+    handed = step(ACCEPT, task=flow.task_ref(handed), actor=peer)
+    handed = step(START, task=flow.task_ref(handed), actor=peer, **flow.clock_fields())
+    step(SUBMIT, task=flow.task_ref(handed), actor=peer, **flow.clock_fields(),
+         results=[{"key": "emc", "text": "预扫通过", "status": "present",
+                   "sources": [loop.source]}])
+    return {"Authorization": f"Bearer {setup.tokens[peer]}"}
+
+
+def lend_budget(setup, principal):
+    """The asker's own model budget, the same limits as the person who configured the model
+    (isolated evaluation database only; a run draws on its requester's budget)."""
+    from pdos_next.agent.session.models import ValidationBudget
+
+    with Session(setup.admin) as session, session.begin():
+        held = session.scalars(select(ValidationBudget).where(
+            ValidationBudget.tenant_id == setup.tenant,
+            ValidationBudget.requester_id == setup.human,
+            ValidationBudget.active.is_(True))).one()
+        session.add(ValidationBudget(
+            id=uuid4(), tenant_id=setup.tenant, requester_id=principal, active=True,
+            development_unlimited=held.development_unlimited,
+            limit_micro_usd=held.limit_micro_usd, input_token_limit=held.input_token_limit,
+            output_token_limit=held.output_token_limit, call_limit=held.call_limit,
+            revision=1))
+
+
 def target(probe):
     """Where this probe's observation goes; a run the provider lost is set aside and redone."""
     path = Path(OUTPUT) / f"{probe['id']}-r{REPEAT}.json"
@@ -288,11 +356,14 @@ def target(probe):
 
 @pytest.mark.parametrize("setup", [{"test_authorization_hours": 4}], indirect=True)
 @pytest.mark.parametrize("probe", PROBES, ids=lambda item: item["id"])
-def test_real_model_answers_probe(setup, tmp_path, monkeypatch, probe):
+def test_real_model_answers_probe(setup, tmp_path, monkeypatch, request, probe):
     path = target(probe)
     if path is None:
         pytest.skip("Already observed")
     use_arm(monkeypatch)
+    asker = setup.headers
+    if probe.get("workspace") == "my_work":
+        asker = seed_my_work(request, setup)
     # P133: isolated subtasks (assistant.extract / assistant.compare) store sealed private
     # transcripts under PDOS_OBJECT_ROOT; without it material_store() returns None.
     monkeypatch.setenv("PDOS_OBJECT_ROOT", str(tmp_path / "objects"))
@@ -313,6 +384,8 @@ def test_real_model_answers_probe(setup, tmp_path, monkeypatch, probe):
         model_options=ARM.get("model_options"),
         budget_limits=eval_budget,
     )
+    if probe.get("workspace") == "my_work":
+        lend_budget(setup, setup.peer)
     runs = f"/v1/categories/{setup.category}/agent-runs"
 
     async def turn(environment, http, goal, parent=None, memory_off=False, during=None):
@@ -322,7 +395,7 @@ def test_real_model_answers_probe(setup, tmp_path, monkeypatch, probe):
         start, the same moment for every arm; the run reads it at its next model turn.
         """
         began = time.monotonic()
-        started = await http.post(runs, headers=setup.headers, json={
+        started = await http.post(runs, headers=asker, json={
             "goal": goal, "idempotency_key": str(uuid4()),
             **({"continue_from_run_id": str(parent)} if parent else {}),
             # “本轮不记”: this turn leaves no memory episode behind.
@@ -331,7 +404,7 @@ def test_real_model_answers_probe(setup, tmp_path, monkeypatch, probe):
         run_id = UUID(started.json()["run_id"])
         if during:
             steered = await http.post(
-                f"{runs}/{run_id}/steer", headers=setup.headers,
+                f"{runs}/{run_id}/steer", headers=asker,
                 json={"text": during, "idempotency_key": "steer:" + str(uuid4())})
             assert steered.status_code == 202, steered.text
         handle = environment.client.get_workflow_handle(workflow_id(setup.tenant, run_id))
@@ -352,7 +425,7 @@ def test_real_model_answers_probe(setup, tmp_path, monkeypatch, probe):
                 asked.extend(item.get("text") or item.get("question") or ""
                              for item in pending[0]["questions"])
                 submitted = await http.post(
-                    f"{runs}/{run_id}/answers", headers=setup.headers,
+                    f"{runs}/{run_id}/answers", headers=asker,
                     json={"answers": {item["id"]: REPLY for item in pending[0]["questions"]},
                           "idempotency_key": "answer:" + str(uuid4())})
                 assert submitted.status_code == 202, submitted.text

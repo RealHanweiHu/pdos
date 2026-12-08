@@ -1,0 +1,18 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "d832-reasoning-20261208",
+  "baseline": "A",
+  "repeats": 3,
+  "question": "D832：手输状态问题把推理强度设为 low（B），与现行不发送推理强度（A）相比，是否明显更快、更省，且四道状态题的检查不退步、门禁违规为 0？",
+  "arms": {
+    "A": {
+      "label": "现行：不发送推理强度",
+      "model": "MiniMax-M3"
+    },
+    "B": {
+      "label": "候选：reasoning_effort=low",
+      "model": "MiniMax-M3",
+      "model_options": {"openai_reasoning_effort": "low"}
+    }
+  }
+}

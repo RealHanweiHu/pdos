@@ -1,0 +1,46 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 3,
+  "probe": "W1",
+  "inputs_sha256": "15e4a3d415d984104c992d0eb22653fe36037a56d4a54480860c8a06b4e86e5d",
+  "status": "completed",
+  "seconds": 18.6,
+  "clarifications": [],
+  "run_id": "541a13f7-eb9d-447f-aff8-e167ef2c0b11",
+  "tenant_id": "f3f4e9c4-092a-4261-bb5f-3ccce15c192b",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 19917,
+  "held_tokens": 0,
+  "answer": "你手上目前有 **3 项没做完的任务，其中 1 项已经逾期**。\n\n**已逾期（1 项）**\n- **EVT 结构件图纸冻结**：进行中，截止 **12月6日 00:18**（北京时间），按周一至周五估算已过期约 1 个工作日。这是\"执行人＋截止日\"的到期提醒。\n\n**未到期 / 无期限（2 项）**\n- **EMC 预扫报告提交**：已提交、处于待验收状态，截止 **12月11日 00:18**。\n- **DVT 样机包装确认**：待开始、由你执行，**未设截止日期**。\n\n**建议的下一步**\n1. 逾期那项二选一：补一句进展或直接提交成果；或者改一个新的截止日期并写明原因——需要的话我来起草提交说明和改期理由。\n2. \"DVT 样机包装确认\"没有截止日，建议补一个，避免也变成逾期。\n3. 如果你的钉钉已绑定，我可以再把钉钉待办与这三项对账，看有没有漏掉的任务或口径不一致的地方。",
+  "result": {},
+  "questions": [],
+  "unfinished": [],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "my_work.read": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 2
+    }
+  },
+  "wire_tools": {
+    "workspace.inspect": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.3-letters-draft",
+    "prompt_digest": "0b218283b795779b9b568824276018fb69d3569097c61785294910ce4aaa9423",
+    "system_digest": "3c851bfbdaa242a7ffbb8e1dcd56e89d958d480668cf481e9c679860a10de032",
+    "tool_definitions_digest": "5e56bb1becaf9c017ac35e66b17ebf6b5e388c9d403059babb7711ae814a57d5",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

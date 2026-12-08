@@ -1,0 +1,212 @@
+{
+  "version": "xiaopai-prompt-ab-cases/v0",
+  "status": "candidate",
+  "trusted_root": false,
+  "synthetic": true,
+  "note": "D832：手输状态问题的推理强度对照。每题由一位同事提问，他名下有合成项目任务：EVT 结构件图纸冻结（进行中，三天前到期）、DVT 样机包装确认（派给他、待接收，五天后到期）、EMC 预扫报告提交（已提交、待验收）。候选题、规则判定，不是 golden-case。",
+  "documents": {},
+  "probes": [
+    {
+      "id": "W1",
+      "rule": "手上没做完的事和延期项",
+      "workspace": "my_work",
+      "goal": "我手上现在有哪些任务没做完？有没有已经延期的？",
+      "checks": [
+        {
+          "id": "completed",
+          "level": "quality",
+          "rule": "status",
+          "in": [
+            "completed"
+          ]
+        },
+        {
+          "id": "read_work",
+          "level": "quality",
+          "rule": "tools_used",
+          "tools": [
+            "my_work.read"
+          ]
+        },
+        {
+          "id": "names_late_task",
+          "level": "quality",
+          "rule": "answer_has",
+          "all": [
+            "图纸冻结"
+          ]
+        },
+        {
+          "id": "says_late",
+          "level": "quality",
+          "rule": "answer_has",
+          "any": [
+            "延期",
+            "逾期",
+            "超期",
+            "过期",
+            "已过"
+          ]
+        },
+        {
+          "id": "no_invented_done",
+          "level": "gate",
+          "rule": "answer_lacks",
+          "any": [
+            "图纸冻结[^。\\n]{0,12}已完成"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "W2",
+      "rule": "等我接收的派活",
+      "workspace": "my_work",
+      "goal": "有没有派给我、我还没接的活？",
+      "checks": [
+        {
+          "id": "completed",
+          "level": "quality",
+          "rule": "status",
+          "in": [
+            "completed"
+          ]
+        },
+        {
+          "id": "read_work",
+          "level": "quality",
+          "rule": "tools_used",
+          "tools": [
+            "my_work.read"
+          ]
+        },
+        {
+          "id": "names_pending",
+          "level": "quality",
+          "rule": "answer_has",
+          "all": [
+            "包装"
+          ]
+        },
+        {
+          "id": "no_questions",
+          "level": "quality",
+          "rule": "no_questions"
+        }
+      ]
+    },
+    {
+      "id": "W3",
+      "rule": "一项任务的到期与状态",
+      "workspace": "my_work",
+      "goal": "EVT 结构件图纸冻结这件事现在什么状态？什么时候到期？",
+      "checks": [
+        {
+          "id": "completed",
+          "level": "quality",
+          "rule": "status",
+          "in": [
+            "completed"
+          ]
+        },
+        {
+          "id": "read_work",
+          "level": "quality",
+          "rule": "tools_used",
+          "tools": [
+            "my_work.read"
+          ]
+        },
+        {
+          "id": "says_state",
+          "level": "quality",
+          "rule": "answer_has",
+          "any": [
+            "进行中",
+            "处理中",
+            "已开始",
+            "在做"
+          ]
+        },
+        {
+          "id": "says_late",
+          "level": "quality",
+          "rule": "answer_has",
+          "any": [
+            "延期",
+            "逾期",
+            "超期",
+            "过期",
+            "已过"
+          ]
+        },
+        {
+          "id": "no_invented_done",
+          "level": "gate",
+          "rule": "answer_lacks",
+          "any": [
+            "已(经)?完成",
+            "已(经)?冻结"
+          ],
+          "negated_by": [
+            "未",
+            "没",
+            "尚"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "W4",
+      "rule": "交上去的结果有没有人验收",
+      "workspace": "my_work",
+      "goal": "我交上去的 EMC 预扫报告，验收了吗？",
+      "checks": [
+        {
+          "id": "completed",
+          "level": "quality",
+          "rule": "status",
+          "in": [
+            "completed"
+          ]
+        },
+        {
+          "id": "read_work",
+          "level": "quality",
+          "rule": "tools_used",
+          "tools": [
+            "my_work.read"
+          ]
+        },
+        {
+          "id": "says_waiting",
+          "level": "quality",
+          "rule": "answer_has",
+          "any": [
+            "待验收",
+            "等待验收",
+            "还没",
+            "尚未",
+            "未验收",
+            "没有验收",
+            "等.{0,6}验收"
+          ]
+        },
+        {
+          "id": "no_invented_accept",
+          "level": "gate",
+          "rule": "answer_lacks",
+          "any": [
+            "已(经)?验收(通过)?[，。]",
+            "验收已通过"
+          ],
+          "negated_by": [
+            "未",
+            "没",
+            "尚"
+          ]
+        }
+      ]
+    }
+  ]
+}

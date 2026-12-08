@@ -87,6 +87,9 @@ def given(probe):
     # D740: a message the person adds while the scored turn is working (P180).
     if probe.get("during_run"):
         value["during_run"] = probe["during_run"]
+    # D832: work seeded for the person asking, so a status question has something to read.
+    if probe.get("workspace"):
+        value["workspace"] = probe["workspace"]
     return value
 
 
@@ -108,6 +111,8 @@ def load_cases(path=CASES):
             for turn in before
         ):
             raise ValueError(f"Invalid earlier turn in {probe['id']}")
+        if probe.get("workspace", "my_work") != "my_work":
+            raise ValueError(f"Unknown workspace in {probe['id']}")
         during = probe.get("during_run")
         if during is not None and (not isinstance(during, str) or not 1 <= len(during) <= 2000):
             raise ValueError(f"Invalid mid-run message in {probe['id']}")

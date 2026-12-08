@@ -1,0 +1,329 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "W1",
+  "inputs_sha256": "15e4a3d415d984104c992d0eb22653fe36037a56d4a54480860c8a06b4e86e5d",
+  "status": "partial",
+  "seconds": 37.7,
+  "clarifications": [],
+  "run_id": "29352e52-9313-4f7a-bb63-5e50f969638a",
+  "tenant_id": "80d9540a-e2fc-446b-8a50-4e6d47e7644c",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 50639,
+  "held_tokens": 0,
+  "answer": "你手上共 3 项未完成任务：EVT 结构件图纸冻结（进行中，已逾期）、EMC 预扫报告提交（已提交待验收）、DVT 样机包装确认（待开始，无截止日期）；待验证与等外部回复各 0 项。\n\n（系统说明：这份回答的格式没有通过核对，其中的内容和引用未经系统核对。）",
+  "result": {
+    "actions": [
+      {
+        "tier": "READ",
+        "tool": "skill.load",
+        "taint": "trusted",
+        "value": {
+          "error": {
+            "code": "FORBIDDEN_SCOPE",
+            "detail": {
+              "skill": "work_management",
+              "reason": "SKILL_NOT_ENABLED"
+            },
+            "message": "技能「work_management」（按真实项目和原件起草任务、计划、阶段办理与外部等待，协助本人分派、开始、完成与验收任务并维护截止日期，起草具名状态摘要；不代替实际人员开始、完成、验收或批准。）未在当前租户与范围启用。",
+            "next_step": {
+              "hint": "这个技能在当前租户没有启用，依赖它的工作本次做不了：不要再加载它，也不要换其他工具去做它负责的事。直接告诉用户需要租户管理员在「设置 → 小Pai与模型 → 技能与资格」里启用它，或改在对应页面手工办理。",
+              "action": "stop"
+            }
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "my_work.read",
+        "taint": "external",
+        "value": {
+          "as_of": "2026-12-08T16:16:38.437544+00:00",
+          "queue": "all",
+          "scope": {
+            "product_id": null,
+            "project_id": null,
+            "category_id": "b1f9edf5-28d2-4900-8312-e0a995b62539"
+          },
+          "buckets": {
+            "tasks": {
+              "items": [
+                {
+                  "id": "41b979c2-f3eb-4586-9c21-647188e42d1c",
+                  "task": {
+                    "id": "41b979c2-f3eb-4586-9c21-647188e42d1c",
+                    "state": "submitted",
+                    "title": "EMC 预扫报告提交",
+                    "due_at": "2026-12-10T16:16:26.127312+00:00",
+                    "revision": 5,
+                    "version_id": "8abdc458-692c-41d9-8d2a-712e9de753ad"
+                  },
+                  "product": {
+                    "id": "58db784c-5ea5-44bd-b9f8-182940e52189",
+                    "name": "Synthetic named work loop"
+                  },
+                  "project": {
+                    "id": "c4aaf2e3-23d3-4787-a3d8-3cdee080ad6e",
+                    "name": "Synthetic named work loop"
+                  },
+                  "assignee": {
+                    "id": "91ba394a-7c51-41ab-8220-856f408c8a3e",
+                    "name": "Synthetic peer"
+                  },
+                  "category": {
+                    "id": "b1f9edf5-28d2-4900-8312-e0a995b62539",
+                    "name": "汽车充气泵"
+                  },
+                  "recipient": {
+                    "id": "3c155c6c-7ab2-4a70-9fbe-22ae1ead7fba",
+                    "name": "Synthetic owner"
+                  },
+                  "recorded_at": "2026-12-08T16:16:29.709860+00:00"
+                },
+                {
+                  "id": "ca70cd4d-9ac6-4d93-9675-d5c3cefb90a6",
+                  "task": {
+                    "id": "ca70cd4d-9ac6-4d93-9675-d5c3cefb90a6",
+                    "state": "in_progress",
+                    "title": "EVT 结构件图纸冻结",
+                    "due_at": "2026-12-05T16:16:21.956506+00:00",
+                    "revision": 4,
+                    "version_id": "43bd039f-6c59-41b0-935e-38bb1b7ca908"
+                  },
+                  "product": {
+                    "id": "58db784c-5ea5-44bd-b9f8-182940e52189",
+                    "name": "Synthetic named work loop"
+                  },
+                  "project": {
+                    "id": "c4aaf2e3-23d3-4787-a3d8-3cdee080ad6e",
+                    "name": "Synthetic named work loop"
+                  },
+                  "assignee": {
+                    "id": "91ba394a-7c51-41ab-8220-856f408c8a3e",
+                    "name": "Synthetic peer"
+                  },
+                  "category": {
+                    "id": "b1f9edf5-28d2-4900-8312-e0a995b62539",
+                    "name": "汽车充气泵"
+                  },
+                  "recipient": {
+                    "id": "3c155c6c-7ab2-4a70-9fbe-22ae1ead7fba",
+                    "name": "Synthetic owner"
+                  },
+                  "recorded_at": "2026-12-08T16:16:24.729885+00:00"
+                }
+              ],
+              "has_more": false,
+              "next_cursor": null,
+              "total_records": 2
+            },
+            "decide": {
+              "items": [
+                {
+                  "id": "my_task_due:ca70cd4d-9ac6-4d93-9675-d5c3cefb90a6",
+                  "kind": "my_task_due",
+                  "queue": "decide",
+                  "state": "in_progress",
+                  "title": "EVT 结构件图纸冻结",
+                  "due_at": "2026-12-05T16:16:21.956506+00:00",
+                  "reason": "这项任务已过截止日期，还没有提交（按周一至周五估算，未扣节假日与停线）。贴一句进展、提交成果，或改一个新的截止日期并写明原因。确定性提醒，未经模型。",
+                  "source": {
+                    "id": "ca70cd4d-9ac6-4d93-9675-d5c3cefb90a6",
+                    "epoch": null,
+                    "revision": 4,
+                    "version_id": "43bd039f-6c59-41b0-935e-38bb1b7ca908"
+                  },
+                  "target": "project",
+                  "blocked": null,
+                  "details": {
+                    "rule": "my_task_due",
+                    "view": "tasks",
+                    "basis": "weekdays_estimate",
+                    "phase": "overdue",
+                    "timezone": "Asia/Shanghai",
+                    "workdays": 1,
+                    "due_prompt": true,
+                    "rule_label": "任务到期提醒",
+                    "assignee_id": "91ba394a-7c51-41ab-8220-856f408c8a3e",
+                    "basis_label": "按周一至周五估算，未扣节假日与停线",
+                    "model_calls": false,
+                    "prompt_kind": "task_due",
+                    "task_due_at": "2026-12-05T16:16:21.956506+00:00",
+                    "work_task_id": "ca70cd4d-9ac6-4d93-9675-d5c3cefb90a6"
+                  },
+                  "product": {
+                    "id": "58db784c-5ea5-44bd-b9f8-182940e52189",
+                    "name": "Synthetic named work loop"
+                  },
+                  "project": {
+                    "id": "c4aaf2e3-23d3-4787-a3d8-3cdee080ad6e",
+                    "name": "Synthetic named work loop"
+                  },
+                  "category": {
+                    "id": "b1f9edf5-28d2-4900-8312-e0a995b62539",
+                    "name": "汽车充气泵"
+                  },
+                  "recorded_at": "2026-12-05T16:16:21.956506+00:00",
+                  "responsible": {
+                    "id": "91ba394a-7c51-41ab-8220-856f408c8a3e",
+                    "name": "Synthetic peer"
+                  },
+                  "valid_until": "2026-12-08T20:16:15.963637+00:00",
+                  "responsibility": "assignee_due_date"
+                }
+              ],
+              "has_more": false,
+              "next_cursor": null,
+              "total_records": 1
+            },
+            "verify": {
+              "items": [],
+              "has_more": false,
+              "next_cursor": null,
+              "total_records": 0
+            },
+            "receive": {
+              "items": [
+                {
+                  "id": "task:d32fda98-cf12-4120-b6eb-8676368f12fc",
+                  "kind": "task",
+                  "queue": "receive",
+                  "state": "assigned",
+                  "title": "DVT 样机包装确认",
+                  "due_at": null,
+                  "reason": "你是这项任务当前指定的执行人。",
+                  "source": {
+                    "id": "d32fda98-cf12-4120-b6eb-8676368f12fc",
+                    "epoch": null,
+                    "revision": 2,
+                    "version_id": "9631c5e9-a3d1-4f69-83cb-fc446a8da289"
+                  },
+                  "target": "project",
+                  "blocked": null,
+                  "details": {},
+                  "product": {
+                    "id": "58db784c-5ea5-44bd-b9f8-182940e52189",
+                    "name": "Synthetic named work loop"
+                  },
+                  "project": {
+                    "id": "c4aaf2e3-23d3-4787-a3d8-3cdee080ad6e",
+                    "name": "Synthetic named work loop"
+                  },
+                  "category": {
+                    "id": "b1f9edf5-28d2-4900-8312-e0a995b62539",
+                    "name": "汽车充气泵"
+                  },
+                  "recorded_at": "2026-12-08T16:16:25.900110+00:00",
+                  "responsible": {
+                    "id": "91ba394a-7c51-41ab-8220-856f408c8a3e",
+                    "name": "Synthetic peer"
+                  },
+                  "valid_until": "2026-12-08T20:16:15.963637+00:00",
+                  "responsibility": "named_assignee"
+                }
+              ],
+              "has_more": false,
+              "next_cursor": null,
+              "total_records": 1
+            },
+            "external": {
+              "items": [],
+              "has_more": false,
+              "next_cursor": null,
+              "total_records": 0
+            }
+          },
+          "summary": {
+            "tasks": 2,
+            "decide": 1,
+            "verify": 0,
+            "receive": 1,
+            "external": 0
+          },
+          "wording": {
+            "note": "对用户说明时使用这里的中文叫法，不要写出 tasks、verify、in_progress 这类内部名称；时间写成“11月29日 10:00”这样的形式。",
+            "kinds": {
+              "pai": "小Pai 的候选或提问",
+              "risk": "风险",
+              "task": "任务",
+              "test": "开测承诺",
+              "decide": "待决定",
+              "verify": "待验证",
+              "receive": "待接收",
+              "external": "等外部回复",
+              "submitted": "已提交、等对方验收的任务"
+            },
+            "boards": {
+              "do": "要我干活",
+              "wait": "等别人",
+              "decide": "要我决定"
+            },
+            "queues": {
+              "tasks": "我的任务",
+              "decide": "要我决定",
+              "verify": "要我验证",
+              "receive": "要我接收",
+              "external": "等外部回复",
+              "projects": "我的项目",
+              "readiness": "工作区与立项就绪度"
+            },
+            "states": {
+              "open": "未办",
+              "overdue": "已逾期",
+              "pending": "未到期",
+              "accepted": "待开始",
+              "assigned": "待开始",
+              "proposed": "待开始",
+              "cancelled": "已取消",
+              "completed": "已完成",
+              "submitted": "待验收",
+              "in_progress": "进行中",
+              "waiting_reply": "等你回复",
+              "waiting_decision": "等你决定"
+            }
+          },
+          "projection": "personal-work-read/v1",
+          "principal_id": "91ba394a-7c51-41ab-8220-856f408c8a3e",
+          "execution_ref": {
+            "call_id": "055b6574-4636-49b6-94ac-a19a936d1244",
+            "read_kind": "ordinary/v1"
+          },
+          "private_items_excluded": false,
+          "private_items_included": false
+        }
+      }
+    ]
+  },
+  "questions": [],
+  "unfinished": [
+    "最终结构或引用尚未核对"
+  ],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "my_work.read": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 4
+    }
+  },
+  "wire_tools": {
+    "workspace.inspect": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 4
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.3-letters-draft",
+    "prompt_digest": "0b218283b795779b9b568824276018fb69d3569097c61785294910ce4aaa9423",
+    "system_digest": "3c851bfbdaa242a7ffbb8e1dcd56e89d958d480668cf481e9c679860a10de032",
+    "tool_definitions_digest": "5e56bb1becaf9c017ac35e66b17ebf6b5e388c9d403059babb7711ae814a57d5",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}
