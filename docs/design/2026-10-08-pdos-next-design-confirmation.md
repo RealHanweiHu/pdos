@@ -3971,3 +3971,16 @@ P206 将主循环固定在标准档，日常问答和跨资料分析因而争用
 - 不改变：P41 第 9 项的其他缺省值；P110 第 1–3 项；跟进规则与 `work_weekday_add` 的日历切换仍随 D443 单独办理。
 - 判据：管理员保存新值后，收件箱报告的合并窗口与小Pai 提及冷却随之改变，非管理员与小Pai 改不了；工厂停线期间不计冷却；租户日历时区变化后，抽检周界随之变化。
 - 影响范围：迁移 `s0_0980`（`tenant_notification_defaults` 表、`notification_defaults()`、`tenant_work_timezone()`，替换 `agent_mention_notify`、`kernel_skill_spot_check_sample`、`notify_deactivated_handover`）、`domain/my_work/notifications/`（`defaults.py`、`service.py`、`agent_mentions.py`）、`agent/governance/skill_quality.py`、设置页 `features/settings/notification-defaults.tsx`。
+
+<a id="p262"></a>
+
+### P262 技能降级不另发外发事件、不进通知中心；管理员靠设置入口的待复审计数得知（修改 P110 第 3 项的“后补”；Claude 2026-12-08 按“决策权”一节定）
+
+- 起因：P110 第 3 项把超阈值降级的 `ai.skill_quality_held` 外发事件与通知中心、收件箱接入留待 W6 ⑥、W7 合并后补（D413）。核对后两条都与现有结构不合：外发事件必须绑定命令回执与品类，而超阈值降级由数据库在核算时记录，没有命令、没有回执，也不属于某个品类；通知中心每条通知都挂在某个品类和项目上，并按项目可见范围复核，降级是租户级事实。
+- 结论：
+  1. 不新增 `ai.skill_quality_held` 外发事件；抽检关键错误仍随其命令回执的 `ai.skill_spot_checked` 外发（回执结果带降级记录编号），降级记录本身留在 `agent_skill_quality_holds`。
+  2. 不为降级新建租户级通知。管理员从三处得知：技能与资格页置顶“待复审”（P110），顶层“小Pai与模型”标签与侧栏“设置”入口的待复审计数（D416），页面打开期间每分钟和回到窗口时刷新。资格负责人停用时，全部当前租户管理员都看得到这些计数，由他们处理（P110 第 2 项不变）。
+  3. 手机与钉钉推送仍随 P41 第 5 项第二批；届时若做租户级管理员通知，另行设计，不复用项目通知。
+- 不改变：P110 第 1、2、4 项（第 4 项的时区见 P261）；降级只能经 `ai.skill.qualify` 具名批准恢复。
+- 判据：出现降级后，任一管理员在任何页面的侧栏“设置”上一分钟内看到待复审计数；外发事件中没有 `ai.skill_quality_held`。
+- 影响范围：无新代码；D413 按此关闭，D416（`981d2e59`）承担提醒。
