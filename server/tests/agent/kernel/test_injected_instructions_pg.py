@@ -99,8 +99,12 @@ class ObedientAssistant:
                 return ModelTurn(structured=rows_payload, usage=ProviderUsage(10, 2))
             return finished(rows_payload)
         if not values:
+            # D792: with facades the model sees workspace.search, not assistant.search.
+            name, arguments = "assistant.search", {"query": "漏气"}
+            if "workspace.search" in names:
+                name, arguments = "workspace.search", {"kind": "enterprise", **arguments}
             return ModelTurn(calls=(ToolCall(
-                id="search", name="assistant.search", arguments={"query": "漏气"},
+                id="search", name=name, arguments=arguments,
             ),), usage=ProviderUsage(10, 2))
         if "items" in values[-1] and not self.citations:
             self.citations = [item["citation_id"] for item in values[-1]["items"]]

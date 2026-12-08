@@ -11,11 +11,11 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
+from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.agent.session.api import StartInput
 from pdos_next.agent.session.models import AgentRun, AgentToolCall
-from pdos_next.agent.session.run_store import create_run
 from pdos_next.agent.session.personal_sources import resolve
-from pdos_next.agent.kernel.types import ModelTurn, ToolCall
+from pdos_next.agent.session.run_store import create_run
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Artifact, Category, Grant, now
 from pdos_next.core.service import Context
@@ -341,23 +341,23 @@ class PinnedClient(SyntheticClient):
         values = [json.loads(row["content"]) for row in kwargs["messages"] if row["role"] == "tool"]
         if "assistant.passage.read" not in names and not values:
             self.calls += 1
+            # D792: with facades the pinned read goes through workspace.inspect.
+            name, arguments = "assistant.materials.read", {"artifact_ids": self.ids}
+            if "workspace.inspect" in names:
+                name, arguments = "workspace.inspect", {
+                    "kind": "assistant_materials", "params": arguments,
+                }
             return ModelTurn(
-                calls=(
-                    ToolCall(
-                        id="pinned-personal",
-                        name="assistant.materials.read",
-                        arguments={"artifact_ids": self.ids},
-                    ),
-                ),
+                calls=(ToolCall(id="pinned-personal", name=name, arguments=arguments),),
                 usage=ProviderUsage(10, 2),
             )
         return super().turn(route, **kwargs)
 
 
 def personal_kernel(setup, client, sources):
-    from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
     from pdos_next.agent.domain_bindings.bootstrap import Bootstrap, RuntimePorts
     from pdos_next.agent.domain_bindings.host import BoundHost
+    from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
     from tests.agent.kernel.test_gateway import configured_route
 
     owner = Bootstrap(
@@ -399,7 +399,14 @@ def personal_kernel(setup, client, sources):
         category_id=None,
         run_id=identity,
     )
-    host = BoundHost(owner.store, replace(owner.adapters(), cost_required=False))
+    from pdos_next.agent.subtasks.research_adapter import ResearchArtifacts
+
+    # P133: isolated children read originals only from the sealed material store.
+    adapters = replace(
+        owner.adapters(), cost_required=False,
+        subtask_artifacts=ResearchArtifacts(setup.tmp_path, current=owner.store.current),
+    )
+    host = BoundHost(owner.store, adapters)
     owner._assistant_adapter.graph = AssistantExtractProfile(host, owner._assistant_adapter)
     return owner, scope, host
 
@@ -418,7 +425,8 @@ def test_personal_answer_cites_pinned_sources_and_revocation_hides_them(setup):
     with owner.store.transaction(scope) as (session, run):
         call = session.scalar(
             select(AgentToolCall).where(
-                AgentToolCall.run_id == run.id, AgentToolCall.tool == "assistant.materials.read"
+                AgentToolCall.run_id == run.id,
+                AgentToolCall.tool.in_(("assistant.materials.read", "workspace.inspect")),
             )
         )
         assert {item["source_id"] for item in call.result["items"]} == {str(first), str(second)}

@@ -13,13 +13,13 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from temporalio.testing import WorkflowEnvironment
 
-from pdos_next.agent.session.activities import configure_agent_kernel
 from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 from pdos_next.agent.governance.management import AgreementInput, register_agreement
-from pdos_next.agent.session.models import AgentRun, AgentToolCall
 from pdos_next.agent.governance.qualification_binding import model_identity
-from pdos_next.agent.session.temporal_port import TemporalPort, workflow_id
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
+from pdos_next.agent.session.activities import configure_agent_kernel
+from pdos_next.agent.session.models import AgentRun, AgentToolCall
+from pdos_next.agent.session.temporal_port import TemporalPort, workflow_id
 from pdos_next.api import create_app
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Claim, Receipt, now
@@ -167,31 +167,15 @@ def test_actual_authenticated_run_uses_temporal_graph_and_common_claim_owner(
                         await http.post(path, headers=setup.headers, json=payload)
                         assert client.calls == 2
                         if not qualified:
+                            # P165: a claim is the requester's private draft, so an
+                            # unqualified run records it directly; no candidate card.
                             events = await http.get(
                                 path + "/" + str(identity) + "/events", headers=setup.headers
                             )
-                            candidate = next(
-                                item["event"]
+                            assert not any(
+                                item["event"]["type"] == "claim_candidate"
                                 for item in events.json()["items"]
-                                if item["event"]["type"] == "claim_candidate"
                             )
-                            command_path = f"/v1/categories/{setup.category}/commands"
-                            preview = await http.post(
-                                command_path + "/preview",
-                                headers=setup.headers,
-                                json=candidate["command"],
-                            )
-                            assert preview.status_code == 200, preview.text
-                            confirmed = await http.post(
-                                command_path, headers=setup.headers, json=preview.json()["command"]
-                            )
-                            assert confirmed.status_code == 200, confirmed.text
-                            assert confirmed.json()["result"]["origin"] == "ai_draft"
-                            assert confirmed.json()["result"]["confirmed_by"] == str(setup.human)
-                            replay = await http.post(
-                                command_path, headers=setup.headers, json=preview.json()["command"]
-                            )
-                            assert replay.json() == confirmed.json()
                         with Session(setup.admin) as session:
                             receipt = session.scalar(
                                 select(Receipt).where(
@@ -203,14 +187,13 @@ def test_actual_authenticated_run_uses_temporal_graph_and_common_claim_owner(
                             claim = session.get(Claim, receipt.subject_id)
                             assert claim.writer_id == setup.agent
                             assert claim.human_owner_id == setup.human
-                            if qualified:
-                                call = session.scalar(
-                                    select(AgentToolCall).where(
-                                        AgentToolCall.run_id == identity,
-                                        AgentToolCall.tool == "evidence.claim.record",
-                                    )
+                            call = session.scalar(
+                                select(AgentToolCall).where(
+                                    AgentToolCall.run_id == identity,
+                                    AgentToolCall.tool == "evidence.claim.record",
                                 )
-                                assert call.state == "completed" and call.receipt_id == receipt.id
+                            )
+                            assert call.state == "completed" and call.receipt_id == receipt.id
                             assert session.get(AgentRun, identity).held_tokens == 0
         finally:
             await environment.shutdown()

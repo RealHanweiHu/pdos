@@ -15,8 +15,8 @@ from sqlalchemy.orm import Session
 
 from pdos_next.agent.session import work_state
 from pdos_next.agent.session.models import AgentEvent, AgentToolCall
-from pdos_next.agent.session.run_store import KernelStore
 from pdos_next.agent.session.retrieval_feedback import KIND
+from pdos_next.agent.session.run_store import KernelStore
 from pdos_next.agent.session.work_state_models import AgentWorkState
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Receipt
@@ -148,11 +148,17 @@ def test_actual_search_or_material_citation_preserves_real_origin_and_ranking(se
     execute(owner, run_scope, host)
     with owner.store.transaction(run_scope) as (session, run):
         session_id = str(run.session_id)
+        # Under D792 facades the ledger row carries the facade name; feedback still
+        # resolves it to the canonical read, so the origin below stays search/materials.
+        names = (
+            ("assistant.search", "workspace.search")
+            if kind == "search"
+            else ("assistant.materials.read", "workspace.inspect")
+        )
         call = session.scalar(
             select(AgentToolCall).where(
                 AgentToolCall.run_id == run.id,
-                AgentToolCall.tool
-                == ("assistant.search" if kind == "search" else "assistant.materials.read"),
+                AgentToolCall.tool.in_(names),
                 AgentToolCall.state == "completed",
             )
         )

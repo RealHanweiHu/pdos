@@ -460,6 +460,9 @@ def test_private_bom_sources_require_existing_binding_and_unselected_blocks_stay
     assert available["blocks"]["bom"]["items"][0]["bom_id"] == str(chain.bom_id)
 
 
+INSPECT_KIND = {"product.baseline.read": "product_baseline", "platform.read": "platform"}
+
+
 def test_registered_graph_reads_private_baseline_diff_platform_then_completes(work):
     parent = synthetic_parent(work, private=True)
     f = bound(work, derivative_payload(work, parent))
@@ -492,6 +495,10 @@ def test_registered_graph_reads_private_baseline_diff_platform_then_completes(wo
         turns.append(kwargs["messages"])
         if len(turns) <= len(tools):
             name, args = tools[len(turns) - 1]
+            # D792: with facades the model reads through workspace.inspect.
+            disclosed = {tool["name"] for tool in kwargs["tools"]}
+            if name in INSPECT_KIND and "workspace.inspect" in disclosed:
+                name, args = "workspace.inspect", {"kind": INSPECT_KIND[name], "params": args}
             return ModelTurn(
                 calls=(ToolCall(id="analysis-" + str(len(turns)), name=name, arguments=args),),
                 usage=ProviderUsage(2, 1),
@@ -525,7 +532,7 @@ def test_registered_graph_reads_private_baseline_diff_platform_then_completes(wo
             session.scalars(
                 select(AgentToolCall).where(
                     AgentToolCall.run_id == run.id,
-                    AgentToolCall.tool.in_([name for name, _ in tools]),
+                    AgentToolCall.tool.in_([name for name, _ in tools] + ["workspace.inspect"]),
                 )
             )
         )

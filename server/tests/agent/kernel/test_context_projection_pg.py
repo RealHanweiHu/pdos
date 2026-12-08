@@ -15,7 +15,11 @@ from pdos_next.agent.domain_bindings.host import BoundHost
 from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.governance.management import register_agreement
 from pdos_next.agent.kernel.bindings import SkillBinding
-from pdos_next.agent.kernel.disclosure import disclosure, skill_operations
+from pdos_next.agent.kernel.disclosure import (
+    disclosure,
+    skill_operations,
+    uses_facade_primitives,
+)
 from pdos_next.agent.kernel.graph import AgentKernel
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.agent.session.context_projection import check_messages
@@ -187,12 +191,17 @@ def test_registered_graph_progressively_adds_context_and_replay_never_calls_prov
     registry = default_registry()
     research = owner.catalog.configuration("public_research")
     drafting = owner.catalog.configuration("proposal_drafting")
+    # D792: the run's recorded prompt decides facade mode, exactly as the turn node does.
+    with Session(setup.admin) as session:
+        facades = uses_facade_primitives(session.get(AgentRun, scope.run_id).versions, "main")
     assert client.requests[0]["tools"] == disclosure(
         registry, "main", skill_operations([research]), scope=scope,
+        facade_primitives=facades,
     )
     assert client.requests[1]["tools"] == disclosure(
         registry, "main", skill_operations([research, drafting]), scope=scope,
         previous_order=[tool["name"] for tool in client.requests[0]["tools"]],
+        facade_primitives=facades,
     )
     before = {tool["name"]: tool for tool in client.requests[0]["tools"]}
     after = {tool["name"]: tool for tool in client.requests[1]["tools"]}

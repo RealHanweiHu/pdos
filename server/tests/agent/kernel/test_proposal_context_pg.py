@@ -238,14 +238,13 @@ def test_registered_graph_reads_private_proposal_and_continues_with_actual_tool_
         assert QUOTE in json.dumps(context["proposal"], ensure_ascii=False)
         seen.append(kwargs["messages"])
         if len(seen) == 1:
+            # D792: with facades the model reads through workspace.inspect.
+            name, arguments = "proposal.items.read", {"proposal_id": str(scope.proposal_id)}
+            if "workspace.inspect" in {tool["name"] for tool in kwargs["tools"]}:
+                name = "workspace.inspect"
+                arguments = {"kind": "proposal_items", "params": arguments}
             return ModelTurn(
-                calls=(
-                    ToolCall(
-                        id="synthetic-private-read",
-                        name="proposal.items.read",
-                        arguments={"proposal_id": str(scope.proposal_id)},
-                    ),
-                ),
+                calls=(ToolCall(id="synthetic-private-read", name=name, arguments=arguments),),
                 usage=ProviderUsage(2, 1),
             )
         assert any(message.get("role") == "tool" for message in kwargs["messages"])
@@ -274,7 +273,8 @@ def test_registered_graph_reads_private_proposal_and_continues_with_actual_tool_
     with owner.store.transaction(scope) as (session, run):
         call = session.scalar(
             select(AgentToolCall).where(
-                AgentToolCall.run_id == run.id, AgentToolCall.tool == "proposal.items.read"
+                AgentToolCall.run_id == run.id,
+                AgentToolCall.tool.in_(("proposal.items.read", "workspace.inspect")),
             )
         )
         assert call.state == "completed" and call.result["proposal_id"] == str(scope.proposal_id)
