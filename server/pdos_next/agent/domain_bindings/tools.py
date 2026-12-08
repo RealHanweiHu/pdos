@@ -245,7 +245,12 @@ def default_registry():
                 kind,
                 "READ",
                 taint="external" if name in RESEARCH
-                or name in {"work.reference.checklist.read", "category.market_table.preview"}
+                # D357: category materials and competitors hold people's and imported
+                # text, so their results are data, not instructions.
+                or name in {
+                    "work.reference.checklist.read", "category.market_table.preview",
+                    "category.knowledge.list", "category.competitors.list",
+                }
                 or name.startswith(("evidence.", "assistant.", "analysis.", "dingtalk."))
                 else "trusted",
                 isolations=isolations(name),
