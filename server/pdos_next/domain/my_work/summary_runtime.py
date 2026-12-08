@@ -135,18 +135,13 @@ def _source_models():
     from pdos_next.domain.projects.governance.models import GovernanceEvent
     from pdos_next.domain.projects.models import Project
     from pdos_next.domain.projects.risk.models import ProjectRiskFollowup
-    from pdos_next.domain.projects.work.models import (
-        ProjectStatusUpdate,
-        WorkCommitmentVersion,
-        WorkTaskVersion,
-    )
+    from pdos_next.domain.projects.work.models import ProjectStatusUpdate, WorkTaskVersion
     from pdos_next.domain.quality.execution.models import QualityIssueVersion
     from pdos_next.domain.verification.launch.models import VerificationRunVersion
     from pdos_next.domain.verification.preparation.models import FormalVerificationRequest
 
     return {
         "task": (WorkTaskVersion,), "work_task": (WorkTaskVersion,),
-        "promise_review": (WorkCommitmentVersion,), "work_commitment": (WorkCommitmentVersion,),
         "external_wait": (ExternalWaitVersion,), "external_wait_transfer": (ExternalWaitVersion,),
         "g0_review": (ProposalSubmission,), "external_handoff": (ExternalReceipt,),
         "project_risk": (ProjectOpenItem, ProjectRiskFollowup),
@@ -160,7 +155,7 @@ def _source_models():
 
 def _source_key(model):
     keys = {
-        "WorkTaskVersion": "task_id", "WorkCommitmentVersion": "series_id",
+        "WorkTaskVersion": "task_id",
         "ExternalWaitVersion": "wait_id", "ProposalSubmission": "proposal_id",
         "ExternalReceipt": "handoff_id", "ProjectOpenItem": "id",
         "ProjectRiskFollowup": "risk_id", "FormalVerificationRequest": "request_id",

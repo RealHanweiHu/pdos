@@ -39,14 +39,6 @@ def test_all_guard_relations_and_typed_fields_exist_in_real_metadata():
             storage.TASK_ATOM,
             {"v": "work_task_versions", "prior": "work_task_versions", "cur": "work_task_currents"},
         ),
-        (
-            storage.COMMITMENT_ATOM,
-            {
-                "v": "work_commitment_versions",
-                "task": "work_task_versions",
-                "cur": "work_commitment_currents",
-            },
-        ),
         (storage.STATUS_ATOM, {"v": "project_status_updates"}),
     ):
         for alias, table in aliases.items():
@@ -58,7 +50,7 @@ def test_all_guard_relations_and_typed_fields_exist_in_real_metadata():
 def test_common_group_keeps_result_extensions_actual_original_key_and_same_transaction():
     assert "expected_result" in storage.MEMBERS
     assert "'task_id',v.task_id,'state',v.state,'project_id',v.project_id" in storage.MEMBERS
-    assert "'task_id',v.task_id,'recipient_id',v.recipient_id" in storage.MEMBERS
+    assert "'recipient_id',v.recipient_id" not in storage.MEMBERS  # D853: no commitment branch
     assert "r.result IS DISTINCT FROM expected_result" in storage.MEMBERS
     assert "coalesce(r.agent_run_id,r.run_id,v.command_id)" in storage.MEMBERS
     assert "convert_to(k.key,'UTF8')" in storage.MEMBERS
@@ -89,13 +81,13 @@ def test_project_audience_is_inherited_with_no_per_row_copy_or_fixed_category_co
     assert "TO pdos_agent" not in sql and "FOR DELETE" not in sql
     assert "request_keys" not in sql and "confirmations" not in sql
     assert "GRANT UPDATE(version_id,revision,state)" in sql
-    assert "GRANT UPDATE(version_id,revision)" in sql
+    assert "GRANT UPDATE(version_id,revision)" not in sql  # D853: the commitment current is gone
 
 
 def test_exact_cas_append_history_and_empty_only_downgrade():
     sql = " ".join(storage.function_sql())
     assert "NEW.revision=OLD.revision+1" in sql
-    assert "v.previous_id=OLD.version_id" in sql and "v.replaces_id=OLD.version_id" in sql
+    assert "v.previous_id=OLD.version_id" in sql and "v.replaces_id=OLD.version_id" not in sql
     assert "Work facts are immutable" in sql
     assert "Task action cannot replace fixed base or other facts" in storage.TASK_ATOM
     down = "\n".join(storage.downgrade_sql())

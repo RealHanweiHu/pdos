@@ -14,11 +14,7 @@ from pdos_next.domain.projects.governance.models import GovernanceEvent
 from pdos_next.domain.projects.models import PlanProposal, PlanRevision
 from pdos_next.domain.projects.work import owner, rules
 from pdos_next.domain.projects.work.changes import pending_reference
-from pdos_next.domain.projects.work.models import (
-    ProjectStatusUpdate,
-    WorkCommitmentVersion,
-    WorkTaskVersion,
-)
+from pdos_next.domain.projects.work.models import ProjectStatusUpdate, WorkTaskVersion
 from pdos_next.domain.projects.work.revision import validate_revision
 from pdos_next.domain.projects.work.schemas import TaskRevisePayload, TaskSnapshot
 from pdos_next.errors import DomainError
@@ -115,15 +111,6 @@ def prepare(s, ctx, command, run, receipts):
             .limit(1)
         ):
             reason = "任务已经有具名讨论或评论。"
-        elif s.scalar(
-            select(WorkCommitmentVersion.id)
-            .where(
-                WorkCommitmentVersion.tenant_id == ctx.tenant_id,
-                WorkCommitmentVersion.task_id == row.task_id,
-            )
-            .limit(1)
-        ):
-            reason = "任务已经有个人承诺或履行记录。"
         elif s.scalar(
             select(ProjectStatusUpdate.id)
             .where(

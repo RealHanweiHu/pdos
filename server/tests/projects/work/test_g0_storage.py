@@ -14,7 +14,6 @@ from pdos_next.domain.projects.work import g0_storage as g0
 from pdos_next.domain.projects.work import storage_schema as predecessor
 from pdos_next.domain.projects.work.models import (
     ProjectStatusUpdate,
-    WorkCommitmentVersion,
     WorkTaskVersion,
 )
 
@@ -88,7 +87,7 @@ def test_empty_artifact_declaration_is_only_available_to_bound_native_tasks():
     assert "jsonb_typeof(sources)='array'" in task
     assert "jsonb_typeof(reads)='array'" in task
     assert "(g0_open_item_id IS NULL)=(g0_decision_id IS NULL)" in task
-    for other in (WorkCommitmentVersion, ProjectStatusUpdate):
+    for other in (ProjectStatusUpdate,):
         check = _checks(other)
         assert "jsonb_typeof(sources)='array'" in check
         assert "g0_open_item" not in check and "g0_decision_id" not in other.__table__.c

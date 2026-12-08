@@ -117,7 +117,7 @@ TABLES = {
     "receipt": "action_receipts", "run": "agent_runs", "connector": "mcp_connectors",
     "mcp_grant": "mcp_tool_grants",
     "plan": "plan_revisions", "plan_task": "project_tasks",
-    "work_task": "work_task_versions", "work_commitment": "work_commitment_versions",
+    "work_task": "work_task_versions",
     "external_wait": "external_wait_versions",
     "project_status_update": "project_status_updates", "project_open_item": "project_open_items",
     "project_governance": "project_governance_events", "release_package": "release_packages",
@@ -126,6 +126,8 @@ TABLES = {
 
 PROJECT_REFERENCES = frozenset({
     "project", "plan", "plan_task", "work_task", "work_commitment", "project_status_update",
+# `work_commitment` stays accepted in retained project contexts written before D853: it has no
+# table any more, so `conversation_permissions.metadata` finds nothing and the answer reads hidden.
     "project_open_item", "project_governance", "release_package", "release_decision",
     "release_exception", "definition",
 })

@@ -2,12 +2,10 @@
 
 # ruff: noqa: E501 -- PostgreSQL predicates remain readable as full expressions.
 
-from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import (
     CheckConstraint,
-    DateTime,
     ForeignKeyConstraint,
     Index,
     Integer,
@@ -23,8 +21,6 @@ from pdos_next.core.models import Base, Row
 
 TASK = "work_task_versions"
 TASK_CURRENT = "work_task_currents"
-COMMITMENT = "work_commitment_versions"
-COMMITMENT_CURRENT = "work_commitment_currents"
 STATUS = "project_status_updates"
 SCOPE = ("tenant_id", "category_id", "product_id", "project_id")
 BINDING = (*SCOPE, "owner_id", "visibility")
@@ -111,8 +107,6 @@ def _fact(*, g0_task=False, npi=False, status=False):
             source_constraint(g0_task=g0_task, npi=npi, optional_sources=optional),
             name="work_task_g0_sources"
             if g0_task
-            else "work_commitment_versions_check1"
-            if npi
             else "project_status_updates_sources"
             if status
             else None,
@@ -229,94 +223,6 @@ class WorkTaskCurrent(_Scope, Base):
         CheckConstraint(
             "revision>0 AND state IN ('proposed','assigned','accepted','in_progress','submitted','completed','cancelled')"
         ),
-    )
-
-
-class WorkCommitmentVersion(_Fact, Base):
-    __tablename__ = COMMITMENT
-    series_id: Mapped[UUID]
-    replaces_id: Mapped[UUID | None]
-    replaces_revision: Mapped[int | None] = mapped_column(Integer)
-    task_id: Mapped[UUID]
-    task_revision: Mapped[int] = mapped_column(Integer)
-    promisor_id: Mapped[UUID]
-    recipient_id: Mapped[UUID]
-    outcome_keys: Mapped[list] = mapped_column(JSONB)
-    promised_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    original_timezone: Mapped[str] = mapped_column(Text)
-    calendar_id: Mapped[UUID | None]
-
-    @property
-    def status(self):
-        return "recorded"
-
-    __table_args__ = (
-        *_fact(npi=True),
-        UniqueConstraint("tenant_id", "product_id", "series_id", "revision"),
-        UniqueConstraint(
-            *BINDING, "task_id", "promisor_id", "recipient_id", "series_id", "id", "revision"
-        ),
-        _fk(
-            ("tenant_id", "product_id", "task_id", "task_revision"),
-            TASK,
-            ("tenant_id", "product_id", "task_id", "revision"),
-        ),
-        _fk(
-            (
-                *BINDING,
-                "task_id",
-                "promisor_id",
-                "recipient_id",
-                "series_id",
-                "replaces_id",
-                "replaces_revision",
-            ),
-            COMMITMENT,
-            (*BINDING, "task_id", "promisor_id", "recipient_id", "series_id", "id", "revision"),
-        ),
-        *(
-            _fk(("tenant_id", name), "principals", ("tenant_id", "id"))
-            for name in ("promisor_id", "recipient_id")
-        ),
-        CheckConstraint(
-            "(revision=1 AND series_id=id AND replaces_id IS NULL AND replaces_revision IS NULL) OR (revision>1 AND replaces_id IS NOT NULL AND replaces_id<>id AND replaces_revision=revision-1)"
-        ),
-        CheckConstraint(
-            "operation='work.commitment.accept' AND confirmation_id IS NOT NULL AND actor_id=requester_id AND promisor_id=actor_id"
-        ),
-        CheckConstraint(
-            "task_revision>0 AND jsonb_typeof(outcome_keys)='array' AND jsonb_array_length(outcome_keys)>0 AND length(original_timezone)>0"
-        ),
-    )
-
-
-class WorkCommitmentCurrent(_Scope, Base):
-    __tablename__ = COMMITMENT_CURRENT
-    task_id: Mapped[UUID]
-    promisor_id: Mapped[UUID]
-    recipient_id: Mapped[UUID]
-    series_id: Mapped[UUID]
-    version_id: Mapped[UUID]
-    revision: Mapped[int] = mapped_column(Integer)
-    __table_args__ = (
-        *_scope(),
-        UniqueConstraint("tenant_id", "product_id", "task_id", "promisor_id", "recipient_id"),
-        Index("ix_work_commitment_currents_tenant_promisor", "tenant_id", "promisor_id"),
-        Index("ix_work_commitment_currents_tenant_recipient", "tenant_id", "recipient_id"),
-        _fk(
-            (
-                *BINDING,
-                "task_id",
-                "promisor_id",
-                "recipient_id",
-                "series_id",
-                "version_id",
-                "revision",
-            ),
-            COMMITMENT,
-            (*BINDING, "task_id", "promisor_id", "recipient_id", "series_id", "id", "revision"),
-        ),
-        CheckConstraint("revision>0"),
     )
 
 

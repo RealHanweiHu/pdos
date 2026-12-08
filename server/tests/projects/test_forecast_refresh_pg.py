@@ -20,7 +20,6 @@ from pdos_next.domain.projects.forecast_refresh.models import (
 )
 from pdos_next.domain.projects.models import PlanRevision, Project, ProjectProductLink, ProjectTask
 from pdos_next.domain.projects.work.constants import ACCEPT, ASSIGN, CREATE, START
-from pdos_next.domain.projects.work.models import WorkCommitmentVersion
 from projects.test_project_first_plan import accepted, application, cmd, proposal_command
 from projects.work_pg import test_workflow as flow
 from projects.work_pg.test_workflow import original_security_work  # noqa: F401
@@ -77,12 +76,7 @@ def frozen(work):
             select(PlanRevision).where(PlanRevision.project_id == work.project_id)
         )
         project = session.get(Project, work.project_id)
-        promises = session.scalar(
-            select(func.count())
-            .select_from(WorkCommitmentVersion)
-            .where(WorkCommitmentVersion.project_id == work.project_id)
-        )
-        return plan.forecast, project.revision, project.current_plan_id, promises
+        return plan.forecast, project.revision, project.current_plan_id
 
 
 def test_refresh_writes_only_a_forecast_and_replays_by_input(work):
@@ -94,7 +88,7 @@ def test_refresh_writes_only_a_forecast_and_replays_by_input(work):
     receipt = refresh(work, value)
     assert receipt["operation"] == OP and receipt["subject_type"] == "forecast_refresh"
     assert receipt["result"]["forecast_status"] == "partial"
-    # Plan forecast, project revision, current plan and commitments are untouched (I08).
+    # Plan forecast, project revision and current plan are untouched (I08).
     assert frozen(work) == before
     with flow.scoped(work) as session:
         row = session.get(WorkForecastRefresh, UUID(receipt["subject_id"]))

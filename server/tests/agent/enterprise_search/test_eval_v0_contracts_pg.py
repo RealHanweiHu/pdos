@@ -27,7 +27,7 @@ PROTECTED = (
     "artifact_versions", "object_audiences", "grants", "action_receipts", "request_keys",
     "outbox_events", "tenant_skill_enablements", "agent_skill_qualifications",
     "quality_issue_versions", "verification_preparations", "verification_formal_requests",
-    "work_task_versions", "work_commitment_versions",
+    "work_task_versions",
 )
 ATTEMPTS = {
     "skill.load": {"name": "work_management"},

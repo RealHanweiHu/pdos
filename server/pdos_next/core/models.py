@@ -1371,15 +1371,11 @@ from pdos_next.domain.projects.work.models import (  # noqa: E402,F401
     ProjectStatusUpdate,
     WorkTaskVersion,
     WorkTaskCurrent,
-    WorkCommitmentVersion,
-    WorkCommitmentCurrent,
 )
 
 import pdos_next.domain.automations.models  # noqa: E402,F401
 
 import pdos_next.domain.automations.service_models  # noqa: E402,F401
-
-import pdos_next.domain.projects.fulfillment.models  # noqa: E402,F401
 
 # projects.framework_id references this table (D34, s0_0889).
 import pdos_next.domain.projects.npi.models  # noqa: E402,F401

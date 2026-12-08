@@ -4,7 +4,7 @@ Zero LLM, zero writes on read:
 - `task_progress_prompt`: an accepted or in-progress task has had no new progress version
   for more than one working day -> routed directly to the assignee (`assignee_id`).
 - (P253 step 3) the former `my_commitment_due` is gone with internal commitments: a task's
-  date, own or once-promised, reaches its assignee as `my_task_due` (`projects.work.due_dates`).
+  own due date reaches its assignee as `my_task_due` (`projects.work.due_dates`).
 
 Replying in “我的工作” goes through D687 (`progress_intake`) to become confirmable candidates.
 """

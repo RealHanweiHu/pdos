@@ -280,13 +280,13 @@ def state_view(row):
 
 def reminders(s, ctx, cursor=None, page_size=50):
     _personal(s, ctx)
-    # D853: internal commitments are gone from the product. The view still has a branch over
-    # the dormant promise tables until they are dropped; their reminders are not shown.
+    # Since s0_0978 (D853) the view reads tasks' own due dates, G0 to-dos and external
+    # follow-ups; it has no promise branch any more.
     query = """
         SELECT id, kind, title, project_id, category_id, product_id, project_name,
                task_id, due_at, due_date, zone, recipient_name, phase, reading_token
         FROM public.personal_inbox_reminders
-        WHERE tenant_id=:tenant AND kind<>'commitment'
+        WHERE tenant_id=:tenant
     """
     params = {"tenant": ctx.tenant_id, "limit": page_size + 1}
     if cursor is not None:

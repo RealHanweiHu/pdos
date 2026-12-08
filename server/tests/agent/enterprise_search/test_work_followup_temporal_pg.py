@@ -27,7 +27,7 @@ from pdos_next.agent.session.models import AgentEvent, AgentRun, TenantSkillEnab
 from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 from pdos_next.core.database import tenant_session
 from pdos_next.domain.projects.models import Project
-from pdos_next.domain.projects.work.models import WorkCommitmentVersion, WorkTaskVersion
+from pdos_next.domain.projects.work.models import WorkTaskVersion
 from tests.agent.enterprise_search.test_action_footprint_temporal_pg import ParentClient
 from tests.agent.enterprise_search.test_retrieval_pg import index
 from tests.agent.enterprise_search.verification_action_harness import (
@@ -192,7 +192,7 @@ def totals(setup):
                     model.tenant_id == setup.tenant,
                 )
             )
-            for model in (WorkTaskVersion, WorkCommitmentVersion)
+            for model in (WorkTaskVersion,)
         )
 
 

@@ -60,6 +60,8 @@ def metadata(session, dependencies):
     for item in dependencies:
         if item["kind"] in COMPUTED:
             continue  # Checked by its own domain reader in _classify.
+        if item["kind"] not in TABLES:
+            continue  # A retired kind (D853 work_commitment): no row, so it reads hidden.
         grouped[item["kind"]].add(UUID(item["id"]))
     queries = []
     for kind, identities in sorted(grouped.items()):
@@ -73,8 +75,6 @@ def metadata(session, dependencies):
                           "current_version", None),
             "proposal_item": ("proposal_items", "id", "id", "current_version", None),
             "work_task": ("work_task_currents", "task_id", "task_id", "revision", None),
-            "work_commitment": (
-                "work_commitment_currents", "series_id", "series_id", "revision", None),
             "external_wait": ("external_wait_currents", "wait_id", "wait_id", "revision", None),
         }
         if kind in pointers:

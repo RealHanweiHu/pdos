@@ -21,7 +21,7 @@ from pdos_next.domain.categories.preproject.claim_access import source_privacy
 from pdos_next.domain.categories.preproject.models import ProjectOpenItem
 from pdos_next.domain.projects.governance import service as governance
 from pdos_next.domain.projects.models import PlanRevision
-from pdos_next.domain.projects.work.models import ProjectStatusUpdate, WorkCommitmentVersion
+from pdos_next.domain.projects.work.models import ProjectStatusUpdate
 from pdos_next.domain.projects.work.owner import sources_current
 from pdos_next.errors import DomainError
 from pdos_next.domain.projects.work_summaries import latest as latest_updates
@@ -834,7 +834,6 @@ def checked_result(session, ctx, run, result):
         "project_open_item": ProjectOpenItem,
         "project_status_update": ProjectStatusUpdate,
         "project_governance": GovernanceEvent,
-        "work_commitment": WorkCommitmentVersion,
         "release_decision": ReleaseDecision,
         "release_exception": ReleaseExceptionDecision,
         "release_package": ReleasePackage,
@@ -843,7 +842,9 @@ def checked_result(session, ctx, run, result):
         "plan_task": ProjectTask,
     }
     for ref in stored["references"]:
-        row = session.get(models[ref["kind"]], UUID(ref["id"]))
+        # D853: a commitment an older answer cited no longer exists; it reads as unreadable.
+        model = models.get(ref["kind"])
+        row = session.get(model, UUID(ref["id"])) if model is not None else None
         if (
             row is None
             or row.tenant_id != run.tenant_id

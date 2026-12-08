@@ -8,8 +8,6 @@ from sqlalchemy.schema import CreateIndex, CreateTable
 from .constants import CREATE, OPERATIONS
 from .models import (
     ProjectStatusUpdate,
-    WorkCommitmentCurrent,
-    WorkCommitmentVersion,
     WorkTaskCurrent,
     WorkTaskVersion,
 )
@@ -19,12 +17,10 @@ TABLES = tuple(
     for value in (
         WorkTaskVersion,
         WorkTaskCurrent,
-        WorkCommitmentVersion,
-        WorkCommitmentCurrent,
         ProjectStatusUpdate,
     )
 )
-FACTS = (TABLES[0], TABLES[2], TABLES[4])
+FACTS = (TABLES[0], TABLES[2])
 OPS = "(" + ",".join(repr(value) for value in OPERATIONS) + ")"
 T1 = "(" + ",".join(repr(value) for value in OPERATIONS if value != CREATE) + ")"
 SUBJECTS = "('work_task','work_commitment','project_status_update')"
@@ -47,7 +43,6 @@ def _function(name, args, body, returns="trigger"):
 
 SELECT_FACT = r"""
  IF kind='work_task' THEN SELECT * INTO STRICT v FROM public.work_task_versions WHERE tenant_id=t AND id=target;
- ELSIF kind='work_commitment' THEN SELECT * INTO STRICT v FROM public.work_commitment_versions WHERE tenant_id=t AND id=target;
  ELSIF kind='project_status_update' THEN SELECT * INTO STRICT v FROM public.project_status_updates WHERE tenant_id=t AND id=target;
  ELSE RAISE EXCEPTION 'Unknown work subject' USING ERRCODE='23514'; END IF;
 """
@@ -59,7 +54,6 @@ __SELECT__
  expected_status=CASE WHEN kind='work_task' THEN v.body->>'state' ELSE 'recorded' END;
  expected_result=jsonb_build_object('id',v.id,'revision',v.revision,'status',expected_status);
  IF kind='work_task' THEN expected_result=expected_result||jsonb_build_object('task_id',v.task_id,'state',v.state,'project_id',v.project_id);
- ELSIF kind='work_commitment' THEN expected_result=expected_result||jsonb_build_object('task_id',v.task_id,'recipient_id',v.recipient_id);
  ELSE expected_result=expected_result||jsonb_build_object('project_id',v.project_id); END IF;
  event_name=CASE v.operation WHEN 'work.task.create' THEN 'task.created' WHEN 'work.task.assign' THEN 'task.assigned'
   WHEN 'work.task.accept' THEN 'task.accepted' WHEN 'work.task.start' THEN 'task.started'
@@ -98,7 +92,6 @@ DECLARE v record; p public.projects; envelope jsonb; ref jsonb; basis jsonb; vx 
 BEGIN
 __SELECT__
  IF kind='work_task' THEN SELECT xmin INTO vx FROM public.work_task_versions WHERE tenant_id=t AND id=target;
- ELSIF kind='work_commitment' THEN SELECT xmin INTO vx FROM public.work_commitment_versions WHERE tenant_id=t AND id=target;
  ELSE SELECT xmin INTO vx FROM public.project_status_updates WHERE tenant_id=t AND id=target; END IF;
  SELECT * INTO STRICT p FROM public.projects WHERE tenant_id=t AND id=v.project_id;
  SELECT xmin INTO rx FROM public.action_receipts WHERE tenant_id=t AND id=v.receipt_id;
@@ -225,37 +218,6 @@ BEGIN
 END
 """
 
-COMMITMENT_ATOM = r"""
-DECLARE v public.work_commitment_versions; task public.work_task_versions; cur public.work_commitment_currents; vx xid; cx xid;
-BEGIN
- SELECT * INTO STRICT v FROM public.work_commitment_versions WHERE tenant_id=t AND id=target;
- SELECT xmin INTO vx FROM public.work_commitment_versions WHERE tenant_id=t AND id=target;
- SELECT * INTO STRICT task FROM public.work_task_versions WHERE tenant_id=t AND product_id=v.product_id AND task_id=v.task_id AND revision=v.task_revision;
- SELECT * INTO STRICT cur FROM public.work_commitment_currents WHERE tenant_id=t AND product_id=v.product_id AND task_id=v.task_id AND promisor_id=v.promisor_id AND recipient_id=v.recipient_id;
- SELECT xmin INTO cx FROM public.work_commitment_currents WHERE tenant_id=t AND id=cur.id;
- PERFORM public.assert_work_management_write(t,target,'work_commitment');
- IF vx IS DISTINCT FROM cx OR ROW(task.category_id,task.project_id,task.owner_id,task.visibility) IS DISTINCT FROM ROW(v.category_id,v.project_id,v.owner_id,v.visibility)
-  OR ROW(cur.category_id,cur.product_id,cur.project_id,cur.owner_id,cur.visibility,cur.task_id,cur.promisor_id,cur.recipient_id,cur.series_id,cur.version_id,cur.revision)
-   IS DISTINCT FROM ROW(v.category_id,v.product_id,v.project_id,v.owner_id,v.visibility,v.task_id,v.promisor_id,v.recipient_id,v.series_id,v.id,v.revision)
-  OR NOT EXISTS(SELECT 1 FROM public.work_task_currents c WHERE c.tenant_id=t AND c.product_id=v.product_id AND c.task_id=v.task_id AND c.revision=v.task_revision)
-  OR task.body->>'assignee_id' IS DISTINCT FROM v.promisor_id::text OR task.state NOT IN ('accepted','in_progress','submitted')
-  OR v.body->>'task_id' IS DISTINCT FROM v.task_id::text OR v.body->>'task_revision' IS DISTINCT FROM v.task_revision::text
-  OR v.body->>'revision' IS DISTINCT FROM v.revision::text OR v.body->>'promisor_id' IS DISTINCT FROM v.promisor_id::text OR v.body->>'recipient_id' IS DISTINCT FROM v.recipient_id::text
-  OR v.body->'outcome_keys' IS DISTINCT FROM v.outcome_keys OR (v.body->>'promised_at')::timestamptz IS DISTINCT FROM v.promised_at
-  OR v.body->>'original_timezone' IS DISTINCT FROM v.original_timezone OR (v.body->>'calendar_id')::uuid IS DISTINCT FROM v.calendar_id
-  OR v.command->'envelope'->'payload'->'task' IS DISTINCT FROM jsonb_build_object('id',v.task_id,'revision',v.task_revision)
-  OR v.command->'envelope'->'payload'->'recipient_id' IS DISTINCT FROM v.body->'recipient_id'
-  OR v.command->'envelope'->'payload'->'outcome_keys' IS DISTINCT FROM v.outcome_keys
-  OR (v.command->'envelope'->'payload'->>'promised_at')::timestamptz IS DISTINCT FROM v.promised_at
-  OR v.command->'envelope'->'payload'->>'original_timezone' IS DISTINCT FROM v.original_timezone
-  OR (v.command->'envelope'->'payload'->>'calendar_id')::uuid IS DISTINCT FROM v.calendar_id
-  OR v.body->'replaces' IS DISTINCT FROM (CASE WHEN v.replaces_id IS NULL THEN 'null'::jsonb ELSE jsonb_build_object('id',v.replaces_id,'revision',v.replaces_revision) END)
-  OR v.command->'envelope'->'payload'->'replaces' IS DISTINCT FROM v.body->'replaces'
-  OR EXISTS(SELECT 1 FROM jsonb_array_elements_text(v.outcome_keys) key WHERE NOT EXISTS(SELECT 1 FROM jsonb_array_elements(task.body->'outcomes') o WHERE o->>'key'=key)) THEN
-  RAISE EXCEPTION 'Commitment requires actual accepted task and separate recipient chain' USING ERRCODE='23514'; END IF;
-END
-"""
-
 STATUS_ATOM = r"""
 DECLARE v public.project_status_updates; ref jsonb;
 BEGIN
@@ -326,7 +288,6 @@ BEGIN
  IF NEW.operation IN {T1} THEN
   SELECT count(*) INTO amount FROM (
    SELECT confirmation_id FROM public.work_task_versions WHERE tenant_id=NEW.tenant_id AND confirmation_id=NEW.id AND operation=NEW.operation
-   UNION ALL SELECT confirmation_id FROM public.work_commitment_versions WHERE tenant_id=NEW.tenant_id AND confirmation_id=NEW.id AND operation=NEW.operation
    UNION ALL SELECT confirmation_id FROM public.project_status_updates WHERE tenant_id=NEW.tenant_id AND confirmation_id=NEW.id AND operation=NEW.operation) refs;
   IF amount<>1 OR OLD.consumed IS DISTINCT FROM false OR NEW.consumed IS DISTINCT FROM true THEN
    RAISE EXCEPTION 'Consumed work confirmation needs exactly one new fact' USING ERRCODE='23514'; END IF;
@@ -372,7 +333,6 @@ def functions():
         ("assert_work_management_members", "t uuid,target uuid,kind text", MEMBERS, "void"),
         ("assert_work_management_write", "t uuid,target uuid,kind text", WRITE_ATOM, "void"),
         ("assert_work_task", "t uuid,target uuid", TASK_ATOM, "void"),
-        ("assert_work_commitment", "t uuid,target uuid", COMMITMENT_ATOM, "void"),
         ("assert_project_status_update", "t uuid,target uuid", STATUS_ATOM, "void"),
         ("protect_work_confirmation", "", PROOF, "trigger"),
         ("require_work_confirmation", "", TRANSITION, "trigger"),
@@ -388,7 +348,6 @@ def functions():
     ]
     for stem, _atom in (
         ("work_task", TASK_ATOM),
-        ("work_commitment", COMMITMENT_ATOM),
         ("project_status_update", STATUS_ATOM),
     ):
         values.append(
@@ -407,14 +366,6 @@ def functions():
             "previous_id",
             "previous_revision",
             ("version_id", "revision", "state"),
-        ),
-        (
-            "work_commitment",
-            "work_commitment_currents",
-            "work_commitment_versions",
-            "replaces_id",
-            "replaces_revision",
-            ("version_id", "revision"),
         ),
     ):
         values.extend(
@@ -461,8 +412,8 @@ def policy_sql():
                 f'GRANT SELECT,INSERT ON public."{name}" TO pdos_next_app',
             )
         )
-        if table in (TABLES[1], TABLES[3]):
-            fields = "version_id,revision,state" if table is TABLES[1] else "version_id,revision"
+        if table is TABLES[1]:
+            fields = "version_id,revision,state"
             statements.extend(
                 (
                     f'CREATE POLICY work_advance ON public."{name}" FOR UPDATE TO pdos_next_app USING({write} AND {read}) WITH CHECK({write} AND {read})',
@@ -485,8 +436,7 @@ def trigger_sql():
         )
     for table, stem in (
         (TABLES[0], "work_task"),
-        (TABLES[2], "work_commitment"),
-        (TABLES[4], "project_status_update"),
+        (TABLES[2], "project_status_update"),
     ):
         statements.extend(
             (
@@ -494,7 +444,7 @@ def trigger_sql():
                 f"CREATE CONSTRAINT TRIGGER work_fact_atom AFTER INSERT ON public.{table.name} DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.require_{stem}()",
             )
         )
-    for table, stem in ((TABLES[1], "work_task"), (TABLES[3], "work_commitment")):
+    for table, stem in ((TABLES[1], "work_task"),):
         statements.extend(
             (
                 f"CREATE TRIGGER work_current_guard BEFORE INSERT OR UPDATE OR DELETE ON public.{table.name} FOR EACH ROW EXECUTE FUNCTION public.protect_{stem}_current()",

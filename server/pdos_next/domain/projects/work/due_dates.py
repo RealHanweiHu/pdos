@@ -9,8 +9,8 @@ The person holding the task hears first, the project owner only if it stays late
 A deterministic rule over recorded facts, never a model, and nothing is written: an item
 appears when the time has come and leaves as soon as the task is handed in, finished,
 cancelled or given a later date. Working days are the Monday-to-Friday estimate (P41-10).
-Since P253 step 3 the date is the task's effective due date (`effective_due`): its own, or
-for a task without one, the date its assignee once promised; commitment reminders are gone.
+The date is the task's own `due_at` (`effective_due`); internal commitments were removed
+in D853, so there is no other source.
 """
 
 from sqlalchemy import String, and_, case, cast, func, literal, select

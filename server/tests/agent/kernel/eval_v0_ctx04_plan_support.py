@@ -5,12 +5,10 @@ calendar or a commitment. Source prose never becomes a fabricated tool result.
 """
 
 from projects.test_project_first_plan import accepted, cmd, post
-from sqlalchemy import func, select
 
 from pdos_next.core.models import Principal
 from pdos_next.domain.projects.schemas import PlanProposePayload
 from pdos_next.domain.projects.service import calculate
-from pdos_next.domain.projects.work.models import WorkCommitmentVersion
 from tests.projects.work_pg import test_workflow as flow
 
 TITLES = {"pressure": "接头耐压复验", "humidity": "密封圈湿热复验"}
@@ -119,13 +117,6 @@ def assert_native_tasks(work, plan, latest_receipts, facts):
         peer = session.get(Principal, work.setup.peer)
         assert peer is not None and peer.kind == "human"
         peer_name = peer.name
-        count = session.scalar(select(func.count()).select_from(WorkCommitmentVersion).where(
-            WorkCommitmentVersion.tenant_id == work.setup.tenant,
-            WorkCommitmentVersion.category_id == work.setup.category,
-            WorkCommitmentVersion.product_id == work.setup.product,
-            WorkCommitmentVersion.project_id == work.project_id,
-        ))
-        assert count == 0
     for key, title in TITLES.items():
         row, native, receipt = tasks[title], actual[title], latest_receipts[key]
         assert row["task_id"] == native["id"] == receipt["result"]["task_id"]
@@ -157,6 +148,6 @@ def assert_native_tasks(work, plan, latest_receipts, facts):
         for field in ("earliest_finish", "latest_finish", "unknown_reasons"):
             assert projected[field] == expected[field]
     assert_forecast({key: tasks[title]["plan"] for key, title in TITLES.items()})
-    return {"tasks": facts["tasks"], "commitment_versions": count,
+    return {"tasks": facts["tasks"],
             "assignee_alias_basis": "题内周柯映射到实际合成人员ID；不把项目owner当负责人",
             "actual_assignee_name": peer_name}
