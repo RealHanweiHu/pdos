@@ -170,3 +170,33 @@ test("D426: an older page carries where the next one starts, and the list offers
   assert.match(renderToStaticMarkup(React.createElement(RunDecisions, { ...props, truncated: true })), /已列出最近 1 个需要你决定的运行，还有更早的。[\s\S]*查看更早/);
   assert.doesNotMatch(renderToStaticMarkup(React.createElement(RunDecisions, props)), /查看更早/);
 });
+
+test("D424: a run waiting on this round is answered in place, through the conversation's entry", () => {
+  const questions = [
+    { id: "market", question: "目标市场？", why: "决定认证", options: [{ value: "eu", label: "欧洲" }, { value: "other", label: "其他" }], allow_free_text: true },
+    { id: "volume", question: "年量？", why: "", options: [], allow_free_text: true },
+  ];
+  const waiting = run([], { status: "waiting_input", questions, question_sequence: 7 });
+  assert.equal(lib.answerableHere(waiting), true);
+  for (const extra of [{ status: "completed" }, { question_sequence: null }, { questions: [{ ...questions[0], id: "" }] }])
+    assert.equal(lib.answerableHere({ ...waiting, ...extra }), false);
+  // A free-text question drops the generic "other" choice; typing is the other answer.
+  assert.deepEqual(lib.answerOptions(questions[0]).map(option => option.value), ["eu"]);
+  const { path: sent, body } = lib.answerRequest(waiting, { market: "eu", volume: " 5万 " }, "key-1");
+  assert.equal(sent, `v1/categories/${category}/agent-runs/${runId}/answers`);
+  assert.deepEqual(body, { answers: { market: "eu", volume: "5万" }, question_sequence: 7, idempotency_key: "key-1" });
+  assert.equal(lib.answerRequest({ ...waiting, category: null }, { market: "eu", volume: "1" }, "k").path, `v1/personal/agent-runs/${runId}/answers`);
+  assert.throws(() => lib.answerRequest(waiting, { market: "eu" }, "k"), /请回答全部问题/);
+
+  const React = dependency("react"), { renderToStaticMarkup } = dependency("react-dom/server");
+  const { RunDecisions } = load(path.join(directory, "run-decisions.tsx"));
+  const props = { api: async () => ({}), focus: null, onOpenRun() {}, onChanged() {} };
+  const here = renderToStaticMarkup(React.createElement(RunDecisions, { ...props, runs: [waiting] }));
+  assert.match(here, /欧洲/);
+  assert.match(here, /aria-label="回答：年量？"/);
+  assert.match(here, /提交回答/);
+  assert.doesNotMatch(here, />其他</);
+  const elsewhere = renderToStaticMarkup(React.createElement(RunDecisions, { ...props, runs: [{ ...waiting, question_sequence: null }] }));
+  assert.match(elsewhere, /回答问题/);
+  assert.doesNotMatch(elsewhere, /提交回答/);
+});

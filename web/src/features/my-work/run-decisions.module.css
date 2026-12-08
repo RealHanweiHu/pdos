@@ -12,6 +12,11 @@
 .block h4 span { font-family:var(--font-geist-mono),monospace; font-weight:400; }
 .block ol { display:flex; flex-direction:column; gap:6px; padding-left:18px; list-style:decimal; font-size:12.5px; }
 .block ol small { display:block; color:var(--text-subtle); font-size:11px; }
+.answers { width:100%; }
+.answers li { display:flex; flex-direction:column; gap:4px; }
+.choices { display:flex; flex-wrap:wrap; gap:6px; }
+.answerText { width:min(100%,420px); height:28px; padding:0 8px; border:1px solid var(--border); border-radius:6px; background:var(--background); color:var(--foreground); font-size:12.5px; }
+.answerText:focus-visible { outline:2px solid var(--ring); outline-offset:1px; }
 .candidates { display:flex; width:100%; flex-direction:column; }
 .candidates li { border-bottom:1px solid var(--border-soft); }
 .candidates li:last-child { border-bottom:0; }

@@ -63,6 +63,23 @@ export async function confirmPackage(api: RunDecisionsApi, item: RunDecision, pr
 }
 export const statusNames: Record<PackageStatus, string> = { adopted: "已保存", refused: "未进入整包", failed: "未保存", unknown: "结果待核对", not_attempted: "未办理" };
 
+/**
+ * D424: the run's questions are answered here, through the same answers entry as the
+ * conversation, bound to the question round the page read. Only a run that is waiting on
+ * this very round offers it; anything else is answered in the conversation.
+ */
+export const answerableHere = (item: Pick<RunDecision, "status" | "question_sequence" | "questions">) =>
+  item.status === "waiting_input" && item.question_sequence != null && item.questions.length > 0 && item.questions.every(question => !!question.id);
+/** The choices offered for a question; a free-text question drops its generic "other" option. */
+export const answerOptions = (question: RunDecision["questions"][number]) =>
+  question.options.filter(option => !question.allow_free_text || !/^(other|others)$/i.test(option.value));
+export function answerRequest(item: Pick<RunDecision, "run_id" | "category" | "question_sequence" | "questions">, values: Record<string, string>, requestKey: string) {
+  const answers = Object.fromEntries(item.questions.map(question => [question.id, (values[question.id] ?? "").trim()]));
+  if (item.question_sequence == null || Object.values(answers).some(value => !value)) throw new Error("请回答全部问题后再提交。");
+  const path = item.category ? `v1/categories/${item.category.id}/agent-runs/${item.run_id}/answers` : `v1/personal/agent-runs/${item.run_id}/answers`;
+  return { path, body: { answers, question_sequence: item.question_sequence, idempotency_key: requestKey } };
+}
+
 export type RunDecisionsState = { status: "loading" | "ready" | "error"; page: RunDecisionsPage | null; error: string; retry: () => void };
 export function useRunDecisions(api: RunDecisionsApi, principalId: string, reload: number): RunDecisionsState {
   const [attempt, setAttempt] = useState(0);

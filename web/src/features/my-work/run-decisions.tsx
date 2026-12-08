@@ -11,7 +11,7 @@ import { OnboardingHint } from "./getting-started";
 import { proofClockCurrent } from "@/lib/proof-clock";
 import { CandidateReviewBody } from "@/features/xiaopai/candidate-review";
 import {
-  candidateName, confirmPackage, decisionTitle, inboxStatesPath, initialSelection, listedRun, olderRunDecisionsPath, parseOlderRunDecisions, previewPackage, runTitle, setAsideBody, statusNames,
+  answerableHere, answerOptions, answerRequest, candidateName, confirmPackage, decisionTitle, inboxStatesPath, initialSelection, listedRun, olderRunDecisionsPath, parseOlderRunDecisions, previewPackage, runTitle, setAsideBody, statusNames,
   type PackageFailure, type PackagePreview, type PackageResult, type RunDecision, type RunDecisionsApi, type SetAsideRun,
 } from "@/features/my-work/lib/run-decisions";
 import styles from "./run-decisions.module.css";
@@ -37,6 +37,46 @@ type Stage =
   | { kind: "review"; previews: PackagePreview[]; failures: PackageFailure[] }
   | { kind: "saving"; previews: PackagePreview[] }
   | { kind: "result"; result: PackageResult | null; error: string; previews: PackagePreview[] };
+
+/** D424: answer the run's current questions in place; the run resumes as from the conversation. */
+function RunAnswers({ api, item, onOpenRun, onChanged }: { api: RunDecisionsApi; item: RunDecision; onOpenRun: () => void; onChanged: () => void }) {
+  const [picked, setPicked] = useState<Record<string, string>>({}), [typed, setTyped] = useState<Record<string, string>>({});
+  const [state, setState] = useState<"idle" | "sending" | "sent">("idle"), [error, setError] = useState("");
+  const requestKey = useRef("");
+  const values = Object.fromEntries(item.questions.map(question => [question.id, (typed[question.id] ?? "").trim() || picked[question.id] || ""]));
+  const ready = item.questions.every(question => !!values[question.id]);
+  async function submit() {
+    if (!ready || state !== "idle") return;
+    setState("sending"); setError("");
+    // One key per filled-in answer set: a retry after a lost response is the same answer.
+    requestKey.current ||= crypto.randomUUID();
+    try {
+      const { path, body } = answerRequest(item, values, requestKey.current);
+      await api<unknown>(path, body);
+      setState("sent");
+      onChanged();
+    } catch (failure) { setState("idle"); setError(failure instanceof Error ? failure.message : "回答未提交，请重试。"); }
+  }
+  const change = (update: () => void) => { requestKey.current = ""; update(); };
+  return <section className={styles.block} aria-label="待答问题">
+    <h4>待答问题 <span>{item.questions.length}</span></h4>
+    <ol className={styles.answers}>{item.questions.map(question => <li key={question.id}>
+      <p>{question.question}</p>{question.why && <small>{question.why}</small>}
+      {answerOptions(question).length > 0 && <div className={styles.choices} role="group" aria-label={question.question}>{answerOptions(question).map(option =>
+        <Button key={option.value} size="xs" variant={picked[question.id] === option.value && !typed[question.id]?.trim() ? "default" : "outline"} aria-pressed={picked[question.id] === option.value && !typed[question.id]?.trim()}
+          disabled={state !== "idle"} onClick={() => change(() => { setPicked(old => ({ ...old, [question.id]: option.value })); setTyped(old => ({ ...old, [question.id]: "" })); })}>{option.label}</Button>)}</div>}
+      {(question.allow_free_text || !answerOptions(question).length) && <input className={styles.answerText} aria-label={`回答：${question.question}`} placeholder={answerOptions(question).length ? "或直接写你的回答" : "写你的回答"}
+        value={typed[question.id] ?? ""} disabled={state !== "idle"} maxLength={2000} onChange={event => { const value = event.target.value; change(() => setTyped(old => ({ ...old, [question.id]: value }))); }}/>}
+    </li>)}</ol>
+    <div className={styles.actions}>
+      {state === "sent"
+        ? <span role="status">已提交，小Pai 会接着处理。</span>
+        : <Button size="xs" disabled={!ready || state !== "idle"} onClick={() => void submit()}>{state === "sending" ? "正在提交…" : "提交回答"}</Button>}
+      <Button size="xs" variant="ghost" onClick={onOpenRun}>在对话中回答</Button>
+    </div>
+    {error && <p className={styles.error} role="alert">{error}</p>}
+  </section>;
+}
 
 function RunCard({ api, item, focusEvent, asideDisabled, onAside, onOpenRun, onChanged }: { api: RunDecisionsApi; item: RunDecision; focusEvent: string | null | undefined; asideDisabled?: boolean; onAside?: () => void; onOpenRun: (runId: string, categoryId: string) => void; onChanged: () => void }) {
   const [selected, setSelected] = useState(() => initialSelection(item, focusEvent ?? null));
@@ -89,11 +129,13 @@ function RunCard({ api, item, focusEvent, asideDisabled, onAside, onOpenRun, onC
       {onAside && <Button size="xs" variant="ghost" disabled={busy || asideDisabled} title="先收起这一包；候选不会删除，运行有新进展时会重新出现" onClick={onAside}>忽略</Button>}
       <Button size="xs" variant="ghost" onClick={() => onOpenRun(item.run_id, categoryId)}>在对话中查看<ArrowUpRight size={12}/></Button>
     </header>
-    {item.questions.length > 0 && <section className={styles.block} aria-label="待答问题">
-      <h4>待答问题 <span>{item.questions.length}</span></h4>
-      <ol>{item.questions.map(question => <li key={question.id || question.question}><p>{question.question}</p>{question.why && <small>{question.why}</small>}</li>)}</ol>
-      <Button size="xs" variant="outline" onClick={() => onOpenRun(item.run_id, categoryId)}>回答问题</Button>
-    </section>}
+    {item.questions.length > 0 && (answerableHere(item)
+      ? <RunAnswers api={api} item={item} onOpenRun={() => onOpenRun(item.run_id, categoryId)} onChanged={onChanged}/>
+      : <section className={styles.block} aria-label="待答问题">
+        <h4>待答问题 <span>{item.questions.length}</span></h4>
+        <ol>{item.questions.map(question => <li key={question.id || question.question}><p>{question.question}</p>{question.why && <small>{question.why}</small>}</li>)}</ol>
+        <Button size="xs" variant="outline" onClick={() => onOpenRun(item.run_id, categoryId)}>回答问题</Button>
+      </section>)}
     {item.needs_review && <p className={styles.note}>{reviewCodes[item.error_code ?? ""] ?? "运行在等待你查看"}，请在对话中处理。</p>}
     {item.candidates.length > 0 && <section className={styles.block} aria-label="待确认草案">
       <h4>待确认草案 <span>{item.candidates.length}</span></h4>
