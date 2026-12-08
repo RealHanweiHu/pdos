@@ -491,3 +491,53 @@ def test_deactivated_member_leaves_a_handover_card_for_the_owner(private_work):
     assert member["active_person"] is False
     assert [item["label"] for item in member["pending_detail"]] == ["停用前的任务"]
     assert task_id
+
+
+def _settled(setup, project_id, person):
+    with Session(setup.admin) as s:
+        stint = s.scalar(
+            select(ProjectMember).where(
+                ProjectMember.project_id == project_id, ProjectMember.principal_id == person
+            )
+        )
+        return stint.left_at is not None and stint.handover_pending is False
+
+
+def _handed(work, title):
+    """A task the peer accepted, after which the peer is removed from the project."""
+    setup = work.setup
+    work.task_id = _task(work, title)
+    _send(
+        work,
+        ASSIGN,
+        flow.payload(
+            work,
+            task=flow.task(work, "proposed"),
+            assignee_id=str(setup.peer),
+            recipient_id=str(setup.human),
+        ),
+        actor=setup.human,
+    )
+    _send(work, ACCEPT, flow.payload(work, task=flow.task(work, "assigned")), actor=setup.peer)
+    departed = remove_member(setup, work.project_id, setup.peer)
+    assert departed["handover_pending"] is True
+    return flow.task(work, "accepted")
+
+
+def test_d376_owner_reassigning_the_handed_task_completes_the_removal(private_work):
+    """P99 / P253 step 4: the owner reassigns the removed person's accepted task directly."""
+    work, setup = private_work, private_work.setup
+    accepted = _handed(work, "改派前的交接任务")
+    _send(
+        work,
+        ASSIGN,
+        flow.payload(
+            work,
+            task=accepted,
+            assignee_id=str(setup.human),
+            recipient_id=str(setup.human),
+            reason="原负责人已移出项目，改由负责人接手",
+        ),
+        actor=setup.human,
+    )
+    assert _settled(setup, work.project_id, setup.peer)
