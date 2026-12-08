@@ -26543,54 +26543,6 @@
       "title": "Payload",
       "type": "object"
     },
-    "work.forecast.refresh": {
-      "$defs": {
-        "VersionRef": {
-          "additionalProperties": false,
-          "properties": {
-            "id": {
-              "format": "uuid",
-              "title": "Id",
-              "type": "string"
-            },
-            "revision": {
-              "minimum": 1,
-              "title": "Revision",
-              "type": "integer"
-            }
-          },
-          "required": [
-            "id",
-            "revision"
-          ],
-          "title": "VersionRef",
-          "type": "object"
-        }
-      },
-      "additionalProperties": false,
-      "properties": {
-        "project_id": {
-          "format": "uuid",
-          "title": "Project Id",
-          "type": "string"
-        },
-        "plan": {
-          "$ref": "#/$defs/VersionRef"
-        },
-        "expected_input_sha256": {
-          "pattern": "^[0-9a-f]{64}$",
-          "title": "Expected Input Sha256",
-          "type": "string"
-        }
-      },
-      "required": [
-        "project_id",
-        "plan",
-        "expected_input_sha256"
-      ],
-      "title": "Payload",
-      "type": "object"
-    },
     "product.definition.update": {
       "additionalProperties": false,
       "properties": {

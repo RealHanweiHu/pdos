@@ -9,7 +9,6 @@ from sqlalchemy import select
 from pdos_next.core.contracts import Command
 from pdos_next.core.models import now
 from pdos_next.domain.projects.discussions.models import DiscussionThread
-from pdos_next.domain.projects.forecast_refresh.models import WorkForecastRefresh
 from pdos_next.domain.projects.governance.models import GovernanceEvent
 from pdos_next.domain.projects.models import PlanProposal, PlanRevision
 from pdos_next.domain.projects.work import owner, rules
@@ -180,15 +179,7 @@ def prepare(s, ctx, command, run, receipts):
         None,
     )
     restore_id, withdraw_plan, plan_reason = None, None, "计划已有后续版本或被当前工作消费。"
-    forecast_consumed = applied and s.scalar(
-        select(WorkForecastRefresh.id)
-        .where(
-            WorkForecastRefresh.tenant_id == ctx.tenant_id,
-            WorkForecastRefresh.plan_id == applied.subject_id,
-        )
-        .limit(1)
-    )
-    if applied and prebaseline(s, project) and not active_stages and not forecast_consumed:
+    if applied and prebaseline(s, project) and not active_stages:
         linked = [
             row
             for row in current

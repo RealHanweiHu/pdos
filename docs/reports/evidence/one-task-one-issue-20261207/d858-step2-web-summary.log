@@ -1,0 +1,11 @@
+✖ dictionary picker searches, selects all matching parameters, clears selection and submits one fixed-version batch (21.462792ms)
+ℹ tests 2155
+ℹ suites 0
+ℹ pass 2154
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 61445.724166
+✖ failing tests:
+✖ dictionary picker searches, selects all matching parameters, clears selection and submits one fixed-version batch (21.462792ms)

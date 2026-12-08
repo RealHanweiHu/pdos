@@ -154,8 +154,14 @@ def _milestones(s, ctx, pid, project, names, include_private=True):
         if reference:
             by_plan[reference] = row
     rows, used = [], set()
+    # P264 / D859 part 3 (D881): a step's dates are those of the task its plan item became,
+    # computed from the tasks as on the task page; the plan's own dates only without a task.
+    from pdos_next.domain.projects.work.forecast import dates_by_plan_key
+
+    computed = dates_by_plan_key(s, ctx, project) if planned else {}
     for task in planned:
         forecast = task.forecast or {}
+        dates = (computed.get(task.key) or {}).get("planned") or forecast
         keys = list(forecast.get("outcome_keys") or ())
         stage = forecast.get("primary_stage") or forecast.get("stage")
         if not (
@@ -172,8 +178,8 @@ def _milestones(s, ctx, pid, project, names, include_private=True):
             "stage": stage,
             "step": task_step(keys, task.title),
             "outcome_keys": keys,
-            "planned_start": forecast.get("latest_start"),
-            "planned_finish": forecast.get("latest_finish"),
+            "planned_start": dates.get("latest_start"),
+            "planned_finish": dates.get("latest_finish"),
             "task": carried(actual) if actual is not None else None,
         })
     rows.sort(

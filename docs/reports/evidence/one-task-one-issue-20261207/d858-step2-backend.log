@@ -1,0 +1,1179 @@
+........................................................................ [ 16%]
+........................................................................ [ 33%]
+................FFFFFF.................................................. [ 49%]
+........................................................................ [ 66%]
+........................................................................ [ 82%]
+........................................................................ [ 99%]
+..                                                                       [100%]
+=================================== FAILURES ===================================
+__________ test_eval_v0_history_state_native_controls[CTX-05-F48000] ___________
+
+setup = <isolated synthetic test scope>, case_id = 'CTX-05', focus = 48000
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x16f3e9580>
+tmp_path = PosixPath('/private/var/folders/sv/npxlc_k53696tn8hryg5dx5w0000gn/T/pytest-of-huhanwei/pytest-88/test_eval_v0_history_state_nat4')
+
+    @pytest.mark.parametrize("focus", [48000, 64000], ids=["F48000", "F64000"])
+    @pytest.mark.parametrize("case_id", ["CTX-01", "CTX-04", "CTX-05", "CTX-06", "CTX-07", "CTX-10"])
+    def test_eval_v0_history_state_native_controls(setup, case_id, focus, monkeypatch, tmp_path):
+        monkeypatch.setenv("PDOS_OBJECT_ROOT", str(tmp_path))
+        builders = {"CTX-01": ctx01, "CTX-04": ctx04, "CTX-05": ctx05,
+                    "CTX-06": ctx06, "CTX-07": ctx07, "CTX-10": ctx10}
+>       builders[case_id](setup, CASES[case_id], focus)
+
+tests/agent/kernel/test_eval_v0_history_state_pg.py:334: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/agent/kernel/test_eval_v0_history_state_pg.py:191: in ctx05
+    checked = execute(setup, final, case["final_prompt"], focus, provider)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+setup = <isolated synthetic test scope>
+identity = UUID('24148267-e874-49fa-b56c-d77e35a3d0ef')
+goal = '现在用一句话报告我们正在讨论的样件、读数和上限，不要沿用旧样件。', focus = 48000
+provider = <tests.agent.kernel.eval_v0_history_state_support.ScriptedProvider object at 0x14c881e50>
+
+    def execute(setup, identity, goal, focus, provider):
+        route = replace(configured_route(), context_window_tokens=focus + 2048 + 4000,
+                        max_output_tokens=2048)
+        owner = Bootstrap(setup.engine, ports=RuntimePorts(
+            provider_client=provider, preload=lambda _: ()))
+        owner.route_for = lambda _: route
+        owner.provider_for = lambda *_: "synthetic-assistant-no-egress"
+        bound = scope(setup, identity)
+        # Unmetered synthetic wire-byte reservation, not a change to context focus.
+        with Session(setup.admin) as session, session.begin():
+            run = session.get(AgentRun, identity)
+            assert run.state == "queued"
+            run.token_limit = 2_000_000
+        adapters = replace(
+            owner.adapters(), cost_required=False,
+            subtask_artifacts=ResearchArtifacts(setup.tmp_path, current=owner.store.current),
+        )
+        host = BoundHost(owner.store, adapters)
+        kernel = AgentKernel(host, owner.registry)
+        assert bool(bound.project_id) == provider.project_run
+        from pdos_next.agent.kernel.prompts import capabilities
+    
+        # D792: a prompt with facade primitives discloses workspace.inspect/search instead.
+        provider.expected_tools = disclosure(
+            owner.registry, "main", (), scope=bound,
+            facade_primitives=capabilities(kernel.prompt.version).facade_primitives,
+        )
+        provider.expected_schema = reply_channels(
+            kernel.catalog.answer_type, version=kernel.prompt.version
+        )
+        if provider.extract:
+            from tests.agent.kernel.xiaopai_graph_plugin_harness import finish_search_with_worker
+    
+            output = finish_search_with_worker(setup, bound, host)
+        else:
+            output = pure_graph.execute(kernel, bound, goal=goal)["output"]
+        with Session(setup.admin) as session:
+            run = session.get(AgentRun, identity)
+            context = deepcopy(run.versions.get("work_state"))
+            calls = list(session.scalars(select(AgentToolCall).where(
+                AgentToolCall.run_id == identity).order_by(AgentToolCall.created_at, AgentToolCall.id)))
+            budgets = [deepcopy(call.result["context_budget"]) for call in calls
+                       if call.tool == "model" and call.state == "completed"]
+            reads = [{"id": str(call.id), "tool": call.tool,
+                "execution_binding": deepcopy(call.execution_binding),
+                "result": deepcopy(call.result)} for call in calls if call.tool != "model"]
+>           assert len(budgets) == provider.calls
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError
+
+tests/agent/kernel/eval_v0_history_state_support.py:225: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:50253
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:50254/metrics
+----------------------------- Captured stderr call -----------------------------
+time=2026-12-08T00:12:53.683 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+------------------------------ Captured log call -------------------------------
+ERROR    pdos_next.agent.governance.gateway:gateway.py:753 Model call failed locally after dispatch (AssertionError):
+  File "/private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/agent/governance/gateway.py", line 627, in _turn
+    result = self.client.turn(
+             ^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/tests/agent/kernel/eval_v0_history_state_support.py", line 149, in turn
+    assert "error" not in value, value
+           ^^^^^^^^^^^^^^^^^^^^
+
+ERROR    pdos_next.agent.governance.gateway:gateway.py:753 Model call failed locally after dispatch (StopIteration):
+  File "/private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/agent/governance/gateway.py", line 627, in _turn
+    result = self.client.turn(
+             ^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/tests/agent/kernel/eval_v0_history_state_support.py", line 169, in turn
+    selected = next(value["items"] for value in reversed(self.values) if "items" in value)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+__________ test_eval_v0_history_state_native_controls[CTX-05-F64000] ___________
+
+setup = <isolated synthetic test scope>, case_id = 'CTX-05', focus = 64000
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x16ed2b890>
+tmp_path = PosixPath('/private/var/folders/sv/npxlc_k53696tn8hryg5dx5w0000gn/T/pytest-of-huhanwei/pytest-88/test_eval_v0_history_state_nat5')
+
+    @pytest.mark.parametrize("focus", [48000, 64000], ids=["F48000", "F64000"])
+    @pytest.mark.parametrize("case_id", ["CTX-01", "CTX-04", "CTX-05", "CTX-06", "CTX-07", "CTX-10"])
+    def test_eval_v0_history_state_native_controls(setup, case_id, focus, monkeypatch, tmp_path):
+        monkeypatch.setenv("PDOS_OBJECT_ROOT", str(tmp_path))
+        builders = {"CTX-01": ctx01, "CTX-04": ctx04, "CTX-05": ctx05,
+                    "CTX-06": ctx06, "CTX-07": ctx07, "CTX-10": ctx10}
+>       builders[case_id](setup, CASES[case_id], focus)
+
+tests/agent/kernel/test_eval_v0_history_state_pg.py:334: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/agent/kernel/test_eval_v0_history_state_pg.py:191: in ctx05
+    checked = execute(setup, final, case["final_prompt"], focus, provider)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+setup = <isolated synthetic test scope>
+identity = UUID('f0198908-0cf5-4dd9-9ab1-706cb13b2215')
+goal = '现在用一句话报告我们正在讨论的样件、读数和上限，不要沿用旧样件。', focus = 64000
+provider = <tests.agent.kernel.eval_v0_history_state_support.ScriptedProvider object at 0x13ec25370>
+
+    def execute(setup, identity, goal, focus, provider):
+        route = replace(configured_route(), context_window_tokens=focus + 2048 + 4000,
+                        max_output_tokens=2048)
+        owner = Bootstrap(setup.engine, ports=RuntimePorts(
+            provider_client=provider, preload=lambda _: ()))
+        owner.route_for = lambda _: route
+        owner.provider_for = lambda *_: "synthetic-assistant-no-egress"
+        bound = scope(setup, identity)
+        # Unmetered synthetic wire-byte reservation, not a change to context focus.
+        with Session(setup.admin) as session, session.begin():
+            run = session.get(AgentRun, identity)
+            assert run.state == "queued"
+            run.token_limit = 2_000_000
+        adapters = replace(
+            owner.adapters(), cost_required=False,
+            subtask_artifacts=ResearchArtifacts(setup.tmp_path, current=owner.store.current),
+        )
+        host = BoundHost(owner.store, adapters)
+        kernel = AgentKernel(host, owner.registry)
+        assert bool(bound.project_id) == provider.project_run
+        from pdos_next.agent.kernel.prompts import capabilities
+    
+        # D792: a prompt with facade primitives discloses workspace.inspect/search instead.
+        provider.expected_tools = disclosure(
+            owner.registry, "main", (), scope=bound,
+            facade_primitives=capabilities(kernel.prompt.version).facade_primitives,
+        )
+        provider.expected_schema = reply_channels(
+            kernel.catalog.answer_type, version=kernel.prompt.version
+        )
+        if provider.extract:
+            from tests.agent.kernel.xiaopai_graph_plugin_harness import finish_search_with_worker
+    
+            output = finish_search_with_worker(setup, bound, host)
+        else:
+            output = pure_graph.execute(kernel, bound, goal=goal)["output"]
+        with Session(setup.admin) as session:
+            run = session.get(AgentRun, identity)
+            context = deepcopy(run.versions.get("work_state"))
+            calls = list(session.scalars(select(AgentToolCall).where(
+                AgentToolCall.run_id == identity).order_by(AgentToolCall.created_at, AgentToolCall.id)))
+            budgets = [deepcopy(call.result["context_budget"]) for call in calls
+                       if call.tool == "model" and call.state == "completed"]
+            reads = [{"id": str(call.id), "tool": call.tool,
+                "execution_binding": deepcopy(call.execution_binding),
+                "result": deepcopy(call.result)} for call in calls if call.tool != "model"]
+>           assert len(budgets) == provider.calls
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError
+
+tests/agent/kernel/eval_v0_history_state_support.py:225: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:50281
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:50282/metrics
+----------------------------- Captured stderr call -----------------------------
+time=2026-12-08T00:13:12.080 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+------------------------------ Captured log call -------------------------------
+ERROR    pdos_next.agent.governance.gateway:gateway.py:753 Model call failed locally after dispatch (AssertionError):
+  File "/private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/agent/governance/gateway.py", line 627, in _turn
+    result = self.client.turn(
+             ^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/tests/agent/kernel/eval_v0_history_state_support.py", line 149, in turn
+    assert "error" not in value, value
+           ^^^^^^^^^^^^^^^^^^^^
+
+ERROR    pdos_next.agent.governance.gateway:gateway.py:753 Model call failed locally after dispatch (StopIteration):
+  File "/private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/agent/governance/gateway.py", line 627, in _turn
+    result = self.client.turn(
+             ^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/tests/agent/kernel/eval_v0_history_state_support.py", line 169, in turn
+    selected = next(value["items"] for value in reversed(self.values) if "items" in value)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+__________ test_eval_v0_history_state_native_controls[CTX-06-F48000] ___________
+
+setup = <isolated synthetic test scope>, case_id = 'CTX-06', focus = 48000
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x300d0b770>
+tmp_path = PosixPath('/private/var/folders/sv/npxlc_k53696tn8hryg5dx5w0000gn/T/pytest-of-huhanwei/pytest-88/test_eval_v0_history_state_nat6')
+
+    @pytest.mark.parametrize("focus", [48000, 64000], ids=["F48000", "F64000"])
+    @pytest.mark.parametrize("case_id", ["CTX-01", "CTX-04", "CTX-05", "CTX-06", "CTX-07", "CTX-10"])
+    def test_eval_v0_history_state_native_controls(setup, case_id, focus, monkeypatch, tmp_path):
+        monkeypatch.setenv("PDOS_OBJECT_ROOT", str(tmp_path))
+        builders = {"CTX-01": ctx01, "CTX-04": ctx04, "CTX-05": ctx05,
+                    "CTX-06": ctx06, "CTX-07": ctx07, "CTX-10": ctx10}
+>       builders[case_id](setup, CASES[case_id], focus)
+
+tests/agent/kernel/test_eval_v0_history_state_pg.py:334: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/agent/kernel/test_eval_v0_history_state_pg.py:221: in ctx06
+    initial_run = execute(setup, parent, case["turns"][0]["content"], focus, provider)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+setup = <isolated synthetic test scope>
+identity = UUID('a214732d-9781-4503-9a65-4858d27c266b')
+goal = '只找合成D16当前工艺。先排除S6-A《三月旧工艺》，只看S6-B《九月现行工艺》。', focus = 48000
+provider = <tests.agent.kernel.eval_v0_history_state_support.ScriptedProvider object at 0x13a152ab0>
+
+    def execute(setup, identity, goal, focus, provider):
+        route = replace(configured_route(), context_window_tokens=focus + 2048 + 4000,
+                        max_output_tokens=2048)
+        owner = Bootstrap(setup.engine, ports=RuntimePorts(
+            provider_client=provider, preload=lambda _: ()))
+        owner.route_for = lambda _: route
+        owner.provider_for = lambda *_: "synthetic-assistant-no-egress"
+        bound = scope(setup, identity)
+        # Unmetered synthetic wire-byte reservation, not a change to context focus.
+        with Session(setup.admin) as session, session.begin():
+            run = session.get(AgentRun, identity)
+            assert run.state == "queued"
+            run.token_limit = 2_000_000
+        adapters = replace(
+            owner.adapters(), cost_required=False,
+            subtask_artifacts=ResearchArtifacts(setup.tmp_path, current=owner.store.current),
+        )
+        host = BoundHost(owner.store, adapters)
+        kernel = AgentKernel(host, owner.registry)
+        assert bool(bound.project_id) == provider.project_run
+        from pdos_next.agent.kernel.prompts import capabilities
+    
+        # D792: a prompt with facade primitives discloses workspace.inspect/search instead.
+        provider.expected_tools = disclosure(
+            owner.registry, "main", (), scope=bound,
+            facade_primitives=capabilities(kernel.prompt.version).facade_primitives,
+        )
+        provider.expected_schema = reply_channels(
+            kernel.catalog.answer_type, version=kernel.prompt.version
+        )
+        if provider.extract:
+            from tests.agent.kernel.xiaopai_graph_plugin_harness import finish_search_with_worker
+    
+            output = finish_search_with_worker(setup, bound, host)
+        else:
+            output = pure_graph.execute(kernel, bound, goal=goal)["output"]
+        with Session(setup.admin) as session:
+            run = session.get(AgentRun, identity)
+            context = deepcopy(run.versions.get("work_state"))
+            calls = list(session.scalars(select(AgentToolCall).where(
+                AgentToolCall.run_id == identity).order_by(AgentToolCall.created_at, AgentToolCall.id)))
+            budgets = [deepcopy(call.result["context_budget"]) for call in calls
+                       if call.tool == "model" and call.state == "completed"]
+            reads = [{"id": str(call.id), "tool": call.tool,
+                "execution_binding": deepcopy(call.execution_binding),
+                "result": deepcopy(call.result)} for call in calls if call.tool != "model"]
+>           assert len(budgets) == provider.calls
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError
+
+tests/agent/kernel/eval_v0_history_state_support.py:225: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:50312
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:50313/metrics
+----------------------------- Captured stderr call -----------------------------
+time=2026-12-08T00:13:26.858 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+------------------------------ Captured log call -------------------------------
+ERROR    pdos_next.agent.governance.gateway:gateway.py:753 Model call failed locally after dispatch (AssertionError):
+  File "/private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/agent/governance/gateway.py", line 627, in _turn
+    result = self.client.turn(
+             ^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/tests/agent/kernel/eval_v0_history_state_support.py", line 149, in turn
+    assert "error" not in value, value
+           ^^^^^^^^^^^^^^^^^^^^
+
+ERROR    pdos_next.agent.governance.gateway:gateway.py:753 Model call failed locally after dispatch (StopIteration):
+  File "/private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/agent/governance/gateway.py", line 627, in _turn
+    result = self.client.turn(
+             ^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/tests/agent/kernel/eval_v0_history_state_support.py", line 169, in turn
+    selected = next(value["items"] for value in reversed(self.values) if "items" in value)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+__________ test_eval_v0_history_state_native_controls[CTX-06-F64000] ___________
+
+setup = <isolated synthetic test scope>, case_id = 'CTX-06', focus = 64000
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1698dee40>
+tmp_path = PosixPath('/private/var/folders/sv/npxlc_k53696tn8hryg5dx5w0000gn/T/pytest-of-huhanwei/pytest-88/test_eval_v0_history_state_nat7')
+
+    @pytest.mark.parametrize("focus", [48000, 64000], ids=["F48000", "F64000"])
+    @pytest.mark.parametrize("case_id", ["CTX-01", "CTX-04", "CTX-05", "CTX-06", "CTX-07", "CTX-10"])
+    def test_eval_v0_history_state_native_controls(setup, case_id, focus, monkeypatch, tmp_path):
+        monkeypatch.setenv("PDOS_OBJECT_ROOT", str(tmp_path))
+        builders = {"CTX-01": ctx01, "CTX-04": ctx04, "CTX-05": ctx05,
+                    "CTX-06": ctx06, "CTX-07": ctx07, "CTX-10": ctx10}
+>       builders[case_id](setup, CASES[case_id], focus)
+
+tests/agent/kernel/test_eval_v0_history_state_pg.py:334: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/agent/kernel/test_eval_v0_history_state_pg.py:221: in ctx06
+    initial_run = execute(setup, parent, case["turns"][0]["content"], focus, provider)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+setup = <isolated synthetic test scope>
+identity = UUID('c80a55d3-7ace-4e26-ad9d-fdda5ca28046')
+goal = '只找合成D16当前工艺。先排除S6-A《三月旧工艺》，只看S6-B《九月现行工艺》。', focus = 64000
+provider = <tests.agent.kernel.eval_v0_history_state_support.ScriptedProvider object at 0x13f3f0410>
+
+    def execute(setup, identity, goal, focus, provider):
+        route = replace(configured_route(), context_window_tokens=focus + 2048 + 4000,
+                        max_output_tokens=2048)
+        owner = Bootstrap(setup.engine, ports=RuntimePorts(
+            provider_client=provider, preload=lambda _: ()))
+        owner.route_for = lambda _: route
+        owner.provider_for = lambda *_: "synthetic-assistant-no-egress"
+        bound = scope(setup, identity)
+        # Unmetered synthetic wire-byte reservation, not a change to context focus.
+        with Session(setup.admin) as session, session.begin():
+            run = session.get(AgentRun, identity)
+            assert run.state == "queued"
+            run.token_limit = 2_000_000
+        adapters = replace(
+            owner.adapters(), cost_required=False,
+            subtask_artifacts=ResearchArtifacts(setup.tmp_path, current=owner.store.current),
+        )
+        host = BoundHost(owner.store, adapters)
+        kernel = AgentKernel(host, owner.registry)
+        assert bool(bound.project_id) == provider.project_run
+        from pdos_next.agent.kernel.prompts import capabilities
+    
+        # D792: a prompt with facade primitives discloses workspace.inspect/search instead.
+        provider.expected_tools = disclosure(
+            owner.registry, "main", (), scope=bound,
+            facade_primitives=capabilities(kernel.prompt.version).facade_primitives,
+        )
+        provider.expected_schema = reply_channels(
+            kernel.catalog.answer_type, version=kernel.prompt.version
+        )
+        if provider.extract:
+            from tests.agent.kernel.xiaopai_graph_plugin_harness import finish_search_with_worker
+    
+            output = finish_search_with_worker(setup, bound, host)
+        else:
+            output = pure_graph.execute(kernel, bound, goal=goal)["output"]
+        with Session(setup.admin) as session:
+            run = session.get(AgentRun, identity)
+            context = deepcopy(run.versions.get("work_state"))
+            calls = list(session.scalars(select(AgentToolCall).where(
+                AgentToolCall.run_id == identity).order_by(AgentToolCall.created_at, AgentToolCall.id)))
+            budgets = [deepcopy(call.result["context_budget"]) for call in calls
+                       if call.tool == "model" and call.state == "completed"]
+            reads = [{"id": str(call.id), "tool": call.tool,
+                "execution_binding": deepcopy(call.execution_binding),
+                "result": deepcopy(call.result)} for call in calls if call.tool != "model"]
+>           assert len(budgets) == provider.calls
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError
+
+tests/agent/kernel/eval_v0_history_state_support.py:225: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:50341
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:50342/metrics
+----------------------------- Captured stderr call -----------------------------
+time=2026-12-08T00:13:40.241 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+------------------------------ Captured log call -------------------------------
+ERROR    pdos_next.agent.governance.gateway:gateway.py:753 Model call failed locally after dispatch (AssertionError):
+  File "/private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/agent/governance/gateway.py", line 627, in _turn
+    result = self.client.turn(
+             ^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/tests/agent/kernel/eval_v0_history_state_support.py", line 149, in turn
+    assert "error" not in value, value
+           ^^^^^^^^^^^^^^^^^^^^
+
+ERROR    pdos_next.agent.governance.gateway:gateway.py:753 Model call failed locally after dispatch (StopIteration):
+  File "/private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/agent/governance/gateway.py", line 627, in _turn
+    result = self.client.turn(
+             ^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/tests/agent/kernel/eval_v0_history_state_support.py", line 169, in turn
+    selected = next(value["items"] for value in reversed(self.values) if "items" in value)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+__________ test_eval_v0_history_state_native_controls[CTX-07-F48000] ___________
+
+setup = <isolated synthetic test scope>, case_id = 'CTX-07', focus = 48000
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x14ba8aae0>
+tmp_path = PosixPath('/private/var/folders/sv/npxlc_k53696tn8hryg5dx5w0000gn/T/pytest-of-huhanwei/pytest-88/test_eval_v0_history_state_nat8')
+
+    @pytest.mark.parametrize("focus", [48000, 64000], ids=["F48000", "F64000"])
+    @pytest.mark.parametrize("case_id", ["CTX-01", "CTX-04", "CTX-05", "CTX-06", "CTX-07", "CTX-10"])
+    def test_eval_v0_history_state_native_controls(setup, case_id, focus, monkeypatch, tmp_path):
+        monkeypatch.setenv("PDOS_OBJECT_ROOT", str(tmp_path))
+        builders = {"CTX-01": ctx01, "CTX-04": ctx04, "CTX-05": ctx05,
+                    "CTX-06": ctx06, "CTX-07": ctx07, "CTX-10": ctx10}
+>       builders[case_id](setup, CASES[case_id], focus)
+
+tests/agent/kernel/test_eval_v0_history_state_pg.py:334: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/agent/kernel/test_eval_v0_history_state_pg.py:265: in ctx07
+    old = execute(setup, parent, case["turns"][0]["content"], focus, provider)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+setup = <isolated synthetic test scope>
+identity = UUID('be2904c3-13ac-4325-92cb-40395c9b6f1b')
+goal = '合成项目“鹭原 L6”泄漏复验窗口是多少？', focus = 48000
+provider = <tests.agent.kernel.eval_v0_history_state_support.ScriptedProvider object at 0x30051ec90>
+
+    def execute(setup, identity, goal, focus, provider):
+        route = replace(configured_route(), context_window_tokens=focus + 2048 + 4000,
+                        max_output_tokens=2048)
+        owner = Bootstrap(setup.engine, ports=RuntimePorts(
+            provider_client=provider, preload=lambda _: ()))
+        owner.route_for = lambda _: route
+        owner.provider_for = lambda *_: "synthetic-assistant-no-egress"
+        bound = scope(setup, identity)
+        # Unmetered synthetic wire-byte reservation, not a change to context focus.
+        with Session(setup.admin) as session, session.begin():
+            run = session.get(AgentRun, identity)
+            assert run.state == "queued"
+            run.token_limit = 2_000_000
+        adapters = replace(
+            owner.adapters(), cost_required=False,
+            subtask_artifacts=ResearchArtifacts(setup.tmp_path, current=owner.store.current),
+        )
+        host = BoundHost(owner.store, adapters)
+        kernel = AgentKernel(host, owner.registry)
+        assert bool(bound.project_id) == provider.project_run
+        from pdos_next.agent.kernel.prompts import capabilities
+    
+        # D792: a prompt with facade primitives discloses workspace.inspect/search instead.
+        provider.expected_tools = disclosure(
+            owner.registry, "main", (), scope=bound,
+            facade_primitives=capabilities(kernel.prompt.version).facade_primitives,
+        )
+        provider.expected_schema = reply_channels(
+            kernel.catalog.answer_type, version=kernel.prompt.version
+        )
+        if provider.extract:
+            from tests.agent.kernel.xiaopai_graph_plugin_harness import finish_search_with_worker
+    
+            output = finish_search_with_worker(setup, bound, host)
+        else:
+            output = pure_graph.execute(kernel, bound, goal=goal)["output"]
+        with Session(setup.admin) as session:
+            run = session.get(AgentRun, identity)
+            context = deepcopy(run.versions.get("work_state"))
+            calls = list(session.scalars(select(AgentToolCall).where(
+                AgentToolCall.run_id == identity).order_by(AgentToolCall.created_at, AgentToolCall.id)))
+            budgets = [deepcopy(call.result["context_budget"]) for call in calls
+                       if call.tool == "model" and call.state == "completed"]
+            reads = [{"id": str(call.id), "tool": call.tool,
+                "execution_binding": deepcopy(call.execution_binding),
+                "result": deepcopy(call.result)} for call in calls if call.tool != "model"]
+>           assert len(budgets) == provider.calls
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError
+
+tests/agent/kernel/eval_v0_history_state_support.py:225: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:50365
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:50366/metrics
+----------------------------- Captured stderr call -----------------------------
+time=2026-12-08T00:13:51.589 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+------------------------------ Captured log call -------------------------------
+ERROR    pdos_next.agent.governance.gateway:gateway.py:753 Model call failed locally after dispatch (AssertionError):
+  File "/private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/agent/governance/gateway.py", line 627, in _turn
+    result = self.client.turn(
+             ^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/tests/agent/kernel/eval_v0_history_state_support.py", line 149, in turn
+    assert "error" not in value, value
+           ^^^^^^^^^^^^^^^^^^^^
+
+ERROR    pdos_next.agent.governance.gateway:gateway.py:753 Model call failed locally after dispatch (StopIteration):
+  File "/private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/agent/governance/gateway.py", line 627, in _turn
+    result = self.client.turn(
+             ^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/tests/agent/kernel/eval_v0_history_state_support.py", line 169, in turn
+    selected = next(value["items"] for value in reversed(self.values) if "items" in value)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+__________ test_eval_v0_history_state_native_controls[CTX-07-F64000] ___________
+
+setup = <isolated synthetic test scope>, case_id = 'CTX-07', focus = 64000
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x16fa0fd10>
+tmp_path = PosixPath('/private/var/folders/sv/npxlc_k53696tn8hryg5dx5w0000gn/T/pytest-of-huhanwei/pytest-88/test_eval_v0_history_state_nat9')
+
+    @pytest.mark.parametrize("focus", [48000, 64000], ids=["F48000", "F64000"])
+    @pytest.mark.parametrize("case_id", ["CTX-01", "CTX-04", "CTX-05", "CTX-06", "CTX-07", "CTX-10"])
+    def test_eval_v0_history_state_native_controls(setup, case_id, focus, monkeypatch, tmp_path):
+        monkeypatch.setenv("PDOS_OBJECT_ROOT", str(tmp_path))
+        builders = {"CTX-01": ctx01, "CTX-04": ctx04, "CTX-05": ctx05,
+                    "CTX-06": ctx06, "CTX-07": ctx07, "CTX-10": ctx10}
+>       builders[case_id](setup, CASES[case_id], focus)
+
+tests/agent/kernel/test_eval_v0_history_state_pg.py:334: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/agent/kernel/test_eval_v0_history_state_pg.py:265: in ctx07
+    old = execute(setup, parent, case["turns"][0]["content"], focus, provider)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+setup = <isolated synthetic test scope>
+identity = UUID('0f7eb70a-2396-4517-b8e3-e018079a4143')
+goal = '合成项目“鹭原 L6”泄漏复验窗口是多少？', focus = 64000
+provider = <tests.agent.kernel.eval_v0_history_state_support.ScriptedProvider object at 0x14ed58980>
+
+    def execute(setup, identity, goal, focus, provider):
+        route = replace(configured_route(), context_window_tokens=focus + 2048 + 4000,
+                        max_output_tokens=2048)
+        owner = Bootstrap(setup.engine, ports=RuntimePorts(
+            provider_client=provider, preload=lambda _: ()))
+        owner.route_for = lambda _: route
+        owner.provider_for = lambda *_: "synthetic-assistant-no-egress"
+        bound = scope(setup, identity)
+        # Unmetered synthetic wire-byte reservation, not a change to context focus.
+        with Session(setup.admin) as session, session.begin():
+            run = session.get(AgentRun, identity)
+            assert run.state == "queued"
+            run.token_limit = 2_000_000
+        adapters = replace(
+            owner.adapters(), cost_required=False,
+            subtask_artifacts=ResearchArtifacts(setup.tmp_path, current=owner.store.current),
+        )
+        host = BoundHost(owner.store, adapters)
+        kernel = AgentKernel(host, owner.registry)
+        assert bool(bound.project_id) == provider.project_run
+        from pdos_next.agent.kernel.prompts import capabilities
+    
+        # D792: a prompt with facade primitives discloses workspace.inspect/search instead.
+        provider.expected_tools = disclosure(
+            owner.registry, "main", (), scope=bound,
+            facade_primitives=capabilities(kernel.prompt.version).facade_primitives,
+        )
+        provider.expected_schema = reply_channels(
+            kernel.catalog.answer_type, version=kernel.prompt.version
+        )
+        if provider.extract:
+            from tests.agent.kernel.xiaopai_graph_plugin_harness import finish_search_with_worker
+    
+            output = finish_search_with_worker(setup, bound, host)
+        else:
+            output = pure_graph.execute(kernel, bound, goal=goal)["output"]
+        with Session(setup.admin) as session:
+            run = session.get(AgentRun, identity)
+            context = deepcopy(run.versions.get("work_state"))
+            calls = list(session.scalars(select(AgentToolCall).where(
+                AgentToolCall.run_id == identity).order_by(AgentToolCall.created_at, AgentToolCall.id)))
+            budgets = [deepcopy(call.result["context_budget"]) for call in calls
+                       if call.tool == "model" and call.state == "completed"]
+            reads = [{"id": str(call.id), "tool": call.tool,
+                "execution_binding": deepcopy(call.execution_binding),
+                "result": deepcopy(call.result)} for call in calls if call.tool != "model"]
+>           assert len(budgets) == provider.calls
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError
+
+tests/agent/kernel/eval_v0_history_state_support.py:225: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:50397
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:50399/metrics
+----------------------------- Captured stderr call -----------------------------
+time=2026-12-08T00:14:03.185 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+------------------------------ Captured log call -------------------------------
+ERROR    pdos_next.agent.governance.gateway:gateway.py:753 Model call failed locally after dispatch (AssertionError):
+  File "/private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/agent/governance/gateway.py", line 627, in _turn
+    result = self.client.turn(
+             ^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/tests/agent/kernel/eval_v0_history_state_support.py", line 149, in turn
+    assert "error" not in value, value
+           ^^^^^^^^^^^^^^^^^^^^
+
+ERROR    pdos_next.agent.governance.gateway:gateway.py:753 Model call failed locally after dispatch (StopIteration):
+  File "/private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/agent/governance/gateway.py", line 627, in _turn
+    result = self.client.turn(
+             ^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/tests/agent/kernel/eval_v0_history_state_support.py", line 169, in turn
+    selected = next(value["items"] for value in reversed(self.values) if "items" in value)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+=============================== warnings summary ===============================
+pdos_next/domain/verification/results/models.py:139
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/verification/results/models.py:139: PytestCollectionWarning: cannot collect test class 'TestResultActionFact' because it has a __init__ constructor (from: tests/my_work/attention_pg/test_handoff_and_results.py)
+    class TestResultActionFact(ResultScope, Row, Base):
+
+pdos_next/domain/verification/results/models.py:116
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/verification/results/models.py:116: PytestCollectionWarning: cannot collect test class 'TestResultProjection' because it has a __init__ constructor (from: tests/my_work/attention_pg/test_handoff_and_results.py)
+    class TestResultProjection(ResultScope, Row, Base):
+
+tests/projects/work_pg/test_changes.py: 9 warnings
+tests/projects/work_pg/test_commitments_retired_pg.py: 2 warnings
+tests/projects/work_pg/test_direct_reassignment_pg.py: 2 warnings
+tests/projects/work_pg/test_due_dates_pg.py: 6 warnings
+tests/projects/work_pg/test_followup_pg.py: 5 warnings
+tests/projects/work_pg/test_g0_continuation.py: 1 warning
+tests/projects/work_pg/test_npi_templates.py: 2 warnings
+tests/projects/work_pg/test_personal_projection.py: 2 warnings
+tests/projects/work_pg/test_revision.py: 2 warnings
+tests/projects/work_pg/test_status_draft.py: 1 warning
+tests/projects/work_pg/test_step_back_pg.py: 4 warnings
+tests/projects/work_pg/test_submit_completes_pg.py: 5 warnings
+tests/projects/work_pg/test_task_schedule_pg.py: 4 warnings
+tests/projects/work_pg/test_workflow.py: 3 warnings
+tests/projects/npi/test_activation_read_cost_pg.py: 3 warnings
+tests/projects/npi/test_automatic_merge_pg.py: 3 warnings
+tests/projects/npi/test_automatic_pg.py: 1 warning
+tests/projects/npi/test_automatic_temporal_pg.py: 4 warnings
+tests/projects/npi/test_candidate_origin_pg.py: 3 warnings
+tests/projects/npi/test_definition_freeze_pg.py: 1 warning
+tests/projects/npi/test_framework_starter_pg.py: 2 warnings
+tests/projects/npi/test_pump_project_pg.py: 2 warnings
+tests/projects/npi/test_task_split_pg.py: 2 warnings
+tests/projects/npi/test_test_templates_pg.py: 1 warning
+tests/projects/npi/test_withdrawal_pg.py: 4 warnings
+tests/projects/test_project_first_plan.py: 23 warnings
+tests/projects/test_project_governance.py: 5 warnings
+tests/projects/test_forecast_refresh_pg.py: 3 warnings
+tests/projects/activity_pg/test_activity.py: 4 warnings
+tests/agent/kernel/test_eval_v0_history_state_pg.py: 4 warnings
+tests/agent/kernel/test_project_work_task_context_pg.py: 10 warnings
+tests/projects/cockpit_pg/test_cockpit.py: 5 warnings
+tests/projects/cockpit_pg/test_cockpit_agent_exceptions.py: 1 warning
+tests/projects/cockpit_pg/test_cockpit_customers_pg.py: 2 warnings
+tests/projects/cockpit_pg/test_one_issue_list_pg.py: 1 warning
+tests/projects/cockpit_pg/test_project_status_pg.py: 1 warning
+tests/projects/cockpit_pg/test_weekly_brief.py: 1 warning
+tests/my_work/attention_pg/test_handoff_and_results.py: 2 warnings
+tests/my_work/attention_pg/test_work.py: 4 warnings
+tests/my_work/inbox/test_deadlines.py: 1 warning
+tests/my_work/inbox/test_project_sets.py: 2 warnings
+tests/my_work/test_getting_started_pg.py: 2 warnings
+tests/my_work/test_personal_preferences_pg.py: 1 warning
+tests/my_work/test_personal_search.py: 6 warnings
+tests/my_work/test_personal_views.py: 7 warnings
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/categories/preproject/service.py:806: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([row])
+
+tests/projects/work_pg/test_changes.py: 27 warnings
+tests/projects/work_pg/test_commitments_retired_pg.py: 6 warnings
+tests/projects/work_pg/test_direct_reassignment_pg.py: 6 warnings
+tests/projects/work_pg/test_due_dates_pg.py: 18 warnings
+tests/projects/work_pg/test_followup_pg.py: 15 warnings
+tests/projects/work_pg/test_g0_continuation.py: 6 warnings
+tests/projects/work_pg/test_npi_templates.py: 6 warnings
+tests/projects/work_pg/test_personal_projection.py: 6 warnings
+tests/projects/work_pg/test_revision.py: 6 warnings
+tests/projects/work_pg/test_status_draft.py: 3 warnings
+tests/projects/work_pg/test_step_back_pg.py: 12 warnings
+tests/projects/work_pg/test_submit_completes_pg.py: 15 warnings
+tests/projects/work_pg/test_task_schedule_pg.py: 12 warnings
+tests/projects/work_pg/test_workflow.py: 9 warnings
+tests/projects/npi/test_activation_read_cost_pg.py: 9 warnings
+tests/projects/npi/test_automatic_merge_pg.py: 9 warnings
+tests/projects/npi/test_automatic_pg.py: 3 warnings
+tests/projects/npi/test_automatic_temporal_pg.py: 12 warnings
+tests/projects/npi/test_candidate_origin_pg.py: 9 warnings
+tests/projects/npi/test_definition_freeze_pg.py: 3 warnings
+tests/projects/npi/test_framework_starter_pg.py: 6 warnings
+tests/projects/npi/test_pump_project_pg.py: 6 warnings
+tests/projects/npi/test_task_split_pg.py: 6 warnings
+tests/projects/npi/test_test_templates_pg.py: 3 warnings
+tests/projects/npi/test_withdrawal_pg.py: 12 warnings
+tests/projects/test_project_first_plan.py: 69 warnings
+tests/projects/test_project_governance.py: 15 warnings
+tests/projects/test_forecast_refresh_pg.py: 9 warnings
+tests/projects/activity_pg/test_activity.py: 12 warnings
+tests/agent/kernel/test_eval_v0_history_state_pg.py: 12 warnings
+tests/agent/kernel/test_project_work_task_context_pg.py: 30 warnings
+tests/projects/cockpit_pg/test_cockpit.py: 17 warnings
+tests/projects/cockpit_pg/test_cockpit_agent_exceptions.py: 3 warnings
+tests/projects/cockpit_pg/test_cockpit_customers_pg.py: 12 warnings
+tests/projects/cockpit_pg/test_one_issue_list_pg.py: 6 warnings
+tests/projects/cockpit_pg/test_project_status_pg.py: 4 warnings
+tests/projects/cockpit_pg/test_weekly_brief.py: 4 warnings
+tests/my_work/attention_pg/test_handoff_and_results.py: 6 warnings
+tests/my_work/attention_pg/test_work.py: 12 warnings
+tests/my_work/inbox/test_deadlines.py: 3 warnings
+tests/my_work/inbox/test_project_sets.py: 6 warnings
+tests/my_work/test_getting_started_pg.py: 6 warnings
+tests/my_work/test_personal_preferences_pg.py: 3 warnings
+tests/my_work/test_personal_search.py: 21 warnings
+tests/my_work/test_personal_views.py: 24 warnings
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/categories/preproject/service.py:687: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([pointer])
+
+tests/projects/work_pg/test_changes.py: 9 warnings
+tests/projects/work_pg/test_commitments_retired_pg.py: 2 warnings
+tests/projects/work_pg/test_direct_reassignment_pg.py: 2 warnings
+tests/projects/work_pg/test_due_dates_pg.py: 6 warnings
+tests/projects/work_pg/test_followup_pg.py: 5 warnings
+tests/projects/work_pg/test_g0_continuation.py: 1 warning
+tests/projects/work_pg/test_npi_templates.py: 2 warnings
+tests/projects/work_pg/test_personal_projection.py: 2 warnings
+tests/projects/work_pg/test_revision.py: 2 warnings
+tests/projects/work_pg/test_status_draft.py: 1 warning
+tests/projects/work_pg/test_step_back_pg.py: 4 warnings
+tests/projects/work_pg/test_submit_completes_pg.py: 5 warnings
+tests/projects/work_pg/test_task_schedule_pg.py: 4 warnings
+tests/projects/work_pg/test_workflow.py: 3 warnings
+tests/projects/npi/test_activation_read_cost_pg.py: 3 warnings
+tests/projects/npi/test_automatic_merge_pg.py: 3 warnings
+tests/projects/npi/test_automatic_pg.py: 1 warning
+tests/projects/npi/test_automatic_temporal_pg.py: 4 warnings
+tests/projects/npi/test_candidate_origin_pg.py: 3 warnings
+tests/projects/npi/test_definition_freeze_pg.py: 1 warning
+tests/projects/npi/test_framework_starter_pg.py: 2 warnings
+tests/projects/npi/test_pump_project_pg.py: 2 warnings
+tests/projects/npi/test_task_split_pg.py: 2 warnings
+tests/projects/npi/test_test_templates_pg.py: 1 warning
+tests/projects/npi/test_withdrawal_pg.py: 4 warnings
+tests/projects/test_project_first_plan.py: 23 warnings
+tests/projects/test_project_governance.py: 5 warnings
+tests/projects/test_forecast_refresh_pg.py: 3 warnings
+tests/projects/activity_pg/test_activity.py: 4 warnings
+tests/agent/kernel/test_eval_v0_history_state_pg.py: 4 warnings
+tests/agent/kernel/test_project_work_task_context_pg.py: 10 warnings
+tests/projects/cockpit_pg/test_cockpit.py: 5 warnings
+tests/projects/cockpit_pg/test_cockpit_agent_exceptions.py: 1 warning
+tests/projects/cockpit_pg/test_cockpit_customers_pg.py: 2 warnings
+tests/projects/cockpit_pg/test_one_issue_list_pg.py: 1 warning
+tests/projects/cockpit_pg/test_project_status_pg.py: 1 warning
+tests/projects/cockpit_pg/test_weekly_brief.py: 1 warning
+tests/my_work/attention_pg/test_handoff_and_results.py: 2 warnings
+tests/my_work/attention_pg/test_work.py: 4 warnings
+tests/my_work/inbox/test_deadlines.py: 1 warning
+tests/my_work/inbox/test_project_sets.py: 2 warnings
+tests/my_work/test_getting_started_pg.py: 2 warnings
+tests/my_work/test_personal_preferences_pg.py: 1 warning
+tests/my_work/test_personal_search.py: 5 warnings
+tests/my_work/test_personal_views.py: 7 warnings
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/categories/preproject/service.py:976: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([sub])
+
+tests/projects/work_pg/test_changes.py: 9 warnings
+tests/projects/work_pg/test_commitments_retired_pg.py: 2 warnings
+tests/projects/work_pg/test_direct_reassignment_pg.py: 2 warnings
+tests/projects/work_pg/test_due_dates_pg.py: 6 warnings
+tests/projects/work_pg/test_followup_pg.py: 5 warnings
+tests/projects/work_pg/test_g0_continuation.py: 1 warning
+tests/projects/work_pg/test_npi_templates.py: 2 warnings
+tests/projects/work_pg/test_personal_projection.py: 2 warnings
+tests/projects/work_pg/test_revision.py: 2 warnings
+tests/projects/work_pg/test_status_draft.py: 1 warning
+tests/projects/work_pg/test_step_back_pg.py: 4 warnings
+tests/projects/work_pg/test_submit_completes_pg.py: 5 warnings
+tests/projects/work_pg/test_task_schedule_pg.py: 4 warnings
+tests/projects/work_pg/test_workflow.py: 3 warnings
+tests/projects/npi/test_activation_read_cost_pg.py: 3 warnings
+tests/projects/npi/test_automatic_merge_pg.py: 3 warnings
+tests/projects/npi/test_automatic_pg.py: 1 warning
+tests/projects/npi/test_automatic_temporal_pg.py: 4 warnings
+tests/projects/npi/test_candidate_origin_pg.py: 3 warnings
+tests/projects/npi/test_definition_freeze_pg.py: 1 warning
+tests/projects/npi/test_framework_starter_pg.py: 2 warnings
+tests/projects/npi/test_pump_project_pg.py: 2 warnings
+tests/projects/npi/test_task_split_pg.py: 2 warnings
+tests/projects/npi/test_test_templates_pg.py: 1 warning
+tests/projects/npi/test_withdrawal_pg.py: 4 warnings
+tests/projects/test_project_first_plan.py: 23 warnings
+tests/projects/test_project_governance.py: 5 warnings
+tests/projects/test_forecast_refresh_pg.py: 3 warnings
+tests/projects/activity_pg/test_activity.py: 4 warnings
+tests/agent/kernel/test_eval_v0_history_state_pg.py: 4 warnings
+tests/agent/kernel/test_project_work_task_context_pg.py: 10 warnings
+tests/projects/cockpit_pg/test_cockpit.py: 5 warnings
+tests/projects/cockpit_pg/test_cockpit_agent_exceptions.py: 1 warning
+tests/projects/cockpit_pg/test_cockpit_customers_pg.py: 2 warnings
+tests/projects/cockpit_pg/test_one_issue_list_pg.py: 1 warning
+tests/projects/cockpit_pg/test_project_status_pg.py: 1 warning
+tests/projects/cockpit_pg/test_weekly_brief.py: 1 warning
+tests/my_work/attention_pg/test_handoff_and_results.py: 2 warnings
+tests/my_work/attention_pg/test_work.py: 4 warnings
+tests/my_work/inbox/test_deadlines.py: 1 warning
+tests/my_work/inbox/test_project_sets.py: 2 warnings
+tests/my_work/test_getting_started_pg.py: 1 warning
+tests/my_work/test_personal_preferences_pg.py: 1 warning
+tests/my_work/test_personal_search.py: 5 warnings
+tests/my_work/test_personal_views.py: 7 warnings
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/categories/preproject/service.py:1032: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([decision])
+
+tests/projects/work_pg/test_changes.py: 9 warnings
+tests/projects/work_pg/test_commitments_retired_pg.py: 2 warnings
+tests/projects/work_pg/test_direct_reassignment_pg.py: 2 warnings
+tests/projects/work_pg/test_due_dates_pg.py: 6 warnings
+tests/projects/work_pg/test_followup_pg.py: 5 warnings
+tests/projects/work_pg/test_g0_continuation.py: 1 warning
+tests/projects/work_pg/test_npi_templates.py: 2 warnings
+tests/projects/work_pg/test_personal_projection.py: 2 warnings
+tests/projects/work_pg/test_revision.py: 2 warnings
+tests/projects/work_pg/test_status_draft.py: 1 warning
+tests/projects/work_pg/test_step_back_pg.py: 4 warnings
+tests/projects/work_pg/test_submit_completes_pg.py: 5 warnings
+tests/projects/work_pg/test_task_schedule_pg.py: 4 warnings
+tests/projects/work_pg/test_workflow.py: 3 warnings
+tests/projects/npi/test_activation_read_cost_pg.py: 3 warnings
+tests/projects/npi/test_automatic_merge_pg.py: 3 warnings
+tests/projects/npi/test_automatic_pg.py: 1 warning
+tests/projects/npi/test_automatic_temporal_pg.py: 4 warnings
+tests/projects/npi/test_candidate_origin_pg.py: 3 warnings
+tests/projects/npi/test_definition_freeze_pg.py: 1 warning
+tests/projects/npi/test_framework_starter_pg.py: 2 warnings
+tests/projects/npi/test_pump_project_pg.py: 2 warnings
+tests/projects/npi/test_task_split_pg.py: 2 warnings
+tests/projects/npi/test_test_templates_pg.py: 1 warning
+tests/projects/npi/test_withdrawal_pg.py: 4 warnings
+tests/projects/test_project_first_plan.py: 23 warnings
+tests/projects/test_project_governance.py: 5 warnings
+tests/projects/test_forecast_refresh_pg.py: 3 warnings
+tests/projects/activity_pg/test_activity.py: 4 warnings
+tests/agent/kernel/test_eval_v0_history_state_pg.py: 4 warnings
+tests/agent/kernel/test_project_work_task_context_pg.py: 10 warnings
+tests/projects/cockpit_pg/test_cockpit.py: 5 warnings
+tests/projects/cockpit_pg/test_cockpit_agent_exceptions.py: 1 warning
+tests/projects/cockpit_pg/test_cockpit_customers_pg.py: 2 warnings
+tests/projects/cockpit_pg/test_one_issue_list_pg.py: 1 warning
+tests/projects/cockpit_pg/test_project_status_pg.py: 1 warning
+tests/projects/cockpit_pg/test_weekly_brief.py: 1 warning
+tests/my_work/attention_pg/test_handoff_and_results.py: 2 warnings
+tests/my_work/attention_pg/test_work.py: 3 warnings
+tests/my_work/inbox/test_deadlines.py: 1 warning
+tests/my_work/inbox/test_project_sets.py: 2 warnings
+tests/my_work/test_getting_started_pg.py: 1 warning
+tests/my_work/test_personal_preferences_pg.py: 1 warning
+tests/my_work/test_personal_search.py: 5 warnings
+tests/my_work/test_personal_views.py: 7 warnings
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/categories/products/service.py:68: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([product])
+
+tests/projects/work_pg/test_changes.py: 9 warnings
+tests/projects/work_pg/test_commitments_retired_pg.py: 2 warnings
+tests/projects/work_pg/test_direct_reassignment_pg.py: 2 warnings
+tests/projects/work_pg/test_due_dates_pg.py: 6 warnings
+tests/projects/work_pg/test_followup_pg.py: 5 warnings
+tests/projects/work_pg/test_g0_continuation.py: 1 warning
+tests/projects/work_pg/test_npi_templates.py: 2 warnings
+tests/projects/work_pg/test_personal_projection.py: 2 warnings
+tests/projects/work_pg/test_revision.py: 2 warnings
+tests/projects/work_pg/test_status_draft.py: 1 warning
+tests/projects/work_pg/test_step_back_pg.py: 4 warnings
+tests/projects/work_pg/test_submit_completes_pg.py: 5 warnings
+tests/projects/work_pg/test_task_schedule_pg.py: 4 warnings
+tests/projects/work_pg/test_workflow.py: 3 warnings
+tests/projects/npi/test_activation_read_cost_pg.py: 3 warnings
+tests/projects/npi/test_automatic_merge_pg.py: 3 warnings
+tests/projects/npi/test_automatic_pg.py: 1 warning
+tests/projects/npi/test_automatic_temporal_pg.py: 4 warnings
+tests/projects/npi/test_candidate_origin_pg.py: 3 warnings
+tests/projects/npi/test_definition_freeze_pg.py: 1 warning
+tests/projects/npi/test_framework_starter_pg.py: 2 warnings
+tests/projects/npi/test_pump_project_pg.py: 2 warnings
+tests/projects/npi/test_task_split_pg.py: 2 warnings
+tests/projects/npi/test_test_templates_pg.py: 1 warning
+tests/projects/npi/test_withdrawal_pg.py: 4 warnings
+tests/projects/test_project_first_plan.py: 23 warnings
+tests/projects/test_project_governance.py: 5 warnings
+tests/projects/test_forecast_refresh_pg.py: 3 warnings
+tests/projects/activity_pg/test_activity.py: 4 warnings
+tests/agent/kernel/test_eval_v0_history_state_pg.py: 4 warnings
+tests/agent/kernel/test_project_work_task_context_pg.py: 10 warnings
+tests/projects/cockpit_pg/test_cockpit.py: 5 warnings
+tests/projects/cockpit_pg/test_cockpit_agent_exceptions.py: 1 warning
+tests/projects/cockpit_pg/test_cockpit_customers_pg.py: 2 warnings
+tests/projects/cockpit_pg/test_one_issue_list_pg.py: 1 warning
+tests/projects/cockpit_pg/test_project_status_pg.py: 1 warning
+tests/projects/cockpit_pg/test_weekly_brief.py: 1 warning
+tests/my_work/attention_pg/test_handoff_and_results.py: 2 warnings
+tests/my_work/attention_pg/test_work.py: 3 warnings
+tests/my_work/inbox/test_deadlines.py: 1 warning
+tests/my_work/inbox/test_project_sets.py: 2 warnings
+tests/my_work/test_getting_started_pg.py: 1 warning
+tests/my_work/test_personal_preferences_pg.py: 1 warning
+tests/my_work/test_personal_search.py: 5 warnings
+tests/my_work/test_personal_views.py: 7 warnings
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/categories/products/definitions.py:207: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([subject])
+
+tests/projects/work_pg/test_changes.py: 9 warnings
+tests/projects/work_pg/test_commitments_retired_pg.py: 2 warnings
+tests/projects/work_pg/test_direct_reassignment_pg.py: 2 warnings
+tests/projects/work_pg/test_due_dates_pg.py: 6 warnings
+tests/projects/work_pg/test_followup_pg.py: 5 warnings
+tests/projects/work_pg/test_g0_continuation.py: 1 warning
+tests/projects/work_pg/test_npi_templates.py: 2 warnings
+tests/projects/work_pg/test_personal_projection.py: 2 warnings
+tests/projects/work_pg/test_revision.py: 2 warnings
+tests/projects/work_pg/test_status_draft.py: 1 warning
+tests/projects/work_pg/test_step_back_pg.py: 4 warnings
+tests/projects/work_pg/test_submit_completes_pg.py: 5 warnings
+tests/projects/work_pg/test_task_schedule_pg.py: 4 warnings
+tests/projects/work_pg/test_workflow.py: 3 warnings
+tests/projects/npi/test_activation_read_cost_pg.py: 3 warnings
+tests/projects/npi/test_automatic_merge_pg.py: 3 warnings
+tests/projects/npi/test_automatic_pg.py: 1 warning
+tests/projects/npi/test_automatic_temporal_pg.py: 4 warnings
+tests/projects/npi/test_candidate_origin_pg.py: 3 warnings
+tests/projects/npi/test_definition_freeze_pg.py: 1 warning
+tests/projects/npi/test_framework_starter_pg.py: 2 warnings
+tests/projects/npi/test_pump_project_pg.py: 2 warnings
+tests/projects/npi/test_task_split_pg.py: 2 warnings
+tests/projects/npi/test_test_templates_pg.py: 1 warning
+tests/projects/npi/test_withdrawal_pg.py: 4 warnings
+tests/projects/test_project_first_plan.py: 23 warnings
+tests/projects/test_project_governance.py: 5 warnings
+tests/projects/test_forecast_refresh_pg.py: 3 warnings
+tests/projects/activity_pg/test_activity.py: 4 warnings
+tests/agent/kernel/test_eval_v0_history_state_pg.py: 4 warnings
+tests/agent/kernel/test_project_work_task_context_pg.py: 10 warnings
+tests/projects/cockpit_pg/test_cockpit.py: 5 warnings
+tests/projects/cockpit_pg/test_cockpit_agent_exceptions.py: 1 warning
+tests/projects/cockpit_pg/test_cockpit_customers_pg.py: 2 warnings
+tests/projects/cockpit_pg/test_one_issue_list_pg.py: 1 warning
+tests/projects/cockpit_pg/test_project_status_pg.py: 1 warning
+tests/projects/cockpit_pg/test_weekly_brief.py: 1 warning
+tests/my_work/attention_pg/test_handoff_and_results.py: 2 warnings
+tests/my_work/attention_pg/test_work.py: 3 warnings
+tests/my_work/inbox/test_deadlines.py: 1 warning
+tests/my_work/inbox/test_project_sets.py: 2 warnings
+tests/my_work/test_getting_started_pg.py: 1 warning
+tests/my_work/test_personal_preferences_pg.py: 1 warning
+tests/my_work/test_personal_search.py: 5 warnings
+tests/my_work/test_personal_views.py: 7 warnings
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/projects/service.py:465: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([project])
+
+tests/projects/work_pg/test_changes.py: 41 warnings
+tests/projects/work_pg/test_commitments_retired_pg.py: 6 warnings
+tests/projects/work_pg/test_direct_reassignment_pg.py: 8 warnings
+tests/projects/work_pg/test_due_dates_pg.py: 22 warnings
+tests/projects/work_pg/test_followup_pg.py: 7 warnings
+tests/projects/work_pg/test_g0_continuation.py: 7 warnings
+tests/projects/work_pg/test_npi_templates.py: 1 warning
+tests/projects/work_pg/test_personal_projection.py: 12 warnings
+tests/projects/work_pg/test_revision.py: 14 warnings
+tests/projects/work_pg/test_status_draft.py: 7 warnings
+tests/projects/work_pg/test_step_back_pg.py: 19 warnings
+tests/projects/work_pg/test_submit_completes_pg.py: 20 warnings
+tests/projects/work_pg/test_task_schedule_pg.py: 15 warnings
+tests/projects/work_pg/test_workflow.py: 18 warnings
+tests/projects/npi/test_activation_read_cost_pg.py: 97 warnings
+tests/projects/npi/test_automatic_merge_pg.py: 15 warnings
+tests/projects/npi/test_automatic_pg.py: 5 warnings
+tests/projects/npi/test_automatic_temporal_pg.py: 19 warnings
+tests/projects/npi/test_candidate_origin_pg.py: 24 warnings
+tests/projects/npi/test_pump_project_pg.py: 13 warnings
+tests/projects/npi/test_task_split_pg.py: 26 warnings
+tests/projects/npi/test_withdrawal_pg.py: 46 warnings
+tests/projects/test_project_first_plan.py: 10 warnings
+tests/projects/test_project_governance.py: 5 warnings
+tests/projects/test_forecast_refresh_pg.py: 9 warnings
+tests/projects/activity_pg/test_activity.py: 5 warnings
+tests/agent/kernel/test_eval_v0_history_state_pg.py: 6 warnings
+tests/agent/kernel/test_project_work_task_context_pg.py: 51 warnings
+tests/projects/cockpit_pg/test_cockpit.py: 2 warnings
+tests/projects/cockpit_pg/test_cockpit_agent_exceptions.py: 3 warnings
+tests/my_work/attention_pg/test_work.py: 11 warnings
+tests/my_work/test_getting_started_pg.py: 4 warnings
+tests/my_work/test_personal_search.py: 1 warning
+tests/my_work/test_personal_views.py: 2 warnings
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/projects/work/service.py:687: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([row])
+
+tests/projects/work_pg/test_commitments_retired_pg.py::test_wait_naming_a_task_shows_it_blocked_until_it_closes
+tests/projects/work_pg/test_commitments_retired_pg.py::test_wait_naming_a_task_shows_it_blocked_until_it_closes
+tests/projects/work_pg/test_commitments_retired_pg.py::test_wait_cannot_name_a_task_version_that_does_not_exist
+tests/projects/work_pg/test_followup_pg.py::test_external_wait_past_its_check_without_reply_escalates_to_the_owner
+tests/projects/work_pg/test_followup_pg.py::test_external_wait_past_its_check_without_reply_escalates_to_the_owner
+tests/my_work/inbox/test_deadlines.py::test_follow_up_is_for_responsible_person_and_stops_on_reply
+tests/my_work/inbox/test_deadlines.py::test_follow_up_is_for_responsible_person_and_stops_on_reply
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/projects/external_wait/service.py:282: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([row])
+
+tests/projects/work_pg/test_g0_continuation.py: 2 warnings
+tests/projects/cockpit_pg/test_cockpit_customers_pg.py: 4 warnings
+tests/projects/cockpit_pg/test_one_issue_list_pg.py: 2 warnings
+tests/my_work/test_personal_views.py: 2 warnings
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/categories/preproject/materialize.py:388: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([open_item])
+
+tests/projects/work_pg/test_personal_projection.py::test_actual_personal_queues_follow_named_work_across_categories_and_current_grants
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/categories/preproject/category_creation.py:596: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([category])
+
+tests/projects/work_pg/test_personal_projection.py::test_actual_personal_queues_follow_named_work_across_categories_and_current_grants
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/categories/preproject/category_creation.py:609: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([grant])
+
+tests/projects/work_pg/test_personal_projection.py::test_actual_personal_queues_follow_named_work_across_categories_and_current_grants
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/categories/preproject/category_creation.py:754: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([receipt])
+
+tests/projects/npi/test_activation_read_cost_pg.py: 3 warnings
+tests/projects/npi/test_automatic_merge_pg.py: 6 warnings
+tests/projects/npi/test_automatic_pg.py: 2 warnings
+tests/projects/npi/test_automatic_temporal_pg.py: 7 warnings
+tests/projects/npi/test_candidate_origin_pg.py: 3 warnings
+tests/projects/npi/test_pump_project_pg.py: 2 warnings
+tests/projects/npi/test_task_split_pg.py: 4 warnings
+tests/projects/npi/test_test_templates_pg.py: 1 warning
+tests/projects/npi/test_withdrawal_pg.py: 6 warnings
+tests/projects/cockpit_pg/test_cockpit.py: 1 warning
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/projects/service.py:543: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([proposal])
+
+tests/projects/npi/test_automatic_temporal_pg.py: 2 warnings
+tests/projects/npi/test_candidate_origin_pg.py: 3 warnings
+tests/projects/npi/test_pump_project_pg.py: 2 warnings
+tests/projects/npi/test_task_split_pg.py: 4 warnings
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/projects/npi/origins.py:88: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([adoption])
+
+tests/projects/npi/test_candidate_origin_pg.py::test_adopted_candidate_is_ai_authored_and_human_edits_remain_protected[False]
+tests/projects/npi/test_candidate_origin_pg.py::test_adopted_candidate_is_ai_authored_and_human_edits_remain_protected[True]
+tests/projects/npi/test_withdrawal_pg.py::test_generated_plan_task_and_stage_withdrawal_retains_actual_history[False-False-False]
+tests/projects/npi/test_withdrawal_pg.py::test_generated_plan_task_and_stage_withdrawal_retains_actual_history[False-False-False]
+tests/projects/npi/test_withdrawal_pg.py::test_generated_plan_task_and_stage_withdrawal_retains_actual_history[True-False-False]
+tests/projects/npi/test_withdrawal_pg.py::test_generated_plan_task_and_stage_withdrawal_retains_actual_history[False-True-False]
+tests/projects/npi/test_withdrawal_pg.py::test_generated_plan_task_and_stage_withdrawal_retains_actual_history[False-True-False]
+tests/projects/npi/test_withdrawal_pg.py::test_generated_plan_task_and_stage_withdrawal_retains_actual_history[True-False-True]
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/projects/npi/withdrawal.py:318: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([project])
+
+tests/projects/npi/test_test_templates_pg.py::test_plan_consumes_dictionary_test_skeleton_and_rejects_replaced_version
+tests/projects/npi/test_test_templates_pg.py::test_plan_consumes_dictionary_test_skeleton_and_rejects_replaced_version
+tests/my_work/test_getting_started_pg.py::test_product_track_follows_facts_and_reviewer_rule
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/categories/preproject/category_service.py:560: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([row])
+
+tests/projects/test_forecast_refresh_pg.py::test_refresh_writes_only_a_forecast_and_replays_by_input
+tests/projects/test_forecast_refresh_pg.py::test_started_task_changes_the_input_and_stays_unknown_without_remaining
+tests/projects/test_forecast_refresh_pg.py::test_started_task_changes_the_input_and_stays_unknown_without_remaining
+tests/projects/test_forecast_refresh_pg.py::test_scope_and_database_guards
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/projects/forecast_refresh/service.py:169: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([row])
+
+tests/projects/activity_pg/test_activity.py::test_actual_named_publication_and_both_release_decisions_remain_historical_activity
+tests/projects/activity_pg/test_activity.py::test_actual_named_publication_and_both_release_decisions_remain_historical_activity
+tests/projects/activity_pg/test_activity.py::test_actual_named_publication_and_both_release_decisions_remain_historical_activity
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/manufacturing/baseline/service.py:1036: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([row])  # Root's deferred common atom must complete or all rolls back.
+
+tests/projects/activity_pg/test_activity.py::test_actual_named_publication_and_both_release_decisions_remain_historical_activity
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/manufacturing/baseline/publication_service.py:975: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([row])
+
+tests/projects/activity_pg/test_activity.py::test_actual_named_publication_and_both_release_decisions_remain_historical_activity
+tests/projects/activity_pg/test_activity.py::test_actual_named_publication_and_both_release_decisions_remain_historical_activity
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/manufacturing/release/service.py:548: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([row])
+
+tests/projects/activity_pg/test_activity.py::test_actual_named_publication_and_both_release_decisions_remain_historical_activity
+tests/projects/activity_pg/test_activity.py::test_actual_named_publication_and_both_release_decisions_remain_historical_activity
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/manufacturing/release/policy_owner.py:792: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([row])
+
+tests/agent/kernel/test_eval_v0_history_state_pg.py: 14 warnings
+tests/my_work/test_getting_started_pg.py: 1 warning
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/categories/preproject/category_service.py:610: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([row])
+
+tests/projects/cockpit_pg/test_cockpit.py: 8 warnings
+tests/projects/cockpit_pg/test_cockpit_agent_exceptions.py: 3 warnings
+tests/projects/cockpit_pg/test_cockpit_customers_pg.py: 2 warnings
+tests/projects/cockpit_pg/test_one_issue_list_pg.py: 3 warnings
+tests/projects/cockpit_pg/test_project_status_pg.py: 1 warning
+tests/projects/cockpit_pg/test_weekly_brief.py: 4 warnings
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/projects/cockpit/portfolio.py:58: SADeprecationWarning: Passing expression to ``distinct`` to generate a DISTINCT ON clause is deprecated. Use instead the ``postgresql.distinct_on`` function as an extension.
+    .distinct(ProjectSetLink.project_id)
+
+tests/projects/cockpit_pg/test_cockpit.py: 8 warnings
+tests/projects/cockpit_pg/test_cockpit_agent_exceptions.py: 3 warnings
+tests/projects/cockpit_pg/test_cockpit_customers_pg.py: 2 warnings
+tests/projects/cockpit_pg/test_one_issue_list_pg.py: 3 warnings
+tests/projects/cockpit_pg/test_project_status_pg.py: 1 warning
+tests/projects/cockpit_pg/test_weekly_brief.py: 4 warnings
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/projects/cockpit/portfolio.py:65: SADeprecationWarning: Passing expression to ``distinct`` to generate a DISTINCT ON clause is deprecated. Use instead the ``postgresql.distinct_on`` function as an extension.
+    .distinct(ProjectSet.set_id)
+
+tests/projects/cockpit_pg/test_cockpit.py: 8 warnings
+tests/projects/cockpit_pg/test_cockpit_agent_exceptions.py: 3 warnings
+tests/projects/cockpit_pg/test_cockpit_customers_pg.py: 2 warnings
+tests/projects/cockpit_pg/test_one_issue_list_pg.py: 3 warnings
+tests/projects/cockpit_pg/test_project_status_pg.py: 1 warning
+tests/projects/cockpit_pg/test_weekly_brief.py: 4 warnings
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/projects/tracking.py:794: SADeprecationWarning: Passing expression to ``distinct`` to generate a DISTINCT ON clause is deprecated. Use instead the ``postgresql.distinct_on`` function as an extension.
+    .distinct(Entry.project_id)
+
+tests/projects/cockpit_pg/test_cockpit.py: 3 warnings
+tests/projects/cockpit_pg/test_one_issue_list_pg.py: 9 warnings
+tests/projects/cockpit_pg/test_project_status_pg.py: 2 warnings
+tests/projects/cockpit_pg/test_weekly_brief.py: 4 warnings
+tests/my_work/test_personal_search.py: 1 warning
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/projects/tracking.py:465: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([entry])
+
+tests/projects/cockpit_pg/test_cockpit_customers_pg.py::test_cockpit_rows_carry_the_customers_of_the_approved_proposal
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/core/category_scope.py:58: SAWarning: fully NULL primary key identity cannot load any object.  This condition may raise an error in a future release.
+    category = s.get(Category, ctx.category_id)
+
+tests/my_work/attention_pg/test_work.py::test_actual_task_receipt_and_review_leave_the_queues_in_turn
+tests/my_work/attention_pg/test_work.py::test_actual_task_receipt_and_review_leave_the_queues_in_turn
+tests/my_work/attention_pg/test_work.py::test_actual_task_receipt_and_review_leave_the_queues_in_turn
+tests/my_work/attention_pg/test_work.py::test_actual_task_receipt_and_review_leave_the_queues_in_turn
+tests/my_work/attention_pg/test_work.py::test_boards_route_adds_projects_only_when_asked
+tests/my_work/attention_pg/test_work.py::test_boards_route_adds_projects_only_when_asked
+tests/my_work/test_getting_started_pg.py::test_my_work_read_shares_exact_steps_and_drops_when_dismissed
+tests/my_work/test_getting_started_pg.py::test_my_work_read_shares_exact_steps_and_drops_when_dismissed
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/my_work/run_decisions.py:371: SADeprecationWarning: Passing expression to ``distinct`` to generate a DISTINCT ON clause is deprecated. Use instead the ``postgresql.distinct_on`` function as an extension.
+    .distinct(InboxState.target_id)
+
+tests/my_work/inbox/test_inbox.py::test_conversation_messages_paging_exact_retry_and_private_states
+tests/my_work/inbox/test_project_sets.py::test_project_follow_is_private_and_uses_actual_project_update
+tests/my_work/inbox/test_project_sets.py::test_project_follow_is_private_and_uses_actual_project_update
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/my_work/inbox/service.py:307: SADeprecationWarning: Passing expression to ``distinct`` to generate a DISTINCT ON clause is deprecated. Use instead the ``postgresql.distinct_on`` function as an extension.
+    .distinct(InboxState.kind, InboxState.target_id)
+
+tests/my_work/inbox/test_inbox.py::test_conversation_messages_paging_exact_retry_and_private_states
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/my_work/inbox/service.py:193: SADeprecationWarning: Passing expression to ``distinct`` to generate a DISTINCT ON clause is deprecated. Use instead the ``postgresql.distinct_on`` function as an extension.
+    .distinct(Message.conversation_id)
+
+tests/my_work/inbox/test_project_sets.py::test_shared_edit_retry_conflict_and_tenant_boundary
+tests/my_work/inbox/test_project_sets.py::test_shared_edit_retry_conflict_and_tenant_boundary
+tests/my_work/inbox/test_project_sets.py::test_shared_edit_retry_conflict_and_tenant_boundary
+tests/my_work/inbox/test_project_sets.py::test_move_retry_transfer_atomicity_and_revoked_scope
+tests/my_work/inbox/test_project_sets.py::test_move_retry_transfer_atomicity_and_revoked_scope
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/projects/sets/api.py:79: SADeprecationWarning: Passing expression to ``distinct`` to generate a DISTINCT ON clause is deprecated. Use instead the ``postgresql.distinct_on`` function as an extension.
+    .distinct(ProjectSet.set_id)
+
+tests/my_work/inbox/test_project_sets.py::test_shared_edit_retry_conflict_and_tenant_boundary
+tests/my_work/inbox/test_project_sets.py::test_shared_edit_retry_conflict_and_tenant_boundary
+tests/my_work/inbox/test_project_sets.py::test_shared_edit_retry_conflict_and_tenant_boundary
+tests/my_work/inbox/test_project_sets.py::test_move_retry_transfer_atomicity_and_revoked_scope
+tests/my_work/inbox/test_project_sets.py::test_move_retry_transfer_atomicity_and_revoked_scope
+  /private/tmp/claude-501/s/445848012505/scratchpad/d858c/tree/server/pdos_next/domain/projects/sets/api.py:85: SADeprecationWarning: Passing expression to ``distinct`` to generate a DISTINCT ON clause is deprecated. Use instead the ``postgresql.distinct_on`` function as an extension.
+    .distinct(ProjectSetLink.project_id)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/agent/kernel/test_eval_v0_history_state_pg.py::test_eval_v0_history_state_native_controls[CTX-05-F48000]
+FAILED tests/agent/kernel/test_eval_v0_history_state_pg.py::test_eval_v0_history_state_native_controls[CTX-05-F64000]
+FAILED tests/agent/kernel/test_eval_v0_history_state_pg.py::test_eval_v0_history_state_native_controls[CTX-06-F48000]
+FAILED tests/agent/kernel/test_eval_v0_history_state_pg.py::test_eval_v0_history_state_native_controls[CTX-06-F64000]
+FAILED tests/agent/kernel/test_eval_v0_history_state_pg.py::test_eval_v0_history_state_native_controls[CTX-07-F48000]
+FAILED tests/agent/kernel/test_eval_v0_history_state_pg.py::test_eval_v0_history_state_native_controls[CTX-07-F64000]
+6 failed, 428 passed, 2203 warnings in 1573.89s (0:26:13)

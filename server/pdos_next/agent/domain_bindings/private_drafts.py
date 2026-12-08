@@ -97,7 +97,6 @@ RULES = {
     "work.plan.propose": _product_bound,
     "work.task.create": _product_bound,
     "work.external_wait.record": _product_bound,
-    "work.forecast.refresh": _product_bound,
     "supply.commitment.record": _product_bound,
     "field.feedback.create": _category_bound,
     "knowledge.candidate.create": _category_bound,

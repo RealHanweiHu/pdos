@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowClockwise, ArrowsClockwise, CalendarBlank, CheckCircle, PencilSimple, Plus, Sparkle, X } from "@phosphor-icons/react";
 import styles from "./project-plan-compact.module.css";
-import { ProjectForecastRefresh } from "./project-forecast-refresh";
 import { PlanAlternatives } from "./project-plan-alternatives";
 import { ResourceInputs, ResourceResults } from "./project-plan-resources";
 import { draftFromPlan, draftFromStandardPlan, frameworkDiffLabel } from "@/lib/project-plan-view";
@@ -177,25 +176,6 @@ function ProjectPanel({ compact = false, product, categoryId, projectId = "", pr
   function applyPlan(target: Project, proposal: PlanProposal, element: HTMLElement) {
     const payload: ApplyPlanPayload = { project_id: target.id, proposal_id: proposal.id, expected_project_revision: target.revision };
     void run({ stage: "preview", command: command("work.plan.apply", payload, proposal.input_snapshot.npi?.checked.source_read_set ?? target.required_source_read_set) }, element);
-  }
-  function applySandboxToDraft(target: Project, deltaMinutesByKey: Record<string, number>, summaryReason: string) {
-    if (target.owner_id !== principalId) return;
-    const base = draftFromPlan(draft, target);
-    const adjustedTasks = base.tasks.map(task => {
-      const delta = deltaMinutesByKey[task.key] ?? 0;
-      if (!delta) return task;
-      const minVal = task.minimum ? Math.max(60, Number(task.minimum) + delta) : Math.max(60, 480 + delta);
-      const maxVal = task.maximum ? Math.max(minVal, Number(task.maximum) + delta) : Math.max(minVal, minVal + 480);
-      return {
-        ...task,
-        minimum: String(minVal),
-        maximum: String(maxVal),
-        basis: "human_estimate",
-      };
-    });
-    edit({ ...base, tasks: adjustedTasks, reason: summaryReason });
-    setEditorOpen(true);
-    setNotice("已将关键路径沙盒方案载入计划编排草稿，核对后点击「保存并计算预测」即可生成对比候选。");
   }
   function openStandardSkeleton() {
     const target = scoped ?? project;
@@ -399,11 +379,10 @@ function ProjectPanel({ compact = false, product, categoryId, projectId = "", pr
       {projectId ? <section hidden={showEditor} className="min-w-0 space-y-5" aria-label="已保存项目与计划">
         {scoped && (scoped.plan ? <PlanBoard value={scoped.plan.forecast} governance={scoped.governance}/> : firstPlanPending || (npi && !npi.framework) ? null : <EmptyState compact icon={<CalendarBlank/>} title="还没有计划" hint={npi?.framework ? candidate ? "确认小Pai 起草的计划后，时间线会显示在这里。" : generation?.retry_available ? "让小Pai 重试，起草好后会请你确认。" : "小Pai 起草好计划后，会请你确认。" : scoped.owner_id === principalId ? "点「编排计划」，按任务和估时排出时间线。" : "负责人编排计划后，时间线会显示在这里。"}/>)}
         {scoped && scoped.source_status !== "current" && <p className={styles.notice}>产品定义的依据已变化，更新后才能采用计划。</p>}
-        {scoped?.plan && <ProjectForecastRefresh api={api} product={product} projectId={scoped.id} titles={Object.fromEntries(scoped.plan.forecast.tasks.map(task => [task.key, task.title]))} onApplySandbox={scoped.owner_id === principalId ? (deltas, text) => applySandboxToDraft(scoped, deltas, text) : undefined}/>}
         {scoped && <PlanAlternatives project={scoped} api={api} productId={product.id} editable={editable && scoped.owner_id === principalId} onApply={(proposal, element) => applyPlan(scoped, proposal, element)}/>}
       </section>
       : <section hidden={showEditor} className="min-w-0 space-y-4" aria-label="已保存项目与计划"><h3 className="font-semibold">已保存项目</h3>{!loading && !error && hidden === 0 && projects.length === 0 && <EmptyState compact title="还没有项目" hint="立项评审通过后，项目会出现在这里。"/>}{projects.map(item => <article key={item.id} className="panel space-y-4"><details hidden={compact} open><summary className="cursor-pointer text-xs text-muted-foreground">项目范围与定义</summary><div className="mt-3"><div className="flex flex-wrap items-start justify-between gap-2"><h4 className="break-words font-semibold">{item.name}</h4><span className="subtle">{item.owner_id === principalId ? "本人负责" : "仅查看"} · {item.visibility === "private" ? "仅本人" : item.visibility === "audience" ? "指定评审人" : "品类授权成员"}</span></div><p className="mt-2 whitespace-pre-wrap break-words text-sm">{item.purpose}</p><p className="subtle mt-2 break-words">{item.definition.title} · 未发布</p><details className="mt-2 text-sm"><summary className="cursor-pointer">查看研发范围</summary><p className="mt-2 whitespace-pre-wrap break-words">{item.scope}</p></details>{item.source_status !== "current" && <p className="mt-2 text-sm">产品定义的依据已变化，更新后才能采用计划。</p>}</div></details><details hidden={compact} className="text-xs text-muted-foreground"><summary>时间口径</summary><TimelineFacts/></details>
-        {item.plan ? <section className="min-w-0 space-y-3"><p hidden={compact} className="flex items-center gap-2 font-medium"><CheckCircle className="text-primary"/>计划已采用</p><p className="subtle">{item.tasks.length} 项任务</p>{compact ? <PlanBoard value={item.plan.forecast} governance={item.governance}/> : <Forecast value={item.plan.forecast}/>}<ProjectForecastRefresh api={api} product={product} projectId={item.id} titles={Object.fromEntries(item.plan.forecast.tasks.map(task => [task.key, task.title]))} onApplySandbox={item.owner_id === principalId ? (deltas, text) => applySandboxToDraft(item, deltas, text) : undefined}/></section> : <><p className="subtle">还没有采用计划。</p>{item.owner_id === principalId && <Button disabled={!editable} variant="outline" onClick={() => { setEditorOpen(true); edit({ ...draft, projectId: item.id }); setNotice("已选择这个项目。"); }}>为这个项目编排计划</Button>}</>}
+        {item.plan ? <section className="min-w-0 space-y-3"><p hidden={compact} className="flex items-center gap-2 font-medium"><CheckCircle className="text-primary"/>计划已采用</p><p className="subtle">{item.tasks.length} 项任务</p>{compact ? <PlanBoard value={item.plan.forecast} governance={item.governance}/> : <Forecast value={item.plan.forecast}/>}</section> : <><p className="subtle">还没有采用计划。</p>{item.owner_id === principalId && <Button disabled={!editable} variant="outline" onClick={() => { setEditorOpen(true); edit({ ...draft, projectId: item.id }); setNotice("已选择这个项目。"); }}>为这个项目编排计划</Button>}</>}
         <PlanAlternatives project={item} api={api} productId={product.id} editable={editable && item.owner_id === principalId} onApply={(proposal, element) => applyPlan(item, proposal, element)}/>
       </article>)}</section>}
     </div>

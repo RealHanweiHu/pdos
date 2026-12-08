@@ -61,7 +61,6 @@
     "features/projects/project-build-summary.tsx": 3,
     "features/projects/project-discussions.tsx": 1,
     "features/projects/project-external-handoffs.tsx": 1,
-    "features/projects/project-forecast-refresh.tsx": 7,
     "features/projects/project-governance.tsx": 1,
     "features/projects/project-overview.tsx": 1,
     "features/projects/project-work.tsx": 6,

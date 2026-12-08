@@ -43,6 +43,16 @@ for entry in data["items"]:
             "agreements are external waits. The frozen v1.1 row stays as written; the "
             "decision record governs."
         )
+    elif entry["operation"] == "work.forecast.refresh":
+        # P264 (D859): retired; the forecast is computed from the tasks on read.
+        entry["implementation"] = "retired_p264"
+        entry.pop("payload_schema", None)
+        entry.pop("api_binding", None)
+        entry["note"] = (
+            "Retired by P264 (D859): planned dates and forecasts are computed from the tasks "
+            "on every read; nothing is refreshed or stored. The frozen v1.1 row stays as "
+            "written; the decision record governs."
+        )
     elif entry["operation"] == "project.create":
         entry["implementation"] = "g0_atomic_materialization_only"
         entry.pop("payload_schema", None)

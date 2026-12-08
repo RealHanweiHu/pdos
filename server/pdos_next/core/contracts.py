@@ -562,13 +562,10 @@ PAYLOADS.update({
 from pdos_next.domain.manufacturing.supply_commitments.schemas import (  # noqa: E402
     PAYLOADS as SUPPLY_COMMITMENT_PAYLOADS,
 )
-from pdos_next.domain.projects.forecast_refresh.schemas import (  # noqa: E402
-    PAYLOADS as FORECAST_REFRESH_PAYLOADS,
-)
 
-# D47: canonical T0 supplier commitment (F25) and the deterministic forecast refresh.
+# D47: canonical T0 supplier commitment (F25). P264 retired the forecast refresh: the
+# forecast is computed from the tasks on read.
 PAYLOADS.update(SUPPLY_COMMITMENT_PAYLOADS)
-PAYLOADS.update(FORECAST_REFRESH_PAYLOADS)
 
 # D47 remaining Appendix A operations (P95–P97, P120), decided 2026-11-09.
 from pdos_next.domain.engineering.interfaces.schemas import (  # noqa: E402

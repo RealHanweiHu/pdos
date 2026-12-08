@@ -31,3 +31,17 @@
 - 契约：在导出目录重新导出，只有 `payloads.schema.json` 变化（多了 `schedule`）；`openapi.json` 与 HEAD 相同，`release-choices`、`price-import/inputs` 两条路由都在。`validate_contracts.py` 通过。
 - 提交时补的修改：`work/forecast.py` 读工厂日历时不再吞异常（W20 D893）；计划采用弹窗的确认句去掉误带的引号；D857 用例一处超长行拆开。
 - 未覆盖：逐级门禁下拒绝开工、签样节点没有端到端数据库用例；预览库还要升到 `s0_0979` 后在页面上看。
+
+# D859（P264）验证证据，2026-12-08
+
+- 第一部分（`6a5f08b7`）：按关键词选的 41 个文件逐个运行，见 `d859-part1-regression.log`。除 `test_standalone_import` 的 6 项外全部通过；这 6 项在干净 HEAD 上同样失败（`agent_session_bindings` 的外键找不到 `proposals` 表），与本次无关。
+- 第三部分前半（预测刷新退役与迁移 `s0_0982`）：
+  - **隔离库**：新建隔离库 `.local/d859-20261208`，不动多会话共用的测试库。`s0_0982` 升级、降级、再升级通过。
+  - **降级恢复**：降级后两张表的定义（`pg_dump --schema-only`）、三个守卫函数，以及被改过的 `work_execution_times`、`assert_planning_withdrawal`，都与 s0_0981 时一致。唯一差别是 Postgres 重建 CHECK 约束后的写法不同，语义相同。
+  - **逐文件回归**：选了 141 个文件，见 `d859-part3-regression.log`。
+    - 技能包工具数的断言已随本次更新。
+    - `test_command_proof`、`preparation_transactions`、`test_source_withdraw_pg` 各 1 项失败，在干净 HEAD 加同一个库上同样失败，与本次无关。
+  - **导出目录**：在“HEAD + 本次改动”的导出目录上跑了撤回、动态、命令清单、自动化、范围、开模进度、生命周期目录、命令目录、任务排期等用例，其中第二部分漏改的 `test_project_scope` 相对时钟用例已改。
+  - **前端**：全量 2,158 项，失败 1 项，即 `proposal-document`，在 HEAD 上同样失败。`tsc` 通过。
+  - **契约**：重新导出后，`openapi.json` 只少了 `…/forecast` 一条路由，`release-choices`、`price-import/inputs` 仍在；`operations.json` 把 `work.forecast.refresh` 标为 `retired_p264`。
+- 未做：看板预计完工、小Pai `work.plan.read` 改读任务日期（D881），要等 W20 的 D876–D880 提交。个人预览库仍在 `s0_0979`。

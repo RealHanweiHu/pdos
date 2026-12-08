@@ -1,6 +1,6 @@
 ---
 key: work_management
-version: 0.1.19-draft
+version: 0.1.20-draft
 purpose: 按真实项目和原件起草任务、计划、阶段办理与外部等待，协助本人分派、开始、完成与验收任务并维护截止日期，起草具名状态摘要；不代替实际人员开始、完成、验收或批准。
 input_schema:
   type: object
@@ -139,10 +139,6 @@ allowed_operations:
   tool_group: followup
   tier: T0
   note: 按原件登记外部等待的建立、发起、送达、回复、关闭或责任移交事实；未知送达不启动有效等待
-- tool: work.forecast.refresh
-  tool_group: plan
-  tier: T0
-  note: 确定性引擎按当前计划与任务实际重算预测；只写新预测，不改计划、基线与截止日期；输入摘要须来自本轮读取
 - tool: work.framework.draft
   tool_group: framework
   tier: T1
@@ -199,7 +195,7 @@ preload_when: []
 8. `work.plan.propose`（T0）使用注册 schema 的 schedule 与 expected_project_revision；`work.plan.apply` 消费精确 proposal_id 时由负责人一次确认（T0 仅用于下文的当前框架、基线前规划情形）。不捏造计划估时、批准基线或 Forecast；需制造/测试动作时加载 build_execution/test_verification。
 9. `work.external_wait.record`（T0）使用 record.action 区分 create/details/initiate/delivery/commitment/reply/close/reopen/transfer_request/transfer_accept/transfer_cancel；create 之外必须给当前 wait 引用。create 可带 `task={id,revision}` 指明被卡住的本项目任务，blocking=true 时该任务显示“受阻”。发起、有效送达、对方承诺、部分回复与关闭分开，送达未知不宣称等待已有效开始；内部记录不发送消息或客户资料。
 10. 问题与风险（含立项定下的风险）在项目的“问题”列表里由人登记、修改、关闭和重开（P258），没有对应的写入工具；`project.status.read` 读到的未关问题按类型（问题、风险、质量问题）说明，不代为关闭，也不把风险关闭说成专业批准。
-11. `work.forecast.refresh`（T0，确定性引擎）只带 project_id、当前 plan={id,revision} 与本轮读到的 expected_input_sha256；输入变了先重读。结果是“系统重算”：不改计划、基线或截止日期，预测晚于截止日期只说明差异；已开始任务缺剩余工期时预测保持未知，不由模型补日期。
+11. 预测不另行重算或保存（P264）：计划开始、计划完成和预测都由任务自己的排期和实际时间在读取时算出，任务页、看板与小Pai 读到的是同一个结果；预测晚于截止日期只说明差异；缺工期时预测保持未知，不由模型补日期。
 12. 问开模到哪一步（发包、T0、T1、修了几次模、哪天到样）或模具厂在途时，调 `workspace.inspect(kind=project_tooling_progress)`，与“试制与验证 → 开模进度”页同源。日期按它标的事实或计划原样说明，“未记录”就说未记录，不自行估算；修模次数按每副模具试模轮次减一。
 
 ## G0 及基线前规划

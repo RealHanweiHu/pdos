@@ -5604,23 +5604,6 @@ COVERED_COLUMNS.update(
 )
 GUARDED = (*GUARDED, "supply_commitment_versions", "supply_commitment_currents")
 
-# D47 forecast refreshes: computed times, task keys and identities only (non-consuming).
-COVERED_COLUMNS.update(
-    {
-        "work_forecast_refreshes": (
-            "revision", "previous_id", "previous_revision", "plan_id", "plan_revision", "as_of",
-            "input_sha256", "algorithm_version", "status", "result", "result_sha256",
-            "writer_id", "actor_id", "requester_id", "operation", "command_id",
-            "request_digest", "receipt_id", "product_id", "project_id", "owner_id",
-            "visibility", "id", "tenant_id", "created_at", "category_id"
-        ),
-        "work_forecast_currents": (
-            "version_id", "revision", "product_id", "project_id", "owner_id", "visibility",
-            "id", "tenant_id", "created_at", "category_id"
-        ),
-    }
-)
-
 # D47 named-person version chains (P95–P97, P120): one shared column layout.
 from pdos_next.domain.named_records.models import CURRENT_COLUMNS as _D47_CURRENT  # noqa: E402
 from pdos_next.domain.named_records.models import VERSION_COLUMNS as _D47_VERSION  # noqa: E402

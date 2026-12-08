@@ -30,3 +30,25 @@ def adopted_tasks(session, project_id, item_ids):
             }
     assert set(found) == wanted, "every adopted plan item has its task"
     return found
+
+
+def applied_plan(work):
+    """Propose and adopt the synthetic plan for a work fixture's project (P264: moved here when
+    the forecast refresh tests were retired)."""
+    from projects.test_project_first_plan import accepted, application, proposal_command
+    from projects.work_pg import test_workflow as flow
+
+    from pdos_next.domain.projects.models import ProjectProductLink
+
+    with flow.scoped(work) as session:
+        link = session.scalar(
+            select(ProjectProductLink).where(ProjectProductLink.project_id == work.project_id)
+        )
+        definition = (work.source["id"], str(link.definition_id))
+    proposed = flow.send(work, proposal_command(work.setup, definition, str(work.project_id)))
+    assert proposed.status_code == 200, proposed.text
+    applied, _ = accepted(
+        work.setup,
+        application(work.setup, definition, str(work.project_id), proposed.json()["subject_id"]),
+    )
+    return applied

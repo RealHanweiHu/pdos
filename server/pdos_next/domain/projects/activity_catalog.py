@@ -49,7 +49,6 @@ from pdos_next.domain.manufacturing.trials.native_models import (
     NativePilotRun,
 )
 from pdos_next.domain.projects.external_wait.models import ExternalWaitVersion
-from pdos_next.domain.projects.forecast_refresh.models import WorkForecastRefresh
 from pdos_next.domain.projects.models import PlanProposal, PlanRevision
 from pdos_next.domain.projects.work.change_models import WorkChange
 from pdos_next.domain.projects.work.models import (
@@ -248,14 +247,6 @@ SOURCES = (
     ),
     ActivitySource(PlanProposal, "plan_proposal", ("work.plan.propose",), "plan", "计划候选"),
     ActivitySource(PlanRevision, "plan_revision", ("work.plan.apply",), "plan", "应用的计划"),
-    # P66: an engine recompute is listed as 系统重算, never as a 小Pai action.
-    ActivitySource(
-        WorkForecastRefresh,
-        "forecast_refresh",
-        ("work.forecast.refresh",),
-        "plan",
-        "系统重算的预测",
-    ),
     ActivitySource(
         BomRevision,
         "bom_revision",
@@ -773,7 +764,6 @@ OPERATION_LABELS = MappingProxyType(
         "product.definition.review": "核对了规格",
         "product.definition.publish": "冻结了规格",
         "work.external_wait.record": "登记了外部等待",
-        "work.forecast.refresh": "系统重算了预测",
         "supply.commitment.record": "登记了供应商承诺",
         "proposal.g0.decide": "批准立项",
         "work.plan.propose": "起草了计划",

@@ -1283,13 +1283,6 @@
       "tier": "T0",
       "source": "v1.1 附录 A"
     },
-    "work.forecast.refresh": {
-      "when": "任务实际开始或提交、计划或日期变化后，按当前计划与实际重算预测；只写新预测，不改计划、基线与承诺",
-      "produces": "forecast.refreshed",
-      "limit": "确定性引擎。",
-      "tier": "T0",
-      "source": "v1.1 附录 A"
-    },
     "product.definition.update": {
       "when": "用户要改定义的标题、目的、使用场景、需求、约束、排除项或未知项时，按所读的固定版本预填新的整体字段与改版原因，由本人确认一次生成新草稿版本；条目级修改用条目编辑，规格冻结后走变更单",
       "produces": "definition.updated",

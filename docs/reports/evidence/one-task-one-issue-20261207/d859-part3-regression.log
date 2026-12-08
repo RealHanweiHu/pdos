@@ -1,0 +1,138 @@
+tests/agent/enterprise_search/test_assistant_pg.py :: 13 passed, 2 warnings in 187.10s (0:03:07)
+tests/agent/enterprise_search/test_comparison_pg.py :: 7 passed in 139.21s (0:02:19)
+tests/agent/enterprise_search/test_eval_v0_source_context_pg.py :: 11 passed, 8 skipped in 0.79s
+tests/agent/enterprise_search/test_guard_pass_pg.py :: 4 passed in 293.91s (0:04:53)
+tests/agent/enterprise_search/test_knowledge_dependencies_pg.py :: 7 passed, 11 warnings in 88.62s (0:01:28)
+tests/agent/enterprise_search/test_knowledge_retrieval_authority_pg.py :: 8 passed, 17 warnings in 35.27s
+tests/agent/enterprise_search/test_page_source_check_pg.py :: 5 passed, 7 warnings in 259.05s (0:04:19)
+tests/agent/enterprise_search/test_retrieval_pg.py :: 13 passed, 3 warnings in 27.49s
+tests/agent/enterprise_search/test_work_followup_temporal_pg.py :: 4 skipped in 1.18s
+tests/agent/kernel/test_category_adoption_graph_plugin_pg.py :: 1 passed, 9 warnings in 8.72s
+tests/agent/kernel/test_command_usage.py :: 7 passed in 1.33s
+tests/agent/kernel/test_context_restart_pg.py :: 6 passed, 2 warnings in 45.69s
+tests/agent/kernel/test_d720_draft_fallback.py :: 2 passed in 0.06s
+tests/agent/kernel/test_m3_spec_compare_pg.py :: 7 passed, 49 warnings in 23.56s
+tests/agent/kernel/test_minimax_process.py :: 1 skipped in 0.54s
+tests/agent/kernel/test_owner_history_pg.py :: 3 passed in 10.75s
+tests/agent/kernel/test_private_drafts_quality_pg.py :: 3 passed, 1 warning in 28.97s
+tests/agent/kernel/test_private_drafts.py :: 24 passed in 0.63s
+tests/agent/kernel/test_project_context_history_pg.py :: 4 passed, 49 warnings in 41.18s
+tests/agent/kernel/test_project_work_task_context_pg.py :: 9 passed, 141 warnings in 83.33s (0:01:23)
+tests/agent/kernel/test_prompt_cache_policy.py :: 21 passed, 1 warning in 0.28s
+tests/agent/kernel/test_proposal_context_admission_pg.py :: 11 passed, 84 warnings in 60.79s (0:01:00)
+tests/agent/kernel/test_proposal_link_projection_pg.py :: 4 passed, 28 warnings in 23.93s
+tests/agent/kernel/test_public_temporal_domain.py :: 2 passed in 19.98s
+tests/agent/kernel/test_research_runtime_process.py :: 4 skipped in 0.56s
+tests/agent/kernel/test_result_continuation_pg.py :: 4 passed in 13.18s
+tests/agent/kernel/test_run_trace_pg.py :: 1 passed in 10.27s
+tests/agent/kernel/test_skill_quality_pg.py :: 7 passed in 114.80s (0:01:54)
+tests/agent/kernel/test_skill_quality_records_pg.py :: 5 passed, 1 warning in 89.06s (0:01:29)
+tests/agent/kernel/test_source_views_pg.py :: 6 passed, 1 warning in 21.14s
+tests/agent/kernel/test_work_skill_contracts.py :: 1 failed, 25 passed in 20.24s
+tests/agent/kernel/test_work_state_pg.py :: 10 passed in 26.07s
+tests/agent/memory/test_memory_recall_pg.py :: 21 passed, 8 warnings in 52.80s
+tests/builds/operational_facts/test_transactions.py :: 16 passed, 144 warnings in 86.62s (0:01:26)
+tests/builds/professional_authority_batch_transactions/test_current_fact_batch.py :: 2 passed, 18 warnings in 7.52s
+tests/builds/professional_authority_batch/test_evidence.py :: 7 passed in 0.26s
+tests/builds/professional_authority/test_transactions.py :: 27 passed, 243 warnings in 80.72s (0:01:20)
+tests/builds/resource_dependency/test_saved_owner_v2.py :: 40 passed in 0.16s
+tests/builds/resource_readiness/test_handlers.py :: 46 passed in 0.11s
+tests/builds/sample_handoff/test_transactions.py :: 9 passed, 81 warnings in 143.79s (0:02:23)
+tests/builds/start/test_transactions.py :: 18 passed, 162 warnings in 141.20s (0:02:21)
+tests/builds/test_build_demand.py :: 25 passed, 225 warnings in 96.20s (0:01:36)
+tests/builds/test_fingerprint_compatibility.py :: 44 passed in 0.12s
+tests/builds/test_resources/test_transactions.py :: 10 passed, 90 warnings in 230.41s (0:03:50)
+tests/builds/test_retained_execution.py :: 26 passed, 72 warnings in 235.71s (0:03:55)
+tests/categories/preproject/test_baseline.py :: 79 passed in 0.31s
+tests/categories/preproject/test_claim_record_payloads.py :: 44 passed in 0.27s
+tests/categories/preproject/test_competitor_segments_pg.py :: 9 passed, 44 warnings in 25.78s
+tests/categories/preproject/test_derivation_transactions.py :: 28 passed, 333 warnings in 81.78s (0:01:21)
+tests/categories/preproject/test_evidence_commands_pg.py :: 16 passed, 113 warnings in 50.22s
+tests/categories/preproject/test_evidence_g0_unit.py :: 34 passed in 0.31s
+tests/categories/preproject/test_evidence_guards_pg.py :: 11 passed, 35 warnings in 26.57s
+tests/categories/preproject/test_evidence_payloads.py :: 68 passed in 0.06s
+tests/categories/preproject/test_evidence_service_unit.py :: 27 passed in 0.26s
+tests/categories/preproject/test_g0_downstream_sources_pg.py :: 2 passed, 29 warnings in 20.59s
+tests/categories/preproject/test_g0.py :: 24 passed, 165 warnings in 39.54s
+tests/categories/preproject/test_lifecycle_guard_repair_pg.py :: 2 passed in 0.33s
+tests/categories/preproject/test_m3_fixed_consumption.py :: 23 passed in 0.29s
+tests/categories/preproject/test_m3_g0_product_sources_sql.py :: 24 passed, 269 warnings in 77.60s (0:01:17)
+tests/categories/preproject/test_m3_lifecycle_catalog.py :: 65 passed, 41 warnings in 45.88s
+tests/categories/preproject/test_m3_link_citations.py :: 38 passed, 28 warnings in 8.82s
+tests/categories/preproject/test_m3_nested_consumption_sql.py :: 14 passed, 140 warnings in 36.20s
+tests/categories/preproject/test_material_commands_pg.py :: 6 passed, 51 warnings in 14.69s
+tests/categories/preproject/test_proposal_voices_pg.py :: 8 passed, 76 warnings in 19.91s
+tests/categories/preproject/test_proposal_voices.py :: 31 passed in 0.31s
+tests/categories/products/test_definition_inherit_pg.py :: 7 passed, 46 warnings in 17.06s
+tests/categories/products/test_variants_transactions.py :: 16 passed, 20 warnings in 34.41s
+tests/change/execution/test_combined_registries.py :: 10 passed in 0.15s
+tests/change/execution/test_native_completion_receipt_guard.py :: 5 passed in 0.33s
+tests/change/execution/test_transactions.py :: 4 passed, 36 warnings in 185.37s (0:03:05)
+tests/change/test_change_capture_deadline.py :: 14 passed in 0.27s
+tests/core/command_catalog/test_catalog.py :: 7 passed in 0.29s
+tests/core/test_command_proof.py :: 1 failed, 15 passed in 21.24s
+tests/core/test_p241_reduced_approvals.py :: 8 passed in 0.18s
+tests/core/test_p246_waves2_to_4.py :: 18 passed in 0.28s
+tests/core/test_trusted_source_work.py :: 21 passed, 2 warnings in 31.03s
+tests/integrations/dingtalk/test_retention_proposal.py :: 5 passed in 0.05s
+tests/integrations/dingtalk/test_summary_delivery_pg.py :: 4 passed, 1 skipped, 88 warnings in 50.57s
+tests/knowledge/pg/test_assistant_knowledge_lifecycle.py :: 5 passed, 16 warnings in 138.99s (0:02:18)
+tests/knowledge/pg/test_publication.py :: 3 passed, 34 warnings in 20.73s
+tests/knowledge/scope_notes/test_scope_note_t0_pg.py :: 9 passed in 23.90s
+tests/knowledge/test_storage.py :: 15 passed in 0.24s
+tests/manufacturing/external_handoff/test_evidence_owner.py :: 20 passed in 0.60s
+tests/manufacturing/preparation_transactions/test_transactions.py :: 1 failed, 9 warnings in 6.33s
+tests/manufacturing/preparation/test_m3_source_closure.py :: 13 passed in 0.32s
+tests/manufacturing/preparation/test_public_protocol.py :: 29 passed in 0.37s
+tests/manufacturing/preparation/test_publication_pg.py :: 1 passed, 15 warnings in 30.56s
+tests/manufacturing/release_exceptions/test_models.py :: 6 passed in 0.22s
+tests/manufacturing/release_exceptions/test_release_consumption.py :: 18 passed in 0.07s
+tests/manufacturing/release_exceptions/test_rules.py :: 29 passed in 0.06s
+tests/manufacturing/release_exceptions/test_service.py :: 10 passed in 0.35s
+tests/manufacturing/release_exceptions/test_storage_schema.py :: 9 passed in 0.03s
+tests/manufacturing/release_policy_transactions/test_decisions.py :: 1 passed, 17 warnings in 22.45s
+tests/manufacturing/release/test_policy_models.py :: 5 passed in 0.02s
+tests/manufacturing/release/test_policy_owner.py :: 19 passed in 0.62s
+tests/manufacturing/resources/test_owner.py :: 46 passed in 0.81s
+tests/manufacturing/trials/test_handlers.py :: 45 passed in 0.07s
+tests/manufacturing/trials/test_native_material_owner.py :: 27 passed in 1.75s
+tests/originals/evidence_security/test_scanning.py :: 87 passed in 0.31s
+tests/originals/test_original_security.py :: 29 passed, 1 warning in 83.48s (0:01:23)
+tests/originals/test_source_withdraw_pg.py :: 1 failed, 4 passed, 1 warning in 8.69s
+tests/projects/activity_pg/test_activity.py :: 3 passed, 49 warnings in 83.10s (0:01:23)
+tests/projects/activity/test_catalog.py :: 17 passed in 0.26s
+tests/projects/activity/test_projection.py :: 9 passed in 0.39s
+tests/projects/external_wait_pg/test_resource_calendar.py :: 1 passed, 12 warnings in 13.02s
+tests/projects/external_wait/test_calendar_owner.py :: 12 passed in 0.28s
+tests/projects/npi/test_withdrawal_pg.py :: 4 passed, 94 warnings in 59.29s
+tests/projects/test_launch_plan_preview.py :: 38 passed in 0.43s
+tests/projects/work_pg/test_changes.py :: 9 passed, 122 warnings in 91.05s (0:01:31)
+tests/projects/work_pg/test_workflow.py :: 3 passed, 45 warnings in 37.06s
+tests/projects/work/test_owner.py :: 9 passed in 0.28s
+tests/projects/work/test_service.py :: 5 passed in 0.05s
+tests/quality/capa_link_phases/test_preview_phase.py :: 41 passed in 0.35s
+tests/quality/capa_verification/test_fixed_request_owner.py :: 13 passed in 0.04s
+tests/quality/capa/test_common_execute_validation.py :: 29 passed in 0.31s
+tests/quality/capa/test_fixed_candidate_anchor.py :: 37 passed in 1.08s
+tests/quality/field_feedback_pg/test_field_chain.py :: 1 passed, 11 warnings in 18.32s
+tests/quality/followup_bootstrap/test_pure.py :: 32 passed in 0.05s
+tests/quality/followup_transactions/test_capa_fact_flow.py :: 2 passed, 20 warnings in 177.47s (0:02:57)
+tests/quality/followup_transactions/test_transactions.py :: .................
+tests/quality/issues/test_quality_issues.py :: 108 passed in 0.36s
+tests/ui/test_knowledge_library_projection_pg.py :: 1 passed, 16 warnings in 11.21s
+tests/ui/test_project_external_handoffs_projection_pg.py :: 1 skipped in 0.32s
+tests/ui/test_project_pilots_projection_pg.py :: 1 passed, 25 warnings in 62.77s (0:01:02)
+tests/ui/test_project_preparation_history_projection_pg.py :: 1 passed, 23 warnings in 16.68s
+tests/ui/test_project_release_packages_projection_pg.py :: 1 passed, 26 warnings in 23.12s
+tests/verification/handoff/test_pure.py :: 42 passed in 0.33s
+tests/verification/handoff/test_transactions.py :: 12 passed, 108 warnings in 207.67s (0:03:27)
+tests/verification/launch/test_transactions.py :: 14 passed, 127 warnings in 362.16s (0:06:02)
+tests/verification/results/test_guards.py :: 6 passed, 56 warnings in 255.19s (0:04:15)
+tests/plan_task_fixture.py :: no tests ran in 0.01s
+tests/projects/scope_pg/test_project_scope.py :: 4 passed, 64 warnings in 49.19s
+tests/automations/pg/test_service_relative_pg.py :: 1 passed, 21 warnings in 21.72s
+tests/projects/test_project_first_plan.py :: 23 passed, 217 warnings in 65.43s (0:01:05)
+tests/projects/work_pg/test_task_schedule_pg.py :: 5 passed, 62 warnings in 35.89s
+tests/agent/memory/test_scene_recipes_pg.py :: 5 passed, 9 warnings in 8.75s
+tests/projects/test_project_governance.py :: 6 passed, 50 warnings in 23.27s
+DONE

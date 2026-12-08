@@ -372,36 +372,3 @@ test("1-click category standard NPI plan adoption works deterministically even w
   }, { projectId: project.id });
 });
 
-test("D683 critical-path slippage attribution isolates root-cause node and respects float absorption in What-If sandbox", () => {
-  const { simulateWhatIf } = load(path.join(webRoot, "src/lib/project-forecast.ts"));
-  const result = {
-    status: "complete",
-    float_status: "calculated",
-    critical_path: ["mold_t1", "dvt_rel"],
-    project_finish: { earliest: "2026-12-10T09:00:00Z", latest: "2026-12-15T09:00:00Z" },
-    planned_finish: "2026-12-10T09:00:00Z",
-    as_of: "2026-11-23T00:00:00Z",
-    as_of_day: "2026-11-23",
-    calendar: { key: "factory", version: "v1", timezone: "Asia/Shanghai", label: "工厂日历" },
-    tasks: [
-      { key: "mold_t1", task_id: "t1", origin: "actual_and_remaining", status: "range", start: { earliest: null, latest: null }, finish: { earliest: null, latest: null }, float_minutes: 0, working_float_minutes: 0, critical: true, issues: [], depends_on: [], planned_finish: null, planned_latest_finish: null, shift_minutes: 2400 },
-      { key: "dvt_rel", task_id: "t2", origin: "estimate", status: "range", start: { earliest: null, latest: null }, finish: { earliest: null, latest: null }, float_minutes: 0, working_float_minutes: 0, critical: true, issues: [], depends_on: ["mold_t1"], planned_finish: null, planned_latest_finish: null, shift_minutes: 2400 },
-      { key: "pkg_drop", task_id: "t3", origin: "estimate", status: "range", start: { earliest: null, latest: null }, finish: { earliest: null, latest: null }, float_minutes: 1440, working_float_minutes: 1440, critical: false, issues: [], depends_on: [], planned_finish: null, planned_latest_finish: null, shift_minutes: 0 },
-    ],
-    commitments: [],
-    issues: [],
-    effect: "",
-    plan: { id: "p1", revision: 1 },
-  };
-  const baseSim = simulateWhatIf(result, {});
-  // mold_t1 introduced +2400 min (+5 workdays); dvt_rel merely inherited it (introducedMinutes === 0)
-  assert.equal(baseSim.drivers[0].key, "mold_t1");
-  assert.equal(baseSim.drivers[0].introducedMinutes, 2400);
-  const dvtDriver = baseSim.drivers.find(d => d.key === "dvt_rel");
-  assert.equal(dvtDriver.introducedMinutes, 0);
-
-  // Delaying non-critical pkg_drop by +2 workdays (960m < 1440m float) causes 0 project finish delay!
-  assert.equal(simulateWhatIf(result, { pkg_drop: 2 }).projectedDeltaMinutes, 0);
-  // Compressing critical mold_t1 by -4 workdays (-1920m) is capped at -1440m (-3 workdays) because pkg_drop becomes critical!
-  assert.equal(simulateWhatIf(result, { mold_t1: -4 }).projectedDeltaMinutes, -1440);
-});

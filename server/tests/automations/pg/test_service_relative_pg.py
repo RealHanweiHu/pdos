@@ -11,6 +11,7 @@ from datetime import datetime, timedelta
 from uuid import UUID
 
 import pytest
+from plan_task_fixture import applied_plan
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -31,7 +32,6 @@ from pdos_next.domain.projects.work.constants import (
 from pdos_next.domain.projects.work.forecast import dates_by_plan_key
 from tests.automations.pg.test_manual_workflow import reading
 from tests.automations.pg.test_service_automation_pg import _activate, _ready, _spec, _state
-from tests.projects.test_forecast_refresh_pg import applied_plan
 from tests.projects.work_pg import test_workflow as flow
 from tests.projects.work_pg.test_workflow import original_security_work  # noqa: F401
 from tests.projects.work_pg.test_workflow import work as work_case  # noqa: F401

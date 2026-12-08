@@ -1,0 +1,43 @@
+tests/agent/kernel/test_category_candidate.py :: 97 passed in 51.94s
+tests/agent/kernel/test_private_analysis_pg.py :: 10 passed, 150 warnings in 68.28s (0:01:08)
+tests/agent/kernel/test_project_context_history_pg.py :: 4 passed, 49 warnings in 40.19s
+tests/agent/kernel/test_project_context_source_migration.py :: 12 passed in 0.14s
+tests/agent/kernel/test_project_current_context_pg.py :: 4 passed, 36 warnings in 30.12s
+tests/agent/kernel/test_project_current_context_temporal_pg.py :: 1 skipped in 0.85s
+tests/agent/kernel/test_project_current_context.py :: 23 passed in 1.08s
+tests/agent/kernel/test_project_native_footprint_lifecycle_pg.py :: 2 passed, 27 warnings in 16.87s
+tests/agent/kernel/test_project_native_footprint_lifecycle_sql.py :: 2 passed in 0.06s
+tests/agent/kernel/test_project_work_reads.py :: 54 passed in 2.02s
+tests/agent/kernel/test_project_work_task_context_pg.py :: 9 passed, 141 warnings in 81.82s (0:01:21)
+tests/agent/kernel/test_project_work_task_context.py :: 18 passed in 0.51s
+tests/agent/kernel/test_session_views_pg.py :: 7 passed, 2 warnings in 14.81s
+tests/agent/kernel/test_source_views_pg.py :: 6 passed, 1 warning in 19.84s
+tests/agent/kernel/test_standalone_import.py :: 6 failed in 16.07s
+tests/agent/kernel/test_upload_views_pg.py :: 7 passed, 1 warning in 21.73s
+tests/agent/model_configuration/test_configuration.py :: 71 passed in 0.06s
+tests/builds/start/test_rules.py :: 51 passed in 0.04s
+tests/builds/test_fingerprint_compatibility.py :: 44 passed in 0.13s
+tests/categories/preproject/test_personal_test_start_promises_pg.py :: 6 passed, 27 warnings in 90.90s (0:01:30)
+tests/categories/preproject/test_project_build_summary_pg.py :: 3 passed, 41 warnings in 51.26s
+tests/manufacturing/test_supply_commitment_rules.py :: 9 passed in 0.03s
+tests/manufacturing/test_supply_commitments.py :: 6 passed, 62 warnings in 35.43s
+tests/my_work/inbox/test_project_sets.py :: 4 passed, 30 warnings in 18.22s
+tests/my_work/test_personal_search.py :: 7 passed, 54 warnings in 19.55s
+tests/my_work/test_personal_views.py :: 6 passed, 70 warnings in 20.61s
+tests/projects/cockpit_pg/test_cockpit.py :: 5 passed, 77 warnings in 26.56s
+tests/projects/external_wait_pg/test_workflow.py :: 2 passed, 33 warnings in 26.19s
+tests/projects/external_wait/test_attention.py :: 11 passed in 0.35s
+tests/projects/external_wait/test_rules.py :: 7 passed in 0.05s
+tests/projects/external_wait/test_storage.py :: 15 passed in 0.24s
+tests/projects/npi/test_framework.py :: 11 passed in 0.62s
+tests/projects/npi/test_pump_project_pg.py :: 2 passed, 35 warnings in 26.15s
+tests/projects/team_pg/test_project_team.py :: 21 passed, 200 warnings in 97.77s (0:01:37)
+tests/projects/test_forecast_refresh_pg.py :: 3 passed, 40 warnings in 265.28s (0:04:25)
+tests/projects/test_project_first_plan.py :: 23 passed, 217 warnings in 536.18s (0:08:56)
+tests/projects/test_project_governance.py :: 6 passed, 50 warnings in 25.61s
+tests/projects/work_pg/test_personal_projection.py :: 1 passed, 33 warnings in 23.32s
+tests/projects/work_pg/test_task_schedule_pg.py :: 5 passed, 62 warnings in 42.92s
+tests/verification/launch/test_pure.py :: 47 passed in 0.19s
+tests/projects/test_project_first_plan.py :: 23 passed, 217 warnings in 79.19s (0:01:19)
+tests/projects/npi :: 68 passed, 534 warnings in 392.12s (0:06:32)
+DONE

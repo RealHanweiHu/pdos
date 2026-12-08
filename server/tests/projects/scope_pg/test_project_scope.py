@@ -14,6 +14,7 @@ from uuid import UUID, uuid4
 
 import g0_fixture
 import pytest
+from plan_task_fixture import applied_plan
 from sqlalchemy import event, select
 from sqlalchemy.orm import Session, load_only
 
@@ -29,8 +30,7 @@ from pdos_next.domain.projects.work.constants import ACCEPT, ASSIGN, CREATE
 from pdos_next.errors import DomainError
 from tests.agent.kernel.graph_inline import InlineRun
 from tests.automations.pg.test_service_automation_pg import _activate, _ready, _spec
-from tests.automations.pg.test_service_relative_pg import _dated_plan_task
-from tests.projects.test_forecast_refresh_pg import applied_plan
+from tests.automations.pg.test_service_relative_pg import _computed, _dated_plan_task
 from tests.projects.work_pg import test_workflow as flow
 from tests.projects.work_pg.test_workflow import original_security_work  # noqa: F401
 from tests.projects.work_pg.test_workflow import work as work_case  # noqa: F401
@@ -387,7 +387,9 @@ def test_actual_relative_service_run_inherits_its_explicit_clock_project(
         work, ACCEPT, flow.payload(work, task=flow.task(work, "assigned")), actor=setup.peer
     )
     applied_plan(work)
-    plan_task_id, _, source_at = _dated_plan_task(work)
+    plan_task_id, plan_key, _stored = _dated_plan_task(work)
+    # P264: the clock is the computed date of the task the plan item became.
+    source_at = _computed(work, plan_key)
     spec = _spec(
         setup,
         wallet,

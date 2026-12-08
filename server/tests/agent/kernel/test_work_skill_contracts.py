@@ -134,8 +134,8 @@ def test_work_group_loading_is_monotonic_and_takes_effect_on_next_model_call(loa
     }
     visible = [{item["name"] for item in tools} for _, tools in host.prefixes]
     assert visible[0] == visible[1] == current
-    # D853 removed the internal commitment commands from work_management (23 → 22).
-    assert len(loaded.group_by_tool) == 22 and set(loaded.group_by_tool.values()) == set(groups)
+    # D853 removed the internal commitment commands (23 → 22); P264 the forecast refresh (→ 21).
+    assert len(loaded.group_by_tool) == 21 and set(loaded.group_by_tool.values()) == set(groups)
     for index, group in enumerate(groups, start=2):
         current.update(name for name, owner in loaded.group_by_tool.items() if owner == group)
         assert visible[index] == current
