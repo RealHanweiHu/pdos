@@ -119,6 +119,8 @@ class CommandBindings:
                 event_id = record_generic(
                     self, session, scope, spec, command, arguments, intent_key
                 )
+                if event_id is None:
+                    _refuse_unconfirmable_draft(spec.name)
                 if event_id is not None:
                     from .instructed_direct import eligible
 
@@ -270,3 +272,31 @@ class CommandBindings:
                          session.scalars(select(ParameterCurrent).where(
                              ParameterCurrent.category_id == scope.category_id,
                          ))) if scope.category_id is not None else ()
+
+
+DRAFTS_WITHOUT_CARD = frozenset({"evidence.link.create"})
+
+
+def _refuse_unconfirmable_draft(operation):
+    """D720: a qualification-free draft write whose exemption does not hold right now.
+
+    Normally P241 writes it directly (private_drafts.RULES). When that does not apply
+    (skill paused or revoked, over the withdrawal threshold, no category scope) and the
+    operation has no one-click candidate either, say so instead of a card with nothing to
+    confirm.
+    """
+    from pdos_next.errors import DomainError
+
+    from .generic_candidates import OPERATIONS
+    from .private_drafts import RULES
+
+    # Only the operation checked end to end (D720). Other draft operations without a generic
+    # candidate may be handled by a dedicated candidate path and are reviewed one by one.
+    if operation in DRAFTS_WITHOUT_CARD and operation in RULES and operation not in OPERATIONS:
+        raise DomainError(
+            "QUALIFICATION_REQUIRED",
+            "这一步本来可以直接写成你的草稿，但现在不满足直写条件（技能包已暂停或撤销、"
+            "撤回过多，或这次对话没有绑定品类）。请到资料页手动办理，或恢复技能包后再试。",
+            403,
+            detail={"reason_key": "draft_fallback_unavailable", "operation": operation},
+        )
