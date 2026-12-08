@@ -145,7 +145,8 @@ export function workPrepared(v: unknown, pending: WorkPending, scope: WorkScope,
 }
 export function workReceipt(v: unknown, command: WorkCommand): v is WorkReceipt { return workRecord(v) && workUuid(v.id) && workUuid(v.subject_id) && revision(v.subject_revision) && text(v.subject_type) && v.operation === command.operation; }
 export function workPreviewCurrent(value: WorkPrepared, at = Date.now()) { return Date.parse(value.expires_at) > at; }
-export async function runProjectWorkRequest(api: ProjectWorkApi, pending: WorkPending, scope: WorkScope, onStage: (v: WorkPending) => void, active: () => boolean, autoConfirm = false) {
+/** `onSaved` hears every verified save, also one whose page moved on while it was in flight (D895). */
+export async function runProjectWorkRequest(api: ProjectWorkApi, pending: WorkPending, scope: WorkScope, onStage: (v: WorkPending) => void, active: () => boolean, autoConfirm = false, onSaved?: (receipt: WorkReceipt, command: WorkCommand) => void) {
   if (!validWorkCommand(pending.command, scope) || !["inputs", "preview", "execute"].includes(pending.stage) || (pending.stage !== "execute" && pending.command.payload.confirmation_token != null) || (pending.stage === "execute" && pending.command.operation !== "work.task.create" && typeof pending.command.payload.confirmation_token !== "string")) throw new Error("原任务请求与当前项目、本人或确认阶段不一致。");
   let step = pending; if (!active()) return null;
   if (step.stage === "inputs") { const raw = await api<unknown>(`${workRoot(scope)}/project-work/inputs`, step.command); if (!active()) return null; const inputs = workInputs(raw, step.command, scope); if (!inputs) throw new Error("服务器未返回与原请求一致的任务材料。"); step = { stage: step.command.operation === "work.task.create" ? "execute" : "preview", command: { ...step.command, source_read_set: clone(inputs.required_source_read_set), payload: clone(inputs.payload) }, inputs }; onStage(step); }
@@ -156,7 +157,7 @@ export async function runProjectWorkRequest(api: ProjectWorkApi, pending: WorkPe
     step = { stage: "execute", command: clone(prepared.command) };
     onStage(step);
   }
-  const value = await api<unknown>(workCommandsRoot(scope), step.command); if (!active()) return null; if (!workReceipt(value, step.command)) throw new Error("保存结果尚未核实，请保留原请求。"); return { stage: "saved" as const, receipt: value, command: step.command };
+  const value = await api<unknown>(workCommandsRoot(scope), step.command); const saved = workReceipt(value, step.command); if (saved) onSaved?.(value, step.command); if (!active()) return null; if (!saved) throw new Error("保存结果尚未核实，请保留原请求。"); return { stage: "saved" as const, receipt: value, command: step.command };
 }
 export function validNpiTemplate(v: unknown): v is NpiTemplate { return workRecord(v) && /^[a-f0-9]{64}$/.test(String(v.manifest_sha256)) && ["project_type","phase_id","task_id","phase_code","phase_name"].every(key=>text(v[key])) && Object.keys(v).length===6; }
 function cancellation(v:unknown):v is WorkCancellation {return workRecord(v) && workUuid(v.actor_id) && instant(v.recorded_at) && text(v.reason) && (v.superseded_by==null || ref(v.superseded_by));}

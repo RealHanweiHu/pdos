@@ -11,7 +11,7 @@ import { DetailSheet } from "@/components/ui/detail-sheet";
 import { Person } from "@/components/ui/list-rows";
 import { OverflowMenu } from "@/components/ui/overflow-menu";
 import { useCreateIntent } from "@/features/shell/use-create-intent";
-import { blankWorkLocal, mergeWorkOutcomes, newWorkCommand, ownTask, readStatusDraft, statusDraftPrompt, parseWorkPayload, parseWorkSources, readProjectWork, restoreWorkLocal, runProjectWorkRequest, taskActions, workOperationNames, workPreviewCurrent, workStorageKey, workG0Ref, type ProjectWorkApi, type ProjectWorkView, type WorkCheck, type WorkDraft, type WorkG0OpenItem, type WorkLocal, type WorkOperation, type WorkOutcome, type WorkPayload, type WorkPending, type WorkPrepared, type WorkResult, type WorkScope, type WorkTask, type WorkSchedule, type WorkSource } from "@/lib/project-work";
+import { blankWorkLocal, mergeWorkOutcomes, newWorkCommand, ownTask, readStatusDraft, statusDraftPrompt, parseWorkPayload, parseWorkSources, readProjectWork, restoreWorkLocal, runProjectWorkRequest, taskActions, workOperationNames, workPreviewCurrent, workStorageKey, workG0Ref, type ProjectWorkApi, type ProjectWorkView, type WorkCheck, type WorkDraft, type WorkG0OpenItem, type WorkLocal, type WorkReceipt, type WorkCommand, type WorkOperation, type WorkOutcome, type WorkPayload, type WorkPending, type WorkPrepared, type WorkResult, type WorkScope, type WorkTask, type WorkSchedule, type WorkSource } from "@/lib/project-work";
 import { planTaskStage, type Project, type ProjectList } from "@/lib/project-plan-view";
 import { ProjectCoordination } from "./project-coordination";
 import { WorkSourcePicker } from "./work-source-picker";
@@ -51,9 +51,12 @@ const dayLabel = (value: string | null | undefined, withYear = false) => value ?
 const shortTime = (value: string) => formatMoment(value, { empty: value });
 // A date is overdue once its whole day has passed and the work is still open.
 // P253: a task's due date is entered as a calendar day and stored as 18:00 that day, local time.
-const dueDay = (value?: string | null) => { if (!value) return ""; const at = new Date(value); if (!Number.isFinite(at.getTime())) return ""; const pad = (n: number) => String(n).padStart(2, "0"); return `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`; };
+// D894: a task's due day is read and set in the task clock's zone (Asia/Shanghai, D443),
+// never the browser's own; Shanghai keeps +08:00 all year.
+const dueDayFormat = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit" });
+const dueDay = (value?: string | null) => { if (!value) return ""; const at = new Date(value); return Number.isFinite(at.getTime()) ? dueDayFormat.format(at) : ""; };
 // Whole seconds, as the server returns it, so the page's own inputs check matches exactly.
-const dueInstant = (day?: string) => day && /^\d{4}-\d{2}-\d{2}$/.test(day) ? new Date(`${day}T18:00:00`).toISOString().replace(/\.\d{3}Z$/, "Z") : null;
+const dueInstant = (day?: string) => day && /^\d{4}-\d{2}-\d{2}$/.test(day) ? new Date(`${day}T18:00:00+08:00`).toISOString().replace(/\.\d{3}Z$/, "Z") : null;
 // P258 / D858: a task's place in the plan, edited in working hours and stored in minutes.
 const hours = (minutes?: number) => minutes == null ? "" : String(minutes / 60);
 const scheduleDraft = (value?: WorkSchedule | null): WorkDraft => ({ schDeps: json(value?.depends_on ?? []), schMin: hours(value?.duration_min_minutes), schMax: hours(value?.duration_max_minutes), schBasis: value?.estimate_source ?? "", schNotBefore: dueDay(value?.not_before), schStage: value?.stage_key ?? "", schDiscipline: value?.discipline ?? "", schRole: value?.role ?? "" });
@@ -219,12 +222,23 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
   // Saved views load after mount (the server has no browser storage); a failed read leaves only “全部任务”.
   useEffect(() => { let active = true; void Promise.resolve().then(() => { if (active) setSavedViews(readSavedViews(viewsKey)); }); return () => { active = false; }; }, [viewsKey]);
 
+  // D895: a save that lands after the page moved on (remounted, new scope read) must not
+  // leave its execute step behind as “还不确定是否已保存”. Only that same command is cleared.
+  function settleElsewhere(receipt: WorkReceipt, command: WorkCommand) {
+    const settled = (value: WorkLocal | null): WorkLocal | null => value?.pending?.stage === "execute" && value.pending.command.command_id === command.command_id ? { ...value, pending: null, receipt, completed: command } : null;
+    try {
+      const mine = alive.current ? settled(localRef.current) : null;
+      if (mine) { persist(mine); return; }
+      const raw = localStorage.getItem(storageKey), stored = raw ? settled(JSON.parse(raw) as WorkLocal) : null;
+      if (stored) localStorage.setItem(storageKey, JSON.stringify(stored));
+    } catch { /* the explicit retry still replays the same idempotent command */ }
+  }
   async function run(pending: WorkPending, autoConfirm = false) {
     if (lock.current || !alive.current || !storageOk || denied) return;
     lock.current = true; setBusy(true); setError(""); const generation = epoch.current, active = () => alive.current && generation === epoch.current;
     let follow: { taskId: string; assignee: string; recipient: string } | null = null;
     try {
-      const result = await runProjectWorkRequest(api, pending, scope, step => { if (!active()) return; persist({ ...localRef.current, pending: step, receipt: null, completed: null }); }, active, autoConfirm);
+      const result = await runProjectWorkRequest(api, pending, scope, step => { if (!active()) return; persist({ ...localRef.current, pending: step, receipt: null, completed: null }); }, active, autoConfirm, (receipt, command) => { if (!active()) settleElsewhere(receipt, command); });
       if (!active() || !result) return;
       if (result.stage === "preview") { setPrepared(result.prepared); setNotice("请确认后保存。"); }
       else { persist({ ...localRef.current, pending: null, receipt: result.receipt, completed: result.command }); setPrepared(null); setNotice(`已完成：${workOperationNames[result.receipt.operation]}`); setFlash(`${result.receipt.operation}:${result.receipt.id}`);
