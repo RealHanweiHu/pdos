@@ -20,6 +20,9 @@
 .facts dd { margin-top: 2px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .clock, .event { padding: 8px 10px; border-left: 2px solid var(--border); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
 .clock { border-left-color: var(--primary-border); }
+.chase { padding: 8px 10px; border-left: 2px solid var(--primary-border); background: var(--primary-soft); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.chase p { margin-top: 2px; white-space: pre-wrap; }
+.chaseActions { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
 .clock p, .event p { margin-top: 2px; white-space: pre-wrap; }
 .transfer { display: flex; align-items: flex-start; gap: .4rem; padding-left: .6rem; border-left: 2px solid var(--primary); font-size: .8rem; line-height: 1.6; overflow-wrap: anywhere; }
 .transfer svg { flex-shrink: 0; margin-top: .2rem; color: var(--primary); }

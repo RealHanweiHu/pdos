@@ -32,6 +32,8 @@ export type ExternalWaitSnapshot = WorkRef & Schedule & {
   reply: (ExternalWaitEvent & { status: "partial" | "received" | "conflict" | "unknown" }) | null;
   last_closure: { result: string; actor_id: string; requester_id: string; recorded_at: string; sources: WorkSource[] } | null;
   transfer: { request_id: string; from_id: string; to_id: string; actor_id: string; requested_at: string; sources: WorkSource[] } | null;
+  /** P265 (D824): drafted for the responsible person once the follow-up is due; not stored or sent. */
+  chase_draft?: string | null;
   history: { id: string; revision: number; action: ExternalWaitAction; state: "open" | "closed"; actor_id: string; created_at: string; receipt_id: string }[];
   clock: { status: "closed" | "delivery_unknown" | "delivery_conflict" | "calendar_unknown" | "calendar_unavailable" | "running"; response_started_at: string | null; working_minutes: number | null; calendar_label: string | null; check_due: boolean | null; claimed_commitment_due: boolean | null; escalation: "closed" | "claimed_commitment_due" | "check_due" | "none" | "unknown"; reasons: string[] };
 };
@@ -125,6 +127,7 @@ function snapshot(v: unknown): v is ExternalWaitSnapshot {
   if (closed !== null && (!workRecord(closed) || !text(closed.result) || !workUuid(closed.actor_id) || !workUuid(closed.requester_id) || !instant(closed.recorded_at) || !sources(closed.sources))) return false;
   if (transfer !== null && (!workRecord(transfer) || !workUuid(transfer.request_id) || !workUuid(transfer.from_id) || !workUuid(transfer.to_id) || !workUuid(transfer.actor_id) || !instant(transfer.requested_at) || !sources(transfer.sources) || transfer.from_id !== v.responsible_id)) return false;
   if (!workRecord(clock) || !["closed", "delivery_unknown", "delivery_conflict", "calendar_unknown", "calendar_unavailable", "running"].includes(String(clock.status)) || !nullableInstant(clock.response_started_at) || !(clock.working_minutes === null || typeof clock.working_minutes === "number" && Number.isFinite(clock.working_minutes) && clock.working_minutes >= 0) || !(clock.calendar_label === null || text(clock.calendar_label)) || !(clock.check_due === null || typeof clock.check_due === "boolean") || !(clock.claimed_commitment_due === null || typeof clock.claimed_commitment_due === "boolean") || !["closed", "claimed_commitment_due", "check_due", "none", "unknown"].includes(String(clock.escalation)) || !Array.isArray(clock.reasons) || !clock.reasons.every(text)) return false;
+  if (!(v.chase_draft === undefined || v.chase_draft === null || text(v.chase_draft))) return false;
   return Array.isArray(v.history) && v.history.every(row => ref(row) && workRecord(row) && externalWaitActions.includes(row.action as ExternalWaitAction) && ["open", "closed"].includes(String(row.state)) && workUuid(row.actor_id) && instant(row.created_at) && workUuid(row.receipt_id)) && unique(v.history.map(row => row.id));
 }
 export function parseExternalWaitView(v: unknown, scope: WorkScope): ExternalWaitView {

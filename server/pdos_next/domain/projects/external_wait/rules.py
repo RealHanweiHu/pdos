@@ -268,3 +268,50 @@ def clock(snapshot, *, at, calendar=None, calendar_label=None, unavailable=False
         escalation=escalation,
         reasons=reasons,
     )
+
+
+def _day(value, zone):
+    from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+    try:
+        local = value.astimezone(ZoneInfo(zone))
+    except (ZoneInfoNotFoundError, ValueError):
+        local = value
+    return f"{local.month}月{local.day}日"
+
+
+def chase_draft(snapshot, clock_result):
+    """P252 item 3 / P265: a drafted chase message once the follow-up is due (D824).
+
+    Deterministic text from the wait's own recorded facts; nothing is stored or sent. The
+    responsible person copies it, sends it through their own channel and sets the next
+    check. None while the wait is closed, fully answered or not yet due.
+    """
+    v = Snapshot.model_validate(snapshot)
+    if (
+        v.state != "open"
+        or (v.reply is not None and v.reply.status == "received")
+        or clock_result.get("escalation") not in {"check_due", "claimed_commitment_due"}
+    ):
+        return None
+    zone = v.original_timezone
+    asked = (
+        f"我们在{_day(v.initiation.at, zone)}向您提出：{v.request_content}"
+        if v.initiation is not None and v.initiation.at is not None
+        else f"我们此前向您提出：{v.request_content}"
+    )
+    promised = (
+        f"您此前答复会在{_day(v.counterparty_commitment.promised_at, zone)}前提供。"
+        if v.counterparty_commitment is not None and v.counterparty_commitment.promised_at
+        else ""
+    )
+    status = (
+        "目前我们只收到了部分答复。"
+        if v.reply is not None and v.reply.status == "partial"
+        else "目前我们还没有收到答复。"
+    )
+    asked = asked.rstrip("。.；;")
+    return (
+        f"{v.target}，您好！关于「{v.title}」，{asked}。{promised}{status}"
+        "请问现在进展如何？方便的话请告知预计提供时间，谢谢！"
+    )

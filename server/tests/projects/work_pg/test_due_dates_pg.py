@@ -206,3 +206,39 @@ def test_weekly_draft_says_due_and_lists_overdue_by_due_date():
     assert "泵测报告（截止 12月8日）" in draft["fact_summary"]
     assert "噪音测试（截止 12月1日，执行人 小王）" in draft["fact_summary"]
     assert "调整截止日期" in draft["next_steps"]
+
+
+def test_daily_card_lists_own_due_task_reads_nothing_into_storage(work, monkeypatch):
+    """P265 (D824): the morning card is derived on read; the task shows for its assignee."""
+    from datetime import time
+
+    from pdos_next.domain.my_work import daily_summary
+    from pdos_next.domain.work_calendar.rules import Calendar, Definition
+
+    verify_test_target(work.setup.admin)
+    every_day = Calendar(
+        calendar_id="synthetic", kind="factory", name="Synthetic", revision=1,
+        definition=Definition(working_weekdays=(1, 2, 3, 4, 5, 6, 7)),
+    )
+    monkeypatch.setattr(daily_summary, "START", time(0, 0))
+    monkeypatch.setattr(daily_summary.calendar_service, "factory", lambda *_: every_day)
+    proposed = _create(work, _day(-1))
+    _assign(work, proposed, work.setup.peer)
+    before = flow.snapshots(work)
+    response = work.setup.client.get(
+        "/v1/personal/inbox/daily-summary", headers=flow.headers(work, work.setup.peer)
+    )
+    assert response.status_code == 200, response.text
+    card = response.json()
+    assert flow.snapshots(work) == before
+    assert card["ready"] is True and card["model_used"] is False
+    assert card["calendar"]["basis"] == "tenant_calendar"
+    [due] = [row for row in card["due_today"] if row["task_id"] == str(work.task_id)]
+    assert due["overdue"] is True and due["title"] == "泵测报告"
+    assert isinstance(card["done_by_xiaopai"], list)
+    assert {group["id"] for group in card["summary"]["groups"]} <= {"action", "waiting"}
+    # The task belongs to the peer: the project owner's card does not list it.
+    owner = work.setup.client.get(
+        "/v1/personal/inbox/daily-summary", headers=flow.headers(work)
+    ).json()
+    assert str(work.task_id) not in {row["task_id"] for row in owner["due_today"]}

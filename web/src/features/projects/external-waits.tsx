@@ -12,6 +12,12 @@ import styles from "./external-waits.module.css";
 // P253 step 3: open project tasks a new wait may name, so the task shows as 受阻 while it blocks.
 type WaitTask = { id: string; revision: number; title: string };
 type Props = { api: ProjectWorkApi; scope: WorkScope; readVersion?: number; onRefresh?: () => void | Promise<void>; tasks?: WaitTask[] };
+/** P265 (D824): the drafted chase message; the person sends it through their own channel. */
+function ChaseDraft({ text }: { text: string }) {
+  const [copied, setCopied] = useState("");
+  async function copy() { try { await navigator.clipboard.writeText(text); setCopied("已复制"); } catch { setCopied("没能复制，请手动选择文字复制"); } }
+  return <div className={styles.chase} aria-label="催办消息草稿"><strong>催办消息（系统起草）</strong><p>{text}</p><div className={styles.chaseActions}><Button type="button" size="sm" variant="outline" onClick={() => void copy()}>复制</Button>{copied && <span role="status">{copied}</span>}</div><p className={styles.note}>请用你和对方常用的方式发出。系统不会代你发送；发出后点“记录已发出”或“编辑等待”设下次跟进时间。</p></div>;
+}
 export const externalWaitActionNames: Record<ExternalWaitAction, string> = { create: "新建外部等待", details: "编辑等待", initiate: "记录已发出", delivery: "记录送达", commitment: "记录对方承诺", reply: "记录对方回复", close: "关闭等待", reopen: "重新打开", transfer_request: "转交跟进人", transfer_accept: "接手跟进", transfer_cancel: "撤回转交" };
 const deliveryNames = { effective: "已送达", unverified: "送达待确认", conflict: "送达有冲突" };
 const replyNames = { partial: "部分回复", received: "已回复", conflict: "回复有冲突", unknown: "回复情况不明" };
@@ -114,6 +120,7 @@ function ScopedExternalWaits({ api, scope, readVersion = 0, onRefresh, tasks = [
         <header className={styles.heading}><h4>{wait.title}</h4><span className={styles.badge}>{wait.state === "open" ? "进行中" : "已关闭"}</span></header>
         <dl className={styles.facts}><div><dt>等待对象</dt><dd>{wait.target}</dd></div><div><dt>跟进人</dt><dd>{name(wait.responsible_id)}</dd></div><div><dt>请求内容</dt><dd>{wait.request_content}</dd></div><div><dt>关闭条件</dt><dd>{wait.closure_condition}</dd></div><div><dt>下次跟进</dt><dd>{wait.next_check_at ? unknownTime(wait.next_check_at) : "未定"}</dd></div><div><dt>阻塞进展</dt><dd>{wait.blocking ? "是" : "否"}</dd></div></dl>
         <div className={styles.clock}><strong>{clockNames[wait.clock.status]}</strong>{wait.clock.working_minutes !== null && <p>已等待 {wait.clock.working_minutes.toLocaleString("zh-CN", { maximumSignificantDigits: 12 })} 分钟（工作时间）</p>}{wait.state !== "closed" && <>{wait.clock.check_due === true && <p>已到跟进时间</p>}{wait.clock.claimed_commitment_due === true && <p>对方承诺的时间已过</p>}</>}</div>
+        {wait.chase_draft && <ChaseDraft text={wait.chase_draft}/>}
         <EventView label="已发出" event={wait.initiation} name={name}/><EventView label={wait.delivery ? deliveryNames[wait.delivery.status] : "送达"} event={wait.delivery} name={name}/>
         <div className={styles.event}><strong>对方承诺</strong>{wait.counterparty_commitment ? <><p>{wait.counterparty_commitment.text}</p><p className={styles.note}>承诺时间 {unknownTime(wait.counterparty_commitment.promised_at)} · {name(wait.counterparty_commitment.actor_id)} 记录</p></> : <p className={styles.note}>暂无。</p>}</div>
         <EventView label={wait.reply ? replyNames[wait.reply.status] : "对方回复"} event={wait.reply} name={name}/>

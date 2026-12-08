@@ -89,6 +89,9 @@ export function personalAttentionHref(value: PersonalAttentionItem) {
         // P258: a G0 risk is followed up in the project issue list.
         : value.kind === "project_risk"
           ? { projectView: "issues", panel: "project-issues" }
+        // P265 (D824): an untracked formal test failure opens the quality loop.
+        : value.kind === "test_failure_untracked"
+          ? { projectView: "issues", panel: "quality" }
         : value.kind === "supply_commitment_check"
           ? { projectView: "builds", panel: "supply" }
           // P252: the weekly prompt opens the status-update editor, already drafted from facts.

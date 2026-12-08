@@ -184,3 +184,64 @@ def test_calendar_failure_preserves_unknown_not_zero():
     )
     clock = rules.clock(old, at=AT, unavailable=True)
     assert clock["status"] == "calendar_unavailable" and clock["working_minutes"] is None
+
+
+def test_chase_draft_only_when_follow_up_is_due_and_not_fully_answered():
+    """P265 (D824): a drafted chase message from the wait's own facts; nothing sent."""
+    due = create(
+        target="Synthetic supplier", title="Seal samples", request_content="Send 5 seal samples."
+    )
+    sent = apply(
+        {
+            "action": "initiate",
+            "at": AT - timedelta(days=3),
+            "text": "Asked",
+            "original_timezone": "UTC",
+        },
+        due,
+    )
+    clock = rules.clock(sent, at=AT)
+    text = rules.chase_draft(sent, clock)
+    assert text.startswith(
+        "Synthetic supplier，您好！关于「Seal samples」，"
+        "我们在10月16日向您提出：Send 5 seal samples"
+    )
+    assert "还没有收到答复" in text and "预计提供时间" in text
+    promised = apply(
+        {
+            "action": "commitment",
+            "promised_at": AT - timedelta(days=1),
+            "text": "Will send",
+            "original_timezone": "UTC",
+        },
+        sent,
+    )
+    assert "您此前答复会在10月18日前提供。" in rules.chase_draft(
+        promised, rules.clock(promised, at=AT)
+    )
+    partial = apply(
+        {
+            "action": "reply",
+            "status": "partial",
+            "at": None,
+            "text": "Two sent",
+            "original_timezone": "UTC",
+        },
+        promised,
+    )
+    assert "只收到了部分答复" in rules.chase_draft(partial, rules.clock(partial, at=AT))
+    answered = apply(
+        {
+            "action": "reply",
+            "status": "received",
+            "at": None,
+            "text": "All sent",
+            "original_timezone": "UTC",
+        },
+        partial,
+    )
+    assert rules.chase_draft(answered, rules.clock(answered, at=AT)) is None
+    later = create(next_check_at=AT + timedelta(days=1))
+    assert rules.chase_draft(later, rules.clock(later, at=AT)) is None
+    closed = apply({"action": "close", "result": "Done"}, due)
+    assert rules.chase_draft(closed, rules.clock(closed, at=AT)) is None

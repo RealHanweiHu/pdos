@@ -288,7 +288,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
   const projectSets = /^v1\/project-sets(?:\/move)?$/.test(forwardPath.join("/"));
   const roleCatalog = forwardPath.join("/") === "v1/role-catalog";
   const personalExport = forwardPath.join("/") === "v1/personal/exports/my-work";
-  const inbox = /^v1\/personal\/inbox\/(?:reminders|summaries|summary-options|states|conversations(?:\/[a-f0-9-]{36}\/messages)?)$/i.test(forwardPath.join("/"));
+  const inbox = /^v1\/personal\/inbox\/(?:reminders|daily-summary|summaries|summary-options|states|conversations(?:\/[a-f0-9-]{36}\/messages)?)$/i.test(forwardPath.join("/"));
   // P34 §8 / D73 / D74: personal notifications, state, settings, polling fallback and own handover items.
   const notifications = /^v1\/personal\/(?:notifications(?:\/state|\/changes)?|notification-preferences(?:\/[a-f0-9-]{36})?|handover)$/i.test(forwardPath.join("/"));
   const categoryMembers = categoryId && forwardPath.length === 4 && forwardPath[3] === "members";
@@ -427,6 +427,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
     }
   } else if (inbox) {
     if (pathname.endsWith("/reminders") && request.method !== "GET") return Response.json({ code: "VALIDATION_FAILED", message: "自动提醒只支持本人读取。" }, { status: 405 });
+    if (pathname.endsWith("/daily-summary") && (request.method !== "GET" || request.nextUrl.searchParams.size > 0)) return Response.json({ code: "VALIDATION_FAILED", message: "今日摘要只支持本人读取。" }, { status: 405 });
     if ((pathname.endsWith("/summaries") || pathname.endsWith("/summary-options")) && request.method !== "GET") return Response.json({ code: "VALIDATION_FAILED", message: "摘要列表只支持本人读取。" }, { status: 405 });
     if (!["GET", "POST"].includes(request.method)) return Response.json({ code: "VALIDATION_FAILED", message: "此入口只支持读取与保存。" }, { status: 405 });
     for (const [key, value] of request.nextUrl.searchParams) {

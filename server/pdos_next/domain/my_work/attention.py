@@ -27,6 +27,7 @@ def records(ctx, queue=None):
     from pdos_next.domain.my_work import (
         attention_supply_commitment as personal_attention_supply_commitment,
     )
+    from pdos_next.domain.my_work import attention_test_failure as personal_attention_test_failure
     from pdos_next.domain.my_work import attention_verification as personal_attention_verification
     from pdos_next.domain.my_work import attention_work as personal_attention_work
     from pdos_next.domain.projects.npi import missing_template as process_template_missing
@@ -60,6 +61,8 @@ def records(ctx, queue=None):
                 personal_attention_external_wait,
                 personal_attention_decisions,
                 personal_attention_verification,
+                # P265 (D824): a failed formal test without its quality issue, to the run owner.
+                personal_attention_test_failure,
                 personal_attention_supply_commitment,
                 # D71/D190 and D75: deterministic escalations to the project owner.
                 project_owner_followup,

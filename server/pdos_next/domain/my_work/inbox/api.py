@@ -60,6 +60,14 @@ def register_routes(app, engine, auth_dependency):
         with read(ctx) as s:
             return service.reminders(s, ctx, page.cursor, page.page_size)
 
+    @app.get("/v1/personal/inbox/daily-summary")
+    def daily_summary(ctx: Context = auth_dependency):
+        # P265 (D824): the read-only working-day card; derived on read, nothing stored.
+        from pdos_next.domain.my_work import daily_summary as daily
+
+        with read(ctx) as s:
+            return daily.read(s, ctx)
+
     @app.get("/v1/personal/inbox/states")
     def states(ctx: Context = auth_dependency):
         with read(ctx) as s:

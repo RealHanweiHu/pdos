@@ -469,6 +469,9 @@ def read(
         items, total, has_more = _attention_page(
             session, ctx, queue, selection, product_id=product_id,
         )
+        # A category-wide prompt (P254: a category without a process template) has no
+        # project or proposal to continue at; it stays in 要我决定 and is not summarized.
+        items = [row for row in items if row["project"] or row["target"] == "proposal"]
         rows.extend(_attention(row) for row in items)
         attention_tasks.update(row["source"]["id"] for row in items if row["kind"] == "task")
         coverage.append(

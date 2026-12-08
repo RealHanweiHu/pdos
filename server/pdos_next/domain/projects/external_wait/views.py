@@ -139,6 +139,13 @@ def workspace(s, ctx, pid, project_id):
                     raise
                 unavailable = True
         history = history_by_wait.get(row.wait_id, ())
+        clock = rules.clock(
+            snapshot,
+            at=at,
+            calendar=calendar,
+            calendar_label=label,
+            unavailable=unavailable,
+        )
         waits.append(
             {
                 **snapshot.model_dump(mode="json"),
@@ -156,13 +163,11 @@ def workspace(s, ctx, pid, project_id):
                     }
                     for v in history
                 ],
-                "clock": rules.clock(
-                    snapshot,
-                    at=at,
-                    calendar=calendar,
-                    calendar_label=label,
-                    unavailable=unavailable,
-                ),
+                "clock": clock,
+                # P265 (D824): drafted for the responsible person to copy and send.
+                "chase_draft": rules.chase_draft(snapshot, clock)
+                if snapshot.responsible_id == ctx.requester_id
+                else None,
             }
         )
     members = [

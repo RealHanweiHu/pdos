@@ -41,6 +41,7 @@ import { describeReminder, reminderDeadline, reminderHref, reminderWhen, useInbo
 import { WorkNotifications, type StreamRow } from "./work-notifications";
 
 // Keep non-default 关注 feeds out of the initial Inbox bundle.
+const DailySummaryCard = dynamic(() => import("./daily-summary-card").then(m => m.DailySummaryCard));
 const PersonalSummaryInbox = dynamic(() => import("./personal-summary-inbox").then(m => m.PersonalSummaryInbox));
 const InboxFollowing = dynamic(() => import("./inbox-following").then(m => m.InboxFollowing));
 
@@ -614,7 +615,7 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
       {group === "notify" ? (
         segment === "mine"
           ? <WorkNotifications key="mine" api={api} channel="work" lead={segments} query={query} onOpenTarget={onOpenTarget} onUnread={setWorkUnread} extra={mineExtra} extraError={reminders.error} onReadAllExtra={readLent} empty={{ icon: <Check />, title: "暂时没有待处理消息", hint: "提及、任务分派和小Pai 待确认会出现在这里。" }}/>
-          : <WorkNotifications key="other" api={api} channel="automation" lead={segments} query={query} onOpenTarget={onOpenTarget} extra={otherExtra} extraError={reminders.error} onReadAllExtra={readLent} empty={{ icon: <CalendarBlank />, title: "暂时没有其他通知", hint: "规则提醒和临近截止日期会出现在这里。" }}/>
+          : <><DailySummaryCard api={api} principalId={principalId} onOpenRun={onOpenRun}/><WorkNotifications key="other" api={api} channel="automation" lead={segments} query={query} onOpenTarget={onOpenTarget} extra={otherExtra} extraError={reminders.error} onReadAllExtra={readLent} empty={{ icon: <CalendarBlank />, title: "暂时没有其他通知", hint: "规则提醒和临近截止日期会出现在这里。" }}/></>
       ) : group === "follow" && (followFeed === "changes" || followFeed === "digest") ? (
         <WorkNotifications key={followFeed} api={api} channel="following" digest={followFeed === "digest"} lead={follows} query={query} onOpenTarget={onOpenTarget}/>
       ) : !data ? (

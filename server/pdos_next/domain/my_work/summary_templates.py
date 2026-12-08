@@ -35,6 +35,8 @@ KINDS = (
     "follow_change",
     "quality_issue_opened",
     "capa_observation_due",
+    # P265 (D824): a failed formal test whose failures still have no quality issue.
+    "test_failure_untracked",
     "upcoming_stage_gate",
 )
 TEMPLATES = (
@@ -54,13 +56,17 @@ TEMPLATES = (
         "id": "product",
         "title": "产品 / 项目 · 阻塞、临近门禁与待决定事项",
         "groups": ["action", "waiting", "following"],
-        "kinds": [k for k in KINDS if k not in {"quality_issue_opened", "capa_observation_due"}],
+        "kinds": [
+            k
+            for k in KINDS
+            if k not in {"quality_issue_opened", "capa_observation_due", "test_failure_untracked"}
+        ],
     },
     {
         "id": "quality",
         "title": "品质 · 新开问题与 CAPA 到期",
         "groups": ["action", "following"],
-        "kinds": ["quality_issue_opened", "capa_observation_due"],
+        "kinds": ["quality_issue_opened", "capa_observation_due", "test_failure_untracked"],
     },
     {
         "id": "supply",
