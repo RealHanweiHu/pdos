@@ -541,3 +541,36 @@ def test_d376_owner_reassigning_the_handed_task_completes_the_removal(private_wo
         actor=setup.human,
     )
     assert _settled(setup, work.project_id, setup.peer)
+
+
+def test_d376_owner_cancelling_an_unaccepted_handed_task_completes_the_removal(private_work):
+    """P48: the owner cancels a task the removed member had not yet accepted; that closes
+    the last item and the removal settles by itself (P56-2). An accepted task is instead
+    reassigned by the owner (see above): the handover lane does not let the removed
+    assignee cancel it, and the owner may not cancel it without them."""
+    from pdos_next.domain.projects.work.constants import REVISE
+
+    work, setup = private_work, private_work.setup
+    work.task_id = _task(work, "未承接的交接任务")
+    _send(
+        work,
+        ASSIGN,
+        flow.payload(
+            work,
+            task=flow.task(work, "proposed"),
+            assignee_id=str(setup.peer),
+            recipient_id=str(setup.human),
+        ),
+        actor=setup.human,
+    )
+    assert remove_member(setup, work.project_id, setup.peer)["handover_pending"] is True
+    assert not _settled(setup, work.project_id, setup.peer)
+    _send(
+        work,
+        REVISE,
+        flow.payload(
+            work, task=flow.task(work, "assigned"), action="cancel", reason="需求取消，不再需要"
+        ),
+        actor=setup.human,
+    )
+    assert _settled(setup, work.project_id, setup.peer)
