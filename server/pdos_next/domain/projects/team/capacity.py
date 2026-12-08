@@ -5,8 +5,7 @@ from datetime import UTC, date, datetime, timedelta
 from sqlalchemy import select
 
 from pdos_next.core.models import Grant, ObjectAudience, Principal, now
-from pdos_next.domain.projects.models import Project, ProjectTask
-from pdos_next.domain.projects.work.models import WorkTaskCurrent, WorkTaskVersion
+from pdos_next.domain.projects.models import Project
 
 from . import roles
 from .models import MemberRole, ProjectMember
@@ -168,7 +167,6 @@ def category_role_capacity(s, ctx, *, weeks: int = 4) -> dict:
         select(Project).where(
             Project.tenant_id == ctx.tenant_id,
             Project.category_id == ctx.category_id,
-            Project.current_plan_id.is_not(None),
         )
     ).all()
     audience_ids = set(
@@ -226,54 +224,30 @@ def category_role_capacity(s, ctx, *, weeks: int = 4) -> dict:
         by_role_people.setdefault(rk, set()).add(pid)
     headcounts = {rk: len(pids) for rk, pids in by_role_people.items()}
 
-    # Exclude plan tasks whose execution task is already completed or cancelled
-    closed_plan_keys: set[tuple[str, str]] = set()
-    closed_versions = s.scalars(
-        select(WorkTaskVersion)
-        .join(
-            WorkTaskCurrent,
-            (WorkTaskCurrent.tenant_id == WorkTaskVersion.tenant_id)
-            & (WorkTaskCurrent.version_id == WorkTaskVersion.id),
-        )
-        .where(
-            WorkTaskCurrent.tenant_id == ctx.tenant_id,
-            WorkTaskCurrent.project_id.in_(visible_projects.keys()),
-            WorkTaskCurrent.state.in_(("completed", "cancelled")),
-        )
-    ).all()
-    for ver in closed_versions:
-        npi_pt = ver.source_basis.get("npi_plan_task")
-        if isinstance(npi_pt, dict) and npi_pt.get("key"):
-            closed_plan_keys.add((str(ver.project_id), npi_pt["key"]))
+    # P258 / D859 part 1: the load is the open tasks' own roles and computed dates (the plan
+    # items became tasks; a finished or cancelled task no longer loads its role).
+    from pdos_next.domain.projects.work.forecast import current_forecast
 
-    plan_ids = [p.current_plan_id for p in visible_projects.values() if p.current_plan_id]
-    plan_tasks = s.scalars(
-        select(ProjectTask).where(
-            ProjectTask.tenant_id == ctx.tenant_id,
-            ProjectTask.plan_id.in_(plan_ids),
-        )
-    ).all()
     task_items = []
-    for pt in plan_tasks:
-        proj = visible_projects.get(pt.project_id)
-        if proj is None or (str(proj.id), pt.key) in closed_plan_keys:
-            continue
-        role_key = pt.forecast.get("role")
-        if not role_key:
-            continue
-        task_items.append(
-            {
-                "project_id": str(proj.id),
-                "project_name": proj.name,
-                "task_key": pt.key,
-                "task_title": pt.title,
-                "role": role_key,
-                "earliest_start": pt.forecast.get("earliest_start"),
-                "latest_finish": pt.forecast.get("latest_finish"),
-                "duration_min_minutes": pt.forecast.get("duration_min_minutes"),
-                "duration_max_minutes": pt.forecast.get("duration_max_minutes"),
-            }
-        )
+    for proj in visible_projects.values():
+        computed = current_forecast(s, ctx, proj)["tasks"]
+        for task_id, value in computed.items():
+            window = value["forecast"]
+            if not value.get("role") or value["finished"]:
+                continue
+            task_items.append(
+                {
+                    "project_id": str(proj.id),
+                    "project_name": proj.name,
+                    "task_key": str(task_id),
+                    "task_title": value["title"],
+                    "role": value["role"],
+                    "earliest_start": window["start"]["earliest"],
+                    "latest_finish": window["finish"]["latest"],
+                    "duration_min_minutes": value["duration_min_minutes"],
+                    "duration_max_minutes": value["duration_max_minutes"],
+                }
+            )
 
     return aggregate_role_capacity(
         role_labels=role_labels,

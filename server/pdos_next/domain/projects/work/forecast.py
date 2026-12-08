@@ -52,6 +52,7 @@ class Node:
     estimate_source: str | None
     not_before: datetime | None
     stage_key: str | None
+    role: str | None
     source: str  # "task" (own schedule) or "plan" (linked plan item, older tasks)
     start: datetime | None
     finish: datetime | None
@@ -136,12 +137,14 @@ def nodes(s, ctx, project, rows, plan_items, plan_schedule):
             minimum, maximum = own.get("duration_min_minutes"), own.get("duration_max_minutes")
             basis, not_before = own.get("estimate_source"), _instant(own.get("not_before"))
             stage, source = own.get("stage_key"), "task"
+            role = own.get("role")
         elif planned is not None:
             depends = tuple(task_of_key[key] for key in planned.depends_on if key in task_of_key)
             minimum, maximum = planned.duration_min_minutes, planned.duration_max_minutes
             basis, not_before = planned.estimate_source, planned.not_before
             item = plan_items[UUID(ref["id"])]
             stage, source = item.forecast.get("primary_stage"), "plan"
+            role = item.forecast.get("role")
         else:
             continue
         submission = body.get("submission")
@@ -159,6 +162,7 @@ def nodes(s, ctx, project, rows, plan_items, plan_schedule):
             estimate_source=basis,
             not_before=not_before,
             stage_key=stage,
+            role=role,
             source=source,
             start=_instant((body.get("actual_start") or {}).get("actual_at")),
             finish=finish,
@@ -327,12 +331,18 @@ def project_forecast(s, ctx, project, rows, *, at=None):
             "source": node.source,
             "depends_on": [str(value) for value in node.depends_on],
             "stage_key": node.stage_key,
+            "role": node.role,
+            "finished": node.finish is not None,
+            "title": node.title,
+            "duration_min_minutes": node.minimum,
+            "duration_max_minutes": node.maximum,
             "planned_start": planned[key]["start"]["earliest"],
             "planned_finish": planned[key]["finish"]["latest"],
             "planned": planned[key],
             "forecast": forecast[key],
         }
     finishes = [row["forecast"]["finish"]["latest"] for row in tasks.values()]
+    earliest = [row["forecast"]["finish"]["earliest"] for row in tasks.values()]
     return {
         "tasks": tasks,
         "start": _iso(start),
@@ -343,10 +353,24 @@ def project_forecast(s, ctx, project, rows, *, at=None):
         },
         "plan": {"id": str(plan.id), "revision": plan.revision} if plan else None,
         "project_finish": max(finishes) if finishes and all(finishes) else None,
+        "finish": {
+            "earliest": max(earliest) if earliest and all(earliest) else None,
+            "latest": max(finishes) if finishes and all(finishes) else None,
+        },
         "critical_path": [str(key) for key, row in forecast.items() if row["critical"]],
         "status": "complete" if finishes and all(finishes) else "partial",
         "float_status": engine.float_status if engine else "not_calculated",
     }
+
+
+def current_forecast(s, ctx, project):
+    """`project_forecast` over the project's current task versions (D859 part 1 readers)."""
+    from .owner import current_task_query
+
+    rows = list(s.scalars(current_task_query(ctx.tenant_id, project.id)))
+    if not rows:
+        return {"tasks": {}, "project_finish": None, "critical_path": [], "status": "no_tasks"}
+    return project_forecast(s, ctx, project, rows)
 
 
 def dates_by_plan_key(s, ctx, project):

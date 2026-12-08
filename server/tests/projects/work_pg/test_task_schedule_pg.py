@@ -12,8 +12,10 @@ from uuid import UUID, uuid4
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
 
+from pdos_next.agent.domain_bindings.project_current_context import _link
+from pdos_next.agent.domain_bindings.project_work_task_context import collect
 from pdos_next.core.safety import verify_test_target
-from pdos_next.domain.projects.work import rules
+from pdos_next.domain.projects.work import owner, rules
 from pdos_next.domain.projects.work.constants import ACCEPT, ASSIGN, CREATE, REVISE, START, SUBMIT
 from projects.work_pg import test_workflow as flow
 from projects.work_pg.test_workflow import original_security_work  # noqa: F401
@@ -267,3 +269,54 @@ def test_dates_are_computed_from_the_tasks_and_follow_actual_finish(work):
     # Planned dates stay as planned; the forecast for the successor moves to the real finish.
     assert next_["planned_start"] == b["planned_start"]
     assert _at(next_["forecast_finish"]) > finished
+
+
+def test_team_load_and_xiaopai_context_read_the_tasks_own_schedule(work):
+    """D859 part 1: role load and 小Pai's task dates follow the task, with or without a plan."""
+    verify_test_target(work.setup.admin)
+    basis = "人工估计：合成工期"
+    task = _create(
+        work,
+        "结构评审",
+        {
+            "duration_min_minutes": 480,
+            "duration_max_minutes": 480,
+            "estimate_source": basis,
+            "role": "mechanical",
+        },
+    )
+
+    def load():
+        response = work.setup.client.get(
+            f"/v1/categories/{work.setup.category}/role-capacity", headers=flow.headers(work, None)
+        )
+        assert response.status_code == 200, response.text
+        rows = {row["role"]: row for row in response.json()["roles"]}
+        return sum(cell["planned_hours"] for cell in rows["mechanical"]["weeks"])
+
+    assert load() == 8.0
+    before = _row(work)["time_basis"]["forecast_finish"]
+    _edit(
+        work,
+        task,
+        {
+            "duration_min_minutes": 960,
+            "duration_max_minutes": 960,
+            "estimate_source": basis,
+            "role": "mechanical",
+        },
+    )
+    after = _row(work)["time_basis"]["forecast_finish"]
+    assert _at(after) > _at(before)
+    assert load() == 16.0
+    # 小Pai's task context carries the same date as the task page, without any plan item.
+    with flow.scoped(work) as session:
+        project = owner.project(session, work.setup.ctx, work.setup.product, work.project_id)
+        tasks, *_ = collect(
+            session,
+            work.setup.ctx,
+            project,
+            link=lambda *args: _link(project, *args, tab="work").model_dump(),
+        )
+    [seen] = [item for item in tasks if item.task_id == str(work.task_id)]
+    assert seen.plan.state == "available" and _at(seen.plan.latest_finish) == _at(after)

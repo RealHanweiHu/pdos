@@ -132,7 +132,10 @@ def test_actual_current_task_plan_unknown_and_peer_receipt_match_owner_guards(ta
     tasks_by_id = {task.task_id: task for task in current[0]}
     pressure, humidity = tasks_by_id[str(work.pressure_id)], tasks_by_id[str(work.humidity_id)]
     assert pressure.record_status == "accepted" and pressure.assignee_id == str(setup.peer)
-    assert pressure.plan.latest_finish == "2026-11-08T02:00:00Z"
+    # D859 part 1: the date is the one the task page computes from the tasks.
+    page = {row["id"]: row for row in flow.workspace(work)["tasks"]}
+    expected = page[str(work.pressure_id)]["time_basis"]["forecast_finish"]
+    assert pressure.plan.latest_finish == expected
     assert pressure.plan.date_nature == "forecast" and pressure.plan.state == "available"
     # D853: a task carries no promise any more.
     assert not hasattr(pressure, "commitments")

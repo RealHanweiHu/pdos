@@ -25,6 +25,7 @@ from pdos_next.domain.projects.work.models import ProjectStatusUpdate
 from pdos_next.domain.projects.work.owner import sources_current
 from pdos_next.errors import DomainError
 from pdos_next.domain.projects.work_summaries import latest as latest_updates
+from pdos_next.domain.projects.work.forecast import current_forecast
 from pdos_next.core.schema_base import StrictModel
 from pdos_next.core.service import Context, digest, require_access, source_for
 
@@ -391,12 +392,22 @@ def _collect(session, ctx, project, *, version=KIND):
             plan.project_id,
         ) == (ctx.tenant_id, ctx.category_id, project.product_id, project.id):
             link = _link(project, "plan", plan.id, plan.revision, tab="work")
+            # P258 / D859 part 1: the finish is computed from the tasks, as on the task page.
+            computed = current_forecast(session, ctx, project)
+            finish = (
+                computed["finish"]
+                if computed["status"] != "no_tasks"
+                else {
+                    "earliest": plan.forecast.get("earliest_finish"),
+                    "latest": plan.forecast.get("latest_finish"),
+                }
+            )
             value.plan = Plan(
                 state="available",
                 reference=link,
                 record_status=plan.status,
-                earliest_finish=plan.forecast.get("earliest_finish"),
-                latest_finish=plan.forecast.get("latest_finish"),
+                earliest_finish=finish["earliest"],
+                latest_finish=finish["latest"],
             )
             references.append(link)
         else:

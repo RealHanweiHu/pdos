@@ -22,6 +22,17 @@ from pdos_next.domain.projects.work.models import ProjectStatusUpdate
 from pdos_next.errors import DomainError
 
 
+@pytest.fixture(autouse=True)
+def _no_computed_dates(monkeypatch):
+    """These fakes script every query; task dates computed from tasks are tested on PG."""
+    monkeypatch.setattr(
+        facts, "current_forecast",
+        lambda *_args: {"tasks": {}, "project_finish": None, "critical_path": [],
+                         "status": "no_tasks"},
+    )
+
+
+
 class Reading:
     def __init__(self):
         self.scope = RunScope(*(uuid4() for _ in range(7)), project_id=uuid4(),

@@ -140,6 +140,20 @@ def _plan_summaries(session, ctx, rows):
     return plans, packages, tasks
 
 
+def _task_finishes(session, ctx, rows, plans):
+    """P258 / D859 part 1: each planned project's finish, computed from its tasks."""
+    from pdos_next.domain.projects.work.forecast import current_forecast
+
+    result = {}
+    for row in rows:
+        if row.current_plan_id not in plans:
+            continue
+        computed = current_forecast(session, ctx, row)
+        if computed["status"] != "no_tasks":
+            result[row.id] = computed["finish"]
+    return result
+
+
 def _open_items(session, ctx, project_ids, *, mine):
     open_items = defaultdict(list)
     risk_states = {}
@@ -320,6 +334,7 @@ def projects(session, ctx, *, cursor=None, page_size=50, project_id=None, catego
         open_items = _open_items(session, ctx, project_ids, mine=view == "work")
     if view == "full":
         plans, packages, tasks = _plan_summaries(session, ctx, rows)
+        finishes = _task_finishes(session, ctx, rows, plans)
         people = _heads(
             session,
             ctx,
@@ -431,8 +446,12 @@ def projects(session, ctx, *, cursor=None, page_size=50, project_id=None, catego
                         "revision": plan.revision,
                         "status": plan.status,
                         "forecast": {
-                            "earliest_finish": plan.earliest_finish,
-                            "latest_finish": plan.latest_finish,
+                            "earliest_finish": finishes[row.id]["earliest"]
+                            if row.id in finishes
+                            else plan.earliest_finish,
+                            "latest_finish": finishes[row.id]["latest"]
+                            if row.id in finishes
+                            else plan.latest_finish,
                         },
                     }
                     if plan

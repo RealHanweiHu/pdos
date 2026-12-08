@@ -18,6 +18,17 @@ from pdos_next.domain.projects.work.models import WorkTaskVersion
 from pdos_next.errors import DomainError
 
 
+@pytest.fixture(autouse=True)
+def _no_computed_dates(monkeypatch):
+    """These fakes script every query; task dates computed from tasks are tested on PG."""
+    monkeypatch.setattr(
+        work, "current_forecast",
+        lambda *_args: {"tasks": {}, "project_finish": None, "critical_path": [],
+                         "status": "no_tasks"},
+    )
+
+
+
 class Rows:
     def __init__(self, rows):
         self.rows = rows

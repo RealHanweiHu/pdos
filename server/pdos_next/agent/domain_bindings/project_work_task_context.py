@@ -26,6 +26,7 @@ from pdos_next.domain.projects.work.models import (
     WorkTaskCurrent, WorkTaskVersion,
 )
 from pdos_next.domain.projects.work.schemas import TaskSnapshot
+from pdos_next.domain.projects.work.forecast import current_forecast
 from pdos_next.agent.enterprise_search.safety import safe_originals
 from pdos_next.errors import DomainError
 from pdos_next.core.schema_base import StrictModel
@@ -291,6 +292,8 @@ def collect(session, ctx, project, *, link):
     groups = _groups(session, ctx, project, versions)
     sources = _sources(session, ctx, project, versions)
     tasks, refs, proof, private, categories = [], [], [], False, {"internal"}
+    # P258 / D859 part 1: a task's dates are computed from the tasks, as on the task page.
+    computed = current_forecast(session, ctx, project)["tasks"]
 
     def retained(row):
         nonlocal private
@@ -332,15 +335,31 @@ def collect(session, ctx, project, *, link):
                 missing.add("task_plan_unavailable")
             else:
                 private |= plan.visibility != "category"
+                dates = (computed.get(row.task_id) or {}).get("forecast") or {
+                    "finish": {
+                        "earliest": planned.forecast.get("earliest_finish"),
+                        "latest": planned.forecast.get("latest_finish"),
+                    },
+                    "issues": planned.forecast.get("unknown_reasons", []),
+                }
                 task.plan = TaskPlan(
                     state="available" if project.current_plan_id == plan.id else "historical",
                     task_reference=link("plan_task", planned.id, plan.revision),
                     plan_reference=link("plan", plan.id, plan.revision),
-                    earliest_finish=planned.forecast.get("earliest_finish"),
-                    latest_finish=planned.forecast.get("latest_finish"),
-                    unknown_reasons=list(planned.forecast.get("unknown_reasons", [])),
+                    earliest_finish=dates["finish"]["earliest"],
+                    latest_finish=dates["finish"]["latest"],
+                    unknown_reasons=list(dates.get("issues", [])),
                 )
                 refs.extend([task.plan.task_reference, task.plan.plan_reference])
+        elif row.task_id in computed:
+            # D859 part 1: a task with its own schedule and no plan item has dates too.
+            dates = computed[row.task_id]["forecast"]
+            task.plan = TaskPlan(
+                state="available",
+                earliest_finish=dates["finish"]["earliest"],
+                latest_finish=dates["finish"]["latest"],
+                unknown_reasons=list(dates.get("issues", [])),
+            )
         tasks.append(task)
     refs = [ref.model_dump(mode="json") if isinstance(ref, Reference) else ref for ref in refs]
     return tasks, has_more, refs, proof, private, categories, missing, metadata_snapshot
