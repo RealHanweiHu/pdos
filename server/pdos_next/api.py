@@ -35,7 +35,10 @@ from pdos_next.core.service import (
     receipt_view,
     require_access,
 )
-from pdos_next.domain.builds.configurations.price_import import PriceImportRequest
+from pdos_next.domain.builds.configurations.price_import import (
+    PriceImportRequest,
+    QuoteCompareRequest,
+)
 from pdos_next.domain.builds.configurations.schemas import BomImportRequest
 from pdos_next.domain.builds.start.schemas import BuildAssessmentPayload
 from pdos_next.domain.categories.products.definitions import list_definitions
@@ -1389,6 +1392,23 @@ def create_app(
             read_snapshot=True,
         ) as s:
             return inputs(s, ctx, product_id, data)
+
+    @app.post("/v1/categories/{category_id}/products/{product_id}/configurations/quote-comparison")
+    def price_import_compare(
+        product_id: UUID, data: QuoteCompareRequest, ctx: Context = auth_dependency
+    ):
+        """READ (D325): supplier quotes compared item by item; nothing is written."""
+        from pdos_next.domain.builds.configurations.price_import import compare
+
+        with tenant_session(
+            engine,
+            ctx.tenant_id,
+            actor_id=ctx.actor_id,
+            requester_id=ctx.requester_id,
+            category_id=ctx.category_id,
+            read_snapshot=True,
+        ) as s:
+            return compare(s, ctx, product_id, data)
 
     @app.get("/v1/categories/{category_id}/products/{product_id}/builds")
     def builds(product_id: UUID, project_id: UUID | None = None, ctx: Context = auth_dependency):

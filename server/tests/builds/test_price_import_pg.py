@@ -73,7 +73,10 @@ def test_csv_prices_and_a_table_without_price_column_is_refused(bom_work):
     assert response.status_code == 200, response.text
     [row] = response.json()["rows"]
     assert (row["internal_number"], row["amount"], row["currency"], row["tax"]) == (
-        "RD-100", "9.9", "USD", "exclusive"
+        "RD-100",
+        "9.9",
+        "USD",
+        "exclusive",
     )
     assert read(work, source, sheet="BOM").status_code == 422
     plain = parsed_original(work, "料号,名称\nRD-100,Housing\n".encode(), filename="no-price.csv")
@@ -85,8 +88,69 @@ def test_csv_prices_and_a_table_without_price_column_is_refused(bom_work):
 def test_another_tenant_cannot_read_the_price_table(bom_work):
     work = bom_work
     source = parsed_original(
-        work, xlsx([["RD-100", "Housing", "1"]], header=["料号", "名称", "单价"]),
+        work,
+        xlsx([["RD-100", "Housing", "1"]], header=["料号", "名称", "单价"]),
         filename="prices.xlsx",
     )
     outsider = {"Authorization": f"Bearer {work.setup.tokens[work.setup.other_human]}"}
     assert read(work, source, headers=outsider).status_code in {403, 404}
+
+
+def compare(work, quotes, headers=None):
+    return work.client.post(
+        f"{root(work)}/configurations/quote-comparison",
+        headers=headers or work.setup.headers,
+        json={"quotes": quotes},
+    )
+
+
+def test_d325_quotes_are_compared_item_by_item_without_writing(bom_work):
+    work = bom_work
+    header = ["料号", "名称", "含税单价", "币种", "单位", "交期"]
+    first = parsed_original(
+        work,
+        xlsx(
+            [
+                ["RD-100", "Housing", "12.00", "CNY", "pcs", "15天"],
+                ["RD-200", "Resistor", "1.00", "CNY", "pcs", "2周"],
+                ["RD-300", "Spring", "0.50", "USD", "pcs", ""],
+            ],
+            header=header,
+        ),
+        filename="supplier-a.xlsx",
+    )
+    second = parsed_original(
+        work,
+        xlsx(
+            [
+                ["RD-100", "Housing", "15.00", "CNY", "pcs", "30"],
+                ["RD-300", "Spring", "3.20", "CNY", "pcs", ""],
+            ],
+            header=header,
+        ),
+        filename="supplier-b.xlsx",
+    )
+    before = receipts(work)
+    response = compare(work, [{"label": "甲", **first}, {"label": "乙", **second}])
+    assert response.status_code == 200, response.text
+    value = response.json()
+    items = {item["key"]: item for item in value["items"]}
+    housing = items["RD-100"]
+    assert housing["comparable"] is True
+    assert Decimal(housing["spread"]) == Decimal("3") and housing["spread_ratio"] == "0.2500"
+    assert [offer["lowest"] for offer in housing["offers"]] == [True, False]
+    assert housing["lead_time_spread_days"] == 15
+    assert housing["offers"][0]["source"]["artifact_id"] == first["artifact_id"]
+    # Only quote 甲 covers RD-200; its lead time "2周" reads as 14 days.
+    assert (
+        items["RD-200"]["missing"] == ["乙"]
+        and items["RD-200"]["offers"][0]["lead_time_days"] == 14
+    )
+    # Different currencies are not compared; nothing is converted.
+    spring = items["RD-300"]
+    assert spring["comparable"] is False and spring["spread"] is None
+    assert spring["not_comparable_reason"] == "币种、含税口径、单位或计价数量不一致"
+    assert value["missing_count"] == 1 and receipts(work) == before
+    # Same label twice, or a single quote, is refused.
+    assert compare(work, [{"label": "甲", **first}, {"label": "甲", **second}]).status_code == 422
+    assert compare(work, [{"label": "甲", **first}]).status_code == 422

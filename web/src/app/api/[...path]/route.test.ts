@@ -1040,6 +1040,10 @@ test("品类资料维护、可分派成员与立项书筛选保留品类范围",
  assert.equal(h.calls.at(-1)?.init.body,body);
  assert.equal((await h.send("v1/participants")).response.status,200);
  assert.equal((await h.send("v1/participants",{method:"POST",body})).response.status,405);
+ // D325: quote comparison is a read sent as one POST under the category.
+ assert.equal((await h.send(`v1/products/${product}/configurations/quote-comparison`,{method:"POST",body})).response.status,200);
+ assert.ok(h.calls.at(-1)?.url.endsWith(`categories/${category}/products/${product}/configurations/quote-comparison`));
+ assert.notEqual((await h.send(`v1/products/${product}/configurations/quote-ranking`,{method:"POST",body})).response.status,200);
  // D338: the members page reads the category's project teams in one GET, nothing else.
  assert.equal((await h.send("v1/project-teams")).response.status,200);
  assert.ok(h.calls.at(-1)?.url.endsWith(`categories/${category}/project-teams`));
