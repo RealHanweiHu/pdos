@@ -1,14 +1,25 @@
 /** Presentation destinations only. Every embedded command retains its server scope. */
+// P258 / D858 step 2e: the plan is the tasks — 计划 is part of 任务 (时间线、外部等待、编排计划),
+// and the unbuilt 会议 placeholder is gone. Old links with projectView=plan still open 任务.
 export const projectViews = [
   { id: "now", label: "概览" }, { id: "tasks", label: "任务" },
-  { id: "plan", label: "计划" }, { id: "docs", label: "文件" },
-  { id: "team", label: "团队" }, { id: "meetings", label: "会议", planned: true }, { id: "prep", label: "产品与工程" }, { id: "builds", label: "试制与验证" },
+  { id: "docs", label: "文件" },
+  { id: "team", label: "团队" }, { id: "prep", label: "产品与工程" }, { id: "builds", label: "试制与验证" },
   { id: "issues", label: "问题与变更" }, { id: "review", label: "评审与交付" },
   { id: "gates", label: "阶段与门禁" }, { id: "feedback", label: "现场反馈" },
 ] as const;
 export type ProjectViewId = typeof projectViews[number]["id"];
 export function projectView(value: string | null): ProjectViewId {
+  if (value === "plan") return "tasks";
+  if (value === "meetings") return "now";
   return projectViews.find(item => item.id === value)?.id ?? "now";
+}
+/** The 任务 tab's sub-view from an address, including the retired 计划 tab's panels. */
+export type TaskTabView = "list" | "waits" | "plan";
+export function taskTabView(view: string | null, panel: string | null): TaskTabView {
+  if (panel === "waits" || panel === "commitments") return "waits";
+  if (panel === "plan" || panel === "milestones" || (view === "plan" && panel !== "resources")) return "plan";
+  return "list";
 }
 export const professionalViews = {
   docs: { title: "文件", description: "查找项目可用资料，上传原件并核对引用版本。", panels: [["files", "文件"], ["originals", "上传与管理"], ["sources", "原文与摘录"], ["lifecycle", "保留与停用"]] },

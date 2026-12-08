@@ -38,6 +38,7 @@ const presentation = load(path.join(webRoot, "src/features/projects/lib/project-
 const { ProjectList } = load(path.join(directory, "project-list.tsx"));
 const { ProjectDirectoryView, healthSegments, directoryView, directoryViewSearch } = load(path.join(directory, "project-directory-view.tsx"));
 const { ProjectWorkspace } = load(path.join(directory, "project-workspace.tsx"));
+const { projectView } = load(path.join(directory, "..", "..", "lib", "project-workspace-navigation.ts"));
 const { ProjectCockpit } = load(path.join(directory, "project-cockpit.tsx"));
 const { ProjectProfessional } = load(path.join(directory, "project-professional.tsx"));
 const { ProjectActivity } = load(path.join(directory, "project-activity.tsx"));
@@ -160,14 +161,11 @@ test("directory identity changes hide prior entries before the next read complet
   component.setProps({ principalId: "other" });
   const html = markup(component.render()); assert.match(html, /正在读取/); assert.doesNotMatch(html, /合成项目 one/);
 });
-test("会议 is not built: an old link still explains the plan and reads nothing, and no menu or overview row offers it (U22)", () => {
-  const calls = [];
-  const props = { entry: entries[0], api: async path => { calls.push(path); return {}; }, session: { name: "合成人员", principal_id: "me" }, today: "2026-10-17", readVersion: 3, initialView: "meetings", onBack() {}, onOpenWorkbench() {} };
-  const component = driver(ProjectWorkspace, props); const tree = component.render(); const html = markup(tree);
-  assert.match(html, /规划中/); assert.match(html, /目前不能创建或记录会议/); assert.match(html, /现在可以先用/);
-  assert.equal(calls.length, 0);
-  const elsewhere = markup(driver(ProjectWorkspace, { ...props, initialView: "now" }).render());
-  assert.doesNotMatch(elsewhere, /会议/);
+test("P258 / D858: 会议 and 计划 are no tabs of their own — old links open the overview and 任务", () => {
+  assert.equal(projectView("meetings"), "now"); assert.equal(projectView("plan"), "tasks");
+  const props = { entry: entries[0], api: async () => ({}), session: { name: "合成人员", principal_id: "me" }, today: "2026-10-17", readVersion: 3, initialView: "now", onBack() {}, onOpenWorkbench() {} };
+  const html = markup(driver(ProjectWorkspace, props).render());
+  assert.doesNotMatch(html, /会议/); assert.doesNotMatch(html, /project-tab-plan/);
 });
 test("workspace retains Build and commitments, separates maturity, and all execution links keep project scope", () => {
   const props = { entry: entries[0], api: async () => {}, session: { name: "合成人员", principal_id: "me" }, today: "2026-10-17", readVersion: 3, initialView: "now", onBack() {}, onOpenWorkbench() {} };
@@ -177,7 +175,7 @@ test("workspace retains Build and commitments, separates maturity, and all execu
   assert.deepEqual(overview.props.scope, { categoryId: "cat", productId: "model", projectId: "one" });
   assert.equal(overview.props.api, props.api); assert.equal(overview.props.readVersion, 3); assert.equal(overview.props.principalId, "me");
   overview.props.onOpen("plan", "commitments"); tree = component.render();
-  assert.equal(elements(tree, e => e.props?.id === "project-tab-plan")[0].props["aria-selected"], true);
+  assert.equal(elements(tree, e => e.props?.id === "project-tab-tasks")[0].props["aria-selected"], true);
   assert.equal(elements(tree, e => e.type === "button" && e.props["aria-pressed"] === true && e.props.children === "外部等待").length, 1);
   overview.props.onOpen("unknown-view"); tree = component.render();
   assert.equal(elements(tree, e => e.props?.id === "project-tab-tasks")[0].props["aria-selected"], true);
@@ -200,7 +198,7 @@ test("one real activity stream occupies the overview main column and leaves when
   assert.equal(elements(tree, e => e.props?.["aria-label"] === "写项目周报").length, 1);
   assert.equal(activity[0].props.api, props.api); assert.equal(activity[0].props.readVersion, 5); assert.deepEqual(activity[0].props.scope, { categoryId: "cat", productId: "model", projectId: "one", principalId: "me" });
   assert.doesNotMatch(markup(tree), /项目已建立|更早的更新可进入工作与计划查看/);
-  elements(tree, e => e.props?.id === "project-tab-plan")[0].props.onClick(); tree = component.render(); assert.equal(elements(tree, e => e.type === ProjectActivity).length, 0);
+  elements(tree, e => e.props?.id === "project-tab-tasks")[0].props.onClick(); tree = component.render(); assert.equal(elements(tree, e => e.type === ProjectActivity).length, 0);
   elements(tree, e => e.props?.id === "project-tab-now")[0].props.onClick();
   const updated = entry("next"); updated.category.id = "next-cat"; updated.product.id = "next-model"; const nextApi = async () => {};
   component.setProps({ entry: updated, api: nextApi, session: { name: "另一人", principal_id: "other" }, readVersion: 6 }); tree = component.render();
@@ -283,17 +281,21 @@ test("cockpit identity, category, project and API changes synchronously hide pri
   pending[1].resolve({ items: [entries[0]], next_cursor: null, unavailable_count: 0 }); await tick(); assert.doesNotMatch(markup(component.render()), /合成项目 one/);
   component.setProps({ api: async () => ({ items: entries, next_cursor: null, unavailable_count: 0 }), location: { ...props.location, projectId: "two" } }); assert.match(markup(component.render()), /正在读取/);
 });
-test("plan milestones tab does not eagerly mount ProjectWork until commitments or resources is visited", () => {
-  const props = { entry: entries[0], api: async () => {}, session: { name: "本人", principal_id: "me" }, today: "2026-12-03", readVersion: 1, initialView: "plan", onBack() {}, onOpenWorkbench() {} };
+test("P258 / D858: 任务 holds the plan — task list, external waits and the plan editor, mounted on demand", () => {
+  const props = { entry: entries[0], api: async () => {}, session: { name: "本人", principal_id: "me" }, today: "2026-12-03", readVersion: 1, initialView: "tasks", onBack() {}, onOpenWorkbench() {} };
   const component = driver(ProjectWorkspace, props);
   let tree = component.render();
-  assert.equal(elements(tree, e => e.type?.name === "ConnectedProjectPlanning").length, 1);
-  assert.equal(elements(tree, e => e.type?.name === "ProjectWork").length, 0);
+  assert.equal(elements(tree, e => e.type?.name === "ProjectWork" && e.props.view === "tasks").length, 1);
+  assert.equal(elements(tree, e => e.type?.name === "ConnectedProjectPlanning").length, 0);
   elements(tree, e => e.type === "button" && e.props.children === "外部等待")[0].props.onClick();
   tree = component.render();
   assert.equal(elements(tree, e => e.type?.name === "ProjectWork" && e.props.planSection === "commitments").length, 1);
-  // Switching back to milestones retains ProjectWork without losing state.
-  elements(tree, e => e.type === "button" && e.props.children === "里程碑")[0].props.onClick();
+  elements(tree, e => e.type === "button" && e.props.children === "编排计划")[0].props.onClick();
   tree = component.render();
-  assert.equal(elements(tree, e => e.type?.name === "ProjectWork").length, 1);
+  assert.equal(elements(tree, e => e.type?.name === "ConnectedProjectPlanning").length, 1);
+  // Back to the list keeps the plan editor mounted (hidden), so a draft there is not lost.
+  elements(tree, e => e.type === "button" && e.props.children === "任务" && "aria-pressed" in e.props)[0].props.onClick();
+  tree = component.render();
+  assert.equal(elements(tree, e => e.type?.name === "ConnectedProjectPlanning").length, 1);
+  assert.equal(elements(tree, e => e.type?.name === "ProjectWork" && e.props.view === "tasks").length, 1);
 });

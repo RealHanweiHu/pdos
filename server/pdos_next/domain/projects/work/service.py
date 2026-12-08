@@ -19,6 +19,7 @@ from .constants import (
     CREATE,
     REVIEW,
     REVISE,
+    START,
     STATUS,
     STEP_BACK,
     TASK_OPERATIONS,
@@ -311,6 +312,16 @@ def validate(s, ctx, command, product, payload):
                 422,
             )
             plan_sources.require_new_execution(s, ctx, project, plan, fixed)
+        else:
+            # P258 / D858 step 2c: one plan item is one task; adopting the plan already made it.
+            from .schedule import live_task_for_plan_key
+
+            rules.require(
+                live_task_for_plan_key(s, ctx, project.id, fixed.key) is None,
+                "这项计划已经有任务了，请在任务列表里找到它继续办理。",
+                "VERSION_CONFLICT",
+                409,
+            )
     if command.operation == ASSIGN:
         rules.require(
             ctx.requester_id == project.owner_id,
@@ -437,6 +448,19 @@ def validate(s, ctx, command, product, payload):
             consented=consented,
             step=step,
         )
+        if command.operation == START and task_snapshot.schedule is not None:
+            from pdos_next.domain.projects.npi.execution import stage_closed
+
+            rules.require(
+                not stage_closed(s, ctx, project, task_snapshot.schedule.stage_key),
+                "这项任务属于后面的阶段，本阶段门禁通过后才能开始。",
+                "VALIDATION_FAILED",
+                422,
+            )
+        if command.operation in {CREATE, REVISE}:
+            from .schedule import check as check_schedule
+
+            check_schedule(s, ctx, project.id, plan.task_id, plan.schedule)
         if command.operation == REVISE:
             from .merge import prepare as prepare_merge
             from .revision import validate_revision

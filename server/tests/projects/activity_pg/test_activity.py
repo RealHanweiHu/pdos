@@ -28,6 +28,7 @@ from builds.test_build_execution import (  # noqa: F401 -- register the complete
 from g0_fixture import create_g0_project
 from manufacturing.preparation.publication_pg_helpers import publication_case  # noqa: F401
 from manufacturing.release_policy_transactions import test_decisions as release_chain
+from plan_task_fixture import adopted_tasks
 from sqlalchemy import event, select, update
 from sqlalchemy.orm import Session
 
@@ -328,10 +329,14 @@ def test_actual_work_and_plan_feed_retains_both_people_and_exact_cursor_scope(wo
             task_refs=[flow.task(work, "accepted")],
         ),
     )
+    # P258 / D858 step 2c: adopting the plan made each of its two items a task.
+    with flow.scoped(work) as session:
+        adopted = adopted_tasks(session, work.project_id, applied["result"]["task_ids"])
     expected = {
         g0_receipt,
         plan.json()["id"],
         applied["id"],
+        *(receipt["id"] for receipt in adopted.values()),
         created["id"],
         assigned["id"],
         received["id"],

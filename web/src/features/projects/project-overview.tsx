@@ -215,7 +215,7 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
               <div data-unknown={!node.times.forecast || undefined}><dt>预测</dt><dd>{node.times.forecast ? node.times.forecast.earliest === node.times.forecast.latest ? dateText(node.times.forecast.earliest) : `${dateText(node.times.forecast.earliest)} — ${dateText(node.times.forecast.latest)}` : "未知"}</dd></div>
               <div data-unknown={!node.times.actual || undefined}><dt>实际</dt><dd>{dateText(node.times.actual)}</dd></div>
             </dl>
-            : <p>暂无可见排期 · <button type="button" className={own.propLink} onClick={() => onOpen("plan")}>查看项目计划</button></p>}
+            : <p>暂无可见排期 · <button type="button" className={own.propLink} onClick={() => onOpen("tasks", "plan")}>查看项目计划</button></p>}
             {node.slip.state !== "unknown" && <p className={own.slip} data-state={node.slip.state}>{slipText(node.slip)}</p>}
             {checklist.length > 0 && <>
               <h3 className={own.checkHead}>出口条件<span>{metCount}/{checklist.length}</span></h3>

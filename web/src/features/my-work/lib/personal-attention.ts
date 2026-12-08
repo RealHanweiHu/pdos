@@ -85,7 +85,7 @@ export function personalAttentionHref(value: PersonalAttentionItem) {
     value.kind === "task" || value.kind.startsWith("task_") || value.kind === "my_task_due" || linkedTaskId
       ? { projectView: "tasks", task: linkedTaskId ?? value.source.id }
       : value.kind === "external_wait"
-        ? { projectView: "plan", panel: "commitments" }
+        ? { projectView: "tasks", panel: "waits" }
         // P258: a G0 risk is followed up in the project issue list.
         : value.kind === "project_risk"
           ? { projectView: "issues", panel: "project-issues" }

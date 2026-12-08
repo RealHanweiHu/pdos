@@ -21601,6 +21601,121 @@
           ],
           "title": "VersionRef",
           "type": "object"
+        },
+        "WorkSchedule": {
+          "additionalProperties": false,
+          "description": "P258 / D858: a task's own place in the plan (the engine's PlanTask, keyed by task id).\n\nA discipline label is not an appointment or qualification; dates are computed by the\ndeterministic engine from these inputs, never typed as facts.",
+          "properties": {
+            "discipline": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Discipline"
+            },
+            "depends_on": {
+              "default": [],
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "maxItems": 200,
+              "title": "Depends On",
+              "type": "array"
+            },
+            "duration_min_minutes": {
+              "anyOf": [
+                {
+                  "maximum": 525600,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Duration Min Minutes"
+            },
+            "duration_max_minutes": {
+              "anyOf": [
+                {
+                  "maximum": 525600,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Duration Max Minutes"
+            },
+            "estimate_source": {
+              "anyOf": [
+                {
+                  "maxLength": 2000,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Estimate Source"
+            },
+            "not_before": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Not Before"
+            },
+            "stage_key": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Stage Key"
+            },
+            "role": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Role"
+            }
+          },
+          "title": "WorkSchedule",
+          "type": "object"
         }
       },
       "additionalProperties": false,
@@ -21690,6 +21805,17 @@
           ],
           "default": null,
           "title": "Due At"
+        },
+        "schedule": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WorkSchedule"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -22576,6 +22702,121 @@
           ],
           "title": "VersionRef",
           "type": "object"
+        },
+        "WorkSchedule": {
+          "additionalProperties": false,
+          "description": "P258 / D858: a task's own place in the plan (the engine's PlanTask, keyed by task id).\n\nA discipline label is not an appointment or qualification; dates are computed by the\ndeterministic engine from these inputs, never typed as facts.",
+          "properties": {
+            "discipline": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Discipline"
+            },
+            "depends_on": {
+              "default": [],
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "maxItems": 200,
+              "title": "Depends On",
+              "type": "array"
+            },
+            "duration_min_minutes": {
+              "anyOf": [
+                {
+                  "maximum": 525600,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Duration Min Minutes"
+            },
+            "duration_max_minutes": {
+              "anyOf": [
+                {
+                  "maximum": 525600,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Duration Max Minutes"
+            },
+            "estimate_source": {
+              "anyOf": [
+                {
+                  "maxLength": 2000,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Estimate Source"
+            },
+            "not_before": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Not Before"
+            },
+            "stage_key": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Stage Key"
+            },
+            "role": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Role"
+            }
+          },
+          "title": "WorkSchedule",
+          "type": "object"
         }
       },
       "additionalProperties": false,
@@ -22732,6 +22973,17 @@
           ],
           "default": null,
           "title": "Due At"
+        },
+        "schedule": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WorkSchedule"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [

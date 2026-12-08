@@ -109,6 +109,24 @@ def _task_primary_stage(task, checked: dict) -> str:
     return checked["stages"][0]["key"]
 
 
+def _schedule(task, checked, task_of_key):
+    """P258 / D858 step 2c: the plan item's place in the plan, as the task's own schedule."""
+    forecast = task.forecast
+    value = {
+        "discipline": forecast.get("discipline"),
+        "depends_on": [
+            str(task_of_key[key]) for key in forecast.get("depends_on", ()) if key in task_of_key
+        ],
+        "duration_min_minutes": forecast.get("duration_min_minutes"),
+        "duration_max_minutes": forecast.get("duration_max_minutes"),
+        "estimate_source": forecast.get("estimate_source"),
+        "not_before": forecast.get("not_before"),
+        "stage_key": _task_primary_stage(task, checked) if checked.get("stages") else None,
+        "role": forecast.get("role"),
+    }
+    return {key: item for key, item in value.items() if item not in (None, [], "")}
+
+
 def _instantiate_eligible_tasks(
     s, ctx, parent, product, project, plan, proposal, *, stage_position: int, live_roles: bool
 ):
@@ -116,7 +134,6 @@ def _instantiate_eligible_tasks(
 
     checked = proposal.input_snapshot["npi"]["checked"]
     outcomes = {item["key"]: item for item in checked["outcomes"]}
-    allowed = _allowed_stages(checked, stage_position)
     people = live_assignments(s, ctx, project) if live_roles else None
     tasks = s.scalars(
         select(ProjectTask)
@@ -127,9 +144,12 @@ def _instantiate_eligible_tasks(
         )
         .order_by(ProjectTask.key)
     ).all()
-    existing = set(
-        s.scalars(
-            select(WorkTaskVersion.source_basis["npi_plan_task"]["key"].as_string()).where(
+    task_of_key = dict(
+        s.execute(
+            select(
+                WorkTaskVersion.source_basis["npi_plan_task"]["key"].as_string(),
+                WorkTaskVersion.task_id,
+            ).where(
                 WorkTaskVersion.tenant_id == ctx.tenant_id,
                 WorkTaskVersion.project_id == project.id,
                 WorkTaskVersion.revision == 1,
@@ -137,8 +157,9 @@ def _instantiate_eligible_tasks(
                 == str(plan.id),
                 WorkTaskVersion.source_basis.has_key("npi_plan_task"),
             )
-        )
+        ).all()
     )
+    existing = set(task_of_key)
     active_current = (
         select(WorkTaskCurrent.version_id)
         .where(
@@ -166,15 +187,23 @@ def _instantiate_eligible_tasks(
             row.source_basis,
             *(item["source_basis"] for item in row.source_basis.get("merge_sources", ())),
         ]
-        existing.update(
-            basis["npi_plan_task"]["key"] for basis in bases if basis.get("npi_plan_task")
-        )
-    eligible = [
-        task
-        for task in tasks
-        if task.key not in existing
-        and (allowed is None or _task_primary_stage(task, checked) in allowed)
-    ]
+        for basis in bases:
+            if basis.get("npi_plan_task"):
+                existing.add(basis["npi_plan_task"]["key"])
+                task_of_key.setdefault(basis["npi_plan_task"]["key"], row.task_id)
+    # P258 / D858 step 2c: every plan item becomes a task when the plan is adopted, each with
+    # its own schedule; a later stage's task waits for its gate to start (rules.stage_gate),
+    # instead of being created only after the gate. Predecessors come first, so their task
+    # ids exist when a successor's schedule names them.
+    pending = {task.key: task for task in tasks if task.key not in existing}
+    eligible = []
+    while pending:
+        ready = sorted(
+            key
+            for key, task in pending.items()
+            if all(pred not in pending for pred in task.forecast.get("depends_on", ()))
+        ) or sorted(pending)
+        eligible.extend(pending.pop(key) for key in ready)
     batch = s.info["npi_activation_definitions"]
     from pdos_next.agent.domain_bindings.intake_candidates import _event_id as intake_event_id
     from pdos_next.agent.session.models import AgentEvent
@@ -279,9 +308,11 @@ def _instantiate_eligible_tasks(
                         if task.forecast.get("latest_finish")
                         else {}
                     ),
+                    "schedule": _schedule(task, checked, task_of_key),
                 },
             ),
         )
+        task_of_key[task.key] = UUID(created["result"]["task_id"])
         role_key = task.forecast.get("role")
         if people is not None:
             candidates = people.get(role_key, ()) if role_key else ()
@@ -415,3 +446,18 @@ def unlock_stage_tasks(
             s.info.pop(key, None)
         else:
             s.info[key] = previous
+
+
+def stage_closed(s, ctx, project, stage_key):
+    """P258 / D858 step 2c: the stage a task belongs to has not been reached yet.
+
+    Only a stage-gated plan holds tasks back; its later stages open when their gate passes."""
+    if not stage_key or project.current_plan_id is None:
+        return False
+    plan = s.get(PlanRevision, project.current_plan_id)
+    proposal = s.get(PlanProposal, plan.proposal_id) if plan else None
+    checked = ((proposal.input_snapshot if proposal else {}).get("npi") or {}).get("checked")
+    if not checked:
+        return False
+    allowed = _allowed_stages(checked, state(events(s, ctx, project.id))["position"])
+    return allowed is not None and stage_key not in allowed

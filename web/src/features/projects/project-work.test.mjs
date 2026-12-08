@@ -130,6 +130,16 @@ test("P258 / D858: a plan row reads as a task waiting to start and is assigned i
   assert.equal(field("任务标题").props.value, "结构评审"); assert.equal(field("截止日期").props.value, "2030-05-20"); assert.equal(field("任务执行人").props.value, scope.principalId);
   assert.match(env.html(), /创建后直接进入分派确认/); assert.ok(env.calls.every(call => call.body === undefined));
 });
+test("P258 / D858: a new task carries its own schedule — predecessors and a duration with its basis, in minutes", async t => {
+  const env = environment(t); await ready(env); await click(env, "新建任务");
+  await fill(env, "任务标题", "样机组装"); await fill(env, "任务目标", "完成首台样机组装");
+  const outcome = nodes(env.tree(), node => node.type === "input" && node.props["aria-label"] === "成果 1 说明")[0]; outcome.props.onChange({ target: { value: "组装记录" } }); await env.flush();
+  assert.match(env.html(), /排期（可选）/);
+  await check(env, "合成报告任务"); await fill(env, "最短工期", "8"); await fill(env, "最长工期", "16"); await fill(env, "工期估计依据", "上一代样机同类工作用时");
+  await click(env, "创建任务");
+  const call = env.pending("/inputs"); assert.equal(call.body.operation, "work.task.create");
+  assert.deepEqual(call.body.payload.schedule, { depends_on: [id(6)], duration_min_minutes: 480, duration_max_minutes: 960, estimate_source: "上一代样机同类工作用时" });
+});
 test("D812: the weekly update is drafted from recorded facts on request, and never overwrites typed text unasked", async t => {
   const env = environment(t); await ready(env); await click(env, "写周报");
   assert.match(env.html(), /按当前事实起草/); assert.match(env.html(), /不经过模型/);
@@ -342,7 +352,7 @@ test("the task detail steps through the list as shown and feeds its records to t
   assert.match(env.html(), /data-sheet="任务详情"/); assert.match(env.html(), /1 \/ 2/);
   const thread = component(env, "ObjectComments")[0]; assert.equal(thread.props.subjectId, id(81)); assert.ok(thread.props.events.some(event => event.id.startsWith("history:")));
   assert.match(env.html(), /<dt>截止<\/dt><dd><span[^>]*>未设/);
-  assert.match(env.html(), /projectView=plan/);
+  assert.match(env.html(), /projectView=tasks&amp;panel=plan/);
   nodes(env.tree(), node => node.props?.["aria-label"] === "下一项")[0].props.onClick(); await env.flush();
   assert.equal(component(env, "ObjectComments")[0].props.subjectId, id(6)); assert.match(env.html(), /2 \/ 2/); assert.equal(nodes(env.tree(), node => node.props?.["aria-label"] === "下一项")[0].props.disabled, true);
   assert.ok(env.calls.every(call => call.body === undefined));

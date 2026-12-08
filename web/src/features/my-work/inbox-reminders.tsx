@@ -35,7 +35,7 @@ export function reminderWhen(row: Reminder) {
 
 export function reminderHref(row: Reminder) {
   const external = row.kind === "external_check";
-  let href = projectWorkspaceHref(row.category_id, row.product_id, row.project_id, external ? "plan" : "tasks", external ? "commitments" : undefined);
+  let href = projectWorkspaceHref(row.category_id, row.product_id, row.project_id, "tasks", external ? "waits" : undefined);
   if (row.task_id) href += "&task=" + encodeURIComponent(row.task_id);
   else if (external) href += "&wait=" + encodeURIComponent(row.id);
   else href += "&openItem=" + encodeURIComponent(row.id);

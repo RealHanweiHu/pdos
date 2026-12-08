@@ -5,6 +5,10 @@ from uuid import UUID, uuid4
 
 import pytest
 from g0_fixture import create_g0_project
+from sqlalchemy import func, select, update
+from sqlalchemy.exc import DBAPIError
+from sqlalchemy.orm import Session
+
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Artifact, Audit, Confirmation, Grant, Outbox, Receipt, now
 from pdos_next.domain.projects.models import (
@@ -17,9 +21,6 @@ from pdos_next.domain.projects.models import (
     TaskDependency,
 )
 from pdos_next.errors import DomainError
-from sqlalchemy import func, select, update
-from sqlalchemy.exc import DBAPIError
-from sqlalchemy.orm import Session
 
 
 def cmd(setup, operation, payload, source=None):
@@ -540,3 +541,50 @@ def test_direct_project_read_does_not_fall_back_or_write_after_scope_change(setu
     with Session(setup.admin) as session:
         after = [session.scalar(select(func.count()).select_from(model)) for model in models]
         assert after == before
+
+
+def test_adopting_a_plan_makes_each_item_a_task_with_its_schedule(
+    setup, definition, project, proposal
+):
+    """P258 / D858 step 2c: no separate 'build the execution task' step after adoption."""
+    accepted(setup, application(setup, definition, project, proposal))
+    work = setup.client.get(
+        f"/v1/categories/{setup.category}/products/{setup.product}/project-work",
+        params={"project_id": project},
+        headers=setup.headers,
+    )
+    assert work.status_code == 200, work.text
+    tasks = {task["title"]: task for task in work.json()["tasks"]}
+    assert set(tasks) == {"Engineering verification", "NPI preparation"}
+    eng, npi = tasks["Engineering verification"], tasks["NPI preparation"]
+    assert eng["state"] == npi["state"] == "proposed" and eng["plan_task"] and npi["plan_task"]
+    assert eng["schedule"] == {
+        "discipline": "engineering",
+        "duration_min_minutes": 60,
+        "duration_max_minutes": 120,
+        "estimate_source": "Synthetic owner estimate for trial",
+    }
+    assert npi["schedule"] == {"discipline": "npi", "depends_on": [eng["id"]]}
+    # A known planned finish is the task's due date; an unknown one is not guessed.
+    assert eng["due_at"] and npi["due_at"] is None
+    assert eng["time_basis"]["schedule_source"] == "task"
+    # One plan item is one task: a second task for the same item is refused.
+    again = post(
+        setup,
+        cmd(
+            setup,
+            "work.task.create",
+            {
+                "project_id": project,
+                "sources": [],
+                "reason": "重复建任务",
+                "plan_task": eng["plan_task"],
+                "title": "Engineering verification",
+                "goal": "重复",
+                "outcomes": [{"key": "deliverable", "text": "重复", "required": True}],
+            },
+            definition[0],
+        ),
+    )
+    assert again.status_code == 409, again.text
+    assert "已经有任务" in again.text

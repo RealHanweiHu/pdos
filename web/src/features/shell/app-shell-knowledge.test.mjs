@@ -204,7 +204,8 @@ test("project timeline opens the formal plan tab and ordinary project navigation
   const env = environment(t, "?area=projects"); await env.flush();
   env.nodes("ProjectList")[0].props.onOpenPlan(id(1), id(30)); await env.flush();
   assert.equal(env.location().projectId, id(30));
-  assert.equal(env.nodes("ProjectCockpit")[0].props.initialView, "plan");
+  // P258 / D858: the plan is part of 任务; the old 计划 link opens it there.
+  assert.equal(env.nodes("ProjectCockpit")[0].props.initialView, "tasks");
   env.nodes("ProjectCockpit")[0].props.onOpenOverview(); await env.flush();
   env.nodes("ProjectList")[0].props.onOpenProject(id(1), id(30)); await env.flush();
   assert.equal(env.nodes("ProjectCockpit")[0].props.initialView, "now");

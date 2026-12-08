@@ -9,6 +9,7 @@ from datetime import timedelta
 from uuid import UUID, uuid4
 
 import pytest
+from plan_task_fixture import adopted_tasks
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
@@ -19,7 +20,7 @@ from pdos_next.domain.projects.forecast_refresh.models import (
     WorkForecastRefresh,
 )
 from pdos_next.domain.projects.models import PlanRevision, Project, ProjectProductLink, ProjectTask
-from pdos_next.domain.projects.work.constants import ACCEPT, ASSIGN, CREATE, START
+from pdos_next.domain.projects.work.constants import ACCEPT, ASSIGN, START
 from projects.test_project_first_plan import accepted, application, cmd, proposal_command
 from projects.work_pg import test_workflow as flow
 from projects.work_pg.test_workflow import original_security_work  # noqa: F401
@@ -142,20 +143,10 @@ def test_started_task_changes_the_input_and_stays_unknown_without_remaining(work
                 ProjectTask.plan_id == UUID(applied["subject_id"]), ProjectTask.key == "eng"
             )
         )
-        plan_revision = session.get(PlanRevision, UUID(applied["subject_id"])).revision
         eng_id = str(eng.id)
-    _, created = flow.execute(
-        work,
-        CREATE,
-        flow.payload(
-            work,
-            title="Synthetic engineering verification work",
-            goal="Deliver the planned engineering verification",
-            outcomes=[{"key": "report", "text": "Verification report", "required": True}],
-            plan_task={"id": eng_id, "revision": plan_revision},
-        ),
-    )
-    work.task_id = UUID(created["result"]["task_id"])
+        # P258 / D858 step 2c: adopting the plan made the item a task.
+        made = adopted_tasks(session, work.project_id, [eng_id])
+    work.task_id = UUID(made[eng_id]["result"]["task_id"])
     initial = flow.task(work, "proposed")
     flow.execute(
         work,

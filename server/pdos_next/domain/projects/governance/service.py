@@ -510,10 +510,17 @@ def view(s, ctx, pid, project_id, *, summary_only=False):
     result["review_current"] = valid_review
     plan = s.get(PlanRevision, project.current_plan_id) if project.current_plan_id else None
     task_key = binding.get("task_key")
-    planned = (
+    # P258 / D858 step 2d: the milestone's dates are those of the task its plan item became,
+    # computed from the tasks; the plan forecast stays only for items that have no task.
+    task_dates = {}
+    if task_key:
+        from pdos_next.domain.projects.work.forecast import dates_by_plan_key
+
+        task_dates = dates_by_plan_key(s, ctx, project).get(task_key) or {}
+    planned = task_dates.get("forecast") or (
         next((t for t in plan.forecast["tasks"] if t["key"] == task_key), None) if plan else None
     )
-    baseline_task = next(
+    baseline_task = ((body["baseline"] or {}).get("task_dates") or {}).get(task_key) or next(
         (
             t
             for t in (body["baseline"] or {}).get("forecast", {}).get("tasks", [])
@@ -749,6 +756,13 @@ def validate(s, ctx, command, product, payload):
         )
         review["plan"] = payload.plan.model_dump(mode="json")
         review["forecast"] = plan.forecast
+        # P258 / D858 step 2d: the baseline also fixes each task's planned dates as they are
+        # now, keyed by the plan item the milestones bind to.
+        from pdos_next.domain.projects.work.forecast import dates_by_plan_key
+
+        review["task_dates"] = {
+            key: value["planned"] for key, value in dates_by_plan_key(s, ctx, project).items()
+        }
         review["previous_baseline"] = body["baseline"]
     elif isinstance(payload, MilestonePayload):
         stage = next((v for v in body["stages"] if v["id"] == str(payload.stage_id)), None)
@@ -911,6 +925,7 @@ def apply_validated(s, ctx, command, product, payload, value):
             "revision": revision,
             "plan": review["plan"],
             "forecast": review["forecast"],
+            **({"task_dates": review["task_dates"]} if review.get("task_dates") else {}),
             **(
                 {"definition_publication": review["definition_publication"]}
                 if "definition_publication" in review

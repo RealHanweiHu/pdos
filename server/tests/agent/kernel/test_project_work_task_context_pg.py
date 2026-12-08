@@ -18,6 +18,7 @@ from originals.test_original_security import preview as original_preview
 from originals.test_original_security import scan as original_scan
 from originals.test_original_security import scan_result as original_scan_result
 from originals.test_original_security import withdraw_command
+from plan_task_fixture import adopted_tasks
 from projects.test_project_first_plan import accepted, cmd, post
 from sqlalchemy import event, select, update
 from sqlalchemy.exc import DBAPIError
@@ -81,8 +82,10 @@ def tasks(project_work):
         ))}
         refs = {key: {"id": str(row.id), "revision": applied["subject_revision"]}
                 for key, row in actual.items()}
-    work.pressure_id, _ = create_task(work, "接头耐压复验", plan=refs["pressure"])
-    work.humidity_id, _ = create_task(work, "密封圈湿热复验", plan=refs["humidity"])
+        # P258 / D858 step 2c: adopting the plan made each item a task.
+        made = adopted_tasks(session, work.project_id, [ref["id"] for ref in refs.values()])
+    work.pressure_id = UUID(made[refs["pressure"]["id"]]["result"]["task_id"])
+    work.humidity_id = UUID(made[refs["humidity"]["id"]]["result"]["task_id"])
     work.task_id = work.pressure_id
     flow.execute(work, flow.ASSIGN, flow.payload(
         work, task=flow.task(work, "proposed"), assignee_id=str(setup.peer),

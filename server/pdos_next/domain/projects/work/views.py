@@ -82,6 +82,7 @@ def task_view(row, history):
         ],
         "sources": row.sources,
         "due_at": snapshot.due_at.isoformat() if snapshot.due_at else None,
+        "schedule": snapshot.schedule.model_dump(mode="json") if snapshot.schedule else None,
         "actual_start": _time(snapshot.actual_start),
         "submission": None
         if snapshot.submission is None
@@ -327,6 +328,25 @@ def workspace(s, ctx, pid, project_id):
         history_by_task.setdefault(row.task_id, []).append(row)
 
     current_rows = [version_by_id.get(pointer.version_id) for pointer in pointers]
+    # P258 / D858 step 2b: dates come from the tasks themselves (own schedule, else the plan
+    # item an older task was created from), computed by the deterministic engine on read.
+    from .forecast import project_forecast
+
+    task_forecast = project_forecast(s, ctx, project, [row for row in current_rows if row])
+    for key, value in task_forecast["tasks"].items():
+        basis = dict(times.get(str(key)) or {})
+        basis.update(
+            planned_start=value["planned_start"],
+            planned_finish=value["planned_finish"],
+            forecast_finish=value["forecast"]["finish"]["latest"],
+            forecast_at=None,
+            forecast_id=None,
+            schedule_source=value["source"],
+            critical=value["forecast"]["critical"],
+        )
+        basis.setdefault("baseline_finish", None)
+        basis.setdefault("calendar", None)
+        times[str(key)] = basis
     update_rows = list(
         s.scalars(
             select(ProjectStatusUpdate)
@@ -421,6 +441,10 @@ def workspace(s, ctx, pid, project_id):
         "task_roles": task_roles,
         "tasks": tasks,
         "g0_open_items": native_items,
+        "schedule": {
+            key: task_forecast.get(key)
+            for key in ("status", "start", "calendar", "plan", "project_finish", "critical_path")
+        },
         "updates": updates,
         "change_requests": change_workspace(s, ctx, project),
         "as_of": now().isoformat(),

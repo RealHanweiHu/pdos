@@ -73,6 +73,7 @@ def transition(
             npi_template=payload.npi_template,
             g0_open_item=payload.g0_open_item,
             due_at=payload.due_at,
+            schedule=payload.schedule,
         )
     current = TaskSnapshot.model_validate(current)
     require(
@@ -142,7 +143,7 @@ def transition(
             data.update(
                 {
                     key: getattr(payload, key)
-                    for key in ("title", "goal", "outcomes", "due_at")
+                    for key in ("title", "goal", "outcomes", "due_at", "schedule")
                     if getattr(payload, key) is not None
                 }
             )
@@ -151,7 +152,7 @@ def transition(
                 or any(
                     getattr(payload, key) is not None
                     and getattr(payload, key) != getattr(current, key)
-                    for key in ("title", "goal", "outcomes", "due_at")
+                    for key in ("title", "goal", "outcomes", "due_at", "schedule")
                 ),
                 "本次没有任务内容变化。",
                 "VALIDATION_FAILED",

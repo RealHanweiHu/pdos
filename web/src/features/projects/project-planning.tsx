@@ -288,7 +288,7 @@ function ProjectPanel({ compact = false, product, categoryId, projectId = "", pr
   const generation = npi?.generation, candidate = generation?.candidate;
   const firstPlanPending = !!npi?.framework && !projects[0]?.plan;
   const standardPlan = npi?.standard_plan ?? null;
-  const modeLabel = (npi?.activation_mode ?? standardPlan?.activation_mode) === "stage_gated" ? " · 按门禁逐级解锁" : "";
+  const modeLabel = (npi?.activation_mode ?? standardPlan?.activation_mode) === "stage_gated" ? " · 按门禁逐级开工" : "";
   const frameworkLabel = npi?.framework ? `${npi.framework.project_type === "derivative" ? "派生" : "新品"}框架 · ${npi.path === "light" ? "轻量路径" : "完整路径"}${modeLabel}` : "";
   const editBlocked = Boolean(npi?.framework && !draft.npiBasis && !standardPlan);
   const stateParts: ReactNode[] = projectId
@@ -339,7 +339,7 @@ function ProjectPanel({ compact = false, product, categoryId, projectId = "", pr
       </div>}
     </div>}
     {firstPlanPending && <div className={styles.notice} data-tone={candidate || standardPlan ? "primary" : undefined} aria-label="小Pai 起草计划">
-      <p>{generationText}{generationReason && <small>{generationReason}</small>}{standardPlan && <small>也可以直接采用品类标准计划（{standardPlan.tasks.length} 项任务{standardPlan.activation_mode === "stage_gated" ? "，过门禁后逐级解锁" : ""}）。</small>}</p>
+      <p>{generationText}{generationReason && <small>{generationReason}</small>}{standardPlan && <small>也可以直接采用品类标准计划（{standardPlan.tasks.length} 项任务{standardPlan.activation_mode === "stage_gated" ? "，后续阶段过门禁后才能开始" : ""}）。</small>}</p>
       <div className={styles.noticeActions}>
         {(candidate || standardPlan) && <label>成果接收人<select value={executionRecipient} disabled={!editable} onChange={event => setExecutionRecipient(event.target.value)}><option value="">暂不分派</option>{npi?.execution_recipients?.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}</select></label>}
         {candidate && <Button size="sm" disabled={!editable} onClick={event => {
@@ -413,7 +413,7 @@ function ProjectPanel({ compact = false, product, categoryId, projectId = "", pr
         <div className="space-y-2 text-sm"><p className="break-words font-medium">{preview.review.name}</p>{preview.review.definition && <p className="subtle break-words">产品定义：{preview.review.definition.title} · {preview.review.definition.status === "published" ? "已冻结" : "未冻结"}</p>}{preview.review.purpose && <div><p className="subtle">用途</p><p className="whitespace-pre-wrap break-words">{preview.review.purpose}</p></div>}{preview.review.scope && <div><p className="subtle">研发范围</p><p className="whitespace-pre-wrap break-words">{preview.review.scope}</p></div>}{preview.review.visibility && <p>可见范围：{preview.review.visibility === "private" ? "仅本人" : preview.review.visibility === "audience" ? "指定评审人" : "品类授权成员"}。负责人为当前本人。</p>}{preview.review.execution_recipient && <p>成果接收人 · {preview.review.execution_recipient.name}。角色明确的任务会同时分派，等成员本人承接。</p>}{preview.review.reason && <div><p className="subtle">计划说明</p><p className="whitespace-pre-wrap break-words">{preview.review.reason}</p></div>}</div>
         {preview.review.framework_upgrade && <div className="space-y-1 text-sm"><p className="font-medium">框架升级</p><ul className="subtle list-inside list-disc">{preview.review.framework_upgrade.differences.map(change => <li key={`${change.section}:${change.key}`}>{change.before ? change.after ? "修改" : "移除" : "新增"}{change.after?.redline ? "红线" : ""} · {frameworkDiffLabel(change)}</li>)}</ul></div>}
         {preview.review.input_snapshot && <CalendarSnapshot value={preview.review.input_snapshot} basis={preview.review.forecast?.calendar_basis}/>}{preview.review.resources && <ResourceResults value={preview.review.resources}/>} {preview.review.forecast && <><Forecast value={preview.review.forecast}/><details className="text-xs text-muted-foreground"><summary>时间口径</summary><TimelineFacts/></details></>}
-        <footer className="sticky bottom-0 -mx-6 flex flex-wrap items-center justify-end gap-2 border-t border-border bg-[var(--surface)] px-6 py-4"><p className="subtle mr-auto">{preview.review.activate_work ? "确认后会采用这份计划，并为其中的任务建立草稿。" : "确认后会采用这份计划。"}</p><Button disabled={busy || !!pending} variant="outline" onClick={closePreview}>返回编辑</Button><Button disabled={busy || !!pending} onClick={() => void run({ stage: "execute", command: preview.command })}>确认采用</Button></footer>
+        <footer className="sticky bottom-0 -mx-6 flex flex-wrap items-center justify-end gap-2 border-t border-border bg-[var(--surface)] px-6 py-4"><p className="subtle mr-auto">确认后会采用这份计划，计划里的每一项都会成为任务。</p><Button disabled={busy || !!pending} variant="outline" onClick={closePreview}>返回编辑</Button><Button disabled={busy || !!pending} onClick={() => void run({ stage: "execute", command: preview.command })}>确认采用</Button></footer>
       </div>}
     </dialog>
   </section>;

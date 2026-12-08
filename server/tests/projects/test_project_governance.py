@@ -185,9 +185,11 @@ def test_baseline_binding_and_directory_share_facts(setup, definition, project):
     )
     current = get(setup, project)
     assert current["gate"]["state"] == "READY"
+    # P258 / D858 step 2d: the forecast counts from today, so a plan that started in the past
+    # and has not been worked on is no earlier than its baseline.
     assert (
-        current["timeline"]["baseline"]["latest_finish"]
-        == current["timeline"]["forecast"]["latest_finish"]
+        current["timeline"]["forecast"]["latest_finish"]
+        >= current["timeline"]["baseline"]["latest_finish"]
     )
     personal = setup.client.get(f"/v1/personal/projects/{project}", headers=setup.headers)
     assert personal.status_code == 200, personal.text
@@ -267,3 +269,89 @@ def test_governance_ledger_is_immutable_and_agent_has_no_write(setup, definition
             category_id=setup.category,
         ) as s:
             s.execute(update(GovernanceEvent).values(body={"position": 99}))
+
+
+def test_milestone_dates_come_from_the_task_and_the_baseline_keeps_them(
+    setup, definition, project
+):
+    """P258 / D858 step 2d: the timeline reads the task its plan item became."""
+    from datetime import datetime
+
+    from projects.test_project_first_plan import proposal_command
+
+    proposed = proposal_command(setup, definition, project)
+    for task in proposed["payload"]["schedule"]["tasks"]:
+        task.update(
+            duration_min_minutes=60,
+            duration_max_minutes=120,
+            estimate_source="Synthetic bounded estimate",
+        )
+    candidate = post(setup, proposed)
+    assert candidate.status_code == 200, candidate.text
+    plan, _ = accepted(
+        setup,
+        cmd(
+            setup,
+            "work.plan.apply",
+            {
+                "project_id": project,
+                "proposal_id": candidate.json()["subject_id"],
+                "expected_project_revision": 1,
+            },
+            definition[0],
+        ),
+    )
+
+    def change(op, rev, **fields):
+        value = command(setup, definition, project, op, rev, **fields)
+        value["payload"]["expected_project_revision"] = 2
+        return value
+
+    accepted(setup, change("work.stage.adopt", 0, template="small-change@1"))
+    current = get(setup, project)
+    stage_id = current["current_stage"]["id"]
+    accepted(setup, change("work.stage.milestone.bind", 1, stage_id=stage_id, task_key="eng"))
+    accepted(
+        setup, change("work.baseline.approve", 2, plan={"id": plan["subject_id"], "revision": 1})
+    )
+    current = get(setup, project)
+    timeline = current["timeline"]
+    work = setup.client.get(
+        f"/v1/categories/{setup.category}/products/{setup.product}/project-work",
+        params={"project_id": project},
+        headers=setup.headers,
+    ).json()
+    eng = next(task for task in work["tasks"] if task["title"] == "Engineering verification")
+    assert timeline["forecast"]["task_id"] == timeline["baseline"]["task_id"] == eng["id"]
+    # The baseline fixes the task's planned dates; the forecast counts from today.
+    planned = datetime.fromisoformat(eng["time_basis"]["planned_finish"])
+    assert datetime.fromisoformat(timeline["baseline"]["latest_finish"]) == planned
+    assert datetime.fromisoformat(timeline["forecast"]["latest_finish"]) >= planned
+
+    # The task's own schedule grows: the milestone forecast moves, the baseline stays.
+    accepted(
+        setup,
+        cmd(
+            setup,
+            "work.task.revise",
+            {
+                "project_id": project,
+                "sources": [],
+                "reason": "工程验证延长",
+                "task": {"id": eng["id"], "revision": eng["revision"]},
+                "action": "edit",
+                "schedule": {
+                    "discipline": "engineering",
+                    "duration_min_minutes": 600,
+                    "duration_max_minutes": 1200,
+                    "estimate_source": "Synthetic longer estimate",
+                },
+            },
+            definition[0],
+        ),
+    )
+    moved = get(setup, project)["timeline"]
+    assert moved["baseline"] == timeline["baseline"]
+    assert datetime.fromisoformat(moved["forecast"]["latest_finish"]) > datetime.fromisoformat(
+        timeline["forecast"]["latest_finish"]
+    )

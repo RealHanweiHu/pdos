@@ -116,7 +116,8 @@ def test_issues_and_risks_share_one_list_and_counts_follow_it(work):
     # The person the G0 decision named may follow the risk up without being a member;
     # someone who is neither may not.
     post({"kind": "close", "issue_id": risk["id"], "resolution": "无关"}, 403, outsider)
-    post({"kind": "close", "issue_id": risk["id"], "resolution": "已确认供应商备料"}, 201, performer)
+    closing = {"kind": "close", "issue_id": risk["id"], "resolution": "已确认供应商备料"}
+    post(closing, 201, performer)
     assert listing()[risk["id"]]["status"] == "closed"
     assert cockpit_row()["risk_count"] == len(g0_risks)
     assert f"project_risk:{risk['id']}" not in decide_queue(performer)

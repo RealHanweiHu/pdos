@@ -206,7 +206,7 @@ function Row({ row, principalId, onOpenProject }: { row: CockpitRow; principalId
       </dl>
       {times.baseline || times.forecast || times.actual ?
       <details><summary>节点日期明细</summary><dl className={s.times}><div><dt>基线</dt><dd>{dateText(times.baseline)}</dd></div><div><dt>预测</dt><dd>{dateText(times.forecast)}</dd></div><div><dt>实际</dt><dd>{dateText(times.actual)}</dd></div></dl></details>
-        : <a className={s.chip} href={projectWorkspaceHref(row.project.category.id, row.project.product.id, row.project.id, "plan")}>查看项目计划</a>}
+        : <a className={s.chip} href={projectWorkspaceHref(row.project.category.id, row.project.product.id, row.project.id, "tasks", "plan")}>查看项目计划</a>}
 
     </div>
     <details className={s.exit}>

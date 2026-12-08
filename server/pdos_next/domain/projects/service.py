@@ -315,26 +315,31 @@ def preview_view(s, ctx, command, product, payload):
         "reason": proposal.reason,
         "forecast": proposal.forecast,
         "effect": (
+            # P258 / D858 step 2c: adopting a plan makes each plan item a task.
             (
-                "创建当前阶段执行任务草稿（后续阶段随门禁批准逐级解锁），按所示框架采用阶段路径；"
+                "为计划里的每一项建立任务，带排期和计划完成日作截止日期"
+                "（后续阶段的任务在本阶段门禁通过后才能开始），按所示框架采用阶段路径；"
                 if activate_work
                 and ((proposal.input_snapshot.get("npi") or {}).get("checked") or {}).get(
                     "activation_mode"
                 )
                 == "stage_gated"
-                else "创建尚未接续的执行任务草稿，按所示框架采用阶段路径；"
+                else "为计划里的每一项建立任务，带排期和计划完成日作截止日期，"
+                "按所示框架采用阶段路径；"
                 if activate_work
+                else "为计划里新增的每一项建立任务，带排期和计划完成日作截止日期；"
+                if "npi" not in proposal.input_snapshot
                 else ""
             )
             + (
-                "按当前无歧义角色分派新建任务，等待受派人承接；"
+                "按当前无歧义角色分派新建任务，等待受派人开始；"
                 if recipient_id and activate_work
                 else "固定所示成果接收人，供后续分派核对；"
                 if recipient_id
                 else ""
             )
-            + "生成新的计划版本与工作包、任务及依赖；"
-            "保留历史计划、已执行任务、基线、承诺与实绩，"
+            + "生成新的计划版本；"
+            "保留历史计划、已有任务、基线与实绩，"
             "不改动实际预约。"
         ),
     }
@@ -683,6 +688,155 @@ def finalize_receipt(s, ctx, command, product, payload, subject, receipt):
         from .npi.execution import activate
 
         activate(s, ctx, command, product, subject, proposal, adoption=adoption, new_plan=True)
+    elif "npi" not in proposal.input_snapshot and not ctx.agent_run_id:
+        _plan_items_as_tasks(s, ctx, command, product, subject, proposal)
+    if not ctx.agent_run_id:
+        _customer_sample_signoff(s, ctx, product, subject, proposal)
+
+
+SIGNOFF_TITLE = "客户确认样（签样）"
+
+
+def _customer_sample_signoff(s, ctx, product, plan, proposal):
+    """D811 B4: a project born from a customer request carries a customer sign-off node.
+
+    Decided by the project's origin (the approved 立项书 was a customer request), not by an
+    NPI applicability condition: those read the definition, and an unanswered one counts as
+    applicable, which would add the node to every project. Created once, on the first plan
+    adoption; its identity is derived from the project, so later adoptions find it."""
+    from uuid import uuid5
+
+    from pdos_next.core.contracts import Command
+    from pdos_next.core.service import execute
+    from pdos_next.domain.projects.work.models import WorkTaskVersion
+
+    project = s.get(Project, plan.project_id)
+    if project is None or project.trigger_type != "customer_request":
+        return
+    identity = uuid5(project.id, "customer-sample-signoff")
+    if s.scalar(
+        select(WorkTaskVersion.id).where(
+            WorkTaskVersion.tenant_id == ctx.tenant_id, WorkTaskVersion.command_id == identity
+        )
+    ):
+        return
+    execute(
+        s,
+        ctx,
+        Command(
+            command_id=identity,
+            idempotency_key=str(identity),
+            operation="work.task.create",
+            category_id=ctx.category_id,
+            product_id=product.id,
+            expected_revision=product.revision,
+            source_read_set=[],
+            payload={
+                "project_id": str(project.id),
+                "plan_task": None,
+                "title": SIGNOFF_TITLE,
+                "goal": "请客户确认样品并签样，留存签样记录。",
+                "outcomes": [{"key": "signed_sample", "text": "客户签样记录", "required": True}],
+                "reason": "客户需求立项的项目带客户确认样节点",
+                "sources": [],
+                "schedule": {"discipline": "customer"},
+            },
+        ),
+    )
+
+
+def _plan_items_as_tasks(s, ctx, parent, product, plan, proposal):
+    """P258 / D858 step 2c: adopting a plan makes every new plan item a task.
+
+    Each carries the item's place in the plan as its own schedule (predecessors as task ids,
+    created first) and the item's planned finish as its due date. Items already done as a task
+    in an earlier plan revision (same key) keep that task."""
+    from uuid import UUID, uuid5
+
+    from pdos_next.core.contracts import Command
+    from pdos_next.core.service import execute
+    from pdos_next.domain.projects.work.owner import current_task_query
+
+    project = s.get(Project, plan.project_id)
+    items = {
+        row.key: row
+        for row in s.scalars(
+            select(ProjectTask).where(
+                ProjectTask.tenant_id == ctx.tenant_id,
+                ProjectTask.project_id == project.id,
+                ProjectTask.plan_id == plan.id,
+            )
+        )
+    }
+    keys_by_item = dict(
+        s.execute(
+            select(ProjectTask.id, ProjectTask.key).where(
+                ProjectTask.tenant_id == ctx.tenant_id, ProjectTask.project_id == project.id
+            )
+        ).all()
+    )
+    task_of_key = {}
+    for row in s.scalars(current_task_query(ctx.tenant_id, project.id)):
+        ref = (row.body or {}).get("plan_task")
+        if row.state != "cancelled" and ref and UUID(ref["id"]) in keys_by_item:
+            task_of_key.setdefault(keys_by_item[UUID(ref["id"])], row.task_id)
+    pending = {key: item for key, item in items.items() if key not in task_of_key}
+    while pending:
+        ready = sorted(
+            key
+            for key, item in pending.items()
+            if all(pred not in pending for pred in item.forecast.get("depends_on", ()))
+        ) or sorted(pending)
+        for key in ready:
+            item = pending.pop(key)
+            forecast = item.forecast
+            goal = forecast.get("deliverable") or item.title
+            schedule = {
+                "discipline": forecast.get("discipline"),
+                "depends_on": [
+                    str(task_of_key[pred])
+                    for pred in forecast.get("depends_on", ())
+                    if pred in task_of_key
+                ],
+                "duration_min_minutes": forecast.get("duration_min_minutes"),
+                "duration_max_minutes": forecast.get("duration_max_minutes"),
+                "estimate_source": forecast.get("estimate_source"),
+                "not_before": forecast.get("not_before"),
+            }
+            identity = uuid5(parent.command_id, "plan-item-task:" + key)
+            created = execute(
+                s,
+                ctx,
+                Command(
+                    command_id=identity,
+                    idempotency_key=str(identity),
+                    operation="work.task.create",
+                    category_id=ctx.category_id,
+                    product_id=product.id,
+                    expected_revision=product.revision,
+                    source_read_set=[],
+                    payload={
+                        "project_id": str(project.id),
+                        "plan_task": {"id": str(item.id), "revision": plan.revision},
+                        "title": item.title,
+                        "goal": goal,
+                        "outcomes": [{"key": "deliverable", "text": goal, "required": True}],
+                        "reason": proposal.reason,
+                        "sources": [],
+                        **(
+                            {"due_at": forecast["latest_finish"]}
+                            if forecast.get("latest_finish")
+                            else {}
+                        ),
+                        "schedule": {
+                            name: value
+                            for name, value in schedule.items()
+                            if value not in (None, [], "")
+                        },
+                    },
+                ),
+            )
+            task_of_key[key] = UUID(created["result"]["task_id"])
 
 
 def list_projects(s, ctx, product_id, *, project_id=None):

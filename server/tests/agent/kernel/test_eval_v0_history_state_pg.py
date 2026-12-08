@@ -13,6 +13,7 @@ from uuid import UUID
 
 import pytest
 from g0_fixture import create_g0_project
+from plan_task_fixture import adopted_tasks
 
 from pdos_next.agent.session.work_state import STATE_TOKENS
 from pdos_next.core.database import tenant_session
@@ -120,11 +121,12 @@ def ctx04(setup, case, focus):
             case["turns"][1]["content"].encode()).hexdigest()})
     plan = native_plan(work)
     task_ids, receipts, latest_receipts = [], [], {}
-    for key, title in TITLES.items():
-        _, receipt = flow.execute(work, flow.CREATE, flow.payload(work, title=title,
-            goal="仅登记合成复验待办，不代表已接受承诺。",
-            outcomes=[{"key": "review", "text": "复验记录", "required": True}],
-            plan_task={"id": plan["tasks"][key]["id"], "revision": plan["revision"]}))
+    # P258 / D858 step 2c: adopting the plan made each item a task.
+    with flow.scoped(work) as session:
+        made = adopted_tasks(session, work.project_id,
+                             [plan["tasks"][key]["id"] for key in TITLES])
+    for key in TITLES:
+        receipt = made[plan["tasks"][key]["id"]]
         task_ids.append(receipt["result"]["task_id"])
         receipts.append(receipt["id"])
         latest_receipts[key] = receipt

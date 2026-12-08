@@ -281,7 +281,7 @@ export function NpiFrameworkSettings({ api, categoryId, principalId }: {
     <header className="flex flex-wrap items-center justify-between gap-2">
       <div>
         <h2 className="font-semibold">本品类研发流程模板</h2>
-        <p className="text-xs text-muted-foreground">按品类定义阶段门禁、条件裁剪特征、红线成果与标准任务工期蓝图；立项后按框架自动排出计划，并按门禁逐级解锁。</p>
+        <p className="text-xs text-muted-foreground">按品类定义阶段门禁、条件裁剪特征、红线成果与标准任务工期蓝图；立项后按框架自动排出计划，计划里的每一项都是任务；按门禁推进时，后续阶段的任务过门禁后才能开始。</p>
       </div>
       <Button size="sm" variant="outline" disabled={disabled} onClick={() => { setError(""); setAttempt(v => v + 1); }}>刷新框架</Button>
     </header>
@@ -299,7 +299,7 @@ export function NpiFrameworkSettings({ api, categoryId, principalId }: {
     {reading && <>
       <p className="font-medium">
         {active?.state === "published"
-          ? `当前发布 v${active.revision}${active.framework.activation_mode === "stage_gated" ? " · 按阶段门禁逐级解锁任务" : ""} · ${(active.framework.task_blueprints ?? []).length} 项标准任务蓝图`
+          ? `当前发布 v${active.revision}${active.framework.activation_mode === "stage_gated" ? " · 按阶段门禁逐级开工" : ""} · ${(active.framework.task_blueprints ?? []).length} 项标准任务蓝图`
           : active ? "框架已停用" : "尚未发布框架"}
       </p>
       {active?.state !== "published" && <p className={styles.note} role="status">没有已发布的{kindNames[kind]}框架时，立项批准后的{kindNames[kind]}项目不会固定框架，小Pai 也不会为它生成计划。请先选择下方品类预设并发布一版，再批准立项。</p>}
@@ -376,7 +376,7 @@ export function NpiFrameworkSettings({ api, categoryId, principalId }: {
                       value={doc.activation_mode}
                       onChange={e => updateDoc({ ...doc, activation_mode: e.target.value === "stage_gated" ? "stage_gated" : "all" })}
                     >
-                      <option value="stage_gated">按阶段门禁逐级解锁（首阶段先建策划任务，过门禁自动解锁下一阶段）</option>
+                      <option value="stage_gated">按阶段门禁逐级开工（任务一次建好，后续阶段的任务过门禁后才能开始）</option>
                       <option value="all">计划采用时一次性创建全阶段执行任务</option>
                     </select>
                   </label>
@@ -747,7 +747,7 @@ export function NpiFrameworkSettings({ api, categoryId, principalId }: {
         <div className="mt-3 space-y-2">{reading.items.map(item => <details key={item.id} className="rounded-lg border border-border/70 p-3">
           <summary className="cursor-pointer text-sm font-medium">
             {stateNames[item.state]}
-            {item.framework.activation_mode === "stage_gated" ? " · 按门禁逐级解锁" : ""}
+            {item.framework.activation_mode === "stage_gated" ? " · 按门禁逐级开工" : ""}
             {!!(item.framework.task_blueprints ?? []).length && ` · ${(item.framework.task_blueprints ?? []).length} 项标准任务`}
             <span className="ml-2 text-xs font-normal text-muted-foreground">v{item.revision}</span>
           </summary>

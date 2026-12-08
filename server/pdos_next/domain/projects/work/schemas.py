@@ -89,6 +89,37 @@ class NpiTemplateRef(DTO):
     phase_name: Key
 
 
+class WorkSchedule(DTO):
+    """P258 / D858: a task's own place in the plan (the engine's PlanTask, keyed by task id).
+
+    A discipline label is not an appointment or qualification; dates are computed by the
+    deterministic engine from these inputs, never typed as facts."""
+
+    discipline: Annotated[str, Field(min_length=1, max_length=80)] | None = None
+    depends_on: tuple[UUID, ...] = Field(default=(), max_length=200)
+    duration_min_minutes: int | None = Field(default=None, ge=0, le=525600, strict=True)
+    duration_max_minutes: int | None = Field(default=None, ge=0, le=525600, strict=True)
+    estimate_source: Annotated[str, Field(min_length=1, max_length=2000)] | None = None
+    not_before: DueAt | None = None
+    stage_key: Key | None = None
+    role: Key | None = None
+
+    @model_serializer(mode="wrap")
+    def omit_absent(self, handler):
+        return {key: value for key, value in handler(self).items() if value not in (None, [], ())}
+
+    @model_validator(mode="after")
+    def coherent(self):
+        low, high = self.duration_min_minutes, self.duration_max_minutes
+        if low is not None and high is not None and low > high:
+            raise ValueError("最短工期不能大于最长工期")
+        if (low is not None or high is not None) and not self.estimate_source:
+            raise ValueError("已知工期须注明估计依据，未知工期保留空值")
+        if len(set(self.depends_on)) != len(self.depends_on):
+            raise ValueError("前置任务不能重复")
+        return self
+
+
 class TaskCreatePayload(Payload):
     title: Annotated[str, Field(min_length=1, max_length=200)]
     goal: Text
@@ -97,6 +128,7 @@ class TaskCreatePayload(Payload):
     npi_template: NpiTemplateRef | None = None
     g0_open_item: G0OpenItemRef | None = None
     due_at: DueAt | None = None
+    schedule: WorkSchedule | None = None
 
     @model_serializer(mode="wrap")
     def serialize(self, handler):
@@ -105,6 +137,8 @@ class TaskCreatePayload(Payload):
             value.pop("npi_template", None)
         if self.due_at is None:
             value.pop("due_at", None)
+        if self.schedule is None:
+            value.pop("schedule", None)
         return value
 
     @field_validator("outcomes")
@@ -150,12 +184,15 @@ class TaskRevisePayload(ConfirmedPayload):
     change_request: VersionRef | None = None
     outcome_links: tuple[MergeOutcomeLink, ...] = ()
     due_at: DueAt | None = None
+    schedule: WorkSchedule | None = None
 
     @model_serializer(mode="wrap")
     def omit_absent_links(self, handler):
         value = handler(self)
         if self.due_at is None:
             value.pop("due_at", None)
+        if self.schedule is None:
+            value.pop("schedule", None)
         if not self.merge_from:
             value.pop("merge_from", None)
         if not self.split_into:
@@ -197,17 +234,20 @@ class TaskRevisePayload(ConfirmedPayload):
         ):
             raise ValueError("Only a cancelled source may link to a distinct retained task")
         if self.action == "step_back" and any(
-            value is not None for value in (self.title, self.goal, self.outcomes, self.due_at)
+            value is not None
+            for value in (self.title, self.goal, self.outcomes, self.due_at, self.schedule)
         ):
             raise ValueError("撤回上一步只恢复本人上一步之前的状态，不改任务内容")
         if self.action in {"cancel", "split"} and any(
-            value is not None for value in (self.title, self.goal, self.outcomes, self.due_at)
+            value is not None
+            for value in (self.title, self.goal, self.outcomes, self.due_at, self.schedule)
         ):
             raise ValueError("Cancellation preserves the original task scope")
-        if self.action == "merge" and self.due_at is not None:
-            raise ValueError("合并不改截止日期；合并后再修改任务")
+        if self.action == "merge" and (self.due_at is not None or self.schedule is not None):
+            raise ValueError("合并不改截止日期和排期；合并后再修改任务")
         if self.action == "edit" and all(
-            value is None for value in (self.title, self.goal, self.outcomes, self.due_at)
+            value is None
+            for value in (self.title, self.goal, self.outcomes, self.due_at, self.schedule)
         ):
             raise ValueError("A revision needs an explicit change")
         if self.outcomes is not None and not unique_keys(self.outcomes):
@@ -377,12 +417,16 @@ class TaskSnapshot(DTO):
     merged_outcome_links: tuple[MergeOutcomeLink, ...] = ()
     # P253: absent on tasks that never had one, so their stored bodies are unchanged.
     due_at: DueAt | None = None
+    # P258 / D858: the task's place in the plan; absent on tasks that have none.
+    schedule: WorkSchedule | None = None
 
     @model_serializer(mode="wrap")
     def omit_absent_cancellation(self, handler):
         result = handler(self)
         if self.due_at is None:
             result.pop("due_at", None)
+        if self.schedule is None:
+            result.pop("schedule", None)
         if self.cancellation is None:
             result.pop("cancellation", None)
         if not self.merged_from:
