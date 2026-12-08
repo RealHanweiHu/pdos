@@ -61522,6 +61522,64 @@
         ],
         "title": "ClosePayload"
       },
+      "CockpitFilters": {
+        "properties": {
+          "set": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Set",
+            "default": ""
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Category",
+            "default": ""
+          },
+          "owner": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Owner",
+            "default": ""
+          },
+          "customer": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Customer",
+            "default": ""
+          },
+          "focus": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Focus",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CockpitFilters",
+        "description": "One saved cockpit filter (D405): ids or names the cockpit itself offers; never scope."
+      },
+      "CockpitSavedView": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "view": {
+            "$ref": "#/components/schemas/CockpitFilters"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "view"
+        ],
+        "title": "CockpitSavedView"
+      },
       "Command": {
         "properties": {
           "command_id": {
@@ -65208,6 +65266,14 @@
             "type": "array",
             "maxItems": 500,
             "title": "Archived Proposal Ids"
+          },
+          "cockpit_views": {
+            "items": {
+              "$ref": "#/components/schemas/CockpitSavedView"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Cockpit Views"
           }
         },
         "additionalProperties": false,

@@ -321,3 +321,23 @@ test("empty cockpit renders one sentence instead of empty charts and filter chro
   assert.match(html, /还没有进行中的项目/);
   assert.doesNotMatch(html, /整体状态|健康度分布|本周新立项与最新进展/);
 });
+
+test("D405: saved views are kept in the person's preferences, saved with one retry on a conflict", async () => {
+  const view = { ...lib.emptyView, focus: "health:risk" };
+  assert.equal(lib.cockpitViewsFrom({ preferences: {} }), null);
+  assert.deepEqual(lib.cockpitViewsFrom({ preferences: { cockpit_views: [{ name: "旧", view: { set: "", category: "", owner: "", focus: "" } }] } })[0].view.customer, "");
+  let revision = 3, conflicts = 1;
+  const calls = [];
+  const api = async (path, body) => {
+    calls.push(body ? `POST ${body.expected_revision}` : "GET");
+    if (!body) return { revision, preferences: { role: "quality", cockpit_views: [] } };
+    if (conflicts-- > 0) { revision += 1; throw Object.assign(new Error("conflict"), { status: 409 }); }
+    assert.equal(body.preferences.role, "quality");
+    return { revision: revision + 1, preferences: body.preferences };
+  };
+  const saved = await lib.saveCockpitViews(api, [{ name: "我的风险", view }]);
+  assert.deepEqual(saved.map(item => item.name), ["我的风险"]);
+  assert.deepEqual(calls, ["GET", "POST 3", "GET", "POST 4"]);
+  conflicts = 5;
+  await assert.rejects(lib.saveCockpitViews(api, []), /conflict/);
+});

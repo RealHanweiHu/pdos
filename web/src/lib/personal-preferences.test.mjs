@@ -95,3 +95,16 @@ test("missing session or backend failure remains unavailable and never retries w
     } finally { h.close(); }
   }
 });
+
+test("D405: cockpit views are at most 20 uniquely named filter sets, nothing else", () => {
+  const body = { expected_revision: 0, preferences: values.newPersonalPreferences() };
+  const view = { set: "", category: uuid, owner: "", customer: "合成客户甲", focus: "health:risk" };
+  assert.equal(values.validPreferenceSave({ ...body, preferences: { ...body.preferences, cockpit_views: [{ name: "我的风险", view }] } }), true);
+  for (const cockpit_views of [
+    [{ name: "a", view }, { name: "a", view }], Array.from({ length: 21 }, (_, n) => ({ name: `v${n}`, view })),
+    [{ name: " a ", view }], [{ name: "", view }], [{ name: "a", view: { ...view, owner: "x\ny" } }],
+    [{ name: "a", view: { ...view, scope: uuid } }], [{ name: "a", view, shared: true }], "views",
+  ]) assert.equal(values.validPreferenceSave({ ...body, preferences: { ...body.preferences, cockpit_views } }), false);
+  const { cockpit_views: _views, ...older } = body.preferences;
+  assert.equal(values.validPreferenceSave({ ...body, preferences: older }), false);
+});

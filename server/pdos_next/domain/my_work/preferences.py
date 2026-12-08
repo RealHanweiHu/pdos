@@ -175,7 +175,7 @@ def options(session, ctx, data: NavigationOptions):
 
 # Navigation identities are rechecked separately; interface settings never reach a Run.
 CONTEXT_EXCLUDED = {"favorite_category_ids", "favorite_project_ids", "default_home",
-                    "pending_reminders", "archived_proposal_ids"}
+                    "pending_reminders", "archived_proposal_ids", "cockpit_views"}
 
 
 def context_preferences(session, scope):

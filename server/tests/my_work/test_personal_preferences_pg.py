@@ -238,3 +238,17 @@ def test_actual_interface_settings_save_without_reaching_run_context(setup):
     assert saved.json()["preferences"]["pending_reminders"] is False
     reread = setup.client.get(ROOT, headers=setup.headers).json()
     assert reread["revision"] == 1 and reread["preferences"] == saved.json()["preferences"]
+
+
+def test_actual_cockpit_views_follow_the_person_and_stay_theirs(setup):
+    """D405: saved cockpit views are kept with the person's own preferences."""
+    views = [{"name": "我的风险", "view": {"set": "", "category": str(setup.category),
+                                          "owner": "", "customer": "合成客户甲",
+                                          "focus": "health:risk"}}]
+    saved = post(setup, {"cockpit_views": views})
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["preferences"]["cockpit_views"] == views
+    again = setup.client.get(ROOT, headers=setup.headers).json()
+    assert again["preferences"]["cockpit_views"] == views and again["revision"] == 1
+    other = setup.client.get(ROOT, headers={"Authorization": f"Bearer {setup.tokens[setup.peer]}"})
+    assert other.json()["preferences"]["cockpit_views"] == []

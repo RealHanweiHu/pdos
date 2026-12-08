@@ -205,7 +205,7 @@ export function filterOptions(rows: CockpitRow[]) {
 
 export type SavedView = { name: string; view: CockpitView };
 export function savedViewsKey(principalId: string): string { return `pdos:project-cockpit:${principalId}:views:v1`; }
-/** Saved views live only in this browser (per-viewer convenience); bad data reads as none. */
+/** Views kept in this browser: before D405, and when the server cannot keep them. Bad data reads as none. */
 export function readSavedViews(storage: Pick<Storage, "getItem"> | null, principalId: string): SavedView[] {
   try {
     const value: unknown = JSON.parse(storage?.getItem(savedViewsKey(principalId)) ?? "[]");
@@ -219,6 +219,30 @@ export function readSavedViews(storage: Pick<Storage, "getItem"> | null, princip
 }
 export function writeSavedViews(storage: Pick<Storage, "setItem"> | null, principalId: string, views: SavedView[]): boolean {
   try { storage?.setItem(savedViewsKey(principalId), JSON.stringify(views.slice(0, 20))); return !!storage; } catch { return false; }
+}
+const PREFERENCES = "v1/personal/preferences";
+type PreferenceRead = { revision: number; preferences: Record<string, unknown> };
+/** D405: the views kept in the person's preferences, or null when the server keeps none yet. */
+export function cockpitViewsFrom(value: unknown): SavedView[] | null {
+  const views = record(value) && record(value.preferences) ? value.preferences.cockpit_views : undefined;
+  if (!Array.isArray(views)) return null;
+  return views.filter((item): item is SavedView => record(item) && typeof item.name === "string" && record(item.view))
+    .map(item => ({ name: item.name, view: { ...emptyView, ...item.view } as CockpitView })).slice(0, 20);
+}
+export async function readCockpitViews(api: CockpitApi): Promise<SavedView[] | null> {
+  return cockpitViewsFrom(await api<unknown>(PREFERENCES));
+}
+/** Read, replace the views and save; one more try when preferences were saved in between. */
+export async function saveCockpitViews(api: CockpitApi, views: SavedView[]): Promise<SavedView[]> {
+  for (let attempt = 0; ; attempt++) {
+    const current = await api<PreferenceRead>(PREFERENCES);
+    try {
+      const saved = await api<unknown>(PREFERENCES, { expected_revision: current.revision, preferences: { ...current.preferences, cockpit_views: views.slice(-20) } });
+      return cockpitViewsFrom(saved) ?? views;
+    } catch (failure) {
+      if ((failure as { status?: number })?.status !== 409 || attempt > 0) throw failure;
+    }
+  }
 }
 export function saveView(views: SavedView[], name: string, view: CockpitView): SavedView[] {
   const label = name.trim().slice(0, 40);

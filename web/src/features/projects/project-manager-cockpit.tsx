@@ -5,7 +5,7 @@ import { ArrowClockwise, ArrowUpRight, FloppyDisk, Newspaper, X } from "@phospho
 import { DetailSheet } from "@/components/ui/detail-sheet";
 import { WeeklyBrief } from "./weekly-brief";
 import { BarList, Donut, Swimlanes, type Lane, type LaneItem, type VizTone } from "@/components/ui/viz";
-import { available, dateText, emptyView, slipLabel, summaryCounts, filterOptions, filterRows, groupRows, healthTone, readProjectCockpit, readSavedViews, saveView, UNSET, weeklyProjectChanges, writeSavedViews, type CockpitApi, type CockpitFocus, type CockpitRow, type CockpitView, type ProjectCockpit, type SavedView } from "@/lib/project-cockpit";
+import { available, dateText, emptyView, slipLabel, summaryCounts, filterOptions, filterRows, groupRows, healthTone, readCockpitViews, readProjectCockpit, readSavedViews, saveCockpitViews, saveView, UNSET, weeklyProjectChanges, writeSavedViews, type CockpitApi, type CockpitFocus, type CockpitRow, type CockpitView, type ProjectCockpit, type SavedView } from "@/lib/project-cockpit";
 import s from "./project-manager-cockpit.module.css";
 import { projectWorkspaceHref } from "@/lib/project-workspace-navigation";
 import { formatMoment } from "@/lib/format-time";
@@ -29,7 +29,24 @@ export function ProjectManagerCockpit({ api, principalId, onOpenProject }: Props
       .catch(failure => { if (active) setReading({ key, api, data: null, error: (failure as Error).message }); });
     return () => { active = false; };
   }, [api, key]);
-  const views = saved?.owner === principalId ? saved.views : readSavedViews(storage(), principalId);
+  // D405: views live in the person's preferences and follow them across devices. Views kept
+  // only in this browser before are moved there once; the browser copy stays as a fallback.
+  const [synced, setSynced] = useState<{ owner: string; views: SavedView[] | null } | null>(null);
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      let server: SavedView[] | null = null;
+      try { server = await readCockpitViews(api); } catch { server = null; }
+      const local = readSavedViews(storage(), principalId);
+      if (server && !server.length && local.length) {
+        try { server = await saveCockpitViews(api, local); } catch { /* keep reading the browser copy */ server = null; }
+      }
+      if (active) setSynced({ owner: principalId, views: server });
+    })();
+    return () => { active = false; };
+  }, [api, principalId]);
+  const kept = synced?.owner === principalId ? synced.views : null;
+  const views = saved?.owner === principalId ? saved.views : kept ?? readSavedViews(storage(), principalId);
   const current = reading?.key === key && reading.api === api ? reading : null;
   if (!current) return <p role="status" className={s.muted}>正在读取驾驶舱…</p>;
   if (!current.data) return <div role="alert" className="workspace-read-error"><p>{current.error}</p><button type="button" className={s.chip} onClick={() => setReload(value => value + 1)}>重新读取</button></div>;
@@ -54,7 +71,15 @@ export function ProjectManagerCockpit({ api, principalId, onOpenProject }: Props
   const weekly = weeklyProjectChanges(shown, data.as_of);
   const groups = groupRows(shown, data.summary.health);
   const focus = (next: CockpitFocus) => setView(old => ({ ...old, focus: old.focus === next ? "" : next }));
-  const persist = (next: SavedView[]) => { setSaved({ owner: principalId, views: next }); if (!writeSavedViews(storage(), principalId, next)) setNotice("本浏览器不能保存视图；筛选仍可用。"); };
+  const persist = (next: SavedView[], label: string) => {
+    const before = views;
+    setSaved({ owner: principalId, views: next });
+    const local = writeSavedViews(storage(), principalId, next);
+    if (!kept) { setNotice(local ? `视图“${label}”已保存在本浏览器。` : "本浏览器不能保存视图；筛选仍可用。"); return; }
+    setNotice(`正在保存视图“${label}”…`);
+    void saveCockpitViews(api, next).then(stored => { setSaved({ owner: principalId, views: stored }); setNotice(`视图“${label}”已保存，换设备登录也能用。`); })
+      .catch(() => { if (!local) setSaved({ owner: principalId, views: before }); setNotice(local ? `视图“${label}”只保存在本浏览器，同步到你的账号没有成功。` : "视图没能保存；筛选仍可用。"); });
+  };
   const filtered = view.set || view.category || view.owner || view.customer || view.focus;
 
   const lanes: Lane[] = shown.map(row => {
@@ -120,7 +145,7 @@ export function ProjectManagerCockpit({ api, principalId, onOpenProject }: Props
         <select aria-label="按品类筛选" value={view.category} onChange={event => setView({ ...view, category: event.target.value })}><option value="">所有品类</option>{options.categories.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
         <select aria-label="按负责人筛选" value={view.owner} onChange={event => setView({ ...view, owner: event.target.value })}><option value="">所有负责人</option>{options.owners.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select>{options.customers.length > 0 && <select aria-label="按客户筛选" value={view.customer} onChange={event => setView({ ...view, customer: event.target.value })}><option value="">所有客户</option>{options.customers.map(name => <option key={name} value={name}>{name}</option>)}</select>}
         {filtered && !adding && <button type="button" className={s.chip} onClick={() => setAdding(true)}><FloppyDisk size={13} aria-hidden="true"/>另存为视图</button>}
-        {adding && <form className={s.save} onSubmit={event => { event.preventDefault(); if (!naming.trim()) return; persist(saveView(views, naming, view)); setNotice(`视图“${naming.trim().slice(0, 40)}”已保存在本浏览器。`); setNaming(""); setAdding(false); }}>
+        {adding && <form className={s.save} onSubmit={event => { event.preventDefault(); if (!naming.trim()) return; persist(saveView(views, naming, view), naming.trim().slice(0, 40)); setNaming(""); setAdding(false); }}>
           <input autoFocus aria-label="视图名称" placeholder="视图名称" maxLength={40} value={naming} onChange={event => setNaming(event.target.value)} onKeyDown={event => { if (event.key === "Escape") { setNaming(""); setAdding(false); } }}/>
           <button type="submit" className={s.chip} disabled={!naming.trim()}>保存</button>
         </form>}

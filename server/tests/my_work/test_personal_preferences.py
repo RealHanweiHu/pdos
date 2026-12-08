@@ -34,6 +34,12 @@ from pdos_next.errors import DomainError
     {"pending_reminders": "yes"}, {"pending_reminders": 1},
     {"archived_proposal_ids": [str(uuid4())] * 2},
     {"archived_proposal_ids": [str(uuid4()) for _ in range(501)]},
+    {"cockpit_views": [{"name": "风险", "view": {}}] * 2},
+    {"cockpit_views": [{"name": f"v{n}", "view": {}} for n in range(21)]},
+    {"cockpit_views": [{"name": " ", "view": {}}]},
+    {"cockpit_views": [{"name": "风险", "view": {"owner": "a\nb"}}]},
+    {"cockpit_views": [{"name": "风险", "view": {"category_id": str(uuid4())}}]},
+    {"cockpit_views": [{"name": "风险", "view": {}, "shared": True}]},
 ])
 def test_settings_reject_authority_learning_unknown_fields_and_unbounded_values(body):
     with pytest.raises(ValidationError):
@@ -129,6 +135,14 @@ def test_interface_settings_default_to_my_work_with_reminders_and_stay_out_of_ru
     archived = Preferences(archived_proposal_ids=[uuid4()])
     assert len(archived.model_dump(mode="json")["archived_proposal_ids"]) == 1
     assert "archived_proposal_ids" in CONTEXT_EXCLUDED
+    # D405: saved cockpit views are filters for the page only; old rows read none, and
+    # they never reach a run's context.
+    assert restored.cockpit_views == []
+    kept = Preferences(cockpit_views=[{"name": " 我的风险 ", "view": {"focus": "health:risk"}}])
+    [view] = kept.model_dump(mode="json")["cockpit_views"]
+    assert view == {"name": "我的风险", "view": {"set": "", "category": "", "owner": "",
+                                              "customer": "", "focus": "health:risk"}}
+    assert "cockpit_views" in CONTEXT_EXCLUDED
     chosen = Preferences(default_home="inbox", pending_reminders=False)
     assert chosen.model_dump(mode="json")["default_home"] == "inbox"
     assert chosen.model_dump(mode="json")["pending_reminders"] is False

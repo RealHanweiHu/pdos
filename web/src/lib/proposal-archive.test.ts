@@ -28,5 +28,5 @@ test("保存时带上其余偏好；别人先保存了偏好时重读一次再�
   const last = bodies.at(-1) as { expected_revision: number; preferences: Record<string, unknown> };
   assert.equal(last.expected_revision, 2);
   assert.equal(last.preferences.default_home, "inbox");
-  assert.equal(Object.keys(last.preferences).length, 9);
+  assert.equal(Object.keys(last.preferences).length, 10);
 });
