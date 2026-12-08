@@ -232,6 +232,17 @@ def test_six_limited_t0_operations_replay_and_protect_human_acceptance(setup):
         },
     )
     assert revised["subject_revision"] == 3
+    # D400: the owner's cockpit counts these 小Pai writes in its read-only duty summary.
+    from tests.projects.cockpit_pg.test_cockpit import read_overview
+
+    duty = read_overview(setup, setup.product, UUID(project.project_id), setup.human)[
+        "agent_duty"
+    ]
+    counted = {item["operation"]: item["count"] for item in duty["items"]}
+    assert counted.get("work.task.create") == 1 and counted.get("work.task.assign") == 1
+    assert counted.get("work.task.revise") == 1
+    assert duty["total"] == sum(counted.values()) and duty["counts_as_todo"] is False
+    assert all(item["runs"] == 1 for item in duty["items"])
     adopted = save(
         "work.stage.adopt",
         {
