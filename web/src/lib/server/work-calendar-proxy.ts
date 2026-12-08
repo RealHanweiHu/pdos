@@ -12,7 +12,10 @@ const text = (value: unknown, max: number) => typeof value === "string" && value
 const exactKeys = (value: Record<string, unknown>, allowed: string[], required: string[]) => Object.keys(value).every(key => allowed.includes(key)) && required.every(key => key in value);
 const fail = (message: string, status: number, code = "VALIDATION_FAILED") => Response.json({ code, message }, { status, headers });
 
-async function forward(path: string, method: "GET" | "POST", body?: unknown) {
+const calendarFailures = { read: "暂未读取到工作日历，请重新读取。", save: "暂未取得保存回执，请刷新工作日历核对是否已保存。" };
+const defaultsFailures = { read: "暂未读取到通知缺省值，请重新读取。", save: "暂未取得保存回执，请刷新后核对通知缺省值是否已保存。" };
+
+async function forward(path: string, method: "GET" | "POST", body?: unknown, failures = calendarFailures) {
   const token = (await cookies()).get("pdos-next-session")?.value;
   if (!token) return fail("请进入有效会话。", 401, "FORBIDDEN_SCOPE");
   const base = process.env.PDOS_NEXT_API_URL;
@@ -25,8 +28,8 @@ async function forward(path: string, method: "GET" | "POST", body?: unknown) {
     return new Response(await response.arrayBuffer(), { status: response.status, headers: { ...headers, "Content-Type": response.headers.get("Content-Type") ?? "application/json" } });
   } catch {
     return method === "GET"
-      ? fail("暂未读取到工作日历，请重新读取。", 503, "SOURCE_UNAVAILABLE")
-      : fail("暂未取得保存回执，请刷新工作日历核对是否已保存。", 503, "EXTERNAL_OUTCOME_UNKNOWN");
+      ? fail(failures.read, 503, "SOURCE_UNAVAILABLE")
+      : fail(failures.save, 503, "EXTERNAL_OUTCOME_UNKNOWN");
   }
 }
 
@@ -93,4 +96,21 @@ export async function saveCalendar(request: NextRequest, context: { params: Prom
   if (!isRecord(value) || !exactKeys(value, ["expected_revision", ...definitionKeys], ["expected_revision", "working_weekdays", "entries", "reason", "request_key"])
     || !Number.isInteger(value.expected_revision) || (value.expected_revision as number) < 1 || !definition(value)) return fail("请完整填写日历内容。", 422);
   return forward(`/v1/work-calendars/${calendarId}/versions`, "POST", value);
+}
+
+/** D391: the tenant's merge window and 小Pai mention cooldown. Everyone reads; the API decides who saves. */
+export async function readNotificationDefaults(request: NextRequest) {
+  if (request.nextUrl.searchParams.size) return fail("通知缺省值只按当前租户读取。", 422);
+  return forward("/v1/notification-defaults", "GET", undefined, defaultsFailures);
+}
+
+export async function saveNotificationDefaults(request: NextRequest) {
+  if (!sameOrigin(request)) return fail("请求来源不匹配。", 403, "FORBIDDEN_SCOPE");
+  if (request.nextUrl.searchParams.size) return fail("保存通知缺省值不接受查询参数。", 422);
+  const value = await json(request);
+  const keys = ["merge_window_minutes", "mention_cooldown_days", "reason", "expected_revision", "request_key"];
+  const whole = (item: unknown, low: number, high: number) => Number.isInteger(item) && (item as number) >= low && (item as number) <= high;
+  if (!isRecord(value) || !exactKeys(value, keys, keys) || !whole(value.merge_window_minutes, 1, 1440) || !whole(value.mention_cooldown_days, 1, 5)
+    || !whole(value.expected_revision, 0, Number.MAX_SAFE_INTEGER) || !text(value.reason, 200) || typeof value.request_key !== "string" || !uuid.test(value.request_key)) return fail("请完整填写通知缺省值。", 422);
+  return forward("/v1/notification-defaults", "POST", value, defaultsFailures);
 }

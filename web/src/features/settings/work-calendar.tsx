@@ -9,6 +9,7 @@ import {
   KIND_LABELS, WEEKDAYS, definitionBody, draftOf, draftProblems, formatInstant, rangeText, sortEntries, weekdayText, yearSummary, zonedInstant,
   type CalendarEntry, type CalendarListing, type Draft, type EntryKind, type WorkCalendar,
 } from "./lib/work-calendar";
+import { NotificationDefaultsSettings } from "./notification-defaults";
 import styles from "./work-calendar.module.css";
 
 type Api = <T>(path: string, body?: unknown) => Promise<T>;
@@ -70,6 +71,7 @@ export function WorkCalendarSettings({ api = browserApi }: { api?: Api }) {
     {editing ? <Editor editing={editing} setEditing={setEditing} busy={busy} onSave={save} onCancel={() => { setEditing(null); setError(""); }}/>
       : current ? <CalendarView calendar={current} canManage={listing.can_manage} onEdit={() => edit(current)} api={api}/>
         : <p className={styles.muted}>{listing.can_manage ? "还没有登记任何日历。建立工厂日历后，排期按它扣除节假日与停线。" : "还没有登记任何日历，请联系工作区管理员登记。"}</p>}
+    <NotificationDefaultsSettings api={api}/>
   </section>;
 }
 

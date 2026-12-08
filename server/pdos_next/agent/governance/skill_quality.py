@@ -425,8 +425,8 @@ def _sample(session, tenant, skill_key, skill_version, model_version, since):
         week["runs"] += 1
         week["sampled"] += int(row["sampled"])
     return {
-        "rule": "按运行编号哈希抽 20%；每周（周一至周日，北京时间）不足 min(2, 当周 T0 运行数) "
-        "时按时间补足（P42）。",
+        "rule": "按运行编号哈希抽 20%；每周（周一至周日，按租户工厂日历的时区，未设日历时为北京时间）"
+        "不足 min(2, 当周 T0 运行数) 时按时间补足（P42）。",
         "weeks": [
             {"week_start": key, **value, "required": min(2, value["runs"])}
             for key, value in sorted(weeks.items(), reverse=True)

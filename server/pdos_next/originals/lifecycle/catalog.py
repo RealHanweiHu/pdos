@@ -5577,6 +5577,15 @@ COVERED_COLUMNS.update({
     ),
 })
 
+# Tenant notification defaults (D391, P41-9): tenant configuration like the working
+# calendar above. Versions are append-only and reference no original.
+COVERED_COLUMNS.update({
+    "tenant_notification_defaults": (
+        "revision", "merge_window_minutes", "mention_cooldown_days", "reason", "author_id",
+        "request_key", "request_sha256", "id", "tenant_id", "created_at",
+    ),
+})
+
 # D47 supplier commitments: exact fields and retained direct original sources.
 COVERED_COLUMNS.update(
     {

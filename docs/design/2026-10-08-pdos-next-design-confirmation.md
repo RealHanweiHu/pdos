@@ -3958,3 +3958,16 @@ P206 将主循环固定在标准档，日常问答和跨资料分析因而争用
 - 不改的：运行回执、模型网关、OTel 跨度与 Prometheus 计数的口径不变；不新增第二套日志或监控系统。
 - 影响范围：`agent/session/node_spans.py`、`run_trace.py`、`api.py`（新端点、事件流排除 `node_span`、`accepted` 带请求编号），`domain_bindings/node_host.py`、`subtasks/plugin_graph.py`（节点记录），`ops/request_context.py`、`ops/metrics.py`（请求编号与计时），Web BFF `[...path]/route.ts`（放行 `trace`、转发编号与计时），`features/xiaopai/run-trace.tsx`（处理过程里的“耗时与调用链”），`tools/xiaopai_trace.py`、`tools/perf_baseline.py`。
 - 验证：见清单 [W19](../../tasks/ai-native-integrated-todo.md#w19-diagnosability) 与[证据](../reports/evidence/w19-diagnosability-20261207/README.md)。
+
+<a id="p261"></a>
+
+### P261 小Pai 提及冷却与技能抽检周界改按租户工厂日历；通知缺省值由租户管理员维护（细化 P41 第 9、10 项，修改 P110 第 4 项的“北京时间”；Claude 2026-12-08 按“决策权”一节定）
+
+- 起因：P41 第 9 项要求合并窗口与提及冷却是租户可改的缺省值，第 10 项约定有工作日历后按日历计算；当时日历未上线，冷却期写成“上海时区周一至周五”的代码常量，P110 第 4 项把抽检周界写成北京时间。D221 工作日历已上线（P117），D391、D369、D414 一直挂着。
+- 结论：
+  1. 租户通知缺省值（合并窗口 1–1440 分钟，缺省 10；小Pai 提及冷却 1–5 个工作日，缺省 1）按版本保存，只有租户管理员本人可改，与工作日历一样属租户设置，不进附录 A，没有 AI 档位。设置入口放在设置 › 工作日历页下方“通知缺省”。
+  2. 冷却由数据库函数 `agent_mention_notify` 自己判断：上一次同对象同原因的提及之后，按租户当前工厂日历数满设定的工作日才再提；没有日历时按周一至周五（北京时间）估算。调用方不再传冷却秒数。
+  3. 技能抽检的每周（周一至周日）按租户工厂日历的时区划分，没有日历时为北京时间。抽样比例、每周最少 min(2, 当周 T0 运行数) 与复核规则不变。
+- 不改变：P41 第 9 项的其他缺省值；P110 第 1–3 项；跟进规则与 `work_weekday_add` 的日历切换仍随 D443 单独办理。
+- 判据：管理员保存新值后，收件箱报告的合并窗口与小Pai 提及冷却随之改变，非管理员与小Pai 改不了；工厂停线期间不计冷却；租户日历时区变化后，抽检周界随之变化。
+- 影响范围：迁移 `s0_0980`（`tenant_notification_defaults` 表、`notification_defaults()`、`tenant_work_timezone()`，替换 `agent_mention_notify`、`kernel_skill_spot_check_sample`、`notify_deactivated_handover`）、`domain/my_work/notifications/`（`defaults.py`、`service.py`、`agent_mentions.py`）、`agent/governance/skill_quality.py`、设置页 `features/settings/notification-defaults.tsx`。

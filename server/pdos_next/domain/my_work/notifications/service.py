@@ -22,11 +22,9 @@ from pdos_next.domain.categories.preproject.access import human
 from pdos_next.domain.projects.models import Project
 from pdos_next.errors import DomainError
 
-from . import agent_mentions
+from . import agent_mentions, defaults
 from .models import Notification, NotificationPreference
 
-# P41-9 tenant default: changes to the same subject within 10 minutes merge into one.
-MERGE_WINDOW_SECONDS = 600
 SNOOZE_MAX = timedelta(days=30)
 CATEGORY_LABELS = {
     "mention": "提及我",
@@ -93,7 +91,7 @@ def emit(
             "subject": subject_id,
             "thread": thread_id,
             "latest": _json(latest or {}),
-            "window": MERGE_WINDOW_SECONDS,
+            "window": defaults.merge_window_seconds(s, ctx.tenant_id),
         },
     )
 
@@ -132,7 +130,7 @@ def emit_followers(
             "subject": subject_id,
             "thread": thread_id,
             "latest": _json(latest or {}),
-            "window": MERGE_WINDOW_SECONDS,
+            "window": defaults.merge_window_seconds(s, ctx.tenant_id),
             "exclude": [str(value) for value in exclude],
         },
     )
@@ -441,7 +439,7 @@ def listing(s, ctx, query: Query):
         "next_before": page[-1].change_seq if len(found) > query.page_size else None,
         "unread": {key: counts.get(key, 0) for key in CATEGORY_LABELS},
         "cursor": cursor(s, ctx)["cursor"],
-        "merge_window_minutes": MERGE_WINDOW_SECONDS // 60,
+        "merge_window_minutes": defaults.merge_window_seconds(s, ctx.tenant_id) // 60,
     }
 
 

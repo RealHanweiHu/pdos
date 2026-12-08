@@ -21,7 +21,7 @@ from pdos_next.core.service import Context
 from pdos_next.domain.manufacturing.baseline.api import _query
 from pdos_next.errors import DomainError
 
-from . import service
+from . import defaults, service
 
 ROOT = "/v1/personal/notifications"
 # Server-side check interval, keepalive and stream lifetime (the browser reconnects).
@@ -167,6 +167,23 @@ def register_routes(app, engine, auth_dependency, auth_engine=None):
     ):
         _query(request, set())
         return category_transaction(engine, ctx, lambda s: service.save_preference(s, ctx, data))
+
+    @app.get("/v1/notification-defaults")
+    def notification_defaults(request: Request, ctx: Context = auth_dependency):
+        """The tenant's merge window and 小Pai mention cooldown (D391)."""
+        _query(request, set())
+        with reading(ctx) as s:
+            return defaults.view(s, ctx)
+
+    @app.post("/v1/notification-defaults")
+    def save_notification_defaults(
+        request: Request, data: defaults.NotificationDefaultsSave, ctx: Context = auth_dependency
+    ):
+        _query(request, set())
+        with tenant_session(
+            engine, ctx.tenant_id, actor_id=ctx.actor_id, requester_id=ctx.requester_id
+        ) as s:
+            return defaults.save(s, ctx, data)
 
     @app.get("/v1/personal/handover")
     def my_handover(request: Request, ctx: Context = auth_dependency):

@@ -114,3 +114,44 @@ class NotificationPreference(Row, Base):
             name="notification_preference_shape",
         ),
     )
+
+
+# P41-9 defaults until a tenant administrator saves its own (D391).
+DEFAULT_MERGE_WINDOW_MINUTES = 10
+DEFAULT_MENTION_COOLDOWN_DAYS = 1
+
+
+class TenantNotificationDefault(Row, Base):
+    """One saved version of the tenant's notification defaults; the highest revision is current.
+
+    The merge window joins changes to the same subject into one notification; the
+    cooldown is how many working days of the tenant's factory calendar pass before
+    小Pai may mention the same person about the same object for the same reason again.
+    Versions are append-only; only a human tenant administrator writes (s0_0980).
+    """
+
+    __tablename__ = "tenant_notification_defaults"
+    revision: Mapped[int] = mapped_column(Integer)
+    merge_window_minutes: Mapped[int] = mapped_column(Integer)
+    mention_cooldown_days: Mapped[int] = mapped_column(Integer)
+    reason: Mapped[str] = mapped_column(String(200))
+    author_id: Mapped[UUID]
+    request_key: Mapped[UUID]
+    request_sha256: Mapped[str] = mapped_column(String(64))
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id"),
+        UniqueConstraint("tenant_id", "revision"),
+        UniqueConstraint("tenant_id", "request_key"),
+        ForeignKeyConstraint(
+            ["tenant_id", "author_id"],
+            ["principals.tenant_id", "principals.id"],
+            name="tenant_notification_default_author_fk",
+        ),
+        CheckConstraint(
+            "revision > 0 AND merge_window_minutes BETWEEN 1 AND 1440 "
+            "AND mention_cooldown_days BETWEEN 1 AND 5 "
+            "AND char_length(reason) BETWEEN 1 AND 200 "
+            "AND request_sha256 ~ '^[0-9a-f]{64}$'",
+            name="tenant_notification_default_shape",
+        ),
+    )

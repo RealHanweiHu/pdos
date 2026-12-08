@@ -8,7 +8,7 @@ read a reply; 小Pai's identity has no direct write anywhere here; a proactive m
 reaches a person once per cooldown.
 """
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 import pytest
@@ -587,16 +587,6 @@ def test_proactive_mention_reaches_a_person_once_per_cooldown(setup):
             kind="project",
             subject_id=project.project_id,
         )
-
-
-def test_cooldown_is_one_working_day_before_the_work_calendar():
-    day = timedelta(days=1).total_seconds()
-    shanghai = timedelta(hours=8)
-    monday = datetime(2026, 11, 9, 2, tzinfo=UTC)  # Monday 10:00 in Shanghai
-    assert agent_mentions.cooldown_seconds(monday) == 3 * day
-    assert agent_mentions.cooldown_seconds(monday + timedelta(days=1)) == day
-    assert agent_mentions.cooldown_seconds(monday - timedelta(days=1)) == 2 * day  # Sunday
-    assert agent_mentions.cooldown_seconds(monday - shanghai + timedelta(hours=1)) == 3 * day
 
 
 class _Client:

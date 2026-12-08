@@ -101,3 +101,23 @@ test("the working-day trial needs an aware instant and a bounded day count", asy
   }
   assert.equal(h.calls.length, 1);
 });
+
+test("D391 notification defaults: reads plainly, saves only whole values in range from the same origin", async () => {
+  const h = harness({ body: { revision: 0 } });
+  assert.equal((await h.exports.readNotificationDefaults(h.request("/api/v1/notification-defaults"))).status, 200);
+  assert.equal(h.calls[0].url, "http://synthetic-api.invalid/v1/notification-defaults");
+  assert.equal((await h.exports.readNotificationDefaults(h.request("/api/v1/notification-defaults?tenant_id=x"))).status, 422);
+  const good = { merge_window_minutes: 30, mention_cooldown_days: 2, reason: "试点期间放宽", expected_revision: 0, request_key: key };
+  assert.equal((await h.exports.saveNotificationDefaults(h.request("/api/v1/notification-defaults", post(good)))).status, 200);
+  assert.deepEqual(JSON.parse(h.calls.at(-1).init.body), good);
+  for (const bad of [{ ...good, merge_window_minutes: 0 }, { ...good, mention_cooldown_days: 6 }, { ...good, merge_window_minutes: 1.5 }, { ...good, reason: " " }, { ...good, extra: 1 }, { ...good, request_key: "x" }]) {
+    assert.equal((await h.exports.saveNotificationDefaults(h.request("/api/v1/notification-defaults", post(bad)))).status, 422);
+  }
+  const foreign = harness({ sameOrigin: false });
+  assert.equal((await foreign.exports.saveNotificationDefaults(foreign.request("/api/v1/notification-defaults", post(good)))).status, 403);
+  assert.equal(foreign.calls.length, 0);
+  const lost = harness({ failure: true });
+  const unknown = await lost.exports.saveNotificationDefaults(lost.request("/api/v1/notification-defaults", post(good)));
+  assert.equal(unknown.status, 503);
+  assert.equal((await unknown.json()).code, "EXTERNAL_OUTCOME_UNKNOWN");
+});

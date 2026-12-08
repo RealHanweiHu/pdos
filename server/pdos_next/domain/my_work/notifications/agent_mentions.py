@@ -8,29 +8,11 @@ the subject now, and the same object with the same reason reaches a person once 
 cooldown, read or not. A successful automatic write mentions nobody else (DC-11 §5).
 """
 
-from datetime import timedelta
-from zoneinfo import ZoneInfo
-
 from sqlalchemy import text
 
-from pdos_next.core.clock import now
-
-# P41-9 tenant default: one working day. Before the tenant work calendar (D221) a
-# working day is Monday to Friday without holidays (P41-10). Tenant settings: D391.
-COOLDOWN_WORKING_DAYS = 1
-COOLDOWN_TIMEZONE = "Asia/Shanghai"
+# The cooldown is the tenant's own number of working days on its factory calendar,
+# decided in ``agent_mention_notify`` itself (P41-9, D391, s0_0980).
 REASONS = frozenset({"task.assigned", "agent.needs_info", "agent.rule_exception"})
-
-
-def cooldown_seconds(at=None, *, days=COOLDOWN_WORKING_DAYS, timezone=COOLDOWN_TIMEZONE):
-    """Seconds back to the same local time `days` working days earlier."""
-    local = (at or now()).astimezone(ZoneInfo(timezone))
-    start, remaining = local, days
-    while remaining:
-        start -= timedelta(days=1)
-        if start.weekday() < 5:
-            remaining -= 1
-    return int((local - start).total_seconds())
 
 
 def notify(s, ctx, recipient, reason, *, project_id, kind, subject_id, thread_id=None, latest=None):
@@ -43,7 +25,7 @@ def notify(s, ctx, recipient, reason, *, project_id, kind, subject_id, thread_id
     return s.scalar(
         text(
             "SELECT agent_mention_notify(:t, :recipient, :reason, :project, :kind, :subject, "
-            ":thread, CAST(:latest AS jsonb), :cooldown)"
+            ":thread, CAST(:latest AS jsonb))"
         ),
         {
             "t": ctx.tenant_id,
@@ -54,7 +36,6 @@ def notify(s, ctx, recipient, reason, *, project_id, kind, subject_id, thread_id
             "subject": subject_id,
             "thread": thread_id,
             "latest": json.dumps(latest or {}, ensure_ascii=False, default=str),
-            "cooldown": cooldown_seconds(),
         },
     )
 
