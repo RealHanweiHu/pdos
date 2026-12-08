@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { browserApi } from "@/lib/browser-api";
 import { categoryTransport } from "@/lib/category-transport";
-import { useQualityHolds } from "./model-configuration/skill-quality";
+import { holdsSuffix, useQualityHolds } from "./lib/quality-holds";
 import { PersonalPreferences } from "./personal-preferences";
 import { OnboardingHint } from "@/features/my-work/getting-started";
 import { Button } from "@/components/ui/button";
@@ -143,10 +143,11 @@ export function PlatformSettings({ categories, initialCategoryId, principalId, p
     }
   };
   const api = useMemo(() => categoryTransport(categoryId, browserApi), [categoryId]);
-  const holds = useQualityHolds(api, Boolean(categoryId) && administrator && tab === "pai");
+  // D416: the count shows on the top tab too, so it is read on every settings view.
+  const holds = useQualityHolds(api, Boolean(categoryId) && administrator);
   const modelTabs = [
     ["model", "默认模型"],
-    ["skills", holds?.length ? `技能 · ${holds.length} 待复审` : "技能"],
+    ["skills", `技能${holdsSuffix(holds)}`],
     ["budgets", "预算与用量"],
     ["rules", "自动化"],
     ["embedding", "语义索引"],
@@ -158,7 +159,7 @@ export function PlatformSettings({ categories, initialCategoryId, principalId, p
   const safeReturnTo = returnTo && returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : null;
   return <section className={styles.page} aria-label="设置">
     <div className="workspace-page-heading"><div><h1>{settingsSections(administrator).flatMap(section => section.items).find(([id]) => id === tab)?.[1] ?? "设置"}</h1></div>{safeReturnTo && <Button size="sm" variant="outline" asChild><a href={safeReturnTo}>返回原立项书</a></Button>}</div>
-    <nav className={styles.tabs} aria-label="设置视图">{settingsSections(administrator).flatMap(section => section.items).map(([id, label]) => <button type="button" key={id} aria-pressed={tab === id} onClick={() => chooseSettingsSection(id)}>{label}</button>)}</nav>
+    <nav className={styles.tabs} aria-label="设置视图">{settingsSections(administrator).flatMap(section => section.items).map(([id, label]) => <button type="button" key={id} aria-pressed={tab === id} onClick={() => chooseSettingsSection(id)}>{label}{id === "pai" && holdsSuffix(holds)}</button>)}</nav>
     {administrator && ["accounts", "frameworks", "pai"].includes(tab) && <OnboardingHint hintKey="settings_admin"/>}
     <Retained active={tab === "preferences"}>
       {preferences}

@@ -11,21 +11,7 @@ import { PrivateDraftExemptionStatus } from "./private-draft-exemption";
 
 const fieldClass = "w-full min-w-0 rounded-lg border border-input bg-background px-3 py-2 text-sm";
 
-// Open holds on current qualifications (P110 Q4). Administrators only: anyone else
-// is refused by the server and simply sees nothing.
-export function useQualityHolds(api: WorkspaceTransport, enabled: boolean, epoch = 0) {
-  const [holds, setHolds] = useState<QualityHold[] | null>(null);
-  useEffect(() => {
-    if (!enabled) return;
-    let alive = true;
-    api<{ holds: QualityHold[] }>("v1/agent-skill-quality/holds").then(
-      result => { if (alive) setHolds(result.holds); },
-      () => { if (alive) setHolds(null); },
-    );
-    return () => { alive = false; };
-  }, [api, enabled, epoch]);
-  return enabled ? holds : null;
-}
+export { useQualityHolds } from "@/features/settings/lib/quality-holds";
 
 export function SkillQualityHoldsBanner({ holds }: { holds: QualityHold[] | null }) {
   if (!holds?.length) return null;

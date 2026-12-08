@@ -9,6 +9,8 @@ import { ListSkeleton } from "@/components/ui/list-states";
 import { browserApi, clearBrowserReadCache } from "@/lib/browser-api";
 import { categoryGuideHref, defaultGlobalLocation, globalAreas, globalHref, normalizeGlobalSearch, productManagementCategories, productManagementHref, projectWorkbenchHref, resolveGlobalLocation, type GlobalArea, type GlobalLocation } from "@/lib/global-navigation";
 import { chooseSettingsSection, settingsSections, useSettingsSection } from "@/features/settings/lib/settings-sections";
+import { holdsSuffix, useQualityHolds } from "@/features/settings/lib/quality-holds";
+import type { QualityHold } from "@/features/settings/lib/skill-quality";
 import { SimilarHistoryPaiContext, similarHistoryMaterial } from "@/features/xiaopai/similar-history/similar-history-pai";
 import { projectView } from "@/lib/project-workspace-navigation";
 import { CategoryArea, Inbox, KnowledgeIndex, MyWork, PaiRail, PlatformSettings, prefetchArea, ProjectCockpit, ProjectList, ProjectSets } from "@/features/shell/area-entries";
@@ -360,6 +362,10 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
     openPai({ run: { runId, categoryId: normalized } });
   }
 
+  // D416: open skill-quality holds, counted on the sidebar 设置 entry for administrators.
+  const holdsCategory = location.categoryId || categories[0]?.id || "";
+  const holdsApi = useCallback(<T,>(path: string, body?: unknown) => browserApi<T>(`v1/categories/${holdsCategory}/${path.slice(3)}`, body), [holdsCategory]);
+  const holds = useQualityHolds(holdsApi, session?.administrator === true && Boolean(holdsCategory));
   if (auth === "loading") return <main className="mx-auto max-w-5xl px-4 py-16"><p role="status">正在载入你的工作区…</p></main>;
   if (auth === "signed_out") return <>
     <header className="workspace-public-header"><span className={styles.brandMark} aria-hidden="true">P</span><span className="font-semibold">PDOS</span><Button className="ml-auto" size="icon" variant="ghost" aria-label="切换明暗主题" onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>{resolvedTheme === "dark" ? <Sun/> : <Moon/>}</Button></header>
@@ -417,7 +423,7 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
       <div className="workspace-brand"><span className={styles.brandMark} aria-hidden="true">P</span><span className="workspace-nav-label font-bold">PDOS</span><Button size="icon" variant="ghost" className="workspace-brand-toggle" aria-label={mobile ? "关闭导航" : collapsed ? "展开侧栏" : "收起侧栏"} onClick={mobile ? closeMobile : toggleSidebar}>{mobile ? <X/> : <SidebarSimple/>}</Button></div>
       <button type="button" className="workspace-search" aria-label="搜索或跳转" title={`搜索或跳转（${shortcutKey}）`} onClick={() => openSearch(mobile)}><MagnifyingGlass size={15} aria-hidden="true"/><span className="workspace-nav-label">搜索或跳转</span><kbd className="workspace-nav-label">{shortcutKey}</kbd></button>
       <nav aria-label={mobile ? "移动工作区导航" : "工作区导航"} className="workspace-navigation">
-        {location.area === "settings" ? <SettingsSidebar administrator={Boolean(session?.administrator)} onBack={() => { navigate("work"); if (mobile) closeMobile(); }} onChoose={() => { if (mobile) closeMobile(); }}/> : <>
+        {location.area === "settings" ? <SettingsSidebar administrator={Boolean(session?.administrator)} holds={holds} onBack={() => { navigate("work"); if (mobile) closeMobile(); }} onChoose={() => { if (mobile) closeMobile(); }}/> : <>
         {globalAreas.filter(item => item.group === "main").map(item => {
           const Icon = areaIcons[item.id];
           return <div key={item.id}>
@@ -436,7 +442,7 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
         {managementError && <div className={styles.readNotice}><p className="workspace-nav-label" role="status">品类权限读取未完成</p><button type="button" className={`workspace-nav-item w-full ${styles.retry}`} title={managementError} aria-label="重新读取品类权限" onClick={() => void load()}><ArrowClockwise size={16} aria-hidden="true"/><span className="workspace-nav-label">重新读取</span></button></div>}
       </>}</nav>
       <div className="workspace-sidebar-bottom">
-        <a href={pageHref(globalHref({ area: "settings", categoryId: location.categoryId, projectId: "" }, window.location.search))} className="workspace-nav-item" aria-label="设置" title="设置" aria-current={location.area === "settings" ? "page" : undefined} onMouseEnter={() => prefetchArea("settings")} onFocus={() => prefetchArea("settings")} onClick={event => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); navigate("settings"); }}><GearSix size={17} aria-hidden="true"/><span className="workspace-nav-label">设置</span></a>
+        <a href={pageHref(globalHref({ area: "settings", categoryId: location.categoryId, projectId: "" }, window.location.search))} className="workspace-nav-item" aria-label="设置" title="设置" aria-current={location.area === "settings" ? "page" : undefined} onMouseEnter={() => prefetchArea("settings")} onFocus={() => prefetchArea("settings")} onClick={event => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); navigate("settings"); }}><GearSix size={17} aria-hidden="true"/><span className="workspace-nav-label">设置</span>{holds?.length ? <><span className="workspace-nav-count" aria-hidden="true">{countText(holds.length)}</span><span className="sr-only">，{holds.length} 项技能待复审</span></> : null}</a>
         <div className="workspace-profile"><span className="workspace-avatar" aria-hidden="true" style={avatarStyle(session?.name)}>{session?.name.slice(0, 1) ?? "P"}</span><div className="workspace-nav-label min-w-0"><p className="truncate text-xs font-medium">{session?.name}</p><p className="workspace-environment">{localSession || localPreview ? "本地开发环境" : session?.login_name ?? ""}</p></div>{!localPreview && <Button size="icon" variant="ghost" className="workspace-nav-label ml-auto" aria-label="退出登录" title="退出登录" onClick={() => void signOut()}><SignOut/></Button>}</div>
       </div>
     </>;
@@ -483,14 +489,14 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
 }
 
 /** In settings the sidebar lists the settings sections instead of the work areas (2026-11-25 design). */
-function SettingsSidebar({ administrator, onBack, onChoose }: { administrator: boolean; onBack: () => void; onChoose: () => void }) {
+function SettingsSidebar({ administrator, holds, onBack, onChoose }: { administrator: boolean; holds: QualityHold[] | null; onBack: () => void; onChoose: () => void }) {
   const current = useSettingsSection();
   return <div className={styles.settingsNav}>
     <button type="button" className="workspace-nav-item" onClick={onBack}><ArrowLeft size={16} aria-hidden="true"/><span className="workspace-nav-label">返回工作区</span></button>
     <p className={`workspace-nav-label ${styles.settingsTitle}`}>设置</p>
     {settingsSections(administrator).map(section => <div key={section.group}>
       <p className="workspace-nav-group workspace-nav-label">{section.group}</p>
-      {section.items.map(([id, label]) => <button type="button" key={id} className="workspace-nav-item w-full" aria-current={current === id ? "page" : undefined} title={label} onClick={() => { chooseSettingsSection(id); onChoose(); }}><span aria-hidden="true" className={styles.settingsDot}/><span className="workspace-nav-label">{label}</span></button>)}
+      {section.items.map(([id, label]) => <button type="button" key={id} className="workspace-nav-item w-full" aria-current={current === id ? "page" : undefined} title={label} onClick={() => { chooseSettingsSection(id); onChoose(); }}><span aria-hidden="true" className={styles.settingsDot}/><span className="workspace-nav-label">{label}{id === "pai" && holdsSuffix(holds)}</span></button>)}
     </div>)}
   </div>;
 }
