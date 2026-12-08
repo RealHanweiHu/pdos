@@ -140,3 +140,24 @@ test("撤回过程引导查看实际记录，保留内容的结果独立展示",
  const conversation=renderToStaticMarkup(React.createElement(RunProcess,{value:{...value,reverted:true},api:async()=>{},root:"v1/agent-runs",presentation:"conversation"}));
  assert.match(conversation,/撤回已办理/);
 });
+
+// W19 (P259): the run trace panel.
+const { RunTraceBody } = load(path.join(directory, "run-trace.tsx"));
+const trace = {
+  version: 1,
+  run: { run_id: "run-trace-1", status: "completed", error_code: null, trigger: "conversation", request_id: "req-1", started_at: value.started_at, ended_at: value.ended_at, prompt_versions: { main: "2.1.1-h2-draft" }, reply_profile: null, nodes_recorded: true },
+  summary: { model_calls: 2, model_calls_failed: 0, model_resends: 0, model_failovers: 0, tool_calls: 1, tool_failures: 0, node_attempts: 3, input_tokens: 20000, output_tokens: 400, cache_read_tokens: 15000, skills_loaded: 1, context_incomplete: 0 },
+  time: { wall_ms: 30000, waiting_input_ms: 0, active_ms: 30000, model_ms: 18000, first_output_ms: 2100, tool_ms: 2600, node_ms: 27000, queue_ms: 200, lease_ms: 0, node_overhead_ms: 6400, overhead_by_node: { prepare_context: 5000 }, subtask_ms: 0, unattributed_ms: 9400, gap_ms: 2800 },
+  nodes: [{ sequence: 3, ended_at: value.ended_at, graph: "main", node: "prepare_context", work_call_id: null, attempt: 1, queued_ms: 120, lease_ms: 0, duration_ms: 5000, outcome: "completed", error_code: null }],
+  model_calls: [{ call_id: "c1", at: value.started_at, isolation: "main", model_version: "MiniMax-M3", state: "completed", error_code: null, input_tokens: 9000, output_tokens: 150, cache_read_tokens: 0, cache_hit_ratio: 0, streamed: true, headers_ms: 900, first_output_ms: 2100, total_ms: 6000, requested_tools: ["result.read"], failover: false, skills: [{ key: "work_management", version: "0.1.18-draft" }], context: { window: 200000, focus: 60000, estimated_input_tokens: 9100, segments: { system: 3600, tools: 3600, skills: 26, envelope: 538, history: null, loop: null }, cache_read_tokens: 0, cache_creation_tokens: 0, cleanup_applied: false, cleanup_saved_tokens: null, history: {}, work_state_items: {}, prefix: { basis: "first_call", first_changed: null, expected_reusable_tokens: null, stable_prefix_tokens: 7200, reason: "first_call_in_run" }, warnings: [], reductions: 0 } }],
+  tools: [{ call_id: "t1", subtask: null, tool: "result.read", facade_kind: null, started_at: value.started_at, finished_at: value.ended_at, duration_ms: 2600, outcome: "completed", code: null, reason_key: null }],
+  context: { projected: [{ sequence: 2, at: value.started_at, fields: ["goal", "work_state"], omitted: [], issues: [] }], skills_loaded: [] },
+  findings: [{ code: "node_overhead", impact_ms: 6400, message: "节点内除模型和工具外的处理共 6.4 秒", evidence: {} }],
+};
+test("耗时与调用链列出节点、模型调用、工具、注入字段与可能原因，只有名称与数字", () => {
+  const html = renderToStaticMarkup(React.createElement(RunTraceBody, { trace }));
+  for (const text of ["活动耗时", "30.0 秒", "整理上下文", "MiniMax-M3", "首个输出 2.1 秒", "system 3600", "work_management@0.1.18-draft", "要求调用：result.read", "result.read", "goal、work_state", "节点内除模型和工具外的处理共 6.4 秒", "节点外间隔 2.8 秒"]) assert.ok(html.includes(text), text);
+});
+test("处理过程里有按需读取的“耗时与调用链”，渲染时不发请求", () => {
+  assert.match(render(value), /耗时与调用链/);
+});

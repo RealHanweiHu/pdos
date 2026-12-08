@@ -1,0 +1,310 @@
+{
+  "kind": "http",
+  "version": 1,
+  "captured_at": "2026-12-07T17:43:28.293958+00:00",
+  "api": "http://127.0.0.1:8911",
+  "repeat": 5,
+  "suite": "/Users/huhanwei/Developer/ai-native-R&D-platform/config/perf/read-suite.json",
+  "results": {
+    "session": {
+      "path": "/v1/session",
+      "statuses": [
+        "200"
+      ],
+      "wall_ms": {
+        "n": 5,
+        "p50": 31.9,
+        "p95": 61.2,
+        "max": 61.2
+      },
+      "app_ms": {
+        "n": 5,
+        "p50": 31.0,
+        "p95": 60.3,
+        "max": 60.3
+      },
+      "db_ms": {
+        "n": 5,
+        "p50": 17.6,
+        "p95": 32.5,
+        "max": 32.5
+      },
+      "db_queries": {
+        "n": 5,
+        "p50": 7,
+        "p95": 7,
+        "max": 7
+      }
+    },
+    "getting_started": {
+      "path": "/v1/personal/getting-started",
+      "statuses": [
+        "200"
+      ],
+      "wall_ms": {
+        "n": 5,
+        "p50": 125.7,
+        "p95": 327.7,
+        "max": 327.7
+      },
+      "app_ms": {
+        "n": 5,
+        "p50": 124.7,
+        "p95": 326.5,
+        "max": 326.5
+      },
+      "db_ms": {
+        "n": 5,
+        "p50": 101.5,
+        "p95": 301.1,
+        "max": 301.1
+      },
+      "db_queries": {
+        "n": 5,
+        "p50": 24,
+        "p95": 24,
+        "max": 24
+      }
+    },
+    "my_work_boards": {
+      "path": "/v1/personal/boards",
+      "statuses": [
+        "200"
+      ],
+      "wall_ms": {
+        "n": 5,
+        "p50": 1380.6,
+        "p95": 1513.1,
+        "max": 1513.1
+      },
+      "app_ms": {
+        "n": 5,
+        "p50": 1379.6,
+        "p95": 1512.0,
+        "max": 1512.0
+      },
+      "db_ms": {
+        "n": 5,
+        "p50": 2496.0,
+        "p95": 3693.3,
+        "max": 3693.3
+      },
+      "db_queries": {
+        "n": 5,
+        "p50": 123,
+        "p95": 123,
+        "max": 123
+      }
+    },
+    "attention": {
+      "path": "/v1/personal/attention?queue=decide",
+      "statuses": [
+        "200"
+      ],
+      "wall_ms": {
+        "n": 5,
+        "p50": 144.4,
+        "p95": 390.8,
+        "max": 390.8
+      },
+      "app_ms": {
+        "n": 5,
+        "p50": 143.4,
+        "p95": 389.8,
+        "max": 389.8
+      },
+      "db_ms": {
+        "n": 5,
+        "p50": 106.6,
+        "p95": 359.5,
+        "max": 359.5
+      },
+      "db_queries": {
+        "n": 5,
+        "p50": 8,
+        "p95": 8,
+        "max": 8
+      }
+    },
+    "run_decisions": {
+      "path": "/v1/personal/run-decisions",
+      "statuses": [
+        "200"
+      ],
+      "wall_ms": {
+        "n": 5,
+        "p50": 1318.6,
+        "p95": 1502.9,
+        "max": 1502.9
+      },
+      "app_ms": {
+        "n": 5,
+        "p50": 1316.3,
+        "p95": 1501.9,
+        "max": 1501.9
+      },
+      "db_ms": {
+        "n": 5,
+        "p50": 1813.7,
+        "p95": 2033.1,
+        "max": 2033.1
+      },
+      "db_queries": {
+        "n": 5,
+        "p50": 94,
+        "p95": 94,
+        "max": 94
+      }
+    },
+    "projects_list": {
+      "path": "/v1/personal/projects?page_size=100",
+      "statuses": [
+        "200"
+      ],
+      "wall_ms": {
+        "n": 5,
+        "p50": 219.7,
+        "p95": 361.3,
+        "max": 361.3
+      },
+      "app_ms": {
+        "n": 5,
+        "p50": 218.8,
+        "p95": 360.4,
+        "max": 360.4
+      },
+      "db_ms": {
+        "n": 5,
+        "p50": 178.3,
+        "p95": 325.1,
+        "max": 325.1
+      },
+      "db_queries": {
+        "n": 5,
+        "p50": 32,
+        "p95": 32,
+        "max": 32
+      }
+    },
+    "project_cockpit": {
+      "path": "/v1/personal/project-cockpit",
+      "statuses": [
+        "200"
+      ],
+      "wall_ms": {
+        "n": 5,
+        "p50": 304.7,
+        "p95": 535.9,
+        "max": 535.9
+      },
+      "app_ms": {
+        "n": 5,
+        "p50": 303.7,
+        "p95": 534.7,
+        "max": 534.7
+      },
+      "db_ms": {
+        "n": 5,
+        "p50": 244.6,
+        "p95": 463.1,
+        "max": 463.1
+      },
+      "db_queries": {
+        "n": 5,
+        "p50": 50,
+        "p95": 50,
+        "max": 50
+      }
+    },
+    "project_detail": {
+      "path": "/v1/personal/projects/{project_id}",
+      "statuses": [
+        "200"
+      ],
+      "wall_ms": {
+        "n": 5,
+        "p50": 108.2,
+        "p95": 316.4,
+        "max": 316.4
+      },
+      "app_ms": {
+        "n": 5,
+        "p50": 107.3,
+        "p95": 315.5,
+        "max": 315.5
+      },
+      "db_ms": {
+        "n": 5,
+        "p50": 69.7,
+        "p95": 92.2,
+        "max": 92.2
+      },
+      "db_queries": {
+        "n": 5,
+        "p50": 19,
+        "p95": 19,
+        "max": 19
+      }
+    },
+    "project_overview": {
+      "path": "/v1/categories/{category_id}/products/{product_id}/projects/{project_id}/overview",
+      "statuses": [
+        "200"
+      ],
+      "wall_ms": {
+        "n": 5,
+        "p50": 817.0,
+        "p95": 872.5,
+        "max": 872.5
+      },
+      "app_ms": {
+        "n": 5,
+        "p50": 815.9,
+        "p95": 871.3,
+        "max": 871.3
+      },
+      "db_ms": {
+        "n": 5,
+        "p50": 738.7,
+        "p95": 799.0,
+        "max": 799.0
+      },
+      "db_queries": {
+        "n": 5,
+        "p50": 91,
+        "p95": 91,
+        "max": 91
+      }
+    },
+    "pai_conversations": {
+      "path": "/v1/personal/agent-conversations/unified?view=active&page_size=40",
+      "statuses": [
+        "200"
+      ],
+      "wall_ms": {
+        "n": 5,
+        "p50": 465.8,
+        "p95": 626.8,
+        "max": 626.8
+      },
+      "app_ms": {
+        "n": 5,
+        "p50": 464.7,
+        "p95": 625.7,
+        "max": 625.7
+      },
+      "db_ms": {
+        "n": 5,
+        "p50": 610.4,
+        "p95": 742.7,
+        "max": 742.7
+      },
+      "db_queries": {
+        "n": 5,
+        "p50": 32,
+        "p95": 32,
+        "max": 32
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "note": "W19 page-read baseline. Paths are API paths; {category_id}/{product_id}/{project_id} come from the account's first readable project. Add a page here when it gets a performance target.",
+  "requests": [
+    {
+      "name": "session",
+      "path": "/v1/session"
+    },
+    {
+      "name": "getting_started",
+      "path": "/v1/personal/getting-started"
+    },
+    {
+      "name": "my_work_boards",
+      "path": "/v1/personal/boards"
+    },
+    {
+      "name": "attention",
+      "path": "/v1/personal/attention?queue=decide"
+    },
+    {
+      "name": "run_decisions",
+      "path": "/v1/personal/run-decisions"
+    },
+    {
+      "name": "projects_list",
+      "path": "/v1/personal/projects?page_size=100"
+    },
+    {
+      "name": "project_cockpit",
+      "path": "/v1/personal/project-cockpit"
+    },
+    {
+      "name": "project_detail",
+      "path": "/v1/personal/projects/{project_id}"
+    },
+    {
+      "name": "project_overview",
+      "path": "/v1/categories/{category_id}/products/{product_id}/projects/{project_id}/overview"
+    },
+    {
+      "name": "pai_conversations",
+      "path": "/v1/personal/agent-conversations/unified?view=active&page_size=40"
+    }
+  ]
+}

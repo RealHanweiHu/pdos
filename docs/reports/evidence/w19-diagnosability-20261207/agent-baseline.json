@@ -1,0 +1,91 @@
+{
+  "kind": "agent",
+  "version": 1,
+  "captured_at": "2026-12-07T16:52:26.698726+00:00",
+  "since": "2026-11-28",
+  "runs": 23,
+  "finished_runs": 19,
+  "statuses": {
+    "completed": 12,
+    "failed": 3,
+    "partial": 7,
+    "waiting_input": 1
+  },
+  "finding_counts": {
+    "unattributed_time": 19,
+    "slow_tool": 14,
+    "model_dominant": 8,
+    "many_model_calls": 5,
+    "long_output": 2,
+    "slow_first_token": 1,
+    "low_cache_hit": 1
+  },
+  "results": {
+    "active_ms": {
+      "n": 19,
+      "p50": 30850,
+      "p95": 108799,
+      "max": 112527
+    },
+    "first_output_ms": {
+      "n": 19,
+      "p50": 1421,
+      "p95": 3466,
+      "max": 3831
+    },
+    "model_calls_per_run": {
+      "n": 19,
+      "p50": 2,
+      "p95": 7,
+      "max": 7
+    },
+    "model_ms_per_run": {
+      "n": 19,
+      "p50": 23816,
+      "p95": 64944,
+      "max": 84805
+    },
+    "unattributed_ms": {
+      "n": 19,
+      "p50": 7510,
+      "p95": 32325,
+      "max": 36858
+    },
+    "call_first_output_ms": {
+      "n": 58,
+      "p50": 1343.0,
+      "p95": 3466,
+      "max": 13984
+    },
+    "call_total_ms": {
+      "n": 58,
+      "p50": 6081.0,
+      "p95": 25881,
+      "max": 56747
+    },
+    "call_input_tokens": {
+      "n": 58,
+      "p50": 11468.0,
+      "p95": 19921,
+      "max": 25032
+    },
+    "call_cache_hit_ratio": {
+      "n": 58,
+      "p50": 77.8,
+      "p95": 93.8,
+      "max": 96.4
+    },
+    "tool:workspace.inspect_ms": {
+      "n": 59,
+      "p50": 572,
+      "p95": 2964,
+      "max": 9542
+    },
+    "tool:workspace.search_ms": {
+      "n": 3,
+      "p50": 1263,
+      "p95": 1297,
+      "max": 1297
+    }
+  }
+}

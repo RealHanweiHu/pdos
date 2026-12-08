@@ -9,6 +9,7 @@ from pdos_next.agent.domain_bindings.host import BoundHost
 from pdos_next.agent.domain_bindings.node_host import bound_scope
 from pdos_next.agent.kernel.plugin_graph import _options
 from pdos_next.agent.kernel.run_lease import attempt_scope, check_attempt, lease_watch, run_lease
+from pdos_next.agent.session.node_spans import node_span
 from pdos_next.workflows.graph_nodes import activity_node, dependency
 
 from .runtime import step
@@ -29,6 +30,9 @@ def _activity(name):
         host.superseded = stop
         try:
             with (
+                node_span(
+                    store, scope, name, graph="subtask", work_call_id=state["work"]["call_id"],
+                ) as span,
                 run_lease(
                     store.engine,
                     UUID(state["work"]["call_id"]),
@@ -37,6 +41,7 @@ def _activity(name):
                 lease_watch(lease, stop),
                 attempt_scope(stop),
             ):
+                span.leased()
                 return {"work": step(host, scope, state["work"], name)}
         finally:
             host.gateway.close()

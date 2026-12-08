@@ -8,6 +8,7 @@ import { actionLabel, contextIssueLabel, conversationPhases, conversationProgres
 import type { ProcessStep, ProgressPhase, RunProcessData } from "@/lib/run-process";
 import styles from "./run-progress.module.css";
 import { ContextMetricsDetails } from "./context-metrics";
+import { RunTraceDetails } from "./run-trace";
 
 type Api = <T>(path: string, body?: unknown) => Promise<T>;
 export function RunProcess({ value, api, root, presentation = "record", waitingLabel, onUnavailable }: { value?: RunProcessData; api: Api; root: string; presentation?: "record" | "conversation"; waitingLabel?: string; onUnavailable?: () => void }) {
@@ -98,7 +99,7 @@ export function RunProcess({ value, api, root, presentation = "record", waitingL
       const failed = value.status === "failed" || Boolean(value.error_code);
       return <section className={styles.feed} aria-label="小Pai处理进展"><details className={styles.done} data-state={failed ? "failed" : "done"}>
         <summary>{failed && <i className={styles.issueDot} aria-hidden="true" />}<span>{progressTitle(value, steps)} · {processAge(value, 0)}</span><CaretRight size={13} className={styles.chevron} aria-hidden="true"/></summary>
-        <div className={styles.doneSteps}>{feed}</div>
+        <div className={styles.doneSteps}>{feed}<RunTraceDetails api={api} root={root} runId={value.run_id} /></div>
       </details></section>;
     }
     return <section className={styles.feed} aria-label="小Pai处理进展">
@@ -120,6 +121,7 @@ export function RunProcess({ value, api, root, presentation = "record", waitingL
       </div>
     )}
     <ContextMetricsDetails steps={steps} />
+    <RunTraceDetails api={api} root={root} runId={value.run_id} />
     <details><summary className="cursor-pointer text-sm">查看步骤、依据与提交记录</summary>
       <div className="mt-3 space-y-3 text-sm">
         <p className="subtle">以下为实际行动记录；步骤返回不等于业务批准。绑定依据 {value.source_count} 份，人员等待计入总历时。</p>

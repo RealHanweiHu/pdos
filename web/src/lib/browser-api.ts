@@ -1,4 +1,5 @@
 /** 浏览器侧通用 BFF 读取：GET 无体、POST JSON；错误保留服务端 code/status/detail/recovery。 */
+import { newRequestId, recordRequest } from "./request-log";
 const READ_CACHE_TTL_MS = 15_000;
 const LONG_READ_CACHE_TTL_MS = 60_000;
 const READ_CACHE_MAX_ENTRIES = 120;
@@ -54,12 +55,23 @@ export async function browserApi<T>(path: string, body?: unknown): Promise<T> {
 
   const requestEpoch = cacheEpoch;
   const run = (async (): Promise<T> => {
-    const response = await fetch(`/api/${path}`, {
-      method: isGet ? "GET" : "POST",
-      headers: { "Content-Type": "application/json" },
-      body: isGet ? undefined : JSON.stringify(body),
-      cache: "no-store",
-    });
+    // W19: one id per call, shared with the BFF, the API log and any run it starts.
+    const requestId = newRequestId();
+    const started = Date.now();
+    const method = isGet ? "GET" : "POST";
+    let response: Response;
+    try {
+      response = await fetch(`/api/${path}`, {
+        method,
+        headers: { "Content-Type": "application/json", "X-Request-ID": requestId },
+        body: isGet ? undefined : JSON.stringify(body),
+        cache: "no-store",
+      });
+    } catch (failure) {
+      recordRequest({ at: new Date(started).toISOString(), method, path, status: "network_error", ms: Date.now() - started, requestId, serverTiming: null });
+      throw failure;
+    }
+    recordRequest({ at: new Date(started).toISOString(), method, path, status: response.status, ms: Date.now() - started, requestId: response.headers.get("X-Request-ID") ?? requestId, serverTiming: response.headers.get("Server-Timing") });
     const value = await response.json();
     if (!response.ok) {
       if (response.status === 401 || response.status === 403) clearBrowserReadCache();
@@ -68,6 +80,7 @@ export async function browserApi<T>(path: string, body?: unknown): Promise<T> {
         status: response.status,
         detail: value.detail,
         recovery: value.recovery,
+        requestId: response.headers.get("X-Request-ID") ?? requestId,
       });
     }
     if (!isGet) {

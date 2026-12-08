@@ -168,7 +168,7 @@ def test_nested_spans_export_jsonl_and_summarize_ttft_cache_and_failures(tmp_pat
 
 class _FakeStore:
     def __init__(self):
-        self.run = SimpleNamespace(versions={})
+        self.run = SimpleNamespace(versions={}, data_categories=[])
         self.saved_by_key = {}
         self.events = []
 

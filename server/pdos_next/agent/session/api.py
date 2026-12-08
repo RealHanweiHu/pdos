@@ -28,6 +28,7 @@ from pdos_next.core.database import tenant_session
 from pdos_next.core.schema_base import StrictModel
 from pdos_next.core.service import digest, require_access
 from pdos_next.errors import DomainError
+from pdos_next.ops.request_context import current_request_id
 
 from .models import AgentEvent, AgentRun, AgentSession
 from .run_failure import describe as describe_failure
@@ -394,6 +395,9 @@ def router(engine, *, context_dependency, ports: ApiPorts):
                             body={
                                 "type": "accepted",
                                 "status": "queued",
+                                # W19: the API request that started this run.
+                                **({"request_id": request_id}
+                                   if (request_id := current_request_id()) else {}),
                                 **(
                                     {
                                         "requested_skills": [
@@ -560,6 +564,16 @@ def router(engine, *, context_dependency, ports: ApiPorts):
                 source_cursor=source_cursor,
                 receipt_cursor=receipt_cursor,
             )
+
+    @result.get("/v1/categories/{category_id}/agent-runs/{run_id}/trace")
+    @result.get("/v1/personal/agent-runs/{run_id}/trace")
+    def run_trace(run_id: UUID, ctx=run_dependency):
+        """W19: nodes, model calls, context and time of the requester's own run."""
+        from .run_trace import read_trace
+
+        with transaction(ctx, read_snapshot=True) as session:
+            row = visible_run(session, ctx, session.get(AgentRun, run_id))
+            return read_trace(session, row)
 
     @result.get("/v1/categories/{category_id}/agent-runs/{run_id}/continuation")
     @result.get("/v1/personal/agent-runs/{run_id}/continuation")
@@ -748,8 +762,11 @@ def router(engine, *, context_dependency, ports: ApiPorts):
             row = visible_run(s, ctx, s.get(AgentRun, run_id))
             checked_sources(s, row)
             daily = row.versions.get("reply_profile") == "daily-text/v1"
-            query = select(AgentEvent).where(AgentEvent.run_id == row.id,
-                                             AgentEvent.sequence > after)
+            # node_span is diagnostic timing for the run trace (W19), not stream content.
+            query = select(AgentEvent).where(
+                AgentEvent.run_id == row.id, AgentEvent.sequence > after,
+                AgentEvent.body["type"].astext.is_distinct_from("node_span"),
+            )
             if not daily or row.reverted_at or row.state not in _READABLE_DAILY_STATES:
                 query = query.where(AgentEvent.body["type"].astext.is_distinct_from(
                     "daily_text_delta"

@@ -8,6 +8,7 @@ from pdos_next.agent.kernel.bindings import VerifiedResolution
 from pdos_next.agent.kernel.graph import AgentKernel
 from pdos_next.agent.kernel.run_lease import attempt_scope, check_attempt, lease_watch, run_lease
 from pdos_next.agent.session.models import AgentToolCall
+from pdos_next.agent.session.node_spans import node_span
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError
 from pdos_next.workflows.graph_nodes import dependency
@@ -246,11 +247,14 @@ def run_node(name, state, context, stop):
         # One attempt works on a run at a time; an attempt Temporal gave up may
         # still be on its thread, and stops at its next safe point (D243). A lease
         # whose connection dropped stops the attempt the same way (D358).
+        # node_span records this attempt's queue, lease and node time (W19).
         with (
+            node_span(store, scope, name) as span,
             run_lease(engine, scope.run_id, waiting=lambda: check_attempt(stop)) as lease,
             lease_watch(lease, stop),
             attempt_scope(stop),
         ):
+            span.leased()
             kernel = AgentKernel(
                 host,
                 adapters.tool_registry or default_registry(),

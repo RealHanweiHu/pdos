@@ -1,0 +1,35 @@
+运行 30bce597-13d1-4148-83fb-5f5430a578db  状态 completed  触发 conversation  提示词 {'main': '2.1.1-h2-draft'}
+总耗时 40.0s  等人回答 0.0s  活动 40.0s  首个输出 3.8s
+模型 24.4s（4 次，失败 0，重发 0，切换 0）  工具 7.6s（3 次，失败 0）  子任务 0.0s
+排队 0.0s  等租约 0.0s  节点内其他处理 —   节点外间隔 —  未归属 8.0s
+token 输入 43046  输出 1738  缓存读 35904  技能加载 0
+（这个运行早于节点记录，只有模型与工具时间）
+
+可能的原因（按影响排序）：
+  - [model_dominant] 模型调用占活动时间 61%（4 次）
+  - [unattributed_time] 模型和工具之外还有 8.0 秒（这个运行没有节点记录，无法再细分）
+  - [slow_tool] 工具 result.read 用了 2.7 秒
+  - [slow_tool] 工具 result.read 用了 2.5 秒
+  - [slow_tool] 工具 workspace.inspect 用了 2.5 秒
+
+节点：
+
+模型调用：
+  1. main MiniMax-M3 completed  首字 3.8s 总 4.9s  输入 7711 输出 187 缓存 93%
+     上下文分段 system=3607 tools=3619 skills=26 envelope=538
+     要求调用 workspace.inspect
+  2. main MiniMax-M3 completed  首字 3.4s 总 3.5s  输入 8203 输出 108 缓存 94%
+     上下文分段 system=3607 tools=3619 skills=26 envelope=538 loop=423
+     要求调用 result.read
+  3. main MiniMax-M3 completed  首字 5.4s 总 6.2s  输入 12892 输出 210 缓存 64%
+     上下文分段 system=3607 tools=3619 skills=26 envelope=538 loop=4368
+     要求调用 result.read
+  4. main MiniMax-M3 completed  首字 2.8s 总 9.7s  输入 14240 输出 1233 缓存 90%
+     上下文分段 system=3607 tools=3619 skills=26 envelope=538 loop=5624
+
+工具：
+  workspace.inspect[my_work]  2.5s  completed
+  result.read  2.7s  completed
+  result.read  2.5s  completed
+
+最后一次注入的上下文字段（5）：assistant_depth, goal, personal_preferences, sources, work_state

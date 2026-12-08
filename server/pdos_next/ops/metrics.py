@@ -97,18 +97,29 @@ class CountingMiddleware:
         if scope["type"] != "http" or scope.get("path") == PATH:
             await self.app(scope, receive, send)
             return
+        from . import request_context
+
         started, status = time.monotonic(), 500
+        state, token = request_context.begin(scope.get("headers") or [])
 
         async def observed(message):
             nonlocal status
             if message["type"] == "http.response.start":
                 status = message["status"]
+                # W19: correlation id and server-side timing on every response.
+                message = {**message, "headers": [
+                    *message.get("headers", []),
+                    *request_context.response_headers(state, time.monotonic() - started),
+                ]}
             await send(message)
 
         try:
             await self.app(scope, receive, observed)
         finally:
-            self.metrics.observe(status, time.monotonic() - started)
+            elapsed = time.monotonic() - started
+            self.metrics.observe(status, elapsed)
+            request_context.log_if_slow(scope, state, status, elapsed)
+            request_context.end(token)
 
 
 def database_up(engine) -> int:
@@ -124,6 +135,9 @@ def database_up(engine) -> int:
 
 
 def register_metrics(app, engine) -> RequestMetrics:
+    from .request_context import install_query_timing
+
+    install_query_timing()
     metrics = RequestMetrics()
     app.add_middleware(CountingMiddleware, metrics=metrics)
     app.state.request_metrics = metrics

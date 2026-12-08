@@ -5,8 +5,8 @@ import { candidateTransportOptions } from "@/lib/server/candidate-transport";
 
 const paths = /^(?:v1\/(?:session|products|commands(?:\/preview)?)|v1\/products\/[a-f0-9-]+\/(?:workspace|definitions|projects|configurations(?:\/bom-import\/inputs|\/price-import\/inputs|\/boms\/[a-f0-9-]{36}\/review)?|builds|supply|supply-captures|costs|cost-captures|verification|verification-professional|verification-handoff|verification-launch(?:\/inputs)?|verification-results(?:\/(?:inputs|captures))?|sample-handoff|build-start(?:\/assessment-inputs)?|build-execution(?:\/compare)?|model-calls|variants(?:\/[a-f0-9-]+\/compare)?|original-lifecycle(?:\/[a-f0-9-]+\/candidate|\/intents\/[a-f0-9-]+\/reconcile)?|originals(?:\/[a-f0-9-]+\/(?:download|scan))?|receipts\/[a-f0-9-]+\/revert-preview))$/;
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
-const agentPaths = /^v1\/agent-runs(?:\/[a-f0-9-]{36}(?:\/(?:events|candidates(?:\/confirm)?|answers|steer|cancel|reconciliation|process|feedback|continuation|calls\/[a-f0-9-]{36}\/recover))?)?$/i;
-const personalAgentPaths = /^v1\/personal\/agent-runs(?:\/[a-f0-9-]{36}(?:\/(?:events|category-draft-edits|answers|steer|cancel|reconciliation|process|feedback|continuation|calls\/[a-f0-9-]{36}\/recover))?)?$/i;
+const agentPaths = /^v1\/agent-runs(?:\/[a-f0-9-]{36}(?:\/(?:events|candidates(?:\/confirm)?|answers|steer|cancel|reconciliation|process|trace|feedback|continuation|calls\/[a-f0-9-]{36}\/recover))?)?$/i;
+const personalAgentPaths = /^v1\/personal\/agent-runs(?:\/[a-f0-9-]{36}(?:\/(?:events|category-draft-edits|answers|steer|cancel|reconciliation|process|trace|feedback|continuation|calls\/[a-f0-9-]{36}\/recover))?)?$/i;
 const personalViewPaths = /^v1\/personal\/(?:projects(?:\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})?|run-activity|run-decisions|boards|search|project-work|project-cockpit(?:\/weekly)?|agent-skills|agent-input-sources|recent-access)$/i;
 const preprojectPaths = /^v1\/(?:proposals(?:\/[a-f0-9-]{36}(?:\/(?:items|participants|handoff))?)?|g0-definitions\/[a-f0-9-]{36}|projects\/[a-f0-9-]{36}\/open-items)$/i;
 const proposalViewPaths = /^v1\/views\/(?:positioning|spec-benchmark|feature-config|definition-maturity)$/;
@@ -219,6 +219,20 @@ const longCommands = new Set([
   "change.selection.decide", "change.order.prepare", "change.order.approve", "change.implementation.record",
   "change.effectivity.record", "change.verification.record", "change.close",
 ]);
+
+// W19: request correlation and timing headers passed through to the browser.
+const requestIdPattern = /^[A-Za-z0-9._:-]{8,64}$/;
+function requestIdFor(request: Request): string {
+  const incoming = request.headers.get("x-request-id") ?? "";
+  if (requestIdPattern.test(incoming)) return incoming;
+  const random = globalThis.crypto?.randomUUID?.();
+  return random ? random.replaceAll("-", "") : `${Date.now().toString(16)}${Math.random().toString(16).slice(2, 14)}`;
+}
+// Upstream app/db entries plus the BFF's own round trip; anything malformed is dropped.
+function serverTiming(upstream: string | null, bffMs: number): string {
+  const kept = (upstream ?? "").split(",").map(part => part.trim()).filter(part => /^(app|db);dur=\d+(\.\d+)?(;desc="[0-9]+ queries")?$/.test(part));
+  return [...kept, `bff;dur=${bffMs.toFixed(1)}`].join(", ");
+}
 
 async function forward(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const { path: forwardPath } = await context.params;
@@ -877,13 +891,18 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
     const deepRead = request.method === "GET" && (qualityChange || qualityFollowup || /\/verification-results$/.test(pathname) || /\/exports\/test-summary$/.test(pathname));
     const extendedTransport = candidateCommand || factCommand || factPath || deepRead;
     const timeout = extendedTransport ? 600000 : longCommand || pathname.endsWith("/candidates/confirm") || qualityChange || qualityFollowup || manufacturingPreparation || manufacturingPublication || nativePilot || release || externalHandoff || releaseException || /\/verification-results(?:\/|$)/.test(pathname) ? 180000 : 60000;
+    // W19: one id per browser request, shared with the API log and a run it starts.
+    const requestId = requestIdFor(request);
+    const bffStarted = Date.now();
     const response = await fetch(`${base}/${forwardPath.join("/")}${query.size ? `?${query}` : ""}`, {
       ...candidateTransportOptions(extendedTransport),
-      method: request.method, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      method: request.method, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "X-Request-ID": requestId },
       body, cache: "no-store",
       signal: AbortSignal.timeout(timeout), redirect: "error",
     });
     const headers = new Headers({ "Content-Type": response.headers.get("Content-Type") ?? "application/json", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+    headers.set("X-Request-ID", requestId);
+    headers.set("Server-Timing", serverTiming(response.headers?.get?.("Server-Timing") ?? null, Date.now() - bffStarted));
     const disposition = response.headers.get("Content-Disposition");
     if (disposition) headers.set("Content-Disposition", disposition);
     if (exportView) for (const name of ["X-PDOS-Export-Id", "X-PDOS-Export-Rows", "X-PDOS-Export-AI-Rows", "X-PDOS-Export-AI-Cells"]) { const value = response.headers.get(name); if (value && /^[a-f0-9-]{1,36}$/i.test(value)) headers.set(name, value); }
