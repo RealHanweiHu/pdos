@@ -152,32 +152,49 @@ def _sessions(ctx, proposal_id, project_id=None):
 def _runs(sessions):
     from .owner_history import goal_rows
 
+    # D866: read the readable sessions' runs once, under agent_runs' own row security,
+    # before joining. The planner estimates the sessions CTE at one or two rows and
+    # otherwise nests loops that re-check every run's row security per session
+    # (sessions x sessions x runs; 150 s for 66 sessions and 157 runs). The row
+    # filter and the join conditions below are unchanged, so the result is the same.
+    candidates = (
+        select(
+            AgentRun.id, AgentRun.tenant_id, AgentRun.session_id, AgentRun.requester_id,
+            AgentRun.category_id, AgentRun.goal, AgentRun.state, AgentRun.error_code,
+            AgentRun.created_at, AgentRun.continued_from_id, AgentRun.reverted_at,
+            AgentRun.product_id, AgentRun.proposal_id, AgentRun.project_id,
+        )
+        .where(AgentRun.session_id.in_(select(sessions.c.session_id)))
+        .cte("readable_session_runs")
+        .prefix_with("MATERIALIZED")
+    )
+    run = candidates.c
     visible = (
         select(
-            AgentRun.id.label("run_id"),
-            AgentRun.session_id,
-            AgentRun.goal,
-            AgentRun.state.label("status"),
-            AgentRun.error_code,
-            AgentRun.created_at,
-            AgentRun.continued_from_id,
-            AgentRun.reverted_at,
-            AgentRun.product_id,
-            AgentRun.proposal_id,
-            AgentRun.project_id,
+            run.id.label("run_id"),
+            run.session_id,
+            run.goal,
+            run.state.label("status"),
+            run.error_code,
+            run.created_at,
+            run.continued_from_id,
+            run.reverted_at,
+            run.product_id,
+            run.proposal_id,
+            run.project_id,
         )
         .join(
             sessions,
             and_(
-                AgentRun.tenant_id == sessions.c.tenant_id,
-                AgentRun.session_id == sessions.c.session_id,
-                AgentRun.requester_id == sessions.c.owner_id,
-                AgentRun.category_id.is_not_distinct_from(sessions.c.category_id),
-                AgentRun.product_id.is_not_distinct_from(sessions.c.product_id),
-                AgentRun.project_id.is_not_distinct_from(sessions.c.project_id),
+                run.tenant_id == sessions.c.tenant_id,
+                run.session_id == sessions.c.session_id,
+                run.requester_id == sessions.c.owner_id,
+                run.category_id.is_not_distinct_from(sessions.c.category_id),
+                run.product_id.is_not_distinct_from(sessions.c.product_id),
+                run.project_id.is_not_distinct_from(sessions.c.project_id),
                 or_(
-                    AgentRun.proposal_id.is_not_distinct_from(sessions.c.proposal_id),
-                    and_(sessions.c.proposal_id.is_not(None), AgentRun.proposal_id.is_(None)),
+                    run.proposal_id.is_not_distinct_from(sessions.c.proposal_id),
+                    and_(sessions.c.proposal_id.is_not(None), run.proposal_id.is_(None)),
                 ),
             ),
         )
@@ -195,7 +212,9 @@ def _runs(sessions):
     ).where(~exists(select(AgentRun.id).where(
         AgentRun.id == recorded.c.run_id,
     )))
-    return visible.union_all(hidden).cte("readable_run_heads")
+    # Computed once for the same reason (D866): otherwise the hidden heads, read from
+    # work states, are rebuilt inside the caller's loop over sessions.
+    return visible.union_all(hidden).cte("readable_run_heads").prefix_with("MATERIALIZED")
 
 
 def _pattern(q):

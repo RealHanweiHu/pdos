@@ -51,8 +51,13 @@ def test_run_projection_keeps_scope_and_parents_in_sql_without_loading_body():
     )
     assert "EXISTS (SELECT products.id" in sql
     assert "EXISTS (SELECT proposals.id" in sql
+    # D866: runs are read once (materialized) and only for readable sessions, then
+    # bound to the session scope.
+    assert "readable_session_runs AS MATERIALIZED" in sql
+    assert "agent_runs.session_id IN (SELECT readable_sessions.session_id" in sql
+    assert "readable_run_heads AS MATERIALIZED" in sql
     for name in ("category_id", "product_id", "proposal_id"):
-        assert f"agent_runs.{name} IS NOT DISTINCT FROM readable_sessions.{name}" in sql
+        assert f"readable_session_runs.{name} IS NOT DISTINCT FROM readable_sessions.{name}" in sql
     for column in ("result", "read_sources", "versions", "customer_identities", "intent_key"):
         assert f"agent_runs.{column}" not in sql
     personal = str(select(views._sessions(context(False), None)))
@@ -96,7 +101,7 @@ def test_project_filter_binds_actual_session_and_run_before_any_search_or_paging
     assert project in compiled.params.values()
     assert "agent_sessions.project_id =" in sql
     assert "EXISTS (SELECT projects.id" in sql
-    assert "agent_runs.project_id IS NOT DISTINCT FROM readable_sessions.project_id" in sql
+    assert "readable_session_runs.project_id IS NOT DISTINCT FROM readable_sessions.project_id" in sql
     assert "agent_sessions.owner_id =" in sql
     assert "LIMIT" not in sql
     assert "agent_runs.result" not in sql
