@@ -118,7 +118,32 @@ def relationship(row, issue, ctx, has_duty):
     return Relationship(kind="subscriber", text="这是你显式选择关注项目中的问题。")
 
 
-def items(row, has_duty, ctx, at, kind, selection):
+def extended_ends(s, ctx, rows):
+    """D320: the latest end each CAPA's observation was extended to, by effectiveness
+    decisions on its issue (the same rule the decision itself uses)."""
+    from datetime import datetime
+
+    from pdos_next.domain.quality.capa_effectiveness.service import OPERATION
+
+    issue_ids = {row.issue_id for row in rows}
+    if not issue_ids:
+        return {}
+    v = QualityIssueVersion
+    ends = {}
+    for value in s.scalars(
+        select(v.input_snapshot).where(
+            v.tenant_id == ctx.tenant_id, v.issue_id.in_(issue_ids), v.operation == OPERATION
+        )
+    ):
+        if value.get("outcome") != "extend_observation" or not value.get("observation_until"):
+            continue
+        key, end = value.get("capa_id"), datetime.fromisoformat(value["observation_until"])
+        if key and (key not in ends or end > ends[key]):
+            ends[key] = end
+    return ends
+
+
+def items(row, has_duty, ctx, at, kind, selection, extended=None):
     issue = _snapshot(row)
     if issue.merged_into or issue.closure or issue.status == "closed":
         return []
@@ -162,7 +187,11 @@ def items(row, has_duty, ctx, at, kind, selection):
     capa = issue.capa
     if (
         not capa
-        or _time(capa.requirement.observation_until) > _time(at)
+        or _time(
+            max(capa.requirement.observation_until, (extended or {}).get(str(capa.id)))
+            if (extended or {}).get(str(capa.id))
+            else capa.requirement.observation_until
+        ) > _time(at)
         or capa.effectiveness
         and capa.effectiveness.result == "effective"
     ):
@@ -240,10 +269,15 @@ def read(s, ctx, selection, at, *, product_id=None):
             .order_by(v.created_at.desc(), v.id.desc())
             .limit(LIMIT + 1)
         ).all()
+        extended = (
+            extended_ends(s, ctx, [row for row, _ in found[:LIMIT]])
+            if kind == "capa_observation_due"
+            else {}
+        )
         mapped = [
             item
             for row, duty in found[:LIMIT]
-            for item in items(row, duty, ctx, at, kind, selection)
+            for item in items(row, duty, ctx, at, kind, selection, extended)
         ]
         rows.extend(mapped)
         coverage.append(

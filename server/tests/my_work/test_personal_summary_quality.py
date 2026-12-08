@@ -305,3 +305,24 @@ def test_template_read_uses_ordinary_human_saved_role_and_current_scope_only():
     query = "\n".join(sql(q) for q in session.queries)
     assert "kind = 'duty'" in query and "state = 'active'" in query
     assert str(owner) in query and str(category) in query and str(product) in query
+
+
+def test_d320_an_extended_observation_is_not_due_until_its_new_end():
+    from datetime import timedelta
+
+    ctx, row, issue = case()
+    capa = str(issue.capa.id)
+    later = NOW + timedelta(days=7)
+    assert quality.items(
+        row, True, ctx, NOW, "capa_observation_due", Selection(), {capa: later}
+    ) == []
+    (item,) = quality.items(
+        row, True, ctx, later + timedelta(minutes=1), "capa_observation_due", Selection(),
+        {capa: later},
+    )
+    assert item["group"] == "action"
+    # An extension of another CAPA does not move this one.
+    (other,) = quality.items(
+        row, True, ctx, NOW, "capa_observation_due", Selection(), {"another": later}
+    )
+    assert other["group"] == "action"
