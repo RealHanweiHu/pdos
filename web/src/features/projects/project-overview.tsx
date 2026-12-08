@@ -5,6 +5,7 @@ import { ArrowRight, Check, CheckCircle, CircleDashed, ClipboardText, Flag, Penc
 import { Button } from "@/components/ui/button";
 import { Person, avatarStyle } from "@/components/ui/list-rows";
 import { ConceptCost } from "./project-tracking";
+import { projectActivityPath } from "./lib/project-activity";
 import { gateStateNames } from "@/lib/project-governance";
 import { actionTarget, available, dateText, healthTone, readProjectOverview, slipLabel, slipText, type CockpitApi, type ExitCondition, type OverviewAction, type ProjectOverview } from "@/lib/project-cockpit";
 import own from "./project-overview.module.css";
@@ -71,9 +72,13 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
   const [visited, setVisited] = useState<string[]>(() => [firstFeed]);
   useEffect(() => {
     let active = true;
+    // D830: the 动态 feed mounts only after the overview arrives. Start its first page now,
+    // with the same path, so the shared in-flight read is already under way when it mounts.
+    if (firstFeed === "activity" && principalId) void api<unknown>(projectActivityPath({ categoryId, productId, projectId, principalId })).catch(() => undefined);
     void readProjectOverview(api, { categoryId, productId, projectId }).then(data => { if (active) setReading({ key, api, data, error: "" }); })
       .catch(failure => { if (active) setReading({ key, api, data: null, error: (failure as Error).message }); });
     return () => { active = false; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- firstFeed and principalId only gate the warm-up read
   }, [api, categoryId, productId, projectId, key]);
   const current = reading?.key === key && reading.api === api ? reading : null;
   if (!current) return <p role="status" className={own.quiet}>正在读取项目概览…</p>;
