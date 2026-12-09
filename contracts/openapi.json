@@ -25695,7 +25695,7 @@
     "/v1/personal/boards": {
       "get": {
         "summary": "Boards",
-        "description": "我的工作三块看板的数字与行 (D794/D796): the same read 小Pai's my_work.read uses.\n\n``projects=true`` adds the person's projects with stage and health (D795, P237): the\nstatus card in 小Pai's welcome answers the two fixed questions from it, without a model.",
+        "description": "我的工作三块看板的数字与行 (D794/D796): the same read 小Pai's my_work.read uses.\n\n``projects=true`` adds the person's projects with stage and health (D795, P237): the\nstatus card in 小Pai's welcome answers the two fixed questions from it, without a model.\n``only=reminder`` returns just the sidebar badge's count (D902), read from the queues\nit counts and nothing else.",
         "operationId": "boards_v1_personal_boards_get",
         "parameters": [
           {
@@ -25706,6 +25706,23 @@
               "type": "boolean",
               "default": false,
               "title": "Projects"
+            }
+          },
+          {
+            "name": "only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "reminder",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Only"
             }
           },
           {

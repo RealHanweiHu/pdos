@@ -27,7 +27,12 @@ def board(work, person):
     from pdos_next.domain.my_work import boards
 
     before = flow.snapshots(work)
-    value = boards.read(work.setup.engine, Context(work.setup.tenant, person, person))
+    ctx = Context(work.setup.tenant, person, person)
+    value = boards.read(work.setup.engine, ctx)
+    # D902: the badge's count-only read gives the same number in every state these tests reach.
+    reminder = boards.reminder(work.setup.engine, ctx)
+    assert reminder["counts"] == {"reminder": value["counts"]["reminder"]}
+    assert reminder["principal_id"] == value["principal_id"]
     assert flow.snapshots(work) == before
     return value
 
@@ -244,3 +249,15 @@ def test_boards_route_adds_projects_only_when_asked(work):
         value["projects"][0]
     )
     assert value["unavailable_projects"] == 0
+    # D902: the sidebar badge reads only its count, the same number as the boards.
+    only = work.setup.client.get(
+        "/v1/personal/boards", params={"only": "reminder"}, headers=flow.headers(work)
+    )
+    assert only.status_code == 200, only.text
+    assert only.json()["counts"] == {"reminder": plain.json()["counts"]["reminder"]}
+    assert "boards" not in only.json() and "run_decisions" not in only.json()
+    for params in ({"only": "reminder", "projects": "true"}, {"only": "boards"}):
+        refused = work.setup.client.get(
+            "/v1/personal/boards", params=params, headers=flow.headers(work)
+        )
+        assert refused.status_code == 422, (params, refused.text)

@@ -1,0 +1,38 @@
+{
+ "badge_after(reminder)|new": {
+  "n": 8,
+  "p50": 702,
+  "min": 538,
+  "max": 838
+ },
+ "badge_before(boards)|old": {
+  "n": 8,
+  "p50": 1015,
+  "min": 868,
+  "max": 1128
+ },
+ "boards|new": {
+  "n": 8,
+  "p50": 666,
+  "min": 613,
+  "max": 935
+ },
+ "boards|old": {
+  "n": 8,
+  "p50": 1003,
+  "min": 924,
+  "max": 1301
+ },
+ "run_decisions|new": {
+  "n": 8,
+  "p50": 656,
+  "min": 582,
+  "max": 705
+ },
+ "run_decisions|old": {
+  "n": 8,
+  "p50": 1008,
+  "min": 849,
+  "max": 1056
+ }
+}

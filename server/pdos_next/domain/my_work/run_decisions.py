@@ -14,6 +14,7 @@ from uuid import UUID
 
 from sqlalchemy import String, all_, cast, event, func, literal, or_, select, text
 from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.orm import defer
 
 from pdos_next.agent.session.models import AgentEvent, AgentRun
 from pdos_next.core.database import tenant_session
@@ -61,6 +62,14 @@ def _open(engine, ctx, category_id=None):
         held = []
         event.listen(session, "loaded_as_persistent", lambda _session, row: held.append(row))
         yield session
+
+
+# D902: a run's version record and final result are JSON documents of tens of kilobytes
+# each. Loading whole rows cost ~0.2 s per category to decompress and parse them (EXPLAIN
+# 27 ms, the same statement 260 ms on the preview). The cards never read the result
+# (raiseload: a later use fails loudly). Only a run waiting for my answer reads its version
+# record (the source check in _questions), so that one loads it on use.
+_RUN_CARD = (defer(AgentRun.versions), defer(AgentRun.result, raiseload=True))
 
 
 def _mine(ctx):
@@ -459,6 +468,7 @@ def _category_groups(engine, scoped, category, set_aside=(), before=None):
             runs = list(
                 s.scalars(
                     select(AgentRun)
+                    .options(*_RUN_CARD)
                     .where(
                         *_mine(scoped),
                         AgentRun.category_id == scoped.category_id,
@@ -512,6 +522,7 @@ def read(engine, ctx, before=None):
         personal = list(
             s.scalars(
                 select(AgentRun)
+                .options(*_RUN_CARD)
                 .where(
                     *_mine(ctx),
                     AgentRun.category_id.is_(None),

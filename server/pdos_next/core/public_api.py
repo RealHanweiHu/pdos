@@ -1,11 +1,16 @@
 """One public failure envelope, including HTTP routing and unexpected failures."""
 
+import logging
+
 from fastapi import Request
 from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import TimeoutError as PoolTimeout
 from starlette.exceptions import HTTPException
 
 from pdos_next.core.error_catalog import CATEGORIES
+
+logger = logging.getLogger("pdos_next.requests")
 
 
 def install(app):
@@ -28,6 +33,22 @@ def install(app):
                 "code": code,
                 "message": "此请求当前无法办理。",
                 "detail": {"reason": f"HTTP_{error.status_code}"},
+            },
+        )
+
+    @app.exception_handler(PoolTimeout)
+    async def database_busy(_request: Request, _error: PoolTimeout):
+        # D902: no free database connection within PDOS_DB_POOL_TIMEOUT. Answered at once
+        # as "busy, try again" instead of an opaque 500 after a 30 s wait; logged so the
+        # rate shows in the API log next to the slow requests that caused it.
+        logger.warning("database_busy: no connection within the pool timeout")
+        return JSONResponse(
+            status_code=503,
+            headers={"Retry-After": "2"},
+            content={
+                "code": "SOURCE_UNAVAILABLE",
+                "message": "系统繁忙，请稍后重试。",
+                "detail": {"reason": "DATABASE_BUSY"},
             },
         )
 

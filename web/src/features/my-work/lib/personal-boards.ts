@@ -121,6 +121,34 @@ export function readPersonalBoards(api: Api, principalId: string, options: { key
   return read;
 }
 
+/**
+ * D902: only the sidebar badge's number, for pages that do not show the boards. The server
+ * counts it with the same rows as the full read, without reading tasks, projects or 等别人
+ * (the full read cost every page about a second of database work for this one number).
+ * One read in flight and one recent value per person, dropped with the boards' own.
+ */
+export const personalReminderPath = "v1/personal/boards?only=reminder";
+const reminders = new WeakMap<Api, Map<string, { at: number; epoch: number; read: Promise<number> }>>();
+export function parsePersonalReminder(value: unknown, principalId: string): number {
+  if (!record(value) || value.version !== "personal-boards/v1" || value.principal_id !== principalId
+    || !record(value.counts) || !count(value.counts.reminder) || !Array.isArray(value.truncated)) throw new Error("待处理的数字未完整取得，不能显示。");
+  return value.counts.reminder;
+}
+export function peekPersonalReminder(api: Api, principalId: string, now = Date.now()): Promise<number> | null {
+  const held = reminders.get(api)?.get(principalId);
+  return held && held.epoch === boardsEpoch && now - held.at < boardsMaxAgeMs ? held.read : null;
+}
+export function readPersonalReminder(api: Api, principalId: string, now = Date.now()): Promise<number> {
+  const held = peekPersonalReminder(api, principalId, now);
+  if (held) return held;
+  let people = reminders.get(api);
+  if (!people) reminders.set(api, people = new Map());
+  const entry = { at: now, epoch: boardsEpoch, read: api<unknown>(personalReminderPath).then(value => parsePersonalReminder(value, principalId)) };
+  people.set(principalId, entry);
+  entry.read.catch(() => { if (people.get(principalId) === entry) people.delete(principalId); });
+  return entry.read;
+}
+
 export type PersonalBoardsState = { status: "loading" | "ready" | "failed"; page: PersonalBoards | null; error: string };
 /** The key a page read uses: none on first load (any recent value will do), then one per refresh. */
 export const boardsReadKey = (reload: number, attempt = 0) => reload > 0 || attempt > 0 ? `${reload}:${attempt}` : undefined;

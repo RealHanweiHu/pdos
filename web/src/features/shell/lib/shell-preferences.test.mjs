@@ -59,11 +59,12 @@ test("outside 我的工作 the badge waits for the page to settle; on 我的工�
   const page = { version: "personal-boards/v1", principal_id: person, as_of: "2026-12-06T00:00:00Z", counts: { decide: 1, do: 0, wait: 0, reminder: 4, late: 0 },
     kinds: { decide: 1, receive: 0, pai: 3, task: 0, verify: 0, risk: 0, commitment: 0, test: 0, external: 0, received: 0 }, truncated: [], unavailable_runs: 0 };
   const order = [];
-  const api = async () => { order.push("read"); return page; };
+  const api = async route => { order.push(route); return page; };
   let settled = 0;
   const settle = async () => { settled += 1; order.push("settled"); };
   assert.equal(await readPendingCount(api, person, { search: "?area=projects", settle }), 4);
-  assert.deepEqual(order, ["settled", "read"]);
+  // D902: outside 我的工作 the badge reads only its count, not the whole boards.
+  assert.deepEqual(order, ["settled", "v1/personal/boards?only=reminder"]);
   // A read already held (in flight or within the minute) is shared at once.
   assert.equal(await readPendingCount(api, person, { search: "?area=projects", settle }), 4);
   assert.equal(settled, 1);
@@ -71,4 +72,16 @@ test("outside 我的工作 the badge waits for the page to settle; on 我的工�
   const work = async () => { workCalls.push("read"); return { ...page, principal_id: other }; };
   assert.equal(await readPendingCount(work, other, { search: "?area=work", settle: async () => { throw new Error("must not wait"); } }), 4);
   assert.deepEqual(workCalls, ["read"]);
+  // With the whole boards read recently (我的工作 was open), another page reuses it.
+  assert.equal(await readPendingCount(work, other, { search: "?area=projects", settle }), 4);
+  assert.deepEqual(workCalls, ["read"]);
+});
+
+test("the count-only read refuses another person's, a partial or a negative count", async () => {
+  const third = "55555555-5555-4555-8555-555555555555", settle = async () => {};
+  const reply = (body) => async () => ({ version: "personal-boards/v1", principal_id: third, truncated: [], ...body });
+  await assert.rejects(readPendingCount(reply({ principal_id: me, counts: { reminder: 2 } }), third, { search: "?area=projects", settle }));
+  await assert.rejects(readPendingCount(reply({ counts: {} }), third, { search: "?area=knowledge", settle }));
+  await assert.rejects(readPendingCount(reply({ counts: { reminder: -1 } }), third, { search: "?area=inbox", settle }));
+  assert.equal(await readPendingCount(reply({ counts: { reminder: 7 }, truncated: ["pai"] }), third, { search: "?area=inbox", settle }), 7);
 });

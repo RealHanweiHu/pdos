@@ -34,6 +34,8 @@ BOARD_OF = {
 BOARDS = ("decide", "do", "wait")
 # The sidebar reminder (D341): what waits on me; my own tasks and waiting on others do not.
 REMINDER_KINDS = ("decide", "receive", "verify", "pai")
+# The attention queues behind those kinds; the reminder-only read (D902) reads just these.
+REMINDER_QUEUES = ("decide", "receive", "verify")
 
 
 def _late(due, as_of):
@@ -209,6 +211,78 @@ def _portfolio_projects(engine, ctx, with_projects):
         )
 
 
+def _waiting_group(engine, ctx):
+    with tenant_session(
+        engine, ctx.tenant_id, actor_id=ctx.actor_id, requester_id=ctx.requester_id,
+        read_snapshot=True,
+    ) as session:
+        _personal(session, ctx)
+        return run_activity(session, ctx, page_size=QUEUE_PAGE, waiting=True)
+
+
+def reminder(engine, ctx):
+    """Only the sidebar badge's number (D902): the reminder kinds of ``read``, nothing else.
+
+    The badge is read on every page the person opens and again on returning to the window;
+    reading the whole boards for it cost each page about a second of database work. This
+    reads only the queues the reminder counts (要我决定、要我验收、要我接收 and 小Pai runs
+    waiting on me) and counts them with the same row builders as ``read``, so the badge and
+    the page cannot disagree. Tasks, projects, test starts and 等别人 are not read.
+    """
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        f_decisions = pool.submit(copy_context().run, run_decisions.read, engine, ctx)
+        f_attention = pool.submit(
+            copy_context().run, _attention_group, engine, ctx, REMINDER_QUEUES
+        )
+        f_waiting = pool.submit(copy_context().run, _waiting_group, engine, ctx)
+        futures = (f_decisions, f_attention, f_waiting)
+        for fut in futures:
+            err = fut.exception()
+            if err is not None:
+                raise err
+    decisions, pages, waiting = (fut.result() for fut in futures)
+    rows, _, _ = _attention_rows(pages)
+    rows += _pai_rows(decisions, waiting)
+    truncated = sorted(
+        [queue for queue, page in pages.items() if page["next_cursor"]]
+        + (["pai"] if decisions["truncated"] or waiting["next_cursor"] else [])
+    )
+    return {
+        "version": VERSION,
+        "principal_id": str(ctx.requester_id),
+        "counts": {"reminder": sum(1 for row in rows if row["kind"] in REMINDER_KINDS)},
+        "truncated": truncated,
+    }
+
+
+def _pai_rows(decisions, waiting):
+    """小Pai runs waiting on me: decisions first, then runs waiting for my reply."""
+    runs = {}
+    aside = {item["run_id"] for item in decisions.get("set_aside_runs", ())}
+    for run in decisions["runs"]:
+        # D798: an aged package and an earlier package on the same proposal are folded
+        # away on the page and are not counted as waiting on me.
+        if run.get("aged") or run.get("superseded_by"):
+            aside.add(run["run_id"])
+            continue
+        subject, waiting_count = run.get("subject"), len(run["candidates"]) + len(run["questions"])
+        runs.setdefault(run["run_id"], _row(
+            "pai", run["run_id"],
+            # D797: name the proposal or project the candidates belong to, not the prompt.
+            f"{subject['title']} · {waiting_count} 项待确认" if subject and waiting_count
+            else run["goal"],
+            category=(run.get("category") or {}).get("name"), state="waiting_decision",
+        ))
+    for run in waiting["items"]:
+        if run["run_id"] in aside:
+            continue
+        runs.setdefault(run["run_id"], _row(
+            "pai", run["run_id"], run["goal"], category=run.get("categoryName"),
+            state="waiting_reply",
+        ))
+    return list(runs.values())
+
+
 def _slice_embedded_page(page, cursor_for):
     """Trim an embedded queue page to the browser's 20-row window with a valid next_cursor."""
     items = page.get("items") or ()
@@ -275,30 +349,7 @@ def _compose(
             project=item["project"]["name"], due=item["promise"].get("occurred_at"),
             state=item.get("timing"), late=item.get("timing") == "past_due_no_start_record",
         ))
-    runs = {}
-    aside = {item["run_id"] for item in decisions.get("set_aside_runs", ())}
-    for run in decisions["runs"]:
-        # D798: an aged package and an earlier package on the same proposal are folded
-        # away on the page and are not counted as waiting on me.
-        if run.get("aged") or run.get("superseded_by"):
-            aside.add(run["run_id"])
-            continue
-        subject, waiting_count = run.get("subject"), len(run["candidates"]) + len(run["questions"])
-        runs.setdefault(run["run_id"], _row(
-            "pai", run["run_id"],
-            # D797: name the proposal or project the candidates belong to, not the prompt.
-            f"{subject['title']} · {waiting_count} 项待确认" if subject and waiting_count
-            else run["goal"],
-            category=(run.get("category") or {}).get("name"), state="waiting_decision",
-        ))
-    for run in waiting["items"]:
-        if run["run_id"] in aside:
-            continue
-        runs.setdefault(run["run_id"], _row(
-            "pai", run["run_id"], run["goal"], category=run.get("categoryName"),
-            state="waiting_reply",
-        ))
-    rows += runs.values()
+    rows += _pai_rows(decisions, waiting)
 
     for row in rows:
         if row["late"] is None:

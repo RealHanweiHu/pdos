@@ -1,0 +1,42 @@
+"""Full boards vs count-only reminder on the temp API 8911 (working tree). Read only."""
+import json, sys, time, threading, urllib.request, re
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+API = "http://127.0.0.1:8911"
+token = json.loads(Path(sys.argv[1]).read_text())["token"]
+T = re.compile(r'(app|db);dur=([0-9.]+)(?:;desc="([0-9]+) queries")?')
+def get(path):
+    t = time.perf_counter()
+    req = urllib.request.Request(API + path, headers={"Authorization": f"Bearer {token}"})
+    with urllib.request.urlopen(req, timeout=90) as r:
+        body = json.loads(r.read()); st = r.headers.get("Server-Timing") or ""
+    ms = (time.perf_counter() - t) * 1000
+    found = T.findall(st); db = next((float(v) for k, v, _ in found if k == "db"), None)
+    q = next((int(n) for k, _, n in found if k == "db" and n), None)
+    return ms, db, q, body
+def pct(v, p):
+    v = sorted(v); return round(v[min(len(v) - 1, int(p * len(v)))])
+paths = {"boards": "/v1/personal/boards", "reminder": "/v1/personal/boards?only=reminder"}
+out = {"serial": {}, "concurrent": {}}
+full = get(paths["boards"])[3]; light = get(paths["reminder"])[3]
+out["same_count"] = [full["counts"]["reminder"], light["counts"]["reminder"]]
+for name, path in paths.items():
+    s = [get(path) for _ in range(7)]
+    out["serial"][name] = dict(wall_p50=pct([x[0] for x in s], .5), wall_p95=pct([x[0] for x in s], .95),
+                               db_p50=pct([x[1] for x in s], .5), queries=s[-1][2])
+    print(name, out["serial"][name], flush=True)
+for name, path in paths.items():
+    for c in (4, 8):
+        probe, stop = [], threading.Event()
+        def prober():
+            while not stop.is_set():
+                probe.append(get("/v1/session")[0]); time.sleep(0.2)
+        th = threading.Thread(target=prober); th.start(); t0 = time.perf_counter()
+        with ThreadPoolExecutor(c) as ex:
+            res = list(ex.map(lambda _: get(path)[0], range(c * 3)))
+        wall = time.perf_counter() - t0; stop.set(); th.join()
+        out["concurrent"][f"{name}@{c}"] = dict(p50=pct(res, .5), p95=pct(res, .95), per_s=round(len(res) / wall, 2),
+                                                 probe_p50=pct(probe, .5), probe_p95=pct(probe, .95))
+        print(name, c, out["concurrent"][f"{name}@{c}"], flush=True); time.sleep(3)
+print("same_count", out["same_count"])
+Path(sys.argv[2]).write_text(json.dumps(out, indent=1))

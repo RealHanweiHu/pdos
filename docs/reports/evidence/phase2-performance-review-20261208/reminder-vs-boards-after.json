@@ -1,0 +1,50 @@
+{
+ "serial": {
+  "boards": {
+   "wall_p50": 685,
+   "wall_p95": 938,
+   "db_p50": 1343,
+   "queries": 125
+  },
+  "reminder": {
+   "wall_p50": 702,
+   "wall_p95": 851,
+   "db_p50": 1226,
+   "queries": 105
+  }
+ },
+ "concurrent": {
+  "boards@4": {
+   "p50": 2259,
+   "p95": 2789,
+   "per_s": 1.74,
+   "probe_p50": 164,
+   "probe_p95": 468
+  },
+  "boards@8": {
+   "p50": 11270,
+   "p95": 14219,
+   "per_s": 0.73,
+   "probe_p50": 967,
+   "probe_p95": 2210
+  },
+  "reminder@4": {
+   "p50": 1687,
+   "p95": 1804,
+   "per_s": 2.31,
+   "probe_p50": 225,
+   "probe_p95": 425
+  },
+  "reminder@8": {
+   "p50": 3324,
+   "p95": 3938,
+   "per_s": 2.35,
+   "probe_p50": 403,
+   "probe_p95": 751
+  }
+ },
+ "same_count": [
+  7,
+  7
+ ]
+}

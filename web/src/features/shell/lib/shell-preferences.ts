@@ -1,4 +1,4 @@
-import { peekPersonalBoards, readPersonalBoards } from "@/features/my-work/lib/personal-boards";
+import { peekPersonalBoards, peekPersonalReminder, readPersonalBoards, readPersonalReminder } from "@/features/my-work/lib/personal-boards";
 import type { GlobalArea } from "@/lib/global-navigation";
 
 /** The two interface settings the shell uses (D40); everything else stays in settings. */
@@ -50,14 +50,19 @@ export async function readPendingCount(
   options: { search?: string; settle?: () => Promise<void> } = {},
 ): Promise<number> {
   const search = options.search ?? (typeof window === "undefined" ? undefined : window.location.search);
-  // The boards read is the heaviest on the server (~1 s of database work). Started with
-  // the page, it competed with the page's own first reads and made a 0.1 s project read
-  // take ~1 s (12-06 measurement). Outside 我的工作, which reads it anyway and shares this
-  // read, the badge waits until the page's first data is in and the browser is idle.
-  if (search !== undefined && !boardsPage(search) && !peekPersonalBoards(api, principalId)) {
-    await (options.settle ?? pageSettled)();
-  }
-  return (await readPersonalBoards(api, principalId)).counts.reminder;
+  // 我的工作 reads the whole boards anyway: the badge shares that read, as does any page
+  // with a recent one.
+  const held = peekPersonalBoards(api, principalId);
+  if (held) return (await held).counts.reminder;
+  if (search === undefined || boardsPage(search)) return (await readPersonalBoards(api, principalId)).counts.reminder;
+  // Elsewhere the badge reads only its count (D902) and, since even that is the heaviest
+  // read of the page (12-06: started with the page it made a 0.1 s project read take ~1 s),
+  // waits until the page's first data is in and the browser is idle.
+  const recent = peekPersonalReminder(api, principalId);
+  if (recent) return recent;
+  await (options.settle ?? pageSettled)();
+  const meanwhile = peekPersonalBoards(api, principalId);
+  return meanwhile ? (await meanwhile).counts.reminder : readPersonalReminder(api, principalId);
 }
 
 /** Pages that read the 我的工作 boards themselves: a bare entry opens 我的工作 by default. */

@@ -653,7 +653,12 @@ test("要我决定 · 小Pai 运行：个人只读读取，整包确认只作为
   const withProjects = harness();
   assert.equal((await withProjects.send("v1/personal/boards", { query: "projects=true", unscoped: true })).response.status, 200);
   assert.equal(withProjects.calls.at(-1)?.url, "http://synthetic-api.invalid/v1/personal/boards?projects=true");
+  // D902: the sidebar badge reads only its count.
+  const reminderOnly = harness();
+  assert.equal((await reminderOnly.send("v1/personal/boards", { query: "only=reminder", unscoped: true })).response.status, 200);
+  assert.equal(reminderOnly.calls.at(-1)?.url, "http://synthetic-api.invalid/v1/personal/boards?only=reminder");
   for (const input of [
+    { path: "v1/personal/boards", query: "only=boards", unscoped: true, status: 422 },
     { path: "v1/personal/boards", method: "POST" as const, body: "{}", unscoped: true, status: 405 },
     { path: "v1/personal/boards", query: "page_size=1", unscoped: true, status: 422 },
     { path: "v1/personal/boards", query: "projects=yes", unscoped: true, status: 422 },

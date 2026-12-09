@@ -156,7 +156,7 @@ def _task_finishes(session, ctx, rows, plans):
 
 def _open_items(session, ctx, project_ids, *, mine):
     open_items = defaultdict(list)
-    risk_states = {}
+    risk_states = None
     if project_ids:
         for item in session.execute(
             select(
@@ -177,10 +177,11 @@ def _open_items(session, ctx, project_ids, *, mine):
         ):
             status = item.status
             if item.kind == "risk":
-                # P258: a G0 risk's state lives in the project issue list.
-                status = risk_states.setdefault(None, _risk_states(session, ctx, project_ids)).get(
-                    item.id, status
-                )
+                # P258: a G0 risk's state lives in the project issue list. Folded once per
+                # read, on the first risk (D905: not once per risk).
+                if risk_states is None:
+                    risk_states = _risk_states(session, ctx, project_ids)
+                status = risk_states.get(item.id, status)
             open_items[item.project_id].append(
                 {
                     "id": str(item.id),
@@ -652,14 +653,24 @@ def register_routes(app, engine, auth_dependency):
         return read(engine, ctx, before=before)
 
     @app.get("/v1/personal/boards")
-    def boards(projects: bool = False, ctx: Context = auth_dependency):
+    def boards(
+        projects: bool = False,
+        only: Literal["reminder"] | None = None,
+        ctx: Context = auth_dependency,
+    ):
         """我的工作三块看板的数字与行 (D794/D796): the same read 小Pai's my_work.read uses.
 
         ``projects=true`` adds the person's projects with stage and health (D795, P237): the
         status card in 小Pai's welcome answers the two fixed questions from it, without a model.
+        ``only=reminder`` returns just the sidebar badge's count (D902), read from the queues
+        it counts and nothing else.
         """
-        from pdos_next.domain.my_work.boards import read
+        from pdos_next.domain.my_work.boards import read, reminder
 
+        if only == "reminder":
+            if projects:
+                raise DomainError("VALIDATION_FAILED", "只读提醒数时不带项目。", 422)
+            return reminder(engine, ctx)
         return read(engine, ctx, with_projects=projects, include_sources=not projects)
 
     @app.get("/v1/personal/run-activity")

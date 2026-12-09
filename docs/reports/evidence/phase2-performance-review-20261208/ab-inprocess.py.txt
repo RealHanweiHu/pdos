@@ -1,0 +1,36 @@
+"""In-process A/B, alternating rounds so both variants see the same machine load. Read only."""
+import json, sys, time, statistics
+from pathlib import Path
+from uuid import UUID
+root = Path.cwd(); sys.path[:0] = ["tools", "server"]
+import local_environment as local
+local.STATE = root / ".local/personal-preview/runtime.json"
+env = local.environment(local.verified(local.read_state()))
+from sqlalchemy import create_engine, text
+from pdos_next.core.database import engine_for
+from pdos_next.core.service import Context
+from pdos_next.domain.my_work import boards, run_decisions
+acct = json.loads((root / ".local/personal-preview/account.json").read_text())
+person = UUID(acct["person"] if isinstance(acct["person"], str) else acct["person"]["id"])
+with create_engine(env.get("TEST_ADMIN_DATABASE_URL") or env["TEST_DATABASE_URL"]).connect() as c:
+    tenant = c.execute(text("select tenant_id from principals where id=:p"), {"p": person}).scalar_one()
+engine = engine_for(env["DATABASE_URL"]); ctx = Context(tenant, person, person)
+NEW = run_decisions._RUN_CARD
+calls = {"run_decisions": lambda: run_decisions.read(engine, ctx),
+         "boards": lambda: boards.read(engine, ctx, include_sources=True),
+         "badge_before(boards)": lambda: boards.read(engine, ctx, include_sources=True)["counts"]["reminder"],
+         "badge_after(reminder)": lambda: boards.reminder(engine, ctx)["counts"]["reminder"]}
+res = {}
+for v in ("old", "new"):
+    run_decisions._RUN_CARD = () if v == "old" else NEW
+    for f in calls.values(): f()
+for r in range(int(sys.argv[2])):
+    for v in ("old", "new") if r % 2 == 0 else ("new", "old"):
+        run_decisions._RUN_CARD = () if v == "old" else NEW
+        for name, f in calls.items():
+            if name.startswith("badge_before") and v == "new": continue
+            if name.startswith("badge_after") and v == "old": continue
+            t = time.perf_counter(); f(); res.setdefault(f"{name}|{v}", []).append((time.perf_counter() - t) * 1000)
+out = {k: {"n": len(x), "p50": round(statistics.median(x)), "min": round(min(x)), "max": round(max(x))} for k, x in sorted(res.items())}
+for k, s in out.items(): print(k, s)
+Path(sys.argv[1]).write_text(json.dumps(out, indent=1, ensure_ascii=False))

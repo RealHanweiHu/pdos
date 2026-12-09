@@ -1,0 +1,66 @@
+{
+  "kind": "agent",
+  "version": 1,
+  "captured_at": "2026-12-08T17:03:12.491767+00:00",
+  "since": "2026-12-07",
+  "runs": 0,
+  "finished_runs": 0,
+  "statuses": {},
+  "finding_counts": {},
+  "results": {
+    "active_ms": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "first_output_ms": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "model_calls_per_run": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "model_ms_per_run": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "unattributed_ms": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "call_first_output_ms": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "call_total_ms": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "call_input_tokens": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "call_cache_hit_ratio": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    }
+  }
+}

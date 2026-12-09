@@ -35,12 +35,17 @@ def engine_for(url: str, *, pool_size: int | None = None, max_overflow: int | No
         else int(os.environ.get("PDOS_DB_MAX_OVERFLOW", "18")),
     )
     pool_recycle = max(60, int(os.environ.get("PDOS_DB_POOL_RECYCLE", "1800")))
+    # D902: wait at most this long for a free connection, then fail as "busy" (503, see
+    # core/public_api.py) instead of SQLAlchemy's 30 s default that ends in a 500. Under
+    # concurrent boards reads every request queued here, the light ones included.
+    pool_timeout = max(1.0, float(os.environ.get("PDOS_DB_POOL_TIMEOUT", "5")))
     engine = create_engine(
         url,
         pool_pre_ping=True,
         pool_size=resolved_pool_size,
         max_overflow=resolved_overflow,
         pool_recycle=pool_recycle,
+        pool_timeout=pool_timeout,
         hide_parameters=True,
     )
     event.listen(engine, "do_execute", _semantic_custom_plan)

@@ -1,0 +1,39 @@
+"""Boards under concurrency, with a light probe on /v1/session. Read only."""
+import json, sys, time, threading, statistics, urllib.request, re
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+API = "http://127.0.0.1:8901"
+token = json.loads(Path(sys.argv[1]).read_text())["token"]
+T = re.compile(r'(app|db);dur=([0-9.]+)(?:;desc="([0-9]+) queries")?')
+def get(path):
+    t = time.perf_counter()
+    req = urllib.request.Request(API + path, headers={"Authorization": f"Bearer {token}"})
+    try:
+        with urllib.request.urlopen(req, timeout=90) as r:
+            r.read(); st = r.headers.get("Server-Timing") or ""; code = r.status
+    except Exception as e:
+        st = ""; code = getattr(e, "code", "err")
+    ms = (time.perf_counter() - t) * 1000
+    m = {k: float(v) for k, v, _ in T.findall(st)}
+    return ms, code, m.get("app"), m.get("db")
+def pct(v, q):
+    v = sorted(v); return round(v[min(len(v) - 1, int(q * len(v)))])
+out = {}
+for c in (1, 4, 8, 16):
+    stop = threading.Event(); probe = []
+    def prober():
+        while not stop.is_set():
+            probe.append(get("/v1/session")[0]); time.sleep(0.2)
+    th = threading.Thread(target=prober); th.start()
+    t0 = time.perf_counter()
+    with ThreadPoolExecutor(c) as ex:
+        res = list(ex.map(lambda _: get("/v1/personal/boards"), range(c * 3)))
+    wall = time.perf_counter() - t0
+    stop.set(); th.join()
+    walls = [r[0] for r in res]; apps = [r[2] for r in res if r[2]]; errs = [r[1] for r in res if r[1] != 200]
+    out[c] = dict(n=len(res), boards_p50=pct(walls, .5), boards_p95=pct(walls, .95), boards_max=round(max(walls)),
+                  app_p50=pct(apps, .5) if apps else None, errors=errs, throughput_per_s=round(len(res) / wall, 2),
+                  session_probe_p50=pct(probe, .5), session_probe_p95=pct(probe, .95), session_probe_max=round(max(probe)))
+    print(c, out[c], flush=True)
+    time.sleep(3)
+Path(sys.argv[2]).write_text(json.dumps(out, indent=1))
