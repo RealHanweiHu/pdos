@@ -1,0 +1,50 @@
+tests/agent/kernel/test_execution_binding.py :: 49 passed in 38.91s
+tests/agent/kernel/test_graph.py :: 22 passed in 18.09s
+tests/agent/kernel/test_instructed_direct_pg.py :: 17 passed in 63.29s (0:01:03)
+tests/agent/kernel/test_private_drafts.py :: 24 passed in 0.70s
+tests/agent/kernel/test_project_current_context_pg.py :: 4 passed in 37.75s
+tests/agent/kernel/test_project_current_context.py :: 23 passed in 1.12s
+tests/agent/kernel/test_work_skill_contracts.py :: 26 passed in 19.92s
+tests/automations/pg/test_personal_summary_gates_pg.py :: 5 passed in 38.74s
+tests/automations/pg/test_rule_writes_pg.py :: 3 passed in 15.41s
+tests/core/test_p246_waves2_to_4.py :: 18 passed in 0.30s
+tests/delivery/test_customer_acceptance_pg.py :: 3 passed in 25.96s
+tests/manufacturing/native_pilot_transactions/test_transactions.py :: 1 error in 62.99s (0:01:02)
+tests/manufacturing/release_exception_transactions/browser_seed.py :: no tests ran in 0.61s
+tests/manufacturing/release_exceptions/test_rules.py :: 29 passed in 0.10s
+tests/my_work/test_personal_summary_gates.py :: 26 passed in 0.90s
+tests/projects/cockpit_pg/browser_seed_cockpit.py :: 1 failed in 64.90s (0:01:04)
+tests/projects/cockpit_pg/test_cockpit.py :: 5 passed in 158.79s (0:02:38)
+tests/projects/cockpit/test_cockpit_rules.py :: 9 passed in 0.06s
+tests/projects/discussions_pg/test_handover_and_tasks.py :: 7 passed in 358.90s (0:05:58)
+tests/projects/npi/test_activation_read_cost_pg.py :: 3 passed in 30.29s
+tests/projects/npi/test_automatic_pg.py :: 1 passed in 19.32s
+tests/projects/npi/test_automatic_temporal_pg.py :: 4 passed in 129.96s (0:02:09)
+tests/projects/npi/test_candidate_origin_pg.py :: 3 passed in 26.72s
+tests/projects/npi/test_definition_freeze_pg.py :: 1 passed in 15.49s
+tests/projects/npi/test_framework.py :: 11 passed in 0.65s
+tests/projects/npi/test_outcome_sources.py :: 6 passed in 0.11s
+tests/projects/npi/test_pump_project_pg.py :: 2 passed in 44.02s
+tests/projects/npi/test_pvt_metrics.py :: 3 passed in 0.14s
+tests/projects/npi/test_stage_metrics.py :: 6 passed in 0.03s
+tests/projects/npi/test_withdrawal_pg.py :: 4 passed in 205.27s (0:03:25)
+tests/projects/team_pg/test_project_team.py :: 21 passed in 94.61s (0:01:34)
+tests/projects/test_project_first_plan.py :: 23 passed in 73.22s (0:01:13)
+tests/projects/test_project_governance.py :: 6 passed in 29.67s
+tests/projects/test_stage_conditions.py :: 3 passed in 23.11s
+tests/projects/work_pg/test_commitments_retired_pg.py :: 2 passed in 21.23s
+tests/projects/work_pg/test_figure_scenes_pg.py :: 2 passed in 21.05s
+tests/projects/work_pg/test_workflow.py :: 3 passed in 48.49s
+tests/ui/test_project_release_packages_projection_pg.py :: 1 passed in 47.06s
+tests/verification/results/test_stage_metrics_pg.py :: 1 error in 71.61s (0:01:11)
+DONE
+
+# Notes (2026-12-09)
+# browser_seed.py / browser_seed_cockpit.py are browser seed scripts (need D37_SEED_OUT etc.), not regression tests.
+# test_transactions.py and test_stage_metrics_pg.py errored in the plan fixture (CONSTRAINT_VALIDATION_FAILED):
+# the isolated test DB was at s0_0982 while HEAD had moved to s0_0986. After upgrading it to head,
+# both pass on the HEAD + D820 export:
+tests/verification/results/test_stage_metrics_pg.py :: 1 passed in 44.89s
+tests/manufacturing/native_pilot_transactions/test_transactions.py :: 1 passed in 120.01s
+# Export (HEAD 3ea1b59c + D820): test_stage_conditions.py 3 passed, test_project_governance.py 6 passed;
+# web tsc clean, project-governance.test.mjs 6 passed, ESLint clean; contracts regenerated and validated.

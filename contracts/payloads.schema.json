@@ -25631,6 +25631,35 @@
     },
     "work.stage.decide": {
       "$defs": {
+        "Condition": {
+          "additionalProperties": false,
+          "description": "P251 第 4 项: one open exit check carried into the next stage.",
+          "properties": {
+            "check_key": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Check Key",
+              "type": "string"
+            },
+            "owner_id": {
+              "format": "uuid",
+              "title": "Owner Id",
+              "type": "string"
+            },
+            "due_date": {
+              "format": "date",
+              "title": "Due Date",
+              "type": "string"
+            }
+          },
+          "required": [
+            "check_key",
+            "owner_id",
+            "due_date"
+          ],
+          "title": "Condition",
+          "type": "object"
+        },
         "FollowUp": {
           "additionalProperties": false,
           "properties": {
@@ -25720,6 +25749,39 @@
           "maxItems": 30,
           "title": "Follow Ups",
           "type": "array"
+        },
+        "conditions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Condition"
+          },
+          "maxItems": 60,
+          "title": "Conditions",
+          "type": "array"
+        },
+        "basis_digest": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Basis Digest"
+        },
+        "plan": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ref"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "approval_token": {
           "anyOf": [

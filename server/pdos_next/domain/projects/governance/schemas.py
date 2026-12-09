@@ -84,18 +84,41 @@ class FollowUp(StrictModel):
     due_date: date
 
 
+class Condition(StrictModel):
+    """P251 第 4 项: one open exit check carried into the next stage."""
+
+    check_key: str = Field(min_length=1, max_length=200)
+    owner_id: UUID
+    due_date: date
+
+
 class DecidePayload(Payload):
     review: Ref
     outcome: Literal["approved", "returned"]
     follow_ups: tuple[FollowUp, ...] = Field(default=(), max_length=30)
+    # P251 第 4–6 项 (D820): pass with conditions, decide on the current basis after it
+    # changed, and approve the plan baseline in the planning stage's decision.
+    conditions: tuple[Condition, ...] = Field(default=(), max_length=60)
+    basis_digest: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    plan: Ref | None = None
     approval_token: str | None = Field(default=None, min_length=20, max_length=128)
+
+    @model_serializer(mode="wrap")
+    def omit_unused(self, handler):
+        value = handler(self)
+        for key in ("conditions", "basis_digest", "plan"):
+            if not getattr(self, key):
+                value.pop(key, None)
+        return value
 
     @model_validator(mode="after")
     def approved_follow_ups(self):
-        if self.follow_ups and self.outcome != "approved":
+        if (self.follow_ups or self.conditions or self.plan) and self.outcome != "approved":
             raise ValueError("Follow-up work belongs to an approved stage decision")
         if len({item.task.id for item in self.follow_ups}) != len(self.follow_ups):
             raise ValueError("A stage follow-up task may occur only once")
+        if len({item.check_key for item in self.conditions}) != len(self.conditions):
+            raise ValueError("A stage condition may occur only once")
         return self
 
 

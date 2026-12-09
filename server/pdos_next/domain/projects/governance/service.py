@@ -14,7 +14,7 @@ from pdos_next.domain.projects.service import _project
 from pdos_next.domain.projects.work.rules import require
 from pdos_next.errors import DomainError
 
-from . import follow_ups
+from . import conditions, follow_ups
 from .models import GovernanceEvent
 from .rules import ENTRY, LABELS, STAGES, aggregate, health, stable, templates
 from .schemas import (
@@ -210,7 +210,7 @@ def effective_state(s, project, rows):
         name=template["name"], framework=template["framework"], plan_id=template["plan_id"]
     )
     known_stages = {stage["id"] for stage in body["stages"]}
-    for item in body.get("follow_ups", ()):
+    for item in (*body.get("follow_ups", ()), *body.get("conditions", ())):
         if item["next_stage_id"] not in known_stages:
             item["next_stage_id"] = body["stages"][position]["id"]
     return body
@@ -219,7 +219,8 @@ def effective_state(s, project, rows):
 def gate(s, ctx, pid, project, body, *, stage=None, reference=None, include_follow_ups=True,
          metric_bindings=None, strict_metrics=False, project_root=None,
          current_definition_view=None):
-    _, link, definition = project_root or _project(s, ctx, pid, project.id)
+    project_root = project_root or _project(s, ctx, pid, project.id)
+    _, link, definition = project_root
     stage = stage or (
         body["stages"][body["position"]] if body["position"] < len(body["stages"]) else None
     )
@@ -334,6 +335,18 @@ def gate(s, ctx, pid, project, body, *, stage=None, reference=None, include_foll
                     for item in body.get("follow_ups", ())
                     if item["next_stage_id"] == stage["id"]
                 ],
+            )
+        )
+        checks.extend(
+            conditions.checks(
+                lambda source: gate(
+                    s, ctx, pid, project, body, stage=source,
+                    reference=body["bindings"].get(source["id"], {}).get("release_package"),
+                    include_follow_ups=False, project_root=project_root,
+                    current_definition_view=current_definition_view,
+                ),
+                body,
+                stage,
             )
         )
     for ref in definition["sources"]:
@@ -502,21 +515,63 @@ def view(s, ctx, pid, project_id, *, summary_only=False):
     )
     late_tasks = overdue_tasks(s, ctx, pid, project.id)
     overdue = len(late_tasks)
+    current_digest = digest(result)
     valid_review = bool(
         review
         and review["stage_id"] == result["stage_id"]
-        and review["gate_digest"] == digest(result)
+        and review["gate_digest"] == current_digest
     )
-    result["review_current"] = valid_review
     plan = s.get(PlanRevision, project.current_plan_id) if project.current_plan_id else None
+    decision = None
+    if (
+        not summary_only
+        and review
+        and review["stage_id"] == result["stage_id"]
+        and project.owner_id == ctx.requester_id
+    ):
+        # P251 第 4–6 项 (D820): what the decider needs to pass with conditions, to decide on
+        # the current basis after it changed, and to approve the baseline with the plan stage.
+        baseline_due = bool(
+            current
+            and "baseline" in current["rules"]
+            and plan
+            and not (body["baseline"] and body["baseline"]["plan"]["id"] == str(plan.id))
+        )
+        suggestions = conditions.suggest(
+            s, ctx, project, body, result, next_stage, baseline_included=baseline_due
+        )
+        decision = {
+            "basis_digest": current_digest,
+            **(
+                {
+                    "basis_changes": conditions.basis_changes(
+                        _submitted_gate(rows, review), result
+                    )
+                }
+                if not valid_review
+                else {}
+            ),
+            "baseline_plan": {"id": str(plan.id), "revision": plan.revision}
+            if baseline_due
+            else None,
+            "conditions": suggestions,
+            "open_checks": len(
+                conditions.open_checks(result, baseline_included=baseline_due)
+            ),
+            "next_stage_name": next_stage["name"] if next_stage else None,
+            "people": conditions.people(s, ctx, project) if suggestions else [],
+        }
+    result["review_current"] = valid_review
     task_key = binding.get("task_key")
     # P258 / D858 step 2d: the milestone's dates are those of the task its plan item became,
     # computed from the tasks; the plan forecast stays only for items that have no task.
     task_dates = {}
-    if task_key:
+    plan_dates = {}
+    if task_key or (plan and not summary_only):
         from pdos_next.domain.projects.work.forecast import dates_by_plan_key
 
-        task_dates = dates_by_plan_key(s, ctx, project).get(task_key) or {}
+        plan_dates = dates_by_plan_key(s, ctx, project)
+        task_dates = plan_dates.get(task_key) or {}
     planned = task_dates.get("forecast") or (
         next((t for t in plan.forecast["tasks"] if t["key"] == task_key), None) if plan else None
     )
@@ -590,12 +645,32 @@ def view(s, ctx, pid, project_id, *, summary_only=False):
             "stage_name": r.review.get("stage_name"),
             "withdrawal_receipt_id": getattr(r, "withdrawal_receipt_id", None),
             **({"follow_ups": r.review["follow_ups"]} if r.review.get("follow_ups") else {}),
+            **({"conditions": r.review["conditions"]} if r.review.get("conditions") else {}),
+            **({"baseline_plan": r.review["baseline"]["plan"]} if r.review.get("baseline") else {}),
+            **({"basis_refixed": True} if r.review.get("basis_refixed") else {}),
         }
         for r in rows
     ]
     plan_tasks = (
         [{"key": t["key"], "title": t["title"]} for t in plan.forecast["tasks"]] if plan else []
     )
+    # D850 J-13: the one line a baseline approver needs: when the plan now finishes, and
+    # when the approved baseline said it would.
+    finishes = [
+        value["forecast"]["latest_finish"]
+        for value in plan_dates.values()
+        if value["forecast"].get("latest_finish")
+    ]
+    approved = body["baseline"] or {}
+    baseline_finishes = [
+        value["latest_finish"]
+        for value in (approved.get("task_dates") or {}).values()
+        if value.get("latest_finish")
+    ] or [approved.get("forecast", {}).get("latest_finish")]
+    plan_finish = {
+        "forecast": max(finishes) if finishes else None,
+        "baseline": max(filter(None, baseline_finishes), default=None),
+    }
     return {
         "project_id": str(project.id),
         "project_revision": project.revision,
@@ -607,11 +682,14 @@ def view(s, ctx, pid, project_id, *, summary_only=False):
         **({"metric_inputs": metric_inputs} if metric_inputs is not None else {}),
         # P97 第 8 项: customer acceptances are listed as review basis, never a gate check.
         "customer_acceptances": _customer_acceptances(s, ctx, pid, project.id),
-        "plan": {"id": str(plan.id), "revision": plan.revision} if plan else None,
+        "plan": {"id": str(plan.id), "revision": plan.revision, "finish": plan_finish}
+        if plan
+        else None,
         "bindings": body["bindings"],
         "next_gate": next_result,
         "baseline": body["baseline"],
         "review": review,
+        **({"decision": decision} if decision else {}),
         "history": history,
         "can_manage": project.owner_id == ctx.requester_id,
         "available_follow_ups": follow_ups.available(s, project)
@@ -630,6 +708,85 @@ class Validated:
     body: dict
     review: dict
     confirmation_id: object = None
+
+
+def _baseline_review(s, ctx, product, project, link, body, ref):
+    """The plan baseline a named approver fixes: by itself, or within the planning
+    stage's decision (P251 第 6 项)."""
+    review = {}
+    plan = s.get(PlanRevision, ref.id)
+    require(
+        plan
+        and plan.project_id == project.id
+        and plan.id == project.current_plan_id
+        and plan.revision == ref.revision,
+        "请批准当前项目的实际计划版本。",
+        "VERSION_CONFLICT",
+    )
+    if project.framework_id:
+        from pdos_next.domain.categories.preproject.baseline import published_baseline
+        from pdos_next.domain.projects.npi.planning import current_definition
+
+        current, _ = current_definition(s, ctx, product.id, link.variant_id)
+        require(
+            current.status == "published",
+            "请先完成具名规格冻结，再批准 G1。",
+            "MISSING_REQUIRED_EVIDENCE",
+        )
+        frozen = published_baseline(
+            s,
+            ctx,
+            product.id,
+            current.revision,
+            definition_id=current.id,
+            variant_id=link.variant_id,
+        )
+        review["definition_publication"] = frozen["publication"]
+    require(
+        plan.forecast["earliest_finish"] and plan.forecast["latest_finish"],
+        "计划仍有未知工时，请补齐后批准基线。",
+        "MISSING_REQUIRED_EVIDENCE",
+    )
+    require(
+        not body["baseline"] or body["baseline"]["plan"] != ref.model_dump(mode="json"),
+        "本版计划已有批准基线。",
+        "VERSION_CONFLICT",
+    )
+    review["plan"] = ref.model_dump(mode="json")
+    review["forecast"] = plan.forecast
+    # P258 / D858 step 2d: the baseline also fixes each task's planned dates as they are
+    # now, keyed by the plan item the milestones bind to.
+    from pdos_next.domain.projects.work.forecast import dates_by_plan_key
+
+    review["task_dates"] = {
+        key: value["planned"] for key, value in dates_by_plan_key(s, ctx, project).items()
+    }
+    review["previous_baseline"] = body["baseline"]
+    return review
+
+
+def _baseline_body(review, identity, revision, ctx, **extra):
+    return {
+        "id": str(identity),
+        "revision": revision,
+        "plan": review["plan"],
+        "forecast": review["forecast"],
+        **({"task_dates": review["task_dates"]} if review.get("task_dates") else {}),
+        **(
+            {"definition_publication": review["definition_publication"]}
+            if "definition_publication" in review
+            else {}
+        ),
+        "approved_by": str(ctx.requester_id),
+        "at": now().isoformat(),
+        **extra,
+    }
+
+
+def _submitted_gate(rows, submitted):
+    """The gate material fixed when the review was submitted."""
+    row = next((r for r in rows if str(r.id) == submitted["id"]), None)
+    return row.review.get("gate") if row else None
 
 
 def validate(s, ctx, command, product, payload):
@@ -715,55 +872,7 @@ def validate(s, ctx, command, product, payload):
             "reason": payload.reason,
         }
     elif isinstance(payload, BaselinePayload):
-        plan = s.get(PlanRevision, payload.plan.id)
-        require(
-            plan
-            and plan.project_id == project.id
-            and plan.id == project.current_plan_id
-            and plan.revision == payload.plan.revision,
-            "请批准当前项目的实际计划版本。",
-            "VERSION_CONFLICT",
-        )
-        if project.framework_id:
-            from pdos_next.domain.categories.preproject.baseline import published_baseline
-            from pdos_next.domain.projects.npi.planning import current_definition
-
-            current, _ = current_definition(s, ctx, product.id, link.variant_id)
-            require(
-                current.status == "published",
-                "请先完成具名规格冻结，再批准 G1。",
-                "MISSING_REQUIRED_EVIDENCE",
-            )
-            frozen = published_baseline(
-                s,
-                ctx,
-                product.id,
-                current.revision,
-                definition_id=current.id,
-                variant_id=link.variant_id,
-            )
-            review["definition_publication"] = frozen["publication"]
-        require(
-            plan.forecast["earliest_finish"] and plan.forecast["latest_finish"],
-            "计划仍有未知工时，请补齐后批准基线。",
-            "MISSING_REQUIRED_EVIDENCE",
-        )
-        require(
-            not body["baseline"]
-            or body["baseline"]["plan"] != payload.plan.model_dump(mode="json"),
-            "本版计划已有批准基线。",
-            "VERSION_CONFLICT",
-        )
-        review["plan"] = payload.plan.model_dump(mode="json")
-        review["forecast"] = plan.forecast
-        # P258 / D858 step 2d: the baseline also fixes each task's planned dates as they are
-        # now, keyed by the plan item the milestones bind to.
-        from pdos_next.domain.projects.work.forecast import dates_by_plan_key
-
-        review["task_dates"] = {
-            key: value["planned"] for key, value in dates_by_plan_key(s, ctx, project).items()
-        }
-        review["previous_baseline"] = body["baseline"]
+        review.update(_baseline_review(s, ctx, product, project, link, body, payload.plan))
     elif isinstance(payload, MilestonePayload):
         stage = next((v for v in body["stages"] if v["id"] == str(payload.stage_id)), None)
         task = s.scalar(
@@ -839,19 +948,39 @@ def validate(s, ctx, command, product, payload):
         stage = body["stages"][body["position"]]
         binding = body["bindings"].get(stage["id"], {})
         material = gate(s, ctx, product.id, project, body, reference=binding.get("release_package"))
-        require(
-            submitted["gate_digest"] == digest(material),
-            "评审依据已变化或失效，请重新提交固定材料。",
-            "SOURCE_STALE",
-        )
-        if payload.outcome == "approved":
+        current_digest = digest(material)
+        if submitted["gate_digest"] != current_digest:
+            # P251 第 5 项: the decider has seen what changed and decides on the current basis.
             require(
-                material["state"] in {"READY", "READY_WITH_CONDITIONS"},
-                "当前出口仍有阻塞或未知，须补齐后再批准。",
-                "MISSING_REQUIRED_EVIDENCE",
+                payload.basis_digest == current_digest,
+                "评审依据已变化，请在决定页看过差异后按当前依据决定。",
+                "SOURCE_STALE",
             )
+            review["basis_refixed"] = {
+                "from_digest": submitted["gate_digest"],
+                "to_digest": current_digest,
+                "changes": conditions.basis_changes(_submitted_gate(rows, submitted), material),
+            }
         next_position = body["position"] + 1
         next_stage = body["stages"][next_position] if next_position < len(body["stages"]) else None
+        carried = []
+        if payload.outcome == "approved":
+            if payload.plan:
+                require(
+                    "baseline" in stage["rules"],
+                    "只有计划阶段的决定同时批准基线；阶段内重排请单独批准基线。",
+                    "VALIDATION_FAILED",
+                    422,
+                )
+                review["baseline"] = _baseline_review(
+                    s, ctx, product, project, link, body, payload.plan
+                )
+            # P251 第 4 项: the gate result is shown and recorded, not a lock; what is
+            # not ready is carried, item by item, into the next stage.
+            carried = conditions.fixed(
+                s, ctx, project, body, material, payload, stage, next_stage,
+                baseline_included=bool(payload.plan),
+            )
         items = follow_ups.fixed(s, ctx, product.id, project, payload.follow_ups, next_stage)
         review.update(
             stage_id=stage["id"],
@@ -860,6 +989,7 @@ def validate(s, ctx, command, product, payload):
             gate=material,
             submitted_review=submitted,
             **({"follow_ups": items} if items else {}),
+            **({"conditions": carried} if carried else {}),
         )
     reads = {str(r.artifact_id): r.expected_revision for r in command.source_read_set}
     for r in material["required_source_read_set"]:
@@ -920,20 +1050,7 @@ def apply_validated(s, ctx, command, product, payload, value):
         }
         body["review"] = None
     elif isinstance(payload, BaselinePayload):
-        body["baseline"] = {
-            "id": str(identity),
-            "revision": revision,
-            "plan": review["plan"],
-            "forecast": review["forecast"],
-            **({"task_dates": review["task_dates"]} if review.get("task_dates") else {}),
-            **(
-                {"definition_publication": review["definition_publication"]}
-                if "definition_publication" in review
-                else {}
-            ),
-            "approved_by": str(ctx.requester_id),
-            "at": now().isoformat(),
-        }
+        body["baseline"] = _baseline_body(review, identity, revision, ctx)
     elif isinstance(payload, MilestonePayload):
         body["bindings"].setdefault(str(payload.stage_id), {})["task_key"] = payload.task_key
         body["review"] = None
@@ -958,6 +1075,11 @@ def apply_validated(s, ctx, command, product, payload, value):
             body.pop("framework_review", None)
             if review.get("follow_ups"):
                 body.setdefault("follow_ups", []).extend(review["follow_ups"])
+            if review.get("baseline"):
+                body["baseline"] = _baseline_body(
+                    review["baseline"], identity, revision, ctx, stage_decision=True
+                )
+            conditions.apply(body, review.get("conditions", ()), ctx.requester_id)
         body["review"] = None
     row = GovernanceEvent(
         id=identity,
@@ -1005,3 +1127,19 @@ def finalize_receipt(s, ctx, command, product, payload, subject, receipt):
         stage_position=subject.body["position"],
         confirmed=subject.confirmation_id is not None,
     )
+    from pdos_next.domain.my_work.notifications import service as notifications
+
+    for item in subject.review.get("conditions", ()):
+        if item["owner_id"] == str(ctx.requester_id):
+            continue
+        notifications.emit(
+            s,
+            ctx,
+            UUID(item["owner_id"]),
+            "assigned",
+            "stage.condition.assigned",
+            project_id=subject.project_id,
+            kind="project",
+            subject_id=subject.project_id,
+            latest={"title": item["label"], "due_date": item["due_date"]},
+        )

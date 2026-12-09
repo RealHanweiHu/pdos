@@ -41,6 +41,7 @@ REASON_LABELS = {
     "proposal.approved": "批准了你的立项书，项目已建立，请接着完善产品定义",
     "project.owner_named": "批准立项并指定你为项目负责人，请组建团队、采用计划",
     "g0.open_item.assigned": "在立项评审中将遗留事项指派给你处理",
+    "stage.condition.assigned": "带条件通过阶段，把遗留检查交给你在下一阶段评审前完成",
     "issue.reported": "登记了问题或风险，请你跟进",
     "task.proposed": "新建了任务，等你分派",
     "task.assigned": "把任务分派给你",
@@ -288,6 +289,14 @@ def _subject_text(s, ctx, row, names):
                     else {}
                 ),
             },
+        }
+    if row.reason == "stage.condition.assigned":
+        latest = row.latest or {}
+        due = latest.get("due_date")
+        return {
+            "title": str(latest.get("title") or "阶段遗留检查")[:80],
+            "snippet": f"期限 {due}" if isinstance(due, str) and due else None,
+            "target": {"view": "gates"},
         }
     return {"title": "项目动态", "snippet": None, "target": {"view": "now"}}
 

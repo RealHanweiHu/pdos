@@ -146,3 +146,32 @@ test("D682 gate preflight summarizes missing exit checks/metrics and hands struc
  assert.match(preflight.paiPrompt,/首测直通率/);
  assert.match(preflight.paiPrompt,/设计定型与 BOM v1\.0 冻结/);
 });
+
+test("D820 decision card passes with prefilled conditions, the plan baseline and the current basis",async()=>{
+ const stage={id:"stage-plan",key:"planning",name:"计划",rules:["baseline"],status:"current"};
+ const owner=fields.principalId,peer="55555555-5555-4555-8555-555555555555";
+ const actual={...structuredClone(data),template:{id:"small-change@1",name:"小改项目"},current_stage:stage,stages:[stage,{id:"stage-design",key:"design",name:"设计",rules:[],status:"upcoming"}],bindings:{},plan_tasks:[],
+  plan:{id:"plan-1",revision:2,finish:{forecast:"2027-01-20T10:00:00+00:00",baseline:"2027-01-15T10:00:00+00:00"}},
+  gate:{...gate,state:"UNKNOWN",stage_id:stage.id,review_current:false,checks:[{key:"baseline",label:"当前计划的具名批准基线",state:"UNKNOWN",detail:"x"},{key:"rel",label:"可靠性报告",state:"BLOCKED",detail:"y"}]},
+  review:{id:"review-1",revision:3,stage_id:stage.id,submitted_at:"2026-12-01T00:00:00Z"},
+  decision:{basis_digest:"a".repeat(64),basis_changes:[{key:"rel",label:"可靠性报告",before:"UNKNOWN",after:"BLOCKED"}],baseline_plan:{id:"plan-1",revision:2},
+   conditions:[{check_key:"rel",label:"可靠性报告",state:"BLOCKED",owner_id:owner,due_date:"2026-12-22"}],open_checks:1,next_stage_name:"设计",people:[{id:owner,name:"负责人"},{id:peer,name:"同事"}]}};
+ const writes=[];
+ await mounted(async(path,body)=>{if(!body)return actual;writes.push(body);return {command:{...body,payload:{...body.payload,approval_token:"fixed-token-fixed-token"}},review:{operation:body.operation,name:"x",reason:body.payload.reason,effect:"x",outcome:"approved",stage_name:"计划",conditions:[{...actual.decision.conditions[0],owner_id:peer}],baseline:{plan:{revision:2}}}};},async(render)=>{
+  const decision=()=>{const element=elements(render(),e=>e.type?.name==="StageDecision")[0];assert.ok(element,"decision card at the top");return element.type(element.props);};
+  const card=decision();
+  assert.equal(card.props.label,"阶段决定");assert.match(card.props.conclusion,/依据有变化/);
+  const text=JSON.stringify(card,(key,value)=>key==="_owner"||key==="_store"?undefined:value);
+  assert.match(text,/可靠性报告：/);assert.match(text,/比上版基线晚 5 天/);
+  elements(card,e=>e.type==="select")[0].props.onChange({target:{value:peer}});
+  elements(decision(),e=>e.type==="textarea")[0].props.onChange({target:{value:"带条件通过计划阶段"}});
+  await elements(decision(),e=>e.props?.children==="带条件通过，进入下一阶段")[0].props.onClick();await tick();
+  const payload=writes[0].payload;
+  assert.equal(writes[0].operation,"work.stage.decide");
+  assert.deepEqual(payload.conditions,[{check_key:"rel",owner_id:peer,due_date:"2026-12-22"}]);
+  assert.deepEqual(payload.plan,{id:"plan-1",revision:2});
+  assert.equal(payload.basis_digest,"a".repeat(64));
+  const summary=elements(render(),e=>e.type?.name==="PreparedSummary")[0];assert.ok(summary);
+  assert.match(summary.type(summary.props).props.conclusion,/带条件通过计划，1 项转入下一阶段跟进/);
+ });
+});
