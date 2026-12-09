@@ -3,9 +3,17 @@
 Business facts and commands live in `domain` and `core`; 小Pai (`agent`) calls them, not the
 other way round. Today the arrow also points back: helpers such as `require_project` and
 `check_command` live under `agent` and are imported by domain services, and the shared command
-bus in `core/service.py` imports agent modules. Moving them is planned work (D889); until it
-lands these ceilings only go down. A new reverse import fails here: put the helper in the domain
-or core layer instead, or lower the debt elsewhere first. When a move lands, lower the ceiling.
+bus in `core/service.py` imports agent modules. These ceilings only go down. A new reverse
+import fails here: put the helper in the domain or core layer instead, or lower the debt
+elsewhere first. When a move lands, lower the ceiling.
+
+12-08 (D889): the run records (`agent/session/models.py` and its three helpers) moved to
+`core.agent_records`, `core.kernel_row`, `core.execution_schema`, `core.stream_notifications`,
+and `require_project` to `domain.projects.scope`; the old names re-export them for agent code.
+Kept on purpose: `agent.domain_bindings.execution` (小Pai's write authority: policy, skill
+qualification, disclosure). The command bus must call it, and inverting it into a hook would add
+indirection to the security path without changing behaviour. Three `domain/my_work` files still
+use the old path because another session had them open; repoint them when next touched.
 """
 
 import ast
@@ -15,8 +23,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2] / "pdos_next"
 AGENT = "pdos_next.agent"
-# 2026-12-08, HEAD 4edf8108. The 12-07 review counted 130 and 35 (D889); core grew since.
-CEILING = {"domain": 131, "core": 45}
+# 12-07 review: 130 and 35; 12-08 before the move 131 and 45; after it 86 and 41.
+CEILING = {"domain": 86, "core": 41}
 
 
 def reverse_imports(layer):

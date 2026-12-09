@@ -23,7 +23,7 @@ def result(command, rows):
 
 @contextmanager
 def child(s, ctx, parent, target, source, command):
-    from pdos_next.agent.session.models import AgentToolCall
+    from pdos_next.core.agent_records import AgentToolCall
 
     call = s.get(AgentToolCall, ctx.agent_call_id)
     if (

@@ -4,7 +4,7 @@ from copy import deepcopy
 
 from sqlalchemy import select, text
 
-from pdos_next.agent.session.models import AgentEvent, AgentRun
+from pdos_next.core.agent_records import AgentEvent, AgentRun
 from pdos_next.core.models import Receipt
 from pdos_next.core.service import digest
 from pdos_next.domain.projects.schemas import PlanApplyPayload

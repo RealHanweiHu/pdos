@@ -19,7 +19,7 @@ from datetime import UTC, datetime, time, timedelta
 
 from sqlalchemy import DateTime, cast, func, select
 
-from pdos_next.agent.session.models import AgentRun
+from pdos_next.core.agent_records import AgentRun
 from pdos_next.core.models import Receipt
 from pdos_next.domain.my_work import summary as personal_summary
 from pdos_next.domain.my_work.summary_schemas import Selection

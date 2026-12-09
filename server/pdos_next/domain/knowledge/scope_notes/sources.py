@@ -40,7 +40,7 @@ def _when(value):
 
 def title(s, tenant_id, source_type, source_kind, source_id):
     """The source's title as this reader may read it now, or None."""
-    from pdos_next.agent.session.models import AgentRun
+    from pdos_next.core.agent_records import AgentRun
     from pdos_next.core.models import Artifact, Receipt
     from pdos_next.domain.projects.discussions.models import DiscussionThread
 
@@ -109,7 +109,7 @@ def _object_option(value):
 
 def options(s, ctx, kind, identity):
     """Evidence sources and formal objects for a note attached here (titles only)."""
-    from pdos_next.agent.session.models import AgentRun
+    from pdos_next.core.agent_records import AgentRun
     from pdos_next.core.models import Artifact, Receipt
     from pdos_next.domain.projects.discussions.models import DiscussionThread
 

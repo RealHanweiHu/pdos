@@ -2,7 +2,7 @@
 
 from sqlalchemy import select, text
 
-from pdos_next.agent.session.models import PublicWebSnapshot
+from pdos_next.core.agent_records import PublicWebSnapshot
 from pdos_next.core.models import Artifact, Claim, ObjectAudience, Product, UploadedOriginal
 from pdos_next.errors import DomainError
 

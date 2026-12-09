@@ -121,7 +121,7 @@ def deliver(engine, dispatch_engine, tenant_id, request_id):
 
     from pdos_next.agent.session.conversation import lineage
     from pdos_next.agent.session.conversation_acl import manifests
-    from pdos_next.agent.session.models import AgentRun
+    from pdos_next.core.agent_records import AgentRun
     from pdos_next.core.clock import now
     from pdos_next.core.database import tenant_session
     from pdos_next.core.service import Context

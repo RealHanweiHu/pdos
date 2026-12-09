@@ -617,7 +617,7 @@ def _apply(s, ctx, data, proof, semantic, intent, material, writer=None):
     )
     snapshot_refs = _snapshot_manifest(candidate)
     if candidate:
-        from pdos_next.agent.session.models import PublicWebSnapshot
+        from pdos_next.core.agent_records import PublicWebSnapshot
 
         registered = set()
         for item in candidate.snapshots:

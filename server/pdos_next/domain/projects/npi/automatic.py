@@ -2,7 +2,7 @@
 
 from sqlalchemy import select
 
-from pdos_next.agent.session.models import AgentRun, AgentToolCall
+from pdos_next.core.agent_records import AgentRun, AgentToolCall
 from pdos_next.core.models import Principal
 from pdos_next.domain.categories.preproject.access import fail
 from pdos_next.domain.projects.governance.models import GovernanceEvent

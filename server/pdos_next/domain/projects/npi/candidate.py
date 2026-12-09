@@ -2,7 +2,7 @@
 
 from sqlalchemy import func, select
 
-from pdos_next.agent.session.models import AgentEvent
+from pdos_next.core.agent_records import AgentEvent
 from pdos_next.core.service import digest
 from pdos_next.domain.projects.service import _project
 from pdos_next.errors import DomainError
@@ -37,7 +37,7 @@ def consecutive_failures(history):
 
 
 def record_applied(session, ctx, command, proposal, receipt):
-    from pdos_next.agent.session.models import AgentToolCall
+    from pdos_next.core.agent_records import AgentToolCall
 
     call = session.get(AgentToolCall, ctx.agent_call_id)
     checked = proposal.input_snapshot["npi"]["checked"]

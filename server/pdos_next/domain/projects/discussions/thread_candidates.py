@@ -28,7 +28,7 @@ from uuid import UUID
 from sqlalchemy import select
 
 from pdos_next.agent.domain_bindings import generic_candidates as generic
-from pdos_next.agent.session.models import AgentEvent, AgentRun
+from pdos_next.core.agent_records import AgentEvent, AgentRun
 from pdos_next.core.command_handlers import tier_of
 from pdos_next.core.models import Receipt
 from pdos_next.core.service import receipt_view, require_access, source_for

@@ -9,8 +9,8 @@ from copy import deepcopy
 
 from sqlalchemy import literal, or_, select
 
-from pdos_next.agent.session.models import AgentRun
 from pdos_next.agent.kernel.types import AgentOutput
+from pdos_next.core.agent_records import AgentRun
 from pdos_next.core.database import require_context, tenant_session
 from pdos_next.core.models import Principal
 from pdos_next.core.service import Context, require_access

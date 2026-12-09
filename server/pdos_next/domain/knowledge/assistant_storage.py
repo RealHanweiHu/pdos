@@ -316,7 +316,7 @@ END
 
 
 def upgrade_sql():
-    from pdos_next.agent.session import models as _kernel_models
+    from pdos_next.core import agent_records as _kernel_models  # noqa: F401 -- registers tables
 
     from .models import KnowledgeCandidateVersion
 

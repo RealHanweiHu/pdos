@@ -6,7 +6,7 @@ from sqlalchemy import select
 from pdos_next.agent.domain_bindings.execution import (
     verify_source,
 )
-from pdos_next.agent.session.models import AgentRun, AgentToolCall
+from pdos_next.core.agent_records import AgentRun, AgentToolCall
 from pdos_next.core.models import Principal
 from pdos_next.core.service import digest
 

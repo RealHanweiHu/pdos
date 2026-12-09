@@ -10,8 +10,8 @@ version is published. A retired template is a deliberate choice and is not nagge
 
 from sqlalchemy import String, and_, cast, exists, func, literal, or_, select
 
-from pdos_next.agent.session.models import TenantAdministrator
 from pdos_next.core import models as registered_models  # noqa: F401 -- registry first
+from pdos_next.core.agent_records import TenantAdministrator
 from pdos_next.core.models import Category, Grant
 from pdos_next.domain.my_work.attention_common import columns
 

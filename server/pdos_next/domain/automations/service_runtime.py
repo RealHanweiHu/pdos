@@ -449,7 +449,7 @@ def tick(engine, ref, *, ports=None):
                 )
                 if getattr(ports, "routing_configuration", None) and spec.validation_budget_id:
                     from pdos_next.agent.governance.task_routing import freeze_at_start
-                    from pdos_next.agent.session.models import AgentRun
+                    from pdos_next.core.agent_records import AgentRun
 
                     run_id = admission.scalar_one_or_none()
                     if run_id is not None:

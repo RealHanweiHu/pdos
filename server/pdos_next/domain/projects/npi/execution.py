@@ -206,7 +206,7 @@ def _instantiate_eligible_tasks(
         eligible.extend(pending.pop(key) for key in ready)
     batch = s.info["npi_activation_definitions"]
     from pdos_next.agent.domain_bindings.intake_candidates import _event_id as intake_event_id
-    from pdos_next.agent.session.models import AgentEvent
+    from pdos_next.core.agent_records import AgentEvent
     from pdos_next.core.models import RequestKey
     from pdos_next.core.request_proof import request_proof
 

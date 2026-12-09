@@ -95,7 +95,7 @@ def names(s, tenant_id):
 
 
 def _administrator(s, ctx):
-    from pdos_next.agent.session.models import TenantAdministrator
+    from pdos_next.core.agent_records import TenantAdministrator
 
     return bool(
         s.scalar(

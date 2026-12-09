@@ -129,7 +129,7 @@ def approve(s, ctx, row, sub, decision, *, provenance, baseline=None):
     # newly approved projects without ever widening private source visibility.
     read_audience = set(people)
     if getattr(row, "private_source_count", 0) == 0:
-        from pdos_next.agent.session.models import TenantAdministrator
+        from pdos_next.core.agent_records import TenantAdministrator
         from pdos_next.core.models import Category, Grant, Principal, now
 
         category = s.get(Category, ctx.category_id)

@@ -23,7 +23,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import aliased
 from sqlalchemy.types import NullType
 
-from pdos_next.agent.session.models import AgentEvent, AgentRun
+from pdos_next.core.agent_records import AgentEvent, AgentRun
 from pdos_next.core.database import require_context
 from pdos_next.core.models import Outbox, Principal, Receipt
 from pdos_next.core.service import EVENTS

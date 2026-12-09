@@ -163,7 +163,7 @@ def _references(s, ctx, refs, *, approved=False):
             parameter_version(s, ctx, ref.id, ref.version)
             privacy = "shared"
         elif ref.type == "snapshot":
-            from pdos_next.agent.session.models import PublicWebSnapshot
+            from pdos_next.core.agent_records import PublicWebSnapshot
 
             source = s.get(PublicWebSnapshot, ref.id)
             if not source or source.category_id != ctx.category_id or ref.version != 1:

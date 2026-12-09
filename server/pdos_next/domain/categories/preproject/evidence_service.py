@@ -85,7 +85,7 @@ def _claim_private(row):
 
 def _source(s, ctx, ref):
     """Return bottom-level source privacy, independent of a Claim's private run."""
-    from pdos_next.agent.session.models import PublicWebSnapshot
+    from pdos_next.core.agent_records import PublicWebSnapshot
 
     from .schemas import Reference
 

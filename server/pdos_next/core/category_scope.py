@@ -242,7 +242,7 @@ def require_command_category(s, ctx, command: Command):
         if not product or product.category_id != category.id:
             raise DomainError("FORBIDDEN_SCOPE", "运行与命令品类不匹配。", 403)
     if ctx.agent_run_id:
-        from pdos_next.agent.session.models import AgentRun
+        from pdos_next.core.agent_records import AgentRun
 
         run = s.get(AgentRun, ctx.agent_run_id)
         if not run or run.category_id != category.id or run.product_id != command.product_id:

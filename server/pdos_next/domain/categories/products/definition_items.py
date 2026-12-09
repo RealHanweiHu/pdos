@@ -11,7 +11,7 @@ from uuid import UUID, uuid4
 
 from sqlalchemy import select
 
-from pdos_next.agent.session.models import AgentRun
+from pdos_next.core.agent_records import AgentRun
 from pdos_next.core.models import Principal
 from pdos_next.core.request_proof import command_inputs_once
 from pdos_next.core.service import require_access, source_for

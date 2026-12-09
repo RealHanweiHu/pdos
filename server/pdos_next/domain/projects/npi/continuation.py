@@ -9,8 +9,8 @@ from sqlalchemy import select, text
 from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 from pdos_next.agent.governance.policy import skill_enabled
 from pdos_next.agent.session.api import reference
-from pdos_next.agent.session.models import AgentEvent, AgentRun
 from pdos_next.agent.session.run_store import create_run
+from pdos_next.core.agent_records import AgentEvent, AgentRun
 from pdos_next.core.contracts import SourceRead
 from pdos_next.core.database import tenant_session
 from pdos_next.core.dispatch.context import event_context

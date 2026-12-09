@@ -5,10 +5,11 @@ from copy import deepcopy
 from types import SimpleNamespace
 from uuid import UUID
 
+from sqlalchemy import select, text
+
 from pdos_next.core.models import Claim, Consumption
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError
-from sqlalchemy import select, text
 
 from .access import fail
 from .schemas import Reference
@@ -162,10 +163,11 @@ def _canonical_citation(body, locator):
 
 def _link_citation(s, row, link):
     """Read only through this transaction's actual actor, RLS and source lifecycle."""
-    from pdos_next.agent.session.models import PublicWebSnapshot
+    from sqlalchemy.orm import load_only
+
+    from pdos_next.core.agent_records import PublicWebSnapshot
     from pdos_next.core.models import Artifact
     from pdos_next.core.service import Context, source_for
-    from sqlalchemy.orm import load_only
 
     scope = getattr(s, "info", {}).get("scope")
     if (

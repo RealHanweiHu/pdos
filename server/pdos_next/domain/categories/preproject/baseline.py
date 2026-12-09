@@ -293,7 +293,7 @@ def _historical_source_access(s, ctx, product_id, ref):
     """Prove body access independently of active status; never use metadata helpers."""
     from sqlalchemy.orm import load_only
 
-    from pdos_next.agent.session.models import PublicWebSnapshot
+    from pdos_next.core.agent_records import PublicWebSnapshot
     from pdos_next.core.models import Artifact
     from pdos_next.core.service import require_access
     from pdos_next.originals.access import require_original

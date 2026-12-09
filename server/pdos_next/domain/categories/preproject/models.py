@@ -17,7 +17,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-import pdos_next.agent.session.models  # noqa: F401,E402 -- lazy FK metadata
+import pdos_next.core.agent_records  # noqa: F401,E402 -- lazy FK metadata
 from pdos_next.core.models import Base, Row
 
 from .fk import category_fk, principal_fk, proposal_fk  # noqa: F401 -- re-exported (D461)

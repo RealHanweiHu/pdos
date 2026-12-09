@@ -8,7 +8,7 @@ from uuid import uuid4
 from sqlalchemy import select
 
 from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
-from pdos_next.agent.session.models import TenantSkillEnablement, ValidationBudget
+from pdos_next.core.agent_records import TenantSkillEnablement, ValidationBudget
 from pdos_next.core.models import now
 from pdos_next.core.request_proof import command_inputs_once
 from pdos_next.core.service import EVENTS, command_digest, digest, require_access
@@ -392,7 +392,7 @@ def workspace(s, ctx):
 
 
 def detail(s, ctx, rule_id):
-    from pdos_next.agent.session.models import AgentRun
+    from pdos_next.core.agent_records import AgentRun
 
     from .models import AutomationTriggerOccurrence as Occurrence
 

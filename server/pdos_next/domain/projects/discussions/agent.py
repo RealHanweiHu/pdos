@@ -239,9 +239,9 @@ def invoke(s, ctx, project, thread, message, *, private_only, ports, full_projec
         configure_start as configure_context_start,
     )
     from pdos_next.agent.session.conversation import merge_binding, prepare
-    from pdos_next.agent.session.models import AgentEvent, AgentRun
     from pdos_next.agent.session.run_store import create_run
     from pdos_next.agent.session.search_preferences import configure_start
+    from pdos_next.core.agent_records import AgentEvent, AgentRun
     from pdos_next.core.models import Principal
 
     from .service import _subject

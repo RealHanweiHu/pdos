@@ -1329,7 +1329,7 @@ for _name in (
     )
 
 # The Agent kernel owns its category scope and composite identity constraints.
-import pdos_next.agent.session.models  # noqa: E402,F401
+import pdos_next.core.agent_records  # noqa: E402,F401
 import pdos_next.agent.session.session_presentation_models  # noqa: E402,F401
 import pdos_next.agent.session.work_state_models  # noqa: E402,F401
 import pdos_next.agent.memory.models  # noqa: E402,F401

@@ -7,7 +7,7 @@ from uuid import UUID
 from pydantic import Field, field_validator
 from sqlalchemy import func, select, text
 
-from pdos_next.agent.session.models import AgentRun
+from pdos_next.core.agent_records import AgentRun
 from pdos_next.core.category_scope import category_scope
 from pdos_next.core.database import require_context
 from pdos_next.core.models import Category, Principal, Project, ProjectStatusUpdate

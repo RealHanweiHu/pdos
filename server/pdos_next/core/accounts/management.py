@@ -45,13 +45,13 @@ INVITE_ROLES: dict[str, tuple[bool, bool]] = {
 
 
 def _administrators():
-    from pdos_next.agent.session.models import TenantAdministrator
+    from pdos_next.core.agent_records import TenantAdministrator
 
     return TenantAdministrator
 
 
 def _validation_budget():
-    from pdos_next.agent.session.models import ValidationBudget
+    from pdos_next.core.agent_records import ValidationBudget
 
     return ValidationBudget
 
