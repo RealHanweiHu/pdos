@@ -88,6 +88,23 @@ test("overview reads one scoped model and shows missing parts as text, never as 
   assert.deepEqual(opened, [["gates", null], ["tasks", null, id(20)]]);
 });
 
+test("D911: overview task progress shows counts and the plan-versus-done line, and a missing reading as its reason", async () => {
+  const progress = { available: true, rule: "task-progress-v1", scope: { kind: "stage", key: "planning", name: "计划" }, as_of: "2026-11-09T08:00:00Z", total: 6, done: 2, planned_by_now: 4, behind: 2, without_plan_dates: 1,
+    points: [{ at: "2026-10-26", planned: 0, done: 0 }, { at: "2026-11-02", planned: 2, done: 1 }, { at: "2026-11-09", planned: 4, done: 2, now: true }, { at: "2026-11-16", planned: 5, done: null }] };
+  const render = async value => { const component = driver(ProjectOverviewView, { api: async () => overview({ progress: value }), scope, principalId: id(10), onOpen() {}, onWriteUpdate() {} }); component.render(); component.mount(); await tick(); return component.render(); };
+  const tree = await render(progress), html = markup(tree);
+  for (const text of ["任务进度", "当前阶段 · 计划", "落后计划", "另有 1 项没有计划日期"]) assert.ok(html.includes(text), text);
+  const line = elements(tree, e => e.type?.name === "PlanActualLine")[0];
+  assert.ok(line); assert.equal(line.props.total, 6); assert.equal(line.props.points.length, 4);
+  const lineHtml = markup(line);
+  assert.match(lineHtml, /完成 2 项，按计划应完成 4 项/); assert.doesNotMatch(lineHtml, /完成率/);
+  assert.match(markup(await render({ available: false, reason: "任务进度暂不可读" })), /任务进度暂不可读/);
+  assert.match(markup(await render({ ...progress, total: 0, done: 0, behind: 0, planned_by_now: 0, points: [] })), /还没有任务。/);
+  // No planned dates at all: only the done count and the hint, not a plan comparison.
+  const unplanned = markup(await render({ ...progress, behind: 0, planned_by_now: 0, without_plan_dates: 6, points: [] }));
+  assert.match(unplanned, /任务还没有计划日期/); assert.doesNotMatch(unplanned, /还没到计划完成时间|不晚于计划|落后计划/);
+});
+
 test("overview rejects a model for another project and keeps a retry instead of an empty page", async () => {
   let wrong = true;
   const component = driver(ProjectOverviewView, { api: async () => wrong ? overview({ project: { ...overview().project, id: id(99) } }) : overview(), scope, principalId: id(10), onOpen() {}, onWriteUpdate() {} });

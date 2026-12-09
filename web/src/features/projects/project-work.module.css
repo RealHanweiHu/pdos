@@ -166,6 +166,7 @@
 .taskRow[open] > .taskSummary { background: var(--muted); }
 /* Task calendar: undo the row list bleed so the grid lines up with the toolbar. */
 .calendar { margin: 4px 8px 0; }
+.timelineGroup { margin-bottom: 10px; }
 
 /* Task toolbar: saved views on the left; filter, display, layout, search and actions on the right.
    Active filters and view changes get their own quiet row underneath. */

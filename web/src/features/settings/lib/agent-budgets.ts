@@ -5,7 +5,12 @@ export type AgentBudget = BudgetLimits & { id: string; revision: number; active:
   calls: number; held_micro_usd: number; spent_micro_usd: number; held_input_tokens: number; used_input_tokens: number; held_output_tokens: number; used_output_tokens: number };
 export type BudgetReading = { can_edit: boolean; category_revision: number; requester_id: string; member_id?: string | null; active_digest: string; control_revision: number;
   development_unlimited?: boolean;
-  selected_budget_id: string | null; active_budgets: AgentBudget[]; items: AgentBudget[]; next_cursor: string | null };
+  selected_budget_id: string | null; active_budgets: AgentBudget[]; items: AgentBudget[]; next_cursor: string | null;
+  /** D914: charged cost of the reader's own active budget, per local day and per trigger. */
+  usage?: BudgetUsage | { available: false; reason: string } };
+export type BudgetUsage = { available: true; timezone: string; window_days: number;
+  days: { date: string; micro_usd: number; calls: number }[];
+  by_trigger: { trigger: string; label: string; micro_usd: number; runs: number }[] };
 export type BudgetCommand = { category_id: string; product_id: null; command_id: string; idempotency_key: string;
   operation: "ai.budget.configure"; expected_revision: number; source_read_set: [];
   payload: { action: "allocate" | "stop"; expected_active_digest: string; limits: BudgetLimits | null; member_id?: string; confirmation_token?: string } };

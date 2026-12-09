@@ -4,6 +4,7 @@ import { Children, isValidElement, useEffect, useState, type ReactElement, type 
 import { ArrowRight, Check, CheckCircle, CircleDashed, ClipboardText, Flag, PencilSimpleLine, Warning, XCircle } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Person, avatarStyle } from "@/components/ui/list-rows";
+import { PlanActualLine } from "@/components/ui/viz";
 import { ConceptCost } from "./project-tracking";
 import { projectActivityPath } from "./lib/project-activity";
 import { gateStateNames } from "@/lib/project-governance";
@@ -230,6 +231,17 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
             {outcomes && <button type="button" className={own.textLink} onClick={() => onOpen("gates")}>查看成果依据与评审<ArrowRight size={12} aria-hidden="true"/></button>}
           </div>}
         </Block>
+
+        {data.progress && <Block title="任务进度" tail={<>{available(data.progress) && <span className={own.nodeName}>{data.progress.scope.kind === "stage" ? `当前阶段 · ${data.progress.scope.name ?? ""}` : "全部任务"}</span>}<button type="button" className={own.propLink} onClick={() => onOpen("tasks")}>打开任务<ArrowRight size={11} aria-hidden="true"/></button></>}>
+          {!available(data.progress) ? <Quiet>{data.progress.reason}</Quiet> : data.progress.total === 0 ? <Quiet>还没有任务。</Quiet> : <>
+            <dl className={own.progressStats}>
+              <div><dt>已完成</dt><dd>{data.progress.done}<small> / {data.progress.total}</small></dd></div>
+              {data.progress.without_plan_dates < data.progress.total && <div data-late={data.progress.behind > 0 || undefined}><dt>{data.progress.behind > 0 ? "落后计划" : "进度"}</dt>{data.progress.behind > 0 ? <dd>{data.progress.behind}<small> 项</small></dd> : <dd data-text>{data.progress.planned_by_now > 0 ? "不晚于计划" : "还没到计划完成时间"}</dd>}</div>}
+            </dl>
+            {data.progress.points.length >= 2 ? <PlanActualLine label="任务进度：按计划应完成与实际完成" points={data.progress.points} total={data.progress.total}/> : <Quiet>任务还没有计划日期。给任务填上工期和前置任务，或采用计划后，这里会画出进度线。</Quiet>}
+            {data.progress.without_plan_dates > 0 && data.progress.points.length >= 2 && <Quiet>另有 {data.progress.without_plan_dates} 项没有计划日期，只计入总数。</Quiet>}
+          </>}
+        </Block>}
 
         <Block title="风险与问题" tail={<button type="button" className={own.propLink} onClick={() => onOpen("issues", "project-issues")}>查看全部问题<ArrowRight size={11} aria-hidden="true"/></button>}>
           {(() => {

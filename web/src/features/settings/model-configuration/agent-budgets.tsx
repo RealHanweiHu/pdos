@@ -3,13 +3,37 @@
 import { formatMoment } from "@/lib/format-time";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
-import { budgetIntegerMax, budgetPendingKey, dollars, matchBudgetReceipt, microDollars, parseBudgetPending, validLimits, type AgentBudget, type BudgetCommand, type BudgetLimits, type BudgetPreview, type BudgetReading, type BudgetReceipt, type MemberBudgetList, type MemberBudgetRow } from "@/features/settings/lib/agent-budgets";
+import { BarList, DailyBars, LimitMeter } from "@/components/ui/viz";
+import { budgetIntegerMax, budgetPendingKey, dollars, matchBudgetReceipt, microDollars, parseBudgetPending, validLimits, type AgentBudget, type BudgetCommand, type BudgetLimits, type BudgetPreview, type BudgetReading, type BudgetReceipt, type BudgetUsage, type MemberBudgetList, type MemberBudgetRow } from "@/features/settings/lib/agent-budgets";
 import { proofClockCurrent } from "@/lib/proof-clock";
 import type { WorkspaceTransport } from "@/lib/workspace-api";
 
 function Usage({ row, unlimited = false }: { row: AgentBudget; unlimited?: boolean }) {
   if (unlimited) return <div className="space-y-1 text-sm"><p>费用：已计 {dollars(row.spent_micro_usd)} · 占用 {dollars(row.held_micro_usd)} USD · 不设额度</p><p>调用 {row.calls} 次 · 不设次数上限</p><p>输入：已用 {row.used_input_tokens} · 占用 {row.held_input_tokens} tokens</p><p>输出：已用 {row.used_output_tokens} · 占用 {row.held_output_tokens} tokens · 按模型支持范围生成</p></div>;
-  return <div className="space-y-1 text-sm">{row.development_unlimited && <p>此记录含开发期不限额用量；以下额度保留原设置。</p>}<p>费用：已计 {dollars(row.spent_micro_usd)} · 占用 {dollars(row.held_micro_usd)} · 额度 {dollars(row.limit_micro_usd)} USD</p><p>调用 {row.calls} / {row.call_limit} 次</p><p>输入：已用 {row.used_input_tokens} · 占用 {row.held_input_tokens} / {row.input_token_limit} tokens</p><p>输出：已用 {row.used_output_tokens} · 占用 {row.held_output_tokens} / {row.output_token_limit} tokens</p></div>;
+  // D914: each limit as a meter — solid is used, hatched is held by calls still running.
+  return <div className="space-y-1">{row.development_unlimited && <p className="text-sm">此记录含开发期不限额用量；以下额度保留原设置。</p>}
+    <LimitMeter label="费用" used={row.spent_micro_usd} held={row.held_micro_usd} limit={row.limit_micro_usd} text={`已计 ${dollars(row.spent_micro_usd)} · 占用 ${dollars(row.held_micro_usd)} / ${dollars(row.limit_micro_usd)} USD`}/>
+    <LimitMeter label="调用" used={row.calls} held={0} limit={row.call_limit} text={`${row.calls} / ${row.call_limit} 次`}/>
+    <LimitMeter label="输入" used={row.used_input_tokens} held={row.held_input_tokens} limit={row.input_token_limit} text={`已用 ${row.used_input_tokens} · 占用 ${row.held_input_tokens} / ${row.input_token_limit} tokens`}/>
+    <LimitMeter label="输出" used={row.used_output_tokens} held={row.held_output_tokens} limit={row.output_token_limit} text={`已用 ${row.used_output_tokens} · 占用 ${row.held_output_tokens} / ${row.output_token_limit} tokens`}/>
+    <p className="text-xs text-muted-foreground">实色为已计，斜线为进行中的调用暂时占用。</p>
+  </div>;
+}
+
+/** D914: where the reader's own budget went — per local day, and by what started the run. */
+function UsageDetail({ usage }: { usage: BudgetUsage }) {
+  const total = usage.days.reduce((sum, day) => sum + day.micro_usd, 0);
+  return <div className="grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+    <section aria-label="每天用量" className="space-y-2 rounded-lg border border-border p-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2"><h3 className="text-sm font-medium">每天用量</h3><span className="text-xs text-muted-foreground">近 {usage.window_days} 天共 {dollars(total)} USD</span></div>
+      <DailyBars label={`近 ${usage.window_days} 天每天用量`} days={usage.days.map(day => ({ date: day.date, value: day.micro_usd, note: `${day.calls} 次调用` }))} format={value => `${dollars(value)} USD`}/>
+    </section>
+    <section aria-label="用在哪里" className="space-y-2 rounded-lg border border-border p-3">
+      <h3 className="text-sm font-medium">用在哪里</h3>
+      <BarList label="按发起方式的用量" empty="这份预算还没有用量。" items={usage.by_trigger.filter(item => item.micro_usd > 0).map(item => ({ key: item.trigger, label: item.label, value: item.micro_usd, display: `${(item.micro_usd / 1_000_000).toFixed(2)} USD`, title: `${item.label} · ${dollars(item.micro_usd)} USD · ${item.runs} 次运行` }))}/>
+      {usage.by_trigger.some(item => item.micro_usd > 0) && <p className="text-xs text-muted-foreground">条长按金额比例；悬停看金额和运行次数。</p>}
+    </section>
+  </div>;
 }
 
 const BUDGET_PRESETS = [
@@ -136,6 +160,7 @@ export function ConnectedAgentBudgets({ api, principalId, categoryId, member, on
       {reading.development_unlimited && <p role="status" className="text-xs text-muted-foreground">当前为开发期不限额模式，用量仍照常记录。</p>}
       {!reading.active_budgets.length && <p className="text-sm text-muted-foreground">尚未设置活动预算，选一个常用档位即可立即生效。</p>}
       {reading.active_budgets.map(row => <article key={row.id} className="space-y-2 rounded-lg border border-border p-3"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-medium">{row.id === reading.selected_budget_id ? "当前活动预算" : "其他活动预算"} · 第 {row.revision} 版</h3>{reading.can_edit && <Button size="xs" variant="ghost" disabled={disabled} onClick={() => void run(current => prepare("stop", null, current))}>停用预算</Button>}</div><Usage row={row} unlimited={reading.development_unlimited} /></article>)}
+      {reading.usage?.available && reading.active_budgets.length > 0 && <UsageDetail usage={reading.usage}/>}
       {!reading.can_edit && <p className="text-xs text-muted-foreground">{member ? "仅管理员可调整该成员预算。" : "如需调整预算额度，请联系工作区管理员。"}</p>}
     </div>}
     {showForm && reading?.can_edit && <form onSubmit={allocate} className="space-y-3 rounded-lg border border-border/80 bg-muted/20 p-3">

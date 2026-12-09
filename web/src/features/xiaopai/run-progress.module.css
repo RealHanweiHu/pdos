@@ -257,3 +257,13 @@
     transition: none;
   }
 }
+
+/* The plan the run is following, ticked off as steps finish (AI Native UI 2026-12-09). */
+.plan { margin: 6px 0 2px; padding: 8px 12px; border: 1px solid var(--border-soft); border-radius: 8px; font-size: 12.5px; }
+.plan > p { margin: 0 0 4px; color: var(--text-subtle); font-size: 12px; }
+.plan ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; }
+.plan li { display: flex; align-items: center; gap: 8px; color: var(--foreground); }
+.plan li > i { display: inline-grid; place-items: center; width: 15px; height: 15px; flex: none; border: 1px solid var(--input); border-radius: 4px; font-style: normal; font-size: 10px; }
+.plan li[data-status="done"] { color: var(--text-subtle); }
+.plan li[data-status="done"] > i { border-color: transparent; background: color-mix(in srgb, #16a34a 14%, var(--surface)); color: #16a34a; }
+.plan li[data-status="failed"] > i { border-color: #d97706; color: #d97706; }

@@ -357,3 +357,29 @@ def test_budget_controls_http_latency_and_sql_count(setup):
             }
         )
     )
+
+
+def test_own_budget_reading_carries_daily_and_trigger_usage(setup):
+    """D914: the settings chart reads charged cost per local day and per trigger."""
+    from pdos_next.agent.session.models import AgentToolCall
+
+    promote(setup)
+    empty = reading(setup)["usage"]
+    assert empty == {"available": False, "reason": "还没有可用预算。"}
+    _, first = allocate(setup)
+    budget_id = UUID(first["subject_id"])
+    store, scope = run(setup, token_limit=110000, validation_budget_id=budget_id)
+    card = rate()
+    store.claim(
+        scope, "usage-call", "model", {}, reservation=200,
+        cost_lease=(card.reserve(100, 100), 100, 100, card.snapshot()),
+    )
+    with Session(setup.admin) as session, session.begin():
+        call = session.scalar(select(AgentToolCall).where(AgentToolCall.run_id == scope.run_id))
+        call.cost_charged_micro_usd = 12345
+    usage = reading(setup)["usage"]
+    assert usage["available"] is True and usage["window_days"] == 30 and len(usage["days"]) == 30
+    assert usage["days"][-1]["micro_usd"] == 12345 and usage["days"][-1]["calls"] == 1
+    assert sum(day["micro_usd"] for day in usage["days"][:-1]) == 0
+    [trigger] = usage["by_trigger"]
+    assert trigger["micro_usd"] == 12345 and trigger["runs"] == 1 and trigger["label"]

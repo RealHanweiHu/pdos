@@ -263,9 +263,29 @@ test("the task calendar places a task on the date its row shows and opens the sa
   const calendar = nodes(env.tree(), node => node.type?.name === "MonthCalendar")[0]; assert.ok(calendar);
   const [dated, undated] = calendar.props.events;
   assert.equal(dated.date, "2030-10-20T04:00:00Z"); assert.equal(dated.tone, "primary"); assert.match(dated.meta, /进行中 · 截止/);
-  assert.equal(undated.date, null); assert.equal(undated.tone, "warning");
+  // Not started and not late is not a warning; the calendar and the timeline read state the same way.
+  assert.equal(undated.date, null); assert.equal(undated.tone, "neutral");
   dated.onOpen(); await env.flush();
   assert.ok(nodes(env.tree(), node => node.props?.title === "任务详情").length);
+});
+
+test("the task timeline groups by stage, discipline or assignee and marks not-started and critical tasks", async t => {
+  const env = environment(t, new Map(), { view: "tasks" }), value = view("in_progress");
+  value.tasks[0].time_basis = { planned_start: "2030-10-01T00:00:00Z", planned_finish: "2030-10-10T00:00:00Z", baseline_finish: null, forecast_finish: "2030-10-12T00:00:00Z", forecast_at: null, forecast_id: null, calendar: null, critical: true };
+  value.tasks[0].schedule = { discipline: "结构" };
+  value.tasks.push({ ...structuredClone(value.tasks[0]), id: id(41), version_id: id(42), title: "尚未开始的任务", state: "assigned", schedule: { discipline: "电子" }, time_basis: { ...value.tasks[0].time_basis, critical: false } });
+  await ready(env, value);
+  await click(env, "时间线");
+  const lanes = () => nodes(env.tree(), node => node.type?.name === "Swimlanes")[0].props;
+  assert.deepEqual(lanes().lanes.map(lane => lane.label), ["未分阶段"]);
+  assert.ok(lanes().legend.some(entry => entry.critical));
+  await click(env, "按专业");
+  assert.deepEqual(lanes().lanes.map(lane => lane.label), ["电子", "结构"]);
+  const [electronics, structure] = lanes().lanes;
+  assert.equal(structure.items[0].critical, true); assert.equal(structure.items[0].pending, false); assert.equal(structure.items[0].tone, "primary");
+  assert.equal(electronics.items[0].pending, true); assert.equal(electronics.items[0].tone, "neutral");
+  await click(env, "按负责人");
+  assert.equal(lanes().laneHeading, "负责人");
 });
 
 // Task view toolbar: filter chips, display options and saved views (browser-local preferences only).

@@ -1,13 +1,13 @@
 /* Tone palette shared by calendar chips, swimlane bars and stacked bars. */
-.dot, .chip, .bar, .marker, .stackTrack > i { --tone: var(--text-tertiary); }
-:is(.dot, .chip, .bar, .marker, .stackTrack > i)[data-tone="success"] { --tone: #16a34a; }
-:is(.dot, .chip, .bar, .marker, .stackTrack > i)[data-tone="warning"] { --tone: #d97706; }
-:is(.dot, .chip, .bar, .marker, .stackTrack > i)[data-tone="danger"] { --tone: var(--destructive); }
-:is(.dot, .chip, .bar, .marker, .stackTrack > i)[data-tone="primary"] { --tone: var(--primary); }
-:is(.dot, .chip, .bar, .marker, .stackTrack > i)[data-tone="info"] { --tone: #2563eb; }
-:global(.dark) :is(.dot, .chip, .bar, .marker, .stackTrack > i)[data-tone="success"] { --tone: #4ade80; }
-:global(.dark) :is(.dot, .chip, .bar, .marker, .stackTrack > i)[data-tone="warning"] { --tone: #fbbf24; }
-:global(.dark) :is(.dot, .chip, .bar, .marker, .stackTrack > i)[data-tone="info"] { --tone: #60a5fa; }
+.dot, .chip, .bar, .marker, .stackTrack > i, .laneSwatch { --tone: var(--text-tertiary); }
+:is(.dot, .chip, .bar, .marker, .stackTrack > i, .laneSwatch)[data-tone="success"] { --tone: #16a34a; }
+:is(.dot, .chip, .bar, .marker, .stackTrack > i, .laneSwatch)[data-tone="warning"] { --tone: #d97706; }
+:is(.dot, .chip, .bar, .marker, .stackTrack > i, .laneSwatch)[data-tone="danger"] { --tone: var(--destructive); }
+:is(.dot, .chip, .bar, .marker, .stackTrack > i, .laneSwatch)[data-tone="primary"] { --tone: var(--primary); }
+:is(.dot, .chip, .bar, .marker, .stackTrack > i, .laneSwatch)[data-tone="info"] { --tone: #2563eb; }
+:global(.dark) :is(.dot, .chip, .bar, .marker, .stackTrack > i, .laneSwatch)[data-tone="success"] { --tone: #4ade80; }
+:global(.dark) :is(.dot, .chip, .bar, .marker, .stackTrack > i, .laneSwatch)[data-tone="warning"] { --tone: #fbbf24; }
+:global(.dark) :is(.dot, .chip, .bar, .marker, .stackTrack > i, .laneSwatch)[data-tone="info"] { --tone: #60a5fa; }
 .dot { display: inline-block; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--tone); }
 
 /* ---------------------------------------------------------------- Calendar */
@@ -66,6 +66,15 @@ button.bar:hover { background: color-mix(in srgb, var(--tone) 26%, var(--surface
 .marker > span, .bar > span { overflow: visible; }
 .diamond { flex: none; width: 10px; height: 10px; margin-left: 1px; border-radius: 2px; background: var(--tone); transform: rotate(45deg); }
 button.marker:hover > span { color: var(--primary); }
+/* Not started: an outline only. Critical path: a solid leading edge. */
+.bar[data-pending] { background: var(--surface); box-shadow: none; border: 1px dashed color-mix(in srgb, var(--tone) 55%, var(--border)); color: var(--text-subtle); }
+.bar[data-critical] { box-shadow: inset 3px 0 0 var(--foreground), inset 0 0 0 1px color-mix(in srgb, var(--tone) 35%, transparent); }
+.bar[data-pending][data-critical] { box-shadow: inset 3px 0 0 var(--foreground); }
+.marker[data-critical] .diamond { outline: 2px solid var(--foreground); outline-offset: 1px; }
+.laneLegend { margin: 0; padding: 8px 12px; border-top: 1px solid var(--border-soft); }
+.laneSwatch { display: inline-block; flex: none; width: 18px; height: 10px; border-radius: 3px; background: color-mix(in srgb, var(--tone) 16%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 35%, transparent); }
+.laneSwatch[data-pending] { background: var(--surface); box-shadow: none; border: 1px dashed color-mix(in srgb, var(--tone) 55%, var(--border)); }
+.laneSwatch[data-critical] { background: var(--surface); box-shadow: inset 3px 0 0 var(--foreground), inset 0 0 0 1px var(--border); }
 @media (max-width: 640px) { .axis, .lane { grid-template-columns: 132px minmax(0, 1fr); } }
 
 /* ------------------------------------------------------------- StackedBar */
@@ -142,3 +151,46 @@ button.marker:hover > span { color: var(--primary); }
 .dotPlot li[data-mark="target"] { background: color-mix(in srgb, var(--primary) 6%, transparent); }
 .dotPlot li[data-mark="target"] .dotLabel, .dotPlot li[data-mark="target"] .dotValue { color: var(--foreground); font-weight: 600; }
 .dotPlot li[data-mark="target"] .dotRange { --tone: var(--foreground); opacity: .85; }
+
+/* ---------------------------------------------------------- PlanActualLine */
+.planLine { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 0 8px; margin: 0; }
+.planYAxis { display: flex; flex-direction: column; justify-content: space-between; height: 140px; color: var(--text-subtle); font-size: 11px; text-align: right; font-variant-numeric: tabular-nums; }
+.planYAxis > span:first-child { transform: translateY(-50%); }
+.planYAxis > span:last-child { transform: translateY(50%); }
+.planPlot { position: relative; height: 140px; border-bottom: 1px solid var(--border); }
+.planPlot > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.planGrid { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--border-soft); }
+.planNow { position: absolute; top: -4px; bottom: 0; width: 0; border-left: 1px dashed var(--border); }
+.planPlanned { fill: none; stroke: var(--text-subtle); stroke-width: 2; stroke-dasharray: 4 4; }
+.planDone { fill: none; stroke: var(--primary); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.planDot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 2px var(--surface); }
+.planHits { position: absolute; inset: 0; }
+.planHits > span { position: absolute; top: 0; bottom: 0; }
+.planHits > span:hover { background: color-mix(in srgb, var(--foreground) 4%, transparent); }
+.planXAxis { position: relative; height: 18px; color: var(--text-subtle); font-size: 11px; font-variant-numeric: tabular-nums; }
+.planXAxis > span { position: absolute; top: 4px; transform: translateX(-50%); white-space: nowrap; }
+.planXAxis > span:first-child { transform: none; }
+.planXAxis > span:last-child { transform: translateX(-100%); }
+.planLine > .legend { grid-column: 2; }
+.planKeyPlanned, .planKeyDone { display: inline-block; width: 14px; height: 0; border-top: 2px dashed var(--text-subtle); }
+.planKeyDone { border-top: 2px solid var(--primary); }
+
+/* ------------------------------------------------------------ LimitMeter */
+.meterRow { display: grid; grid-template-columns: 72px minmax(120px, 1fr) minmax(0, auto); align-items: center; gap: 4px 12px; min-height: 28px; font-size: 13px; }
+.meterLabel { color: var(--text-subtle); font-size: 12px; }
+.meterTrack { position: relative; height: 8px; border-radius: 999px; background: var(--muted); overflow: hidden; }
+.meterUsed, .meterHeld { position: absolute; top: 0; bottom: 0; }
+.meterUsed { left: 0; background: var(--primary); }
+.meterHeld { background: repeating-linear-gradient(135deg, var(--primary-border) 0 3px, transparent 3px 6px); }
+.meterTrack[data-full] { box-shadow: inset 0 0 0 1px var(--destructive); }
+.meterText { color: var(--text-subtle); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 640px) { .meterRow { grid-template-columns: 64px minmax(0, 1fr); } .meterText { grid-column: 2; white-space: normal; } }
+
+/* ------------------------------------------------------------- DailyBars */
+.daily { margin: 0; }
+.dailyBars { display: flex; align-items: flex-end; gap: 2px; height: 96px; border-bottom: 1px solid var(--border); }
+.dailyBar { flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: flex-end; }
+.dailyBar > i { display: block; width: 100%; border-radius: 3px 3px 0 0; background: var(--primary); }
+.dailyBar[data-zero] > i { height: 2px !important; border-radius: 1px; background: var(--border); }
+.dailyBar:hover > i { filter: brightness(.88); }
+.dailyAxis { display: flex; justify-content: space-between; margin-top: 4px; color: var(--text-subtle); font-size: 11px; font-variant-numeric: tabular-nums; }

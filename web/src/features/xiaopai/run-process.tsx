@@ -104,6 +104,10 @@ export function RunProcess({ value, api, root, presentation = "record", waitingL
     }
     return <section className={styles.feed} aria-label="小Pai处理进展">
       <p className={styles.status} data-active={active || undefined}>{active && <i className={styles.pulseDot} aria-hidden="true" />}<span>{waitingLabel ?? progressTitle(value, steps)}</span><small>{processAge(value, clock.snapshot === value.observed_at ? clock.seconds : 0)}</small></p>
+      {active && value.working_state && value.working_state.plan_steps.length > 1 && <div className={styles.plan} aria-label="本次执行步骤板">
+        <p>我准备这样做 · 已完成 {value.working_state.plan_steps.filter(step => step.status === "done").length}/{value.working_state.plan_steps.length}</p>
+        <ol>{value.working_state.plan_steps.map(step => <li key={step.step_id} data-status={step.status}><i aria-hidden="true">{step.status === "done" ? "✓" : step.status === "failed" ? "!" : ""}</i>{actionLabel(step.tool)}</li>)}</ol>
+      </div>}
       {(phases.length > 0 || before !== null || error) && <div className={styles.liveSteps}>{feed}</div>}
     </section>;
   }

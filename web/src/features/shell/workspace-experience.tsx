@@ -54,7 +54,7 @@ const plannedDescriptions: Record<string, PlannedDescription> = {
 
 function ThemeOptions() {
   const { theme, setTheme } = useTheme();
-  return <div className="workspace-theme-options">{([{ value: "light", label: "亮色", Icon: Sun }, { value: "dark", label: "暗色", Icon: Moon }, { value: "system", label: "跟随系统", Icon: SlidersHorizontal }] as const).map(({ value, label, Icon }) => <Button key={value} variant="outline" aria-pressed={theme === value} onClick={() => setTheme(value)}><Icon/>{label}</Button>)}</div>;
+  return <div className="workspace-segmented" role="group" aria-label="主题">{([{ value: "light", label: "亮色", Icon: Sun }, { value: "dark", label: "暗色", Icon: Moon }, { value: "system", label: "跟随系统", Icon: SlidersHorizontal }] as const).map(({ value, label, Icon }) => <button type="button" key={value} aria-pressed={theme === value} onClick={() => setTheme(value)}><Icon size={14} aria-hidden="true"/>{label}</button>)}</div>;
 }
 
 /** 品类工作台（内嵌于全局外壳）：区段页签 + 面板内容，不再自带侧栏与顶栏。 */

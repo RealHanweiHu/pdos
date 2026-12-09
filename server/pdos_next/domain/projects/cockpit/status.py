@@ -12,13 +12,14 @@ from pdos_next.domain.projects import tracking
 
 from . import rules
 from .overview import _governance, _health, _next_node, _People, _section, _stage
+from .progress import progress as task_progress
 
 VERSION = "project-status/v1"
 ISSUE_LIMIT = 20
 # The first real-model ask (2026-11-29) read this, then went on to read commitments,
 # tasks, the plan and the specification for a question this result already answered.
 GUIDANCE = (
-    "阶段、健康度及依据、逾期任务、下一节点与延期天数、概念成本、未关问题、未关风险都已在本结果内。"
+    "阶段、健康度及依据、逾期任务、下一节点与延期天数、任务进度（已完成、按计划应完成、落后几项）、概念成本、未关问题、未关风险都已在本结果内。"
     "未关问题只含问题与质量问题，风险另列在未关风险里，与概览页一致。"
     "只问这些时直接据此回答，不必再读计划、任务、规格或产品基线。"
     "值为空或状态为未知，表示尚未登记或无法比较，如实说明，不代表读取失败。"
@@ -116,6 +117,7 @@ def status(s, ctx, product, project, *, include_private=False):
         "health": health,
         "overdue_tasks": overdue,
         "next_node": next_node,
+        "progress": _section(lambda: task_progress(s, ctx, project, stage.get("current"), at=at)),
         "concept_cost": cost,
         "open_issues": _section(
             lambda: _open_issues(s, ctx, project.id, people, include_private=include_private)

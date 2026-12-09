@@ -132,7 +132,7 @@ export function ConnectedMcpManagement({ api, principalId, categoryId }: { api: 
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div><h2 className="font-semibold">外部连接（MCP）</h2><p className="mt-0.5 text-xs text-muted-foreground">管理小Pai 可调用的外部工具；只读工具在连接器准入后即可直接调用，写入工具需单独授权。</p></div>
       <div className="flex flex-wrap items-center gap-2">
-        {index?.can_edit && !formOpen && <Button size="sm" variant={index.items.length ? "outline" : "default"} disabled={frozen} onClick={() => { configure(null); setFormOpen(true); setNotice(""); }}>添加连接器</Button>}
+        {index?.can_edit && !formOpen && <Button size="sm" variant="outline" disabled={frozen} onClick={() => { configure(null); setFormOpen(true); setNotice(""); }}>添加连接器</Button>}
         <Button size="sm" variant="ghost" disabled={frozen} onClick={() => void run(async current => { await loadIndex(current); if (selected) { const value = await loadDetail(selected.connector.id, current); if (epoch.current === current) configure(value); } })}>刷新</Button>
       </div>
     </div>

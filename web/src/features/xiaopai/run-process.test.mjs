@@ -161,3 +161,11 @@ test("耗时与调用链列出节点、模型调用、工具、注入字段与�
 test("处理过程里有按需读取的“耗时与调用链”，渲染时不发请求", () => {
   assert.match(render(value), /耗时与调用链/);
 });
+
+test("运行中的对话显示计划步骤并逐项打勾，结束后收起", () => {
+ const plan={plan_steps:[{step_id:"a",tool:"assistant.search",status:"done",turn:1},{step_id:"b",tool:"project.status.read",status:"in_progress",turn:1},{step_id:"c",tool:"assistant.search",status:"pending",turn:2}]};
+ const inline=(status)=>renderToStaticMarkup(React.createElement(RunProcess,{value:{...value,status,steps:[event(1,"model_started")],working_state:{...(value.working_state??{}),...plan}},api:async()=>{},root:"v1/agent-runs",presentation:"conversation"}));
+ const running=inline("running");
+ assert.match(running,/我准备这样做 · 已完成 1\/3/); assert.match(running,/data-status="done"><i aria-hidden="true">✓<\/i>/);
+ assert.doesNotMatch(inline("completed"),/我准备这样做/);
+});

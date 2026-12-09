@@ -85,7 +85,7 @@ function Members({ categoryId, administrator = false }: { categoryId: string; ad
     {!reading.rows.length && <p className={styles.note}>当前没有可展示的成员。</p>}
     {reading.unavailable > 0 && <p className={styles.note} role="status">有 {reading.unavailable} 处项目团队暂不可读，以上责任可能不完整。<Button size="xs" variant="ghost" onClick={() => setAttempt(n => n + 1)}>重新读取</Button></p>}
     {/* U18: say whose list this is, and where the projects are when this category has none. */}
-    <p className={styles.note}>当前显示所选品类的成员及 {reading.projects} 个可见项目的团队责任{reading.projects === 0 && reading.elsewhere > 0 ? `（另有 ${reading.elsewhere} 个项目在其他品类，可在上方切换查看）` : ""}。{administrator && <Button size="xs" variant="ghost" onClick={() => chooseSettingsSection("accounts")}>去账户与邀请管理全部成员</Button>}</p>
+    <p className={styles.note}>当前显示所选品类的成员及 {reading.projects} 个可见项目的团队责任{reading.projects === 0 && reading.elsewhere > 0 ? `（另有 ${reading.elsewhere} 个项目在其他品类，可在上方切换查看）` : ""}。{administrator && <Button size="sm" variant="ghost" onClick={() => chooseSettingsSection("accounts")}>去账户与邀请管理全部成员</Button>}</p>
   </>;
 }
 

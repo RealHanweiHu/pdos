@@ -102,6 +102,33 @@ FIGURES = (
         ),
     ),
     Figure(
+        "project.progress.total", "进度范围内任务数",
+        "当前阶段的任务（阶段里没有任务时为全部任务），不含已取消（D911）。",
+        "domain/projects/cockpit/progress.progress",
+        (
+            ("page.project_overview", "progress.total"),
+            ("xiaopai.project_status", "progress.total"),
+        ),
+    ),
+    Figure(
+        "project.progress.done", "已完成任务数",
+        "进度范围内已完成的任务（D911）。",
+        "domain/projects/cockpit/progress.progress",
+        (
+            ("page.project_overview", "progress.done"),
+            ("xiaopai.project_status", "progress.done"),
+        ),
+    ),
+    Figure(
+        "project.progress.behind", "落后计划任务数",
+        "按计划此刻应完成的任务数减已完成数，不小于 0（D911）。",
+        "domain/projects/cockpit/progress.progress",
+        (
+            ("page.project_overview", "progress.behind"),
+            ("xiaopai.project_status", "progress.behind"),
+        ),
+    ),
+    Figure(
         "project.concept_cost_delta", "概念成本差额",
         "当前成本估算减立项目标成本。",
         "domain/projects/tracking.project_cost",

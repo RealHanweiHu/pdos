@@ -31,6 +31,8 @@ export type ConceptCostView = {
   target_override: string | null; basis: string | null; revision: number; delta: string | null;
   delta_note?: string | null; estimate_source?: "build" | "manual" | null; estimate_label?: string | null; includes_tax?: boolean | null; manual_estimate?: string | null;
 };
+export type TaskProgressPoint = { at: string; planned: number; done: number | null; now?: boolean };
+export type TaskProgress = { available: true; rule: string; scope: { kind: "stage" | "project"; key: string | null; name: string | null }; as_of: string; total: number; done: number; planned_by_now: number; behind: number; without_plan_dates: number; points: TaskProgressPoint[] };
 export type ProjectOverview = {
   concept_cost?: ConceptCostView;
   version: "project-overview/v1"; as_of: string; rules: Rule[];
@@ -62,6 +64,8 @@ export type ProjectOverview = {
       } | null;
     } | Unavailable;
   };
+  /** D911: planned versus done, cumulative; the same counts 小Pai reads in project.status.read. */
+  progress?: TaskProgress | Unavailable;
   agent_duty: { available: true; window_days: number; items: { operation: string; label: string; count: number; runs: number }[]; total: number; revocable: boolean; revocation_note: string; counts_as_todo: false } | Unavailable;
   /** D401: open automation-rule exceptions of this project under the reader's own access. */
   agent_exceptions?: { available: true; count: number; source: string; counts_as_todo: false; items: AgentException[] } | Unavailable;

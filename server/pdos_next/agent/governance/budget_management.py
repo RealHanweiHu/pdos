@@ -10,7 +10,7 @@ from typing import Literal
 from uuid import UUID, uuid4
 
 from pydantic import Field, model_validator
-from sqlalchemy import and_, or_, select, text
+from sqlalchemy import and_, func, or_, select, text
 
 from pdos_next.agent.model_configuration.commands import CurrentAdministrator
 from pdos_next.agent.model_configuration.ports import ManagementContext
@@ -242,6 +242,89 @@ def view(row):
     }
 
 
+USAGE_DAYS = 30
+TRIGGER_LABELS = {
+    "conversation": "对话",
+    "page_action": "页面按钮",
+    "event": "事件触发",
+    "schedule": "定时",
+    "automation_manual": "自动化（手动运行）",
+    "automation_service": "自动化",
+}
+
+
+def usage(session, budget, *, now):
+    """D914: what this budget was spent on — charged cost per local day and per trigger.
+
+    Sums the charged cost of the model calls of runs that drew on this budget (the same
+    amounts that make up `spent_micro_usd`); days are calendar days in the default work
+    calendar zone. Read with the reader's own access, so it is offered for one's own budget.
+    """
+    from datetime import timedelta
+    from zoneinfo import ZoneInfo
+
+    from sqlalchemy import func
+
+    from pdos_next.agent.session.models import AgentRun, AgentToolCall
+    from pdos_next.domain.work_calendar.rules import DEFAULT_TIMEZONE
+
+    zone = ZoneInfo(DEFAULT_TIMEZONE)
+    today = now.astimezone(zone).date()
+    first = today - timedelta(days=USAGE_DAYS - 1)
+    local_day = func.date(func.timezone(DEFAULT_TIMEZONE, AgentToolCall.created_at))
+    joined = (
+        select()
+        .select_from(AgentToolCall)
+        .join(AgentRun, AgentRun.id == AgentToolCall.run_id)
+        .where(
+            AgentToolCall.tenant_id == budget.tenant_id,
+            AgentRun.tenant_id == budget.tenant_id,
+            AgentRun.validation_budget_id == budget.id,
+        )
+    )
+    daily = {
+        day: (cost or 0, calls)
+        for day, cost, calls in session.execute(
+            joined.add_columns(
+                local_day, func.sum(AgentToolCall.cost_charged_micro_usd), func.count()
+            )
+            .where(local_day >= first)
+            .group_by(local_day)
+        )
+    }
+    by_trigger = session.execute(
+        joined.add_columns(
+            AgentRun.trigger,
+            func.sum(AgentToolCall.cost_charged_micro_usd),
+            func.count(func.distinct(AgentRun.id)),
+        )
+        .group_by(AgentRun.trigger)
+        .order_by(func.sum(AgentToolCall.cost_charged_micro_usd).desc())
+    )
+    return {
+        "available": True,
+        "timezone": DEFAULT_TIMEZONE,
+        "window_days": USAGE_DAYS,
+        "days": [
+            {
+                "date": (first + timedelta(days=offset)).isoformat(),
+                "micro_usd": int(daily.get(first + timedelta(days=offset), (0, 0))[0]),
+                "calls": int(daily.get(first + timedelta(days=offset), (0, 0))[1]),
+            }
+            for offset in range(USAGE_DAYS)
+        ],
+        "by_trigger": [
+            {
+                "trigger": trigger,
+                "label": TRIGGER_LABELS.get(trigger, trigger),
+                "micro_usd": int(cost or 0),
+                "runs": int(runs),
+            }
+            for trigger, cost, runs in by_trigger
+        ],
+    }
+
+
 def reading(session, ctx, page):
     owner = ctx.requester_id
     if page.member_id is not None and page.member_id != ctx.requester_id:
@@ -302,6 +385,16 @@ def reading(session, ctx, page):
         "control_revision": revision,
         "selected_budget_id": str(active[0].id) if active else None,
         "active_budgets": [view(row) for row in active],
+        # D914: spending detail only for the reader's own budget; another person's runs
+        # are not all readable here, so a partial sum would mislead.
+        "usage": (
+            usage(session, active[0], now=session.scalar(select(func.transaction_timestamp())))
+            if active and owner == ctx.requester_id
+            else {
+                "available": False,
+                "reason": "只显示你本人预算的用量明细。" if active else "还没有可用预算。",
+            }
+        ),
         "items": [view(row) for row in rows[: page.page_size]],
         "next_cursor": str(rows[page.page_size - 1].id) if len(rows) > page.page_size else None,
     }

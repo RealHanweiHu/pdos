@@ -283,7 +283,7 @@ export function NpiFrameworkSettings({ api, categoryId, principalId }: {
         <h2 className="font-semibold">本品类研发流程模板</h2>
         <p className="text-xs text-muted-foreground">按品类定义阶段门禁、条件裁剪特征、红线成果与标准任务工期蓝图；立项后按框架自动排出计划，计划里的每一项都是任务；按门禁推进时，后续阶段的任务过门禁后才能开始。</p>
       </div>
-      <Button size="sm" variant="outline" disabled={disabled} onClick={() => { setError(""); setAttempt(v => v + 1); }}>刷新框架</Button>
+      <Button size="sm" variant="ghost" disabled={disabled} onClick={() => { setError(""); setAttempt(v => v + 1); }}>刷新框架</Button>
     </header>
     <div className={styles.scope}><label>项目类型<select disabled={disabled} value={kind} onChange={event => {
       setKind(event.target.value as Kind); setReading(null); setEditing(false); setError("");
@@ -338,8 +338,8 @@ export function NpiFrameworkSettings({ api, categoryId, principalId }: {
                 </div>
                 <p className="text-xs leading-relaxed text-muted-foreground">{preset.description}</p>
                 <div className="flex flex-wrap gap-2">
-                  <Button size="xs" variant="outline" disabled={disabled} onClick={() => void publishPresetNow(preset)}>发布这个流程</Button>
-                  <Button size="xs" variant="ghost" disabled={disabled} onClick={() => loadEditor(preset.framework, `套用「${preset.name}」`)}>编辑</Button>
+                  <Button size="sm" variant="outline" disabled={disabled} onClick={() => void publishPresetNow(preset)}>发布这个流程</Button>
+                  <Button size="sm" variant="ghost" disabled={disabled} onClick={() => loadEditor(preset.framework, `套用「${preset.name}」`)}>编辑</Button>
                 </div>
               </div>)}
             </div>
@@ -347,7 +347,7 @@ export function NpiFrameworkSettings({ api, categoryId, principalId }: {
         </div>}
 
         {!editing ? <div className="flex flex-wrap gap-2">
-          {reading.starter && <Button size="sm" disabled={disabled} onClick={() => loadEditor(reading.starter, `采用标准${kindNames[kind]}框架作为首版`)}>从标准{kindNames[kind]}框架开始</Button>}
+          {reading.starter && <Button size="sm" variant="outline" disabled={disabled} onClick={() => loadEditor(reading.starter, `采用标准${kindNames[kind]}框架作为首版`)}>从标准{kindNames[kind]}框架开始</Button>}
           <Button size="sm" variant="outline" disabled={disabled} onClick={() => loadEditor(latest?.framework ?? reading.starter ?? { stages: [{ key: "planning", name: "产品策划", node: "规格与计划冻结" }], outcomes: [], metrics: [] })}>
             {reading.starter ? "自定义起草" : "基于当前版本修订流程"}
           </Button>

@@ -99,6 +99,11 @@ def reads(monkeypatch):
 
     session = NS(scalar=lambda _q: AT, scalars=scalars)
     monkeypatch.setattr(module, "_governance", lambda *_: state.gov)
+    # D911: task progress has its own PG test; here it stays out of the recorded queries.
+    monkeypatch.setattr(
+        module, "task_progress",
+        lambda *_, **__: {"available": True, "total": 0, "done": 0, "behind": 0, "points": []},
+    )
     monkeypatch.setattr(
         module, "_People", lambda *_: lambda identity: {"id": str(identity), "name": "张工"}
     )

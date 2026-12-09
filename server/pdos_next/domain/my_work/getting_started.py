@@ -228,7 +228,7 @@ STEP_HOW: dict[str, tuple[str, ...]] = {
         "有本品类产品管理权限时，点「批准立项」即可直接立项并建项目；也可按需改交同事评审。",
     ),
     "project_plan": (
-        "打开本项目的「计划」页，点「一键采用品类标准计划」或载入骨架微调。",
+        "打开本项目的「任务 → 编排计划」，点「采用品类标准计划」，或先按标准骨架微调。",
         "核对阶段、交付物、依赖和预估工期（无依据工期可保留“未知”）。",
         "确认采用后，各阶段任务与门禁检查会自动就位。",
     ),
@@ -549,17 +549,17 @@ def project_owner_track(session, ctx, person, access, *, administrator=False):
         steps.append(_step("project_plan", "采用首版计划", plan_why, "done"))
     elif has_framework:
         steps.append(_step("project_plan", "采用首版计划", plan_why, "ready",
-                           action={"href": plan_href, "label": "打开计划"}))
+                           action={"href": plan_href, "label": "打开编排计划"}))
     else:
         steps.append(_step(
             "project_plan", "采用首版计划", plan_why, "waiting",
             reason=("本品类还没有已发布的 NPI 流程。可以先在「设置 → NPI 框架」发布，"
-                    "或在计划页手动编制。"
+                    "或在「任务 → 编排计划」手动编制。"
                     if administrator
                     else "本品类还没有已发布的 NPI 流程，请管理员先发布后再一键采用，"
-                         "或先在计划页手动编制。"),
+                         "或先在「任务 → 编排计划」手动编制。"),
             action=({"href": _href(area="settings", settings="frameworks"), "label": "去发布框架"}
-                    if administrator else {"href": plan_href, "label": "打开计划"}),
+                    if administrator else {"href": plan_href, "label": "打开编排计划"}),
         ))
 
     if team_count >= 2:

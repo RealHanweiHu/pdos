@@ -187,7 +187,7 @@ export function AccountManagement({ api = browserApi }: { api?: Api }) {
         <details className="mt-1 text-xs text-muted-foreground"><summary className="cursor-pointer hover:text-foreground">权限与安全说明</summary><p className="mt-1.5">可一步开通个人账户或生成团队自助注册链接；停用账户或重置密码会让对方立刻下线，工作区至少保留一位管理员。</p></details>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" size="sm" variant={openForm === "create" ? "outline" : "default"} onClick={() => setOpenForm(old => old === "create" ? "none" : "create")}><UserPlus/>{openForm === "create" ? "收起开户表单" : "邀请成员"}</Button>
+        <Button type="button" size="sm" variant="outline" onClick={() => setOpenForm(old => old === "create" ? "none" : "create")}><UserPlus/>{openForm === "create" ? "收起开户表单" : "邀请成员"}</Button>
         <Button type="button" size="sm" variant="outline" onClick={() => setOpenForm(old => old === "invite" ? "none" : "invite")}><LinkSimple/>{openForm === "invite" ? "收起团队链接" : "生成团队链接"}</Button>
       </div>
     </div>

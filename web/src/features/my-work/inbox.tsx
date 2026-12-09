@@ -534,7 +534,7 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
         <div><h1>收件箱</h1></div>
         <div className={styles.actions}>
           <Button
-            size="xs"
+            size="icon-xs"
             variant="ghost"
             aria-label="刷新收件箱"
             title="刷新收件箱"
@@ -548,7 +548,7 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
             <ArrowClockwise />
           </Button>
           <Button
-            size="xs"
+            size="sm"
             variant="outline"
             disabled={disabled}
             onClick={() => {

@@ -131,7 +131,9 @@ function productRow(categoryId, n, name) {
 }
 
 const tick = () => new Promise(resolve => setImmediate(resolve));
-function mount(t, categories, api) {
+function mount(t, categories, read, { answers = false } = {}) {
+  // P268: each category's 问答 are read too; most tests are about the experience reads only.
+  const api = (route, ...rest) => !answers && route.endsWith("/verified-answers") ? Promise.resolve({ items: [] }) : read(route, ...rest);
   let instance = null, tree = null;
   const dispose = () => {
     if (instance && !instance.disposed) {
@@ -316,6 +318,22 @@ test("P263: the default filter lists experience a person recorded next to publis
     : route.endsWith(`${id(11)}/experience`) ? candidateView(301, "经验-A1") : route.endsWith(`${id(12)}/experience`) ? ruleView(302, "规则-A2") : emptyCategoryView();
   const env = mount(t, [cat], api); await env.flush(8);
   const html = env.html();
-  assert.match(html, /经验-A1/); assert.match(html, /经验候选 · 人工记录/); assert.match(html, /规则-A2/);
+  assert.match(html, /经验-A1/); assert.match(html, /人工记录 · A1/); assert.match(html, /规则-A2/);
+  assert.match(html, /<span class="kind">经验<\/span>/); assert.match(html, /<span class="kind">规则<\/span>/);
+  assert.match(html, /<option value="current" selected="">当前有效<\/option>/);
+});
+
+test("P268: one list holds rules, experience and 问答; type and status filter apart", async t => {
+  const cat = { id: id(20), name: "储能类" };
+  const answer = (n, title, state) => ({ id: id(n), lineage_id: id(n + 1), version: 1, content: { title, question: `${title}？`, answer: "答案", draft_origin: "ai_draft" }, review: { state, label: state === "needs_review" ? "需复核" : "有效", priority: 1, verified_by: principalId, draft_origin: "ai_draft", responsible_id: principalId, applicability_scope: "PS 全系列", review_due_at: at }, basis_count: 2 });
+  const read = async route => route.endsWith("/verified-answers") ? { items: [answer(401, "问答-有效", "verified"), answer(402, "问答-需复核", "needs_review")] }
+    : route.endsWith("/products") ? [productRow(cat.id, 21, "P1")] : route.endsWith(`${id(21)}/experience`) ? ruleView(403, "规则-P1") : emptyCategoryView();
+  const env = mount(t, [cat], read, { answers: true });
+  await env.flush(8);
+  const html = env.html();
+  assert.match(html, /规则-P1/); assert.match(html, /问答-有效/); assert.match(html, /<span class="kind">问答<\/span>/);
+  // 当前有效 leaves out the 问答 that is due for review; it waits under 需复核.
+  assert.doesNotMatch(html, /问答-需复核/);
+  assert.match(html, /<option value="" selected="">全部类型<\/option>/);
   assert.match(html, /<option value="current" selected="">当前有效<\/option>/);
 });

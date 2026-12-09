@@ -81,12 +81,14 @@ export function MonthCalendar({ events, label = "日历", initialMonth, maxPerDa
 
 /* --------------------------------------------------------------- Swimlanes */
 
-export type LaneItem = { id: string; title: string; start?: string | null; end?: string | null; tone?: VizTone; meta?: string; onOpen?: () => void };
+/** `pending`: not started yet, drawn as an outline. `critical`: on the critical path, marked on its leading edge. */
+export type LaneItem = { id: string; title: string; start?: string | null; end?: string | null; tone?: VizTone; meta?: string; onOpen?: () => void; pending?: boolean; critical?: boolean };
+export type LaneLegend = { key: string; label: string; tone?: VizTone; pending?: boolean; critical?: boolean };
 export type Lane = { id: string; label: string; sub?: string; onOpen?: () => void; items: LaneItem[] };
 
 type Placed = LaneItem & { from: number; to: number; point: boolean; row: number };
 
-export function Swimlanes({ lanes, label = "泳道", minDays = 28, laneHeading = "", tickUnit }: { lanes: Lane[]; label?: string; minDays?: number; laneHeading?: string; /** Force the axis unit; by default weeks up to 16 weeks, then months. */ tickUnit?: "week" | "month" | "quarter" }) {
+export function Swimlanes({ lanes, label = "泳道", minDays = 28, laneHeading = "", tickUnit, legend }: { lanes: Lane[]; label?: string; minDays?: number; laneHeading?: string; /** Force the axis unit; by default weeks up to 16 weeks, then months. */ tickUnit?: "week" | "month" | "quarter"; /** What the bar styles mean, shown under the lanes. */ legend?: LaneLegend[] }) {
   const today = fromKey(todayKey()).getTime();
   const time = (value?: string | null) => { const key = value ? dayKey(value) : null; return key ? fromKey(key).getTime() : null; };
   const all = lanes.flatMap(lane => lane.items.flatMap(item => [time(item.start), time(item.end)])).filter((value): value is number => value !== null);
@@ -142,14 +144,76 @@ export function Swimlanes({ lanes, label = "泳道", minDays = 28, laneHeading =
               const content = <>{item.point && <i className={s.diamond} aria-hidden="true"/>}<span>{item.title}</span></>;
               const title = [item.title, item.meta].filter(Boolean).join(" · ");
               return item.onOpen
-                ? <button type="button" key={item.id} className={item.point ? s.marker : s.bar} data-tone={item.tone ?? "neutral"} style={style} title={title} onClick={item.onOpen}>{content}</button>
-                : <span key={item.id} className={item.point ? s.marker : s.bar} data-tone={item.tone ?? "neutral"} style={style} title={title}>{content}</span>;
+                ? <button type="button" key={item.id} className={item.point ? s.marker : s.bar} data-tone={item.tone ?? "neutral"} data-pending={item.pending || undefined} data-critical={item.critical || undefined} style={style} title={title} onClick={item.onOpen}>{content}</button>
+                : <span key={item.id} className={item.point ? s.marker : s.bar} data-tone={item.tone ?? "neutral"} data-pending={item.pending || undefined} data-critical={item.critical || undefined} style={style} title={title}>{content}</span>;
             })}
           </div>
         </div>)}
       </div>
     </div>
+    {legend && legend.length > 0 && <p className={`${s.legend} ${s.laneLegend}`}>{legend.map(entry => <span key={entry.key}><i className={s.laneSwatch} data-tone={entry.tone ?? "neutral"} data-pending={entry.pending || undefined} data-critical={entry.critical || undefined} aria-hidden="true"/>{entry.label}</span>)}</p>}
   </section>;
+}
+
+/* ------------------------------------------------------------ LimitMeter */
+
+/** Used and held against a limit: a solid part, a hatched part, and the rest of the track. */
+export function LimitMeter({ label, used, held, limit, text }: { label: string; used: number; held: number; limit: number; text: ReactNode }) {
+  const share = (value: number) => `${Math.min(100, limit > 0 ? (value / limit) * 100 : 0)}%`;
+  const over = limit > 0 && used + held >= limit;
+  return <div className={s.meterRow}>
+    <span className={s.meterLabel}>{label}</span>
+    <span className={s.meterTrack} role="img" aria-label={`${label}：${typeof text === "string" ? text : ""}`} data-full={over || undefined}>
+      <i className={s.meterUsed} style={{ width: share(used) }}/>
+      <i className={s.meterHeld} style={{ left: share(used), width: share(held) }}/>
+    </span>
+    <span className={s.meterText}>{text}</span>
+  </div>;
+}
+
+/* ------------------------------------------------------------- DailyBars */
+
+/** One bar per day, scaled to the busiest day; a day with nothing keeps a thin baseline mark. */
+export function DailyBars({ days, label, format }: { days: { date: string; value: number; note?: string }[]; label: string; format: (value: number) => string }) {
+  const max = Math.max(...days.map(day => day.value), 0);
+  const md = (value: string) => { const [, m, d] = value.split("-"); return `${Number(m)}/${Number(d)}`; };
+  const total = days.reduce((sum, day) => sum + day.value, 0);
+  return <figure className={s.daily} aria-label={label}>
+    <div className={s.dailyBars} role="img" aria-label={`${label}：共 ${format(total)}，单日最高 ${format(max)}`}>
+      {days.map(day => <span key={day.date} className={s.dailyBar} data-zero={day.value === 0 || undefined} title={`${md(day.date)} · ${format(day.value)}${day.note ? ` · ${day.note}` : ""}`}><i style={{ height: max > 0 ? `${(day.value / max) * 100}%` : 0 }}/></span>)}
+    </div>
+    {days.length > 0 && <figcaption className={s.dailyAxis}><span>{md(days[0].date)}</span><span>{md(days[days.length - 1].date)}</span></figcaption>}
+  </figure>;
+}
+
+/* ---------------------------------------------------------- PlanActualLine */
+
+/** Cumulative planned (dashed) against done (solid) over time; done stops at now. One y-axis: counts. */
+export function PlanActualLine({ points, total, label }: { points: { at: string; planned: number; done: number | null; now?: boolean }[]; total: number; label: string }) {
+  const times = points.map(point => fromKey(dayKey(point.at) ?? point.at).getTime());
+  const lo = times[0], hi = times[times.length - 1], top = Math.max(total, 1);
+  const x = (index: number) => hi > lo ? ((times[index] - lo) / (hi - lo)) * 100 : 0;
+  const y = (value: number) => 100 - (value / top) * 100;
+  const path = (values: (number | null)[]) => values.map((value, index) => value === null ? "" : `${index && values[index - 1] !== null ? "L" : "M"}${x(index).toFixed(2)} ${y(value).toFixed(2)}`).join(" ");
+  const lastDone = points.reduce((found, point, index) => point.done !== null ? index : found, -1);
+  const md = (value: string) => { const [, m, d] = (dayKey(value) ?? value).split("-"); return `${Number(m)}/${Number(d)}`; };
+  const ticks = [...new Set([0, Math.floor((points.length - 1) / 2), points.length - 1])];
+  return <figure className={s.planLine} aria-label={label}>
+    <div className={s.planYAxis} aria-hidden="true"><span>{total}</span><span>0</span></div>
+    <div className={s.planPlot} role="img" aria-label={`${label}：共 ${total} 项，${lastDone >= 0 ? `到 ${md(points[lastDone].at)} 完成 ${points[lastDone].done} 项，按计划应完成 ${points[lastDone].planned} 项` : "还没有完成的任务"}`}>
+      <i className={s.planGrid} style={{ top: 0 }} aria-hidden="true"/><i className={s.planGrid} style={{ top: "50%" }} aria-hidden="true"/>
+      {lastDone >= 0 && <i className={s.planNow} style={{ left: `${x(lastDone)}%` }} aria-hidden="true"/>}
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path className={s.planPlanned} d={path(points.map(point => point.planned))} vectorEffect="non-scaling-stroke"/>
+        <path className={s.planDone} d={path(points.map(point => point.done))} vectorEffect="non-scaling-stroke"/>
+      </svg>
+      {lastDone >= 0 && <i className={s.planDot} style={{ left: `${x(lastDone)}%`, top: `${y(points[lastDone].done!)}%` }} aria-hidden="true"/>}
+      <div className={s.planHits}>{points.map((point, index) => <span key={point.at + index} style={{ left: `${index === 0 ? 0 : (x(index - 1) + x(index)) / 2}%`, width: `${((index === points.length - 1 ? 100 : (x(index) + x(index + 1)) / 2) - (index === 0 ? 0 : (x(index - 1) + x(index)) / 2))}%` }} title={`${md(point.at)}${point.now ? "（今天）" : ""} · 计划 ${point.planned} 项${point.done !== null ? ` · 完成 ${point.done} 项` : ""}`}/>)}</div>
+    </div>
+    <span aria-hidden="true"/>
+    <div className={s.planXAxis} aria-hidden="true">{ticks.map(index => <span key={index} style={{ left: `${x(index)}%` }}>{md(points[index].at)}</span>)}</div>
+    <figcaption className={s.legend}><span><i className={s.planKeyPlanned} aria-hidden="true"/>按计划应完成</span><span><i className={s.planKeyDone} aria-hidden="true"/>实际完成</span></figcaption>
+  </figure>;
 }
 
 /* ------------------------------------------------------------- StackedBar */
@@ -190,12 +254,12 @@ export function Donut({ segments, label, center, size = 112 }: { segments: { key
 /* ---------------------------------------------------------------- BarList */
 
 /** Horizontal bars with a label and a count; bars scale to the largest value (no percentages shown). */
-export function BarList({ items, label, empty = "暂无数据" }: { items: { key: string; label: string; value: number; tone?: VizTone; title?: string; onClick?: () => void }[]; label: string; empty?: string }) {
+export function BarList({ items, label, empty = "暂无数据" }: { items: { key: string; label: string; value: number; display?: string; tone?: VizTone; title?: string; onClick?: () => void }[]; label: string; empty?: string }) {
   const max = Math.max(1, ...items.map(item => item.value));
   if (!items.length) return <p className={s.barEmpty}>{empty}</p>;
   return <ul className={s.barList} aria-label={label}>
     {items.map(item => {
-      const body = <><span className={s.barLabel}>{item.label}</span><span className={s.barTrack}><i data-tone={item.tone ?? "primary"} style={{ transform: `scaleX(${item.value / max})` }}/></span><b>{item.value}</b></>;
+      const body = <><span className={s.barLabel}>{item.label}</span><span className={s.barTrack}><i data-tone={item.tone ?? "primary"} style={{ transform: `scaleX(${item.value / max})` }}/></span><b>{item.display ?? item.value}</b></>;
       return <li key={item.key} title={item.title ?? `${item.label} ${item.value}`}>{item.onClick ? <button type="button" onClick={item.onClick}>{body}</button> : <div>{body}</div>}</li>;
     })}
   </ul>;

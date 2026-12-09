@@ -17,6 +17,7 @@ from pdos_next.domain.categories.preproject.access import human
 from pdos_next.errors import DomainError
 
 from . import rules
+from .progress import progress as task_progress
 
 READ_ERRORS = {
     "SOURCE_UNAVAILABLE",
@@ -740,6 +741,7 @@ def overview(s, ctx, product_id, project_id):
         "stage": stage,
         "health": health,
         "next_node": next_node,
+        "progress": _section(lambda: task_progress(s, ctx, project, stage.get("current"), at=at)),
         "actions": {
             "available": all(
                 section.get("available") is not False if isinstance(section, dict) else True
