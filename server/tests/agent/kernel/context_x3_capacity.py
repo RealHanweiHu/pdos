@@ -1,6 +1,7 @@
 """Test-only capacity fixture; existing registered READs and unchanged prefix."""
 
 import json
+from dataclasses import replace
 from types import SimpleNamespace
 from uuid import NAMESPACE_URL, uuid5
 
@@ -21,8 +22,13 @@ SCHEMA = WireAgentOutput.model_json_schema()
 
 
 def registry():
+    # The capacity scripts call these fine-grained reads by name. Keep them
+    # disclosed under prompts that use D792 facade primitives, which this small
+    # registry does not carry.
     original = default_registry()
-    return ToolRegistry(original.get(name) for name in TOOLS)
+    return ToolRegistry(
+        replace(original.get(name), superseded_by_facade=False) for name in TOOLS
+    )
 
 
 def capacity_result(number, actual):

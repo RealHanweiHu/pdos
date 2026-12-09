@@ -17,7 +17,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from pdos_next.core.models import Base, Row
+from pdos_next.core.orm_base import Base, Row
 
 TASK = "work_task_versions"
 TASK_CURRENT = "work_task_currents"

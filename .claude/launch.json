@@ -75,6 +75,16 @@
       "port": 3000
     },
     {
+      "name": "personal-release",
+      "runtimeExecutable": "server/.venv/bin/python",
+      "runtimeArgs": [
+        "tools/personal_preview_web.py",
+        "--port",
+        "3038"
+      ],
+      "port": 3038
+    },
+    {
       "name": "personal-dev",
       "runtimeExecutable": "server/.venv/bin/python",
       "runtimeArgs": [

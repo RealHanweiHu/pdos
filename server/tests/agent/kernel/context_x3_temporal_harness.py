@@ -26,6 +26,7 @@ from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.agent.session.activities import configure_agent_kernel
 from pdos_next.agent.session.temporal_port import TemporalPort
 from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
+from pdos_next.agent.subtasks.research_adapter import ResearchArtifacts
 from pdos_next.api import create_app
 from pdos_next.core.models import Receipt
 from pdos_next.core.service import receipt_view
@@ -128,6 +129,11 @@ class LongRunClient:
         def complete(status='completed', questions=()):
             ids = list(dict.fromkeys(row['citation_id'] for value in tool_values
                                     for row in value.get('rows', [])))
+            # P205: after compaction the extracted rows are carried by the server's
+            # handoff card as citation_ids; the server still verifies them on the ledger.
+            ids = ids or list(dict.fromkeys(
+                row['citation_id'] for _row, value in values(messages)
+                if 'card_digest' in value for row in value.get('citations', [])))
             assert ids, 'Use actual verified extracted rows, never invented evidence'
             return ModelTurn(structured={
                 'status': status, 'summary': '措施为更换密封圈，依据与回执保持可核对。',
@@ -138,7 +144,9 @@ class LongRunClient:
         if self.recovery:
             answers = [value['answers'] for _row, value in values(messages) if 'answers' in value]
             assert answers and '继续' in json.dumps(answers, ensure_ascii=False)
-            assert any(value.get('omitted') for value in tool_values)
+            # Omitted results, or (P205) the handoff card that folded them.
+            assert any(value.get('omitted') for value in tool_values) or any(
+                'card_digest' in value for _row, value in values(messages))
             return complete()
         phase, self.phase = self.phase, self.phase + 1
         if phase == 0:
@@ -228,6 +236,9 @@ async def actual_runtime(person, provider, receipt_id, monkeypatch):
         adapters = replace(adapters, read_tools=readers, tool_registry=registry(),
                            read_resumes=resumable, read_restores=restores,
                            cost_required=False,
+                           # P133: isolated subtasks read originals only from sealed material.
+                           subtask_artifacts=ResearchArtifacts(
+                               person.tmp_path, current=bootstrap.store.current),
                            provider_for=lambda *_: 'synthetic-assistant-no-egress')
         bootstrap._assistant_adapter.graph = AssistantExtractProfile(
             BoundHost(bootstrap.store, adapters), bootstrap._assistant_adapter,

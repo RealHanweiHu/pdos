@@ -10,11 +10,12 @@ from sqlalchemy import func, select, text
 from pdos_next.core.agent_records import AgentRun
 from pdos_next.core.category_scope import category_scope
 from pdos_next.core.database import require_context
-from pdos_next.core.models import Category, Principal, Project, ProjectStatusUpdate
+from pdos_next.core.models import Category, Principal, Project
 from pdos_next.core.schema_base import StrictModel
 from pdos_next.core.service import digest
 from pdos_next.domain.categories.preproject.access import human, member
 from pdos_next.domain.my_work.views import _page
+from pdos_next.domain.projects.work.models import ProjectStatusUpdate
 from pdos_next.errors import DomainError
 
 from .models import Conversation, InboxState, Message

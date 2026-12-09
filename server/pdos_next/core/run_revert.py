@@ -15,6 +15,19 @@ from pdos_next.errors import DomainError
 # Category → Product fence before inspecting or reverting those rows.
 category_lifecycle_fence = True
 
+# Receipts ``prepared`` reverts itself, besides the NPI plan operations
+# (``domain.projects.npi.automatic.OPERATIONS``) it hands to the NPI withdrawal.
+# Every no-qualification T0 write must be covered here or by its own by-run
+# reverse; ``tests/agent/kernel/test_run_revert_coverage.py`` holds the gaps (D916).
+DIRECT_OPERATIONS = frozenset(
+    {
+        "evidence.claim.record",
+        "evidence.artifact.register",
+        "evidence.link.create",
+        "product.definition.item.patch",
+    }
+)
+
 
 def semantic(payload):
     return payload.model_dump(mode="json", exclude={"confirmation_token"})

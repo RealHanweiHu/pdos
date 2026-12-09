@@ -2,6 +2,7 @@
 
 import json
 import math
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
@@ -35,7 +36,8 @@ def test_restricted_face_reuses_exact_existing_read_specs_and_fixed_system():
         'assistant.passage.read',
     }
     for name in TOOLS:
-        assert restricted.get(name) == original.get(name)
+        # Same registered spec; only the D792 facade flag is cleared (see registry()).
+        assert restricted.get(name) == replace(original.get(name), superseded_by_facade=False)
         assert restricted.get(name).tier == 'READ'
     restricted_kernel = AgentKernel(None, restricted)
     original_kernel = AgentKernel(None, original)

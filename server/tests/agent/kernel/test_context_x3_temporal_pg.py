@@ -114,11 +114,28 @@ def assert_protected_survives(provider, state):
     assert any(value.get('prior_human_receipt') for value in protected.values())
     assert any(value.get('rows') for value in protected.values())
     assert any(value.get('error') for value in protected.values())
+    # P205: once evidence fills the window, earlier exchanges are folded into one
+    # work_handoff card. A folded protected result must be carried by the card
+    # (receipt ID, citation_id, failed call) and kept whole in tool_results, which
+    # assert_full_results checks; one still in the messages must be unchanged.
+    cards = [value for messages in (state['messages'], provider.main_messages[-1])
+             for _row, value in values(messages) if 'card_digest' in value]
+    card = cards[-1] if cards else None
     for identity, value in protected.items():
-        # result.read ordinary fragment may later be reversibly omitted again;
-        # actual evidence/receipt/error rows must remain byte-for-byte equivalent.
-        if names[identity] != 'result.read':
+        if names[identity] == 'result.read':
+            continue  # An ordinary fragment may be reversibly omitted again.
+        if identity in after:
             assert after[identity] == value
+            continue
+        assert card, 'A folded protected result needs the handoff card'
+        receipt = value.get('prior_human_receipt')
+        if receipt:
+            assert receipt['id'] in {row['id'] for row in card['receipts']}
+        for row in value.get('rows', []):
+            assert row['citation_id'] in {item['citation_id'] for item in card['citations']}
+        if value.get('error'):
+            assert any(item.get('kind') == 'failed_call' and item.get('tool') == names[identity]
+                       for item in card['open_items'])
 
 
 def assert_full_results(state, calls):
@@ -181,7 +198,11 @@ def test_actual_http_temporal_32k_cleanup_preserves_ledger_then_worker_resume_do
                 assert versions_before['context_runtime_v1']['cleanup_count'] >= 1
                 omitted_before = {key: value for key, value in tool_map(waiting['messages']).items()
                                   if value.get('omitted')}
-                assert omitted_before and provider.read_handle
+                # P205: omitted results may since have been folded into the handoff
+                # card, which keeps their result.read handles under ``reopen``.
+                card_handles = [item for _row, value in values(waiting['messages'])
+                                if 'card_digest' in value for item in value.get('reopen', [])]
+                assert (omitted_before or card_handles) and provider.read_handle
                 pages = [value for _row, value in values(waiting['messages'])
                          if value.get('result_handle') == provider.read_handle
                          and value.get('format') == 'json_fragment' and value.get('preview')]
@@ -194,11 +215,21 @@ def test_actual_http_temporal_32k_cleanup_preserves_ledger_then_worker_resume_do
                     '容' * CAPACITY_TOKENS
                 )
                 # It is fine for a later cleanup to omit the restored model preview.
-                assert pages or any(value.get('omitted')
-                                    for value in tool_map(waiting['messages']).values())
+                # Or (P205) the card records that completed result.read by its handle.
+                folded = any(call['tool'] == 'result.read' and provider.read_handle
+                             in call['arguments']
+                             for _row, value in values(waiting['messages'])
+                             if 'card_digest' in value
+                             for call in value.get('completed_calls', []))
+                assert pages or folded or any(value.get('omitted')
+                                              for value in tool_map(waiting['messages']).values())
                 progress = [value for _row, value in values(waiting['messages'])
                             if value.get('type') == 'server_progress']
-                assert {row['turn'] for row in progress} == {4, 5, 6}
+                turns = {row['turn'] for row in progress}
+                # P205 folds earlier progress notes into the card with the exchanges
+                # around them; the latest turn's note always stays.
+                assert 6 in turns and turns <= {4, 5, 6}
+                assert turns == {4, 5, 6} or card_handles or folded
                 assert all(row['remaining_goal_quote'] in payload['goal'] for row in progress)
                 assert all(row['source'] == 'runtime_state' and row['data_only']
                            for row in progress)

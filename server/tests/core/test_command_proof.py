@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from core.test_trusted_source_work import claim_cmd, command, post, source
 from pdos_next.core.clock import now, using_clock
-from pdos_next.core.models import Artifact, Grant, Outbox, Receipt, RequestKey
+from pdos_next.core.models import Artifact, Grant, LoginSession, Outbox, Receipt, RequestKey
 
 
 @pytest.mark.parametrize("product_scope", [True, False])
@@ -115,7 +115,18 @@ def test_expired_confirmation_replay_returns_original_but_new_intent_rejects(set
             "confirmation_token": pending_preview["confirmation_token"],
         },
     )
-    clock = now() + timedelta(minutes=11)
+    # P241: a T1 confirmation is valid for 24 hours. The fixture's login and
+    # membership last one hour, so carry them past the window first.
+    clock = now() + timedelta(hours=24, minutes=1)
+    with Session(setup.admin) as s, s.begin():
+        for row in s.scalars(select(LoginSession).where(LoginSession.principal_id == setup.human)):
+            row.expires_at = clock + timedelta(hours=1)
+        for row in s.scalars(
+            select(Grant).where(
+                Grant.category_id == setup.category, Grant.principal_id == setup.human
+            )
+        ):
+            row.expires_at = clock + timedelta(hours=1)
     with using_clock(lambda: clock):
         replay = post(setup, cmd)
         expired = post(setup, pending)

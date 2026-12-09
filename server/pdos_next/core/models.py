@@ -17,31 +17,17 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
-    Uuid,
     text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import DeclarativeBase, Mapped, declared_attr, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column
 
 
 from pdos_next.core.clock import now
 from pdos_next.core.command_handlers import T2_OPERATIONS
 
 
-class Base(DeclarativeBase):
-    pass
-
-
-class Row:
-    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
-    tenant_id: Mapped[UUID] = mapped_column(index=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
-
-    @declared_attr
-    def category_id(cls):
-        if any("product_id" in base.__dict__.get("__annotations__", {}) for base in cls.__mro__):
-            return mapped_column(Uuid, nullable=False, index=True, server_default=FetchedValue())
-        return None
+from pdos_next.core.orm_base import Base, Row  # noqa: E402 -- D461
 
 
 class Principal(Row, Base):
@@ -1363,18 +1349,10 @@ from pdos_next.domain.manufacturing.release.exceptions.models import (  # noqa: 
     ReleaseExceptionCurrent,
 )
 
-from pdos_next.domain.knowledge.models import (  # noqa: E402,F401
-    ApplicabilityAssessment,
-    DesignRuleCurrent,
-    DesignRuleVersion,
-    KnowledgeCandidateCurrent,
-    KnowledgeCandidateVersion,
-)
-from pdos_next.domain.projects.work.models import (  # noqa: E402,F401
-    ProjectStatusUpdate,
-    WorkTaskVersion,
-    WorkTaskCurrent,
-)
+# Plain imports register these tables without re-exporting names, so either
+# module can be imported first without a partial-import cycle (D461).
+import pdos_next.domain.knowledge.models  # noqa: E402,F401
+import pdos_next.domain.projects.work.models  # noqa: E402,F401
 
 import pdos_next.domain.automations.models  # noqa: E402,F401
 
