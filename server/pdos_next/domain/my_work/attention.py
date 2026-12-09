@@ -359,6 +359,9 @@ def read_queues(s, ctx, queues, *, page_size=20):
             select(ranked)
             .where(ranked.c._rn <= page_size + 1)
             .order_by(ranked.c.queue, ranked.c._rn)
+            # D902: a 21-part union over many row-security policies; planning it cost
+            # several times running it, so it is planned once per connection.
+            .execution_options(pdos_cached_generic_plan=True)
         ).mappings()
     )
     by_queue: dict[str, list] = {q: [] for q in requested}

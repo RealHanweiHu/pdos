@@ -21,6 +21,30 @@ def _semantic_custom_plan(cursor, statement, parameters, context):
     return None
 
 
+def _cached_generic_plan(cursor, statement, parameters, context):
+    """D902: plan a marked statement once per connection and reuse that plan.
+
+    For a large statement over many row-security policies, planning costs several times the
+    execution (the attention multi-queue read: 210-600 ms to plan, 60-160 ms to run), and
+    under ``plan_cache_mode = auto`` PostgreSQL keeps choosing a fresh custom plan, so
+    preparing it alone saved nothing (12-06). Row security is evaluated at run time from
+    the session settings, so a generic plan returns the same rows. The mode is set for this
+    one statement and restored before anything else runs in the transaction.
+    """
+    if context.execution_options.get("pdos_cached_generic_plan") is not True:
+        return None
+    connection = cursor.connection
+    previous = connection.execute(
+        "SELECT current_setting('plan_cache_mode'), "
+        "set_config('plan_cache_mode', 'force_generic_plan', true)"
+    ).fetchone()[0]
+    try:
+        cursor.execute(statement, parameters, prepare=True)
+    finally:
+        connection.execute("SELECT set_config('plan_cache_mode', %s, true)", (previous,))
+    return True
+
+
 def engine_for(url: str, *, pool_size: int | None = None, max_overflow: int | None = None):
     if not url.startswith("postgresql+psycopg://"):
         raise RuntimeError("Explicit PostgreSQL psycopg URL required; no environment fallback")
@@ -49,6 +73,7 @@ def engine_for(url: str, *, pool_size: int | None = None, max_overflow: int | No
         hide_parameters=True,
     )
     event.listen(engine, "do_execute", _semantic_custom_plan)
+    event.listen(engine, "do_execute", _cached_generic_plan)
     event.listen(engine, "connect", _oltp_session)
     return engine
 

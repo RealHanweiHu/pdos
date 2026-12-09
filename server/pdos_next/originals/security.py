@@ -247,6 +247,32 @@ def decision(s, original, state, *, lock=False):
 
 
 def require_safe(s, ctx, original, *, lock=True):
+    # D902: in a read-only snapshot nothing this check reads can change before the
+    # transaction ends, so its outcome for one original and one scope is kept for the rest
+    # of the transaction. The 我的工作 boards checked 10 originals 212 times (one per source
+    # artifact), decoding the scan request and receipt each time. Writers (lock=True) and
+    # ordinary transactions always check afresh.
+    if lock or s.info.get("read_snapshot") is not True:
+        return _require_safe(s, ctx, original, lock=lock)
+    from pdos_next.core.request_proof import request_proof
+
+    memo = request_proof(s).read_rows
+    key = (
+        "original-safe", ctx.tenant_id, ctx.actor_id, ctx.requester_id, ctx.category_id,
+        original.product_id, original.id,
+    )
+    if key not in memo:
+        try:
+            memo[key] = _require_safe(s, ctx, original, lock=False)
+        except DomainError as refused:
+            memo[key] = refused
+    outcome = memo[key]
+    if isinstance(outcome, DomainError):
+        raise outcome.with_traceback(None)
+    return outcome
+
+
+def _require_safe(s, ctx, original, *, lock):
     from pdos_next.core.service import require_access
 
     require_access(s, ctx, original.product_id, lock=lock)

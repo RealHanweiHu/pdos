@@ -1,0 +1,51 @@
+{
+ "attention_group|new": {
+  "n": 4,
+  "p50": 147,
+  "min": 128,
+  "max": 738
+ },
+ "attention_group|old": {
+  "n": 4,
+  "p50": 447,
+  "min": 377,
+  "max": 1124
+ },
+ "boards|new": {
+  "n": 4,
+  "p50": 1014,
+  "min": 912,
+  "max": 1125
+ },
+ "boards|old": {
+  "n": 4,
+  "p50": 1007,
+  "min": 845,
+  "max": 1105
+ },
+ "reminder|new": {
+  "n": 4,
+  "p50": 975,
+  "min": 793,
+  "max": 1508
+ },
+ "reminder|old": {
+  "n": 4,
+  "p50": 862,
+  "min": 801,
+  "max": 1097
+ },
+ "counts_identical": true,
+ "concurrent_8": {
+  "old": {
+   "p50": 4732,
+   "p95": 6849,
+   "per_s": 1.6
+  },
+  "new": {
+   "p50": 4656,
+   "p95": 8671,
+   "per_s": 1.54
+  }
+ }
+}
