@@ -817,7 +817,8 @@ def _request_transition(before, after, operation):
             {"accepted", "scheduled", "executing"},
             {"executing"} if before.snapshot.status == "executing" else {"scheduled"},
         ),
-        "test.run.start": ({"scheduled", "executing"}, {"executing"}),
+        # P269: a Run may start straight from accepted; old Runs went via a promise.
+        "test.run.start": ({"accepted", "scheduled", "executing"}, {"executing"}),
         "test.results.import": ({"executing"}, {"executing", "reported"}),
         "test.disposition.decide": ({"reported"}, {"disposed"}),
     }[operation]

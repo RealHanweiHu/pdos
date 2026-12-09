@@ -67,7 +67,6 @@ PHYSICAL_CAPABILITIES = {
     for key in (
         "handoff_offer",
         "handoff_accept",
-        "schedule_promise",
         "run_plan",
         "run_start",
         "results_import",
@@ -208,9 +207,12 @@ def _snapshot(row):
         )
         or (value.status in {"reported", "disposed"} and value.timeline.final_result is None)
         or ((value.timeline.disposed is not None) != (value.status == "disposed"))
+        # P269: a promise was only needed before Start; a Run may now start from
+        # accepted, so executing and later states may or may not carry one.
+        or (value.status == "scheduled" and value.timeline.promised_start is None)
         or (
-            (value.timeline.promised_start is not None)
-            != (value.status in {"scheduled", "executing", "reported", "disposed"})
+            value.timeline.promised_start is not None
+            and value.status not in {"scheduled", "executing", "reported", "disposed"}
         )
         or (
             (value.timeline.actual_start is not None)

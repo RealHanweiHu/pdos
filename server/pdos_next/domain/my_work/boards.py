@@ -15,7 +15,7 @@ from datetime import UTC, datetime
 from sqlalchemy import func, select
 
 from pdos_next.core.database import tenant_session
-from pdos_next.domain.my_work import attention, project_work, run_decisions, test_start_promises
+from pdos_next.domain.my_work import attention, project_work, run_decisions
 from pdos_next.domain.my_work.views import _personal, projects, run_activity
 
 VERSION = "personal-boards/v1"
@@ -26,7 +26,7 @@ CLOSED_ITEM_STATUSES = frozenset({"done", "closed", "cancelled"})
 # Which board each kind of row sits on; the page lays its rows out by the same table.
 BOARD_OF = {
     "decide": "decide", "pai": "decide",
-    "receive": "do", "task": "do", "verify": "do", "risk": "do", "test": "do",
+    "receive": "do", "task": "do", "verify": "do", "risk": "do",
     "external": "wait",
     # P236: work I handed in is with its recipient now, so it waits on them, not on me.
     "submitted": "wait",
@@ -150,14 +150,13 @@ def read(engine, ctx, *, with_projects=False, include_sources=False):
     decisions = f_decisions.result()
     pages = f_attention.result()
     work = f_work.result()
-    as_of, starts, waiting = f_meta.result()
+    as_of, waiting = f_meta.result()
     portfolio = f_projects.result()
     return _compose(
         ctx,
         as_of,
         pages,
         work,
-        starts,
         waiting,
         portfolio,
         decisions,
@@ -195,9 +194,9 @@ def _portfolio_meta(engine, ctx):
     ) as session:
         _personal(session, ctx)
         as_of = session.scalar(select(func.transaction_timestamp()))
-        starts = test_start_promises.read(session, ctx, page_size=QUEUE_PAGE)
+        # P269: test-start promises are retired; a Run starts against its planned window.
         waiting = run_activity(session, ctx, page_size=QUEUE_PAGE, waiting=True)
-        return as_of, starts, waiting
+        return as_of, waiting
 
 
 def _portfolio_projects(engine, ctx, with_projects):
@@ -227,7 +226,7 @@ def reminder(engine, ctx):
     reading the whole boards for it cost each page about a second of database work. This
     reads only the queues the reminder counts (要我决定、要我验收、要我接收 and 小Pai runs
     waiting on me) and counts them with the same row builders as ``read``, so the badge and
-    the page cannot disagree. Tasks, projects, test starts and 等别人 are not read.
+    the page cannot disagree. Tasks, projects and 等别人 are not read.
     """
     with ThreadPoolExecutor(max_workers=3) as pool:
         f_decisions = pool.submit(copy_context().run, run_decisions.read, engine, ctx)
@@ -301,7 +300,6 @@ def _compose(
     as_of,
     pages,
     work,
-    starts,
     waiting,
     portfolio,
     decisions,
@@ -343,12 +341,6 @@ def _compose(
                 project=entry["project"]["name"], category=entry["category"]["name"],
                 due=item.get("due_date"), state=item["status"], key=f"plan:{item['id']}",
             ))
-    for item in starts["items"]:
-        rows.append(_row(
-            "test", item["id"], f"{item['build']['name']} · 开始测试",
-            project=item["project"]["name"], due=item["promise"].get("occurred_at"),
-            state=item.get("timing"), late=item.get("timing") == "past_due_no_start_record",
-        ))
     rows += _pai_rows(decisions, waiting)
 
     for row in rows:
@@ -363,7 +355,6 @@ def _compose(
         items.sort(key=lambda row: (row["due"] is None, row["due"] or "", row["id"]))
     truncated = sorted(
         [queue for queue, page in {**pages, **work}.items() if page["next_cursor"]]
-        + (["test"] if starts["next_cursor"] else [])
         + (["pai"] if decisions["truncated"] or waiting["next_cursor"] else [])
         + (["projects"] if portfolio["next_cursor"] else [])
     )
@@ -399,7 +390,6 @@ def _compose(
             queue: _slice_embedded_page(page, lambda item: item["id"])
             for queue, page in work.items()
         }
-        result["test_start_promises"] = _slice_embedded_page(starts, lambda item: item["id"])
         result["waiting_runs"] = waiting
         result["work_portfolio"] = portfolio
     if with_projects:

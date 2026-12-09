@@ -126,7 +126,7 @@ def _owner_delete_refused(work, token, expected):
 def _preview(request, monkeypatch, operation):
     if operation == "test.run.start":
         work = request.getfixturevalue("launch_work")
-        launch.promised(work)
+        launch.planned(work)
         launch.advance_clock(work, monkeypatch)
         value = launch.command(work, operation)
     else:

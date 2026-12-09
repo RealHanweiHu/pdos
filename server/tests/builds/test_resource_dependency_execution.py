@@ -117,8 +117,8 @@ def test_full_saved_v2_actual_start_unrelated_scope_and_original_request_recover
     assert len(work.setup.engine._pdos_test_resource_issuer_epochs) == 1
     add_unrelated_scope(work)
     started = time.monotonic()
-    with actual_read_profile.section("plan_promise"):
-        launch_fixtures.promised(work)
+    with actual_read_profile.section("plan"):
+        launch_fixtures.planned(work)
     with actual_read_profile.section("future_window_wait"):
         launch_fixtures.advance_clock(work, monkeypatch)
     with actual_read_profile.section("actual_start"):

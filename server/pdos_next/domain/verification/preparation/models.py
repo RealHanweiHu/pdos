@@ -142,9 +142,14 @@ class FormalVerificationRequest(Row, Base):
             "jsonb_array_length(request_snapshot->'acceptances') > 0 AND "
             "jsonb_typeof(request_snapshot->'timeline'->'accepted') = 'object', false)"
         ),
+        # P269: a Run may start straight from accepted, so executing and later requests
+        # carry promised_start only when an old promise was recorded before the step retired.
         CheckConstraint(
-            "COALESCE(CASE WHEN status IN ('scheduled','executing','reported','disposed') THEN "
-            "jsonb_typeof(request_snapshot->'timeline'->'promised_start')='object' ELSE "
+            "COALESCE(CASE WHEN status='scheduled' THEN "
+            "jsonb_typeof(request_snapshot->'timeline'->'promised_start')='object' "
+            "WHEN status IN ('executing','reported','disposed') THEN "
+            "jsonb_typeof(request_snapshot->'timeline'->'promised_start') IN ('object','null') "
+            "ELSE "
             "request_snapshot->'timeline'->'promised_start'='null'::jsonb END, false)"
         ),
         CheckConstraint(

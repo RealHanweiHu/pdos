@@ -236,7 +236,7 @@ def test_previous_order_never_smuggles_ineligible_or_duplicate_tools():
         ),
         (
             "test_verification",
-            "0.1.3-draft",
+            "0.1.4-draft",
             {"handoff", "execution"},
             {
                 "verification.preparation.record",

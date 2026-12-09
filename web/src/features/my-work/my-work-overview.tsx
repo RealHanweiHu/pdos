@@ -5,37 +5,36 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ArrowRight, FileText } from "@phosphor-icons/react";
 import type { browserApi } from "@/lib/browser-api";
 import { readRunActivity, type ActivityRun } from "@/lib/portfolio-reads";
-import { rowLate, testStartRows, workKindNames, type WorkKind, type WorkRow } from "@/features/my-work/lib/my-work-items";
+import { rowLate, workKindNames, type WorkKind, type WorkRow } from "@/features/my-work/lib/my-work-items";
 import { boardPlacement, usePersonalBoards, type BoardPlacement, type PersonalBoards } from "@/features/my-work/lib/personal-boards";
 import { decisionTitle, runTitle, type RunDecision } from "@/features/my-work/lib/run-decisions";
-import { useMyWorkPromises } from "./my-work-promises";
 import { MyWorkContinue } from "./my-work-continue";
 import styles from "./my-work-overview.module.css";
 
 /**
  * 我的工作 · 总览: first the three boards 要我决定 / 要我干活 / 等别人 (daily PM load, D670 batch),
- * then the earlier design C (four counts, this week, 继续 and 承诺) folded under 更多.
+ * then the earlier design C (counts, this week and 继续) folded under 更多.
  * It only lays out rows the page already read; it fetches nothing and decides nothing.
  */
 
-export type OverviewGroup = "attention" | "task" | "pai" | "promise";
+export type OverviewGroup = "attention" | "task" | "pai";
 export type ContinueItem = { id: string; title: string; meta: string; onOpen: () => void };
 
 const groupOf: Record<WorkKind, OverviewGroup> = {
   decide: "attention", receive: "attention", verify: "attention", external: "attention", risk: "attention",
-  task: "task", pai: "pai", test: "promise",
+  task: "task", pai: "pai",
 };
 /** Daily boards: what waits on my call, what is mine to do, and what I wait on from others. */
 export type Board = "decide" | "do" | "wait";
 export const boardOf: Record<WorkKind, Board> = {
   decide: "decide", pai: "decide",
-  receive: "do", task: "do", verify: "do", risk: "do", test: "do",
+  receive: "do", task: "do", verify: "do", risk: "do",
   external: "wait",
 };
 const boards: { key: Board; title: string; note: string; empty: string; group: OverviewGroup }[] = [
   { key: "decide", title: "要我决定", note: "审批与小Pai 草案", empty: "没有等你决定的事", group: "attention" },
-  { key: "do", title: "要我干活", note: "接收、验证、我的任务、风险与开测承诺", empty: "暂无待办任务", group: "task" },
-  { key: "wait", title: "等别人", note: "外部回复", empty: "暂无等待事项", group: "promise" },
+  { key: "do", title: "要我干活", note: "接收、验证、我的任务与风险", empty: "暂无待办任务", group: "task" },
+  { key: "wait", title: "等别人", note: "外部回复", empty: "暂无等待事项", group: "attention" },
 ];
 /** Rows per board, overdue and soonest first; rows without a date keep their order after them. */
 export function boardRows(rows: WorkRow[], placement?: BoardPlacement | null) {
@@ -101,7 +100,7 @@ function Section({ title, note, more, children }: { title: string; note?: string
   </section>;
 }
 
-export function MyWorkOverview({ name, rows, promises, continueItems = [], continueSlot, pending = false, totals, problems = [], now = new Date(), onOpen, onPick, onCalendar, onAllContinue, onAdvancedToggle }: {
+export function MyWorkOverview({ name, rows, continueItems = [], continueSlot, pending = false, totals, problems = [], now = new Date(), onOpen, onPick, onCalendar, onAllContinue, onAdvancedToggle }: {
   name: string;
   /**
    * The server's counts (D794/D796), the same ones 小Pai reads. Omitted: count the rows given
@@ -116,8 +115,6 @@ export function MyWorkOverview({ name, rows, promises, continueItems = [], conti
   problems?: string[];
   /** What is mine to handle now (decide / receive / verify / tasks / 小Pai). */
   rows: WorkRow[];
-  /** 我答应的开测 (D853: internal task commitments are gone). */
-  promises: WorkRow[];
   continueItems?: ContinueItem[];
   now?: Date;
   onOpen: (row: WorkRow) => void;
@@ -129,20 +126,19 @@ export function MyWorkOverview({ name, rows, promises, continueItems = [], conti
   const today = localDay(now);
   // D799: the shared short form ("11月29日"); this page used to write "11-29".
   const shortDate = (day: string) => formatDay(day, { now });
-  const all = [...rows, ...promises];
+  const all = rows;
   const of = (...kinds: WorkKind[]) => all.filter(row => kinds.includes(row.kind));
-  const decisions = of("decide", "pai"), tasks = of("task", "risk"), promised = all.filter(row => groupOf[row.kind] === "promise");
+  const decisions = of("decide", "pai"), tasks = of("task", "risk");
   const soonest = (list: WorkRow[]) => list.filter(row => !!row.due).sort((a, b) => a.due!.localeCompare(b.due!))[0];
   const dueText = (list: WorkRow[], empty: string) => {
     const first = soonest(list), due = first?.due;
     if (!first || !due) return list.length ? "都没有期限" : empty;
     return rowLate(first, now) ? `最早一件已逾期（${shortDate(due)}）` : due <= today ? "最早一件今天到期" : `最早一件 ${shortDate(due)} 到期`;
   };
-  const late = promised.filter(row => rowLate(row, now)).length;
   const hour = localHour(now), greeting = hour < 5 ? "夜深了" : hour < 11 ? "早上好" : hour < 13 ? "中午好" : hour < 18 ? "下午好" : "晚上好";
-  const days = weekOf(rows.concat(promises), now);
+  const days = weekOf(rows, now);
   const pick = (group: OverviewGroup) => onPick ? () => onPick(group) : undefined;
-  const board = boardRows([...rows, ...promises], boardPlacement(totals));
+  const board = boardRows(rows, boardPlacement(totals));
   const boardCount = (key: Board, listed: number) => totals === undefined ? (pending && !listed ? null : listed) : totals ? totals.counts[key] : null;
   const kinds = totals?.kinds;
   const groupCount = (listed: number, sum: (kinds: PersonalBoards["kinds"]) => number) => totals === undefined ? listed : kinds ? sum(kinds) : null;
@@ -177,7 +173,7 @@ export function MyWorkOverview({ name, rows, promises, continueItems = [], conti
     </div>
 
     <details className={styles.advanced} onToggle={event => onAdvancedToggle?.(event.currentTarget.open)}>
-      <summary>更多：分类计数、本周安排、继续立项书与承诺</summary>
+      <summary>更多：分类计数、本周安排与继续立项书</summary>
       <div className={styles.advancedBody}>
     <div className={styles.stats}>
       {/* U8: the same names, in the same order, as the groups of 待我处理; together they add up to the three boards. */}
@@ -186,7 +182,6 @@ export function MyWorkOverview({ name, rows, promises, continueItems = [], conti
       <Stat pending={pending} label="要我验证" value={groupCount(of("verify").length, k => k.verify)} sub={dueText(of("verify"), "没有等你验证的事")} onPick={pick("attention")} />
       <Stat pending={pending} label="我的任务" value={groupCount(tasks.length, k => k.task + k.risk)} sub={tasks[0]?.title ?? "没有进行中的任务"} onPick={pick("task")} />
       <Stat pending={pending} label="等外部回复" value={groupCount(of("external").length, k => k.external)} sub={dueText(of("external"), "没有在等的外部回复")} onPick={pick("attention")} />
-      <Stat pending={pending} label="承诺" value={groupCount(promised.length, k => k.test)} sub={late ? `${late} 项已过承诺日` : dueText(promised, "没有在途的承诺")} onPick={pick("promise")} />
     </div>
 
     <Section title="本周" note={`${shortDate(days[0].day)} 至 ${shortDate(days[6].day)}`} more={onCalendar && { label: "打开日历", onClick: onCalendar }}>
@@ -211,15 +206,6 @@ export function MyWorkOverview({ name, rows, promises, continueItems = [], conti
           </button></li>)}
         </ul> : <p className={styles.empty}>没有要继续的草稿立项书。</p>}
       </Section>}
-      <Section title="承诺" more={onPick && promised.length > 3 ? { label: "全部", onClick: () => onPick("promise") } : undefined}>
-        {promised.length ? <ul className={styles.cards}>
-          {promised.slice(0, 4).map(row => <li key={row.id}><button type="button" className={styles.promise} onClick={() => onOpen(row)}>
-            <span className={styles.pill} data-kind="mine">我答应</span>
-            <span className={styles.promiseText}>{row.party ? `${row.party.replace(/^我 → |→ 我$/, "").trim()} · ` : ""}{row.title}</span>
-            <span className={styles.promiseDue} data-late={rowLate(row, now) || undefined}>{row.due ? shortDate(row.due) : "未定"}</span>
-          </button></li>)}
-        </ul> : <p className={styles.empty}>{pending ? "正在读取承诺…" : "没有在途的承诺。"}</p>}
-      </Section>
     </div>
       </div>
     </details>
@@ -241,8 +227,7 @@ export function paiRows(decisions: RunDecision[], waiting: ActivityRun[] = []): 
 }
 
 /**
- * The page's mount point: it reads the promises the 待我处理 view does not load,
- * and borrows the page's own 继续立项书 section. Everything else comes from the page.
+ * The page's mount point: it borrows the page's own 继续立项书 section. Everything else comes from the page.
  */
 export function MyWorkOverviewPanel({ api, session, reload, rows, decisionRuns, waitingRuns, waitingLoaded, waitingError, categories, pending, problems, onOpen, onPick, onCalendar }: {
   api: typeof browserApi;
@@ -262,7 +247,6 @@ export function MyWorkOverviewPanel({ api, session, reload, rows, decisionRuns, 
 }) {
   // Start the shared server boards read before sibling queue hooks so they reuse the same snapshot.
   const boards = usePersonalBoards(api, session.principal_id, reload);
-  const starts = useMyWorkPromises(api, session.principal_id, reload);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [waiting, setWaiting] = useState<{ key: string; runs: ActivityRun[]; error: string } | null>(null);
   const key = `${session.principal_id}:${reload}`;
@@ -274,11 +258,10 @@ export function MyWorkOverviewPanel({ api, session, reload, rows, decisionRuns, 
     return () => { live = false; };
   }, [api, key, externalWaiting]);
   const paused = externalWaiting ? (waitingLoaded ? waitingRuns : null) : (waiting?.key === key ? waiting.runs : null);
-  const loading = (starts.totalRecords === null && !starts.error) || !paused;
+  const loading = !paused;
   const pausedError = externalWaiting ? (waitingError ?? "") : (waiting?.key === key ? waiting.error : "");
-  const failed = [starts.error, pausedError].filter(Boolean);
+  const failed = [pausedError].filter(Boolean);
   return <MyWorkOverview name={session.name} rows={[...rows, ...paiRows(decisionRuns, paused ?? [])]}
-    promises={testStartRows(starts.items)}
     pending={pending || loading} problems={[...(problems ?? []), ...failed, ...(boards.error ? [boards.error] : [])]}
     totals={boards.status === "failed" ? undefined : boards.page}
     onAdvancedToggle={open => { if (open) setAdvancedOpen(true); }}

@@ -111,7 +111,7 @@ WORDING = {
     "kinds": {
         "decide": "待决定", "receive": "待接收", "pai": "小Pai 的候选或提问", "task": "任务",
         "submitted": "已提交、等对方验收的任务", "verify": "待验证", "risk": "风险",
-        "test": "开测承诺", "external": "等外部回复",
+        "external": "等外部回复",
     },
     "states": {
         "proposed": "待开始", "assigned": "待开始", "accepted": "待开始", "in_progress": "进行中",

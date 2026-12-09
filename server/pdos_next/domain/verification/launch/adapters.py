@@ -20,7 +20,6 @@ class LaunchCommands(TransactionCommands):
     def confirm(self, invocation, preview, authority):
         if not self.accepted_confirmation or invocation.operation not in {
             "test.run.plan",
-            "verification.schedule.promise",
             "test.run.start",
         }:
             raise DomainError("CONFIRMATION_REQUIRED", "必须先消费共同开测实质确认。", 403)

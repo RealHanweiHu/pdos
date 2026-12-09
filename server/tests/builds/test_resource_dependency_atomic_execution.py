@@ -50,8 +50,8 @@ def test_actual_v2_atom_rollback_and_lost_response_recovery(
     work = launch_work
     assert len(work.setup.engine._pdos_test_resource_issuer_epochs) == 1
     add_unrelated_scope(work)
-    with actual_read_profile.section("plan_promise"):
-        launch_fixtures.promised(work)
+    with actual_read_profile.section("plan"):
+        launch_fixtures.planned(work)
     with actual_read_profile.section("future_window_wait"):
         launch_fixtures.advance_clock(work, monkeypatch)
     value = launch_fixtures.command(work, "test.run.start")

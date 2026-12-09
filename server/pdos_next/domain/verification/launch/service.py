@@ -1,8 +1,10 @@
 """Fixed accepted Run plans and actual starts, using the delivered verification kernel.
 
 Only the caller's Session is used. Resources, sample usage, both version pointers
-and common receipt/audit/outbox share one transaction. A plan or a promise has
-zero occupancy; no default scanner, professional qualification or resource fact.
+and common receipt/audit/outbox share one transaction. A plan has zero occupancy;
+no default scanner, professional qualification or resource fact. Start needs no
+separate promise (P269): it runs against the fixed planned window. Saved promise
+facts from before P269 stay readable as history.
 """
 
 import json
@@ -54,7 +56,6 @@ from pdos_next.schemas.verification.contracts import (
     ExecutionConditions,
     RunPlan,
     RunStart,
-    SchedulePromise,
     TestRun,
 )
 
@@ -69,12 +70,10 @@ from .schemas import ExecutionPlan, PlanPayload, PromisePayload, StartPayload
 
 OPERATIONS = {
     "run_plan": "test.run.plan",
-    "schedule_promise": "verification.schedule.promise",
     "run_start": "test.run.start",
 }
 PAYLOADS = {
     "test.run.plan": PlanPayload,
-    "verification.schedule.promise": PromisePayload,
     "test.run.start": StartPayload,
 }
 category_lifecycle_fence = True
@@ -98,11 +97,7 @@ def request_subject(payload):
 
 
 def replay_subject_type(payload):
-    return (
-        "verification_request"
-        if isinstance(payload, PromisePayload) and not isinstance(payload, StartPayload)
-        else "test_run"
-    )
+    return "test_run"
 
 
 def _intent(ctx, command, payload):
@@ -175,6 +170,7 @@ def _currents_for_request(s, ctx, product_id, request_id, *, lock=False):
 
 
 def _promise(s, ctx, product_id, run_id):
+    """A promise saved before P269 retired the command; read only, as history."""
     fact = snapshot_scalar(
         s,
         (VerificationLaunchFact, "promise", product_id, run_id),
@@ -727,7 +723,7 @@ def _load(s, ctx, command, product, payload, *, require_reads=True, verify_event
         if fingerprint_version == resources._FINGERPRINT_V2:
             kwargs["_fingerprint_collector"] = collected
         if verify_event:
-            _event(s, ctx, product.id, request, plan, payload, refs, actual=True)
+            _event(s, ctx, product.id, request, plan, payload, refs)
         # Only command paths can supply a host-verified actual event. Read probes
         # evaluate the planned window without claiming a performed start.
         if verify_event:
@@ -802,12 +798,12 @@ def _load(s, ctx, command, product, payload, *, require_reads=True, verify_event
     return bound
 
 
-def _event(s, ctx, product_id, request, plan, payload, refs, *, actual):
+def _event(s, ctx, product_id, request, plan, payload, refs):
     if payload.at.source.kind != "artifact" or payload.at.source not in {
         physical.event_source(SimpleNamespace(**{**ref, "artifact_id": UUID(ref["artifact_id"])}))
         for ref in refs
     }:
-        raise DomainError("MISSING_REQUIRED_EVIDENCE", "承诺/开测时点须精确引用本次固定原文。")
+        raise DomainError("MISSING_REQUIRED_EVIDENCE", "开测时点须精确引用本次固定原文。")
     reference = next(
         ref
         for ref in refs
@@ -846,7 +842,7 @@ def _event(s, ctx, product_id, request, plan, payload, refs, *, actual):
         "request_id": str(request.id),
         "run_id": str(payload.run_id),
         "purpose": request.purpose,
-        "operation": "test.run.start" if actual else "verification.schedule.promise",
+        "operation": "test.run.start",
         "occurred_at": payload.at.occurred_at,
         "executor_id": str(plan.executor_id),
     }
@@ -855,8 +851,8 @@ def _event(s, ctx, product_id, request, plan, payload, refs, *, actual):
             "INVALID_EVENT_EVIDENCE", "事件原值与固定Run/用途/执行者/时点不一致。", 422
         )
     if not plan.window.start <= payload.at.occurred_at < plan.window.finish:
-        raise DomainError("INVALID_EVENT_TIME", "承诺/开测时点须位于固定完整窗口内。", 422)
-    if actual and payload.at.occurred_at > now():
+        raise DomainError("INVALID_EVENT_TIME", "开测时点须位于固定完整窗口内。", 422)
+    if payload.at.occurred_at > now():
         raise DomainError("INVALID_EVENT_TIME", "实际开测不能发生于未来。", 422)
 
 
@@ -896,23 +892,14 @@ def _guards(s, ctx, command, product, payload, bound, *, verify_event=True):
     for c in bound.binding.pairs:
         value = p.samples[c.sample.id]
         if value["availability"] != "ready":
-            raise DomainError("SAMPLE_UNAVAILABLE", "暂缓或未知实物不能计划/承诺/开测。")
+            raise DomainError("SAMPLE_UNAVAILABLE", "暂缓或未知实物不能计划或开测。")
         physical._bound_actual_check(
             s, ctx, product.id, p, samples[c.sample.id], value, p.methods[(c.sample.id, c.item_id)]
         )
     if bound.resources.report.status != "READY":
         raise DomainError("RESOURCE_NOT_READY", "完整测试资源、资格、窗口或样件使用未就绪。")
-    if verify_event and isinstance(payload, PromisePayload):
-        _event(
-            s,
-            ctx,
-            product.id,
-            p.base,
-            bound.plan,
-            payload,
-            p.references,
-            actual=isinstance(payload, StartPayload),
-        )
+    if verify_event and isinstance(payload, StartPayload):
+        _event(s, ctx, product.id, p.base, bound.plan, payload, p.references)
     if isinstance(payload, StartPayload) and bound.plan.executor_id != ctx.requester_id:
         raise DomainError("NAMED_DECISION_REQUIRED", "实际开测须固定计划中的当前本人执行。", 403)
     if bound.run_row:
@@ -1003,39 +990,19 @@ def _new_write(s, ctx, command, product, payload, bound):
         ):
             raise DomainError("VERSION_CONFLICT", "Run当前版本已变化。")
         if current_run.status != "planned":
-            raise DomainError("INVALID_STATE", "仅尚未开测的固定Run可承诺或开始。")
-        if isinstance(payload, StartPayload):
-            promise = _promise(s, ctx, product.id, payload.run_id)
-            if (
-                current.status not in {"scheduled", "executing"}
-                or promise is None
-                or promise.request_id != payload.request_id
-                or promise.run_version_id != bound.run_row.id
-                or promise.input_snapshot["expected_plan_sha256"] != bound.run_row.plan_sha256
-            ):
-                raise DomainError("INVALID_STATE", "实际开测须先有本Run固定计划的具名承诺。")
-            if not bound.plan.window.start <= now() < bound.plan.window.finish:
-                raise DomainError("INVALID_EVENT_TIME", "当前时间须在固定执行窗口内。", 422)
-        elif (
-            current.status not in {"accepted", "scheduled", "executing"}
-            or _promise(s, ctx, product.id, payload.run_id) is not None
-            or payload.at.occurred_at < now()
-            or payload.at.occurred_at != bound.plan.window.start
-        ):
-            raise DomainError(
-                "INVALID_STATE", "只能对本Run承诺固定窗口的未来开始，已有承诺须保留。"
-            )
+            raise DomainError("INVALID_STATE", "仅尚未开测的固定Run可开始。")
+        # P269: Start runs against the fixed planned window; no separate promise first.
+        if current.status not in {"accepted", "scheduled", "executing"}:
+            raise DomainError("INVALID_STATE", "实际开测须在已接收范围内。")
+        if not bound.plan.window.start <= now() < bound.plan.window.finish:
+            raise DomainError("INVALID_EVENT_TIME", "当前时间须在固定执行窗口内。", 422)
     return request_pointer, run_pointer
 
 
 def _payload_kernel(payload, plan):
     if isinstance(payload, PlanPayload):
         return RunPlan(run_id=payload.run_id, coverage=payload.coverage)
-    if isinstance(payload, StartPayload):
-        return RunStart(at=payload.at, execution=_execution(plan))
-    return SchedulePromise(
-        run_id=payload.run_id, expected_run_revision=payload.expected_run_revision, at=payload.at
-    )
+    return RunStart(at=payload.at, execution=_execution(plan))
 
 
 def _invocation(command, payload, value):
@@ -1351,11 +1318,7 @@ def _record(s, ctx, command, product, payload, bound, pointers, mutation):
     s.add(fact)
     s.flush()
     _close_start_boundary(s, ctx, bound)
-    return (
-        next_request
-        if isinstance(payload, PromisePayload) and not isinstance(payload, StartPayload)
-        else next_run
-    )
+    return next_run
 
 
 def apply(s, ctx, command, product, payload):
@@ -1428,7 +1391,7 @@ def _run_view(row, run, *, current=False, prospective=False, resource_report=Non
         "occupancy": None if run.status == "running" else [],
         "sample_usage": None if run.status == "running" else [],
         "zero_occupancy": run.status == "planned",
-        "capabilities": {"schedule_promise": False, "run_start": False},
+        "capabilities": {"run_start": False},
         "blockers": [],
     }
 
@@ -1647,13 +1610,6 @@ def preview_view(s, ctx, command, product, payload):
             "request": after_request,
             "run": after_run,
             "resource_report": report,
-            "proposed_promise": {
-                "run_id": str(payload.run_id),
-                "at": payload.at.model_dump(mode="json"),
-                "reason": payload.reason,
-            }
-            if isinstance(payload, PromisePayload) and not isinstance(payload, StartPayload)
-            else None,
             "sample_usage": usage,
             "occupancy_effect": "stage_formal_and_sample_use_in_caller_uow"
             if isinstance(payload, StartPayload)
@@ -1923,18 +1879,18 @@ def list_launch(s, ctx, product_id, *, build_id=None):
                     "revision": pointer.run_revision,
                 }
                 request_row, request, _ = current_requests[row.request_id]
-                for key, cls in (("schedule_promise", PromisePayload), ("run_start", StartPayload)):
-                    eligible = (
-                        run.status == "planned"
-                        and request.status in {"accepted", "scheduled", "executing"}
-                        and (promise is None if key == "schedule_promise" else promise is not None)
-                    )
+                for key, cls in (("run_start", StartPayload),):
+                    eligible = run.status == "planned" and request.status in {
+                        "accepted",
+                        "scheduled",
+                        "executing",
+                    }
                     if not eligible or source_status != "current":
                         continue
                     view["authority"][key] = front._assess(
                         s, ctx, product_id, row.project_id, OPERATIONS[key], request.purpose
                     )
-                    at = plan.window.start if key == "schedule_promise" else now()
+                    at = now()
                     payload = cls(
                         request_id=request.id,
                         expected_request_revision=request_row.revision,
@@ -2297,7 +2253,7 @@ def _load_start_direct(
     )
     basis, private = direct_source_basis(s, ctx, product, canonical, reads)
     if verify_event:
-        _event(s, ctx, product.id, request, plan, payload, refs, actual=True)
+        _event(s, ctx, product.id, request, plan, payload, refs)
     authority = front._assess(
         s,
         ctx,

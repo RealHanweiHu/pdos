@@ -535,10 +535,11 @@ def test_applied_exact_seam_cannot_affect_execute_or_phased_consume():
     assert not hasattr(seam, "apply") and not hasattr(seam, "replay_subject")
 
 
-def test_kernel_future_promise_and_actual_start_are_still_separate():
+def test_kernel_plan_and_actual_start_are_still_separate():
     w = delivered.work.__wrapped__()
-    delivered.promised(w)
-    assert w.request.timeline.promised_start.occurred_at == w.plan.window.start
+    delivered.planned(w)
+    # P269: no promise step between plan and start.
+    assert w.request.timeline.promised_start is None
     assert w.plan.window.start > delivered.AT
     assert w.run.actual_start is None and w.reserved == []
     later = delivered.work.__wrapped__()
@@ -547,9 +548,8 @@ def test_kernel_future_promise_and_actual_start_are_still_separate():
     assert len(later.reserved) == 1
 
 
-@pytest.mark.parametrize("actual", [False, True])
-def test_real_host_event_requires_past_only_for_actual_start(work, monkeypatch, actual):
-    operation = "test.run.start" if actual else "verification.schedule.promise"
+def test_real_host_event_requires_past_actual_start(work, monkeypatch):
+    operation = "test.run.start"
     plan, request = work.payload.execution_plan, work.work.request
     line = json.dumps(
         {
@@ -563,8 +563,7 @@ def test_real_host_event_requires_past_only_for_actual_start(work, monkeypatch, 
     )
     reference = DefinitionReference(artifact_id=uuid4(), expected_revision=1, line=1, quote=line)
     source = physical.event_source(reference)
-    cls = seam.launch.StartPayload if actual else seam.launch.PromisePayload
-    payload = cls(
+    payload = seam.launch.StartPayload(
         request_id=request.id,
         expected_request_revision=request.revision,
         run_id=work.payload.run_id,
@@ -575,13 +574,6 @@ def test_real_host_event_requires_past_only_for_actual_start(work, monkeypatch, 
     )
     monkeypatch.setattr(seam.launch, "source_for", lambda *_: SimpleNamespace(content=line))
     refs = [reference.model_dump(mode="json")]
-    if actual:
-        with pytest.raises(DomainError) as error:
-            seam.launch._event(
-                None, work.ctx, work.product.id, request, plan, payload, refs, actual=True
-            )
-        assert error.value.reason == "INVALID_EVENT_TIME"
-    else:
-        seam.launch._event(
-            None, work.ctx, work.product.id, request, plan, payload, refs, actual=False
-        )
+    with pytest.raises(DomainError) as error:
+        seam.launch._event(None, work.ctx, work.product.id, request, plan, payload, refs)
+    assert error.value.reason == "INVALID_EVENT_TIME"

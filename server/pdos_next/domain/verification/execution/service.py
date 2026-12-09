@@ -53,7 +53,6 @@ def _capabilities(can_write=True):
         "request_create": False,
         "handoff_offer": False,
         "handoff_accept": False,
-        "schedule_promise": False,
         "run_plan": False,
         "run_start": False,
         "results_import": False,

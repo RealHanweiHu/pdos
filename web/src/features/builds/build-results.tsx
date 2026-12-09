@@ -25,7 +25,7 @@ Object.assign(stateNames, { none_retain_original_start_and_consumption: "保留�
 Object.assign(stateNames, { retained_current_evidence_saved_effects: "原运行已保存占用、消费和当前证据已核对，不授新的执行许可", evaluated_current_retained_execution: "已按当前来源及资格核对原运行保存证明" });
 Object.assign(fieldNames, { operation: "办理动作" });
 Object.assign(fieldNames, { sample_count: "本测试项请求数量", cavities: "本测试项要求模穴", destructive: "是否破坏性测试", accepted_coverage: "请求已接收的样件与测试项", coverage_gaps: "服务器列出的请求范围缺项", document_gaps: "服务器列出的资料缺项" });
-Object.assign(stateNames, { executing: "请求已有实际测试执行事实", accepted: "已有品质接收事实", scheduled: "已有开测承诺，尚未实际开测" });
+Object.assign(stateNames, { executing: "请求已有实际测试执行事实", accepted: "已有品质接收事实", scheduled: "已排定开测（旧记录），尚未实际开测" });
 for (const key of ["rules_sha256", "original_start_intent", "fixed_run_sha256", "original_sha256"]) hidden.add(key);
 ["measurement_effect", "verification"].forEach(field => enumFields.add(field));
 

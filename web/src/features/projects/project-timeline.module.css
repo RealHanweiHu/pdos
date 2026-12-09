@@ -31,7 +31,6 @@ button.track:focus-visible { outline:2px solid var(--ring); outline-offset:-2px;
 .bar[data-kind="later"] { background:var(--surface-2); color:var(--text-tertiary); }
 .spread { position:absolute; top:27px; height:3px; border-radius:2px; background:color-mix(in srgb, #b45309 35%, transparent); }
 .mark { position:absolute; top:23px; width:11px; height:11px; margin-left:-5.5px; transform:rotate(45deg); }
-.mark[data-kind="commitment"] { background:var(--foreground); }
 .mark[data-kind="forecast"] { background:var(--surface); box-shadow:inset 0 0 0 1.5px #b45309; }
 .mark[data-kind="baseline"] { width:2px; height:18px; top:20px; margin-left:-1px; transform:none; border-radius:1px; background:var(--text-tertiary); }
 .mark[data-kind="actual"] { border-radius:50%; transform:none; background:#16a34a; }

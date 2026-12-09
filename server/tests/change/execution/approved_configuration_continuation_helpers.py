@@ -803,7 +803,6 @@ def record_new_run_results(
         execution_work, monkeypatch, cleanup, test_person_resource=test_person_resource
     )
     accepted(run_work.quality, launch_command(run_work, "test.run.plan"))
-    accepted(run_work.quality, launch_command(run_work, "verification.schedule.promise"))
     delay = (run_work.binding.window.start - datetime.now(UTC)).total_seconds()
     if delay > 0:
         # Wait for real UTC; never move Python ahead of PostgreSQL's event guard.

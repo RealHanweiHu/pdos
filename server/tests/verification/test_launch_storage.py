@@ -45,7 +45,6 @@ from verification.launch.fixtures import (  # noqa: F401
     launch_work,
     operational_work,
     planned,
-    promised,
     ready_work,
 )
 
@@ -224,7 +223,7 @@ def corrupt_new_atom(work, case, other, seen):
 def test_corrupt_new_start_atom_rolls_back_all_eight_storage_boundaries(launch_work, monkeypatch):
     """Six corrupt starts below plus two independent orphan tests cover eight faults."""
     work = launch_work
-    promised(work)
+    planned(work)
     advance_clock(work, monkeypatch)  # Real clock; never move Python ahead of PostgreSQL.
     other = other_physical_sample(work)
     confirmation_hashes = set()

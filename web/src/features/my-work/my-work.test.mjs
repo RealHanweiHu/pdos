@@ -66,10 +66,9 @@ const completed = { ...waiting, run_id: "complete", goal: "已完成的合成工
 // D78: runs waiting on me arrive grouped by run from one personal read.
 const waitingRun = { run_id: "11111111-1111-4111-8111-111111111111", goal: "需要答复的合成工作", status: "waiting_input", error_code: null, reading_token: "waiting_input:0", created_at: "2026-10-17T08:00:00Z", scope: "category", category: { id: "22222222-2222-4222-8222-222222222222", name: "合成品类" }, product_id: null, proposal_id: null, project_id: null, questions: [{ id: "q1", question: "合成问题是什么？", why: "补齐判据", options: [], allow_free_text: true }], question_sequence: 3, needs_review: false, candidates: [], more_candidates: false };
 const decisionsPage = runs => ({ version: "personal-run-decisions/v1", principal_id: "me", as_of: "2026-10-17T09:00:00Z", runs, total_runs: runs.length, candidate_count: runs.reduce((total, run) => total + run.candidates.length, 0), question_count: runs.reduce((total, run) => total + run.questions.length, 0), truncated: false, unavailable_runs: 0 });
-const promiseItem = { id: "promise-record", recorded_at: "2026-10-17T09:00:00Z", category: { id: "cat", name: "合成品类" }, product: { id: "product", name: "合成型号" }, project: { id: "project", name: "合成项目" }, build: { id: "build", name: "合成承诺Build" }, request: { id: "request" }, run: { id: "test-run", revision: 2, status: "planned" }, promise: { occurred_at: "2026-10-17T00:00:00.160086Z", original_timezone: "Asia/Shanghai", effective_at: null }, actual_start: null, recipient: null, recipient_status: "not_recorded", timing: "awaiting_start", coverage: { sample_count: 2, item_count: 3, pair_count: 6 } };
-function apiFixture({ fail = () => false, unavailable = 0, g0Fail = () => false, g0Items = [], promisesFail = () => false, promiseItems = [] } = {}) {
+function apiFixture({ fail = () => false, unavailable = 0, g0Fail = () => false, g0Items = [] } = {}) {
   const calls = [];
-  return { calls, api: async (url, body) => { calls.push({ url, body }); if (fail()) throw new Error("合成读取失败"); if (url.startsWith("v1/personal/g0-reviews")) { if (g0Fail()) throw new Error("合成立项读取失败"); return { version: "personal-g0-reviews/v1", principal_id: "me", as_of: "2026-10-17T09:00:00Z", total_pending: g0Items.length, items: g0Items, next_cursor: null }; } if (url.startsWith("v1/personal/run-decisions")) return decisionsPage([waitingRun]); if (url.startsWith("v1/personal/test-start-promises")) { if (promisesFail()) throw new Error("合成开测承诺读取失败"); return { version: "personal-test-start-promises/v1", principal_id: "me", as_of: "2026-10-17T09:00:00Z", total_records: promiseItems.length, items: promiseItems, next_cursor: null }; } return url.startsWith("v1/personal/projects") ? { items: [entry], next_cursor: null, unavailable_count: unavailable, as_of: "2026-10-17T09:00:00Z" } : { items: url.includes("waiting=true") ? [waiting] : [waiting, completed], next_cursor: null }; } };
+  return { calls, api: async (url, body) => { calls.push({ url, body }); if (fail()) throw new Error("合成读取失败"); if (url.startsWith("v1/personal/g0-reviews")) { if (g0Fail()) throw new Error("合成立项读取失败"); return { version: "personal-g0-reviews/v1", principal_id: "me", as_of: "2026-10-17T09:00:00Z", total_pending: g0Items.length, items: g0Items, next_cursor: null }; } if (url.startsWith("v1/personal/run-decisions")) return decisionsPage([waitingRun]); return url.startsWith("v1/personal/projects") ? { items: [entry], next_cursor: null, unavailable_count: unavailable, as_of: "2026-10-17T09:00:00Z" } : { items: url.includes("waiting=true") ? [waiting] : [waiting, completed], next_cursor: null }; } };
 }
 const defaultProps = api => ({ api, session: { name: "合成人员", principal_id: "me" }, onOpenRun() {}, onOpenProject() {}, onOpenPai() {} });
 const section = (tree, label) => elements(tree, element => element.props?.["aria-label"] === label)[0];
@@ -112,24 +111,21 @@ test("failed and partial reads expose uncertainty without erasing independently 
  const partial=driver(defaultProps(apiFixture({unavailable:1}).api));partial.render();partial.mount();await tick();assert.ok(list(partial.render()).props.readings.some(item=>item.error.includes("不可读")));
 });
 test("principal changes synchronously hide every previous private row before effects run",async()=>{
- const fixture=apiFixture({promiseItems:[promiseItem]}),component=driver(defaultProps(fixture.api));component.render();component.mount();await tick();assert.ok(rows(component.render()).length>0);
+ const fixture=apiFixture(),component=driver(defaultProps(fixture.api));component.render();component.mount();await tick();assert.ok(rows(component.render()).length>0);
  component.setProps({session:{name:"另一人",principal_id:"other"}});const next=component.render();assert.deepEqual(rows(next),[]);assert.ok(list(next).props.readings.every(item=>item.loading));assert.doesNotMatch(markup(next),/合成项目|任务今日/);
 });
-test("commitments share one list while test-start recipient gaps and original times stay visible",async()=>{
- const fixture=apiFixture({promiseItems:[promiseItem]}),component=driver(defaultProps(fixture.api));component.render();component.mount();await tick();const active=component.render();assert.equal(rows(active).some(item=>item.kind==="test"),false);
+test("P269: no 承诺 tab and no test-start promise read; tasks and paused conversations still show",async()=>{
+ const fixture=apiFixture(),component=driver(defaultProps(fixture.api));component.render();component.mount();await tick();const active=component.render();
+ assert.equal(elements(section(active,"我的工作视图"),item=>item.type==="button"&&item.props.children==="承诺").length,0);
  assert.equal(fixture.calls.some(item=>item.url.startsWith("v1/personal/test-start-promises")),false);
- elements(section(active,"我的工作视图"),item=>item.type==="button"&&item.props.children==="承诺")[0].props.onClick();component.render();component.mount();await tick();const tree=component.render(),items=rows(tree);assert.equal(items.length,1);assert.equal(items[0].kind,"test");assert.match(JSON.stringify(items[0].facts),/Asia\/Shanghai|Asia\\\/Shanghai/);assert.match(JSON.stringify(items[0].facts),/尚未记录|配对 6/);assert.match(items[0].target.href,/project=project/);
-});
-test("a test-start read failure does not erase tasks or paused conversations",async()=>{
- const component=driver(defaultProps(apiFixture({promisesFail:()=>true}).api));component.render();component.mount();await tick();const active=component.render();assert.equal(list(active).props.groups[0].extra("").count,1);assert.ok(rows(active).some(item=>item.kind==="task"));
- elements(section(active,"我的工作视图"),item=>item.type==="button"&&item.props.children==="承诺")[0].props.onClick();component.render();component.mount();await tick();assert.ok(list(component.render()).props.readings.some(item=>item.error.includes("合成开测承诺读取失败")));
+ assert.equal(list(active).props.groups[0].extra("").count,1);assert.ok(rows(active).some(item=>item.kind==="task"));
 });
 const workItems=load(path.join(webRoot,"src/features/my-work/lib/my-work-items.ts"));
 test("task attention deduplicates the same task, never a similarly named task",()=>{
  const task={id:"task",task:{id:"task",title:"同名工作",state:"assigned",revision:2},category:{id:"cat",name:"品类"},project:{id:"project",name:"项目"},assignee:null,recipient:null};
  const attention={id:"task:task",kind:"task",queue:"receive",source:{id:"task"},details:{},category:task.category,project:task.project,title:task.task.title,state:"assigned",reason:"本人承接",responsible:{name:"本人"},due_at:null,valid_until:null,target:"project"};
  const combined=workItems.responsibilityRows([attention],[task,{...task,id:"other",task:{...task.task,id:"other"}}],[],[]);assert.equal(combined.length,2);assert.equal(combined.filter(item=>item.kind==="receive").length,1);
- assert.deepEqual(workItems.testStartRows([]),[]);assert.equal("commitmentRows" in workItems,false);
+ assert.equal("testStartRows" in workItems,false);assert.equal("commitmentRows" in workItems,false);
  assert.equal(workItems.workDate(null),null);assert.equal(workItems.workDate("2026-10-25","America/Los_Angeles"),"2026-10-25");
 });
 const {MyWorkList}=load(path.join(directory,"my-work-list.tsx"));
@@ -174,27 +170,14 @@ test("deterministic due-prompt attention rows expose one-sentence progress intak
 
 test("U12: the open tab is read from and written to the address; 总览 is the bare address", () => {
   assert.equal(workTab("?area=work"), "overview");
-  assert.equal(workTab("?area=work&tab=commitments"), "commitments");
+  // P269: the 承诺 tab is gone; an old link opens 总览.
+  assert.equal(workTab("?area=work&tab=commitments"), "overview");
   assert.equal(workTab("?area=work&tab=else"), "overview");
   assert.equal(workTabSearch("?area=work", "completed"), "?area=work&tab=completed");
   assert.equal(workTabSearch("?area=work&tab=completed", "overview"), "?area=work");
   // A candidate link belongs to 待我处理: it stays there and is dropped on any other tab.
   assert.equal(workTabSearch("?area=work&decide=r1&candidate=e1", "active"), "?area=work&decide=r1&candidate=e1&tab=active");
-  assert.equal(workTabSearch("?area=work&decide=r1&candidate=e1&tab=active", "commitments"), "?area=work&tab=commitments");
-});
-
-test("U9 / D853: 承诺 lists the test-start promises and words its count and empty state as promises", async () => {
-  const fixture = apiFixture({ promiseItems: [promiseItem] }), component = driver(defaultProps(fixture.api));
-  component.render(); component.mount(); await tick();
-  elements(section(component.render(), "我的工作视图"), item => item.type === "button" && item.props.children === "承诺")[0].props.onClick();
-  component.render(); component.mount(); await tick();
-  const tree = component.render(), props = list(tree).props;
-  assert.deepEqual(props.groups.map(group => [group.label, group.kinds]), [["我答应别人的", ["test"]]]);
-  assert.equal(props.wording.unit, "承诺");
-  assert.equal(elements(tree, item => item.props?.["aria-label"] === "承诺方向").length, 0);
-  assert.deepEqual(props.readings.map(item => item.name), ["开测承诺"]);
-  const empty = renderToStaticMarkup(React.createElement(MyWorkList, { rows: [], readings: [], wording: props.wording, onOpenProject() {}, onOpenRun() {} }));
-  assert.match(empty, /0 项承诺/); assert.match(empty, /没有在途的承诺/); assert.doesNotMatch(empty, /需要关注/);
+  assert.equal(workTabSearch("?area=work&decide=r1&candidate=e1&tab=active", "completed"), "?area=work&tab=completed");
 });
 
 test("swimlanes on 待我处理 include waiting Xiaopai decision runs instead of showing an empty state", async () => {

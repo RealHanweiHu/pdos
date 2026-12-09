@@ -7,12 +7,12 @@ import styles from "./project-timeline.module.css";
 /**
  * 项目 · 时间轴 (design C roadmap): one row per project, months across.
  * The current stage runs to its gate; the four gate dates stay separate marks —
- * 基线, 预测, 承诺, 实际 — and a missing one is said in words, never drawn as a guess.
+ * 基线, 预测, 实际 — and a missing one is said in words, never drawn as a guess.
  */
 
 type Tone = "success" | "warning" | "danger" | "neutral";
-type Mark = { kind: "baseline" | "forecast" | "commitment" | "actual"; day: string; label: string };
-const markNames: Record<Mark["kind"], string> = { baseline: "基线", forecast: "预测", commitment: "承诺", actual: "实际" };
+type Mark = { kind: "baseline" | "forecast" | "actual"; day: string; label: string };
+const markNames: Record<Mark["kind"], string> = { baseline: "基线", forecast: "预测", actual: "实际" };
 
 const dayOf = (value: string | null | undefined) => value ? value.slice(0, 10) : null;
 const timeOf = (day: string) => new Date(`${day}T12:00:00`).getTime();
@@ -27,7 +27,7 @@ export function healthTone(state: string | undefined): Tone {
 /**
  * Everything the row can say about its gate, read the way the list column reads it:
  * 基线 is the baseline's late finish, 预测 the gate forecast (or the plan's, when no gate task is linked),
- * every recorded 承诺 on its own, and 实际.
+ * and 实际 the recorded actual.
  */
 export function timelineOf(entry: PortfolioProject) {
   const g = entry.project.governance, t = g?.timeline, linked = !!t?.task_key;
@@ -115,7 +115,6 @@ export function ProjectTimeline({ entries, now = new Date(), onOpen, onOpenPlan 
       })}
     </ul>
     <p className={styles.legend}>
-      <span><i className={styles.mark} data-kind="commitment" />承诺</span>
       <span><i className={styles.mark} data-kind="forecast" />预测</span>
       <span><i className={styles.mark} data-kind="baseline" />基线</span>
       <span><i className={styles.mark} data-kind="actual" />实际</span>

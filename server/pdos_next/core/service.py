@@ -215,7 +215,6 @@ EVENTS = {
     "verification.handoff.accept": "handoff.accepted",
     "verification.handoff.return": "handoff.returned",
     "test.run.plan": "test.run_planned",
-    "verification.schedule.promise": "verification.start_promised",
     "test.run.start": "test.run_started",
     "test.results.import": "test.results_imported",
     "test.result.compute": "test.result_computed",

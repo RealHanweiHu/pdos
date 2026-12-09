@@ -103,8 +103,8 @@ export function MyWorkList({
         <span className={styles.title} title={row.title}>
           {row.title}
         </span>
-        <span className={styles.muted} title={row.party ? `${row.party} · ${row.project}` : row.project}>
-          {row.party ? `${row.party} · ${row.project}` : row.project}
+        <span className={styles.muted} title={row.project}>
+          {row.project}
         </span>
         <span className={styles.state}>
           <small>{workKindNames[row.kind]}</small>

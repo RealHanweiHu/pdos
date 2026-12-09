@@ -240,7 +240,7 @@ STEP_HOW: dict[str, tuple[str, ...]] = {
     "first_task_assign": (
         "打开本项目的「任务」页，在计划任务或「新建任务」中选定执行人与成果接收人。",
         "确认分派后，任务会立刻进入执行人的「我的工作」。",
-        "执行人点「承接」并给出预计日期后，才形成正式承诺。",
+        "执行人点「承接」表示接下这项任务；到期日就是分派时定在任务上的日期。",
     ),
     "project_cadence": (
         "打开本项目的「概览」页，在项目周报区设定每周几、时刻与时区。",
@@ -250,12 +250,12 @@ STEP_HOW: dict[str, tuple[str, ...]] = {
     "accept_first_task": (
         "在「我的工作 → 要我干活」或本项目的「任务」页点开分派给你的任务。",
         "核对任务目标、交付成果和关联依据原文，确认可行后点「承接」。",
-        "填写预计完成日期，承接后即形成对接收人的承诺。",
+        "到期日就是任务上的日期；觉得来不及，先和分派人商量改日期。",
     ),
     "first_progress_update": (
         "在任务行或详情里点「现在开工」，过程中随时记录进展或登记问题。",
         "也可点「问小Pai」或粘贴聊天/文件进展，让小Pai 整理成待确认更新。",
-        "完成后点「提交成果」，由接收人验收并同步确认承诺履行。",
+        "完成后点「提交成果」，由接收人验收。",
     ),
     "first_pai_question": (
         "点右下角或侧栏「小Pai」打开个人对话（仅自己可见），或点本步的「问小Pai」。",
@@ -496,6 +496,9 @@ def product_track(session, ctx, person, access, *, pai_ready=True):
     return {"key": "product", "title": TRACK_TITLES["product"], "steps": steps}
 
 
+ASSIGN_WHY = "分派给同事后，任务连同到期日进入对方的「我的工作」，对方承接后开工。"
+
+
 def project_owner_track(session, ctx, person, access, *, administrator=False):
     focus = session.scalar(
         select(Project)
@@ -578,14 +581,14 @@ def project_owner_track(session, ctx, person, access, *, administrator=False):
 
     if assigned_other:
         steps.append(_step("first_task_assign", "分派第一项任务",
-                           "分派给同事后，对方在「我的工作」承接并给出承诺日期。", "done"))
+                           ASSIGN_WHY, "done"))
     elif team_count < 2:
         steps.append(_step("first_task_assign", "分派第一项任务",
-                           "分派给同事后，对方在「我的工作」承接并给出承诺日期。", "waiting",
+                           ASSIGN_WHY, "waiting",
                            reason="先把至少一位同事加入团队，再分派任务。"))
     else:
         steps.append(_step("first_task_assign", "分派第一项任务",
-                           "分派给同事后，对方在「我的工作」承接并给出承诺日期。", "ready",
+                           ASSIGN_WHY, "ready",
                            action={"href": tasks_href, "label": "打开任务"}))
 
     steps.append(_step(
@@ -647,13 +650,13 @@ def member_track(session, ctx, person, access, *,
     steps = []
     if accepted_any:
         steps.append(_step("accept_first_task", "承接第一项任务",
-                           "承接表示你确认接下任务并给出预计完成日期。", "done"))
+                           "承接表示你确认接下这项任务；到期日以任务上的日期为准。", "done"))
     else:
         assigned = next((row for row in my_tasks if row.state == "assigned"), None)
         if assigned is not None:
             steps.append(_step(
                 "accept_first_task", "承接第一项任务",
-                "承接表示你确认接下任务并给出预计完成日期。", "ready",
+                "承接表示你确认接下这项任务；到期日以任务上的日期为准。", "ready",
                 action={"href": _project_href(assigned.id, assigned.category_id,
                                               assigned.product_id, "tasks"),
                         "label": "去承接任务"},
@@ -662,14 +665,14 @@ def member_track(session, ctx, person, access, *,
             proj, owner_name = memberships[0]
             steps.append(_step(
                 "accept_first_task", "承接第一项任务",
-                "承接表示你确认接下任务并给出预计完成日期。", "waiting",
+                "承接表示你确认接下这项任务；到期日以任务上的日期为准。", "waiting",
                 reason=f"你已加入「{proj.name}」，负责人是 {owner_name}；分派任务后会出现在这里。",
             ))
         else:
             cats = "、".join(f"「{c.name}」（{LEVELS[_level(g)]}）" for c, g in access[:3])
             steps.append(_step(
                 "accept_first_task", "承接第一项任务",
-                "承接表示你确认接下任务并给出预计完成日期。", "waiting",
+                "承接表示你确认接下这项任务；到期日以任务上的日期为准。", "waiting",
                 reason=f"你已加入{cats}。项目负责人把你加入团队并分派任务后，任务会出现在这里。",
             ))
 

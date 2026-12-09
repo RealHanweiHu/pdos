@@ -16,7 +16,7 @@ from verification.launch.fixtures import (  # noqa: F401
     known_configuration,
     launch_work,
     operational_work,
-    promised,
+    planned,
     ready_work,
     started,
 )
@@ -246,7 +246,7 @@ def test_import_original_intent_does_not_rewind_current(launch_work):
 
 def test_start_effects_rollback_with_enclosing_uow(launch_work, monkeypatch):
     work = launch_work
-    promised(work)
+    planned(work)
     advance_clock(work, monkeypatch)
     cmd = command(work, "test.run.start")
     event = EventTime.model_validate(cmd["payload"]["at"])

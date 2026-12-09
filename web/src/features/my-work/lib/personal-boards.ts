@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
  * take their numbers from here, so they cannot disagree with each other or with 小Pai.
  */
 export type BoardKey = "decide" | "do" | "wait";
-export type BoardKind = "decide" | "receive" | "pai" | "task" | "verify" | "risk" | "test" | "external";
+export type BoardKind = "decide" | "receive" | "pai" | "task" | "verify" | "risk" | "external";
 export type PersonalBoards = {
   version: "personal-boards/v1"; principal_id: string; as_of: string;
   counts: Record<BoardKey | "reminder" | "late", number>;
@@ -19,7 +19,6 @@ export type PersonalBoards = {
   /** Already-computed source queues from the same snapshot, so MyWork avoids 10+ duplicate reads. */
   attention?: Record<string, unknown>;
   project_work?: Record<string, unknown>;
-  test_start_promises?: unknown;
   waiting_runs?: unknown;
   work_portfolio?: unknown;
 };
@@ -28,8 +27,8 @@ export type BoardPlace = { board: BoardKey; due: string | null; late: boolean };
 type Api = <T>(path: string) => Promise<T>;
 
 /**
- * Where the server put each row (P236): one row per responsibility, so a task and my promise on
- * it are not listed twice and work I handed in waits on its recipient. `null` when the server
+ * Where the server put each row (P236): one row per responsibility, so a task is not listed
+ * twice and work I handed in waits on its recipient. `null` when the server
  * sent no usable list; the page then places rows by its own table. A queue the server cut short
  * leaves its kinds `unsure`: a row of such a kind that the list does not name keeps the page's
  * own placement instead of being hidden.
@@ -37,7 +36,7 @@ type Api = <T>(path: string) => Promise<T>;
 export type BoardPlacement = { placed: Map<string, BoardPlace>; unsure: Set<string> };
 const cutKinds: Record<string, string[]> = {
   decide: ["decide"], receive: ["receive"], verify: ["verify"], external: ["external"],
-  tasks: ["task"], test: ["test"],
+  tasks: ["task"],
   pai: ["pai"], projects: ["task", "risk"],
 };
 export function boardPlacement(page: Pick<PersonalBoards, "boards" | "truncated"> | null | undefined): BoardPlacement | null {
@@ -59,7 +58,7 @@ export function boardPlacement(page: Pick<PersonalBoards, "boards" | "truncated"
 
 export const personalBoardsPath = "v1/personal/boards";
 const countKeys = ["decide", "do", "wait", "reminder", "late"] as const;
-const kindKeys: BoardKind[] = ["decide", "receive", "pai", "task", "verify", "risk", "test", "external"];
+const kindKeys: BoardKind[] = ["decide", "receive", "pai", "task", "verify", "risk", "external"];
 const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
 const count = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0;
 

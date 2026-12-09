@@ -1,4 +1,4 @@
-"""One real API chain for batched acceptance and two independently promised Runs.
+"""One real API chain for batched acceptance and two independently started Runs.
 
 Only the root executes PostgreSQL. Synthetic authority/resource facts enter their
 existing trusted import ports; all business transitions use controlled commands.
@@ -327,7 +327,7 @@ def launch_command(work, operation):
         else:
             payload.update(expected_run_revision=run.revision, expected_plan_sha256=run.plan_sha256)
     if operation != "test.run.plan":
-        at = work.binding.window.start if operation.endswith("promise") else now()
+        at = now()
         source = handoff.artifact(
             work.quality,
             json.dumps(
@@ -435,7 +435,7 @@ def report(work):
     return results.capture(work, (0,))[0]
 
 
-def test_batched_acceptance_two_runs_keep_independent_promises_and_aggregate_only_at_end(
+def test_batched_acceptance_two_runs_keep_independent_starts_and_aggregate_only_at_end(
     multi_work,
     monkeypatch,
 ):
@@ -450,13 +450,12 @@ def test_batched_acceptance_two_runs_keep_independent_promises_and_aggregate_onl
     assert len(first) == len(second) == 1
     run_a = prepare_run(work, first, monkeypatch)
     accepted(work.quality, launch_command(run_a, "test.run.plan"))
-    accepted(work.quality, launch_command(run_a, "verification.schedule.promise"))
     launch.advance_clock(run_a, monkeypatch)
     start_receipt, start_prepared = accepted(work.quality, launch_command(run_a, "test.run.start"))
     original_a = results.current_rows(run_a)
     first_times = {
         key: deepcopy(original_a.request.request_snapshot["timeline"][key])
-        for key in ("promised_start", "actual_start")
+        for key in ("actual_start",)
     }
     assert all(first_times.values())
 
@@ -550,8 +549,8 @@ def test_batched_acceptance_two_runs_keep_independent_promises_and_aggregate_onl
     run_b = prepare_run(work, second, monkeypatch)
     accepted(work.quality, launch_command(run_b, "test.run.plan"))
 
-    # B is still before its future window: the existing request-level promise
-    # does not grant this new Run an own promise or an actual-start capability.
+    # B is still before its future window: A's start on the same request does not
+    # grant this new Run an actual-start capability (P269: no promise either way).
     before_unpromised_read = counts(work)
     unpromised_view = launch.listing(run_b)
     b_pointer = unpromised_view["current_by_run"][str(run_b.binding.run_id)]
@@ -564,7 +563,6 @@ def test_batched_acceptance_two_runs_keep_independent_promises_and_aggregate_onl
     assert results.current_rows(run_b).run.status == "planned"
     assert results.current_rows(run_a).row.run_snapshot == final_a.row.run_snapshot
 
-    accepted(work.quality, launch_command(run_b, "verification.schedule.promise"))
     launch.advance_clock(run_b, monkeypatch)
     accepted(work.quality, launch_command(run_b, "test.run.start"))
     running_b = results.current_rows(run_b)
@@ -602,8 +600,8 @@ def test_batched_acceptance_two_runs_keep_independent_promises_and_aggregate_onl
                 VerificationLaunchFact.operation == "verification.schedule.promise",
             )
         ).all()
-        assert {str(promise.run_id) for promise in promises} == run_ids
-        assert len(promises) == 2
+        # P269: neither Run needed a promise.
+        assert promises == []
         for run_work in (run_a, run_b):
             fact = session.get(TestResourceFact, run_work.test_fact_id)
             assert fact.binding == run_work.binding.model_dump(mode="json")

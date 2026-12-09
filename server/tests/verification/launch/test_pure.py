@@ -21,7 +21,6 @@ from pdos_next.schemas.verification.contracts import (
     HandoffAccept,
     RunPlan,
     RunStart,
-    SchedulePromise,
 )
 from verification.handoff.test_pure import AT, handler, offer
 from verification.handoff.test_pure import work as initial_work
@@ -130,22 +129,8 @@ def planned(work):
     return mutation
 
 
-def promised(work):
-    planned(work)
-    value = SchedulePromise(
-        run_id=work.run.id,
-        expected_run_revision=work.run.revision,
-        at=EventTime(
-            occurred_at=work.plan.window.start, original_timezone="UTC", source=work.source
-        ),
-    )
-    launch(work).execute(invocation(work.request, value, "verification.schedule.promise"), value)
-    work.request = work.recorded[-1].request
-    return work.recorded[-1]
-
-
 def started(work, **changes):
-    promised(work)
+    planned(work)
     value = RunStart(
         at=EventTime(
             occurred_at=work.plan.window.start, original_timezone="UTC", source=work.source
@@ -158,13 +143,14 @@ def started(work, **changes):
     return work.recorded[-1]
 
 
-def test_plan_and_full_promise_are_zero_occupancy_and_preserve_unaccepted_gaps(work):
+def test_plan_is_zero_occupancy_and_preserves_unaccepted_gaps(work):
     original = work.request
-    promised(work)
+    planned(work)
     assert work.run.status == "planned" and work.run.actual_start is None
     assert work.run.execution is None and work.run.result == "pending"
-    assert work.reserved == [] and work.request.status == "scheduled"
-    assert work.request.timeline.promised_start.occurred_at == work.plan.window.start
+    # P269: no promise step; the request stays accepted until the Run starts.
+    assert work.reserved == [] and work.request.status == "accepted"
+    assert work.request.timeline.promised_start is None
     assert work.request.timeline.actual_start is None
     assert work.request.acceptances == original.acceptances
 
@@ -173,6 +159,8 @@ def test_actual_start_uses_kernel_and_reserves_once_before_recording(work):
     result = started(work)
     assert result.run.status == "running" and result.run.revision == 2
     assert result.request.status == "executing"
+    # P269: started straight from accepted, so there is no promise clock.
+    assert result.request.timeline.promised_start is None
     assert result.run.actual_start.occurred_at == work.plan.window.start
     assert result.run.execution == service._execution(work.plan)
     assert len(work.reserved) == 1
@@ -194,7 +182,7 @@ def test_kernel_blocks_unknown_or_hold_or_inapplicable_before_plan(work, availab
 
 
 def test_common_confirmation_required_before_any_effect(work):
-    promised(work)
+    planned(work)
     work.recorded.clear()
     value = RunStart(
         at=EventTime(
@@ -297,15 +285,12 @@ def test_http_json_plan_matches_complete_strict_resource_binding_values(work):
 
 
 def preview_setup(work, monkeypatch, operation="test.run.plan"):
-    if operation == "verification.schedule.promise":
+    if operation == "test.run.start":
         planned(work)
-    elif operation == "test.run.start":
-        promised(work)
     if operation == "test.run.plan":
         payload = public_plan(work)
     else:
-        cls = StartPayload if operation == "test.run.start" else service.PromisePayload
-        payload = cls(
+        payload = StartPayload(
             request_id=work.request.id,
             expected_request_revision=work.request.revision,
             run_id=work.run_id,
@@ -391,7 +376,6 @@ def preview_setup(work, monkeypatch, operation="test.run.plan"):
     "operation,new_version,zero_occupancy",
     [
         ("test.run.plan", False, True),
-        ("verification.schedule.promise", True, True),
         ("test.run.start", True, False),
     ],
 )
@@ -473,20 +457,19 @@ def test_every_fixed_plan_field_still_participates_in_binding_comparison(work, f
 
 @pytest.mark.parametrize(
     "operation,expected",
-    [("plan", "test_run"), ("promise", "verification_request"), ("start", "test_run")],
+    [("plan", "test_run"), ("start", "test_run")],
 )
 def test_replay_subject_family_is_version_row_not_generic_lifecycle(work, operation, expected):
     value = public_plan(work)
     if operation != "plan":
-        cls = service.PromisePayload if operation == "promise" else StartPayload
-        value = cls(
+        value = StartPayload(
             request_id=work.request.id,
             expected_request_revision=1,
             run_id=work.run_id,
             expected_run_revision=1,
             expected_plan_sha256="a" * 64,
             at=EventTime(occurred_at=AT, original_timezone="UTC", source=work.source),
-            reason="Synthetic fixed promise",
+            reason="Synthetic fixed start",
         )
     assert service.replay_subject_type(value) == expected
 
@@ -562,7 +545,6 @@ def test_event_checks_current_exact_artifact_and_whole_fixed_json(work, monkeypa
         work.plan,
         payload,
         [reference],
-        actual=True,
     )
     assert len(calls) == 1
     source.content = json.dumps({**expected, "qualified": True})
@@ -575,7 +557,6 @@ def test_event_checks_current_exact_artifact_and_whole_fixed_json(work, monkeypa
             work.plan,
             payload,
             [reference],
-            actual=True,
         )
     assert error.value.reason == "INVALID_EVENT_EVIDENCE"
 
@@ -627,7 +608,6 @@ def test_event_rejects_ambiguous_or_unaware_source_clock(work, monkeypatch, inva
             work.plan,
             payload,
             [work.plan.equipment.model_dump(mode="json")],
-            actual=True,
         )
     assert error.value.reason == "INVALID_EVENT_EVIDENCE"
 
@@ -720,12 +700,11 @@ def test_host_current_qualification_guard_precedes_physical_and_effect(work, mon
     assert error.value.reason == "QUALIFICATION_REQUIRED"
 
 
-@pytest.mark.parametrize("borrowed", [False, True])
-def test_first_request_promise_cannot_authorize_a_different_run(work, monkeypatch, borrowed):
-    promised(work)
-    first_run_id = work.run.id
-    second_run_id = uuid4()
-    request_row = SimpleNamespace(id=uuid4(), revision=work.request.revision, status="executing")
+@pytest.mark.parametrize("status,allowed", [("accepted", True), ("offered", False)])
+def test_start_needs_only_an_accepted_request_not_a_promise(work, monkeypatch, status, allowed):
+    """P269: Start runs against the fixed planned window; no promise is looked up."""
+    planned(work)
+    request_row = SimpleNamespace(id=uuid4(), revision=work.request.revision, status=status)
     run_row = SimpleNamespace(id=uuid4(), revision=1, status="planned")
     bound = SimpleNamespace(
         physical=SimpleNamespace(previous=request_row, base=work.request),
@@ -735,41 +714,29 @@ def test_first_request_promise_cannot_authorize_a_different_run(work, monkeypatc
     payload = StartPayload(
         request_id=work.request.id,
         expected_request_revision=request_row.revision,
-        run_id=second_run_id,
+        run_id=work.run.id,
         expected_run_revision=1,
         expected_plan_sha256=digest(work.plan.model_dump(mode="json")),
         at=EventTime(
             occurred_at=work.plan.window.start, original_timezone="UTC", source=work.source
         ),
-        reason="Synthetic second Run cannot borrow the first promise",
+        reason="Synthetic start without a promise",
     )
-    checked = []
-
-    def promise_lookup(session, context, product_id, run_id):
-        checked.append(run_id)
-        return (
-            SimpleNamespace(
-                request_id=work.request.id,
-                run_version_id=uuid4(),
-                input_snapshot={"expected_plan_sha256": payload.expected_plan_sha256},
-            )
-            if borrowed
-            else None
-        )
-
     monkeypatch.setattr(service.front, "_current", lambda *args, **kw: (object(), request_row))
     monkeypatch.setattr(service, "_current", lambda *args, **kw: (object(), run_row))
-    monkeypatch.setattr(service, "_promise", promise_lookup)
+    monkeypatch.setattr(service, "_promise", lambda *_: pytest.fail("promise looked up"))
     monkeypatch.setattr(service, "now", lambda: work.plan.window.start + timedelta(seconds=1))
-    assert work.request.timeline.promised_start is not None and second_run_id != first_run_id
+    write = lambda: service._new_write(  # noqa: E731
+        SimpleNamespace(info={}),
+        SimpleNamespace(),
+        SimpleNamespace(expected_revision=1),
+        SimpleNamespace(id=work.request.scope.product_id, revision=1),
+        payload,
+        bound,
+    )
+    if allowed:
+        write()
+        return
     with pytest.raises(DomainError) as error:
-        service._new_write(
-            SimpleNamespace(info={}),
-            SimpleNamespace(),
-            SimpleNamespace(expected_revision=1),
-            SimpleNamespace(id=work.request.scope.product_id, revision=1),
-            payload,
-            bound,
-        )
+        write()
     assert error.value.reason == "INVALID_STATE"
-    assert checked == [second_run_id]

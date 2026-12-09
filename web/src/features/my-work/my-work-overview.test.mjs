@@ -32,8 +32,8 @@ const row = (id, kind, title, due = null) => ({ id, title, project: "合成项�
 test("every work kind lands on exactly one of 要我决定 / 要我干活 / 等别人", () => {
   assert.deepEqual(Object.keys(boardOf).sort(), Object.keys(workKindNames).sort());
   assert.deepEqual(new Set(Object.values(boardOf)), new Set(["decide", "do", "wait"]));
-  const grouped = boardRows([row("a", "task", "后", "2026-12-09"), row("b", "decide", "决定"), row("c", "task", "无期限"), row("d", "task", "先", "2026-12-01"), row("e", "external", "等外部"), row("f", "test", "开测承诺")]);
-  assert.deepEqual(grouped.do.map(item => item.title), ["先", "后", "无期限", "开测承诺"]);
+  const grouped = boardRows([row("a", "task", "后", "2026-12-09"), row("b", "decide", "决定"), row("c", "task", "无期限"), row("d", "task", "先", "2026-12-01"), row("e", "external", "等外部")]);
+  assert.deepEqual(grouped.do.map(item => item.title), ["先", "后", "无期限"]);
   assert.deepEqual(grouped.decide.map(item => item.title), ["决定"]);
   assert.deepEqual(grouped.wait.map(item => item.title), ["等外部"]);
 });
@@ -72,35 +72,36 @@ test("D879: lateness is the server's — its verdict when it placed the row, els
   assert.equal(rowLate(task, now), true);
 });
 
-test("the first screen shows the three boards and folds the earlier counts, week and promises", () => {
+test("the first screen shows the three boards and folds the earlier counts and week", () => {
   const html = renderToStaticMarkup(React.createElement(MyWorkOverview, {
     name: "合成成员", now: new Date("2026-11-26T09:00:00"), onOpen() {}, onPick() {},
     rows: [row("r1", "decide", "定样件方案"), row("r2", "pai", "小Pai 候选"), row("r3", "task", "改底座图纸", "2026-11-20"), row("r4", "external", "等供方回图")],
-    promises: [row("p2", "test", "我答应的开测")],
   }));
   const boards = html.indexOf("要我决定"), more = html.indexOf("<details");
   assert.ok(boards >= 0 && html.indexOf("要我干活") > boards && html.indexOf("等别人") > boards);
   assert.ok(more > html.indexOf("等别人"), "boards come before the folded section");
-  assert.match(html, /<details[^>]*><summary>更多：分类计数、本周安排、继续立项书与承诺<\/summary>/);
+  assert.match(html, /<details[^>]*><summary>更多：分类计数、本周安排与继续立项书<\/summary>/);
   assert.doesNotMatch(html, /<details[^>]*open/);
   // Everything the earlier overview had is still there, inside the fold.
   for (const text of ["要我决定", "要我接收", "要我验证", "我的任务", "等外部回复", "本周", "继续立项书"]) assert.ok(html.indexOf(text, more) > more, text);
   // U8: the fold uses the list page's group names, not a second set of its own.
   assert.doesNotMatch(html, /要我处理|小Pai 等我/);
   assert.match(html, /data-board="decide"[\s\S]*定样件方案[\s\S]*小Pai 候选/);
-  assert.match(html, /data-board="do"[\s\S]*改底座图纸[\s\S]*逾期 11月20日[\s\S]*我答应的开测/);
+  assert.match(html, /data-board="do"[\s\S]*改底座图纸[\s\S]*逾期 11月20日/);
+  // P269: the 承诺 stat and section are gone with the test-start promise.
+  assert.doesNotMatch(html, /承诺/);
   assert.match(html, /data-board="wait"[\s\S]*等供方回图/);
   assert.doesNotMatch(html, /答应我</);
 });
 
 test("while reads run an empty board says so instead of claiming nothing waits", () => {
-  const html = renderToStaticMarkup(React.createElement(MyWorkOverview, { name: "合成成员", pending: true, rows: [], promises: [], onOpen() {} }));
+  const html = renderToStaticMarkup(React.createElement(MyWorkOverview, { name: "合成成员", pending: true, rows: [], onOpen() {} }));
   assert.doesNotMatch(html, /需要你确认或决定的事/);
   assert.match(html, /正在读取…/);
 });
 
 test("D796: headline numbers come from the server's counts and no number shows before they arrive", () => {
-  const rows = [row("p1", "pai", "第一包候选")], props = { name: "合成", rows, promises: [], onOpen() {}, now: new Date("2026-11-29T09:00:00") };
+  const rows = [row("p1", "pai", "第一包候选")], props = { name: "合成", rows, onOpen() {}, now: new Date("2026-11-29T09:00:00") };
   const count = (html, title) => html.match(new RegExp(`<h2>${title}</h2><span class="boardCount"[^>]*>([^<]*)<`))[1];
   // One row has arrived but the count is not known yet: a dash, not "1".
   const reading = renderToStaticMarkup(React.createElement(MyWorkOverview, { ...props, pending: true, totals: null }));

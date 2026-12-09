@@ -140,7 +140,6 @@ def test_batched_run_failure_issue_followup_and_paired_outputs_keep_exact_run_id
     assert len({sample["lot_id"] for sample in base.samples}) == 2
     run_a = prepare_run(base, first, monkeypatch)
     accepted(base.quality, launch_command(run_a, "test.run.plan"))
-    accepted(base.quality, launch_command(run_a, "verification.schedule.promise"))
     launch.advance_clock(run_a, monkeypatch)
     accepted(base.quality, launch_command(run_a, "test.run.start"))
     run_a.report_rows = measurement_rows(run_a)
@@ -196,7 +195,6 @@ def test_batched_run_failure_issue_followup_and_paired_outputs_keep_exact_run_id
         )
         run_b = prepare_run(work, second, monkeypatch)
         accepted(work.quality, launch_command(run_b, "test.run.plan"))
-        accepted(work.quality, launch_command(run_b, "verification.schedule.promise"))
         launch.advance_clock(run_b, monkeypatch)
         followup_view(work, results.current_rows(run_b).request)
         accepted(work.quality, launch_command(run_b, "test.run.start"))

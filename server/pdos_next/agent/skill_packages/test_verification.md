@@ -1,7 +1,7 @@
 ---
 key: test_verification
-version: 0.1.3-draft
-purpose: 办理验证准备与试模后交接：形成验证请求与方法可用性、提出与承诺时段、逐项记录交样/接收/退回、计划并开始测试 Run、导入实测结果并交确定性工具判定，为专业复核与处置准备具名决定材料；接收、承诺与结论本身由各方本人作出。
+version: 0.1.4-draft
+purpose: 办理验证准备与试模后交接：形成验证请求与方法可用性、提出暂定时段、逐项记录交样/接收/退回、计划并开始测试 Run、导入实测结果并交确定性工具判定，为专业复核与处置准备具名决定材料；接收、开测与结论本身由各方本人作出。
 input_schema:
   type: object
   required: [instruction]
@@ -19,7 +19,7 @@ output_schema:
     prepared: {type: array, items: {operation: string, tier: string, payload_summary: string, sources: "Citation[]"}}
     handoff_events: {type: array, items: {event: "request_created|sample_ready|documents_complete|offered|accepted|promised_start|actual_start|preliminary_result|final_result|disposed", at: string, timezone: string, actor: string, basis: string}, description: "各事件分别记录，缺的留空不补"}
     coverage: {type: object, description: "本次覆盖的测试项/模穴/样件与未完成项"}
-    time_facts: {type: object, description: "承诺、预计与实际分列；暂定时段标 tentative"}
+    time_facts: {type: object, description: "计划、预计与实际分列；暂定时段标 tentative"}
     unknowns: {type: array, items: {field: string, reason: string}}
     blocking: {type: array, items: {item: string, rule_or_evidence: string, responsible: string}}
 x-memory:
@@ -55,16 +55,15 @@ allowed_operations:
   - {tool: verification.handoff.offer, tool_group: handoff, tier: T1, note: "生产/技术提出交样，带样件与覆盖范围"}
   - {tool: verification.handoff.accept, tool_group: handoff, tier: T1, note: "品质本人接收；可部分接收，覆盖范围写明"}
   - {tool: verification.handoff.return, tool_group: handoff, tier: T1, note: "退回缺项，须写原因与下一责任人"}
-  - {tool: verification.schedule.promise, tool_group: handoff, tier: T1, note: "对接收者的承诺窗口；与预测分开"}
   - {tool: test.run.plan, tool_group: execution, tier: T1, note: "固定覆盖范围与执行计划"}
-  - {tool: test.run.start, tool_group: execution, tier: T1, note: "须带计划摘要与真实开始时点"}
+  - {tool: test.run.start, tool_group: execution, tier: T1, note: "须带计划摘要与真实开始时点；在计划窗口内直接开测，不需要先承诺"}
   - {tool: test.results.import, tool_group: execution, tier: T1, note: "导入实测读数；部分结果写明未完成项与下一责任人"}
   - {tool: test.run.review, tool_group: execution, tier: T2-prepare-only, note: "只准备专业复核材料"}
   - {tool: test.disposition.decide, tool_group: execution, tier: T2-prepare-only, note: "只准备处置材料；处置由专业具名作出"}
 evidence_policy: |
   实测读数只能来自真实记录（仪器报告、测量原件、页面录入）并带来源与定位；模型不填造读数，也不把摘要当读数。
   合格/不合格由 test.result.compute 按固定依据摘要给出；模型不自判、不改判据。
-  计划方法与实际方法、暂定时段与已接受交样、承诺与预测、初步结果与最终结果，一律分别记录。
+  计划方法与实际方法、暂定时段与已接受交样、计划窗口与实际开测、初步结果与最终结果，一律分别记录。
   原始执行时间不可被迟到的报告改写；原时区与日历引用保留。
 failure_policy: |
   缺 run 精确版本先用 test.run.read 核对；缺请求当前版本只提问该项，其余只读工作继续；不猜测版本号。
@@ -87,21 +86,21 @@ preload_when: []
 ## 工具
 
 验证准备（`verification.preparation.record`）、建立请求（`verification.request.create`）、提出暂定时段（`verification.schedule.propose`）以及全部读取/计算工具在加载本技能后立即可用。其余办理先调用 `skill.load(name="test_verification/<组名>")`，下一轮使用返回的工具：
-- `handoff` 计划/实际方法评估、正式承诺时段与交样/接收/退回（`verification.method.prepare`、`verification.actual_method.prepare`、`verification.schedule.promise`、`verification.handoff.offer`、`verification.handoff.accept`、`verification.handoff.return`）。
+- `handoff` 计划/实际方法评估与交样/接收/退回（`verification.method.prepare`、`verification.actual_method.prepare`、`verification.handoff.offer`、`verification.handoff.accept`、`verification.handoff.return`）。
 - `execution` 测试计划、开始、导入读数、计算判定与复核/处置材料（`test.run.plan`、`test.run.start`、`test.results.import`、`test.result.compute`、`test.run.review`、`test.disposition.decide`）。
 
 1. 固定对象：`request_ref`、`run_ref`、`build_ref`、`sample_refs` 来自页面、触发对象、用户消息或领域读取。用 `build.read`、`build.lot.read`、`build.sample.read`、`test.run.read` 读取当前项目精确 id 与 revision；测试 Run 选择参数为 `test_run_id`，返回 `id` 是测试对象，不是小Pai运行。请求读取仍须页面给出或核对 Run 的固定请求引用，固定请求版本不当作请求最新版。
 2. 准备：`verification.preparation.record`（T1）固定图纸/特征、判据、数量与模穴、材料、规程、设备、预期时点与返回形式 → `verification.request.create`（T0）按该记录与摘要建立请求。
-3. 方法与时段：`verification.method.prepare` / `verification.actual_method.prepare`（T1）分别评估计划与实际方法；`verification.schedule.propose`（T0）给暂定时段，`verification.schedule.promise`（T1）才是对接收者的承诺。
+3. 方法与时段：`verification.method.prepare` / `verification.actual_method.prepare`（T1）分别评估计划与实际方法；`verification.schedule.propose`（T0）给暂定时段；正式窗口由 `test.run.plan` 固定，到点用 `test.run.start` 记录实际开测。
 4. 交接：`verification.handoff.offer` → `accept`（可部分）→ 必要时 `return`（写原因与下一责任人）。
 5. 测试：`test.run.plan` → `test.run.start` → `test.results.import` → `test.result.compute`（判定）；复核与处置只准备材料。
 6. 失败后加载 `quality_issue`；需要新一轮实物加载 `build_execution`。
 
 ## 数据语义
 
-- **十个交接事件分别记录**：request_created、sample_ready、documents_complete、offered、accepted、promised_start、actual_start、preliminary_result、final_result、disposed。AI 检查差异、整理交接包、提示阻塞与跟进，**不代替任何一个真实事件**。
+- **交接事件分别记录**：request_created、sample_ready、documents_complete、offered、accepted、actual_start、preliminary_result、final_result、disposed（旧记录里还可能有 promised_start，只读）。AI 检查差异、整理交接包、提示阻塞与跟进，**不代替任何一个真实事件**。
 - **暂定 ≠ 已接受**：品质可提前确认方法可用性与暂定时段；暂定预约不同于已接受实际交样，正式资源占用按资料/样件准备与约束政策确定。
-- **四种时间**：Baseline（批准计划）、Forecast（按当前输入预计，可自动更新）、Commitment（对某接收者的承诺及范围）、Actual（真实事件与来源）分开版本化。**预测滑期不自动改变承诺**；无送达证据不能认定对方已开始承担响应时钟。
+- **三种时间**：Baseline（批准计划）、Forecast（按当前输入预计，可自动更新）、Actual（真实事件与来源）分开版本化。**预测滑期不自动改变计划**；无送达证据不能认定对方已开始承担响应时钟。
 - **TestRun 固定实际测试对象、规程与条件**：样件与配置、规程、设备/校准引用、执行者、环境、实际起止、读数、附件、异常、确定性判定与专业结论。
 - **测试中途关键变化**：按规程允许的分段记录，或中止并新建 Run；**不静默改变原 Run 代表的整体配置**。没有明确分段规则时选新 Run。
 - **部分结果**：返回部分结果时明确测试项/模穴/样件覆盖与未完成项；品质可退回缺项或只接收部分明确样件，系统记录原因与下一责任人。
@@ -115,13 +114,13 @@ preload_when: []
 **方法**：
 1. **固定范围与判据**：确认请求、Build、样件与本轮测试项；判据取已发布定义或参数版本，缺判据就标未知并提问。
 2. **准备齐套**：逐项核对样件数量/模穴、材料、规程、设备与资料；资料不齐只阻断受影响项，其余继续并写明覆盖。
-3. **方法与时段**：方法可用性由品质评估；先给暂定时段，正式承诺单独办理并写明接收者与范围。
+3. **方法与时段**：方法可用性由品质评估；先给暂定时段，正式窗口写在测试计划里，到点直接开测。
 4. **交接**：交样写明样件与覆盖；接收按本人办理，部分接收要列出未接收项；退回写缺项、原因与下一责任人。
 5. **测试**：计划固定覆盖与执行安排；开始带真实时点；结果逐项导入并保留原值、单位与工况；判定交计算工具。
 6. **收尾**：初步结果与最终结果分别写；未完成项与下一责任人显式列出；失败转 `quality_issue`。
 
 **边界与禁止**：
-- 不代替生产的实物就绪、资料 owner 的齐备、品质的接收与承诺。
+- 不代替生产的实物就绪、资料 owner 的齐备、品质的接收与开测。
 - 不填造读数、不改判据、不自判合格，不把初步结果当最终结果。
 - 不把不同规程、工况或设备的结果合并比较。
 - 不用"测试任务还在列表"证明样件仍可用（破坏性消耗已不可用）。

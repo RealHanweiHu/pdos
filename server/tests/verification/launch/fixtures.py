@@ -31,7 +31,7 @@ from verification.handoff.fixtures import (  # noqa: F401
     operational_work,
 )
 
-OPERATIONS = ("test.run.plan", "verification.schedule.promise", "test.run.start")
+OPERATIONS = ("test.run.plan", "test.run.start")
 
 
 @pytest.fixture
@@ -160,7 +160,7 @@ def launch_work(accepted_work, request, monkeypatch):
     at = now()
     from pdos_next.core import clock
 
-    # The plan/promise use a frozen server clock at an already real instant.
+    # The plan uses a frozen server clock at an already real instant.
     # Start restores real UTC; the database's future-event guard stays active.
     monkeypatch.setattr(clock, "_clock", ContextVar("synthetic_plan_clock", default=lambda: at))
     window = {
@@ -395,7 +395,7 @@ def command(work, operation, **changes):
     else:
         payload.setdefault("expected_run_revision", run_revision)
         payload.setdefault("expected_plan_sha256", plan_sha256)
-        at = work.binding.window.start if operation.endswith("promise") else now()
+        at = now()
         reference = upstream.artifact(
             work.quality,
             json.dumps(
@@ -442,18 +442,10 @@ def planned(work):
     return receipt, prepared
 
 
-def promised(work):
-    planned(work)
-    value = command(work, "verification.schedule.promise")
-    receipt, prepared = accepted(work.quality, value)
-    work.promise_command = value
-    return receipt, prepared
-
-
 def advance_clock(work, monkeypatch):
     from pdos_next.core import clock
 
-    # The stored plan/promise precede this real instant. Never move Python
+    # The stored plan precedes this real instant. Never move Python
     # ahead of PostgreSQL or bypass its actual-start storage guard.
     assert datetime.now(UTC) >= work.binding.window.start
     monkeypatch.setattr(
@@ -463,7 +455,7 @@ def advance_clock(work, monkeypatch):
 
 
 def started(work, monkeypatch):
-    promised(work)
+    planned(work)
     advance_clock(work, monkeypatch)
     value = command(work, "test.run.start")
     receipt, prepared = accepted(work.quality, value)

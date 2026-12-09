@@ -374,12 +374,6 @@ class HandoffReturn(DTO):
     at: EventTime
 
 
-class SchedulePromise(DTO):
-    run_id: UUID
-    expected_run_revision: int = Field(ge=1)
-    at: EventTime
-
-
 class ScheduleProposal(DTO):
     at: EventTime
 

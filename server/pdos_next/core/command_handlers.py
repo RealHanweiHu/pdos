@@ -186,7 +186,6 @@ T1_OPERATIONS = frozenset(
         "verification.handoff.accept",
         "verification.handoff.return",
         "test.run.plan",
-        "verification.schedule.promise",
         "test.run.start",
         "test.results.import",
         "quality.issue.merge",
@@ -557,7 +556,7 @@ def handler(operation):
         from pdos_next.domain.verification.results import service
 
         return service
-    if operation in {"test.run.plan", "verification.schedule.promise", "test.run.start"}:
+    if operation in {"test.run.plan", "test.run.start"}:
         from pdos_next.domain.verification.launch import service
 
         return service

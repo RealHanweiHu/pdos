@@ -4126,3 +4126,19 @@ P206 将主循环固定在标准档，日常问答和跨资料分析因而争用
   - 在真实启用的规则运行里，直接办理只在规则启用且启用的是原版本时成立：暂停后不成立，启用改过的版本后旧运行不成立、新运行成立。
   - 规则运行提出的团队备忘直接保存为负责人本人的回执，运行事件记 `by: rule`；没有有效受理的规则运行仍出确认卡。
   - 实施与证据见[清单 D825](../../tasks/ai-native-integrated-todo.md#w16-autopilot)。
+
+<a id="p269"></a>
+
+### P269 开测不再先做“开测承诺”：测试运行按计划窗口直接开测，只记实际开测（2026-12-09 定，依 11-17 决策权；沿用 P253 / D853 的思路，D917）
+
+- 起因：用户 12 月说看不懂“承诺/承接”这类词。P253 用任务自带的截止日期取代了项目内部承诺，D853 删掉了承诺命令和表，但验证里还留着一个内部承诺：固定测试运行（Run）开测前，测试人须先用 `verification.schedule.promise` 记一条“具名开测承诺”，否则 `test.run.start` 拒绝（“实际开测须先有本Run固定计划的具名承诺”）。它在“我的工作”里表现为“承诺”页签、总览里的“承诺”统计和卡片、看板“开测承诺”一类。这条承诺只是把测试计划里已经固定的窗口开始时间再说一遍：承诺时点必须等于计划窗口开始，对象只能是本 Run，资源、样件、执行人都已在计划里定好。它不是对外部的约定，只是开测前多一道手续。
+- 决定：
+  1. 退役 `verification.schedule.promise`：运行时命令目录、契约（`payloads.schema.json`、`auxiliary-operations.json` 标 `retired_p269`）、命令分派、事件映射、专业职责表、验证内核分支、小Pai 候选标签与命令说明、test_verification 技能包（0.1.4-draft）一并去掉。
+  2. 测试运行按计划窗口直接开测：请求已接收（accepted；旧数据里的 scheduled、executing 照旧）、运行已计划、当前时间在计划窗口内、执行人是本人，就能记录实际开测，不再查承诺。请求从“已接收”直接进入“执行中”。
+  3. 退役对应视图：`GET /v1/personal/test-start-promises` 和 `domain/my_work/test_start_promises.py`；“我的工作”的“承诺”页签（旧链接 `?tab=commitments` 打开总览）、总览里的“承诺”统计与卡片、看板类别 `test`（服务器 `BOARD_OF` 与小Pai 的 `my_work.read` 说明同步）；试制轮次“测试计划与开测”页的“品质承诺开测”表单，只留“记录开测”。
+  4. 旧记录照原样保留：已存的承诺事实（`verification_launch_facts`）、回执、审计、事件不动；数据库里允许这个操作名的约束不改，旧行仍有效；请求快照的 `timeline.promised_start` 字段保留，读取时显示为“原定开测”；运行详情里有旧承诺时显示为“原开测承诺（历史记录）”；CAPA 配对核对仍能核对旧的承诺事实，并允许新的开测从“已接收”开始。项目“动态”的来源目录去掉这个操作，旧承诺不再出现在项目动态里（同 D853 对旧承诺的处理）。
+  5. 迁移 `s0_0984`（down_revision `s0_0982`）只放宽一条请求约束：原来要求执行中、已返回、已处置的请求都带 `promised_start`；改为“已排定”（scheduled，只有旧数据）仍须带，执行中及以后可带可不带，之前的状态不带。升级前按 s0_0982 的约束原文逐字核对；降级时若已有未承诺就开测的请求则拒绝。
+- 同时清理的旧说法（P253 遗留）：“开始使用”里“承接…形成正式承诺”“给出承诺日期”改为讲任务截止日期；开模进度里的“计划 → 承诺与外部等待”改为现在的“任务 → 外部等待”；项目时间轴去掉已无来源的“承诺”标记和图例；每日摘要条目类型去掉 `own_promise`、`waiting_promise`、`promise_review`（P253 后已无来源；已存的退订选择里出现这些值仍然合法，`excluded_kinds` 本就接受任意类型名）。
+- 不改变：外部的约定日期照旧，是对方给的日期，不是内部承诺——外部等待的“对方承诺”（`counterparty_commitment`）、供应承诺（`manufacturing/supply_commitments` 与试制轮次的供应页面）。暂定时段 `verification.schedule.propose` 照旧。AI 写入分级不变：`test.run.start` 仍是 T1、须本人一次确认。
+- 影响范围：`domain/verification/launch/service.py`、`domain/verification/handlers.py`、`domain/verification/preparation/{service,models}.py`、`domain/verification/execution/service.py`、`schemas/verification/contracts.py`、`core/{contracts,command_handlers,service}.py`、`domain/builds/professional_authority/service.py`、`domain/quality/capa/paired.py`、`domain/my_work/{boards,views,summary_templates,getting_started}.py`、`domain/projects/activity_catalog.py`、`agent/domain_bindings/{generic_candidates,personal_work_reads}.py`、`command_usage.json`、`skill_packages/test_verification.md`；web `features/my-work/`、`features/builds/build-launch.tsx` 与 `lib/build-launch-view.ts`、`features/projects/{project-timeline,tooling-progress}.tsx`、`lib/personal-summary.ts`；契约。
+- 判据：计划窗口内不经承诺即可开测，请求从已接收进入执行中；`verification.schedule.promise` 不再出现在命令目录、契约实现列表和技能包里；“我的工作”没有“承诺”页签，也不再请求开测承诺接口；旧的已排定请求和带旧承诺的执行中请求仍可读；迁移往返通过。

@@ -62,7 +62,6 @@ button.stat:hover { box-shadow:inset 0 0 0 1px var(--border); }
 .event[data-overdue] .eventMeta { color:var(--destructive); }
 .dot { flex:none; width:6px; height:6px; border-radius:50%; background:var(--text-tertiary); }
 .dot[data-group="attention"], .dot[data-group="pai"] { background:var(--primary); }
-.dot[data-group="promise"] { background:#2563eb; }
 .moreDay { padding:0 2px; color:var(--text-tertiary); font-size:11px; }
 
 /* ---- 继续 / 承诺 */
@@ -71,21 +70,15 @@ button.stat:hover { box-shadow:inset 0 0 0 1px var(--border); }
 .slot { min-width:0; }
 .slot:empty { display:none; }
 .cards { display:grid; gap:8px; margin:0; padding:0; list-style:none; }
-.card, .promise { display:flex; align-items:center; gap:12px; width:100%; min-width:0; padding:12px 14px; border-radius:10px; box-shadow:inset 0 0 0 1px var(--border-soft); color:var(--foreground); text-align:left; cursor:pointer; transition:box-shadow 120ms ease-out; }
-.card:hover, .promise:hover { box-shadow:inset 0 0 0 1px var(--border); }
-.card:focus-visible, .promise:focus-visible { outline:2px solid var(--ring); outline-offset:1px; }
+.card { display:flex; align-items:center; gap:12px; width:100%; min-width:0; padding:12px 14px; border-radius:10px; box-shadow:inset 0 0 0 1px var(--border-soft); color:var(--foreground); text-align:left; cursor:pointer; transition:box-shadow 120ms ease-out; }
+.card:hover { box-shadow:inset 0 0 0 1px var(--border); }
+.card:focus-visible { outline:2px solid var(--ring); outline-offset:1px; }
 .cardIcon { display:grid; place-items:center; flex:none; width:30px; height:30px; border-radius:8px; background:var(--surface-2); color:var(--text-subtle); }
 .cardIcon svg { width:15px; height:15px; }
 .cardBody { display:flex; flex-direction:column; min-width:0; }
 .cardBody > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .cardBody > span:first-child { font-size:12.5px; font-weight:550; }
 .cardBody > span:last-child { color:var(--text-subtle); font-size:11.5px; }
-.pill { flex:none; padding:1px 8px; border-radius:999px; font-size:11.5px; }
-.pill[data-kind="mine"] { background:var(--primary-soft); color:var(--primary); }
-:global(.dark) .dot[data-group="promise"] { background:#60a5fa; }
-.promiseText { flex:1; min-width:0; overflow:hidden; font-size:12.5px; text-overflow:ellipsis; white-space:nowrap; }
-.promiseDue { flex:none; color:var(--text-subtle); font-size:12px; font-variant-numeric:tabular-nums; }
-.promiseDue[data-late] { color:var(--destructive); }
 .empty { margin:0; padding:14px; border-radius:10px; box-shadow:inset 0 0 0 1px var(--border-soft); color:var(--text-subtle); font-size:12.5px; }
 
 @media (max-width: 1100px) {

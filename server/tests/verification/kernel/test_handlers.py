@@ -2,7 +2,7 @@
 
 import pytest
 from pdos_next.core.error_catalog import REASONS
-from pdos_next.domain.verification.handlers import VerificationHandler, semantic_digest
+from pdos_next.domain.verification.handlers import OPERATIONS, VerificationHandler, semantic_digest
 from pdos_next.domain.verification.ports import Invocation, Ports, SampleAvailability
 from pdos_next.errors import DomainError
 from pdos_next.schemas.verification.contracts import (
@@ -19,7 +19,6 @@ from pdos_next.schemas.verification.contracts import (
     RunPlan,
     RunReview,
     RunStart,
-    SchedulePromise,
     ScheduleProposal,
 )
 
@@ -377,27 +376,12 @@ def test_repeated_acceptance_under_new_intent_cannot_duplicate_business_scope(ho
     assert len(host.commands.records) == 1
 
 
-def test_promised_start_can_be_future_and_does_not_start_run(host):
+def test_retired_promise_operation_is_not_a_kernel_operation(host):
+    """P269: a Run starts against its planned window; no promise command exists."""
     fixed_run = planned(host)
     current = host.commands.requests[fixed_run.request_id]
-    payload = SchedulePromise(
-        run_id=fixed_run.id,
-        expected_run_revision=fixed_run.revision,
-        at=event("promise", offset=500),
-    )
-    perform(
-        host,
-        "verification.schedule.promise",
-        current.id,
-        current.revision,
-        payload,
-        command="promise",
-    )
-    saved = host.commands.requests[current.id]
-    assert saved.status == "scheduled" and saved.timeline.promised_start.occurred_at == (
-        payload.at.occurred_at
-    )
-    assert saved.timeline.actual_start is None and not host.samples.reservations
+    assert "verification.schedule.promise" not in OPERATIONS
+    assert current.status == "accepted" and current.timeline.promised_start is None
 
 
 def test_run_cannot_be_planned_over_unaccepted_pairs(host):

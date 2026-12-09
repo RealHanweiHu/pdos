@@ -326,16 +326,12 @@ from pdos_next.domain.verification.launch.schemas import (  # noqa: E402
     PlanPayload as TestPlanPayload,
 )
 from pdos_next.domain.verification.launch.schemas import (  # noqa: E402
-    PromisePayload as TestPromisePayload,
-)
-from pdos_next.domain.verification.launch.schemas import (  # noqa: E402
     StartPayload as TestStartPayload,
 )
 
 PAYLOADS.update(
     {
         "test.run.plan": TestPlanPayload,
-        "verification.schedule.promise": TestPromisePayload,
         "test.run.start": TestStartPayload,
     }
 )

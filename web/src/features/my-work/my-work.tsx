@@ -20,14 +20,12 @@ import {
 import { boardsReadKey, readPersonalBoards } from "@/features/my-work/lib/personal-boards";
 import type { PaiContext } from "@/features/xiaopai/pai-rail";
 import { clearBrowserReadCache, type browserApi } from "@/lib/browser-api";
-import { useMyWorkPromises } from "./my-work-promises";
 import { usePersonalProjectWork } from "@/features/my-work/lib/personal-project-work";
 import { MyWorkList, type WorkGroup, type WorkListWording, type WorkReading } from "./my-work-list";
 import { usePersonalAttention } from "@/features/my-work/lib/personal-attention";
 import {
   responsibilityRows,
   rowLate,
-  testStartRows,
   taskRow,
   sortWorkRows,
   workKindNames,
@@ -48,12 +46,13 @@ const RunDecisions = dynamic(() => import("./run-decisions").then(m => m.RunDeci
 
 type Api = typeof browserApi;
 type TaskPeriod = "today" | "week" | "later";
-type View = "overview" | "active" | "commitments" | "completed";
+type View = "overview" | "active" | "completed";
 
 /** U12: the open tab is in the address (?area=work&tab=…), so a refresh or a shared link lands on it. 总览 is the bare address. */
 export function workTab(search: string): View {
   const tab = new URLSearchParams(search).get("tab");
-  return tab === "active" || tab === "commitments" || tab === "completed" ? tab : "overview";
+  // P269: the old 承诺 tab (?tab=commitments) is gone; such a link opens 总览.
+  return tab === "active" || tab === "completed" ? tab : "overview";
 }
 export function workTabSearch(search: string, view: View): string {
   const params = new URLSearchParams(search);
@@ -64,7 +63,6 @@ export function workTabSearch(search: string, view: View): string {
   return text ? `?${text}` : "";
 }
 const wordings: Partial<Record<View, WorkListWording>> = {
-  commitments: { unit: "承诺", reading: "正在读取承诺", emptyTitle: "没有在途的承诺", emptyHint: "你答应的开测时间会出现在这里。" },
   completed: { unit: "已完成", reading: "正在读取已完成的任务", emptyTitle: "还没有已完成的任务", emptyHint: "你名下的任务完成后会列在这里。" },
 };
 
@@ -134,7 +132,6 @@ export function MyWork({
   const error = current ? readError : "";
   // Start the shared server boards read first so sibling hooks reuse the same in-flight snapshot.
   const runDecisions = useRunDecisions(api, session.principal_id, reload);
-  const promises = useMyWorkPromises(api, session.principal_id, reload, view === "commitments");
   const taskWork = usePersonalProjectWork(
     api,
     session.principal_id,
@@ -223,14 +220,11 @@ export function MyWork({
   const rows =
     view === "active"
       ? responsibilityRows(attention, taskWork.items, items)
-      : view === "commitments"
-        // D853: internal task commitments are gone; the test-start promises remain here.
-        ? testStartRows(promises.items)
-        : sortWorkRows(
-            taskWork.items
-              .filter((item) => item.task.state === "completed")
-              .map(taskRow),
-          );
+      : sortWorkRows(
+          taskWork.items
+            .filter((item) => item.task.state === "completed")
+            .map(taskRow),
+        );
   const readings: WorkReading[] =
     view === "active"
       ? [
@@ -264,19 +258,7 @@ export function MyWork({
             retry: () => setReload((value) => value + 1),
           },
         ]
-      : view === "commitments"
-        ? [
-            {
-              name: "开测承诺",
-              loading: promises.totalRecords === null && !promises.error,
-              error: promises.error,
-              more: !!promises.nextCursor,
-              busy: promises.loadingMore,
-              retry: promises.refresh,
-              loadMore: promises.loadMore,
-            },
-          ]
-        : [read("已完成任务", taskWork)];
+      : [read("已完成任务", taskWork)];
   const decisionRuns = runDecisions.page?.runs ?? [];
   const waitingCurrent = waitingState?.scope === scope && waitingState.api === api ? waitingState : null;
   const waitingRuns = waitingCurrent?.runs ?? [];
@@ -356,16 +338,12 @@ export function MyWork({
           { key: "external", label: "等外部回复", kinds: ["external"] },
           { key: "mine", label: "我的任务", kinds: ["task", "risk"] },
         ]
-      : view === "commitments"
-        ? [
-            { key: "promised", label: "我答应别人的", kinds: ["test"] },
-          ]
-        : undefined;
+      : undefined;
 
   const workTone = (row: WorkRow): VizTone => {
     // D879: the same lateness the list, the overview and 小Pai use.
     if (!["已验收", "已完成", "已履行"].includes(row.state) && rowLate(row, new Date())) return "danger";
-    return row.kind === "decide" || row.kind === "pai" ? "primary" : row.kind === "external" ? "warning" : row.kind === "risk" ? "danger" : row.kind === "verify" || row.kind === "receive" || row.kind === "test" ? "info" : "neutral";
+    return row.kind === "decide" || row.kind === "pai" ? "primary" : row.kind === "external" ? "warning" : row.kind === "risk" ? "danger" : row.kind === "verify" || row.kind === "receive" ? "info" : "neutral";
   };
   const listedDecisionRuns = decisionRuns.filter(listedRun);
   // P242: include waitingRuns in swimlanes/calendar so list, badge, swimlanes and inbox stay consistent.
@@ -402,7 +380,6 @@ export function MyWork({
           [
             { id: "overview", label: "总览" },
             { id: "active", label: "待我处理" },
-            { id: "commitments", label: "承诺" },
             { id: "completed", label: "已完成" },
           ] as const
         ).map((item) => (
@@ -433,11 +410,10 @@ export function MyWork({
           {item.message}
         </p>
       ))}
-      {view === "commitments" && <p className={styles.queueNote}>对谁 · 交付什么 · 何时兑现</p>}
-      {view === "overview" ? <MyWorkOverviewPanel api={api} session={session} reload={reload} rows={responsibilityRows(attention, taskWork.items, items)} decisionRuns={listedDecisionRuns} waitingRuns={waitingRuns} waitingLoaded={waitingCurrent !== null} waitingError={waitingCurrent?.error ?? ""} categories={categories} pending={[decide, receive, verify, external, taskWork].some(state => state.status === "loading") || runDecisions.status === "loading"} problems={[decide, receive, verify, external, taskWork].flatMap(state => state.error ? [state.error] : [])} onOpen={openRow} onPick={group => setView(group === "promise" ? "commitments" : "active")} onCalendar={() => { setView("active"); setLayout("calendar"); }}/>
+      {view === "overview" ? <MyWorkOverviewPanel api={api} session={session} reload={reload} rows={responsibilityRows(attention, taskWork.items, items)} decisionRuns={listedDecisionRuns} waitingRuns={waitingRuns} waitingLoaded={waitingCurrent !== null} waitingError={waitingCurrent?.error ?? ""} categories={categories} pending={[decide, receive, verify, external, taskWork].some(state => state.status === "loading") || runDecisions.status === "loading"} problems={[decide, receive, verify, external, taskWork].flatMap(state => state.error ? [state.error] : [])} onOpen={openRow} onPick={() => setView("active")} onCalendar={() => { setView("active"); setLayout("calendar"); }}/>
         : layout !== "list" && view !== "completed" ? (layout === "calendar"
         ? <MonthCalendar label="我的工作日历" events={visualRows.map((row): CalendarEvent => ({ id: row.id, date: row.due, title: row.title, tone: workTone(row), meta: `${workKindNames[row.kind]} · ${row.project}`, onOpen: () => openRow(row) }))}/>
-        : visualRows.length ? <Swimlanes label="按项目的泳道" laneHeading="项目" lanes={lanesFor(visualRows)}/> : <p className={styles.queueNote}>{view === "commitments" ? "没有在途的承诺。" : "当前没有需要处理的工作。"}</p>) : <MyWorkList
+        : visualRows.length ? <Swimlanes label="按项目的泳道" laneHeading="项目" lanes={lanesFor(visualRows)}/> : <p className={styles.queueNote}>当前没有需要处理的工作。</p>) : <MyWorkList
         key={`${session.principal_id}:${view}`}
         api={api}
         rows={rows}

@@ -53,7 +53,6 @@ from verification.launch.fixtures import (  # noqa: F401
     listing,
     operational_work,
     planned,
-    promised,
     ready_work,
     started,
 )
@@ -106,7 +105,7 @@ def unconsumed(work, prepared):
         )
 
 
-def test_fixed_full_accepted_plan_promise_and_atomic_actual_start_leave_old_history(
+def test_fixed_full_accepted_plan_and_atomic_actual_start_leave_old_history(
     launch_work, monkeypatch
 ):
     work = launch_work
@@ -132,16 +131,11 @@ def test_fixed_full_accepted_plan_promise_and_atomic_actual_start_leave_old_hist
     plan_counts = counts(work)
     for table in (TestResourceReservation, ResourceOccupancy, SampleRunUsage, SampleUsageSentinel):
         assert plan_counts[table.__tablename__] == baseline[table.__tablename__]
-    promised_value = command(work, "verification.schedule.promise")
-    promise_receipt, _ = accepted(work.quality, promised_value)
-    assert promise_receipt["subject_type"] == "verification_request"
-    after_promise = listing(work)
-    assert current(work, after_promise)["status"] == "scheduled"
-    assert fixed_run(work, after_promise)["id"] == saved["id"]
-    promise_counts = counts(work)
-    for table in (TestResourceReservation, ResourceOccupancy, SampleRunUsage, SampleUsageSentinel):
-        assert promise_counts[table.__tablename__] == baseline[table.__tablename__]
+    # P269: no promise step; the accepted request starts against its planned window.
+    assert current(work, after_plan)["status"] == "accepted"
     advance_clock(work, monkeypatch)
+    ready = fixed_run(work, listing(work))
+    assert ready["promise"] is None and ready["capabilities"]["run_start"] is True
     actual = command(work, "test.run.start")
     before = counts(work)
     start_receipt, prepared = accepted(work.quality, actual)
@@ -212,7 +206,7 @@ def test_inputs_are_readonly_even_when_sentinels_do_not_exist(launch_work):
 
 
 @pytest.mark.parametrize(
-    "operation", ["test.run.plan", "verification.schedule.promise", "test.run.start"]
+    "operation", ["test.run.plan", "test.run.start"]
 )
 def test_same_key_and_cross_key_same_intent_replay_do_not_duplicate_truth(
     launch_work, monkeypatch, operation
@@ -220,11 +214,8 @@ def test_same_key_and_cross_key_same_intent_replay_do_not_duplicate_truth(
     work = launch_work
     if operation == "test.run.plan":
         value = command(work, operation)
-    elif operation == "verification.schedule.promise":
-        planned(work)
-        value = command(work, operation)
     else:
-        promised(work)
+        planned(work)
         advance_clock(work, monkeypatch)
         value = command(work, operation)
     receipt, prepared = accepted(work.quality, value)
@@ -303,7 +294,7 @@ def test_historical_resource_decision_callback_is_not_replayed_by_confirmed_star
     launch_work, monkeypatch
 ):
     work = launch_work
-    promised(work)
+    planned(work)
     advance_clock(work, monkeypatch)
     calls = []
     original = work.test_issuer.verify_named_decision
@@ -340,7 +331,7 @@ def test_direct_resource_current_successor_blocks_old_start_confirmation_without
     launch_work, monkeypatch
 ):
     work = launch_work
-    promised(work)
+    planned(work)
     advance_clock(work, monkeypatch)
     prepared = preview(work, command(work, "test.run.start"))["command"]
     successor = work.test_input.model_copy(
@@ -370,7 +361,7 @@ def test_direct_resource_current_successor_blocks_old_start_confirmation_without
     result = post(work.quality, prepared)
     assert result.status_code == 409
     assert result.json()["detail"]["reason"] == "RESOURCE_FACTS_CHANGED"
-    assert counts(work) == before and current(work)["status"] == "scheduled"
+    assert counts(work) == before and current(work)["status"] == "accepted"
     unconsumed(work, prepared)
 
 
@@ -380,7 +371,7 @@ def test_end_of_common_audit_outbox_failure_rolls_back_start_occupancy_usage_and
     import pdos_next.core.service as common
 
     work = launch_work
-    promised(work)
+    planned(work)
     advance_clock(work, monkeypatch)
     prepared = preview(work, command(work, "test.run.start"))["command"]
     before = counts(work)

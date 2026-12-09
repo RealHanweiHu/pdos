@@ -38,7 +38,7 @@ export const genericCandidateLabels: Record<string, string> = {
   "quality.capa.actions.complete": "完成 CAPA 措施", "quality.capa.followup.link": "关联 CAPA 后续", "quality.capa.observation.record": "登记 CAPA 观察记录",
   "quality.capa.verification.candidate.record": "登记 CAPA 验证候选", "quality.issue.containment.record": "登记品质问题围堵", "quality.issue.merge": "合并品质问题",
   "test.results.import": "导入测试结果", "test.run.plan": "编制测试运行计划", "test.run.start": "启动测试运行",
-  "verification.schedule.promise": "承诺验证排期", "verification.actual_method.prepare": "准备实际验证方法",
+  "verification.actual_method.prepare": "准备实际验证方法",
   "verification.handoff.accept": "接收验证样件交接", "verification.handoff.offer": "发起验证样件交接", "verification.handoff.return": "归还验证样件",
   "change.effectivity.record": "登记变更生效", "change.implementation.record": "登记变更实施", "change.order.prepare": "准备变更单",
   "npi.control_plan.record": "登记控制计划", "npi.manufacturing_baseline.record": "登记制造基线", "npi.pilot.create": "新建试产 Pilot",

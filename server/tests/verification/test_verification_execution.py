@@ -51,7 +51,6 @@ FORMAL_OPERATIONS = {
     "verification.handoff.accept",
     "verification.handoff.return",
     "verification.schedule.propose",
-    "verification.schedule.promise",
     "test.run.plan",
     "test.run.start",
     "test.results.import",
@@ -624,7 +623,6 @@ def test_preparation_does_not_grant_professional_or_physical_authority(setup, ve
         "verification.handoff.accept",
         "verification.handoff.return",
         "test.run.plan",
-        "verification.schedule.promise",
         "test.run.start",
     }
     assert front.issubset(PAYLOADS)

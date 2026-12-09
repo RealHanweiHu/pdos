@@ -61,7 +61,7 @@ export function ToolingProgressView({ data, onReload, tasksHref, waitsHref, buil
     </section>
 
     <section className={styles.section} aria-label="模具厂在途">
-      <header><h4>模具厂在途 · {data.waits.filter(wait => wait.state === "open").length}</h4><a href={waitsHref}>到“计划 → 承诺与外部等待”里记录</a></header>
+      <header><h4>模具厂在途 · {data.waits.filter(wait => wait.state === "open").length}</h4><a href={waitsHref}>到「任务 → 外部等待」里记录</a></header>
       {data.waits.length ? <div className={styles.scroll}><table className={styles.table}><thead><tr><th>等待事项</th><th>发出</th><th>对方承诺</th><th>下次跟进</th><th>跟进人</th></tr></thead><tbody>{data.waits.map(wait => <tr key={wait.id}>
         <td>{wait.title}<small>{wait.target} · {wait.state === "closed" ? `已关闭${wait.closed_at ? ` ${formatDay(wait.closed_at, { now })}` : ""}` : wait.blocking ? "阻塞项目进展" : "不阻塞"} · {waitMatches[wait.matched_by]}</small></td>
         <td>{wait.initiated_at ? formatDay(wait.initiated_at, { now }) : "未记录"}</td>

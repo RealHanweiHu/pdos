@@ -4,11 +4,6 @@ import {
   type PersonalAttentionItem,
 } from "./personal-attention";
 import type { PersonalWorkItem } from "./personal-project-work";
-import {
-  originalTestStartTime,
-  testStartWorkbenchHref,
-  type PersonalTestStartPromise,
-} from "./personal-test-start-promises";
 import type { MyOpenItem } from "@/lib/portfolio-reads";
 
 export type WorkKind =
@@ -18,8 +13,7 @@ export type WorkKind =
   | "external"
   | "task"
   | "risk"
-  | "pai"
-  | "test";
+  | "pai";
 export const workKindNames: Record<WorkKind, string> = {
   decide: "待决定",
   receive: "待接收",
@@ -28,7 +22,6 @@ export const workKindNames: Record<WorkKind, string> = {
   task: "任务",
   risk: "风险",
   pai: "小Pai",
-  test: "开测承诺",
 };
 export type WorkRow = {
   id: string;
@@ -38,8 +31,6 @@ export type WorkRow = {
   productId?: string;
   categoryId?: string;
   duePrompt?: boolean;
-  /** Who promised whom, for test-start promise rows. */
-  party?: string;
   kind: WorkKind;
   state: string;
   due: string | null;
@@ -201,50 +192,6 @@ export function taskRow(item: PersonalWorkItem): WorkRow {
       })}`,
     },
   };
-}
-/** 开测承诺 (D853: internal task commitments are gone; test-start promises remain). */
-export function testStartRows(starts: PersonalTestStartPromise[]): WorkRow[] {
-  const rows: WorkRow[] = [];
-  for (const item of starts)
-    rows.push({
-      id: `test:${item.id}`,
-      title: `${item.build.name} · 开始测试`,
-      project: item.project.name,
-      projectId: item.project.id,
-      kind: "test",
-      state: {
-        awaiting_start: "尚未登记开测",
-        past_due_no_start_record: "期限已过，未登记开测",
-        started_on_or_before: "按时开测",
-        started_late: "晚于承诺开测",
-      }[item.timing],
-      due: workDate(item.promise.occurred_at, item.promise.original_timezone),
-      // The server's rule for a test-start promise: late only while no start is recorded.
-      late: item.timing === "past_due_no_start_record",
-      dateKind: "承诺",
-      party: "我 → 接收人未记录",
-      facts: [
-        ["承诺开测", originalTestStartTime(item.promise)],
-        [
-          "实际开测",
-          item.actual_start
-            ? originalTestStartTime(item.actual_start)
-            : "尚未登记",
-        ],
-        ["接收人", "尚未记录"],
-        [
-          "测试范围",
-          `样件 ${item.coverage.sample_count} · 测试项 ${item.coverage.item_count} · 配对 ${item.coverage.pair_count}`,
-        ],
-        [
-          "原测试",
-          `Build ${item.build.id} · 请求 ${item.request.id} · Run ${item.run.id}`,
-        ],
-        ["办理", "进入后选择上述轮次、请求与测试。"],
-      ],
-      target: { href: testStartWorkbenchHref(item) },
-    });
-  return sortWorkRows(rows);
 }
 function localDay(date: Date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;

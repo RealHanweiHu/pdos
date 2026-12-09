@@ -46,7 +46,6 @@ OPERATION_ROLES = {
     "verification.handoff.accept": frozenset({"quality"}),
     "verification.handoff.return": frozenset({"quality"}),
     "test.run.plan": frozenset({"quality"}),
-    "verification.schedule.promise": frozenset({"quality"}),
     "test.run.start": frozenset({"quality"}),
     "test.results.import": frozenset({"quality", "test"}),
     "test.result.compute": frozenset({"quality", "test"}),

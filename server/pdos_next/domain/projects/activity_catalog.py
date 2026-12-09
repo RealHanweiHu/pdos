@@ -443,7 +443,6 @@ SOURCES = (
         "test_run",
         (
             "test.run.plan",
-            "verification.schedule.promise",
             "test.run.start",
         ),
         "launch",
@@ -794,7 +793,6 @@ OPERATION_LABELS = MappingProxyType(
         "verification.handoff.accept": "品质接收样件",
         "verification.handoff.return": "退回样件",
         "test.run.plan": "安排了测试",
-        "verification.schedule.promise": "承诺了开测时间",
         "test.run.start": "开始测试",
         "test.results.import": "导入了测试数据",
         "test.result.compute": "计算了测试结果",

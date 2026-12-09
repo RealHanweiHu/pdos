@@ -219,8 +219,8 @@
         "test.result.compute:T0",
         "test.disposition.decide:T2"
       ],
-      "payload_schema": "payloads.schema.json",
-      "implementation": "implemented_local_slice"
+      "implementation": "retired_p269",
+      "note": "Retired by P269: a Run starts against its fixed planned window with test.run.start; no promise is recorded first. Saved promise facts, receipts and events stay as written."
     },
     {
       "operation": "test.run.start",

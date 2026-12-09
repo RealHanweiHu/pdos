@@ -1160,7 +1160,7 @@ function Builds() {
                 {c.completed.includes("PR-004")
                   ? "Lot A 与 Lot B 已分别交付；品质接收各自记录。"
                   : "Lot A 已交付，Lot B 保持等待。"}
-                接收、开测承诺、开测与处置是不同事实。
+                接收、开测与处置是不同事实。
               </p>
               <TextLink
                 onClick={() => c.open(items.find((i) => i.id === "QA-018")!)}

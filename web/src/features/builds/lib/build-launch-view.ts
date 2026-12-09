@@ -4,10 +4,10 @@ import type { ProfessionalAuthority } from "@/lib/verification-professional";
 import { exactHandoffRef, handoffEventSource, handoffReads, handoffRefKey, handoffStable, handoffTime, handoffZone, validHandoffRef } from "@/lib/build-handoff-view";
 
 export type LaunchApi = <T>(path: string, body?: unknown) => Promise<T>;
-export const launchOperations = ["test.run.plan", "verification.schedule.promise", "test.run.start"] as const;
+export const launchOperations = ["test.run.plan", "test.run.start"] as const;
 export type LaunchOperation = typeof launchOperations[number];
-export const launchNames: Record<LaunchOperation, string> = { "test.run.plan": "固定完整测试计划", "verification.schedule.promise": "品质承诺", "test.run.start": "实际开测" };
-export const launchCapabilityKeys: Record<LaunchOperation, string> = { "test.run.plan": "run_plan", "verification.schedule.promise": "schedule_promise", "test.run.start": "run_start" };
+export const launchNames: Record<LaunchOperation, string> = { "test.run.plan": "固定完整测试计划", "test.run.start": "实际开测" };
+export const launchCapabilityKeys: Record<LaunchOperation, string> = { "test.run.plan": "run_plan", "test.run.start": "run_start" };
 export const launchRecord = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
 export const launchCapability = (value: unknown, key: string): boolean => launchRecord(value) && value[key] === true;
 export function launchAuthority(value: unknown, operation: LaunchOperation): unknown { if (!launchRecord(value)) return undefined; const scoped = value[launchCapabilityKeys[operation]]; return launchRecord(scoped) && scoped.operation === operation ? scoped : value.operation === operation ? value : undefined; }
@@ -44,6 +44,7 @@ export function launchExactCoverage(pairs: unknown): LaunchPair[] {
 export type LaunchRow = Record<string, unknown> & { id: string; revision: number; source_status?: string; is_current?: boolean; capabilities?: Record<string, boolean>; authority?: Record<string, ProfessionalAuthority>; required_source_read_set: SourceRead[] };
 export type LaunchPlan = { window: { start: string; finish: string; original_timezone: string }; executor_id: string; equipment: DefinitionReference; calibration: DefinitionReference; environment: string; conditions: string; resource_fact_id: string; expected_resource_fact_revision: number };
 export type LaunchRequest = LaunchRow & { request_id: string; title: string; purpose: string; build: { id: string; revision: number }; accepted_coverage: LaunchPair[]; items: Record<string, unknown>[]; documents: Record<string, unknown>[]; request_snapshot: Record<string, unknown> };
+/** A start promise saved before P269 retired that step; shown as history only. */
 export type LaunchPromise = { id: string; at: LaunchEvent; recorded_at: string; sources: DefinitionReference[]; reason: string };
 export type LaunchRun = LaunchRow & { run_id: string; request_id: string; build: { id: string; revision: number }; status: string; execution_plan: LaunchPlan; plan_sha256: string; run_snapshot: Record<string, unknown>; promise: LaunchPromise | null };
 export type LaunchResourceFact = LaunchRow & { binding: Record<string, unknown>; current?: boolean; nature?: string; state?: string };
@@ -87,9 +88,7 @@ export function validLaunchPreview(value: unknown, command: LaunchCommand, now =
   if (!launchRecord(before) || !launchRecord(before.request) || !launchRecord(after.request) || !launchRecord(after.run) || before.request.request_id !== command.payload.request_id || before.request.revision !== command.payload.expected_request_revision || after.request.request_id !== command.payload.request_id || after.run.run_id !== command.payload.run_id) return false;
   if (command.operation === "test.run.plan") return before.run === null && after.run.revision === 1 && after.run.status === "planned" && after.occupancy_effect === "none" && launchRecord(after.run.run_snapshot) && launchSame(after.run.run_snapshot.coverage, command.payload.coverage) && launchSame(normalizedPayload(after.run.execution_plan), normalizedPayload(command.payload.execution_plan));
   if (!launchRecord(before.run) || before.run.run_id !== command.payload.run_id || before.run.revision !== command.payload.expected_run_revision || before.run.plan_sha256 !== command.payload.expected_plan_sha256 || after.run.plan_sha256 !== command.payload.expected_plan_sha256) return false;
-  return command.operation === "verification.schedule.promise"
-    ? launchRecord(after.proposed_promise) && after.proposed_promise.run_id === command.payload.run_id && launchSame(normalizedPayload(after.proposed_promise.at), normalizedPayload(command.payload.at)) && after.proposed_promise.reason === command.payload.reason && after.run.revision === command.payload.expected_run_revision && after.request.revision === Number(command.payload.expected_request_revision) + 1 && after.request.status === (before.request.status === "executing" ? "executing" : "scheduled") && after.occupancy_effect === "none"
-    : after.run.revision === Number(command.payload.expected_run_revision) + 1 && after.run.status === "running" && after.request.revision === Number(command.payload.expected_request_revision) + 1 && after.request.status === "executing" && after.occupancy_effect === "stage_formal_and_sample_use_in_caller_uow";
+  return after.run.revision === Number(command.payload.expected_run_revision) + 1 && after.run.status === "running" && after.request.revision === Number(command.payload.expected_request_revision) + 1 && after.request.status === "executing" && after.occupancy_effect === "stage_formal_and_sample_use_in_caller_uow";
 }
 export function launchError(failure: unknown, readOnly = false): { status?: number; message: string } {
   const value = launchRecord(failure) ? failure : {}, status = typeof value.status === "number" ? value.status : undefined;
@@ -97,8 +96,8 @@ export function launchError(failure: unknown, readOnly = false): { status?: numb
 }
 export type LaunchWork = { resourceFactId: string; planReason: string; references: DefinitionReference[] };
 export const blankLaunchWork = (): LaunchWork => ({ resourceFactId: "", planReason: "", references: [] });
-export type LaunchRunWork = { promiseReason: string; startReason: string; promiseEvent: LaunchEventDraft; startEvent: LaunchEventDraft; references: DefinitionReference[] };
-export const blankLaunchRunWork = (): LaunchRunWork => ({ promiseReason: "", startReason: "", promiseEvent: blankLaunchEvent(), startEvent: blankLaunchEvent(), references: [] });
+export type LaunchRunWork = { startReason: string; startEvent: LaunchEventDraft; references: DefinitionReference[] };
+export const blankLaunchRunWork = (): LaunchRunWork => ({ startReason: "", startEvent: blankLaunchEvent(), references: [] });
 export function launchRunDraftKey(buildId: string, requestId: string, runId: string): string { return JSON.stringify([buildId, requestId, runId]); }
 function validRunDraftKey(value: string): boolean { try { const ids = JSON.parse(value); return Array.isArray(ids) && ids.length === 3 && ids.every(id => typeof id === "string" && !!id) && JSON.stringify(ids) === value; } catch { return false; } }
 export type LocalLaunch = { selectedBuildId: string; selectedRequestId: string; selectedRequestVersionId: string; selectedRunId: string; selectedRunVersionId: string; drafts: Record<string, LaunchWork>; runDrafts: Record<string, LaunchRunWork>; pending: PendingLaunch | null };
@@ -138,15 +137,16 @@ export function restoreLaunch(value: unknown, productId: string, principalId: st
   if (!launchRecord(value) || !(value.schema_version === 1 || value.schema_version === 2) || value.product_id !== productId || value.principal_id !== principalId || !["selectedBuildId", "selectedRequestId", "selectedRequestVersionId", "selectedRunId", "selectedRunVersionId"].every(key => typeof value[key] === "string") || !launchRecord(value.drafts)) return null;
   if (Object.values(value.drafts).some(draft => !launchRecord(draft) || !["resourceFactId", "planReason"].every(key => typeof draft[key] === "string") || !launchRefs(draft.references))) return null;
   const drafts = Object.fromEntries(Object.entries(value.drafts).map(([id, draft]) => { const row = draft as Record<string, unknown>; return [id, { resourceFactId: row.resourceFactId as string, planReason: row.planReason as string, references: row.references as DefinitionReference[] }]; }));
-  const validRunWork = (draft: unknown): draft is LaunchRunWork => launchRecord(draft) && ["promiseReason", "startReason"].every(key => typeof draft[key] === "string") && validEvent(draft.promiseEvent) && validEvent(draft.startEvent) && launchRefs(draft.references);
+  // P269: drafts saved before the promise step was retired may still carry its fields; they are ignored.
+  const validRunWork = (draft: unknown): draft is LaunchRunWork => launchRecord(draft) && typeof draft.startReason === "string" && validEvent(draft.startEvent) && launchRefs(draft.references);
   let runDrafts: Record<string, LaunchRunWork> = {};
   if (value.schema_version === 2) {
     if (!launchRecord(value.runDrafts) || Object.entries(value.runDrafts).some(([key, draft]) => !validRunDraftKey(key) || !validRunWork(draft))) return null;
-    runDrafts = value.runDrafts as Record<string, LaunchRunWork>;
+    runDrafts = Object.fromEntries(Object.entries(value.runDrafts as Record<string, LaunchRunWork>).map(([key, old]) => [key, { startReason: old.startReason, startEvent: old.startEvent, references: old.references }]));
   } else if (value.selectedBuildId && value.selectedRequestId && value.selectedRunId) {
     const old = value.drafts[value.selectedRequestId as string];
     // The old screen sometimes inferred its Run; only an explicitly persisted identity is safe to migrate.
-    if (validRunWork(old)) runDrafts[launchRunDraftKey(String(value.selectedBuildId), String(value.selectedRequestId), String(value.selectedRunId))] = { promiseReason: old.promiseReason, startReason: old.startReason, promiseEvent: old.promiseEvent, startEvent: old.startEvent, references: old.references };
+    if (validRunWork(old)) runDrafts[launchRunDraftKey(String(value.selectedBuildId), String(value.selectedRequestId), String(value.selectedRunId))] = { startReason: old.startReason, startEvent: old.startEvent, references: old.references };
   }
   if (value.pending !== null) {
     const pending = value.pending;
@@ -161,5 +161,5 @@ export function restoreLaunch(value: unknown, productId: string, principalId: st
   }
   return { selectedBuildId: value.selectedBuildId as string, selectedRequestId: value.selectedRequestId as string, selectedRequestVersionId: value.selectedRequestVersionId as string, selectedRunId: value.selectedRunId as string, selectedRunVersionId: value.selectedRunVersionId as string, drafts, runDrafts, pending: value.pending as PendingLaunch | null };
 }
-export const launchReceiptTypes: Record<LaunchOperation, string> = { "test.run.plan": "test_run", "verification.schedule.promise": "verification_request", "test.run.start": "test_run" };
+export const launchReceiptTypes: Record<LaunchOperation, string> = { "test.run.plan": "test_run", "test.run.start": "test_run" };
 export function validLaunchReceipt(value: unknown, command: LaunchCommand): value is { id: string; subject_id: string; subject_type: string } { return launchRecord(value) && typeof value.id === "string" && !!value.id && typeof value.subject_id === "string" && !!value.subject_id && value.operation === command.operation && value.subject_type === launchReceiptTypes[command.operation]; }

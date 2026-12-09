@@ -20,9 +20,8 @@ from pdos_next.errors import DomainError
 KINDS = (
     "task",
     "own_task",
-    "own_promise",
-    "waiting_promise",
-    "promise_review",
+    # P269: own_promise / waiting_promise / promise_review are gone (no source since P253).
+    # Saved selections may still list them in excluded_kinds; that field takes any kind.
     "external_wait",
     "external_wait_transfer",
     "external_handoff",
