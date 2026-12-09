@@ -13,8 +13,11 @@ policy fact (non-negotiable 2).
 Eligible only when every fact holds; otherwise the candidate card stays as before:
 - the operation is in the closed list below (since D853 an acceptance carries no promise,
   so its reverse takes back everything it wrote);
-- the Run is the requester's own interactive conversation in the main scope: not an
-  automation, DingTalk, an answer to a follow-up action, or a shared discussion thread;
+- the Run is the requester's own interactive conversation in the main scope: not
+  DingTalk, an answer to a follow-up action, or a shared discussion thread; or, since P267
+  (D825), a Run of the requester's own rule, admitted on the version that is still active
+  (activating the rule was the one confirmation; the server's status-update template and
+  deterministic summaries are not such rules);
 - the requester is an active human;
 - no Run of this conversation has read outside content (research, MCP, DingTalk,
   extracted originals, another conversation's history), so content read in an earlier turn
@@ -40,6 +43,7 @@ from pdos_next.core.models import Principal, RequestKey
 from pdos_next.errors import DomainError
 
 OPERATIONS = frozenset({"scope_note.save", "work.task.accept", "work.task.start"})
+RULE_TRIGGERS = frozenset({"automation_manual", "automation_service"})
 LIMIT = 5
 ADOPTED = "adopted"
 OUTSIDE_PREFIXES = ("research.", "mcp.", "dingtalk.")
@@ -105,6 +109,44 @@ def adopted_count(session, run):
     )
 
 
+def _rule_still_active(session, run):
+    """P267 (D825): the Run's own rule is still active on the version that admitted it."""
+    from pdos_next.domain.automations.models import AutomationRuleCurrent
+    from pdos_next.domain.automations.runtime import binding
+
+    try:
+        bound = binding(session, run)
+    except DomainError:
+        return False
+    if bound is None:
+        return False
+    admission, spec = bound
+    if spec.personal_summary is not None or spec.template is not None:
+        return False
+    current = session.scalar(
+        select(AutomationRuleCurrent).where(
+            AutomationRuleCurrent.tenant_id == run.tenant_id,
+            AutomationRuleCurrent.rule_id == admission.rule_id,
+        )
+    )
+    return (
+        current is not None
+        and current.state == "active"
+        and current.owner_id == run.requester_id
+        and current.published_version_id == admission.published_version_id
+    )
+
+
+def _rule_run(session, scope):
+    run = session.get(AgentRun, scope.run_id)
+    return run is not None and run.trigger in RULE_TRIGGERS
+
+
+def undo_hint(operation, *, rule=False):
+    hint = UNDO_HINTS.get(operation)
+    return hint.replace("按你的指示", "按你的规则") if hint and rule else hint
+
+
 def eligible(owner, session, scope, spec, intent_key, command=None):
     """True when this generic candidate may be adopted at once. Fails closed."""
     if (
@@ -117,9 +159,10 @@ def eligible(owner, session, scope, spec, intent_key, command=None):
         return False
     run = session.get(AgentRun, scope.run_id)
     versions = (run.versions or {}) if run is not None else {}
+    rule = run is not None and run.trigger in RULE_TRIGGERS
     if (
         run is None
-        or run.trigger != "conversation"
+        or (run.trigger != "conversation" and not rule)
         or versions.get("dingtalk")
         or versions.get("work_followup_action") is not None
         or run.reverted_at
@@ -128,6 +171,8 @@ def eligible(owner, session, scope, spec, intent_key, command=None):
         return False
     person = session.get(Principal, run.requester_id)
     if person is None or person.kind != "human" or not getattr(person, "active", True):
+        return False
+    if rule and not _rule_still_active(session, run):
         return False
     from pdos_next.core.service import Context
 
@@ -174,7 +219,7 @@ def _record_adoption(session, scope, candidate, command, receipt):
             + 1,
             body={
                 "type": "domain_candidate_adopted",
-                "by": "instruction",
+                "by": "rule" if _rule_run(session, scope) else "instruction",
                 "candidate_event_id": candidate.get("event_id"),
                 "operation": command.operation,
                 "idempotency_key": command.idempotency_key,
@@ -194,9 +239,12 @@ def adopt(owner, scope, candidate):
     ctx = Context(
         scope.tenant_id, scope.requester_id, scope.requester_id, category_id=scope.category_id
     )
+    rule = []
+
     def adopt_and_record(s):
         receipt = execute(s, ctx, command)
         _record_adoption(s, scope, candidate, command, receipt)
+        rule[:] = [_rule_run(s, scope)]
         return receipt
 
     try:
@@ -216,5 +264,5 @@ def adopt(owner, scope, candidate):
             "subject_id": receipt.get("subject_id"),
             "subject_revision": receipt.get("subject_revision"),
         },
-        "undo": UNDO_HINTS.get(command.operation),
+        "undo": undo_hint(command.operation, rule=bool(rule and rule[0])),
     }

@@ -77,8 +77,8 @@ def preload(store, scope, fallback=()):
     return tuple(ref.key for ref in value[1].skill_keys) if value else tuple(fallback)
 
 
-def guard_tool(store, scope, name=None, *, writing=False, preparing=False):
-    from pdos_next.core.command_handlers import T0_OPERATIONS
+def guard_tool(store, scope, name=None, *, writing=False, preparing=False, tier=None):
+    from pdos_next.core.command_handlers import T0_OPERATIONS, T2_OPERATIONS
 
     value = scope_binding(store, scope)
     if value is not None and value[1].personal_summary is not None:
@@ -99,6 +99,18 @@ def guard_tool(store, scope, name=None, *, writing=False, preparing=False):
     # P241: allow automation rules to execute reversible T0 draft/compute writes (DC-11 §8).
     if value is not None and writing and not preparing and name in T0_OPERATIONS:
         return
+    # P252 item 6 / P267 (D825): a rule prepares any T1 command as a candidate for its owner
+    # (a closed few are then handled at once, `instructed_direct`); T2 stays on the page.
+    if (
+        value is not None
+        and writing
+        and preparing
+        and tier == "T1"
+        and getattr(value[1], "template", None) is None
+        and name is not None
+        and name not in T2_OPERATIONS
+    ):
+        return
     if value is not None and (
         writing
         or name
@@ -114,7 +126,8 @@ def guard_tool(store, scope, name=None, *, writing=False, preparing=False):
     ):
         raise DomainError(
             "FORBIDDEN_SCOPE",
-            "此规则仅允许本地读取和可撤回 T0 草稿；联网、MCP 与 T1/T2 写入未开放。",
+            "规则可以读取本地资料、办理可撤回的写入、为你准备待确认的操作；"
+            "联网、MCP 和须具名签核的操作不开放。",
             403,
         )
 

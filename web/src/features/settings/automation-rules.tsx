@@ -216,7 +216,7 @@ function ScopedAutomationRules({ api, principalId, categoryId, onOpenRun }: Prop
         <Button size="sm" variant="ghost" disabled={busy} onClick={() => void perform(async stamp => { setReading(null); setDetail(null); await read(stamp); })}><ArrowClockwise aria-hidden="true"/>刷新规则</Button>
       </div>
     </header>
-    <details className="text-xs text-muted-foreground"><summary className="cursor-pointer hover:text-foreground">规则与边界说明</summary><p className="mt-1.5">支持本人手动、定时、领域事件和相对里程碑。自动规则经本人一次确认后由服务身份按授权执行，不冒用真人会话；模型调用按预算与权限核对。</p></details>
+    <details className="text-xs text-muted-foreground"><summary className="cursor-pointer hover:text-foreground">规则与边界说明</summary><p className="mt-1.5">支持本人手动、定时、领域事件和相对里程碑。启用规则时你确认一次，之后由小Pai 按这次确认执行，不冒用你的登录；模型调用按你的预算与权限核对。规则可以直接办理少数能一步撤回的事（存团队备忘、承接或开工分给你的任务），其他要改动的事放进你的“要我决定”等你确认；须具名签核的事和对外发送不会做。暂停或改了规则后，之前已开始的运行不再直接写入。</p></details>
     {error && <p role="alert" className="break-words text-sm text-destructive">{error}</p>}{notice && <p role="status" className="break-all text-sm">{notice}</p>}
     {busy && <p role="status" className="text-sm text-muted-foreground">正在读取规则…</p>}
     {!reading && !busy && <p className="text-sm text-muted-foreground">规则列表尚未取得，请刷新重试。</p>}

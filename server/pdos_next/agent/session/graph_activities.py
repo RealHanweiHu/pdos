@@ -127,9 +127,18 @@ class GraphRunActivities:
 
                 _, rule_spec = binding(session, row)
                 summary = selected(rule_spec)
+                # P267 (D825): a person's own rule writes on the conversation's tiers; the
+                # server's status-update template stays the one draft it prepares (P65).
+                boundary = (
+                    "\n本规则只读取资料并返回结果，禁止联网、MCP 和业务写入。"
+                    if getattr(rule_spec, "template", None)
+                    else "\n本规则可以读取本地资料；可撤回的写入照常调用工具办理，"
+                    "其他写入会成为规则负责人待确认的候选。不要联网或使用 MCP，"
+                    "不要准备须具名签核的操作。"
+                )
                 goal += (
                     f"\n\n用途：{rule_spec.purpose}\n停止条件：{rule_spec.stop_condition}"
-                    "\n本规则只读取资料并返回结果，禁止联网、MCP 和业务写入。"
+                    + boundary
                 )
         kind = PERSONAL_SUMMARY if summary else KERNEL
         if reference["kind"] not in {kind, "any"}:

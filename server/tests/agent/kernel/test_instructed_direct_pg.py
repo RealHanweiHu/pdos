@@ -4,9 +4,10 @@ A team memo, or accepting a task assigned to the requester, asked for in their o
 conversation is saved at once through the page's own command path (one receipt, candidate
 reads back as adopted, no card), and the requester can take it back alone with the chat's
 “撤回这一项” (memo withdraw; task step_back). Any missing fact keeps the ordinary candidate
-card: outside content read in any Run of the conversation (D885) or the per-Run limit (on PostgreSQL); an automation,
-DingTalk or follow-up-action Run, or a T2 / unlisted operation (Run facts the database will
-not let a test rewrite, checked on ``eligible`` directly).
+card: outside content read in any Run of the conversation (D885) or the per-Run limit (on
+PostgreSQL); a rule Run without an active admission (P267); a DingTalk or follow-up-action
+Run, or a T2 / unlisted operation (Run facts the database will not let a test rewrite,
+checked on ``eligible`` directly).
 """
 
 from types import SimpleNamespace
@@ -22,7 +23,7 @@ from sqlalchemy.orm import Session
 from pdos_next.agent.domain_bindings import instructed_direct
 from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 from pdos_next.agent.kernel.bindings import execution_key
-from pdos_next.agent.session.models import AgentRun, AgentToolCall
+from pdos_next.agent.session.models import AgentEvent, AgentRun, AgentToolCall
 from pdos_next.core.safety import verify_test_target
 from pdos_next.domain.knowledge.scope_notes.models import ScopeNoteVersion
 from pdos_next.domain.projects.work.constants import ACCEPT, ASSIGN, START
@@ -78,6 +79,37 @@ def test_team_memo_asked_for_in_conversation_is_saved_and_can_be_withdrawn(setup
 def test_team_memo_in_a_page_run_keeps_the_card(setup):
     verify_test_target(setup.admin)
     _, kept = scope_note_candidate(setup, trigger="page")
+    assert kept["state"] == "candidate" and kept["requires_human"] is True
+
+
+def test_team_memo_from_the_owners_active_rule_is_saved_and_marked_by_rule(setup, monkeypatch):
+    """P267 (D825): activating the rule was the one confirmation; the write is the owner's own.
+
+    Whether the rule is still active on the admitting version is checked on a real rule in
+    ``tests/automations/pg/test_rule_writes_pg.py``; here it is held true.
+    """
+    verify_test_target(setup.admin)
+    monkeypatch.setattr(instructed_direct, "_rule_still_active", lambda session, run: True)
+    f, done = scope_note_candidate(setup, trigger="automation_manual")
+    assert done["state"] == "adopted" and done["requires_human"] is False
+    receipt = done["receipt"]
+    with Session(setup.admin) as s:
+        version = s.scalar(
+            select(ScopeNoteVersion).where(ScopeNoteVersion.receipt_id == UUID(receipt["id"]))
+        )
+        assert version.run_id == f.scope.run_id
+        adopted = s.scalars(
+            select(AgentEvent).where(
+                AgentEvent.run_id == f.scope.run_id,
+                AgentEvent.body["type"].astext == "domain_candidate_adopted",
+            )
+        ).all()
+    assert [event.body["by"] for event in adopted] == ["rule"]
+
+
+def test_team_memo_from_a_rule_run_without_an_active_admission_keeps_the_card(setup):
+    verify_test_target(setup.admin)
+    _, kept = scope_note_candidate(setup, trigger="automation_manual")
     assert kept["state"] == "candidate" and kept["requires_human"] is True
 
 
@@ -232,6 +264,8 @@ class _Runs:
 def test_run_facts_outside_the_requesters_own_conversation_keep_the_card(facts):
     run = SimpleNamespace(**{
         "trigger": "conversation", "versions": {}, "reverted_at": None, "state": "running",
+        # A rule Run gets past the trigger since P267; with no active person it keeps the card.
+        "requester_id": uuid4(),
         **facts,
     })
     spec = SimpleNamespace(name="scope_note.save", tier="T1", prepare_only=False)
