@@ -3680,6 +3680,11 @@ P206 将主循环固定在标准档，日常问答和跨资料分析因而争用
 - 不改变：G0 与阶段决定仍是具名人类的核心 T2（AI 永不执行）；产品与制造基线发布、放行、ECN、客户样品外发与客户承认等核心 T2 不变；版本冲突与时间真值规则不变；门禁计算口径（v1.1 §03.7“准备度是一组规则而不是 AI 分数”）不变，只改变它对决定人的约束方式；P250 第 5 项的 G0 第二评审人租户开关照常。
 - 影响：`server/pdos_next/domain/categories/preproject/{service.py,views.py,api.py}`、`web/src/features/categories/preproject/proposal-document.tsx`；`server/pdos_next/domain/projects/{governance/{service.py,rules.py,follow_ups.py},work/{rules.py,service.py,changes.py},npi/waivers.py,fulfillment/}` 及对应前端；`server/pdos_next/core/command_handlers.py`（`work.baseline.approve` 降档）；涉及触发器的部分随 P250 第三期一并迁出。
 - 判据：隔离 PG 用例覆盖 G0 预填处置整批确认、评审人当场定价、私有草稿问题直接增改；阶段带条件通过生成跟进项、依据变化后按当前依据重新固定、计划阶段决定同时批准基线；负责人直接改已承接任务并通知、异议进入“要我决定”、内部逾期不阻塞门禁、接收人不可办理时负责人代验收；浏览器走一遍“立项 → 首个阶段带条件通过”。实施与证据见[清单 W15](../../tasks/ai-native-integrated-todo.md#w15-pm-relief)。
+- **实施记录（D819，2026-12-08）**：决定第 1–3 项。
+  1. **处置预填**：立项书读取的 `maturity.required_dispositions` 每项带 `suggested`（种类“项目任务”；负责人取问题自己的负责人，规格项没有负责人时由页面填当时选的项目负责人；期限取问题自己的期限，已过期或没有时取今天起 14 天）。原定“下一阶段计划结束日”在 G0 时还不存在（计划在建项目之后才有），所以改用固定两周，评审人可改。页面把遗留项收进一行“立项遗留 N 项，已按默认预填……”，展开才逐项改，确认决定即整批登记。决定命令仍要逐项写明负责人、期限和处置（T2 留痕不变）；`suggested` 只在读取视图里，不进预览快照，因为 G0 决定的确认不过期、要按快照摘要核对，带日期的预填会让跨天确认失效。
+  2. **当场定价**：提交副本里有两个以上不同目标价时，`maturity.target_price_choices` 列出各项；批准时须带 `selected_target_price_item_id` 选定其一（没选拒绝 `target_price_conflicted`，没有冲突却选了拒绝 `target_price_not_conflicted`），选定项记入决定的 `creation.target_price_item_id`，不加列、不加迁移。型号目标价与项目商业目标（`tracking.g0_goals`）只读选定项；品类矩阵本来按金额匹配，不用改。
+  3. **问题直接增改**：立项书负责人本人（非小Pai 运行）在草稿或退回状态下，用普通条目修改直接新增问题（须为待答）或原地改问题、负责人、期限，同一条目加一个版本，不再另建取代条目；其他可写成员与小Pai 照旧走一次确认。专用命令 `proposal.question.create`（含 `supersedes_item_id`）保留。
+  证据见[清单 W15](../../tasks/ai-native-integrated-todo.md#w15-pm-relief)。
 
 <a id="p252"></a>
 

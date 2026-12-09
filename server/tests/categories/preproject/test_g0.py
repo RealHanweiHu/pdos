@@ -653,35 +653,12 @@ def test_participant_selector_excludes_owner_without_manager_capability(work):
     assert refused.json()["detail"]["reason"] == "assignee_not_audience", refused.text
 
 
-def test_question_creation_and_reassignment_require_confirmation(work):
+def test_dedicated_question_command_still_replaces_a_question(work):
+    """P251 / D819: the owner may now also edit in place (test_g0_relief_pg); the dedicated
+    command with ``supersedes_item_id`` keeps working as before."""
     proposal_id, _ = create(work)
     row = read(work, proposal_id).json()
     question = next(i for i in row["items"] if i["kind"] == "question")
-    direct = request(
-        work,
-        "proposal.item.patch",
-        {
-            "proposal_id": proposal_id,
-            "ops": [{"kind": "question", "content": question["content"]}],
-        },
-    )
-    response = post(work, direct)
-    assert response.status_code == 409, response.text
-    assert response.json()["detail"]["reason"] == "question_confirmation_required"
-    # Editing an assignment cannot borrow the T0 item edit path.
-    changed = deepcopy(question["content"])
-    changed["due_date"] = "2026-10-30"
-    direct["payload"]["ops"] = [
-        {
-            "kind": "question",
-            "item_id": question["item_id"],
-            "base_version": question["version"],
-            "content": changed,
-        }
-    ]
-    response = post(work, direct)
-    assert response.status_code == 409, response.text
-    assert response.json()["detail"]["reason"] == "question_assignment_requires_confirmation"
     replacement = request(
         work,
         "proposal.question.create",

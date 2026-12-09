@@ -347,6 +347,8 @@ class G0Decide(StrictModel):
     outcome: Literal["approved", "returned", "rejected"]
     rationale: str = Field(min_length=1)
     selected_option_item_id: UUID | None = None
+    # P251 / D819: with conflicting target prices the reviewer picks one item's price.
+    selected_target_price_item_id: UUID | None = None
     dispositions: list[Disposition] = Field(default_factory=list)
     project: ProjectInput | None = None
     new_identity: IdentityInput | None = None
@@ -358,6 +360,8 @@ class G0Decide(StrictModel):
         value = handler(self)
         if not self.force_full_npi_path:
             value.pop("force_full_npi_path", None)
+        if self.selected_target_price_item_id is None:
+            value.pop("selected_target_price_item_id", None)
         return value
 
 

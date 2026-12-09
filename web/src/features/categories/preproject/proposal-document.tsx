@@ -12,6 +12,7 @@ import { ProposalViews } from "@/features/categories/preproject/proposal-views";
 import type { MaterialContext } from "@/features/categories/category-material-editor";
 import { ScopeNotesSection } from "@/features/scope-notes/scope-notes-section";
 import { ProposalItemTable, type NewQuestion } from "./proposal-item-table";
+import { DispositionBatch, TargetPricePicker, type TargetPriceChoice } from "./g0-disposition-batch";
 import { proposalDraftPatches } from "@/lib/proposal-spec-editor";
 import type { ProposalPatch, ProposalRowDraft, ProposalDrafts } from "@/lib/proposal-spec-editor";
 import styles from "./proposal-document.module.css";
@@ -33,13 +34,13 @@ const ProposalSpecEditor = dynamic(() => import("./proposal-spec-editor").then(m
 
 type Item = { item_id: string; version: number; kind: string; content: Record<string, unknown>; source_refs: unknown[]; origin: string };
 type Person = { id: string; name: string; reviewer_eligible: boolean; solo_self_review?: boolean; can_write: boolean; can_read_proposal?: boolean };
-type Disposition = { subject_type: string; subject_id: string; title: string };
+type Disposition = { subject_type: string; subject_id: string; title: string; suggested?: { kind: string; owner_id: string | null; due_date: string } };
 type Proposal = {
   id: string; title: string; brief: string; owner_id: string; revision: number; status: string;
   visibility: string; private_source_count: number; items: Item[];
   document_identity: ProposalViewDocument;
   display_document: { title: string; brief: string; items: Item[]; entry_kind: "customer_request" | "new_product" | "derivative"; target_kind: "new_product" | "new_variant"; baseline_product_id?: string | null; baseline_definition_revision?: number | null };
-  maturity: { missing_submission_inputs?: string[]; spec_count: number; option_count: number; required_dispositions: Disposition[]; freeze_blockers: Item[] };
+  maturity: { missing_submission_inputs?: string[]; spec_count: number; option_count: number; required_dispositions: Disposition[]; target_price_choices?: TargetPriceChoice[]; freeze_blockers: Item[] };
   submission: { id: string; reviewer_id: string; missing_inputs_reason?: string | null; no_alternative_reason?: string | null; frozen_document: { items: Item[] } | null } | null;
   decision: G0Decision | null;
 };
@@ -150,6 +151,7 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
   const [identityName, setIdentityName] = useState("");
   const [variantKind, setVariantKind] = useState("configuration");
   const [dispositions, setDispositions] = useState<Record<string, Assignment>>({});
+  const [targetPrice, setTargetPrice] = useState("");
   const reviewTrigger = useRef<HTMLButtonElement>(null);
   const loadDocument = useCallback((settle?: () => void) => {
     if (!live.current) return;
@@ -309,11 +311,12 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
           project: { name: projectName.trim() || proposal.display_document.title, owner_id: projectOwner || proposal.owner_id },
           new_identity: { name: identityName.trim() || proposal.display_document.title, ...(variantTarget ? { variant_kind: variantKind } : {}) },
           ...(forceFullPath ? { force_full_npi_path: true } : {}),
+          ...(targetPrice ? { selected_target_price_item_id: targetPrice } : {}),
           dispositions: proposal.maturity.required_dispositions.map(item => ({
             subject_type: item.subject_type,
             subject_id: item.subject_id,
             note: item.title,
-            ...dispositions[item.subject_id],
+            ...assignment(item),
           })),
         },
       };
@@ -385,6 +388,14 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
     onContextChange?.(proposal && documentReady ? { kind: "proposal", id: proposalId, title: proposal.display_document.title, version: proposal.revision, draft: { unsaved_items: drafts, document: proposal.display_document } } : undefined);
   }, [proposal, documentReady, drafts, proposalId, onContextChange]);
   const owner = proposal?.owner_id === me;
+  /* P251 / D819: each G0 disposition starts from the server's prefill; the project owner fills
+     those without an owner of their own, and the reviewer changes only what needs changing. */
+  const assignment = (item: Disposition): Assignment => dispositions[item.subject_id] ?? {
+    kind: item.suggested?.kind ?? "task",
+    owner_id: item.suggested?.owner_id ?? (projectOwner || proposal?.owner_id || ""),
+    due_date: item.suggested?.due_date ?? "",
+  };
+  const targetChoices = proposal?.maturity.target_price_choices ?? [];
   const ownerCanSelfApprove = Boolean(owner && people.some(person => person.id === me && person.reviewer_eligible));
   const editable = documentReady && !patchRequest && people.some(person => person.id === me && person.can_write) && ["draft", "returned"].includes(proposal?.status ?? "");
   const deciding = proposal?.status === "in_review" && proposal.submission?.reviewer_id === me;
@@ -569,7 +580,7 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
         })}
         {documentTab === "narrative" && <ProposalSpecEditor items={docItems.filter(item => item.kind === "spec")} categoryId={categoryId} editable={editable} drafts={drafts} onDraft={onDraft} busy={busy || !!prepared || !!patchRequest} mutate={mutate}/>}
         {documentTab === "narrative" && <div className={styles.pair} data-compact={!options.length && !questionCount && !newQuestions.length ? true : undefined}>
-        {(["option", "question"] as const).map(kind => <ProposalItemTable key={kind} newQuestions={newQuestions} onNewQuestions={setNewQuestions} onCreateQuestion={row => { creatingQuestion.current = row.key; void preview("proposal.question.create", { proposal_id: proposalId, expected_revision: proposal.revision, question: row.question.trim(), owner_id: row.owner_id, due_date: row.due_date, related_item_ids: [], status: "open", answer: null }); }} onAssignQuestion={(item, content) => { creatingQuestion.current = ""; void preview("proposal.question.create", { proposal_id: proposalId, expected_revision: proposal.revision, question: content.question, owner_id: content.owner_id, due_date: content.due_date, related_item_ids: content.related_item_ids ?? [], supersedes_item_id: item.item_id, status: "open", answer: null }); }} kind={kind} items={docItems.filter(item => item.kind === kind)} people={people} editable={editable} drafts={drafts} onDraft={onDraft} busy={busy || !!prepared || !!patchRequest} mutate={mutate}/>)}
+        {(["option", "question"] as const).map(kind => <ProposalItemTable key={kind} newQuestions={newQuestions} onNewQuestions={setNewQuestions} directQuestions={owner} onCreateQuestion={row => { if (owner) { void mutate([{ op: "upsert", kind: "question", content: { question: row.question.trim(), owner_id: row.owner_id, due_date: row.due_date, related_item_ids: [], status: "open", answer: null }, source_refs: [] }]).then(saved => { if (saved && live.current) setNewQuestions(rows => rows.filter(next => next.key !== row.key)); }); return; } creatingQuestion.current = row.key; void preview("proposal.question.create", { proposal_id: proposalId, expected_revision: proposal.revision, question: row.question.trim(), owner_id: row.owner_id, due_date: row.due_date, related_item_ids: [], status: "open", answer: null }); }} onAssignQuestion={(item, content) => { if (owner) { void mutate([{ op: "upsert", item_id: item.item_id, base_version: item.version, kind: "question", content, source_refs: item.source_refs }]); return; } creatingQuestion.current = ""; void preview("proposal.question.create", { proposal_id: proposalId, expected_revision: proposal.revision, question: content.question, owner_id: content.owner_id, due_date: content.due_date, related_item_ids: content.related_item_ids ?? [], supersedes_item_id: item.item_id, status: "open", answer: null }); }} kind={kind} items={docItems.filter(item => item.kind === kind)} people={people} editable={editable} drafts={drafts} onDraft={onDraft} busy={busy || !!prepared || !!patchRequest} mutate={mutate}/>)}
         </div>}
         {documentTab === "narrative" && <section className={styles.notes}><ScopeNotesSection categoryId={categoryId} anchor={{ kind: "proposal", id: proposalId }}/></section>}
         {documentTab === "benchmark" && <div className={styles.segmented} role="group" aria-label="对标口径">{([["spec-benchmark", "规格"], ["feature-config", "功能"]] as const).map(([view, label]) => <button type="button" key={view} aria-pressed={selectedView === view} onClick={() => changeView(view)}>{label}</button>)}</div>}
@@ -643,11 +654,12 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
             <input type="checkbox" checked={forceFullPath} onChange={event => setForceFullPath(event.target.checked)} />
             如符合轻量路径条件，仍采用完整路径
           </label>
-          {proposal.maturity.required_dispositions.map(item => {
-            const value = dispositions[item.subject_id] ?? { kind: "task", owner_id: "", due_date: "" };
+          <TargetPricePicker choices={targetChoices} value={targetPrice} onChange={setTargetPrice} />
+          <DispositionBatch items={proposal.maturity.required_dispositions}>{item => {
+            const value = assignment(item);
             const change = (key: string, next: string) => setDispositions(previous => ({ ...previous, [item.subject_id]: { ...value, [key]: next } }));
             return <fieldset key={item.subject_id} className="space-y-2 rounded-md border p-3"><legend className="text-sm">{item.title}</legend><label className="block text-sm">处置<select value={value.kind} onChange={event => change("kind", event.target.value)}><option value="task">项目任务</option><option value="risk">项目风险</option></select></label><label className="block text-sm">负责人<select required value={value.owner_id} onChange={event => change("owner_id", event.target.value)}><option value="">选择品类成员</option>{people.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}</select></label><label className="block text-sm">期限<input required type="date" value={value.due_date} onChange={event => change("due_date", event.target.value)} /></label></fieldset>;
-          })}
+          }}</DispositionBatch>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <div className="flex flex-wrap items-center gap-2">
             <Button disabled={busy || !hasWorthIt}>{busy ? "正在通过并建项目…" : "通过并立项"}</Button>
@@ -682,8 +694,9 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
             expected_revision: proposal.revision, outcome, rationale, selected_option_item_id: selectedOption || null,
             ...(outcome === "approved" ? { project: { name: projectName, owner_id: projectOwner }, new_identity: { name: identityName, ...(variantTarget ? { variant_kind: variantKind } : {}) } } : {}),
             ...(outcome === "approved" && forceFullPath ? { force_full_npi_path: true } : {}),
+            ...(outcome === "approved" && targetPrice ? { selected_target_price_item_id: targetPrice } : {}),
             dispositions: outcome === "approved" ? proposal.maturity.required_dispositions.map(item => ({
-              subject_type: item.subject_type, subject_id: item.subject_id, note: item.title, ...dispositions[item.subject_id],
+              subject_type: item.subject_type, subject_id: item.subject_id, note: item.title, ...assignment(item),
             })) : [] });
         }}>
           <h2 className="font-semibold">立项评审决定</h2><label className="block text-sm">决定<select value={outcome} onChange={event => setOutcome(event.target.value)}><option value="approved">批准立项</option><option value="returned">退回完善</option><option value="rejected">不立项</option></select></label>
@@ -697,11 +710,12 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
             {variantTarget && <label className="block text-sm">变体类别<select value={variantKind} onChange={event => setVariantKind(event.target.value)}><option value="customer">客户变体</option><option value="region">地区变体</option><option value="configuration">配置变体</option></select></label>}
             {options.length > 0 && <label className="block text-sm">选定方案<select required value={selectedOption} onChange={event => setSelectedOption(event.target.value)}><option value="">选择方案</option>{options.map(item => <option key={item.item_id} value={item.item_id}>{String(item.content.name)}</option>)}</select></label>}
             <label className="block text-sm">项目名称<input required value={projectName} onChange={event => setProjectName(event.target.value)} /></label><label className="block text-sm">项目负责人<select required value={projectOwner} onChange={event => setProjectOwner(event.target.value)}>{people.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}</select></label>
-            {proposal.maturity.required_dispositions.map(item => {
-              const value = dispositions[item.subject_id] ?? { kind: "task", owner_id: "", due_date: "" };
+            <TargetPricePicker choices={targetChoices} value={targetPrice} onChange={setTargetPrice} />
+            <DispositionBatch items={proposal.maturity.required_dispositions}>{item => {
+              const value = assignment(item);
               const change = (key: string, next: string) => setDispositions(previous => ({ ...previous, [item.subject_id]: { ...value, [key]: next } }));
               return <fieldset key={item.subject_id} className="space-y-2 rounded-md border p-3"><legend className="text-sm">{item.title}</legend><label className="block text-sm">处置<select value={value.kind} onChange={event => change("kind", event.target.value)}><option value="task">项目任务</option><option value="risk">项目风险</option></select></label><label className="block text-sm">负责人<select required value={value.owner_id} onChange={event => change("owner_id", event.target.value)}><option value="">选择品类成员</option>{people.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}</select></label><label className="block text-sm">期限<input required type="date" value={value.due_date} onChange={event => change("due_date", event.target.value)} /></label></fieldset>;
-            })}
+            }}</DispositionBatch>
           </>}
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <Button disabled={busy || !!prepared}>核对评审决定</Button>

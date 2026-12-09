@@ -487,8 +487,9 @@ def record(s, ctx, product_id, project_id, data):
     return {"id": entry.id}
 
 
-def commercial_goals(document):
-    """A conflicting or unknown field is never silently selected as the target."""
+def commercial_goals(document, target_price_item_id=None):
+    """A conflicting or unknown field is never silently selected as the target; a target
+    price the G0 reviewer picked (P251 / D819) is the only one read for that field."""
     found = {}
     for item in document.get("items", []):
         content = item["content"]
@@ -496,6 +497,12 @@ def commercial_goals(document):
             found.setdefault("launch_window", set()).add(content.get("text"))
         if item["kind"] == "commercial_target":
             for field in ("target_price", "net_price", "cost", "tooling", "volume"):
+                if (
+                    field == "target_price"
+                    and target_price_item_id
+                    and item.get("item_id") != target_price_item_id
+                ):
+                    continue
                 value = content.get(field) or {}
                 if value.get("amount") is not None:
                     found.setdefault(field, set()).add(
@@ -557,7 +564,9 @@ def g0_goals(s, ctx, decision_id):
         if error.code not in {"NOT_FOUND", "FORBIDDEN_SCOPE", "SOURCE_UNAVAILABLE", "SOURCE_STALE"}:
             raise
         return None
-    return commercial_goals({"items": values})
+    return commercial_goals(
+        {"items": values}, (decision.creation or {}).get("target_price_item_id")
+    )
 
 
 COVERAGE = {"materials_only": "仅物料", "materials_and_process": "物料与工艺"}

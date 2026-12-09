@@ -28,10 +28,12 @@ type Props = ProposalDrafts & {
   mutate: (ops: ProposalPatch[]) => Promise<boolean>;
   kind: "option" | "question";
   onAssignQuestion?: (item: ProposalEditableItem, content: Record<string, unknown>) => void;
-  /** Unsaved new question rows; each one is created through its own confirmation. */
+  /** Unsaved new question rows; each is saved directly by the owner, or through one confirmation. */
   newQuestions?: NewQuestion[];
   onNewQuestions?: (rows: NewQuestion[]) => void;
   onCreateQuestion?: (row: NewQuestion) => void;
+  /** P251 / D819: the proposal owner saves new and reassigned questions directly. */
+  directQuestions?: boolean;
 };
 
 const optionKinds: Record<string, string> = { new: "新方案", status_quo: "保持现状", do_nothing: "不开展" };
@@ -160,7 +162,7 @@ function OptionComparison({ items, editable, busy, mutate, drafts = {}, onDraft 
   );
 }
 
-function QuestionRow({ item: currentItem, index, people, editable, busy, mutate, drafts = {}, onDraft, onAssignQuestion, onRemoved }: Omit<Props, "items" | "kind"> & { item: ProposalEditableItem; index: number; onRemoved: () => void }) {
+function QuestionRow({ item: currentItem, index, people, editable, busy, mutate, drafts = {}, onDraft, onAssignQuestion, onRemoved, directQuestions }: Omit<Props, "items" | "kind"> & { item: ProposalEditableItem; index: number; onRemoved: () => void }) {
   const entry = drafts[currentItem.item_id];
   const item = entry?.item ?? currentItem;
   const content: Record<string, unknown> = { ...item.content, ...entry?.values };
@@ -206,11 +208,11 @@ function QuestionRow({ item: currentItem, index, people, editable, busy, mutate,
         )}
         </div>
         {ownerUnreadable && <small id={`question-owner-note-${currentItem.item_id}`} className={styles.cellNote}>该负责人不能读此立项书，改派前先共享立项书或另选负责人。</small>}
-        {(stale || reassigning || item.origin === "ai_draft") && <small className={styles.cellNote}>{stale ? "版本已更新，草稿已保留；撤销后重新编辑。" : reassigning ? "问题、负责人或期限有变化，需核对一次责任安排。" : "AI 起草"}</small>}
+        {(stale || reassigning || item.origin === "ai_draft") && <small className={styles.cellNote}>{stale ? "版本已更新，草稿已保留；撤销后重新编辑。" : reassigning ? (directQuestions ? "问题、负责人或期限有变化，保存后生效。" : "问题、负责人或期限有变化，需核对一次责任安排。") : "AI 起草"}</small>}
       </div>
         <div className={styles.rowTools}>
           {reassigning && (
-            <Button size="icon" variant="ghost" disabled={busy || stale || !String(content.question ?? "").trim() || !String(content.due_date ?? "")} aria-label={`核对改派：${label}`} title="核对新的责任安排" onClick={() => onAssignQuestion?.(item, content)}>
+            <Button size="icon" variant="ghost" disabled={busy || stale || !String(content.question ?? "").trim() || !String(content.due_date ?? "")} aria-label={directQuestions ? `保存改派：${label}` : `核对改派：${label}`} title={directQuestions ? "保存新的责任安排" : "核对新的责任安排"} onClick={() => onAssignQuestion?.(item, content)}>
               <Check size={14} />
             </Button>
           )}
@@ -238,7 +240,7 @@ function QuestionRow({ item: currentItem, index, people, editable, busy, mutate,
 }
 
 function QuestionTable(props: Props) {
-  const { items, people, editable, busy, newQuestions = [], onNewQuestions, onCreateQuestion } = props;
+  const { items, people, editable, busy, newQuestions = [], onNewQuestions, onCreateQuestion, directQuestions } = props;
   const addButton = useRef<HTMLButtonElement>(null);
   const table = useRef<HTMLUListElement>(null);
   const focusAfter = useRef<number | "add" | null>(null);
@@ -295,10 +297,10 @@ function QuestionTable(props: Props) {
                       <input type="date" aria-label={`新问题期限 ${index + 1}`} required disabled={busy} value={row.due_date} onChange={event => updateNew(row.key, { due_date: event.target.value })} />
                       <span className={styles.cellNote}>待答复</span>
                     </div>
-                    <small className={styles.cellNote}>新增问题，确认后登记负责人与期限{hidden > 0 ? `；只列能读此立项书的 ${eligible.length} 人` : ""}</small>
+                    <small className={styles.cellNote}>{directQuestions ? "新增问题，保存后登记负责人与期限" : "新增问题，确认后登记负责人与期限"}{hidden > 0 ? `；只列能读此立项书的 ${eligible.length} 人` : ""}</small>
                   </div>
                   <div className={styles.rowTools}>
-                    <Button size="icon" variant="ghost" disabled={busy || !row.question.trim() || !row.owner_id || !row.due_date} aria-label={`核对新增问题 ${index + 1}`} title="核对新增问题" onClick={() => onCreateQuestion?.(row)}><Check size={14} /></Button>
+                    <Button size="icon" variant="ghost" disabled={busy || !row.question.trim() || !row.owner_id || !row.due_date} aria-label={directQuestions ? `保存新增问题 ${index + 1}` : `核对新增问题 ${index + 1}`} title={directQuestions ? "保存新增问题" : "核对新增问题"} onClick={() => onCreateQuestion?.(row)}><Check size={14} /></Button>
                     <Button size="icon" variant="ghost" disabled={busy} aria-label={`移除未保存的新问题 ${index + 1}`} title="移除" onClick={() => { focusAfter.current = items.length + index > 0 ? items.length + index - 1 : "add"; onNewQuestions?.(newQuestions.filter(value => value.key !== row.key)); }}><X size={14} /></Button>
                   </div>
                 </li>

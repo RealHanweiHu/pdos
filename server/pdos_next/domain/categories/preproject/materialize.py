@@ -179,10 +179,13 @@ def approve(s, ctx, row, sub, decision, *, provenance, baseline=None):
             parent_product_id=row.baseline_product_id,
         )
         audience(s, ctx, "products", product.id, row.owner_id, read_audience)
+    chosen = decision.creation.get("target_price_item_id")  # P251 / D819
     prices = [
         i["content"].get("target_price")
         for i in doc["items"]
-        if i["kind"] == "commercial_target" and i["content"].get("target_price")
+        if i["kind"] == "commercial_target"
+        and i["content"].get("target_price")
+        and (chosen is None or i["item_id"] == chosen)
     ]
     price = prices[0] if prices else {}
     if price.get("as_of"):

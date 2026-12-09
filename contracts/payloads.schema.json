@@ -1483,6 +1483,19 @@
           "default": null,
           "title": "Selected Option Item Id"
         },
+        "selected_target_price_item_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Selected Target Price Item Id"
+        },
         "dispositions": {
           "items": {
             "$ref": "#/$defs/Disposition"

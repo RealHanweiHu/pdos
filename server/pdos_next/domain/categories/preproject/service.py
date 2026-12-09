@@ -19,7 +19,7 @@ from .models import (
     ProposalSubmission,
 )
 from .schemas import G0Decide, G0Submit, ItemPatch, ProposalCreate, QuestionCreate
-from .views import document, items, maturity, required_dispositions
+from .views import document, items, maturity, required_dispositions, target_price_choices
 
 
 @dataclass(frozen=True)
@@ -388,12 +388,17 @@ def validate(s, ctx, command, scope, payload):
                     "CONFIRMATION_REQUIRED", "human_value_protected", "规格确认须由人办理。",
                     allow_prepare_fallback=True,
                 )
-            if op.kind == "question" and not item:
+            # P251 / D819: the owner adds or reassigns questions in the draft directly;
+            # anyone else, and 小Pai, still goes through one confirmation.
+            owner_edit = not ctx.agent_run_id and ctx.requester_id == row.owner_id
+            if op.kind == "question" and not item and not owner_edit:
                 fail(
                     "CONFIRMATION_REQUIRED",
                     "question_confirmation_required",
                     "新增问题需预览并确认一次。", allow_prepare_fallback=True,
                 )
+            if op.kind == "question" and not item and op.content.get("status", "open") != "open":
+                fail("VALIDATION_FAILED", "new_question_open", "新增问题初始为待答。")
             if (op.item_id and (not item or item["version"] != op.base_version)) or (
                 not op.item_id and (op.base_version is not None or op.op == "remove")
             ):
@@ -404,7 +409,7 @@ def validate(s, ctx, command, scope, payload):
                 )
             if item and item["kind"] != op.kind:
                 fail("VALIDATION_FAILED", "item_kind_immutable", "已有条目的种类不能改变。")
-            if item and op.kind == "question":
+            if item and op.kind == "question" and not owner_edit:
                 before = item["content"]
                 if any(
                     op.content.get(key) != before.get(key)
@@ -510,16 +515,22 @@ def validate(s, ctx, command, scope, payload):
 
             baseline = validate_baseline(s, ctx, row, sub.frozen_document)
             _lock_baseline(s, ctx, baseline)
-            prices = {
-                digest(item["content"]["target_price"])
-                for item in sub.frozen_document["items"]
-                if item["kind"] == "commercial_target" and item["content"].get("target_price")
+            # P251 / D819: conflicting target prices no longer force a return; the
+            # reviewer picks one item's price, recorded in the decision.
+            choices = {
+                UUID(item["item_id"]) for item in target_price_choices(sub.frozen_document)
             }
-            if len(prices) > 1:
+            if choices and payload.selected_target_price_item_id not in choices:
                 fail(
                     "VALIDATION_FAILED",
                     "target_price_conflicted",
-                    "目标价口径冲突，请退回确定后重提。",
+                    "目标价口径冲突，请选定一个口径。",
+                )
+            if not choices and payload.selected_target_price_item_id is not None:
+                fail(
+                    "VALIDATION_FAILED",
+                    "target_price_not_conflicted",
+                    "目标价没有冲突，无需选定口径。",
                 )
             options = {
                 UUID(item["item_id"])
@@ -1025,6 +1036,11 @@ def apply_validated(s, ctx, command, scope, payload, validated):
                     if payload.new_identity
                     else "configuration",
                     **({"force_full_npi_path": True} if payload.force_full_npi_path else {}),
+                    **(
+                        {"target_price_item_id": str(payload.selected_target_price_item_id)}
+                        if approved and payload.selected_target_price_item_id
+                        else {}
+                    ),
                 },
                 receipt_id=receipt_id,
             )

@@ -1,3 +1,4 @@
+from datetime import date, timedelta
 from uuid import UUID
 
 from sqlalchemy import select
@@ -64,13 +65,56 @@ def document(s, row):
     }
 
 
-def required_dispositions(doc):
+DEFAULT_DISPOSITION_DAYS = 14
+
+
+def suggested_disposition(item, today=None):
+    """P251 / D819: the server prefills each G0 disposition; the reviewer confirms the batch.
+
+    A task by default; owned by the question's own owner, or left empty for the page to
+    fill with the project owner; due on the question's own date when it is still ahead,
+    otherwise two weeks from today (no plan exists before G0 for a stage end date).
+    """
+    today = today or date.today()
+    content = item["content"]
+    due = None
+    if item["kind"] == "question" and content.get("due_date"):
+        own = date.fromisoformat(str(content["due_date"]))
+        due = own if own >= today else None
+    return {
+        "kind": "task",
+        "owner_id": content.get("owner_id") if item["kind"] == "question" else None,
+        "due_date": (due or today + timedelta(days=DEFAULT_DISPOSITION_DAYS)).isoformat(),
+    }
+
+
+def target_price_choices(doc):
+    """P251 / D819: conflicting target prices are offered to the reviewer to pick one."""
+    from pdos_next.core.service import digest
+
+    rows = [
+        item
+        for item in doc["items"]
+        if item["kind"] == "commercial_target" and item["content"].get("target_price")
+    ]
+    if len({digest(item["content"]["target_price"]) for item in rows}) < 2:
+        return []
+    return [
+        {"item_id": item["item_id"], "target_price": item["content"]["target_price"]}
+        for item in rows
+    ]
+
+
+def required_dispositions(doc, *, suggest=False):
+    """With ``suggest``, each carries the server's prefill (date-dependent, so only the read
+    view has it; the preview snapshot a T2 confirmation is held to stays date-free)."""
     return [
         {
             "subject_type": "question" if item["kind"] == "question" else "spec_item",
             "subject_id": item.get("item_id") or item["content"].get("key") or "",
             "title": item["content"].get("question") or item["content"].get("parameter"),
             "content": item["content"],
+            **({"suggested": suggested_disposition(item)} if suggest else {}),
         }
         for item in doc["items"]
         if (item["kind"] == "question" and item["content"]["status"] == "open")
@@ -123,7 +167,8 @@ def maturity(doc):
         "option_count": len(options),
         "item_status_counts": dict(Counter(item["content"]["item_status"] for item in specs)),
         "availability_counts": dict(Counter(item["content"]["availability"] for item in specs)),
-        "required_dispositions": required_dispositions(doc),
+        "required_dispositions": required_dispositions(doc, suggest=True),
+        "target_price_choices": target_price_choices(doc),
         "submission_checks": {
             "worth_it_present": worth_it,
             "alternative_or_reason_required": len(options) < 2,
