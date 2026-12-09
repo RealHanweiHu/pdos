@@ -175,35 +175,29 @@ def _fetch_verified_category_scope_notes(
         cat_uuid = category_id if isinstance(category_id, UUID) else UUID(str(category_id))
     except (TypeError, ValueError):
         return ()
-    from sqlalchemy import select
     from sqlalchemy.exc import SQLAlchemyError
 
-    from pdos_next.domain.knowledge.scope_notes.models import ScopeNote, ScopeNoteVersion
+    from pdos_next.core.clock import now
+    from pdos_next.domain.knowledge.scope_notes import reads
 
+    # D912: the domain's own read of the notes on this category (their latest versions), kept
+    # when active and verified. The earlier hand query named columns the model does not have;
+    # a broad except hid that, so no note ever reached the context.
     # D893: a best-effort read inside the caller's transaction. The savepoint keeps a database
     # error from aborting that transaction; any other error is a defect and is raised.
     try:
         with session.begin_nested():
-            rows = session.execute(
-                select(ScopeNote.id, ScopeNoteVersion.revision, ScopeNoteVersion.statement)
-                .join(
-                    ScopeNoteVersion,
-                    (ScopeNoteVersion.tenant_id == ScopeNote.tenant_id)
-                    & (ScopeNoteVersion.note_id == ScopeNote.id)
-                    & (ScopeNoteVersion.revision == ScopeNote.current_revision),
-                )
-                .where(
-                    ScopeNote.tenant_id == tenant_id,
-                    ScopeNote.anchor_kind == "category",
-                    ScopeNote.anchor_id == cat_uuid,
-                    ScopeNote.status == "active",
-                    ScopeNoteVersion.epistemic_state == "verified",
-                )
-                .order_by(ScopeNote.id.asc())
-                .limit(20)
-            ).all()
+            versions = reads.in_scope(
+                session, tenant_id, category_id=cat_uuid, anchors=("category",)
+            )
     except SQLAlchemyError:
         return ()
+    at = now()
+    rows = sorted(
+        (version.note_id, version.revision, version.statement)
+        for version in versions
+        if version.epistemic == "verified" and reads.state(version, now=at) == "active"
+    )[:20]
     return tuple(
         {
             "note_id": str(note_id),
