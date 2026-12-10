@@ -175,3 +175,24 @@ test("D820 decision card passes with prefilled conditions, the plan baseline and
   assert.match(summary.type(summary.props).props.conclusion,/带条件通过计划，1 项转入下一阶段跟进/);
  });
 });
+
+test("D823 review pack is assembled for the owner and submits in one step with its bound package",async()=>{
+ const stage={id:"stage-concept",key:"concept",name:"概念",rules:[],status:"current"};
+ const pack={stage_id:stage.id,stage_name:"概念",gate_state:"UNKNOWN",ready:2,total:3,gaps:[{key:"rel",label:"可靠性报告",state:"BLOCKED"}],release_package:{id:"pkg-1",revision:4},review_date:"2026-12-14T10:00:00+00:00",milestone_done:false,trigger:"date",basis:"weekdays_estimate"};
+ const actual={...structuredClone(data),template:{id:"small-change@1",name:"小改项目"},current_stage:stage,stages:[stage],bindings:{},plan_tasks:[],review:null,review_pack:pack,
+  gate:{...gate,state:"UNKNOWN",stage_id:stage.id,checks:[{key:"a",label:"A",state:"READY",detail:"x"},{key:"b",label:"B",state:"READY",detail:"x"},{key:"rel",label:"可靠性报告",state:"BLOCKED",detail:"y"}]}};
+ const writes=[],reads=[];
+ await mounted(async(path,body)=>{if(!body){reads.push(path);return path.includes("/review-inputs")?{...actual.gate,required_source_read_set:[]}:actual;}writes.push(body);return {command:{...body,payload:{...body.payload,confirmation_token:"fixed-token-fixed-token"}},review:{operation:body.operation,name:"x",reason:body.payload.reason,effect:"x",stage_name:"概念"}};},async(render)=>{
+  const card=()=>{const element=elements(render(),e=>e.type?.name==="ReviewPackCard")[0];assert.ok(element,"review pack card");return element.type(element.props);};
+  const shown=card();
+  assert.equal(shown.props.label,"阶段评审");
+  assert.match(shown.props.conclusion,/2\/3 项就绪，1 项未就绪可在决定时带条件通过/);
+  assert.deepEqual(shown.props.lines[0],["为什么现在","阶段评审日临近"]);
+  await elements(shown,e=>e.props?.children==="提交评审")[0].props.onClick();await tick();
+  assert.ok(reads.some(path=>path.includes("/review-inputs?package_id=pkg-1")),"evidence read for the bound package");
+  assert.equal(writes[0].operation,"work.stage.review.submit");
+  assert.deepEqual(writes[0].payload.release_package,{id:"pkg-1",revision:4});
+  assert.equal(writes[0].payload.stage_id,stage.id);
+  assert.match(writes[0].payload.reason,/按系统备好的概念评审包提交/);
+ });
+});

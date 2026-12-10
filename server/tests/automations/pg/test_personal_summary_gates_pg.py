@@ -111,8 +111,14 @@ def choice(work, *, follow=False):
     )
 
 
-def entries(summary):
+def all_entries(summary):
     return [item for group in summary.groups for item in (*group.items, *group.unchanged_items)]
+
+
+def entries(summary):
+    """The stage-date estimates this file is about. Since D823 the owner's summary also
+    carries the 要我决定 prompt that the stage's review pack is ready (stage_review_due)."""
+    return [item for item in all_entries(summary) if ":stage_review_due:" not in item.id]
 
 
 def read(work, *, person=None, follow=False, previous=None):
@@ -167,6 +173,8 @@ def test_native_approved_baseline_yields_current_and_future_fixed_estimates_with
     summary = read(work)
     rows = entries(summary)
     assert len(rows) == 2 and summary.model_used is False
+    # D823: the stage date is near, so the owner is also told the review pack is ready.
+    assert [i for i in all_entries(summary) if ":stage_review_due:" in i.id]
     assert {i.facts["stage_position_as_recorded"] for i in rows} == {"current", "upcoming"}
     current = get(work.setup, work.project)
     baseline = current["baseline"]

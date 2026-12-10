@@ -3718,6 +3718,10 @@ P206 将主循环固定在标准档，日常问答和跨资料分析因而争用
 - 度量：在 P250 度量之外，增加“负责人手动催办次数”（目标趋近于零）、“自动建单被保留的比例”、“每日摘要打开率”。
 - 影响：`server/pdos_next/domain/automations/{templates.py,service.py,service_runtime.py,runtime.py,trigger_sources.py}`、`server/pdos_next/domain/my_work/{attention*.py,inbox/}`、`server/pdos_next/domain/projects/{work/status_draft.py,work/status_cadence.py,governance/}`、`server/pdos_next/domain/verification/results/`、`server/pdos_next/domain/manufacturing/supply_execution/`、`server/pdos_next/domain/quality/`、`server/pdos_next/integrations/dingtalk/{summary_delivery.py,intake.py}` 及对应 Temporal 定时工作流与前端。
 - 判据：隔离 PG 与 Temporal 用例覆盖：跟进先到本人、次日升级负责人；新项目默认每周生成状态更新候选；测试不通过自动建问题草稿且同源事件不重复；门禁就绪生成评审包；每日摘要只读不计待办；自建规则定时写入可撤回 T0、越权写入被拒；钉钉群消息生成候选而不直接写入。实施与证据见[清单 W16](../../tasks/ai-native-integrated-todo.md#w16-autopilot)。
+- **实施记录（第 4 项，D823，2026-12-10）**：
+  - **评审包随读随备**：“阶段与门禁”页在当前阶段没有待决定的评审时，给项目负责人一张“阶段评审”卡（视图 `review_pack`，`projects/governance/review_pack.py`）：结论（几项就绪、几项未就绪可在决定时带条件通过）、评审日（批准基线里本阶段里程碑任务的完工日）、已关联的发布包、未就绪的检查清单、为什么现在提示；说明可不填，默认写“按系统备好的某阶段评审包提交（x/y 项就绪）”，点“提交评审”即一次确认 `work.stage.review.submit`，带上本阶段已关联的发布包和原有的指标绑定。不新存草稿，读取时按当前门禁组装；提交后卡片消失，页顶出现 D820 的决定卡。
+  - **“要我决定”的提示**：项目负责人在本阶段里程碑任务已完成，或评审日只剩 2 个工作日（已过也算，按周一至周五估算）时，收到 `stage_review_due`“某阶段评审包已备好”，点开到“阶段与门禁”；提交评审即消失。原定“门禁达到 READY 时出现”改为“里程碑任务完成”：完整门禁由多个领域在 Python 里算，“要我决定”是 SQL 读取，读一次就为每个项目算一遍门禁会拖慢我的工作页；里程碑完成是同一件事的确定性代理，页面上的卡片照常显示实际门禁。阶段决定人就是项目负责人，这条提示即“提前通知决定人”；另设决定人时再补通知。
+  - 不改命令、不加迁移，技能包与工具说明不改；确定性规则，不调用模型。证据见[清单 W16](../../tasks/ai-native-integrated-todo.md#w16-autopilot)。
 
 <a id="p253"></a>
 

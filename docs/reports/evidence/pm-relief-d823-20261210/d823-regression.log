@@ -1,0 +1,129 @@
+tests/agent/enterprise_search/test_action_taint_temporal_pg.py :: 1 skipped in 1.11s
+tests/agent/enterprise_search/test_assistant_originals_pg.py :: 2 passed in 22.36s
+tests/agent/enterprise_search/test_embedding_canonical_provider_pg.py :: 3 passed in 17.91s
+tests/agent/enterprise_search/test_embedding_hybrid.py :: 36 passed in 1.03s
+tests/agent/enterprise_search/test_embedding_provider_identity.py :: 4 passed in 1.69s
+tests/agent/enterprise_search/test_embedding_query.py :: 27 passed in 11.57s
+tests/agent/enterprise_search/test_field_feedback_sources_pg.py :: 5 passed in 70.87s (0:01:10)
+tests/agent/enterprise_search/test_interrupted_citations_pg.py :: 4 passed in 109.39s (0:01:49)
+tests/agent/enterprise_search/test_page_source_check_pg.py :: 5 passed in 271.15s (0:04:31)
+tests/agent/kernel/test_anthropic_context_count.py :: 22 passed in 0.63s
+tests/agent/kernel/test_anthropic_context_count_pg.py :: 1 passed in 3.21s
+tests/agent/kernel/test_candidate_package_pg.py :: 5 passed in 35.93s
+tests/agent/kernel/test_category_source_writeback_pg.py :: 11 passed in 192.70s (0:03:12)
+tests/agent/kernel/test_context_admission.py :: 9 passed in 3.43s
+tests/agent/kernel/test_context_baseline.py :: 6 passed in 1.00s
+tests/agent/kernel/test_context_calibration.py :: 19 passed in 1.01s
+tests/agent/kernel/test_context_process_metrics.py :: 11 passed in 0.29s
+tests/agent/kernel/test_context_process_metrics_pg.py :: 1 passed in 2.95s
+tests/agent/kernel/test_context_projection_pg.py :: 6 passed in 28.42s
+tests/agent/kernel/test_cost_budget.py :: 17 passed in 20.63s
+tests/agent/kernel/test_development_budget_pg.py :: 3 passed in 10.83s
+tests/agent/kernel/test_domain_adapter_transactions.py :: 5 passed in 13.86s
+tests/agent/kernel/test_execution_binding.py :: 49 passed in 37.12s
+tests/agent/kernel/test_extract_dispatch_pg.py :: 5 passed in 88.18s (0:01:28)
+tests/agent/kernel/test_extract_pages_pg.py :: 4 passed in 29.02s
+tests/agent/kernel/test_gateway.py :: 12 passed in 41.37s
+tests/agent/kernel/test_graph.py :: 22 passed in 18.93s
+tests/agent/kernel/test_h2_tier_and_failover.py :: 6 passed in 0.57s
+tests/agent/kernel/test_h3_category_overlay.py :: 4 passed in 2.47s
+tests/agent/kernel/test_host_runtime_process.py :: 1 skipped in 0.55s
+tests/agent/kernel/test_m3_original_binding_pg.py :: 5 passed in 26.10s
+tests/agent/kernel/test_m3_skill_contracts.py :: 60 passed in 49.90s
+tests/agent/kernel/test_management_api.py :: 7 passed in 10.81s
+tests/agent/kernel/test_minimax_process.py :: 1 skipped in 0.53s
+tests/agent/kernel/test_minimax_wire.py :: 84 passed in 0.98s
+tests/agent/kernel/test_openai_compatible.py :: 26 passed in 0.07s
+tests/agent/kernel/test_p0_business_streaming.py :: 37 passed in 1.84s
+tests/agent/kernel/test_personal_work_reads_pg.py :: 2 passed in 26.49s
+tests/agent/kernel/test_private_drafts.py :: 24 passed in 0.65s
+tests/agent/kernel/test_private_drafts_quality_pg.py :: 3 passed in 30.52s
+tests/agent/kernel/test_project_current_context.py :: 23 passed in 1.10s
+tests/agent/kernel/test_project_current_context_pg.py :: 4 passed in 36.07s
+tests/agent/kernel/test_project_current_context_temporal_pg.py :: 1 skipped in 0.89s
+tests/agent/kernel/test_project_history_metadata.py :: 14 passed in 0.49s
+tests/agent/kernel/test_project_object_reads_pg.py :: 3 passed in 183.05s (0:03:03)
+tests/agent/kernel/test_project_work_task_context.py :: 18 passed in 0.53s
+tests/agent/kernel/test_prompt_admin.py :: 14 passed in 19.59s
+tests/agent/kernel/test_prompt_cache_policy.py :: 21 passed in 0.28s
+tests/agent/kernel/test_prompt_cache_policy_pg.py :: 4 passed in 6.96s
+tests/agent/kernel/test_prompt_gateway_pg.py :: 1 passed in 2.89s
+tests/agent/kernel/test_prompts.py :: 5 passed in 2.94s
+tests/agent/kernel/test_proposal_context_admission_pg.py :: 11 passed in 68.12s (0:01:08)
+tests/agent/kernel/test_proposal_context_pg.py :: 14 passed in 196.05s (0:03:16)
+tests/agent/kernel/test_public_run_revert.py :: 6 passed in 16.65s
+tests/agent/kernel/test_public_temporal_domain.py :: 2 passed in 22.88s
+tests/agent/kernel/test_research_runtime_process.py :: 4 skipped in 0.58s
+tests/agent/kernel/test_research_runtime_transactions.py :: 1 passed in 3.84s
+tests/agent/kernel/test_result_continuation_pg.py :: 4 passed in 14.77s
+tests/agent/kernel/test_run_reconciliation.py :: 12 passed in 19.89s
+tests/agent/kernel/test_skill_management.py :: 10 passed in 66.08s (0:01:06)
+tests/agent/kernel/test_skill_qualification.py :: 19 passed in 355.76s (0:05:55)
+tests/agent/kernel/test_skill_quality_pg.py :: 7 passed in 116.64s (0:01:56)
+tests/agent/kernel/test_skill_quality_records_pg.py :: 5 passed in 122.53s (0:02:02)
+tests/agent/kernel/test_standalone_import.py :: 6 passed in 14.92s
+tests/agent/kernel/test_subtask_model_routes.py :: 5 passed in 21.80s
+tests/agent/kernel/test_task_model_routing.py :: 23 passed in 0.45s
+tests/agent/kernel/test_task_model_routing_pg.py :: 1 passed in 8.99s
+tests/agent/kernel/test_transactions.py :: 10 passed in 12.63s
+tests/agent/kernel/test_wire_layout_pg.py :: 4 passed in 7.03s
+tests/agent/kernel/test_work_skill_contracts.py :: 1 failed, 25 passed in 20.34s
+tests/agent/kernel/test_worker_process_recovery.py :: 3 skipped in 0.51s
+tests/agent/kernel/test_xiaopai_graph_plugin_pg.py :: 21 passed in 336.18s (0:05:36)
+tests/agent/kernel/xiaopai_graph_plugin_harness.py :: no tests ran in 0.47s
+tests/agent/memory/test_privacy_retention_pg.py :: 5 passed in 18.36s
+tests/agent/memory/test_reconciled_run_memory_pg.py :: 2 passed in 4.90s
+tests/agent/model_configuration/test_egress_proxy.py :: 19 passed in 1.26s
+tests/agent/model_configuration/test_host_runtime.py :: 26 passed in 6.86s
+tests/automations/pg/test_personal_summary_gates_pg.py :: 3 failed, 2 passed in 31.11s
+tests/automations/rules/test_summary_setup.py :: 24 passed in 1.29s
+tests/categories/preproject/test_evidence_commands_pg.py :: 16 passed in 48.99s
+tests/categories/preproject/test_evidence_revert_pg.py :: 5 passed in 22.12s
+tests/categories/preproject/test_m3_lifecycle_catalog.py :: 65 passed in 46.71s
+tests/categories/preproject/test_material_proofs_pg.py :: 21 passed in 75.75s (0:01:15)
+tests/categories/preproject/test_pilot_g0.py :: 3 passed in 8.85s
+tests/categories/products/test_definition_item_revert_mixed_pg.py :: 3 passed in 13.65s
+tests/categories/products/test_definition_item_revert_pg.py :: 8 passed in 25.63s
+tests/core/test_cloud_registration_pg.py :: 5 passed in 15.11s
+tests/core/test_p241_reduced_approvals.py :: 8 passed in 0.20s
+tests/core/test_p246_waves2_to_4.py :: 18 passed in 0.31s
+tests/delivery/test_customer_acceptance_pg.py :: 3 passed in 20.64s
+tests/exports/test_export_pg.py :: 4 passed in 26.94s
+tests/knowledge/scope_notes/test_scope_note_t0_pg.py :: 9 passed in 23.84s
+tests/manufacturing/native_pilot_transactions/test_transactions.py :: 1 passed in 90.96s (0:01:30)
+tests/manufacturing/test_supply_commitments.py :: 6 passed in 32.81s
+tests/my_work/attention_pg/test_handoff_and_results.py :: 2 passed in 132.64s (0:02:12)
+tests/my_work/attention_pg/test_work.py :: 3 passed in 30.66s
+tests/my_work/test_personal_attention.py :: 34 passed in 0.45s
+tests/my_work/test_personal_summary_gates.py :: 26 passed in 0.63s
+tests/my_work/test_personal_views.py :: 6 passed in 22.86s
+tests/ops/test_tracing.py :: 5 passed in 1.11s
+tests/projects/cockpit/test_cockpit_rules.py :: 9 passed in 0.03s
+tests/projects/cockpit/test_project_status.py :: 12 passed in 0.26s
+tests/projects/cockpit_pg/test_cockpit.py :: 5 passed in 25.30s
+tests/projects/cockpit_pg/test_one_issue_list_pg.py :: 1 passed in 7.89s
+tests/projects/external_wait_pg/test_workflow.py :: 2 passed in 26.44s
+tests/projects/npi/test_automatic_pg.py :: 1 passed in 13.24s
+tests/projects/npi/test_automatic_temporal_pg.py :: 4 passed in 100.89s (0:01:40)
+tests/projects/npi/test_candidate_origin_pg.py :: 3 passed in 25.67s
+tests/projects/npi/test_default_template_pg.py :: 9 passed in 4.15s
+tests/projects/npi/test_definition_freeze_pg.py :: 1 passed in 8.83s
+tests/projects/npi/test_framework.py :: 11 passed in 0.52s
+tests/projects/npi/test_outcome_sources.py :: 6 passed in 0.09s
+tests/projects/npi/test_pump_project_pg.py :: 2 passed in 24.53s
+tests/projects/npi/test_pvt_metrics.py :: 3 passed in 0.12s
+tests/projects/npi/test_stage_metrics.py :: 6 passed in 0.02s
+tests/projects/npi/test_withdrawal_pg.py :: 4 passed in 47.67s
+tests/projects/scope_pg/test_project_scope.py :: 4 passed in 45.62s
+tests/projects/test_project_governance.py :: 6 passed in 22.13s
+tests/projects/test_stage_conditions.py :: 3 passed in 18.09s
+tests/projects/test_stage_review_pack.py :: 1 passed in 7.21s
+tests/projects/work_pg/test_commitments_retired_pg.py :: 2 passed in 16.48s
+tests/projects/work_pg/test_figure_scenes_pg.py :: 2 passed in 17.17s
+tests/projects/work_pg/test_g0_continuation.py :: 1 passed in 9.63s
+tests/projects/work_pg/test_owner_task_relief_pg.py :: 4 passed in 29.96s
+tests/projects/work_pg/test_workflow.py :: 3 passed in 33.46s
+tests/quality/execution_transactions/test_untracked_failure_prompt.py :: 1 passed in 35.12s
+tests/ui/test_project_release_packages_projection_pg.py :: 1 passed in 30.28s
+tests/verification/results/test_stage_metrics_pg.py :: 1 passed in 35.21s
+DONE

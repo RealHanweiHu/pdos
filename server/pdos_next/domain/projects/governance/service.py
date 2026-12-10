@@ -14,7 +14,7 @@ from pdos_next.domain.projects.service import _project
 from pdos_next.domain.projects.work.rules import require
 from pdos_next.errors import DomainError
 
-from . import conditions, follow_ups
+from . import conditions, follow_ups, review_pack
 from .models import GovernanceEvent
 from .rules import ENTRY, LABELS, STAGES, aggregate, health, stable, templates
 from .schemas import (
@@ -654,6 +654,7 @@ def view(s, ctx, pid, project_id, *, summary_only=False):
     plan_tasks = (
         [{"key": t["key"], "title": t["title"]} for t in plan.forecast["tasks"]] if plan else []
     )
+    prepared = review_pack.pack(s, ctx, project, body, current, result, binding, review)
     # D850 J-13: the one line a baseline approver needs: when the plan now finishes, and
     # when the approved baseline said it would.
     finishes = [
@@ -690,6 +691,8 @@ def view(s, ctx, pid, project_id, *, summary_only=False):
         "baseline": body["baseline"],
         "review": review,
         **({"decision": decision} if decision else {}),
+        # P252 item 4 (D823): the current stage's review, already assembled for its owner.
+        **({"review_pack": prepared} if prepared else {}),
         "history": history,
         "can_manage": project.owner_id == ctx.requester_id,
         "available_follow_ups": follow_ups.available(s, project)

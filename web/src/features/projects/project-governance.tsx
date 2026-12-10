@@ -10,7 +10,7 @@ import { nativePilotMetricWarnings } from "@/lib/native-pilots";
 import styles from "./project-governance.module.css";
 import { SpecificationFreeze } from "./specification-freeze";
 import { DecisionSummary } from "@/components/ui/decision-summary";
-import { StageDecision, changeText, decisionFields, finishLine, type ConditionEdits } from "./stage-decision";
+import { ReviewPackCard, StageDecision, changeText, decisionFields, finishLine, packReason, type ConditionEdits } from "./stage-decision";
 import type { BasisChange, StageCondition } from "@/lib/project-governance";
 
 type Command={command_id:string;idempotency_key:string;operation:string;product_id:string;expected_revision:number;source_read_set:{artifact_id:string;expected_revision:number}[];payload:Record<string,unknown>};
@@ -98,12 +98,14 @@ export function ProjectGovernance({api,categoryId,productId,projectId,principalI
   const stage=data?.current_stage?.id;
   return metricSelections[`${stage}:${key}`] ?? data?.bindings[stage ?? ""]?.metric_bindings?.[key]?.map(ref=>ref.id) ?? [];
  }
- async function prepare(operation:string,fields:Record<string,unknown>){
+ async function prepare(operation:string,fields:Record<string,unknown>,options:{packageId?:string;reason?:string}={}){
   if(!data||lock.current)return;
-  if(reason.trim().length<3){setError("请先填写说明（至少 3 个字）。");return;}
+  // D823: the prepared review pack submits with its own bound package and a default note.
+  const chosenPackage=options.packageId??packageId,note=(reason.trim()||options.reason||"").trim();
+  if(note.length<3){setError("请先填写说明（至少 3 个字）。");return;}
   lock.current=true;setBusy(true);setError("");
   try{
-   const evidence=operation==="work.stage.review.submit"?await scoped<GateFact>(`v1/products/${productId}/projects/${projectId}/governance/review-inputs${packageId?`?package_id=${packageId}`:""}`):data.gate;
+   const evidence=operation==="work.stage.review.submit"?await scoped<GateFact>(`v1/products/${productId}/projects/${projectId}/governance/review-inputs${chosenPackage?`?package_id=${chosenPackage}`:""}`):data.gate;
    const metricBindings=operation==="work.stage.review.submit" ? (data.gate.review_metrics??[]).flatMap(metric=>{
     const selected=metricSelection(metric.key);
     const references=selected.map(id=>{
@@ -115,7 +117,7 @@ export function ProjectGovernance({api,categoryId,productId,projectId,principalI
    }) : [];
    const metricReads=metricBindings.flatMap(binding=>("projections" in binding ? binding.projections : binding.pilot_results).flatMap(ref=>data.metric_inputs!.items.find(row=>row.id===ref.id)!.required_source_read_set));
    const reads=[...new Map([...evidence.required_source_read_set,...metricReads].map(ref=>[ref.artifact_id,ref])).values()];
-   const command:Command={command_id:crypto.randomUUID(),idempotency_key:crypto.randomUUID(),operation,product_id:productId,expected_revision:data.product_revision,source_read_set:reads,payload:{project_id:projectId,expected_project_revision:data.project_revision,expected_governance_revision:data.revision,reason:reason.trim(),...fields,...(metricBindings.length?{metric_bindings:metricBindings}:{})}};
+   const command:Command={command_id:crypto.randomUUID(),idempotency_key:crypto.randomUUID(),operation,product_id:productId,expected_revision:data.product_revision,source_read_set:reads,payload:{project_id:projectId,expected_project_revision:data.project_revision,expected_governance_revision:data.revision,reason:note,...fields,...(metricBindings.length?{metric_bindings:metricBindings}:{})}};
    lock.current=false;setBusy(false);await run({stage:"preview",command});
   }catch(e){setError((e as Error).message);lock.current=false;setBusy(false);}
  }
@@ -133,6 +135,7 @@ export function ProjectGovernance({api,categoryId,productId,projectId,principalI
  <SpecificationFreeze api={api} categoryId={categoryId} productId={productId} projectId={projectId} principalId={principalId} readVersion={readVersion} onSaved={()=>{setAttempt(value=>value+1);onSaved?.();}}/>
  {data&&<>
  <div className={styles.titleRow}><h3>{data.current_stage?`${data.current_stage.name} · 出口条件`:data.completed?"全部阶段已完成":"尚未采用阶段模板"}</h3><span title={data.health.reason}>{data.health.label}</span></div>
+ {data.can_manage&&data.review_pack&&<ReviewPackCard pack={data.review_pack} reason={reason} onReason={text=>{setReason(text);remember(pending,text);}} disabled={disabled} onSubmit={()=>void prepare("work.stage.review.submit",{stage_id:data.review_pack!.stage_id,release_package:data.review_pack!.release_package},{packageId:data.review_pack!.release_package?.id??"",reason:packReason(data.review_pack!)})}/>}
  {data.can_manage&&<StageDecision data={data} reason={reason} onReason={text=>{setReason(text);remember(pending,text);}} edits={conditionEdits} onEdit={(key,value)=>setConditionEdits(current=>({...current,[key]:value}))} followUpDates={followUpDates} onFollowUpDate={(id,value)=>setFollowUpDates(current=>({...current,[id]:value}))} disabled={disabled} onDecide={outcome=>void prepare("work.stage.decide",decisionFields(data,outcome,conditionEdits,(data.available_follow_ups??[]).filter(item=>!!followUpDates[item.task.id]).map(item=>({...item,due_date:followUpDates[item.task.id],next_stage_id:""}))))}/>}
  {data.current_stage&&<GatePreflight data={data} onAskPai={onAskPai} onPrefillReady={text=>{setReason(text);remember(pending,text);}}/>}
  {data.current_stage&&<Checks value={data.gate}/>}

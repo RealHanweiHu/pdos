@@ -1,7 +1,8 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { DecisionSummary } from "@/components/ui/decision-summary";
-import { gateStateNames, type BasisChange, type Governance, type PlanFinish, type StageCondition, type StageFollowUp } from "@/lib/project-governance";
+import { gateStateNames, type BasisChange, type Governance, type PlanFinish, type ReviewPack, type StageCondition, type StageFollowUp } from "@/lib/project-governance";
+import { formatDay } from "@/lib/format-time";
 import { utcText } from "@/lib/project-plan-view";
 import styles from "./project-governance.module.css";
 
@@ -94,5 +95,32 @@ export function StageDecision({ data, reason, onReason, edits, onEdit, followUpD
       <Button size="sm" variant="outline" disabled={disabled} onClick={() => onDecide("returned")}>退回</Button>
       <Button size="sm" disabled={disabled || blockedAtEnd} onClick={() => onDecide("approved")}>{open.length ? "带条件通过，进入下一阶段" : lastStage ? "批准，完成项目阶段" : "批准，进入下一阶段"}</Button>
     </div>
+  </DecisionSummary>;
+}
+
+const triggerWords: Record<string, string> = { ready: "出口条件已就绪", milestone: "里程碑任务已完成", date: "阶段评审日临近" };
+
+/** D823: the note a one-click submission carries when the owner wrote none. */
+export const packReason = (pack: ReviewPack) => `按系统备好的${pack.stage_name}评审包提交（${pack.ready}/${pack.total} 项就绪）`;
+
+/**
+ * P252 item 4 (D823): the current stage's review, already assembled. Submitting is one
+ * confirmation; open checks can be passed with conditions in the decision that follows.
+ */
+export function ReviewPackCard({ pack, reason, onReason, disabled, onSubmit }: {
+  pack: ReviewPack; reason: string; onReason: (value: string) => void; disabled: boolean; onSubmit: () => void;
+}) {
+  const open = pack.gaps.length;
+  const conclusion = open ? `${pack.stage_name}评审包已备好：${pack.ready}/${pack.total} 项就绪，${open} 项未就绪可在决定时带条件通过` : `${pack.stage_name}评审包已备好：出口条件全部就绪`;
+  const facts: [string, string][] = [
+    ["出口条件", `${pack.ready}/${pack.total} 就绪`],
+    ["评审日", pack.review_date ? formatDay(pack.review_date) : "未定（批准基线并关联里程碑后有）"],
+    ["发布包", pack.release_package ? `已关联 v${pack.release_package.revision}` : "未关联"],
+  ];
+  return <DecisionSummary label="阶段评审" tone={open ? "warn" : "ok"} conclusion={conclusion} facts={facts}
+    lines={[["为什么现在", pack.trigger ? triggerWords[pack.trigger] : "随时可以提交"], ["提交后", "评审依据按当前门禁固定，页顶出现阶段决定，由你具名决定"]]}
+    first={open ? { title: "未就绪的检查", items: pack.gaps.map(gap => `${gap.label}（${gateStateNames[gap.state]}）`) } : undefined}>
+    <label className="mt-2 grid gap-1">说明（可不填）<textarea maxLength={2000} value={reason} disabled={disabled} onChange={event => onReason(event.target.value)} placeholder={packReason(pack)}/></label>
+    <div className={styles.actions}><Button size="sm" disabled={disabled} onClick={onSubmit}>提交评审</Button></div>
   </DecisionSummary>;
 }
