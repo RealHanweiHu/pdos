@@ -27,6 +27,8 @@ EVENTS = business_events.EVENTS | frozenset(
         "category.knowledge_added",
         "category.knowledge_withdrawn",
         "category.knowledge_promoted",
+        # D916: a whole-run undo can withdraw or restore category knowledge.
+        "ai.run_reverted",
         "original.scan_recorded",
         "original.parsed",
         "original.withdrawn",
@@ -143,9 +145,11 @@ def process_event(engine, reference):
             targets = [("knowledge", identity) for identity in session.scalars(
                 select(DesignRuleVersion.id).where(DesignRuleVersion.rule_id.in_(rule_ids))
             )]
-        elif event.type.startswith("category.knowledge_"):
+        elif event.type.startswith("category.knowledge_") or event.type == "ai.run_reverted":
             lineage = select(KnowledgeEntry.lineage_id).where(
-                or_(
+                KnowledgeEntry.receipt_id == receipt.id
+                if event.type == "ai.run_reverted"
+                else or_(
                     KnowledgeEntry.id == event.subject_id,
                     KnowledgeEntry.lineage_id == event.subject_id,
                     KnowledgeEntry.receipt_id == receipt.id,

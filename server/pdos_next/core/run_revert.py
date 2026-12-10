@@ -17,6 +17,7 @@ category_lifecycle_fence = True
 
 # Receipts ``prepared`` reverts itself, besides the NPI plan operations
 # (``domain.projects.npi.automatic.OPERATIONS``) it hands to the NPI withdrawal.
+# Category knowledge goes to ``knowledge_revert`` (it restores versioned lineages).
 # Every no-qualification T0 write must be covered here or by its own by-run
 # reverse; ``tests/agent/kernel/test_run_revert_coverage.py`` holds the gaps (D916).
 DIRECT_OPERATIONS = frozenset(
@@ -25,6 +26,7 @@ DIRECT_OPERATIONS = frozenset(
         "evidence.artifact.register",
         "evidence.link.create",
         "product.definition.item.patch",
+        "category.knowledge.add",
     }
 )
 
@@ -41,6 +43,7 @@ class RevertPlan:
     epoch: int | None
     item_plan: object | None = None
     npi_plan: object | None = None
+    knowledge_plan: object | None = None
 
 
 @command_inputs_once
@@ -82,10 +85,17 @@ def prepared(s, ctx, command, scope, payload):
         if any(r.operation == "product.definition.item.patch" for r in receipts)
         else None
     )
+    from pdos_next.domain.categories.preproject import knowledge_revert
+
+    knowledge_plan = (
+        knowledge_revert.prepare(s, ctx, run, receipts)
+        if any(r.operation == knowledge_revert.OPERATION for r in receipts)
+        else None
+    )
     subjects = []
     # Lock the complete target set in a stable order before applying any effect.
     for receipt in sorted(receipts, key=lambda r: (r.subject_type, str(r.subject_id))):
-        if receipt.operation == "product.definition.item.patch":
+        if receipt.operation in {"product.definition.item.patch", knowledge_revert.OPERATION}:
             continue
         if receipt.operation == "evidence.claim.record":
             _, subject = reversible_claim(s, ctx, receipt.id, receipt.product_id)
@@ -199,12 +209,23 @@ def prepared(s, ctx, command, scope, payload):
                     }
                     for row in subjects
                 ]
+                + [
+                    {"type": "category_knowledge", "id": str(undo.current.lineage_id)}
+                    for undo in (knowledge_plan.lineages if knowledge_plan else ())
+                ]
             ),
             "receipts": [row.id for row in receipts],
         },
     ):
         raise DomainError("UNDO_BLOCKED_BY_DEPENDENCY", "运行结果已有后续消费，不能部分撤回。")
-    return RevertPlan(run, tuple(receipts), tuple(subjects), run.cancel_epoch, item_plan)
+    return RevertPlan(
+        run,
+        tuple(receipts),
+        tuple(subjects),
+        run.cancel_epoch,
+        item_plan,
+        knowledge_plan=knowledge_plan,
+    )
 
 
 def validate(s, ctx, command, scope, payload):
@@ -270,6 +291,13 @@ def apply(s, ctx, command, scope, payload):
     changed_rows = (
         definition_items.apply_revert(s, ctx, plan.item_plan, receipt_id) if plan.item_plan else []
     )
+    knowledge_changes = []
+    if plan.knowledge_plan:
+        from pdos_next.domain.categories.preproject import knowledge_revert
+
+        knowledge_changes = knowledge_revert.apply(
+            s, ctx, plan.knowledge_plan, receipt_id, payload.run_id
+        )
     for subject in plan.subjects:
         if isinstance(subject, DefinitionSpecRow):
             continue
@@ -290,6 +318,7 @@ def apply(s, ctx, command, scope, payload):
                 "execution_state": plan.target.state,
                 "definition_item_changes": [definition_items._change(row) for row in changed_rows],
                 "retained_items": list(plan.item_plan.retained) if plan.item_plan else [],
+                **({"knowledge_changes": knowledge_changes} if knowledge_changes else {}),
             },
         )
         return subject, "agent_run", "private"

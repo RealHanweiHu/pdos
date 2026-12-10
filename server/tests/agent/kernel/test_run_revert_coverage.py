@@ -18,7 +18,6 @@ BY_RUN_ELSEWHERE = {"scope_note.observation.record": "scope_note.retire"}
 KNOWN_GAPS = frozenset(
     {
         "build.readiness.compute",
-        "category.knowledge.add",
         "change.impact.compute",
         "change.request.create",
         "cost.estimate.compute",
