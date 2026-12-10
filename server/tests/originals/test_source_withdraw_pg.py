@@ -5,11 +5,12 @@ from uuid import UUID, uuid4
 
 import pytest
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from pdos_next.agent.enterprise_search.events import EVENTS
 from pdos_next.core.contracts import Command
 from pdos_next.core.database import tenant_session
-from pdos_next.core.models import Artifact, Outbox, Product
+from pdos_next.core.models import Artifact, Confirmation, Outbox, Product
 from pdos_next.core.service import Context
 from pdos_next.errors import DomainError
 from pdos_next.originals import source_withdraw
@@ -112,8 +113,10 @@ def test_only_the_source_or_category_owner_may_decide(setup):
     artifact = register(setup, "category")
     peer = preview(setup, withdraw(setup, artifact), headers_for(setup, setup.peer))
     assert peer.status_code == 403 and peer.json()["code"] == "FORBIDDEN_SCOPE"
-    unconfirmed = post(setup, withdraw(setup, artifact))
-    assert unconfirmed.status_code in {403, 409}
+    # P241: a direct submission confirms in the same step, through the same authority check.
+    direct_peer = post(setup, withdraw(setup, artifact), headers_for(setup, setup.peer))
+    assert direct_peer.status_code == 403 and direct_peer.json()["code"] == "FORBIDDEN_SCOPE"
+    assert artifact_row(setup, artifact).status == "active"
     stale = preview(setup, withdraw(setup, artifact, 2))
     assert stale.status_code == 409 and stale.json()["code"] == "VERSION_CONFLICT"
     missing = preview(setup, withdraw(setup, str(uuid4())))
@@ -127,6 +130,24 @@ def test_only_the_source_or_category_owner_may_decide(setup):
         {"Authorization": f"Bearer {setup.tokens[setup.other_human]}"},
     )
     assert other.status_code in {401, 403}
+
+
+def test_the_owner_withdraws_in_one_step_without_a_preview(setup):
+    """P241: evidence.source.withdraw is a simplified T2; its owner's direct submission
+    mints and consumes the confirmation in one transaction and leaves the same receipt."""
+    artifact = register(setup, "category")
+    direct = post(setup, withdraw(setup, artifact))
+    assert direct.status_code == 200, direct.text
+    assert direct.json()["operation"] == OPERATION
+    row = artifact_row(setup, artifact)
+    assert (row.status, row.revision) == ("withdrawn", 2)
+    with Session(setup.admin) as s:
+        proofs = s.scalars(
+            select(Confirmation.consumed).where(
+                Confirmation.tenant_id == setup.tenant, Confirmation.operation == OPERATION
+            )
+        ).all()
+    assert proofs == [True]  # The proof the preview would have issued, consumed in the same step.
 
 
 def test_ai_cannot_withdraw_and_search_purges_on_the_event(setup):
