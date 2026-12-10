@@ -5791,6 +5791,23 @@ if "missing_inputs_reason" not in COVERED_COLUMNS["proposal_submissions"]:
         "missing_inputs_reason",
     )
 
+# P271 (s0_0989): universal run-undo registry cites receipt/subject IDs only, never originals.
+COVERED_COLUMNS["run_reverted_records"] = (
+    "category_id",
+    "product_id",
+    "run_id",
+    "revert_receipt_id",
+    "original_receipt_id",
+    "operation",
+    "subject_type",
+    "subject_id",
+    "subject_revision",
+    "reverted_by",
+    "id",
+    "tenant_id",
+    "created_at",
+)
+
 # Reviewed read-only security-invoker views (relkind='v'): not ORM tables and
 # store no rows of their own; underlying tables stay separately covered/guarded.
 # Materialized views ('m') and unreviewed views still fail closed.

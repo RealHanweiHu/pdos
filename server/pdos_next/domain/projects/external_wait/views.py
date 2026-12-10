@@ -117,9 +117,14 @@ def workspace(s, ctx, pid, project_id):
             .order_by(ExternalWaitVersion.wait_id, ExternalWaitVersion.revision)
         ).all():
             history_by_wait.setdefault(v.wait_id, []).append(v)
+    from pdos_next.core.run_revert import reverted_receipt_ids
+
+    reverted = reverted_receipt_ids(s, ctx.tenant_id, operations=("work.external_wait.record",))
     waits = []
     for pointer in pointers:
         row = versions_by_id.get(pointer.version_id)
+        if row is not None and row.receipt_id in reverted:
+            continue
         snapshot = owner.retained(s, ctx, pid, row)
         calendar, label, unavailable = None, None, False
         if snapshot.calendar:

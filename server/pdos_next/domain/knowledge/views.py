@@ -140,8 +140,17 @@ def workspace(s, ctx, pid, project_id=None):
             if actor_ids
             else {}
         )
+        from pdos_next.core.run_revert import reverted_receipt_ids
+
+        reverted = (
+            reverted_receipt_ids(s, ctx.tenant_id, operations=("knowledge.candidate.create",))
+            if key == "candidate_id"
+            else frozenset()
+        )
         for pointer in pointers:
             row = owner.retained(s, ctx, versions_by_id.get(pointer.version_id))
+            if row.receipt_id in reverted:
+                continue
             histories = histories_by_key.get(getattr(row, key), [])
             author = authors_by_id.get(row.actor_id)
             value = {

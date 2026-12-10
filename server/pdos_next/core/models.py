@@ -653,6 +653,48 @@ class Receipt(Row, Base):
     )
 
 
+class RunRevertedRecord(Row, Base):
+    """P271: append-only registry of AI T0 draft receipts reverted by ``ai.run.revert``."""
+
+    __tablename__ = "run_reverted_records"
+    category_id: Mapped[UUID] = mapped_column(index=True)
+    product_id: Mapped[UUID | None]
+    run_id: Mapped[UUID] = mapped_column(index=True)
+    revert_receipt_id: Mapped[UUID]
+    original_receipt_id: Mapped[UUID]
+    operation: Mapped[str] = mapped_column(String(80))
+    subject_type: Mapped[str] = mapped_column(String(64))
+    subject_id: Mapped[UUID]
+    subject_revision: Mapped[int] = mapped_column(Integer)
+    reverted_by: Mapped[UUID]
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id"),
+        UniqueConstraint(
+            "tenant_id",
+            "original_receipt_id",
+            name="uq_run_reverted_records_original_receipt",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "revert_receipt_id"],
+            ["action_receipts.tenant_id", "action_receipts.id"],
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "original_receipt_id"],
+            ["action_receipts.tenant_id", "action_receipts.id"],
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "reverted_by"],
+            ["principals.tenant_id", "principals.id"],
+        ),
+        Index(
+            "ix_run_reverted_records_subject",
+            "tenant_id",
+            "subject_type",
+            "subject_id",
+        ),
+    )
+
+
 class RequestKey(Row, Base):
     __tablename__ = "request_keys"
     actor_id: Mapped[UUID]

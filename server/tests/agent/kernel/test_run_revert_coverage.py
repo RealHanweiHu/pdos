@@ -11,36 +11,22 @@ from pdos_next.agent.domain_bindings.private_drafts import (
     RULES,
     TEAM_REVERSIBLE_T0_OPERATIONS,
 )
-from pdos_next.core.run_revert import DIRECT_OPERATIONS
+from pdos_next.core.run_revert import DIRECT_OPERATIONS, UNIVERSAL_REVERT_OPERATIONS
 from pdos_next.domain.projects.npi.automatic import OPERATIONS as NPI_PLAN_OPERATIONS
 
 # Undone by run through another command, not ``ai.run.revert`` (D502: scope notes
 # are category-scoped; ``scope_note.retire`` with ``run_id`` withdraws that run's).
 BY_RUN_ELSEWHERE = {"scope_note.observation.record": "scope_note.retire"}
 
-# D916 (12-09) / P270 (12-10): no whole-run undo yet. Deterministic ``*.compute`` operations
-# live in ``DERIVED_COMPUTE_OPERATIONS`` (derived, recomputable) and are not undo gaps.
-KNOWN_GAPS = frozenset(
-    {
-        "change.request.create",
-        "field.feedback.create",
-        "knowledge.candidate.create",
-        "product.definition.draft",
-        "proposal.item.patch",
-        "quality.capa.draft",
-        "quality.issue.create",
-        "release.package.assemble",
-        "research.snapshot.register",
-        "supply.commitment.record",
-        "verification.request.create",
-        "verification.schedule.propose",
-        "work.external_wait.record",
-        "work.plan.propose",
-    }
-)
+# D916 -> P270 -> P271: zero remaining undo gaps. All exempt additive/draft T0 operations
+# are covered by DIRECT_OPERATIONS, NPI_PLAN_OPERATIONS, BY_RUN_ELSEWHERE, or the universal
+# ``run_reverted_records`` registry (s0_0989); deterministic ``*.compute`` operations are
+# derived and recomputable.
+KNOWN_GAPS: frozenset[str] = frozenset()
 
 COVERED = (
     DIRECT_OPERATIONS
+    | UNIVERSAL_REVERT_OPERATIONS
     | NPI_PLAN_OPERATIONS
     | DERIVED_COMPUTE_OPERATIONS
     | frozenset(BY_RUN_ELSEWHERE)

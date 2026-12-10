@@ -84,9 +84,14 @@ def workspace(s, ctx, pid, project_id=None):
             )
         ):
             responses_by_feedback.setdefault(response.feedback_id, []).append(response)
+    from pdos_next.core.run_revert import reverted_receipt_ids
+
+    reverted = reverted_receipt_ids(s, ctx.tenant_id, operations=("field.feedback.create",))
     feedbacks = []
     for pointer in pointers:
         row = owner.retained(s, ctx, versions_by_id.get(pointer.version_id))
+        if row.receipt_id in reverted:
+            continue
         value = owner.view(s, ctx, row)
         value["history"] = [
             {

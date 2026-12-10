@@ -6,7 +6,7 @@ from uuid import uuid4
 
 from sqlalchemy import select, text
 
-from pdos_next.core.models import Artifact, Claim, Principal
+from pdos_next.core.models import Artifact, Claim, Principal, Receipt, RunRevertedRecord
 from pdos_next.core.request_proof import command_inputs_once
 from pdos_next.core.service import reversible_claim
 from pdos_next.errors import DomainError
@@ -30,6 +30,49 @@ DIRECT_OPERATIONS = frozenset(
     }
 )
 
+# P271 (s0_0989): additive/draft T0 operations reverted uniformly via ``run_reverted_records``
+# when no subsequent action receipt has touched the subject.
+UNIVERSAL_REVERT_OPERATIONS = frozenset(
+    {
+        "change.request.create",
+        "field.feedback.create",
+        "knowledge.candidate.create",
+        "product.definition.draft",
+        "proposal.item.patch",
+        "quality.capa.draft",
+        "quality.issue.create",
+        "release.package.assemble",
+        "research.snapshot.register",
+        "supply.commitment.record",
+        "verification.request.create",
+        "verification.schedule.propose",
+        "work.external_wait.record",
+        "work.plan.propose",
+    }
+)
+
+
+def reverted_receipt_ids(s, tenant_id, *, operations=None):
+    """Original receipt IDs retracted by ``ai.run.revert`` (P271)."""
+    query = select(RunRevertedRecord.original_receipt_id).where(
+        RunRevertedRecord.tenant_id == tenant_id
+    )
+    if operations:
+        query = query.where(RunRevertedRecord.operation.in_(tuple(operations)))
+    return set(s.scalars(query))
+
+
+def reverted_subject_ids(s, tenant_id, subject_type):
+    """Subject IDs retracted by ``ai.run.revert`` for a given ``subject_type`` (P271)."""
+    return set(
+        s.scalars(
+            select(RunRevertedRecord.subject_id).where(
+                RunRevertedRecord.tenant_id == tenant_id,
+                RunRevertedRecord.subject_type == subject_type,
+            )
+        )
+    )
+
 
 def semantic(payload):
     return payload.model_dump(mode="json", exclude={"confirmation_token"})
@@ -44,6 +87,7 @@ class RevertPlan:
     item_plan: object | None = None
     npi_plan: object | None = None
     knowledge_plan: object | None = None
+    universal_receipts: tuple = ()
 
 
 @command_inputs_once
@@ -93,9 +137,41 @@ def prepared(s, ctx, command, scope, payload):
         else None
     )
     subjects = []
+    universal_receipts = []
+    own_receipt_ids = {r.id for r in receipts}
     # Lock the complete target set in a stable order before applying any effect.
     for receipt in sorted(receipts, key=lambda r: (r.subject_type, str(r.subject_id))):
         if receipt.operation in {"product.definition.item.patch", knowledge_revert.OPERATION}:
+            continue
+        if receipt.operation in UNIVERSAL_REVERT_OPERATIONS:
+            if receipt.category_id != ctx.category_id or (
+                run.product_id is not None and receipt.product_id != run.product_id
+            ):
+                raise DomainError("FORBIDDEN_SCOPE", "待撤回对象与回执范围不一致。", 403)
+            already = s.scalar(
+                select(RunRevertedRecord.id).where(
+                    RunRevertedRecord.tenant_id == ctx.tenant_id,
+                    RunRevertedRecord.original_receipt_id == receipt.id,
+                )
+            )
+            if already is not None:
+                raise DomainError("UNDO_BLOCKED_BY_DEPENDENCY", "该记录已经撤回，不能重复撤回。")
+            later_receipt = s.scalar(
+                select(Receipt.id)
+                .where(
+                    Receipt.tenant_id == ctx.tenant_id,
+                    Receipt.subject_type == receipt.subject_type,
+                    Receipt.subject_id == receipt.subject_id,
+                    Receipt.id.notin_(own_receipt_ids),
+                    Receipt.created_at >= receipt.created_at,
+                )
+                .limit(1)
+            )
+            if later_receipt is not None:
+                raise DomainError(
+                    "UNDO_BLOCKED_BY_DEPENDENCY", "运行结果已有后续办理，不能整次撤回。"
+                )
+            universal_receipts.append(receipt)
             continue
         if receipt.operation == "evidence.claim.record":
             _, subject = reversible_claim(s, ctx, receipt.id, receipt.product_id)
@@ -185,7 +261,8 @@ def prepared(s, ctx, command, scope, payload):
 
     from pdos_next.domain.categories.products.models import DefinitionSpecRow
 
-    if s.scalar(
+    legacy_receipts = [r for r in receipts if r.operation not in UNIVERSAL_REVERT_OPERATIONS]
+    if legacy_receipts and s.scalar(
         text(
             "SELECT revert_subjects_consumed(:tenant,:category,"
             "CAST(:targets AS jsonb),CAST(:receipts AS uuid[]))"
@@ -214,7 +291,7 @@ def prepared(s, ctx, command, scope, payload):
                     for undo in (knowledge_plan.lineages if knowledge_plan else ())
                 ]
             ),
-            "receipts": [row.id for row in receipts],
+            "receipts": [row.id for row in legacy_receipts],
         },
     ):
         raise DomainError("UNDO_BLOCKED_BY_DEPENDENCY", "运行结果已有后续消费，不能部分撤回。")
@@ -225,6 +302,7 @@ def prepared(s, ctx, command, scope, payload):
         run.cancel_epoch,
         item_plan,
         knowledge_plan=knowledge_plan,
+        universal_receipts=tuple(universal_receipts),
     )
 
 
@@ -313,12 +391,29 @@ def apply(s, ctx, command, scope, payload):
             revision=plan.epoch + 1,
             status="reverted",
             prepared_receipt_id=receipt_id,
+            universal_receipts=plan.universal_receipts,
             action_result={
                 "receipt_ids": [str(r.id) for r in plan.receipts],
                 "execution_state": plan.target.state,
                 "definition_item_changes": [definition_items._change(row) for row in changed_rows],
                 "retained_items": list(plan.item_plan.retained) if plan.item_plan else [],
                 **({"knowledge_changes": knowledge_changes} if knowledge_changes else {}),
+                **(
+                    {
+                        "reverted_records": [
+                            {
+                                "original_receipt_id": str(r.id),
+                                "operation": r.operation,
+                                "subject_type": r.subject_type,
+                                "subject_id": str(r.subject_id),
+                                "subject_revision": r.subject_revision,
+                            }
+                            for r in plan.universal_receipts
+                        ]
+                    }
+                    if plan.universal_receipts
+                    else {}
+                ),
             },
         )
         return subject, "agent_run", "private"
@@ -330,6 +425,26 @@ def finalize_receipt(s, ctx, command, scope, payload, subject, receipt):
         from pdos_next.domain.projects.npi.withdrawal import finalize
 
         finalize(s, ctx, command, subject.npi_prepared, receipt)
+    universal = getattr(subject, "universal_receipts", ())
+    if universal and payload.run_id:
+        for orig in universal:
+            s.add(
+                RunRevertedRecord(
+                    id=uuid4(),
+                    tenant_id=ctx.tenant_id,
+                    category_id=ctx.category_id,
+                    product_id=orig.product_id,
+                    run_id=payload.run_id,
+                    revert_receipt_id=receipt.id,
+                    original_receipt_id=orig.id,
+                    operation=orig.operation,
+                    subject_type=orig.subject_type,
+                    subject_id=orig.subject_id,
+                    subject_revision=orig.subject_revision,
+                    reverted_by=ctx.requester_id,
+                )
+            )
+        s.flush()
     if payload.run_id:
         from pdos_next.agent.session.run_store import finish_run_revert
 

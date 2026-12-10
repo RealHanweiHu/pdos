@@ -1,39 +1,34 @@
-"""Instructed direct handling of a T1 candidate (P250 item 1, D816).
+"""Instructed direct handling of a T1 candidate (P250 item 1 / D816 / P271).
 
-When the requester asks 小Pai in their own conversation to do something they could do
-themselves on the page, the one confirmation T1 needs is that instruction. This module
-decides, from stored facts only, whether a just-recorded generic candidate may be
-adopted at once, and adopts it exactly as the requester's own click would: the frozen
-command is sent through the ordinary command path as the requester (core ``execute``
-mints and consumes the P241 one-step confirmation, ``generic_candidates.check_command``
-re-verifies the frozen candidate against its Run), so permissions, sources, receipts,
-audit and request keys are the page's own. Nothing here reads a model argument as a
-policy fact (non-negotiable 2).
+When the requester asks 小Pai in their own interactive conversation to do an everyday
+internal T1 action they could already click in one step on the page, that explicit
+instruction is the one confirmation T1 needs. This module decides, from stored facts only,
+whether a just-recorded generic candidate may be adopted at once, and adopts it exactly
+as the requester's own click would: the frozen command is sent through the ordinary command
+path as the requester (core ``execute`` mints and consumes the P241 one-step confirmation,
+``generic_candidates.check_command`` re-verifies the frozen candidate against its Run), so
+permissions, sources, receipts, audit and request keys are the page's own. Nothing here
+reads a model argument as a policy fact (non-negotiable 2).
 
-Eligible only when every fact holds; otherwise the candidate card stays as before:
-- the operation is in the closed list below (since D853 an acceptance carries no promise,
-  so its reverse takes back everything it wrote);
-- the Run is the requester's own interactive conversation in the main scope: not
-  DingTalk, an answer to a follow-up action, or a shared discussion thread; or, since P267
-  (D825), a Run of the requester's own rule, admitted on the version that is still active
-  (activating the rule was the one confirmation; the server's status-update template and
-  deterministic summaries are not such rules);
-- the requester is an active human;
-- no Run of this conversation has read outside content (research, MCP, DingTalk,
-  extracted originals, another conversation's history), so content read in an earlier turn
-  cannot steer a direct write after a bare "继续" (indirect injection, D885);
-- fewer than ``LIMIT`` candidates were already adopted this way in the Run;
-- the loaded skill is enabled, not revoked, not on a quality hold and under its
-  withdrawal threshold (the same gate as the P165 exemption).
-
-The closed list (P250 implementation note, D816): an operation enters only once it has a
-reverse the requester can run alone for that one write.
-- ``scope_note.save``: a team memo; ``scope_note.retire`` (``withdraw``) takes it back.
-- ``work.task.accept`` / ``work.task.start`` on a task assigned to the requester: only the
-  assignee may do these at all; ``work.task.revise`` with action ``step_back`` (migration
-  ``s0_0970``) returns the task exactly to the step before, while it is still the newest one.
-Adding an operation needs a P250 note with its reason and a test.
+P271 policy (exclusion list + tiered D885 taint):
+- Live interactive conversation (``trigger == "conversation"``): every T1 operation in
+  ``generic_candidates.OPERATIONS`` is eligible EXCEPT explicit destructive, irreversible,
+  cross-party-handoff, or heavy-gate operations in ``CONVERSATION_EXCLUDED_OPERATIONS``
+  (and ``work.task.revise`` actions other than ``edit`` / ``step_back``; ``scope_note.retire``
+  actions other than ``withdraw``).
+- Unattended personal automation rules (``automation_manual`` / ``automation_service``, P267):
+  stay scoped to ``RULE_DIRECT_OPERATIONS`` (reversible team memos and safe task updates),
+  admitted on the rule version that is still active.
+- Tiered indirect-injection taint (D885 + P271):
+  - Hard external untrusted content (``research.*``, ``mcp.*``, ``dingtalk.*``) taints the
+    ENTIRE conversation (all turns stay confirmation cards).
+  - Internal workspace reads (``evidence.extract``, ``assistant.extract``,
+    ``conversation.history``) always taint the SAME Run; in a LATER turn, a bare/ambiguous
+    continuation ("继续", "好的", "ok", etc.) still stays a card, while a fresh explicit
+    instruction may directly execute ``LOW_RISK_INTERNAL_OPERATIONS``.
 """
+
+import re
 
 from sqlalchemy import func, select
 
@@ -42,51 +37,186 @@ from pdos_next.core.contracts import Command
 from pdos_next.core.models import Principal, RequestKey
 from pdos_next.errors import DomainError
 
+# P271: destructive, irreversible, cross-party, or heavy-gate T1 operations that ALWAYS
+# require an explicit confirmation card even in live interactive conversation.
+CONVERSATION_EXCLUDED_OPERATIONS = frozenset(
+    {
+        "evidence.claim.withdraw",
+        "evidence.original.withdraw",
+        "evidence.lifecycle.cancel",
+        "evidence.lifecycle.protection.record",
+        "evidence.lifecycle.quarantine",
+        "evidence.lifecycle.restore",
+        "evidence.lifecycle.upload.abandon",
+        "quality.issue.merge",
+        "product.variant.rebase",
+        "work.stage.review.submit",
+        "work.plan.apply",
+        "build.start",
+        "test.run.start",
+        "change.order.prepare",
+        "change.effectivity.record",
+        "npi.manufacturing_baseline.record",
+        "verification.handoff.offer",
+        "verification.handoff.accept",
+        "verification.handoff.return",
+    }
+)
+
+# P267 / P271: unattended personal automation rules stay scoped to easily reversible memos
+# and safe task updates (never bulk BOM/cost/test writes).
+RULE_DIRECT_OPERATIONS = frozenset(
+    {
+        "scope_note.save",
+        "work.task.accept",
+        "work.task.start",
+        "work.task.assign",
+        "work.task.revise",
+    }
+)
+
+# P271: low-risk reversible internal operations allowed on a fresh explicit instruction in
+# later turns after an earlier turn read internal workspace documents or chat history.
+LOW_RISK_INTERNAL_OPERATIONS = frozenset(
+    {
+        "scope_note.save",
+        "scope_note.retire",
+        "work.task.accept",
+        "work.task.start",
+        "work.task.assign",
+        "work.task.revise",
+    }
+)
+
+# Backward-compatible export of the original core reversible operations.
 OPERATIONS = frozenset({"scope_note.save", "work.task.accept", "work.task.start"})
+
 RULE_TRIGGERS = frozenset({"automation_manual", "automation_service"})
 LIMIT = 5
 ADOPTED = "adopted"
+
+# Tier 1 taint: untrusted external content — blocks direct execution across the whole conversation.
 OUTSIDE_PREFIXES = ("research.", "mcp.", "dingtalk.")
+# Tier 2 taint: internal workspace extraction / chat history — blocks same Run and bare follow-ups.
 OUTSIDE_TOOLS = frozenset({"evidence.extract", "assistant.extract", "conversation.history"})
+
+_BARE_CONTINUATIONS = frozenset(
+    {
+        "继续",
+        "好",
+        "好的",
+        "好吧",
+        "行",
+        "可以",
+        "确定",
+        "确认",
+        "执行",
+        "办吧",
+        "开始",
+        "ok",
+        "yes",
+        "y",
+        "go",
+        "continue",
+        "proceed",
+    }
+)
+_PUNCT = re.compile(r"[\s，。！？,.!?；;：:、~～]+")
+
 UNDO_HINTS = {
     "scope_note.save": "要撤回这条备忘，告诉小Pai“撤回刚才的备忘”，或在备忘上停用。",
+    "scope_note.retire": "已按你的指示撤回备忘，记录仍保留在历史中。",
     "work.task.accept": "已按你的指示承接。要撤回，点这条记录上的“撤回这一项”，任务回到待承接。",
     "work.task.start": "已按你的指示登记开工。要撤回，点这条记录上的“撤回这一项”，回到开工之前。",
+    "work.task.assign": "已按你的指示分派任务。如需调整，可直接告诉小Pai 或在任务页改派。",
+    "work.task.revise": "已按你的指示更新任务。如需恢复，可告诉小Pai 改回或在任务页修改。",
 }
+DEFAULT_UNDO_HINT = "已按你的指示直接保存。如有偏差，可在对应页面修改或告诉小Pai 调整。"
 
 
-def _outside_content_read(session, run):
-    """D885: outside content read anywhere in this conversation, not only in this Run.
+def _payload_of(command):
+    if command is None:
+        return {}
+    if isinstance(command, dict):
+        payload = command.get("payload")
+        return payload if isinstance(payload, dict) else {}
+    payload = getattr(command, "payload", None)
+    return payload if isinstance(payload, dict) else {}
 
-    Earlier turns reach the model through conversation memory, so a page read by research in
-    turn 1 could steer a direct write in turn 3 after the requester only says "继续". Every Run
-    of the conversation (and the Run this one continues) counts; ``conversation.history`` can
-    carry another conversation's research rows, so reading it counts too.
+
+def _operation_allowed(operation, command, *, rule):
+    """True when this T1 operation (and its payload action) is permitted for direct execution."""
+    from .generic_candidates import OPERATIONS as GENERIC_OPERATIONS
+    from .tools import HUMAN_ONLY
+
+    if operation not in GENERIC_OPERATIONS or operation in HUMAN_ONLY:
+        return False
+    if operation in CONVERSATION_EXCLUDED_OPERATIONS:
+        return False
+    if rule and operation not in RULE_DIRECT_OPERATIONS:
+        return False
+    payload = _payload_of(command)
+    if operation == "work.task.revise":
+        allowed_actions = ("edit",) if rule else ("edit", "step_back")
+        return payload.get("action") in allowed_actions
+    if operation == "scope_note.retire":
+        return payload.get("action") == "withdraw"
+    return True
+
+
+def _is_bare_continuation(goal):
+    """True when the turn's user message is too short or generic to override earlier extraction."""
+    if not isinstance(goal, str):
+        return True
+    cleaned = _PUNCT.sub("", goal.strip().casefold())
+    return len(cleaned) < 4 or cleaned in _BARE_CONTINUATIONS
+
+
+def _taint_blocks(session, run, operation):
+    """Tiered D885 taint check.
+
+    - External untrusted sources (research.*, mcp.*, dingtalk.*): block across the entire
+      conversation (same Run and any earlier Run of the conversation).
+    - Internal workspace extraction / chat history (evidence.extract, assistant.extract,
+      conversation.history): always block in the SAME Run; in a LATER turn, block unless
+      the user wrote a fresh explicit instruction (not bare "继续"/"ok") AND the operation
+      is in LOW_RISK_INTERNAL_OPERATIONS.
     """
     lineage = select(AgentRun.id).where(
         AgentRun.tenant_id == run.tenant_id,
         AgentRun.session_id == run.session_id,
         AgentRun.requester_id == run.requester_id,
     )
-    runs = [run.id] + ([run.continued_from_id] if run.continued_from_id else [])
-    tools = session.scalars(
-        select(AgentToolCall.tool).where(
+    earlier_runs = [run.continued_from_id] if run.continued_from_id else []
+    rows = session.execute(
+        select(AgentToolCall.run_id, AgentToolCall.tool).where(
             AgentToolCall.tenant_id == run.tenant_id,
-            AgentToolCall.run_id.in_(runs) | AgentToolCall.run_id.in_(lineage),
+            AgentToolCall.run_id.in_([run.id, *earlier_runs])
+            | AgentToolCall.run_id.in_(lineage),
         )
     ).all()
-    return any(tool in OUTSIDE_TOOLS or tool.startswith(OUTSIDE_PREFIXES) for tool in tools)
+    earlier_internal = False
+    for call_run_id, tool in rows:
+        if tool.startswith(OUTSIDE_PREFIXES):
+            return True
+        if tool in OUTSIDE_TOOLS:
+            if call_run_id == run.id:
+                return True
+            earlier_internal = True
+    if not earlier_internal:
+        return False
+    if operation not in LOW_RISK_INTERNAL_OPERATIONS:
+        return True
+    return _is_bare_continuation(getattr(run, "goal", None))
+
+
+def _outside_content_read(session, run, *, operation=None):
+    """Compatibility helper retained for callers/tests inspecting taint directly."""
+    return _taint_blocks(session, run, operation)
 
 
 def adopted_count(session, run):
-    """Generic candidates of this Run already adopted by the requester's own command.
-
-    A T1 candidate has no tool-call ledger row (only reads and T0 writes do), so the count
-    comes from the Run's candidate events: one is adopted once the requester's request key
-    for its frozen command has a receipt, the same lookup the candidate projection uses. A
-    card the requester confirmed on the page while the Run was still going counts too, which
-    only keeps the cap tighter.
-    """
+    """Generic candidates of this Run already adopted by the requester's own command."""
     from .generic_candidates import KIND
 
     keys = session.scalars(
@@ -143,18 +273,18 @@ def _rule_run(session, scope):
 
 
 def undo_hint(operation, *, rule=False):
-    hint = UNDO_HINTS.get(operation)
-    return hint.replace("按你的指示", "按你的规则") if hint and rule else hint
+    hint = UNDO_HINTS.get(operation, DEFAULT_UNDO_HINT)
+    return hint.replace("按你的指示", "按你的规则") if rule else hint
 
 
 def eligible(owner, session, scope, spec, intent_key, command=None):
     """True when this generic candidate may be adopted at once. Fails closed."""
     if (
-        spec.name not in OPERATIONS
-        or spec.tier != "T1"
+        spec.tier != "T1"
         or spec.prepare_only
         or scope.isolation != "main"
         or getattr(owner, "engine", None) is None
+        or not _operation_allowed(spec.name, command, rule=False)
     ):
         return False
     run = session.get(AgentRun, scope.run_id)
@@ -169,6 +299,8 @@ def eligible(owner, session, scope, spec, intent_key, command=None):
         or run.state == "cancelled"
     ):
         return False
+    if rule and not _operation_allowed(spec.name, command, rule=True):
+        return False
     person = session.get(Principal, run.requester_id)
     if person is None or person.kind != "human" or not getattr(person, "active", True):
         return False
@@ -181,7 +313,7 @@ def eligible(owner, session, scope, spec, intent_key, command=None):
     ctx = Context(run.tenant_id, run.requester_id, run.requester_id, category_id=run.category_id)
     if _shared_thread(session, ctx, run):
         return False
-    if _outside_content_read(session, run) or adopted_count(session, run) >= LIMIT:
+    if _taint_blocks(session, run, spec.name) or adopted_count(session, run) >= LIMIT:
         return False
     source = _source(session, scope, run, spec.name, intent_key, catalog=owner.catalog)
     if source is None:
@@ -195,12 +327,7 @@ def eligible(owner, session, scope, spec, intent_key, command=None):
 
 
 def _record_adoption(session, scope, candidate, command, receipt):
-    """D886: the Run keeps that 小Pai adopted this candidate on the requester's instruction.
-
-    The receipt and request key are the requester's own, exactly as a click on the card; this
-    event, written in the same transaction, is what tells the two apart afterwards. Its id
-    follows the candidate, so a retried adoption (same receipt) does not add a second one.
-    """
+    """D886: the Run keeps that 小Pai adopted this candidate on the requester's instruction."""
     from uuid import NAMESPACE_URL, uuid5
 
     event_id = uuid5(NAMESPACE_URL, f"pdos-next:instructed-adoption:{candidate.get('event_id')}")

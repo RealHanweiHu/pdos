@@ -392,9 +392,14 @@ def build_view(s, ctx, product_id, build_id):
         .order_by(SupplyCommitmentCurrent.created_at, SupplyCommitmentCurrent.id)
         .limit(201)
     ).all()
+    from pdos_next.core.run_revert import reverted_receipt_ids
+
+    reverted = reverted_receipt_ids(s, ctx.tenant_id, operations=("supply.commitment.record",))
     commitments = []
     for pointer in pointers[:200]:
         _, row = _current(s, ctx, product_id, pointer.commitment_id)
+        if row.receipt_id in reverted:
+            continue
         view = _view(s, ctx, product_id, row, at)
         view["history"] = _history(s, ctx, product_id, row.commitment_id)
         commitments.append(view)

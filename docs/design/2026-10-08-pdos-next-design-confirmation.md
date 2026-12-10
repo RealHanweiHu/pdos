@@ -4187,3 +4187,23 @@ P206 将主循环固定在标准档，日常问答和跨资料分析因而争用
   5. **词条与导航 P0 清理**：项目与工作区导航残留的“承诺与开测”改为“开测”（`project-workspace-navigation.ts`、`workspace-navigation.ts`、`domain/projects/activity.py`）；`display-terms.ts` 增加统一来源三态表 `SOURCE_STATUS` / `sourceStatusText`（`有效` / `资料已更新` / `已失效`）；`agent/enterprise_search/terms.txt` 移除硬编码品类词“充气泵”。
 - 影响范围：`migrations/versions/s0_0988_simplify_owner_task_relief.py`、`core/{models,command_handlers}.py`、`domain/projects/work/{api,constants,notify,rules,service,status_prompt,views}.py`（删除 `relief.py`、`relief_models.py`）、`domain/projects/activity.py`、`domain/my_work/{attention,notifications/service}.py`、`originals/lifecycle/catalog.py`、`agent/governance/skill_quality.py`、`agent/domain_bindings/private_drafts.py`、`agent/enterprise_search/terms.txt`、`web/src/app/api/[...path]/route.ts`、`web/src/features/projects/project-work.{tsx,module.css}`（删除 `task-objection.*`）、`web/src/lib/{project-work,project-workspace-navigation,display-terms}.ts`、`web/src/features/shell/lib/workspace-navigation.ts`、关联测试与 `contracts/openapi.json`。
 - 判据：`s0_0987 ↔ s0_0988` 迁移往返通过，库内不再存在 `work_task_objections`、`project_status_delegations` 及 4 个辅助函数；负责人可直接改进行中任务、直接验收任意已提交任务，在职团队成员可直接发周报；`KNOWN_GAPS` 缩至 14 项；`release.exception.withdraw` 与 `work.outcome.waive` 有效档位为 T1；`work_management` 不再因修改率熔断；导航不再出现“承诺与开测”，`terms.txt` 不含“充气泵”；全套受影响前后端测试与 `validate_contracts.py` 通过。
+
+<a id="p271"></a>
+
+### P271 P1 第一刀：统一整 Run 通用撤回（`run_reverted_records`）与“说了就办”排除列表 + 分级污点（2026-12-10 定，按用户本次明确要求；细化 P241、P250、D885、D916，修订不可协商项 1 中“说了就办”与免资格 T0 撤回的实现方式）
+
+- 起因：2026-12-10 AGY + Claude 联合审视暴露了 AI-Native 便捷性的两处核心瓶颈：① 免资格 T0 中仍有 14 项在 `KNOWN_GAPS` 没有整 run 撤回（按旧做法逐项改业务表触发器会产生 14 套专用迁移与补丁，成本极高）；② “说了就办”（`instructed_direct.py`）仅放行 3 项操作，且 D885 把“读过任意内部原件/历史对话”也当成整会话永久污点，导致连续对话中几乎所有明确指令仍弹确认卡。
+- 决定：
+  1. **通用整 Run 撤回表 `run_reverted_records`（迁移 `s0_0989`，`down_revision = s0_0988`）**：
+     - 新建单一只追加撤回登记表 `run_reverted_records`（租户 RLS + 品类权限，`pdos_agent` 零写权限），记录 `ai.run.revert` 撤回的 `(original_receipt_id, revert_receipt_id, run_id, operation, subject_type, subject_id, subject_revision, reverted_by)`。
+     - `core/run_revert.py` 新增 `UNIVERSAL_REVERT_OPERATIONS` 覆盖全部 14 项剩余免资格 T0 草稿/新增操作；撤回前由服务器核对该 `(subject_type, subject_id)` 在本运行之后无任何后续 `action_receipts`（否则返回 `UNDO_BLOCKED_BY_DEPENDENCY`），撤回时在同一事务写入 `run_reverted_records` 并更新 `agent_runs.reverted_at`。无需逐表修改领域只追加触发器。
+     - 提供共用读取辅助 `reverted_subject_ids()` / `reverted_receipt_ids()`，接入高频列表视图（外部等待、知识候选、现场反馈、供应承诺、品质问题等）过滤已撤回 AI 草稿。`test_run_revert_coverage.py` 的 `KNOWN_GAPS` 归零（14 → 0）。
+  2. **“说了就办”改由排除列表控制（`instructed_direct.py`）**：
+     - 本人在实时交互对话（`trigger == "conversation"`）中明确要求、本人有权执行的 `generic_candidates.OPERATIONS` T1 操作，默认直接按本人页面命令办理（保留服务器权限核对、幂等、回执、`domain_candidate_adopted` 记账与单次运行上限 `LIMIT = 5`）；仅显式排除破坏性、不可逆、跨方交接或重门禁类操作（`CONVERSATION_EXCLUDED_OPERATIONS`：撤回/原件生命周期、问题合并、变基、阶段提交、计划应用、试制/测试开跑、变更单/生效、制造基线、样件交接，以及 `work.task.revise` 的 `cancel`/`split`/`merge`）。
+     - 自动化规则运行（`automation_manual` / `automation_service`）维持较窄的 `RULE_DIRECT_OPERATIONS`（团队备忘与任务承接/开工/分派/编辑），避免无人值守定时规则误做大范围写入。
+  3. **D885 间接注入分级污点**：
+     - **外部不可信来源**（`research.*`、`mcp.*`、`dingtalk.*`）维持**全会话污点**：同一会话任一轮读过外部网页/MCP/钉钉内容，后续轮次一律出确认卡，绝不直接写入。
+     - **内部工作区资料与会话历史**（`evidence.extract`、`assistant.extract`、`conversation.history`）：**本轮内**仍拦截直写（出确认卡）；**后续新轮次**中，若用户给出非敷衍的明确新指令（排除“继续/好的/确定/ok”等极短续句），允许直接办理低风险可撤回内部操作（`LOW_RISK_INTERNAL_OPERATIONS`：团队备忘与本人任务承接/开工/分派/编辑/回退），其余高影响 T1 仍出确认卡。
+- 不改变：T2 永不直接办理；`pdos_agent` 对业务表零直写；权限/范围/预算完全由服务器判定；外部网页/MCP/钉钉间接注入全会话阻断不变。
+- 影响范围：`migrations/versions/s0_0989_universal_run_undo.py`、`core/{models,run_revert}.py`、`originals/lifecycle/catalog.py`、`domain/{projects/external_wait/views,knowledge/views,quality/field_feedback/views,manufacturing/supply_commitments/service}.py`、`agent/domain_bindings/instructed_direct.py`、关联单元与 PG 集成测试。
+- 判据：`s0_0988 ↔ s0_0989` 往返通过；`KNOWN_GAPS` 归零；通用撤回可整次撤回 `work.external_wait.record` 等草稿并在列表读取中隐藏，已有后续办理时 409 拒绝；实时对话中 `work.task.assign` / `work.task.revise(edit)` / `quality.issue.triage` 等日常 T1 可直接办理，而 `build.start` / `work.task.revise(cancel)` / `quality.issue.merge` 仍出确认卡；外部网页污点仍跨轮拦截，内部原件抽取后下一轮明确指令的轻量任务/备忘写可直办而“继续”仍拦截。
