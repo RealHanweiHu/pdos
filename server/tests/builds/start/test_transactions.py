@@ -1032,3 +1032,54 @@ def test_shared_build_three_named_people_and_distinct_grant_expiries(setup):
         operational.disable_issuer(setup.engine, work.issuer.key)
         authority.disable_issuer(setup.engine, work.professional_issuer.key)
         setup.engine._pdos_professional_synthetic = False
+
+
+def test_p272_build_start_allows_omitted_event_source_and_single_step_authorizations(ready_work):
+    # P272: direct human call on build.engineering.authorize / build.manufacturing.authorize
+    # auto-confirms in one step (SIMPLIFIED_T2_OPERATIONS), and build.start succeeds without
+    # uploading a 5-key JSON event_source artifact while preserving atomic reservations.
+    eng_cmd = authorization_command(ready_work, "engineering")
+    eng_resp = post(ready_work.setup, eng_cmd)
+    assert eng_resp.status_code == 200, eng_resp.text
+    mfg_cmd = authorization_command(ready_work, "manufacturing")
+    mfg_resp = post(ready_work.setup, mfg_cmd)
+    assert mfg_resp.status_code == 200, mfg_resp.text
+
+    data_before = view(ready_work)
+    engineering = next(
+        row for row in data_before["authorizations"] if row["id"] == eng_resp.json()["subject_id"]
+    )
+    manufacturing = next(
+        row for row in data_before["authorizations"] if row["id"] == mfg_resp.json()["subject_id"]
+    )
+
+    at = now()
+    command = cmd(
+        ready_work.setup,
+        "build.start",
+        {
+            "assessment_id": ready_work.assessment["id"],
+            "expected_assessment_revision": ready_work.assessment["revision"],
+            "expected_assessment_sha256": ready_work.assessment["snapshot_sha256"],
+            "engineering_authorization_id": engineering["id"],
+            "expected_engineering_authorization_revision": engineering["revision"],
+            "manufacturing_authorization_id": manufacturing["id"],
+            "expected_manufacturing_authorization_revision": manufacturing["revision"],
+            "occurred_at": at.isoformat(),
+            "occurred_timezone": "UTC",
+            "reason": "P272 direct start without mandatory 5-key JSON artifact line",
+        },
+        ready_work.config["source"],
+    )
+    started_resp = post(ready_work.setup, command)
+    assert started_resp.status_code == 200, started_resp.text
+    data = view(ready_work)
+    start_row = next(
+        row for row in data["starts"] if row["id"] == started_resp.json()["subject_id"]
+    )
+    assert start_row["event_source"] is None
+    assert start_row["sources"] == []
+    assert (
+        data["capabilities_by_build"][ready_work.build_id]["execution_qualification"]
+        == "limited_current"
+    )

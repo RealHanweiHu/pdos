@@ -128,7 +128,8 @@ class BuildStartPayload(FrozenDTO):
     expected_manufacturing_authorization_revision: Revision
     occurred_at: AwareDatetime
     occurred_timezone: Key
-    event_source: DefinitionReference
+    # P272: optional artifact event reference; when supplied, exact 5-key JSON line validation runs.
+    event_source: DefinitionReference | None = None
     reason: Text
     confirmation_token: str | None = Field(default=None, min_length=20, max_length=128)
 

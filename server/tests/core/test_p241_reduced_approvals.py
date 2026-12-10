@@ -45,11 +45,15 @@ def test_p241_command_tools_exposes_simplified_t2_as_t1():
     specs = {spec.name: spec for spec in command_tools()}
     assert specs["change.order.approve"].tier == "T2-prepare-only"
     assert specs["proposal.g0.decide"].tier == "T2-prepare-only"
+    assert specs["release.engineering.approve"].tier == "T2-prepare-only"
+    assert specs["release.manufacturing.approve"].tier == "T2-prepare-only"
     assert specs["change.selection.decide"].tier == "T1"
     assert specs["quality.issue.root_cause.decide"].tier == "T1"
     assert specs["test.run.review"].tier == "T1"
     assert specs["work.outcome.waive"].tier == "T1"
     assert specs["release.exception.withdraw"].tier == "T1"
+    assert specs["build.engineering.authorize"].tier == "T1"
+    assert specs["build.manufacturing.authorize"].tier == "T1"
 
 
 def test_p241_direct_human_auto_confirm_skips_core_t2_and_runs_t1_and_simplified_t2(monkeypatch):

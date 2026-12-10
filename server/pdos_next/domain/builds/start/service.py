@@ -568,15 +568,18 @@ def _start_inputs(s, ctx, command, product, payload, at):
         _decision_guard(s, ctx, product.id, row, assessment, role, scope, at)
     actor = _authority(s, ctx, product.id, build, "build.start", scope.purpose, at, write=True)
     _require_authority(actor, "manufacturing", until=scope.window_end)
-    event = payload.event_source.model_dump(mode="json")
-    validate_start_event(
-        event["quote"],
-        build_id=build.id,
-        scope=scope,
-        engineering_id=build.engineering_configuration_id,
-        manufacturing_id=build.manufacturing_configuration_id,
-        occurred_at=payload.occurred_at,
+    event = (
+        payload.event_source.model_dump(mode="json") if payload.event_source is not None else None
     )
+    if event is not None:
+        validate_start_event(
+            event["quote"],
+            build_id=build.id,
+            scope=scope,
+            engineering_id=build.engineering_configuration_id,
+            manufacturing_id=build.manufacturing_configuration_id,
+            occurred_at=payload.occurred_at,
+        )
     validate_start_time(scope, payload.occurred_at, at, (engineering, manufacturing))
     saved = _start(s, ctx, product.id, build.id)
     if saved is not None:
@@ -588,9 +591,11 @@ def _start_inputs(s, ctx, command, product, payload, at):
         _recheck_authority(s, ctx, product.id, build.project_id, saved.authority_snapshot, at)
     bundle = _bundle(s, ctx, product.id, build, scope, at, write=True, saved_start=saved)
     _match_bundle(assessment, bundle, at)
-    event_reads = [
-        {"artifact_id": event["artifact_id"], "expected_revision": event["expected_revision"]}
-    ]
+    event_reads = (
+        [{"artifact_id": event["artifact_id"], "expected_revision": event["expected_revision"]}]
+        if event is not None
+        else []
+    )
     reads = _reads(
         assessment.required_source_read_set,
         engineering.required_source_read_set,
@@ -599,13 +604,16 @@ def _start_inputs(s, ctx, command, product, payload, at):
         bundle["required_source_read_set"],
         event_reads,
     )
-    _exact_reads(s, ctx, product.id, command, reads, (event,), build=build)
-    source = s.get(Artifact, payload.event_source.artifact_id)
-    if (
-        source.content.splitlines()[payload.event_source.line - 1].strip()
-        != payload.event_source.quote.strip()
-    ):
-        raise DomainError("START_EVENT_MISMATCH", "开工事件依据必须是所指原文完整一行。", 422)
+    _exact_reads(
+        s, ctx, product.id, command, reads, (event,) if event is not None else (), build=build
+    )
+    if payload.event_source is not None:
+        source = s.get(Artifact, payload.event_source.artifact_id)
+        if (
+            source.content.splitlines()[payload.event_source.line - 1].strip()
+            != payload.event_source.quote.strip()
+        ):
+            raise DomainError("START_EVENT_MISMATCH", "开工事件依据必须是所指原文完整一行。", 422)
     return assessment, build, scope, engineering, manufacturing, actor, bundle, reads, saved
 
 
@@ -877,7 +885,11 @@ def preview_view(s, ctx, command, product, payload):
             "execution_scope": _scope_view(scope),
             "occurred_at": payload.occurred_at.isoformat(),
             "occurred_timezone": payload.occurred_timezone,
-            "event_source": payload.event_source.model_dump(mode="json"),
+            "event_source": (
+                payload.event_source.model_dump(mode="json")
+                if payload.event_source is not None
+                else None
+            ),
             "authority_snapshot": authority,
             "fact_binding": _binding(bundle),
             "execution_result": _resolved(assessment, engineering, manufacturing),
@@ -1005,13 +1017,19 @@ def apply(s, ctx, command, product, payload):
         occurred_at=payload.occurred_at,
         occurred_timezone=payload.occurred_timezone,
         execution_scope=_scope_view(scope),
-        event_source=payload.event_source.model_dump(mode="json"),
+        event_source=(
+            payload.event_source.model_dump(mode="json") if payload.event_source is not None else {}
+        ),
         authority_snapshot=authority,
         reservations={
             **_json(reservations),
             "execution_result": _resolved(assessment, engineering, manufacturing),
         },
-        sources=[payload.event_source.model_dump(mode="json")],
+        sources=(
+            [payload.event_source.model_dump(mode="json")]
+            if payload.event_source is not None
+            else []
+        ),
         required_source_read_set=reads,
         intent_digest=intent,
         reason=payload.reason,
@@ -1078,6 +1096,8 @@ def _view(s, ctx, product_id, row):
         raw["expired"] = row.valid_until is not None and row.valid_until <= now()
     else:
         raw["execution_result"] = deepcopy(row.reservations.get("execution_result"))
+        if not raw.get("event_source"):
+            raw["event_source"] = None
     return raw
 
 

@@ -108,6 +108,10 @@ SIMPLIFIED_T2_OPERATIONS = frozenset(
         # P270: internal waiver and exception withdrawal are single-step T1, not core T2 signoffs.
         "work.outcome.waive",
         "release.exception.withdraw",
+        # P272: internal prototype/trial build authorizations run as single-step effective T1
+        # (mass-production release.engineering/manufacturing.approve remain core T2).
+        "build.engineering.authorize",
+        "build.manufacturing.authorize",
     }
 )
 

@@ -9774,7 +9774,15 @@
           "type": "string"
         },
         "event_source": {
-          "$ref": "#/$defs/DefinitionReference"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DefinitionReference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "reason": {
           "maxLength": 2000,
@@ -9807,7 +9815,6 @@
         "expected_manufacturing_authorization_revision",
         "occurred_at",
         "occurred_timezone",
-        "event_source",
         "reason"
       ],
       "title": "BuildStartPayload",

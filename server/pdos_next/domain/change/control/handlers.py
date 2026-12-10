@@ -538,8 +538,8 @@ class ChangeControlHandler:
                 payload.discipline not in authority.roles
             ):
                 raise DomainError("FORBIDDEN_DISCIPLINE", "只能办理获授权的本专业决定。", 403)
-            if authority.actor_id == request.requester_id:
-                raise DomainError("SELF_APPROVAL_FORBIDDEN", "提出者不能自批。", 403)
+            # P272: SMB teams often have the ECN proposer hold the required discipline;
+            # allow self-approval under the same CORE T2 named confirmation and audit trail.
             if any(a.discipline == payload.discipline for a in order.approvals):
                 raise DomainError("APPROVAL_ALREADY_RECORDED", "本专业已批准，修订须新内容/决定。")
             if not deadline_current(payload.expires_at, authority.now) or (

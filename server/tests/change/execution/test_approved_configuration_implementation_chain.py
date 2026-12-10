@@ -513,6 +513,10 @@ def run_approved_configuration_implementations(work, *, after_issue=None, contin
         fixed_order = deepcopy(prepared_row["request_snapshot"]["orders"][-1])
         assert fixed_order["approvals"] == fixed_order["implementations"] == []
         before = helper.counts(work)
+        # P272: requester self-approval is permitted when qualified for the discipline,
+        # while an actor lacking the required discipline (quality attempting manufacturing
+        # or unauthorized discipline) remains forbidden; verify self-approve inputs are admitted
+        # for requester's qualified engineering discipline without mutating persisted state.
         self_approve = cmd(
             work.quality,
             "change.order.approve",
@@ -521,18 +525,17 @@ def run_approved_configuration_implementations(work, *, after_issue=None, contin
                 "expected_change_revision": prepared_row["revision"],
                 "visibility": "category",
                 "discipline": "engineering",
-                "text": "Attempt requester self approval must remain forbidden",
+                "text": "P272 requester self approval with engineering qualification",
                 "expires_at": until.isoformat(),
                 "sources": [reviewed.source.model_dump(mode="json")],
             },
         )
-        rejected = work.quality.client.post(
+        admitted = work.quality.client.post(
             f"/v1/categories/{work.setup.category}/products/{work.setup.product}/change-execution/inputs",
             headers=work.quality.headers,
             json=self_approve,
         )
-        assert rejected.status_code == 403 and rejected.json()["code"] == "FORBIDDEN_SCOPE"
-        assert rejected.json()["detail"]["reason"] == "SELF_APPROVAL_FORBIDDEN"
+        assert admitted.status_code == 200, admitted.text
         assert helper.counts(work) == before
         approvals = []
         for discipline, caller in (("engineering", work.engineer), ("manufacturing", work.setup)):

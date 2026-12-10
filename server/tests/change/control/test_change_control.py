@@ -246,11 +246,10 @@ def test_two_named_approvals_do_not_create_implementation_or_effectivity():
     "mode,code",
     [
         ("ai", "NAMED_HUMAN_REQUIRED"),
-        ("self", "SELF_APPROVAL_FORBIDDEN"),
         ("missing-decision", "NAMED_DECISION_REQUIRED"),
     ],
 )
-def test_ai_self_or_unidentified_approval_is_denied(mode, code):
+def test_ai_or_unidentified_approval_is_denied(mode, code):
     host = FakeHost()
     host.prepare()
     if mode == "ai":
@@ -263,6 +262,22 @@ def test_ai_self_or_unidentified_approval_is_denied(mode, code):
         invocation = replace(invocation, decision_id=None)
     rejected(code, lambda: host.execute(invocation, payload))
     assert not host.order.approvals
+
+
+def test_p272_requester_with_discipline_can_self_approve_and_lacking_discipline_denied():
+    host = FakeHost()
+    host.prepare()
+    # Requester holds engineering role -> self-approval succeeds through two-step T2 confirmation
+    payload = approval_payload("engineering")
+    host.run("change.order.approve", payload)
+    assert len(host.order.approvals) == 1
+    assert host.order.approvals[0].actor_id == host.request_value.requester_id
+    # Duplicate approval of same discipline is still forbidden
+    rejected("APPROVAL_ALREADY_RECORDED", lambda: host.run("change.order.approve", payload))
+    # Requester without manufacturing role is still forbidden by discipline gate
+    host.actor("requester", roles=("engineering",))
+    mfg_payload = approval_payload("manufacturing")
+    rejected("FORBIDDEN_DISCIPLINE", lambda: host.run("change.order.approve", mfg_payload))
 
 
 @pytest.mark.parametrize("drift", ["config", "source", "policy", "expiry"])

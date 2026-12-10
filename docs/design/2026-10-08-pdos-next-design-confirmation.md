@@ -3793,6 +3793,7 @@ P206 将主循环固定在标准档，日常问答和跨资料分析因而争用
   - 管理员提醒是新的“要我决定”事项 `process_template_missing`（`npi/missing_template.py`），注意项新增 `target = "category"`，点开到该品类的流程设置；草稿不算有模板，发布或停用后消失。
   - 未做：设置页的“让小Pai 按本品类调整”按钮（目前可以在对话里直接请小Pai 起草，工具 `work.framework.draft` 已有）和手动创建后的结果提示，都要改 `features/shell/app-shell.tsx`，该文件有别的会话未提交的改动，暂不动。
 
+
 <a id="p255"></a>
 
 ### P255 “知识”只指经审核、可复用的公司口径（2026-12-06 定，按用户“知识是什么定义，感觉很奇怪”；细化 v1.1 §01.6、§3a，P15、P87）
@@ -4207,3 +4208,16 @@ P206 将主循环固定在标准档，日常问答和跨资料分析因而争用
 - 不改变：T2 永不直接办理；`pdos_agent` 对业务表零直写；权限/范围/预算完全由服务器判定；外部网页/MCP/钉钉间接注入全会话阻断不变。
 - 影响范围：`migrations/versions/s0_0989_universal_run_undo.py`、`core/{models,run_revert}.py`、`originals/lifecycle/catalog.py`、`domain/{projects/external_wait/views,knowledge/views,quality/field_feedback/views,manufacturing/supply_commitments/service}.py`、`agent/domain_bindings/instructed_direct.py`、关联单元与 PG 集成测试。
 - 判据：`s0_0988 ↔ s0_0989` 往返通过；`KNOWN_GAPS` 归零；通用撤回可整次撤回 `work.external_wait.record` 等草稿并在列表读取中隐藏，已有后续办理时 409 拒绝；实时对话中 `work.task.assign` / `work.task.revise(edit)` / `quality.issue.triage` 等日常 T1 可直接办理，而 `build.start` / `work.task.revise(cancel)` / `quality.issue.merge` 仍出确认卡；外部网页污点仍跨轮拦截，内部原件抽取后下一轮明确指令的轻量任务/备忘写可直办而“继续”仍拦截。
+
+<a id="p272"></a>
+
+### P272 P1 第二刀：中后段业务流程减负（解除 ECN 自批死锁、试制开工原文依据改为可选、内部试制授权降为单步有效 T1）（2026-12-10 定，按用户本次明确要求；细化 P241 与 v1.1 试制/变更办理约束）
+
+- 起因：2026-12-10 AGY + Claude 联合审视指出，中后段试制与工程变更沿用了大厂式多岗位强约束，在 5–30 人中小硬件研发团队里极易卡死：① `change.order.approve` 硬禁提出者自批（`SELF_APPROVAL_FORBIDDEN`），小团队里提出 ECN 的工程师往往就是唯一具备该专业资质的人；② `build.start` 强制要求上传并精确匹配 5 键单行 JSON 原文文件（`event_source`），否则无法记录实际开工；③ 内部原型/试模轮次的 `build.engineering.authorize` 与 `build.manufacturing.authorize` 仍占 2 项核心 T2 两步签核（而真正面向客户与量产的是 `release.engineering.approve` / `release.manufacturing.approve`）。三项均为纯应用层规则，无需新增数据库迁移。
+- 决定：
+  1. **解除 ECN 提出者自批禁令（`change.order.approve`）**：移除 `domain/change/control/handlers.py` 中 `authority.actor_id == request.requester_id` 触发 `SELF_APPROVAL_FORBIDDEN` 的硬拦截。提出者若本人具备变更令所需专业职责与资格，可直接按 CORE T2 具名两步确认批准本专业，完整审计回执、专业资格核验与同专业防重复批准（`APPROVAL_ALREADY_RECORDED`）均照旧保留。
+  2. **试制开工原文事件依据改为可选（`build.start`）**：`BuildStartPayload.event_source` 改为 `DefinitionReference | None = None`；未附 `event_source` 时跳过 5 键单行 JSON 原文核对与原文行匹配，库内保存 `event_source={}`、`sources=[]`，读取视图返回 `event_source: None`；当调用方显式提供 `event_source` 时，仍执行完整的 5 键 JSON 语义校验与原文整行核对。前端试制开工表单与本地恢复逻辑同步放开 `event_source` 为可选。
+  3. **内部试制授权并入 `SIMPLIFIED_T2_OPERATIONS`**：将 `build.engineering.authorize` 与 `build.manufacturing.authorize` 加入 `SIMPLIFIED_T2_OPERATIONS`（保留 `T2_OPERATIONS` 与数据库触发器/专业资格/四项限制兼容，人直调按单步有效 T1 自动签发 `approval_token`，小Pai 工具目录暴露为 T1 且受 `_human()` 保护不会由 AI 直接落库）。`CORE_T2_OPERATIONS` 由 17 项收敛为 **15 项**；量产放行 `release.engineering.approve` / `release.manufacturing.approve` 仍留核心 T2。
+- 不改变：核心 T2 底线（量产放行、客户送样/承认、立项决定、ECN 批准等 15 项）不变；AI 永不执行核心 T2 且对业务表零直写；试制开工的专业授权核验、窗口校验、原子物料/资源占用与防重复开工不变；无新增数据库迁移。
+- 影响范围：`domain/change/control/handlers.py`、`domain/builds/start/{schemas,service}.py`、`core/command_handlers.py`、`web/src/features/builds/{build-start.tsx,lib/build-start-view.ts}`、关联前后端测试与 `contracts/payloads.schema.json`。
+- 判据：具备对应专业职责的 ECN 提出者可按两步 T2 完成自批，无该专业职责或非本人仍 403 拒绝；`build.start` 不传 `event_source` 可成功开工并产生原子占用，传入 `event_source` 时仍严格校验 5 键 JSON 与原文整行；`build.engineering.authorize` / `build.manufacturing.authorize` 有效档位为 T1 且人直调单步自动确认；`validate_contracts.py`、受影响单测与真实 PG16 集成测试、前端 `build-start-view.test.ts` 与 ESLint 全部通过。

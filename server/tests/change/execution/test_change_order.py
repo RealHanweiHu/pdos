@@ -218,30 +218,31 @@ def test_forged_current_marker_or_changed_snapshot_rejected():
     s.close()
 
 
-def test_real_kernel_keeps_unknown_self_approval_and_dual_discipline_gates():
+def test_real_kernel_keeps_unknown_and_dual_discipline_gates_with_p272_self_approval():
     h = helper.FakeHost()
     h.prepare()
-    rejected(
-        "SELF_APPROVAL_FORBIDDEN",
-        lambda: h.run(
-            "change.order.approve",
-            {
-                "discipline": "engineering",
-                "text": "My own proposal",
-                "expires_at": helper.NOW + timedelta(hours=1),
-            },
-        ),
-    )
-    h.actor("other-engineer", ("engineering",))
+    # P272: requester holding engineering role can self-approve their discipline
     h.run(
         "change.order.approve",
         {
             "discipline": "engineering",
-            "text": "Actual engineering",
+            "text": "My own proposal engineering signoff",
             "expires_at": helper.NOW + timedelta(hours=1),
         },
     )
     assert h.request_value.status == "review"
+    # Duplicate engineering approval is still blocked
+    rejected(
+        "APPROVAL_ALREADY_RECORDED",
+        lambda: h.run(
+            "change.order.approve",
+            {
+                "discipline": "engineering",
+                "text": "Duplicate engineering signoff",
+                "expires_at": helper.NOW + timedelta(hours=1),
+            },
+        ),
+    )
     h.actor("other-maker", ("manufacturing",))
     h.run(
         "change.order.approve",
