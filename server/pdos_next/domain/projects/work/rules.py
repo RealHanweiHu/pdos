@@ -56,6 +56,7 @@ def transition(
     recorded_by=None,
     consented=False,
     step=None,
+    proxy=False,
 ):
     """Return one new snapshot, never mutate the old plan."""
     payload = PAYLOADS[operation].model_validate(payload)
@@ -124,7 +125,7 @@ def transition(
         if current.state in {"accepted", "in_progress"}:
             require(
                 current.assignee_id == actor_id or consented,
-                "已开始任务的范围变更或取消须执行人本人确认。",
+                "已开始任务的范围变更或取消须执行人本人或项目负责人办理。",
                 "FORBIDDEN_SCOPE",
                 403,
             )
@@ -224,8 +225,13 @@ def transition(
         require(
             current.state == "submitted" and current.submission is not None, "须有实际已提交成果。"
         )
+        # P251 item 9 (D821): the project owner may review for a recipient who is deactivated
+        # or has left the project (`proxy`, decided by the service); the record says so.
         require(
-            current.recipient_id == actor_id, "只有明确的成果接收人可验收。", "FORBIDDEN_SCOPE", 403
+            current.recipient_id == actor_id or proxy,
+            "只有明确的成果接收人可验收。",
+            "FORBIDDEN_SCOPE",
+            403,
         )
         require(
             current.submission.time.actual_at <= payload.actual_at,
@@ -254,7 +260,10 @@ def transition(
         data.update(
             state="completed" if payload.decision == "accepted" else "in_progress",
             review=Review(
-                time=_time(payload, actor_id, at), decision=payload.decision, checks=payload.checks
+                time=_time(payload, actor_id, at),
+                decision=payload.decision,
+                checks=payload.checks,
+                on_behalf_of=current.recipient_id if proxy else None,
             ),
         )
     else:

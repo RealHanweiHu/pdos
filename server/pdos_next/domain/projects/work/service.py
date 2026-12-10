@@ -17,6 +17,7 @@ from . import g0_sources, owner, plan_sources, rules
 from .constants import (
     ASSIGN,
     CREATE,
+    DIRECT_ACTIONS,
     REVIEW,
     REVISE,
     START,
@@ -432,6 +433,27 @@ def validate(s, ctx, command, product, payload):
         # P253 step 4: the project owner reassigns a started task directly; the previous
         # assignee is told (notify.after_task). No change request round trip any more.
         consented = True
+    elif (
+        command.operation == REVISE
+        and not automated
+        and ctx.requester_id == project.owner_id
+        and payload.action in DIRECT_ACTIONS
+    ):
+        # P251 item 7 (D821): the project owner edits, cancels or splits a started task
+        # directly; the executor is told and may object (relief.py). Merging still needs
+        # the change request.
+        consented = True
+    proxy = False
+    if (
+        command.operation == REVIEW
+        and not automated
+        and ctx.requester_id == project.owner_id
+        and task_snapshot.recipient_id not in (None, ctx.requester_id)
+    ):
+        # P251 item 9 (D821): the owner reviews for a recipient who can no longer act.
+        from .relief import unavailable
+
+        proxy = unavailable(s, ctx, project.id, task_snapshot.recipient_id)
     step = None
     if command.operation == REVISE and payload.action == STEP_BACK:
         step = _last_step(s, ctx, task_row)
@@ -447,6 +469,7 @@ def validate(s, ctx, command, product, payload):
             recorded_by=ctx.actor_id,
             consented=consented,
             step=step,
+            proxy=proxy,
         )
         if command.operation == START and task_snapshot.schedule is not None:
             from pdos_next.domain.projects.npi.execution import stage_closed
@@ -488,9 +511,13 @@ def validate(s, ctx, command, product, payload):
                 source_basis=source_basis,
             )
     else:
+        from .relief import delegate as status_delegate
+
+        # P251 item 9 (D821): or by the one team member the owner named to publish it.
         rules.require(
-            command.operation == STATUS and ctx.requester_id == project.owner_id,
-            "具名项目周报由本项目负责人发布。",
+            command.operation == STATUS
+            and ctx.requester_id in {project.owner_id, status_delegate(s, ctx, project.id)},
+            "具名项目周报由本项目负责人或其指定的代发人发布。",
             "FORBIDDEN_SCOPE",
             403,
         )

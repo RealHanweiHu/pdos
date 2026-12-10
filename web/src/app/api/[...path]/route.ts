@@ -30,6 +30,15 @@ const nativePilotPaths = /^v1\/products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-
 const nativePilotCommands = new Set(["npi.pilot.create", "npi.pilot.result.record"]);
 const releasePaths = /^v1\/products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/(?:release\/inputs|release-choices|release-packages(?:\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})?)$/i;
 const projectWorkPaths = /^v1\/products\/[a-f0-9-]{36}\/project-work(?:\/templates|\/status-cadence|\/status-draft|\/activity|\/external-waits(?:\/inputs)?|\/inputs)?$/i;
+// D821 (P251 items 7, 9): a named person's own small facts beside the task commands.
+const projectWorkReliefPaths = /^v1\/products\/[a-f0-9-]{36}\/project-work\/(?:objections(?:\/[a-f0-9-]{36}\/keep)?|status-delegate)$/i;
+function validProjectWorkRelief(value: unknown, pathname: string): boolean {
+  if (!isRecord(value) || typeof value.request_key !== "string" || !uuid.test(value.request_key)) return false;
+  const reason = (v: unknown) => typeof v === "string" && v.trim().length > 0 && v.length <= 500;
+  if (pathname.endsWith("/status-delegate")) return Object.keys(value).every(key => ["delegate_id", "request_key"].includes(key)) && (value.delegate_id === null || typeof value.delegate_id === "string" && uuid.test(value.delegate_id));
+  if (pathname.endsWith("/keep")) return Object.keys(value).every(key => ["reason", "request_key"].includes(key)) && reason(value.reason);
+  return Object.keys(value).every(key => ["task_id", "task_revision", "reason", "request_key"].includes(key)) && typeof value.task_id === "string" && uuid.test(value.task_id) && Number.isInteger(value.task_revision) && Number(value.task_revision) > 1 && reason(value.reason);
+}
 const projectWorkCommands = new Set(["work.task.change.propose", "work.task.change.decide", "work.external_wait.record", "work.task.create", "work.task.assign", "work.task.revise", "work.task.accept", "work.task.start", "work.task.submit", "work.task.review", "work.status_update.create"]);
 const knowledgeExperiencePaths = /^v1\/(?:products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/)?experience(?:\/inputs)?$/i;
 const fieldFeedbackPaths = /^v1\/(?:products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/)?field-feedback(?:\/inputs)?$/i;
@@ -342,6 +351,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
   const externalHandoff = externalHandoffPaths.test(pathname);
   const releaseException = releaseExceptionPaths.test(pathname);
   const projectWork = projectWorkPaths.test(pathname);
+  const projectWorkRelief = projectWorkReliefPaths.test(pathname);
   const projectTracking = path.length === 6 && path[1] === "products" && uuid.test(path[2])
     && path[3] === "projects" && uuid.test(path[4]) && path[5] === "tracking";
   const projectTeam = /^v1\/products\/[a-f0-9-]{36}\/projects\/[a-f0-9-]{36}\/team$/i.test(pathname);
@@ -358,7 +368,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
   const automation = automationPaths.test(pathname);
   const factPath = capaFactPaths.test(pathname);
   const qualityFollowup = qualityFollowupPaths.test(pathname) || capaCandidatePaths.test(pathname) || factPath;
-  if (!categoryRoot && !categoryPreview && !categorySeed && !categoryMembers && !categoryMemberRevoke && !categoryMemberImpact && !categoryXiaopaiAccess && !paths.test(pathname) && !qualityChange && !qualityFollowup && !manufacturingPreparation && !manufacturingPublication && !nativePilot && !release && !externalHandoff && !releaseException && !projectWork && !knowledgeExperience && !answerKnowledge && !knowledgeReminders && !fieldFeedback && !automation && !resourceInspect && !projectPlanning && !npiFrameworks && !supplyCommitments && !exportView && !preproject && !proposalView && !proposalClaim && !agent && !modelConfiguration && !modelConnections && !providerAgreement && !mcpManagement && !agentSkill && !skillQualification && !agentBudget && !categoryKnowledge && !categoryMetadata && !categoryHome && !categoryParticipants && !categoryProjectTeams && !standardMatch && !marketImportPreview && !categoryOriginalScan && !platform && !personalView && !knowledgeReminders && !personalWorkProducts && !workState && !memory && !enterpriseSearch && !assistantSource && !inbox && !notifications && !projectSets && !roleCatalog && !projectTeam && !projectTracking && !toolingProgress && !discussion && !scopeNotes) return Response.json({ code: "NOT_FOUND", message: "此入口不可用。" }, { status: 404 });
+  if (!categoryRoot && !categoryPreview && !categorySeed && !categoryMembers && !categoryMemberRevoke && !categoryMemberImpact && !categoryXiaopaiAccess && !paths.test(pathname) && !qualityChange && !qualityFollowup && !manufacturingPreparation && !manufacturingPublication && !nativePilot && !release && !externalHandoff && !releaseException && !projectWork && !projectWorkRelief && !knowledgeExperience && !answerKnowledge && !knowledgeReminders && !fieldFeedback && !automation && !resourceInspect && !projectPlanning && !npiFrameworks && !supplyCommitments && !exportView && !preproject && !proposalView && !proposalClaim && !agent && !modelConfiguration && !modelConnections && !providerAgreement && !mcpManagement && !agentSkill && !skillQualification && !agentBudget && !categoryKnowledge && !categoryMetadata && !categoryHome && !categoryParticipants && !categoryProjectTeams && !standardMatch && !marketImportPreview && !categoryOriginalScan && !platform && !personalView && !knowledgeReminders && !personalWorkProducts && !workState && !memory && !enterpriseSearch && !assistantSource && !inbox && !notifications && !projectSets && !roleCatalog && !projectTeam && !projectTracking && !toolingProgress && !discussion && !scopeNotes) return Response.json({ code: "NOT_FOUND", message: "此入口不可用。" }, { status: 404 });
   const query = new URLSearchParams();
   if (assistantSource) {
     if (request.method !== "GET") return Response.json({ code: "VALIDATION_FAILED", message: "资料片段只支持读取。" }, { status: 405, headers: { Allow: "GET" } });
@@ -674,6 +684,13 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
       query.set(key,value);
     }
     if (!input && !query.has("project_id")) return Response.json({code:"VALIDATION_FAILED",message:"请选择实际项目。"},{status:422});
+  } else if (projectWorkRelief) {
+    if (request.method !== "POST") return Response.json({code:"VALIDATION_FAILED",message:"此入口只接受本人提交。"},{status:405,headers:{Allow:"POST"}});
+    for (const [key,value] of request.nextUrl.searchParams) {
+      if (key !== "project_id" || !uuid.test(value) || query.has(key)) return Response.json({code:"VALIDATION_FAILED",message:"请选择实际项目。"},{status:422});
+      query.set(key,value);
+    }
+    if (!query.has("project_id")) return Response.json({code:"VALIDATION_FAILED",message:"请选择实际项目。"},{status:422});
   } else if (releaseException) {
     const input = pathname.endsWith("/inputs"), history = pathname.endsWith("/release-exceptions");
     const method = input ? "POST" : "GET";
@@ -850,6 +867,11 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
       let value: unknown;
       try {value=JSON.parse(body??"");} catch {return Response.json({code:"VALIDATION_FAILED",message:"请提交完整项目工作原请求。"},{status:422});}
       if (!validProjectWorkCommand(value,path[2],categoryId!) || !isRecord(value) || (pathname.endsWith("/external-waits/inputs") ? value.operation !== "work.external_wait.record" : value.operation === "work.external_wait.record")) return Response.json({code:"VALIDATION_FAILED",message:"请固定本型号项目与已登记办理操作。"},{status:422});
+    }
+    if (projectWorkRelief) {
+      let value: unknown;
+      try {value=JSON.parse(body??"");} catch {return Response.json({code:"VALIDATION_FAILED",message:"请提交完整内容。"},{status:422});}
+      if (!validProjectWorkRelief(value,pathname)) return Response.json({code:"VALIDATION_FAILED",message:"异议、答复或周报代发人的内容不完整。"},{status:422});
     }
     if (releaseException && request.method === "POST") {
       let value: unknown;

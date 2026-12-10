@@ -1397,6 +1397,8 @@ import pdos_next.integrations.dingtalk.summary_models  # noqa: E402,F401
 
 import pdos_next.domain.projects.team.models  # noqa: E402,F401
 import pdos_next.domain.projects.work.change_models  # noqa: E402,F401
+# P251 items 7 and 9 (D821): task objections and the weekly-report delegate.
+import pdos_next.domain.projects.work.relief_models  # noqa: E402,F401
 
 # D56 export audit rows (append-only; human reader only).
 import pdos_next.domain.exports.models  # noqa: E402,F401

@@ -101,7 +101,12 @@ def queries(ctx, queue=None):
     ).where(
         and_(
             Project.tenant_id == ctx.tenant_id,
-            Project.owner_id == ctx.requester_id,
+            # P251 item 9 (D821): to the weekly-report delegate instead, when one is named.
+            func.coalesce(
+                func.public.project_status_delegate(Project.tenant_id, Project.id),
+                Project.owner_id,
+            )
+            == ctx.requester_id,
             Project.status == "active",
             due <= func.transaction_timestamp(),
             ~cadence,

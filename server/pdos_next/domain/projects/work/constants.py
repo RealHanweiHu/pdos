@@ -21,3 +21,6 @@ OPERATIONS = {
     STATUS: ("T1", "project.status_updated"),
 }
 TASK_OPERATIONS = frozenset({CREATE, ASSIGN, ACCEPT, START, SUBMIT, REVIEW, REVISE})
+
+# P251 item 7 (D821): what the project owner may do directly to a started task.
+DIRECT_ACTIONS = frozenset({"edit", "cancel", "split"})

@@ -11,11 +11,12 @@ import { DetailSheet } from "@/components/ui/detail-sheet";
 import { Person } from "@/components/ui/list-rows";
 import { OverflowMenu } from "@/components/ui/overflow-menu";
 import { useCreateIntent } from "@/features/shell/use-create-intent";
-import { blankWorkLocal, mergeWorkOutcomes, newWorkCommand, ownTask, readStatusDraft, statusDraftPrompt, parseWorkPayload, parseWorkSources, readProjectWork, restoreWorkLocal, runProjectWorkRequest, taskActions, workOperationNames, workPreviewCurrent, workStorageKey, workG0Ref, type ProjectWorkApi, type ProjectWorkView, type WorkCheck, type WorkDraft, type WorkG0OpenItem, type WorkLocal, type WorkReceipt, type WorkCommand, type WorkOperation, type WorkOutcome, type WorkPayload, type WorkPending, type WorkPrepared, type WorkResult, type WorkScope, type WorkTask, type WorkSchedule, type WorkSource } from "@/lib/project-work";
+import { blankWorkLocal, mergeWorkOutcomes, newWorkCommand, ownTask, proxyReview, readStatusDraft, statusDraftPrompt, parseWorkPayload, parseWorkSources, readProjectWork, restoreWorkLocal, runProjectWorkRequest, taskActions, workOperationNames, workPreviewCurrent, workStorageKey, workG0Ref, type ProjectWorkApi, type ProjectWorkView, type WorkCheck, type WorkDraft, type WorkG0OpenItem, type WorkLocal, type WorkReceipt, type WorkCommand, type WorkOperation, type WorkOutcome, type WorkPayload, type WorkPending, type WorkPrepared, type WorkResult, type WorkScope, type WorkTask, type WorkSchedule, type WorkSource } from "@/lib/project-work";
 import { planTaskStage, type Project, type ProjectList } from "@/lib/project-plan-view";
 import { ProjectCoordination } from "./project-coordination";
 import { WorkSourcePicker } from "./work-source-picker";
 import { TaskChanges } from "./task-changes";
+import { OwnerChangeNotice, StatusDelegatePicker } from "./task-objection";
 import { ExternalWaits } from "./external-waits";
 import { ExportButton } from "@/features/exports/export-button";
 import type { browserApi } from "@/lib/browser-api";
@@ -154,6 +155,7 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
   const [hydrated, setHydrated] = useState(false), [storageOk, setStorageOk] = useState(false), [busy, setBusy] = useState(false), [denied, setDenied] = useState(false);
   const [attempt, setAttempt] = useState(0), [notice, setNotice] = useState(""), [error, setError] = useState(""), [prepared, setPrepared] = useState<WorkPrepared | null>(null);
   const [reading, setReading] = useState<{ api: ProjectWorkApi; attempt: number; version: number; data: ProjectWorkView | null; error: string } | null>(null);
+  const refreshAll = () => { setAttempt(value => value + 1); void onRefresh?.(); };
   const plan = planRead?.api === api && planRead.version === readVersion && planRead.attempt === attempt ? planRead : null;
   const data = reading?.api === api && reading.attempt === attempt && reading.version === readVersion ? reading.data : null;
   const [linkedItem] = useState(() => typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("openItem"));
@@ -174,7 +176,7 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
   const currentG0 = workG0Ref(draftG0) ? data?.g0_open_items?.find(item => item.id === draftG0.id && item.decision_id === draftG0.decision_id) : undefined;
   const existingG0Task = currentG0 ? currentG0.task ?? data?.tasks.find(item => item.g0_open_item?.id === currentG0.id && item.g0_open_item.decision_id === currentG0.decision_id) : null;
   const createG0Ready = !local.draft.g0OpenItem || (!!currentG0 && !existingG0Task);
-  const mayAct = local.operation === "work.task.create" ? canWrite && createG0Ready : local.operation === "work.status_update.create" ? canWrite : !!task && taskActions(task, principalId, data?.project.owner_id ?? "").includes(local.operation);
+  const mayAct = local.operation === "work.task.create" ? canWrite && createG0Ready : local.operation === "work.status_update.create" ? canWrite && (data?.status_delegation?.can_publish ?? principalId === data?.project.owner_id) : !!task && taskActions(task, principalId, data?.project.owner_id ?? "").includes(local.operation);
 
   function persist(next: WorkLocal) { localStorage.setItem(storageKey, JSON.stringify(next)); localRef.current = next; setLocal(next); setStorageOk(true); }
   function saveEvent(next: WorkLocal) { try { persist(next); return true; } catch { setStorageOk(false); setNotice("草稿没能保存在本机，已暂停提交。请检查浏览器存储后重试。"); return false; } }
@@ -474,7 +476,7 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
   const taskDetail = (row: WorkTask, mode: "sheet" | "inline" = "inline", nav?: ReactNode) => {
     if (!data) return null;
     const actions = taskActions(row, principalId, data.project.owner_id), primary = actions.filter(operation => operation !== "work.task.revise"), secondary = actions.filter(operation => operation === "work.task.revise");
-    const label = (operation: WorkOperation) => operation === "work.task.submit" ? (ownTask(row) ? "完成任务" : "提交验收") : workOperationNames[operation];
+    const label = (operation: WorkOperation) => operation === "work.task.submit" ? (ownTask(row) ? "完成任务" : "提交验收") : operation === "work.task.review" && proxyReview(row, principalId, data.project.owner_id) ? `代 ${name(row.recipient_id ?? "")} 验收` : workOperationNames[operation];
     const act = (operation: WorkOperation) => () => { inspectTask(null); select(operation, row); };
     const calendar = row.time_basis && [row.time_basis.calendar?.calendar_name ?? row.time_basis.calendar?.label ?? row.time_basis.calendar?.basis_label ?? "按工作日估算", row.time_basis.calendar?.shift_basis, row.time_basis.forecast_at ? `预测于 ${timeLabel(row.time_basis.forecast_at)}` : "计划应用时计算"].filter(Boolean).join(" · ");
     const related = [
@@ -512,10 +514,12 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
       </div>}
       {row.goal && <p className={styles.description}>{row.goal}</p>}
       {row.cancellation && <p className={styles.callout}>已取消{row.cancellation.reason ? `：${row.cancellation.reason}` : ""}</p>}
+      <OwnerChangeNotice task={row} principalId={principalId} projectOwner={data.project.owner_id} ownerName={name(data.project.owner_id)} api={api} scope={scope} editable={editable} onDone={refreshAll}/>
+      {proxyReview(row, principalId, data.project.owner_id) && <p className={styles.callout}>验收人 {name(row.recipient_id ?? "")} 已停用或已离开项目。你可以代为验收，记录会写明代谁验收。</p>}
       <dl className={styles.props}>
         <div><dt>状态</dt><dd><TaskStateIcon state={viewState(row)} label={stateLabel(row)}/>{stateLabel(row)}{row.blocked && <span className={styles.warn} title={row.blocked.title ?? undefined}>等外部：{row.blocked.title ?? "外部事项"}</span>}</dd></div>
         <div><dt>执行人</dt><dd>{person(row.assignee_id)}</dd></div>
-        <div><dt>验收人</dt><dd>{row.recipient_id && row.recipient_id === row.assignee_id ? <span className={styles.unset}>不需要验收</span> : person(row.recipient_id)}</dd></div>
+        <div><dt>验收人</dt><dd>{row.recipient_id && row.recipient_id === row.assignee_id ? <span className={styles.unset}>不需要验收</span> : person(row.recipient_id)}{row.recipient_unavailable && <span className={styles.warn}>已不可办理</span>}{row.review?.on_behalf_of && <span className={styles.unset}>由 {name(row.review.actor_id)} 代为验收</span>}</dd></div>
         <div><dt>截止</dt><dd>{row.due_at ? <><span data-overdue={overdue(row.due_at, row.state) || undefined} className={styles.dateValue}>{dayLabel(row.due_at, true)}</span>{row.time_basis?.forecast_finish && Date.parse(row.time_basis.forecast_finish) > Date.parse(row.due_at) && <span className={styles.warn}>预测更晚</span>}</> : <span className={styles.unset}>未设</span>}</dd></div>
         {row.schedule && <><div><dt>前置任务</dt><dd>{row.schedule.depends_on?.length ? row.schedule.depends_on.map(id => data?.tasks.find(other => other.id === id)?.title ?? "不可读的任务").join("、") : <span className={styles.unset}>无</span>}</dd></div>
         <div><dt>工期</dt><dd>{row.schedule.duration_min_minutes != null || row.schedule.duration_max_minutes != null ? `${hours(row.schedule.duration_min_minutes) || "?"}–${hours(row.schedule.duration_max_minutes) || "?"} 工作小时` : <span className={styles.unset}>未知</span>}</dd></div>
@@ -613,8 +617,7 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
   const detailNav = <span className={styles.detailNav}>{position >= 0 && <span className={styles.detailCount}>{position + 1} / {listOrder.length}</span>}<button type="button" aria-label="上一项" title="上一项（K）" disabled={!previousId} onClick={() => previousId && inspectTask(previousId)}><CaretUp size={14} aria-hidden="true"/></button><button type="button" aria-label="下一项" title="下一项（J）" disabled={!nextId} onClick={() => nextId && inspectTask(nextId)}><CaretDown size={14} aria-hidden="true"/></button></span>;
   useEffect(() => { if (!flash) return; const timer = setTimeout(() => { setFlash(""); setNotice(current => current === "已保存。" ? "" : current); }, 4000); return () => clearTimeout(timer); }, [flash]);
   const savedLine = view === "tasks" && local.receipt && !denied && flash === `${local.receipt.operation}:${local.receipt.id}` ? `已${workOperationNames[local.receipt.operation]}` : "";
-  const refreshAll = () => { setAttempt(value => value + 1); void onRefresh?.(); };
-  const updatesList = data && <section className={styles.updates} aria-label="周报记录">{data.updates.length ? data.updates.map(value => <article className={styles.update} key={value.id}><header><Person name={name(value.actor_id)}/><time dateTime={value.created_at} title={timeLabel(value.created_at)}>{shortTime(value.created_at)}</time></header><p>{value.fact_summary}</p>{value.next_steps && <p><span className={styles.unset}>下一步 </span>{value.next_steps}</p>}{value.task_refs.length > 0 && <small>涉及任务：{value.task_refs.map(v => data.tasks.find(row => row.id === v.id)?.title ?? "另一项任务").join("、")}</small>}</article>) : <p className={styles.note}>还没有周报。</p>}</section>;
+  const updatesList = data && <section className={styles.updates} aria-label="周报记录">{principalId === data.project.owner_id && <StatusDelegatePicker members={data.members} ownerId={data.project.owner_id} delegateId={data.status_delegation?.delegate_id ?? null} api={api} scope={scope} editable={editable} onDone={refreshAll}/>}{data.status_delegation?.delegate_id && principalId === data.status_delegation.delegate_id && <p className={styles.note}>项目负责人指定你代发本项目周报。</p>}{data.updates.length ? data.updates.map(value => <article className={styles.update} key={value.id}><header><Person name={name(value.actor_id)}/><time dateTime={value.created_at} title={timeLabel(value.created_at)}>{shortTime(value.created_at)}</time></header><p>{value.fact_summary}</p>{value.next_steps && <p><span className={styles.unset}>下一步 </span>{value.next_steps}</p>}{value.task_refs.length > 0 && <small>涉及任务：{value.task_refs.map(v => data.tasks.find(row => row.id === v.id)?.title ?? "另一项任务").join("、")}</small>}</article>) : <p className={styles.note}>还没有周报。</p>}</section>;
   const hasChanges = !!data && (!!data.change_requests?.length || data.tasks.some(task => ["accepted", "in_progress"].includes(task.state)));
   // Filters keep the old selects' values exactly; only how they are picked changed.
   const filterFields: FilterField[] = [

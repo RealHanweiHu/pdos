@@ -14,7 +14,17 @@ from pdos_next.domain.my_work.notifications import agent_mentions
 from pdos_next.domain.my_work.notifications import service as notifications
 from pdos_next.domain.projects.team import handover
 
-from .constants import ACCEPT, ASSIGN, CREATE, REVIEW, REVISE, START, STATUS, SUBMIT
+from .constants import (
+    ACCEPT,
+    ASSIGN,
+    CREATE,
+    DIRECT_ACTIONS,
+    REVIEW,
+    REVISE,
+    START,
+    STATUS,
+    SUBMIT,
+)
 
 TASK_REASONS = {
     ASSIGN: "task.assigned",
@@ -165,6 +175,31 @@ def after_task(s, ctx, operation, row):
             latest=latest,
         )
         exclude.append(recipient)
+    if operation == REVISE and human and assignee and assignee != ctx.requester_id:
+        # P251 item 7 (D821): the owner changed a started task directly; its executor hears
+        # it as work of theirs and may object once from the task.
+        previous = _previous(s, ctx, row)
+        action = (((row.command or {}).get("envelope") or {}).get("payload") or {}).get("action")
+        if (
+            previous is not None
+            and previous.state in {"accepted", "in_progress"}
+            and action in DIRECT_ACTIONS
+        ):
+            notifications.emit(
+                s,
+                ctx,
+                assignee,
+                "assigned",
+                "task.owner_changed",
+                project_id=project_id,
+                kind="work_task",
+                subject_id=task_id,
+                latest={**latest, "action": action},
+            )
+            exclude.append(assignee)
+    if operation in {ASSIGN, REVISE} and human:
+        # Changing the task again answers an objection to the last change (D821).
+        notifications.settle(s, ctx, ctx.requester_id, "task.objection", "work_task", task_id)
     if operation == REVIEW:
         # D809 U10: whoever accepted or returned the result has handled the "等你验收" that
         # asked them to; it stops counting as unread in their inbox.

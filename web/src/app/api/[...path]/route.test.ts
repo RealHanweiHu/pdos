@@ -1190,6 +1190,30 @@ test("本周一页只读，只接受查看者的时区", async () => {
   assert.notEqual((await cockpit.send("v1/personal/project-cockpit", { unscoped: true, query: "timezone=Asia%2FShanghai" })).response.status, 200);
 });
 
+test("D821: 异议、维持修改与周报代发人只接受本人 POST 和完整内容", async () => {
+  const key = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
+  const cases: [string, Record<string, unknown>][] = [
+    [`${base}/project-work/objections`, { task_id: issue, task_revision: 3, reason: "期限做不完", request_key: key }],
+    [`${base}/project-work/objections/${change}/keep`, { reason: "客户评审定了", request_key: key }],
+    [`${base}/project-work/status-delegate`, { delegate_id: issue, request_key: key }],
+    [`${base}/project-work/status-delegate`, { delegate_id: null, request_key: key }],
+  ];
+  for (const [path, body] of cases) {
+    const h = harness();
+    assert.equal((await h.send(path, { method: "POST", query: `project_id=${issue}`, body: JSON.stringify(body) })).response.status, 200, path);
+    assert.match(h.calls.at(-1)!.url, /\?project_id=[a-f0-9-]{36}$/);
+  }
+  const refused: [string, { method?: "GET" | "POST"; query?: string; body?: string }][] = [
+    [`${base}/project-work/objections`, { query: `project_id=${issue}` }],
+    [`${base}/project-work/objections`, { method: "POST", body: JSON.stringify(cases[0][1]) }],
+    [`${base}/project-work/objections`, { method: "POST", query: `project_id=${issue}`, body: JSON.stringify({ ...cases[0][1], task_revision: 1 }) }],
+    [`${base}/project-work/objections`, { method: "POST", query: `project_id=${issue}`, body: JSON.stringify({ ...cases[0][1], owner_id: issue }) }],
+    [`${base}/project-work/objections/${change}/keep`, { method: "POST", query: `project_id=${issue}`, body: JSON.stringify({ reason: " ", request_key: key }) }],
+    [`${base}/project-work/status-delegate`, { method: "POST", query: `project_id=${issue}`, body: JSON.stringify({ delegate_id: "someone", request_key: key }) }],
+  ];
+  for (const [path, options] of refused) assert.notEqual((await harness().send(path, options)).response.status, 200, JSON.stringify(options));
+});
+
 test("周报草稿只读，并且须指明一个实际项目", async () => {
   const path = `${base}/project-work/status-draft`, h = harness();
   assert.equal((await h.send(path, { query: `project_id=${issue}` })).response.status, 200);

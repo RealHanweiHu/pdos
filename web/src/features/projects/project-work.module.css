@@ -401,3 +401,10 @@
 .statusDraft p[role="status"] { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--foreground); }
 .statusDraft a { color: var(--primary); text-decoration: none; }
 .statusDraft a:hover { text-decoration: underline; }
+/* D821: an objection or a kept change under the owner's direct task change; the weekly-report delegate. */
+.objection { display: grid; gap: 6px; margin-top: 6px; }
+.objection label { display: grid; gap: 4px; font-size: 12.5px; color: var(--text-subtle); }
+.objection textarea, .objection select { font: inherit; color: var(--foreground); background: var(--background); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
+.objection textarea { min-height: 64px; resize: vertical; }
+.objection > div { display: flex; gap: 6px; }
+.objection [role="alert"] { margin: 0; color: var(--destructive); font-size: 12px; }

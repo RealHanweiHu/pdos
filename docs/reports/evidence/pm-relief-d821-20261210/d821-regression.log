@@ -1,0 +1,75 @@
+tests/agent/enterprise_search/test_eval_v0_contracts_pg.py :: 2 skipped in 0.51s
+tests/agent/enterprise_search/test_question_set_v0_pg.py :: 1 passed in 16.36s
+tests/agent/enterprise_search/test_role_native_source_contract.py :: 7 passed in 0.62s
+tests/agent/kernel/postgres_execution_binding_cases.py :: 29 errors in 0.69s
+tests/agent/kernel/test_category_source_writeback_pg.py :: 11 passed in 52.29s
+tests/agent/kernel/test_domain_candidates_pg.py :: 9 passed in 27.05s
+tests/agent/kernel/test_execution_binding.py :: 49 passed in 35.81s
+tests/agent/kernel/test_generic_candidates_batch2_pg.py :: 2 passed in 29.96s
+tests/agent/kernel/test_material_candidate_edits_pg.py :: 14 passed in 48.25s
+tests/agent/kernel/test_prompt_cache_policy.py :: 21 passed in 0.26s
+tests/agent/memory/test_tool_call_copies_pg.py :: 11 passed in 17.66s
+tests/categories/preproject/test_evidence_migration_pg.py :: 1 passed in 3.74s
+tests/categories/preproject/test_formal_migration.py :: 2 passed in 3.87s
+tests/categories/preproject/test_lifecycle_guard_repair_pg.py :: 2 passed in 0.28s
+tests/categories/preproject/test_m3_g0_product_sources_sql.py :: 24 passed in 60.54s (0:01:00)
+tests/categories/preproject/test_m3_lifecycle_catalog.py :: 65 passed in 42.28s
+tests/categories/preproject/test_m3_lifecycle_concurrency.py :: 1 passed in 5.93s
+tests/categories/preproject/test_pilot_g0.py :: 3 passed in 8.25s
+tests/categories/preproject/test_review_fixes.py :: 30 passed in 79.78s (0:01:19)
+tests/categories/preproject/test_spec_bound_transactions_pg.py :: 5 passed in 13.04s
+tests/categories/products/test_definition_item_sql_guards_pg.py :: 18 passed in 29.65s
+tests/categories/products/test_definition_parent_lineage_pg.py :: 1 passed in 7.25s
+tests/categories/products/test_platform_links_pg.py :: 10 passed in 21.29s
+tests/change/execution/test_combined_registries.py :: 10 passed in 0.15s
+tests/core/test_category_scope.py :: 11 passed in 14.22s
+tests/core/test_p246_waves2_to_4.py :: 18 passed in 0.28s
+tests/core/test_trusted_source_work.py :: 21 passed in 28.70s
+tests/exports/test_export_pg.py :: 4 passed in 23.46s
+tests/integrations/dingtalk/test_retention_proposal.py :: 5 passed in 0.05s
+tests/manufacturing/preparation/test_public_protocol.py :: 29 passed in 0.34s
+tests/manufacturing/preparation/test_publication_migration.py :: 17 passed in 0.22s
+tests/manufacturing/release/test_migration.py :: 4 passed in 0.13s
+tests/manufacturing/release/test_policy_migration.py :: 4 passed in 0.15s
+tests/manufacturing/test_supply_commitments.py :: 6 passed in 27.90s
+tests/manufacturing/trials/test_native_migration.py :: 17 passed in 0.17s
+tests/my_work/attention_pg/test_handoff_and_results.py :: 2 passed in 52.02s
+tests/my_work/attention_pg/test_work.py :: 3 passed in 26.06s
+tests/my_work/test_personal_attention.py :: 34 passed in 0.46s
+tests/my_work/test_personal_summary_runtime.py :: 36 passed in 0.55s
+tests/ops/test_restore_drill_pg.py :: 1 skipped in 0.47s
+tests/projects/cockpit_pg/test_one_issue_list_pg.py :: 1 passed in 10.19s
+tests/projects/discussions_pg/test_handover_and_tasks.py :: 7 passed in 48.90s
+tests/projects/discussions_pg/test_thread_candidates.py :: 4 passed in 30.99s
+tests/projects/external_wait/test_storage.py :: 15 passed in 0.23s
+tests/projects/external_wait_pg/test_workflow.py :: 2 passed in 22.65s
+tests/projects/npi/test_automatic_merge_pg.py :: 3 passed in 22.72s
+tests/projects/npi/test_automatic_pg.py :: 1 passed in 11.68s
+tests/projects/npi/test_automatic_temporal_pg.py :: 4 passed in 89.82s (0:01:29)
+tests/projects/npi/test_candidate_origin_pg.py :: 3 passed in 23.18s
+tests/projects/npi/test_default_template_pg.py :: 9 passed in 3.72s
+tests/projects/npi/test_pump_project_pg.py :: 2 passed in 21.61s
+tests/projects/npi/test_task_split_pg.py :: 2 errors in 3.05s
+tests/projects/npi/test_withdrawal_pg.py :: 4 passed in 43.38s
+tests/projects/test_project_governance.py :: 6 passed in 20.65s
+tests/projects/work/test_g0_sources.py :: 28 passed in 0.28s
+tests/projects/work/test_g0_storage.py :: 11 passed in 0.04s
+tests/projects/work/test_personal_projection.py :: 22 passed in 0.37s
+tests/projects/work/test_rules.py :: 1 failed, 15 passed in 0.10s
+tests/projects/work/test_storage_schema.py :: 7 passed in 0.04s
+tests/projects/work_pg/test_changes.py :: 9 passed in 71.28s (0:01:11)
+tests/projects/work_pg/test_direct_reassignment_pg.py :: 2 passed in 14.40s
+tests/projects/work_pg/test_due_dates_pg.py :: 8 passed in 48.41s
+tests/projects/work_pg/test_figure_scenes_pg.py :: 2 passed in 14.95s
+tests/projects/work_pg/test_followup_pg.py :: 5 passed in 31.18s
+tests/projects/work_pg/test_g0_continuation.py :: 1 passed in 9.10s
+tests/projects/work_pg/test_owner_task_relief_pg.py :: 4 passed in 32.85s
+tests/projects/work_pg/test_revision.py :: 1 failed, 1 passed in 17.17s
+tests/projects/work_pg/test_step_back_pg.py :: 4 passed in 32.06s
+tests/projects/work_pg/test_task_schedule_pg.py :: 6 passed in 42.73s
+tests/quality/execution_transactions/test_untracked_failure_prompt.py :: 1 passed in 31.76s
+DONE
+# after updating the two tests that encoded the old rule:
+tests/projects/work/test_rules.py + tests/projects/work_pg/test_revision.py :: 18 passed
+tests/projects/npi/test_task_split_pg.py (rerun alone) :: 2 passed
+tests/projects/work_pg/test_due_dates_pg.py (updated) :: 8 passed

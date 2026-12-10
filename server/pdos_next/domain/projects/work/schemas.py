@@ -383,6 +383,16 @@ class Review(DTO):
     time: TimeFact
     decision: Literal["accepted", "returned"]
     checks: tuple[ReviewCheck, ...]
+    # P251 item 9 (D821): the project owner reviewed for a recipient who can no longer act;
+    # absent on the recipient's own review, so stored bodies are unchanged.
+    on_behalf_of: UUID | None = None
+
+    @model_serializer(mode="wrap")
+    def omit_own_review(self, handler):
+        value = handler(self)
+        if self.on_behalf_of is None:
+            value.pop("on_behalf_of", None)
+        return value
 
 
 class Cancellation(DTO):

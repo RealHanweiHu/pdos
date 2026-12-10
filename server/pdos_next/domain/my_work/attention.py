@@ -33,6 +33,7 @@ def records(ctx, queue=None):
     from pdos_next.domain.projects.npi import missing_template as process_template_missing
     from pdos_next.domain.projects.work import due_dates as task_due_dates
     from pdos_next.domain.projects.work import followup as project_owner_followup
+    from pdos_next.domain.projects.work import relief as project_owner_relief
     from pdos_next.domain.projects.work import status_prompt as project_owner_status_prompt
 
     adapter_queue = queue if isinstance(queue, str) else None
@@ -68,6 +69,9 @@ def records(ctx, queue=None):
                 project_owner_followup,
                 # P252 item 2: weekly status update by default, unless a cadence is set.
                 project_owner_status_prompt,
+                # P251 items 7, 9 (D821): objections to the owner's direct task changes and
+                # reviews whose recipient can no longer act, to the project owner.
+                project_owner_relief,
                 task_due_dates,
                 # P254: categories still without a process template, to administrators.
                 process_template_missing,

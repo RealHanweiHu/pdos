@@ -96,6 +96,11 @@ def task_view(row, history):
             **_time(snapshot.review.time),
             "decision": snapshot.review.decision,
             "checks": [value.model_dump(mode="json") for value in snapshot.review.checks],
+            **(
+                {"on_behalf_of": str(snapshot.review.on_behalf_of)}
+                if snapshot.review.on_behalf_of
+                else {}
+            ),
         },
         "history": [
             {
@@ -316,6 +321,9 @@ def workspace(s, ctx, pid, project_id):
                     WorkTaskVersion.command["payload"]["reason"].astext,
                     "",
                 ).label("reason"),
+                WorkTaskVersion.command["envelope"]["payload"]["action"].astext.label(
+                    "change_action"
+                ),
             )
             .where(*scope)
             .order_by(WorkTaskVersion.task_id, WorkTaskVersion.revision)
@@ -377,6 +385,10 @@ def workspace(s, ctx, pid, project_id):
             verified_receipts[rec.id] = rec
 
     blocked = _blocked(s, ctx, pid, project_id, current_rows)
+    from .relief import delegation_view, objections, owner_change, unavailable
+
+    task_objections = objections(s, ctx, project_id)
+    unavailable_people = {}
     tasks = []
     for row in current_rows:
         history = history_by_task.get(row.task_id, [])
@@ -390,11 +402,26 @@ def workspace(s, ctx, pid, project_id):
                 "confirmed_by": birth.result.get("confirmed_by"),
                 "receipt_id": str(birth.id),
             }
+        view = task_view(row, history)
+        # P251 items 7 and 9 (D821): the owner's direct change and any objection to it, and
+        # whether the recipient of a submitted task can still review it.
+        assignee = UUID(view["assignee_id"]) if view["assignee_id"] else None
+        change = owner_change(project, history, assignee)
+        objection = task_objections.get(row.task_id)
+        if change is not None:
+            same = objection is not None and objection["task_revision"] == change["revision"]
+            change["objection"] = objection if same else None
+        recipient = view["recipient_id"]
+        if row.state == "submitted" and recipient and recipient != str(project.owner_id):
+            if recipient not in unavailable_people:
+                unavailable_people[recipient] = unavailable(s, ctx, project_id, UUID(recipient))
+            view["recipient_unavailable"] = unavailable_people[recipient]
         tasks.append(
             {
-                **task_view(row, history),
+                **view,
                 "time_basis": times.get(str(row.task_id)),
                 "blocked": blocked.get(str(row.task_id)),
+                **({"owner_change": change} if change else {}),
                 **({"authorship": authorship} if authorship else {}),
             }
         )
@@ -447,5 +474,6 @@ def workspace(s, ctx, pid, project_id):
         },
         "updates": updates,
         "change_requests": change_workspace(s, ctx, project),
+        "status_delegation": delegation_view(s, ctx, project),
         "as_of": now().isoformat(),
     }

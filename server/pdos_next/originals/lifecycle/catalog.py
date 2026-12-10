@@ -5791,6 +5791,19 @@ if "missing_inputs_reason" not in COVERED_COLUMNS["proposal_submissions"]:
         "missing_inputs_reason",
     )
 
+# P251 items 7 and 9 (s0_0987, D821): an executor's objection to the project owner's direct
+# task change (and the owner's answer) is free text about a task revision; the weekly-report
+# delegate is a named person. Neither cites an artifact, original or source.
+COVERED_COLUMNS["work_task_objections"] = (
+    "product_id", "project_id", "task_id", "task_revision", "kind", "objection_id",
+    "owner_id", "objector_id", "author_id", "reason", "request_key", "request_sha256",
+    "id", "tenant_id", "created_at", "category_id",
+)
+COVERED_COLUMNS["project_status_delegations"] = (
+    "product_id", "project_id", "revision", "delegate_id", "author_id", "request_key",
+    "request_sha256", "id", "tenant_id", "created_at", "category_id",
+)
+
 # Reviewed read-only security-invoker views (relkind='v'): not ORM tables and
 # store no rows of their own; underlying tables stay separately covered/guarded.
 # Materialized views ('m') and unreviewed views still fail closed.

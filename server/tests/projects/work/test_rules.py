@@ -138,7 +138,8 @@ def test_accepted_responsibility_cannot_be_silently_reassigned():
 
 
 def test_revision_requires_actual_assignee_and_protects_submitted_and_cancelled_tasks():
-    with pytest.raises(DomainError, match="本人确认"):
+    # Without the service's consent (the owner's direct path, D821) nobody but the executor may.
+    with pytest.raises(DomainError, match="执行人本人或项目负责人"):
         step(REVISE, accepted(), action="cancel")
     original = accepted()
     revised = step(REVISE, original, actor=PERSON, action="edit", goal="本人核对的新目标")

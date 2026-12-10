@@ -63,7 +63,16 @@ def test_owner_revision_and_assignee_cancellation_retain_history(work):  # noqa:
     )
     execute(work, ACCEPT, payload(work, task=task(work, "assigned")), actor=setup.peer)
     accepted = task(work, "accepted")
-    refused(work, REVISE, payload(work, task=accepted, action="cancel"), actor=setup.human)
+    # P251 item 7 (D821): the owner may now change a started task directly (covered in
+    # test_owner_task_relief_pg); someone who is neither owner nor executor still may not.
+    from projects.work_pg.test_owner_task_relief_pg import _person
+
+    refused(
+        work,
+        REVISE,
+        payload(work, task=accepted, action="cancel"),
+        actor=_person(work, "Synthetic outsider"),
+    )
     stale, _ = inputs(
         work,
         REVISE,

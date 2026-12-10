@@ -101,18 +101,27 @@ def test_owner_and_then_assignee_change_the_date_with_history_and_others_cannot(
     row = _row(work)
     assert _same(row["due_at"], later.isoformat())
     assert row["history"][-1]["action"] == "revise"
-    # After acceptance the assignee does; the owner no longer can on their own.
+    # After acceptance the assignee maintains it, and (P251 item 7, D821) the project owner
+    # still may directly; anyone else may not.
     flow.execute(work, ACCEPT, flow.payload(work, task=flow.task(work, "assigned")),
                  actor=setup.peer)
     accepted = flow.task(work, "accepted")
+    from projects.work_pg.test_owner_task_relief_pg import _person
+
+    outsider = _person(work, "Synthetic outsider")
     command = flow.cmd(work.setup, REVISE, flow.payload(
         work, task=accepted, action="edit", due_at=_day(3).isoformat(), reason="提前",
     ))
     refused = setup.client.post(
-        flow.root(work) + "/project-work/inputs", headers=flow.headers(work), json=command
+        flow.root(work) + "/project-work/inputs", headers=flow.headers(work, outsider),
+        json=command,
     )
     assert refused.status_code == 403, refused.text
-    assert "执行人本人" in refused.text
+    assert "执行人本人或项目负责人" in refused.text
+    flow.execute(work, REVISE, flow.payload(
+        work, task=accepted, action="edit", due_at=_day(3).isoformat(), reason="提前",
+    ))
+    accepted = flow.task(work, "accepted")
     latest = _day(12)
     flow.execute(work, REVISE, flow.payload(
         work, task=accepted, action="edit", due_at=latest.isoformat(), reason="样件晚到",
