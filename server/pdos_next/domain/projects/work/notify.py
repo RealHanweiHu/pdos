@@ -176,8 +176,8 @@ def after_task(s, ctx, operation, row):
         )
         exclude.append(recipient)
     if operation == REVISE and human and assignee and assignee != ctx.requester_id:
-        # P251 item 7 (D821): the owner changed a started task directly; its executor hears
-        # it as work of theirs and may object once from the task.
+        # P251 item 7 / P270: the owner changed a started task directly; its executor hears
+        # it as work of theirs and can follow up via project comments.
         previous = _previous(s, ctx, row)
         action = (((row.command or {}).get("envelope") or {}).get("payload") or {}).get("action")
         if (
@@ -197,9 +197,6 @@ def after_task(s, ctx, operation, row):
                 latest={**latest, "action": action},
             )
             exclude.append(assignee)
-    if operation in {ASSIGN, REVISE} and human:
-        # Changing the task again answers an objection to the last change (D821).
-        notifications.settle(s, ctx, ctx.requester_id, "task.objection", "work_task", task_id)
     if operation == REVIEW:
         # D809 U10: whoever accepted or returned the result has handled the "等你验收" that
         # asked them to; it stops counting as unread in their inbox.

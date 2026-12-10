@@ -177,10 +177,13 @@ def test_withdrawal_threshold_gates_every_t0_skill(f, total, withdrawn, eligible
     runs = [t0_run(f.setup, version, model) for _ in range(total)]
     for run_id, _ in runs[:withdrawn]:
         withdraw_run(f.setup, run_id)
-    # P109: the withdrawal threshold applies to every T0 skill package; the
-    # modification and framework-check thresholds gate work_management only.
+    # P109 / P270: withdrawal gates every T0 skill package; modification rate is
+    # informational only, and framework-check gates work_management.
     assert skill_quality.gating(SKILL) == (skill_quality.WITHDRAWAL,)
-    assert skill_quality.gating("work_management") == skill_quality.RULES
+    assert skill_quality.gating("work_management") == (
+        skill_quality.WITHDRAWAL,
+        skill_quality.FRAMEWORK,
+    )
     assert eligible(f) is eligible_after
     state = reading(f)["qualification"]
     if eligible_after:

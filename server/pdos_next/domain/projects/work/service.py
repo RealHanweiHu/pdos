@@ -439,21 +439,12 @@ def validate(s, ctx, command, product, payload):
         and ctx.requester_id == project.owner_id
         and payload.action in DIRECT_ACTIONS
     ):
-        # P251 item 7 (D821): the project owner edits, cancels or splits a started task
-        # directly; the executor is told and may object (relief.py). Merging still needs
-        # the change request.
+        # P251 item 7 / P270: the project owner edits, cancels or splits a started task
+        # directly; the executor is told via notification. Merging still needs a change request.
         consented = True
-    proxy = False
-    if (
-        command.operation == REVIEW
-        and not automated
-        and ctx.requester_id == project.owner_id
-        and task_snapshot.recipient_id not in (None, ctx.requester_id)
-    ):
-        # P251 item 9 (D821): the owner reviews for a recipient who can no longer act.
-        from .relief import unavailable
-
-        proxy = unavailable(s, ctx, project.id, task_snapshot.recipient_id)
+    owner_review = (
+        command.operation == REVIEW and not automated and ctx.requester_id == project.owner_id
+    )
     step = None
     if command.operation == REVISE and payload.action == STEP_BACK:
         step = _last_step(s, ctx, task_row)
@@ -469,7 +460,7 @@ def validate(s, ctx, command, product, payload):
             recorded_by=ctx.actor_id,
             consented=consented,
             step=step,
-            proxy=proxy,
+            owner_review=owner_review,
         )
         if command.operation == START and task_snapshot.schedule is not None:
             from pdos_next.domain.projects.npi.execution import stage_closed
@@ -511,13 +502,23 @@ def validate(s, ctx, command, product, payload):
                 source_basis=source_basis,
             )
     else:
-        from .relief import delegate as status_delegate
+        from pdos_next.domain.projects.team.models import ProjectMember
 
-        # P251 item 9 (D821): or by the one team member the owner named to publish it.
+        # P270: the project owner or any active project team member may publish the weekly report.
+        is_member = ctx.requester_id == project.owner_id or (
+            s.scalar(
+                select(ProjectMember.id).where(
+                    ProjectMember.tenant_id == ctx.tenant_id,
+                    ProjectMember.project_id == project.id,
+                    ProjectMember.principal_id == ctx.requester_id,
+                    ProjectMember.left_at.is_(None),
+                )
+            )
+            is not None
+        )
         rules.require(
-            command.operation == STATUS
-            and ctx.requester_id in {project.owner_id, status_delegate(s, ctx, project.id)},
-            "具名项目周报由本项目负责人或其指定的代发人发布。",
+            command.operation == STATUS and is_member,
+            "具名项目周报由本项目负责人或项目团队成员发布。",
             "FORBIDDEN_SCOPE",
             403,
         )

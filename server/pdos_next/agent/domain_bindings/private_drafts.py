@@ -81,6 +81,18 @@ TEAM_REVERSIBLE_T0_OPERATIONS = frozenset(
     {"work.task.create", "work.task.assign", "work.task.revise"}
 )
 
+# P270: deterministic derived calculations are recomputable snapshots, not side-effecting drafts
+# that require whole-run rollback.
+DERIVED_COMPUTE_OPERATIONS = frozenset(
+    {
+        "build.readiness.compute",
+        "change.impact.compute",
+        "cost.estimate.compute",
+        "supply.kit.compute",
+        "test.result.compute",
+    }
+)
+
 
 # operation -> rule(session, scope, *, lock) -> bool (P165 + P241).
 RULES = {

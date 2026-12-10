@@ -52,10 +52,7 @@ REASON_LABELS = {
     "task.returned": "退回了成果，请补齐后重新提交",
     "task.revised": "修改了任务",
     "task.reassigned": "把你负责的任务改派给了别人，你不用再做了",
-    "task.owner_changed": "调整了你负责的任务；有不同意见可以在任务上一键提出异议",
-    "task.objection": "对你直接调整的任务提出了异议，请再改一次或维持原修改",
-    "task.change_kept": "看了你的异议，维持了对任务的调整",
-    "status.delegated": "指定你代发项目周报",
+    "task.owner_changed": "调整了你负责的任务，有不同意见可直接留言沟通",
     "commitment.accepted": "作出了承诺",
     "project.status_updated": "发布了项目周报",
     "member.deactivated": "账号已停用，有待接事项",
@@ -243,24 +240,7 @@ def _subject_text(s, ctx, row, names):
         )
         version = s.get(WorkTaskVersion, pointer.version_id) if pointer else None
         title = (version.body or {}).get("title") if version else None
-        snippet = None
-        objection_id = (row.latest or {}).get("objection_id")
-        if row.reason in {"task.objection", "task.change_kept"} and objection_id:
-            # D821: the objection's own words (or the owner's answer), readable only by the
-            # owner and the executor under the table's policy.
-            from pdos_next.domain.projects.work.relief_models import TaskObjection
-
-            asked = s.scalar(
-                select(TaskObjection).where(
-                    TaskObjection.tenant_id == ctx.tenant_id,
-                    (TaskObjection.id == objection_id)
-                    | (TaskObjection.objection_id == objection_id),
-                    TaskObjection.kind
-                    == ("objection" if row.reason == "task.objection" else "kept"),
-                )
-            )
-            snippet = asked.reason if asked is not None else None
-        return {"title": title or "任务", "snippet": snippet, "target": {"view": "tasks"}}
+        return {"title": title or "任务", "snippet": None, "target": {"view": "tasks"}}
     if row.subject_kind == "member_handover":
         latest = row.latest or {}
         parts = [
@@ -319,8 +299,6 @@ def _subject_text(s, ctx, row, names):
             "snippet": f"期限 {due}" if isinstance(due, str) and due else None,
             "target": {"view": "gates"},
         }
-    if row.reason == "status.delegated":
-        return {"title": "代发项目周报", "snippet": None, "target": {"view": "updates"}}
     return {"title": "项目动态", "snippet": None, "target": {"view": "now"}}
 
 

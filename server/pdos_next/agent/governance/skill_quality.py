@@ -58,10 +58,10 @@ FRAMEWORK = Rule(
 )
 RULES = (WITHDRAWAL, MODIFICATION, FRAMEWORK)
 
-# P41 item 8 states these thresholds for P33 project plans (work_management). The
-# user extended the withdrawal threshold to every T0 skill package, stricter than
-# v1.1's wording (P109); modification and framework-check rates gate plans only.
-GATING = {"work_management": (WITHDRAWAL, MODIFICATION, FRAMEWORK)}
+# P41 item 8 / P109 / P241 / P270: human edits to AI drafts and plans are normal collaboration,
+# never a quality breach. Keep MODIFICATION as an informational metric only; gate on automatic
+# withdrawal rate globally (plus NPI framework-check failure rate for work_management).
+GATING = {"work_management": (WITHDRAWAL, FRAMEWORK)}
 DEFAULT_GATING = (WITHDRAWAL,)
 # P241: drafts are meant to be edited by humans; gate exempt T0 writes on withdrawal rate only.
 EXEMPT_GATING = (WITHDRAWAL,)

@@ -59,7 +59,7 @@ LINK_LABELS = {
     "verification": "打开验证准备",
     "professional": "打开请求与方法",
     "handoff": "打开交样与接收",
-    "launch": "打开承诺与开测",
+    "launch": "打开开测",
     "results": "打开结果与处置",
     "quality": "打开问题与变更",
 }

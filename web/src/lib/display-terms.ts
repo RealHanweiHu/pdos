@@ -143,3 +143,18 @@ export const RELEASE_DECISION: Readonly<Record<string, string>> = {
   rejected: "不放行",
   hold: "暂缓",
 };
+
+// ── 资料与出处状态（P270） ─────────────────────────────────────────────────────
+/** Three-state freshness wording shared across pages; replaces six ad-hoc "需重核" variants. */
+export const SOURCE_STATUS: Readonly<Record<string, string>> = {
+  current: "有效",
+  valid: "有效",
+  needs_recheck: "资料已更新",
+  stale: "资料已更新",
+  invalid: "已失效",
+  withdrawn: "已失效",
+  superseded: "已失效",
+};
+export function sourceStatusText(value: unknown): string {
+  return labelOf(SOURCE_STATUS, value, "已失效");
+}

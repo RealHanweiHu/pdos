@@ -48,6 +48,8 @@ def test_p241_command_tools_exposes_simplified_t2_as_t1():
     assert specs["change.selection.decide"].tier == "T1"
     assert specs["quality.issue.root_cause.decide"].tier == "T1"
     assert specs["test.run.review"].tier == "T1"
+    assert specs["work.outcome.waive"].tier == "T1"
+    assert specs["release.exception.withdraw"].tier == "T1"
 
 
 def test_p241_direct_human_auto_confirm_skips_core_t2_and_runs_t1_and_simplified_t2(monkeypatch):
@@ -157,6 +159,9 @@ def test_p241_direct_human_auto_confirm_skips_core_t2_and_runs_t1_and_simplified
 
 def test_p241_exempt_t0_draft_scope_and_withdrawal_only_gate():
     assert skill_quality.EXEMPT_GATING == (skill_quality.WITHDRAWAL,)
+    # P270: modification rate never circuit-breaks any skill globally.
+    assert skill_quality.MODIFICATION not in skill_quality.gating("work_management")
+    assert skill_quality.WITHDRAWAL in skill_quality.gating("work_management")
     for op in (
         "proposal.item.patch",
         "product.definition.item.patch",

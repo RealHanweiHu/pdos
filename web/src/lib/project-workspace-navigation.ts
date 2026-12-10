@@ -30,7 +30,7 @@ export const professionalViews = {
   builds: { title: "试制与验证", description: "从试制轮次到实物、交接与验证，逐项记录实际进展。", panels: [
     ["summary", "试制轮次"], ["tooling", "开模进度"], ["start", "开工条件"], ["execution", "实际产出"],
     ["verification", "验证准备"], ["professional", "验证请求与方法"], ["handoff", "交样与接收"],
-    ["launch", "承诺与开测"], ["results", "结果与处置"], ["pilots", "试产"],
+    ["launch", "开测"], ["results", "结果与处置"], ["pilots", "试产"],
   ] },
   // P258: one issue list (问题、风险、质量问题); a quality issue opens its controlled handling
   // (分诊、原因与措施) from the list instead of from tabs of its own.

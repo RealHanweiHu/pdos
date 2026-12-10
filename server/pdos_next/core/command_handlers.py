@@ -105,6 +105,9 @@ SIMPLIFIED_T2_OPERATIONS = frozenset(
         "mcp.connector.allow",
         "knowledge.rule.publish",
         "work.framework.publish",
+        # P270: internal waiver and exception withdrawal are single-step T1, not core T2 signoffs.
+        "work.outcome.waive",
+        "release.exception.withdraw",
     }
 )
 

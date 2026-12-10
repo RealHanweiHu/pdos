@@ -41,7 +41,7 @@ export const workspaceTasks: Record<string, WorkspaceEntry[]> = {
   ],
   "projects/verification": [
     { id: "prepare", label: "验证准备", panel: "verification" }, { id: "request", label: "请求与方法", panel: "professional" },
-    { id: "handoff", label: "交样与接收", panel: "handoff" }, { id: "launch", label: "承诺与开测", panel: "launch" },
+    { id: "handoff", label: "交样与接收", panel: "handoff" }, { id: "launch", label: "开测", panel: "launch" },
     { id: "results", label: "结果与处置", panel: "results" },
   ],
 };

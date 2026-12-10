@@ -8,12 +8,32 @@ from pdos_next.core.models import Grant, Principal, Receipt, now
 from pdos_next.core.service import require_access
 
 from . import owner
+from .constants import DIRECT_ACTIONS
 from .models import (
     ProjectStatusUpdate,
     WorkTaskCurrent,
     WorkTaskVersion,
 )
 from .schemas import TaskSnapshot
+
+_STARTED = frozenset({"accepted", "in_progress"})
+
+
+def _owner_change(project, history, assignee_id):
+    """Latest step when it is the owner's direct change of someone's started task."""
+    if len(history) < 2 or assignee_id is None:
+        return None
+    latest, prior = history[-1], history[-2]
+    action = getattr(latest, "change_action", None)
+    if (
+        latest.action != "revise"
+        or action not in DIRECT_ACTIONS
+        or latest.actor_id != project.owner_id
+        or prior.state not in _STARTED
+        or assignee_id == project.owner_id
+    ):
+        return None
+    return {"revision": latest.revision, "action": action, "at": latest.created_at.isoformat()}
 
 
 def _time(value):
@@ -385,10 +405,6 @@ def workspace(s, ctx, pid, project_id):
             verified_receipts[rec.id] = rec
 
     blocked = _blocked(s, ctx, pid, project_id, current_rows)
-    from .relief import delegation_view, objections, owner_change, unavailable
-
-    task_objections = objections(s, ctx, project_id)
-    unavailable_people = {}
     tasks = []
     for row in current_rows:
         history = history_by_task.get(row.task_id, [])
@@ -403,19 +419,8 @@ def workspace(s, ctx, pid, project_id):
                 "receipt_id": str(birth.id),
             }
         view = task_view(row, history)
-        # P251 items 7 and 9 (D821): the owner's direct change and any objection to it, and
-        # whether the recipient of a submitted task can still review it.
         assignee = UUID(view["assignee_id"]) if view["assignee_id"] else None
-        change = owner_change(project, history, assignee)
-        objection = task_objections.get(row.task_id)
-        if change is not None:
-            same = objection is not None and objection["task_revision"] == change["revision"]
-            change["objection"] = objection if same else None
-        recipient = view["recipient_id"]
-        if row.state == "submitted" and recipient and recipient != str(project.owner_id):
-            if recipient not in unavailable_people:
-                unavailable_people[recipient] = unavailable(s, ctx, project_id, UUID(recipient))
-            view["recipient_unavailable"] = unavailable_people[recipient]
+        change = _owner_change(project, history, assignee)
         tasks.append(
             {
                 **view,
@@ -459,7 +464,21 @@ def workspace(s, ctx, pid, project_id):
     # P258: a G0 risk's state lives in the project issue list (tracking.fold_issues); the
     # native items stay here only as continuation sources for tasks.
     native_items = workspace_items(s, ctx, pid, project_id)
+    from pdos_next.domain.projects.team.models import ProjectMember
+
     from .changes import workspace as change_workspace
+
+    can_publish_status = ctx.requester_id == project.owner_id or (
+        s.scalar(
+            select(ProjectMember.id).where(
+                ProjectMember.tenant_id == ctx.tenant_id,
+                ProjectMember.project_id == project.id,
+                ProjectMember.principal_id == ctx.requester_id,
+                ProjectMember.left_at.is_(None),
+            )
+        )
+        is not None
+    )
 
     return {
         "project": project_view(project),
@@ -474,6 +493,6 @@ def workspace(s, ctx, pid, project_id):
         },
         "updates": updates,
         "change_requests": change_workspace(s, ctx, project),
-        "status_delegation": delegation_view(s, ctx, project),
+        "can_publish_status": can_publish_status,
         "as_of": now().isoformat(),
     }
