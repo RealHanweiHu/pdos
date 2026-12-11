@@ -1,5 +1,7 @@
 """Durable reference-only transport for the one 小Pai workflow."""
 
+import asyncio
+import os
 from uuid import UUID
 
 from temporalio.common import WorkflowIDReusePolicy
@@ -8,10 +10,27 @@ from temporalio.exceptions import WorkflowAlreadyStartedError
 from pdos_next.workflows.graph_runtime import workflow_id as workflow_id
 from pdos_next.workflows.xiaopai_graph import XiaopaiGraphWork
 
+DEFAULT_RPC_TIMEOUT_SECONDS = 3.0
+
+
+def _configured_rpc_timeout(override: float | None = None) -> float:
+    if override is not None:
+        return max(0.01, float(override))
+    raw = os.environ.get("PDOS_TEMPORAL_RPC_TIMEOUT_SECONDS", "").strip()
+    if raw:
+        try:
+            value = float(raw)
+            if value > 0:
+                return value
+        except ValueError:
+            pass
+    return DEFAULT_RPC_TIMEOUT_SECONDS
+
 
 class TemporalPort:
-    def __init__(self, client, *, task_queue="pdos-next-domain-v1"):
+    def __init__(self, client, *, task_queue="pdos-next-domain-v1", rpc_timeout=None):
         self.client, self.task_queue = client, task_queue
+        self.rpc_timeout = _configured_rpc_timeout(rpc_timeout)
 
     async def start(self, reference):
         expected = {"tenant_id", "category_id", "actor_id", "requester_id", "subject_id"}
@@ -21,25 +40,48 @@ class TemporalPort:
             if key != "category_id" or value:
                 UUID(value)
         try:
-            return await self.client.start_workflow(
-                XiaopaiGraphWork.run,
-                reference,
-                id=workflow_id(reference["tenant_id"], reference["subject_id"]),
-                task_queue=self.task_queue,
-                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+            return await asyncio.wait_for(
+                self.client.start_workflow(
+                    XiaopaiGraphWork.run,
+                    reference,
+                    id=workflow_id(reference["tenant_id"], reference["subject_id"]),
+                    task_queue=self.task_queue,
+                    id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                ),
+                timeout=self.rpc_timeout,
             )
+        except TimeoutError:
+            from pdos_next.errors import DomainError
+
+            raise DomainError("SOURCE_UNAVAILABLE", "持久执行服务响应超时。", 503) from None
         except WorkflowAlreadyStartedError:
             return self.client.get_workflow_handle(
                 workflow_id(reference["tenant_id"], reference["subject_id"])
             )
 
     async def signal(self, tenant_id, run_id, answer_ref):
-        await self.client.get_workflow_handle(workflow_id(tenant_id, run_id)).signal(
-            XiaopaiGraphWork.resume, str(UUID(str(answer_ref)))
-        )
+        try:
+            await asyncio.wait_for(
+                self.client.get_workflow_handle(workflow_id(tenant_id, run_id)).signal(
+                    XiaopaiGraphWork.resume, str(UUID(str(answer_ref)))
+                ),
+                timeout=self.rpc_timeout,
+            )
+        except TimeoutError:
+            from pdos_next.errors import DomainError
+
+            raise DomainError("SOURCE_UNAVAILABLE", "持久执行服务响应超时。", 503) from None
 
     async def cancel(self, tenant_id, run_id):
-        await self.client.get_workflow_handle(workflow_id(tenant_id, run_id)).cancel()
+        try:
+            await asyncio.wait_for(
+                self.client.get_workflow_handle(workflow_id(tenant_id, run_id)).cancel(),
+                timeout=self.rpc_timeout,
+            )
+        except TimeoutError:
+            from pdos_next.errors import DomainError
+
+            raise DomainError("SOURCE_UNAVAILABLE", "持久执行服务响应超时。", 503) from None
 
 
 class RuntimeTemporal:

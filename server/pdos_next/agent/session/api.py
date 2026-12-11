@@ -684,10 +684,16 @@ def router(engine, *, context_dependency, ports: ApiPorts):
     async def finalize_reconciliation(run_id: UUID, data: ReconcileInput, ctx=run_dependency):
         from pdos_next.agent.governance.run_reconciliation import finalize
 
-        value = finalize(engine, ctx, run_id, expected_cancel_epoch=data.expected_cancel_epoch)
+        def _finalize_sync():
+            value = finalize(engine, ctx, run_id, expected_cancel_epoch=data.expected_cancel_epoch)
+            if value["reconciliation"] is not None:
+                with transaction(ctx) as session:
+                    visible_run(session, ctx, session.get(AgentRun, run_id))
+            return value
+
+        # P273 (D907): offload sync reconciliation DB transaction off the asyncio event loop.
+        value = await asyncio.to_thread(_finalize_sync)
         if value["reconciliation"] is not None:
-            with transaction(ctx) as session:
-                visible_run(session, ctx, session.get(AgentRun, run_id))
             try:
                 await ports.cancel_workflow(ctx.tenant_id, run_id)
             except Exception:

@@ -4221,3 +4221,25 @@ P206 将主循环固定在标准档，日常问答和跨资料分析因而争用
 - 不改变：核心 T2 底线（量产放行、客户送样/承认、立项决定、ECN 批准等 15 项）不变；AI 永不执行核心 T2 且对业务表零直写；试制开工的专业授权核验、窗口校验、原子物料/资源占用与防重复开工不变；无新增数据库迁移。
 - 影响范围：`domain/change/control/handlers.py`、`domain/builds/start/{schemas,service}.py`、`core/command_handlers.py`、`web/src/features/builds/{build-start.tsx,lib/build-start-view.ts}`、关联前后端测试与 `contracts/payloads.schema.json`。
 - 判据：具备对应专业职责的 ECN 提出者可按两步 T2 完成自批，无该专业职责或非本人仍 403 拒绝；`build.start` 不传 `event_source` 可成功开工并产生原子占用，传入 `event_source` 时仍严格校验 5 键 JSON 与原文整行；`build.engineering.authorize` / `build.manufacturing.authorize` 有效档位为 T1 且人直调单步自动确认；`validate_contracts.py`、受影响单测与真实 PG16 集成测试、前端 `build-start-view.test.ts` 与 ESLint 全部通过。
+
+<a id="p273"></a>
+
+### P273 P1 第三刀：数据库热点索引、看板连接并发收敛与异步事件循环解阻（2026-12-10 定，按用户本次明确要求；承接 W21 性能审查 D902②、D906、D907）
+
+- 起因：2026-12-08 阶段 2 实测与 12-10 联合审视确认了三处高频性能与稳定性根因：① “我的工作”任务与验收队列按 `work_task_versions.body->>'assignee_id'` / `recipient_id` 过滤但缺少 JSONB 表达式索引，同时 `work_task_currents(tenant_id, version_id)`、`agent_runs(tenant_id, requester_id, created_at DESC, id DESC)`、`agent_runs` 等待态与 `cost_estimates(tenant_id, project_id, created_at DESC)` 均缺覆盖索引，迫使 PostgreSQL 逐行扫表并重复评估 RLS；② `my_work/boards.py` 每次请求开 5 线程并嵌套 `run_decisions.py` 的 4 线程，单次看板读取峰值占 8 个数据库连接，高并发下迅速耗尽连接池并拖垮登录态探针；③ 钉钉公网入站回调（`integrations/dingtalk/api.py:incoming`）、自动化触发（`domain/automations/api.py:trigger`）与运行对账（`agent/session/api.py:finalize_reconciliation`）均为 `async def` 却在事件循环上直接跑同步数据库事务和 KMS 读取，`TemporalPort` 的 `start`/`signal`/`cancel` 也缺少超时保护。
+- 决定：
+  1. **补齐 6 个 W21 热点索引（迁移 `s0_0990_w21_hot_indexes.py`，`down_revision = s0_0989`，同步登记 ORM `__table_args__`）**：
+     - `ix_work_task_versions_open_assignee`：`ON work_task_versions (tenant_id, (body->>'assignee_id'), state, created_at DESC, task_id DESC) WHERE state IN ('assigned','accepted','in_progress','submitted')`
+     - `ix_work_task_versions_verify_recipient`：`ON work_task_versions (tenant_id, (body->>'recipient_id'), created_at DESC, task_id DESC) WHERE state = 'submitted'`
+     - `ix_work_task_currents_tenant_version`：`ON work_task_currents (tenant_id, version_id)`
+     - `ix_agent_runs_requester_recent`：`ON agent_runs (tenant_id, requester_id, created_at DESC, id DESC)`
+     - `ix_agent_runs_waiting_input`：`ON agent_runs (tenant_id, requester_id, category_id, created_at DESC, id DESC) WHERE state = 'waiting_input'`
+     - `ix_cost_estimates_project_recent`：`ON cost_estimates (tenant_id, project_id, created_at DESC)`
+  2. **看板连接突发收敛（D902②）**：`my_work/boards.py` 并发池由 5 收敛至 `BOARD_WORKERS = 2`，并在看板内调用 `run_decisions.read(..., category_workers=1)` 消除嵌套线程池；独立调用 `run_decisions.read()` 时默认 `CATEGORY_WORKERS = 2`。单次看板读取峰值数据库连接数由 8 降至 ≤ 2（−75%）。
+  3. **事件循环防阻塞与 Temporal RPC 超时（D907）**：
+     - `integrations/dingtalk/api.py:incoming` 在异步读取 `request.body()` 后，将全部同步数据库查询、KMS 验签与入库事务移入 `asyncio.to_thread(...)`。
+     - `domain/automations/api.py:trigger` 与 `agent/session/api.py:finalize_reconciliation` 将同步数据库事务移入 `asyncio.to_thread(...)`。
+     - `agent/session/temporal_port.py:TemporalPort` 为 `start`、`signal`、`cancel` 统一增加 `asyncio.wait_for(..., timeout=self.rpc_timeout)`（默认 `3.0` 秒，可由环境变量 `PDOS_TEMPORAL_RPC_TIMEOUT_SECONDS` 或构造参数覆写），超时抛出 `DomainError("SOURCE_UNAVAILABLE", "持久执行服务响应超时。", 503)`。
+- 不改变：RLS 租户与品类隔离策略不变、接口返回结构与错误码约定不变、所有索引纯增量可逆。
+- 影响范围：`migrations/versions/s0_0990_w21_hot_indexes.py`、`domain/projects/work/models.py`、`core/agent_records.py`、`domain/manufacturing/cost_execution/models.py`、`domain/my_work/{boards,run_decisions}.py`、`integrations/dingtalk/api.py`、`domain/automations/api.py`、`agent/session/{api,temporal_port}.py` 与关联单元/PG 集成测试。
+- 判据：`s0_0989 ↔ s0_0990` 迁移往返通过，6 个索引在隔离 PG16 全部存在且 `EXPLAIN` 对待办与等待态运行走索引；看板并发池与 `run_decisions` 嵌套并发受控在 ≤ 2 连接；钉钉回调、自动化触发与对账同步事务不再阻塞事件循环；`TemporalPort` 超时返回 `SOURCE_UNAVAILABLE`（503）；相关单元与真实 PG16 回归测试全通过。

@@ -1,18 +1,21 @@
 from datetime import datetime
 from uuid import UUID
 
-from pdos_next.core.models import Base, Row
 from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKeyConstraint,
+    Index,
     Integer,
     String,
     Text,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
+
+from pdos_next.core.models import Base, Row
 
 
 class _Scoped(Row):
@@ -153,4 +156,10 @@ class CostEstimate(_Scoped, Base):
         ),
         CheckConstraint("revision = 1 AND status = 'estimated' AND cost_input_revision > 0"),
         CheckConstraint("as_of <= created_at"),
+        Index(
+            "ix_cost_estimates_project_recent",
+            "tenant_id",
+            "project_id",
+            text("created_at DESC"),
+        ),
     )

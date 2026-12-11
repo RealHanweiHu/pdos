@@ -192,6 +192,23 @@ class WorkTaskVersion(_Fact, Base):
             unique=True,
             postgresql_where=text("revision=1 AND g0_open_item_id IS NOT NULL"),
         ),
+        Index(
+            "ix_work_task_versions_open_assignee",
+            "tenant_id",
+            text("(body->>'assignee_id')"),
+            "state",
+            text("created_at DESC"),
+            text("task_id DESC"),
+            postgresql_where=text("state IN ('assigned', 'accepted', 'in_progress', 'submitted')"),
+        ),
+        Index(
+            "ix_work_task_versions_verify_recipient",
+            "tenant_id",
+            text("(body->>'recipient_id')"),
+            text("created_at DESC"),
+            text("task_id DESC"),
+            postgresql_where=text("state = 'submitted'"),
+        ),
         CheckConstraint(
             "(revision=1 AND action='create' AND state='proposed' AND previous_id IS NULL AND previous_revision IS NULL) OR (revision>1 AND previous_id IS NOT NULL AND previous_id<>id AND previous_revision=revision-1)"
         ),
@@ -215,6 +232,7 @@ class WorkTaskCurrent(_Scope, Base):
         UniqueConstraint("tenant_id", "product_id", "task_id"),
         Index("ix_work_task_currents_tenant_state", "tenant_id", "state"),
         Index("ix_work_task_currents_tenant_project", "tenant_id", "project_id"),
+        Index("ix_work_task_currents_tenant_version", "tenant_id", "version_id"),
         _fk(
             (*BINDING, "task_id", "version_id", "revision"),
             TASK,

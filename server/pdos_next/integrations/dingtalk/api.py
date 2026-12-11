@@ -1,5 +1,6 @@
 """Authenticated account/share controls plus signed one-message ingress; no business actions."""
 
+import asyncio
 from datetime import datetime
 from uuid import UUID
 
@@ -106,30 +107,35 @@ def register_routes(app, engine, auth_engine, auth_dependency, bootstrap, metada
         body = await request.body()
         if len(body) > 32768:
             raise DomainError("VALIDATION_FAILED", "入站消息过长。", 422)
-        service_ctx = admission.locate(auth_engine, application_id)
-        event = admission.verify(
-            engine,
-            service_ctx,
-            application_id,
-            runtime,
-            body,
-            request.headers.get("sign" if official else "x-channel-signature", ""),
-            request.headers.get("timestamp" if official else "x-channel-timestamp", ""),
-        )
-        if event.conversation_kind == "group" and not event.mentioned:
-            return response({"accepted": False, "ignored": True})
-        owner = admission.resolve_sender(engine, service_ctx, event)
-        if owner is None:
-            return response({
-                "accepted": False,
-                "binding_required": True,
-                "message": "请先在 PDOS 本人入口绑定账号；未查询任何资料。",
-            })
-        with transaction(owner) as session:
-            row = admission.admit(session, owner, event, bootstrap)
-            return response(
-                {"accepted": True, "run_id": str(row.run_id), "message_id": str(row.id)}
+        signature = request.headers.get("sign" if official else "x-channel-signature", "")
+        timestamp = request.headers.get("timestamp" if official else "x-channel-timestamp", "")
+
+        def _process_incoming():
+            service_ctx = admission.locate(auth_engine, application_id)
+            event = admission.verify(
+                engine,
+                service_ctx,
+                application_id,
+                runtime,
+                body,
+                signature,
+                timestamp,
             )
+            if event.conversation_kind == "group" and not event.mentioned:
+                return {"accepted": False, "ignored": True}
+            owner = admission.resolve_sender(engine, service_ctx, event)
+            if owner is None:
+                return {
+                    "accepted": False,
+                    "binding_required": True,
+                    "message": "请先在 PDOS 本人入口绑定账号；未查询任何资料。",
+                }
+            with transaction(owner) as session:
+                row = admission.admit(session, owner, event, bootstrap)
+                return {"accepted": True, "run_id": str(row.run_id), "message_id": str(row.id)}
+
+        # P273 (D907): offload sync DB + KMS webhook processing off the asyncio event loop.
+        return response(await asyncio.to_thread(_process_incoming))
 
     @app.post("/v1/personal/dingtalk/share/preview")
     def preview(data: SharePrepare, ctx=auth_dependency):

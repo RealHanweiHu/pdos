@@ -127,15 +127,21 @@ def project_view(entry):
     }
 
 
+# P273 (D902②): cap per-request board fan-out to 2 connections and run run_decisions
+# sequentially inside the board (<= 2 simultaneous DB connections per board load vs 8 prior).
+BOARD_WORKERS = 2
+
+
 def read(engine, ctx, *, with_projects=False, include_sources=False):
     """Counts and rows for the three boards, as of one personal read snapshot.
 
     ``truncated`` names what may be undercounted: a queue beyond QUEUE_PAGE rows or the
     run list beyond its own limit. Callers show that instead of presenting a total.
     """
-    # P1-9: fan out independent read-only queue groups concurrently across read snapshots.
-    with ThreadPoolExecutor(max_workers=5) as pool:
-        f_decisions = pool.submit(copy_context().run, run_decisions.read, engine, ctx)
+    with ThreadPoolExecutor(max_workers=BOARD_WORKERS) as pool:
+        f_decisions = pool.submit(
+            copy_context().run, run_decisions.read, engine, ctx, category_workers=1
+        )
         f_attention = pool.submit(copy_context().run, _attention_group, engine, ctx)
         f_work = pool.submit(copy_context().run, _work_group, engine, ctx)
         f_meta = pool.submit(copy_context().run, _portfolio_meta, engine, ctx)

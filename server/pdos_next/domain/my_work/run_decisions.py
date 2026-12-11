@@ -26,7 +26,8 @@ from pdos_next.errors import DomainError
 
 VERSION = "personal-run-decisions/v1"
 RUN_LIMIT = 30
-CATEGORY_WORKERS = 4
+# P273 (D902②): keep standalone run-decisions fan-out bounded to avoid pool starvation.
+CATEGORY_WORKERS = 2
 # D798: a package nobody acted on for this long is folded away, not counted as waiting.
 AGED_DAYS = 14
 SET_ASIDE_LIMIT = 50
@@ -500,7 +501,7 @@ def _category_groups(engine, scoped, category, set_aside=(), before=None):
     return groups, unavailable, truncated
 
 
-def read(engine, ctx, before=None):
+def read(engine, ctx, before=None, *, category_workers=None):
     """Newest runs first; at most RUN_LIMIT runs, with `truncated` when more may exist.
 
     D426: `before` reads the next older page (runs created strictly before it); a truncated
@@ -548,8 +549,9 @@ def read(engine, ctx, before=None):
     # Each category already has its own snapshot and session, so they are read side by
     # side; the wait is the database's, not this process's (D796).
     ordered = sorted(categories, key=str)
-    if len(ordered) > 1:
-        with ThreadPoolExecutor(max_workers=min(CATEGORY_WORKERS, len(ordered))) as pool:
+    workers = CATEGORY_WORKERS if category_workers is None else max(1, int(category_workers))
+    if len(ordered) > 1 and workers > 1:
+        with ThreadPoolExecutor(max_workers=min(workers, len(ordered))) as pool:
             # One copy of the caller's context per task: tracing and request state follow
             # the read, and a context cannot be entered by two threads at once.
             tasks = [

@@ -61,15 +61,19 @@ def register_routes(app, engine, auth_dependency, ports):
         from .runtime import admit
 
         _query(request, set())
-        with transaction(ctx) as s:
-            run, occurrence = admit(s, ctx, rule_id, data, ports)
-            ref = reference(run, ctx)
-            result = {
-                "run_id": str(run.id),
-                "rule_id": str(rule_id),
-                "version_id": str(occurrence.published_version_id),
-                "queued": True,
-            }
+
+        def _admit_trigger():
+            with transaction(ctx) as s:
+                run, occurrence = admit(s, ctx, rule_id, data, ports)
+                return reference(run, ctx), {
+                    "run_id": str(run.id),
+                    "rule_id": str(rule_id),
+                    "version_id": str(occurrence.published_version_id),
+                    "queued": True,
+                }
+
+        # P273 (D907): keep sync DB transaction off the asyncio event loop.
+        ref, result = await asyncio.to_thread(_admit_trigger)
         try:
             await asyncio.wait_for(ports.start_workflow(ref), timeout=5)
         except Exception:
