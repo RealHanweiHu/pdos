@@ -38,7 +38,7 @@ const presentation = load(path.join(webRoot, "src/features/projects/lib/project-
 const { ProjectList } = load(path.join(directory, "project-list.tsx"));
 const { ProjectDirectoryView, healthSegments, directoryView, directoryViewSearch } = load(path.join(directory, "project-directory-view.tsx"));
 const { ProjectWorkspace } = load(path.join(directory, "project-workspace.tsx"));
-const { projectView } = load(path.join(directory, "..", "..", "lib", "project-workspace-navigation.ts"));
+const { projectView, professionalViews, moreViewPanels, viewPanels } = load(path.join(directory, "..", "..", "lib", "project-workspace-navigation.ts"));
 const { ProjectCockpit } = load(path.join(directory, "project-cockpit.tsx"));
 const { ProjectProfessional } = load(path.join(directory, "project-professional.tsx"));
 const { ProjectActivity } = load(path.join(directory, "project-activity.tsx"));
@@ -298,4 +298,26 @@ test("P258 / D858: 任务 holds the plan — task list, external waits and the p
   tree = component.render();
   assert.equal(elements(tree, e => e.type?.name === "ConnectedProjectPlanning").length, 1);
   assert.equal(elements(tree, e => e.type?.name === "ProjectWork" && e.props.view === "tasks").length, 1);
+});
+test("P274: 专业子页签收敛至 15 项（试制与验证 4 项），低频面板通过“更多办理”与深链可达", () => {
+  const totalPrimary = Object.values(professionalViews).reduce((sum, v) => sum + v.panels.length, 0);
+  assert.equal(totalPrimary, 15);
+  assert.equal(professionalViews.builds.panels.length, 4);
+  assert.equal(moreViewPanels("builds").length, 6);
+  assert.equal(viewPanels("builds").length, 10);
+  assert.equal(moreViewPanels("issues").length, 0);
+  const scope = { api: async () => {}, categoryId: "cat", productId: "model", projectId: "one", principalId: "me", readVersion: 1 };
+  const builds = driver(ProjectProfessional, { ...scope, view: "builds" });
+  let tree = builds.render();
+  const primaryButtons = elements(tree, e => e.type === "button" && "aria-pressed" in e.props);
+  assert.deepEqual(primaryButtons.map(b => b.props.children), ["试制轮次", "开模进度", "开测", "结果与处置"]);
+  const moreMenu = elements(tree, e => e.type === "details")[0];
+  assert.ok(moreMenu);
+  const pilotBtn = elements(moreMenu, e => e.type === "button" && e.props.children === "试产")[0];
+  assert.ok(pilotBtn);
+  pilotBtn.props.onClick({ currentTarget: { closest: () => null } });
+  tree = builds.render();
+  assert.ok(elements(tree, e => e.type?.name === "ProjectPilots")[0]);
+  const activeSummary = elements(tree, e => e.type === "summary" && e.props["data-active"] === "true")[0];
+  assert.ok(activeSummary);
 });

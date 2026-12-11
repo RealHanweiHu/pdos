@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { ArrowRight } from "@phosphor-icons/react";
+import { ArrowRight, CaretDown } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { RetainedSheet } from "@/components/ui/detail-sheet";
 import { Workspace } from "@/features/shell/workspace";
-import { viewPanels, professionalViews, type ProfessionalView } from "@/lib/project-workspace-navigation";
+import { detailViewPanels, moreViewPanels, viewPanels, professionalViews, type ProfessionalView } from "@/lib/project-workspace-navigation";
 import type { browserApi } from "@/lib/browser-api";
 import { ProjectFiles } from "./project-files";
 import { projectWorkspaceHref } from "@/lib/project-workspace-navigation";
@@ -52,10 +52,13 @@ export function ProjectProfessional({ view, categoryId, productId, projectId, pr
     setIntent(previous=>({target,serial:previous.serial+1}));
   }
   const definition = professionalViews[view];
+  const morePanels = moreViewPanels(view);
+  const detailPanels = detailViewPanels(view);
   const panels = viewPanels(view);
   const panel = panels.find(([id]) => id === selected[view])?.[0] ?? definition.panels[0][0];
   const panelLabel = panels.find(([id]) => id === panel)?.[1] ?? definition.title;
-  const detail = !definition.panels.some(([id]) => id === panel);
+  const detail = detailPanels.some(([id]) => id === panel);
+  const activeMore = morePanels.find(([id]) => id === panel);
   const Summary = summaries[panel as keyof typeof summaries];
   // Panels with a compact summary or record list keep their long professional
   // forms in the shared right-side drawer, opened only on demand (D40).
@@ -72,9 +75,11 @@ export function ProjectProfessional({ view, categoryId, productId, projectId, pr
   const drawerLabel = panels.find(([id]) => id === drawer.panel)?.[1] ?? definition.title;
   function choose(value: string) {
     setSelected(current => ({ ...current, [view]: value }));
-    const params = new URLSearchParams(window.location.search);
-    params.set("projectView", view); params.set("panel", value);
-    window.history.replaceState(null, "", `?${params}`);
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      params.set("projectView", view); params.set("panel", value);
+      window.history.replaceState(null, "", `?${params}`);
+    }
   }
   function createBuild() { setDrawer({ open: true, panel: "build" }); }
   function openDrawer() { setDrawer({ open: true, panel }); }
@@ -87,8 +92,8 @@ export function ProjectProfessional({ view, categoryId, productId, projectId, pr
   return <ProfessionalTargetContext.Provider value={intent}><section className={styles.surface} aria-label={definition.title}>
     <header className={`${styles.heading} ${styles.headingRow}`} data-empty={!listed || undefined}><div><h2 className="sr-only">{definition.title}</h2></div>{listed && <Button size="sm" variant="outline" aria-haspopup="dialog" aria-label={`办理${panelLabel}`} onClick={openDrawer}>办理<ArrowRight size={13}/></Button>}</header>
     {detail
-      ? <nav className={styles.tabs} aria-label={`${definition.title}视图`}><button type="button" onClick={() => choose(definition.panels[0][0])}>← 返回{definition.panels[0][1]}</button>{panels.filter(([id]) => !definition.panels.some(([tab]) => tab === id)).map(([id, label]) => <button type="button" key={id} aria-pressed={panel === id} onClick={() => choose(id)}>{label}</button>)}</nav>
-      : definition.panels.length > 1 && <nav className={styles.tabs} aria-label={`${definition.title}视图`}>{definition.panels.map(([id, label]) => <button type="button" key={id} aria-pressed={panel === id} onClick={() => choose(id)}>{label}</button>)}</nav>}
+      ? <nav className={styles.tabs} aria-label={`${definition.title}视图`}><button type="button" onClick={() => choose(definition.panels[0][0])}>← 返回{definition.panels[0][1]}</button>{detailPanels.map(([id, label]) => <button type="button" key={id} aria-pressed={panel === id} onClick={() => choose(id)}>{label}</button>)}</nav>
+      : (definition.panels.length > 1 || morePanels.length > 0) && <nav className={styles.tabs} aria-label={`${definition.title}视图`}>{definition.panels.map(([id, label]) => <button type="button" key={id} aria-pressed={panel === id} onClick={() => choose(id)}>{label}</button>)}{morePanels.length > 0 && <details className={styles.morePanels} onKeyDown={event => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false; }}><summary data-active={activeMore ? "true" : undefined} aria-label={activeMore ? `${activeMore[1]}，更多办理` : "更多办理"}>{activeMore ? activeMore[1] : "更多办理"}<CaretDown size={12} aria-hidden="true"/></summary><div>{morePanels.map(([id, label]) => <button type="button" key={id} aria-current={panel === id ? "page" : undefined} onClick={event => { choose(id); const menu = event?.currentTarget.closest("details"); menu?.removeAttribute("open"); }}>{label}</button>)}</div></details>}</nav>}
     {panel === "project-issues" && <ProjectIssues key={JSON.stringify([principalId, categoryId, productId, projectId])} api={scoped} path={`v1/products/${productId}/projects/${projectId}/tracking`} readVersion={scope.readVersion} principalId={principalId} onOpenQuality={issue => { setIntent(previous => ({ target: { issue }, serial: previous.serial + 1 })); const params = new URLSearchParams(window.location.search); params.set("issue", issue); window.history.replaceState(null, "", `?${params}`); choose("quality"); }}/>}
     {panel === "tooling" && <ToolingProgress key={JSON.stringify([principalId, categoryId, productId, projectId])} api={scoped} path={toolingProgressPath(productId, projectId)} readVersion={scope.readVersion} tasksHref={projectWorkspaceHref(categoryId, productId, projectId, "tasks")} waitsHref={projectWorkspaceHref(categoryId, productId, projectId, "tasks", "waits")} buildsHref={projectWorkspaceHref(categoryId, productId, projectId, "builds", "summary")}/>}
     {panel === "files" && <ProjectFiles api={api} categoryId={categoryId} productId={productId} projectId={projectId} productName={productName} manageHref={projectWorkspaceHref(categoryId, productId, projectId, "docs", "originals")} onUpload={() => { const params = new URLSearchParams(window.location.search); params.set("upload", "1"); window.history.replaceState(null, "", `?${params}`); choose("originals"); }}/>}

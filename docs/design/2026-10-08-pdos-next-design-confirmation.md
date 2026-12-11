@@ -4243,3 +4243,20 @@ P206 将主循环固定在标准档，日常问答和跨资料分析因而争用
 - 不改变：RLS 租户与品类隔离策略不变、接口返回结构与错误码约定不变、所有索引纯增量可逆。
 - 影响范围：`migrations/versions/s0_0990_w21_hot_indexes.py`、`domain/projects/work/models.py`、`core/agent_records.py`、`domain/manufacturing/cost_execution/models.py`、`domain/my_work/{boards,run_decisions}.py`、`integrations/dingtalk/api.py`、`domain/automations/api.py`、`agent/session/{api,temporal_port}.py` 与关联单元/PG 集成测试。
 - 判据：`s0_0989 ↔ s0_0990` 迁移往返通过，6 个索引在隔离 PG16 全部存在且 `EXPLAIN` 对待办与等待态运行走索引；看板并发池与 `run_decisions` 嵌套并发受控在 ≤ 2 连接；钉钉回调、自动化触发与对账同步事务不再阻塞事件循环；`TemporalPort` 超时返回 `SOURCE_UNAVAILABLE`（503）；相关单元与真实 PG16 回归测试全通过。
+
+<a id="p274"></a>
+
+### P274 P1 第四刀：项目专业子页签收敛（27 → 15）与跨端共享单一词表 SSOT（`contracts/terms.json`）（2026-12-10 定，按用户本次明确要求；承接联合审视 P1 #4、D849 与 P270）
+
+- 起因：2026-12-10 联合审视指出两点面向中小研发团队的认知负担：① 项目工作区专业视图平铺了 27 个子页签，其中“试制与验证”一栏竟有 10 个子页签、“产品与工程” 7 个、“文件” 4 个，日常高频入口被低频专家流程淹没；② 展示词表仅存在于前端 `web/src/lib/display-terms.ts`，后端服务、通知文案、检索词典与测试缺乏单一真相来源（SSOT），容易再次漂移。
+- 决定：
+  1. **项目专业子页签收敛（27 → 15 主子页签，低频办理收入“更多办理”）**：
+     - `web/src/lib/project-workspace-navigation.ts` 在 `professionalViews` 中区分日常主页签 `panels`、下拉展开的 `morePanels` 与列表钻取专用的 `detailPanels`（`issues` 的 `quality`/`followup` 保持 P258 钻取方式不变）。
+     - 收敛后：`docs` 4→2（主：文件、上传与管理；更多：原文与摘录、保留与停用）；`prep` 7→4（主：产品定义、工程配置与 BOM、物料齐套、成本；更多：平台与差异、制造准备、制造发布）；`builds` 10→4（主：试制轮次、开模进度、开测、结果与处置；更多：开工条件、实际产出、验证准备、验证请求与方法、交样与接收、试产）；`review` 3→2（主：发布与交付包、外部移交；更多：例外与决定）；`issues`（2）与 `feedback`（1）不变。
+     - `viewPanels(view)` 仍包含全部面板，原有 URL 深链（`?projectView=builds&panel=pilots` 等）、摘要与抽屉办理 100% 兼容。`project-professional.tsx` 在主子页签右侧提供与项目顶栏同风格的“更多办理”下拉菜单。
+  2. **跨前后端单一真相词表 SSOT（`contracts/terms.json`）**：
+     - 在仓库契约目录新增 `contracts/terms.json`（与 `operations.json` / `events.json` 同格式，零新增第三方依赖），统一登记全部面向用户的规范词表（可见性、运行状态、规格字段/状态/可用性、出处性质、价格类型、变体类型、试制与放行词、来源三态 `SOURCE_STATUS`、高频名词）、已退役禁用词映射（`forbidden_terms`）及去品类硬编码的通用硬件研发搜索词表（`search_terms`）。
+     - 后端新增 `server/pdos_next/core/terms.py` 直接消费 `contracts/terms.json`；前后端自动化单测（`web/src/lib/display-hygiene.test.ts` 与 `server/tests/core/test_p274_terms_ssot.py`）对 `contracts/terms.json`、`web/src/lib/display-terms.ts`、`server/pdos_next/core/terms.py` 与 `enterprise_search/terms.txt` 执行 1:1 双向一致性校验，防止词表分叉与旧词回流。
+- 不改变：所有专业面板 URL 参数、权限边界、P258 问题列表钻取、P241/P270–P273 后端命令与迁移均不变。
+- 影响范围：`contracts/terms.json`（新）、`server/pdos_next/core/terms.py`（新）、`server/tests/core/test_p274_terms_ssot.py`（新）、`web/src/lib/project-workspace-navigation.ts`、`web/src/features/projects/project-professional.{tsx,module.css}`、`web/src/features/projects/project-views.test.mjs`、`web/src/lib/display-hygiene.test.ts`。
+- 判据：项目 6 个专业视图主子页签总数为 15（其中试制与验证 4 个），全部旧深链面板仍可直接打开并维持原权限与作用域；“更多办理”可一键切换至低频面板并高亮当前项；`contracts/terms.json` 与前后端词表及 `enterprise_search/terms.txt` 双向一致测试全通过；前端 ESLint、`project-views.test.mjs`、`display-hygiene.test.ts` 与后端 Ruff、`test_p274_terms_ssot.py`、`validate_contracts.py` 全通过。

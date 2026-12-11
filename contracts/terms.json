@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "description": "PDOS cross-stack single source of truth for user-facing display terms, retired jargon, and domain-neutral search terms (P274).",
+  "nouns": {
+    "draft": "草案",
+    "confirm_save": "确认保存",
+    "variant": "变体",
+    "build_round": "试制轮次",
+    "proposal": "立项书",
+    "proposal_decision": "立项决定"
+  },
+  "tables": {
+    "audience": {
+      "private": "仅本人",
+      "audience": "指定的人",
+      "category": "品类授权成员",
+      "product": "品类授权成员",
+      "project": "项目团队"
+    },
+    "run_status": {
+      "queued": "排队中",
+      "running": "进行中",
+      "waiting_input": "等你回复",
+      "completed": "已完成",
+      "partial": "部分完成",
+      "failed": "未完成",
+      "cancelled": "已取消"
+    },
+    "spec_field": {
+      "parameter": "参数",
+      "value": "目标值",
+      "unit": "单位",
+      "lower": "下限",
+      "upper": "上限",
+      "tolerance": "公差",
+      "text_value": "文字或可选值",
+      "condition_note": "工况",
+      "test_conditions": "测试条件",
+      "acceptance_criterion": "判定标准",
+      "verification_method": "验证方法",
+      "modality": "要求强度",
+      "nature": "要求性质",
+      "exceptions": "例外",
+      "availability": "信息情况",
+      "item_status": "确认情况",
+      "applicable_variants": "适用变体"
+    },
+    "spec_status": {
+      "confirmed": "人工确认",
+      "ai_draft": "AI 草稿",
+      "expert_pending": "待专业确认",
+      "unknown": "待核实"
+    },
+    "spec_availability": {
+      "known": "已知",
+      "unknown": "未知",
+      "conflicted": "信息冲突",
+      "not_applicable": "不适用"
+    },
+    "evidence_nature": {
+      "measured": "实测",
+      "observed": "实测",
+      "claimed": "厂商标称",
+      "vendor_claimed": "厂商标称",
+      "inferred": "推断",
+      "unknown": "性质未知"
+    },
+    "price_type": {
+      "retail": "零售价",
+      "promo": "促销价",
+      "wholesale": "批发价",
+      "target": "目标价",
+      "net": "到手净价",
+      "quote": "报价",
+      "unknown": "类型未知"
+    },
+    "variant_kind": {
+      "customer": "客户变体",
+      "region": "地区变体",
+      "configuration": "配置变体"
+    },
+    "release_terms": {
+      "package": "发布包",
+      "decision": "放行决定",
+      "exception": "放行例外",
+      "handoff": "外部交接与回执"
+    },
+    "release_decision": {
+      "released": "放行",
+      "release": "放行",
+      "approved": "放行",
+      "conditional": "有条件放行",
+      "blocked": "不放行",
+      "rejected": "不放行",
+      "hold": "暂缓"
+    },
+    "source_status": {
+      "current": "有效",
+      "valid": "有效",
+      "needs_recheck": "资料已更新",
+      "stale": "资料已更新",
+      "invalid": "已失效",
+      "withdrawn": "已失效",
+      "superseded": "已失效"
+    }
+  },
+  "forbidden_terms": {
+    "立项提案": "立项书",
+    "承诺与开测": "开测",
+    "开测承诺": "开测",
+    "已排入计划": "待开始",
+    "建立执行任务": "分派任务",
+    "逐级解锁": "逐级开工",
+    "G0": "立项"
+  },
+  "search_terms": [
+    "复验",
+    "气密性",
+    "漏气",
+    "根因",
+    "试模",
+    "样机",
+    "交期",
+    "供应承诺",
+    "外部等待",
+    "预防措施",
+    "纠正措施"
+  ]
+}
