@@ -12,11 +12,6 @@ from types import SimpleNamespace
 from uuid import NAMESPACE_URL, uuid4, uuid5
 
 import pytest
-from quality.capa.test_candidate_write_prepare import origin_fixture
-from quality.capa.test_fact_sources_owner import native, project
-from quality.capa.test_named_review_owner import payload_for
-from quality.capa.test_participants_owner import work as work
-from quality.issues.helpers import fixed_run
 
 from pdos_next.core import service as common
 from pdos_next.core.models import Audit, Grant, Outbox, Principal, Product, Receipt, RequestKey
@@ -38,6 +33,11 @@ from pdos_next.schemas.verification.contracts import (
     NumericCriterion,
     VerificationRequest,
 )
+from quality.capa.test_candidate_write_prepare import origin_fixture
+from quality.capa.test_fact_sources_owner import native, project
+from quality.capa.test_named_review_owner import payload_for
+from quality.capa.test_participants_owner import work as work
+from quality.issues.helpers import fixed_run
 
 
 def group(work, subject, *, operation, family, actor, revision=1, command_id=None):
@@ -634,6 +634,11 @@ def action_work(work, monkeypatch):
         operation="quality.capa.actions.complete",
         created_at=origin.created_at,
         issue_snapshot=origin.issue.model_dump(mode="json"),
+        input_snapshot={
+            "issue_id": str(origin.issue_id),
+            "expected_issue_revision": origin.ref.revision - 1,
+            "completions": [action.completion.model_dump(mode="json")],
+        },
         snapshot_sha256=origin.ref.snapshot_sha256,
         sources=_dump(origin.sources),
         required_source_read_set=_dump(origin.required_source_read_set),

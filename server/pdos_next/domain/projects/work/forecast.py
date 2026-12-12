@@ -9,9 +9,11 @@ come from the current plan, otherwise from the project's creation and the tenant
 calendar. Nothing here writes; no model is involved (worker error paths stay LLM-free).
 """
 
+from collections import defaultdict
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
+from itertools import batched
 from uuid import UUID
 
 from sqlalchemy import select
@@ -79,13 +81,6 @@ def _plan(s, ctx, project):
     proposal = s.get(PlanProposal, plan.proposal_id) if plan else None
     if proposal is None:
         return None, None, {}
-    schedule = ScheduleInput.model_validate(
-        {key: proposal.input_snapshot[key] for key in ("start", "calendar", "tasks")}
-    )
-    if "npi" in proposal.input_snapshot:
-        from pdos_next.domain.projects.npi.planning import scheduling_calendar
-
-        schedule, _ = scheduling_calendar(s, ctx, schedule)
     items = {
         row.id: row
         for row in s.scalars(
@@ -94,7 +89,18 @@ def _plan(s, ctx, project):
             )
         )
     }
-    return plan, schedule, items
+    return plan, _plan_schedule(s, ctx, proposal), items
+
+
+def _plan_schedule(s, ctx, proposal):
+    schedule = ScheduleInput.model_validate(
+        {key: proposal.input_snapshot[key] for key in ("start", "calendar", "tasks")}
+    )
+    if "npi" in proposal.input_snapshot:
+        from pdos_next.domain.projects.npi.planning import scheduling_calendar
+
+        schedule, _ = scheduling_calendar(s, ctx, schedule)
+    return schedule
 
 
 def _calendar(s, ctx, project, schedule):
@@ -308,7 +314,11 @@ def _run(graph, start, calendar, *, with_facts, as_of, version):
 
 def project_forecast(s, ctx, project, rows, *, at=None):
     """Planned dates and forecast per task, plus the project finish and critical path."""
-    plan, plan_schedule, plan_items = _plan(s, ctx, project)
+    return _forecast(s, ctx, project, rows, _plan(s, ctx, project), at=at)
+
+
+def _forecast(s, ctx, project, rows, plan_data, *, at=None):
+    plan, plan_schedule, plan_items = plan_data
     graph = nodes(s, ctx, project, rows, plan_items, plan_schedule)
     if not graph:
         return {"tasks": {}, "project_finish": None, "critical_path": [], "status": "no_tasks"}
@@ -371,6 +381,44 @@ def current_forecast(s, ctx, project):
     if not rows:
         return {"tasks": {}, "project_finish": None, "critical_path": [], "status": "no_tasks"}
     return project_forecast(s, ctx, project, rows)
+
+
+def current_forecasts(s, ctx, projects):
+    """Yield forecasts for visible projects, loading inputs in bounded batches under RLS."""
+    from pdos_next.domain.projects.models import PlanProposal, PlanRevision, ProjectTask
+
+    from .owner import current_tasks_query
+
+    for group in batched(projects, 32):
+        versions = defaultdict(list)
+        for row in s.scalars(current_tasks_query(ctx.tenant_id, [p.id for p in group])):
+            versions[row.project_id].append(row)
+        plan_ids = [p.current_plan_id for p in group if p.current_plan_id and p.id in versions]
+        plans, items = {}, defaultdict(dict)
+        if plan_ids:
+            for plan, proposal in s.execute(
+                select(PlanRevision, PlanProposal)
+                .join(PlanProposal, PlanRevision.proposal_id == PlanProposal.id)
+                .where(PlanRevision.tenant_id == ctx.tenant_id, PlanRevision.id.in_(plan_ids))
+            ):
+                plans[plan.id] = plan, proposal
+            # Legacy tasks can still refer to items from earlier revisions of their project.
+            for item in s.scalars(
+                select(ProjectTask).where(
+                    ProjectTask.tenant_id == ctx.tenant_id,
+                    ProjectTask.project_id.in_([p.id for p in group if p.current_plan_id in plans]),
+                )
+            ):
+                items[item.project_id][item.id] = item
+        for project in group:
+            if project.id not in versions:
+                continue
+            pair = plans.get(project.current_plan_id)
+            data = (
+                (pair[0], _plan_schedule(s, ctx, pair[1]), items[project.id])
+                if pair else (None, None, {})
+            )
+            yield project, _forecast(s, ctx, project, versions[project.id], data)
 
 
 def dates_by_plan_key(s, ctx, project):

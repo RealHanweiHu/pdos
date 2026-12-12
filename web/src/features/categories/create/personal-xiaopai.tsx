@@ -1,6 +1,7 @@
 "use client";
 import { useAnswerResume } from "@/features/xiaopai/use-answer-resume";
 import { collapsedAnswerCitations, type AnswerExclusions } from "@/lib/answer-followup";
+import { startVisibilityPoll } from "@/lib/visibility-poll";
 
 import { RunFeedback } from "@/features/xiaopai/run-feedback";
 import { RunContinuation } from "@/features/xiaopai/run-continuation";
@@ -398,8 +399,7 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, init
         else setError(failure instanceof Error ? failure.message : "暂时无法读取最新进展。");
       } finally { reading = false; }
     };
-    const timer = setInterval(poll, 3000);
-    return () => clearInterval(timer);
+    return startVisibilityPoll(() => { void poll(); }, 3000);
   }, [run, resumingRunId, readRun, guideRun, api, sourceUnavailable]);
 
   async function read(action: () => Promise<unknown>, clearRun = false) {

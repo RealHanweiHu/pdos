@@ -174,7 +174,7 @@ class MergeOutcomeLink(DTO):
 
 class TaskRevisePayload(ConfirmedPayload):
     task: VersionRef
-    action: Literal["edit", "cancel", "merge", "split", "step_back"]
+    action: Literal["edit", "cancel", "merge", "split", "step_back", "replace_sources"]
     title: Annotated[str, Field(min_length=1, max_length=200)] | None = None
     goal: Text | None = None
     outcomes: tuple[Outcome, ...] | None = Field(default=None, min_length=1)
@@ -207,6 +207,20 @@ class TaskRevisePayload(ConfirmedPayload):
 
     @model_validator(mode="after")
     def valid_revision(self):
+        if self.action == "replace_sources" and (
+            not self.sources
+            or any(
+                value is not None
+                for value in (
+                    self.title,
+                    self.goal,
+                    self.outcomes,
+                    self.due_at,
+                    self.schedule,
+                )
+            )
+        ):
+            raise ValueError("更换来源须提供当前原件，并保留任务内容")
         if self.action == "split":
             ids = [ref.id for ref in self.split_into]
             if len(ids) < 2 or self.task.id in ids or len(ids) != len(set(ids)):

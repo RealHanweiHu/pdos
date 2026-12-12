@@ -89,7 +89,9 @@ def test_tail_requires_operation_specific_opaque_coverage(candidate, monkeypatch
 @pytest.fixture
 def candidate(case, monkeypatch):
     e = case
-    monkeypatch.setitem(sys.modules, "pdos_next.domain.change.publication_finalization", candidate_guard)
+    monkeypatch.setitem(
+        sys.modules, "pdos_next.domain.change.publication_finalization", candidate_guard
+    )
     monkeypatch.setattr(candidate_common, "handler", lambda operation: e.module)
     monkeypatch.setattr(
         candidate_common, "consume_material_confirmation", lambda *a, **k: (object(), object())
@@ -155,6 +157,7 @@ def candidate(case, monkeypatch):
         )
         e.engine._pdos_change_order_consumer = integration.Runtime(integration, host)
         e.live = (host, proof, binding, marker)
+        e.payload = payload
 
     def attach(subject):
         if e.command.operation == "change.impact.compute":
@@ -189,6 +192,7 @@ def candidate(case, monkeypatch):
                 proof=proof,
                 binding=binding,
                 marker=marker,
+                payload=e.payload,
             )
 
     e.attach = attach

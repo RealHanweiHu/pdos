@@ -73,3 +73,15 @@ test("release keeps authenticated same-origin scope and one attempt on transport
   const anon = harness({ loggedIn: false }); assert.equal((await anon.send(`${root}?project_id=${id(5)}`)).status, 401); assert.equal(anon.calls.length, 0);
   const down = harness({ unavailable: true }); assert.equal((await down.send(inputs, { method: "POST", body: command("release.package.assemble") })).status, 503); assert.equal(down.calls.length, 1);
 });
+
+test("category defaults and named run confirmations keep their scope and method", async () => {
+  const h = harness();
+  const defaults = `v1/categories/${id(1)}/policy-defaults`;
+  assert.equal((await h.send(defaults)).status, 200);
+  assert.equal((await h.send(defaults, { method: "POST", body: { reason: "内部样机" } })).status, 200);
+  for (const path of [product + "/verification-launch/confirm-resources", product + "/capa-facts/confirm-rule"]) {
+    assert.equal((await h.send(path)).status, 405);
+    assert.equal((await h.send(path, { method: "POST", body: { reason: "本次具名核对" } })).status, 200);
+  }
+  assert.deepEqual(h.calls.map(call => call.init.method), ["GET", "POST", "POST", "POST"]);
+});

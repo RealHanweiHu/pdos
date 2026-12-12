@@ -6,8 +6,9 @@ from typing import Literal
 from uuid import UUID, uuid4
 
 from pydantic import Field
-from sqlalchemy import select
+from sqlalchemy import select, text
 
+from pdos_next.core.accounts.management import named_administrator
 from pdos_next.core.contracts import Command, StrictModel, TenantModelCommand
 from pdos_next.core.models import (
     Audit,
@@ -111,6 +112,19 @@ class MemberGrant(StrictModel):
     decision: Literal["批准"]
 
 
+def advance_member_revision(s, ctx, category):
+    if category.owner_id == ctx.actor_id:
+        category.revision += 1
+        s.flush()
+    else:
+        s.flush()
+        s.execute(
+            text("SELECT admin_member_revision(:t,:c,:v)"),
+            {"t": ctx.tenant_id, "c": category.id, "v": category.revision},
+        )
+        s.refresh(category)
+
+
 def grant_member(s, ctx, data):
     """Named T2 decision, with actor identity supplied only by the authenticated context."""
     from pdos_next.core.database import require_context
@@ -123,12 +137,14 @@ def grant_member(s, ctx, data):
         or not actor
         or actor.kind != "human"
         or not actor.active
-        or category.owner_id != actor.id
+        or (category.owner_id != actor.id and not named_administrator(s, ctx))
         or ctx.run_id
         or ctx.agent_run_id
         or ctx.actor_id != ctx.requester_id
     ):
-        raise DomainError("NAMED_DECISION_REQUIRED", "须品类负责人本人批准成员授权。", 403)
+        raise DomainError(
+            "NAMED_DECISION_REQUIRED", "须品类负责人或租户管理员本人批准成员授权。", 403
+        )
     semantic = digest(data.model_dump(mode="json"))
     prior = s.scalar(
         select(RequestKey).where(
@@ -161,8 +177,7 @@ def grant_member(s, ctx, data):
     grant.can_write, grant.expires_at = data.can_write, data.expires_at
     if data.product_manager is not None:
         grant.product_manager = data.product_manager
-    category.revision += 1
-    s.flush()
+    advance_member_revision(s, ctx, category)
     receipt = Receipt(
         tenant_id=ctx.tenant_id,
         category_id=category.id,

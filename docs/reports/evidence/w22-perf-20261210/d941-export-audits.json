@@ -1,0 +1,38 @@
+[
+  {
+    "size": "S",
+    "arm": "reference",
+    "sql": 104,
+    "bytes": 11751,
+    "sha256": "93adec53c427ad077771efc8e7f11385e2643678b606fd20b243f2d7f1a8f80f",
+    "audit_rows": 1,
+    "workbook_rows": 8
+  },
+  {
+    "size": "S",
+    "arm": "candidate",
+    "sql": 70,
+    "bytes": 11750,
+    "sha256": "e9dec17adee8457707484d885a51220811c6a7a704d035ff4954a3e1a3a69870",
+    "audit_rows": 1,
+    "workbook_rows": 8
+  },
+  {
+    "size": "2S",
+    "arm": "reference",
+    "sql": 158,
+    "bytes": 12071,
+    "sha256": "0f807420bab89002a8bd7d10b9c828c82f34a8eb996a5a8076e846858dc23be5",
+    "audit_rows": 1,
+    "workbook_rows": 16
+  },
+  {
+    "size": "2S",
+    "arm": "candidate",
+    "sql": 70,
+    "bytes": 12069,
+    "sha256": "8dd4ab8326d4e1e4e34612852705f879c76f372f0da8d096937e612c06a1945c",
+    "audit_rows": 1,
+    "workbook_rows": 16
+  }
+]

@@ -11,6 +11,7 @@ from datetime import UTC, datetime
 from pdos_next.core.service import digest
 from pdos_next.domain.builds import service as builds
 from pdos_next.domain.change.completion_schemas import RunScopeMapping
+from pdos_next.domain.change.control.rules import active_items
 from pdos_next.domain.change.control.rules import digest as change_digest
 from pdos_next.domain.quality import result_bridge as bridge
 from pdos_next.domain.quality.execution.evidence import merge_reads
@@ -59,7 +60,7 @@ def _outputs(order):
         "new_engineering_configuration": "engineering_configuration",
         "new_manufacturing_configuration": "manufacturing_configuration",
     }
-    for item in order.plan.items:
+    for item in active_items(order):
         kind = kinds.get(item.intent.kind)
         objects = item.selection.objects
         if (
@@ -201,7 +202,7 @@ def read_verification(s, ctx, pid, request, order, mappings, *, fact_id, at, ver
         raise DomainError("INVALID_EVENT_TIME", "服务器复核时点须含时区。", 422)
     at = at.astimezone(UTC)
     mappings = tuple(RunScopeMapping.model_validate(value) for value in mappings)
-    items = {item.id: item for item in order.plan.items}
+    items = {item.id: item for item in active_items(order)}
     keys = [(m.item_id, m.run.identity, m.sample_id, m.test_item_id) for m in mappings]
     _require(
         bool(mappings)
@@ -273,7 +274,7 @@ def read_verification(s, ctx, pid, request, order, mappings, *, fact_id, at, ver
     required_outputs = {
         ref.identity
         for fact in order.implementations
-        if fact.outcome == "succeeded"
+        if fact.outcome == "succeeded" and fact.item_id in items
         for ref in fact.outputs
     } | {
         ref.identity

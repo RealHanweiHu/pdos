@@ -1,5 +1,6 @@
 """Staged Change participant: actual pure kernel + same-chain append, no Receipt/commit."""
 
+from contextlib import nullcontext
 from copy import deepcopy
 from dataclasses import dataclass
 from datetime import datetime
@@ -7,16 +8,18 @@ from types import MappingProxyType
 from uuid import uuid4
 from weakref import WeakKeyDictionary
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 
+from pdos_next.core.agent_records import TenantAdministrator
 from pdos_next.core.clock import deadline_current, earliest_deadline
 from pdos_next.core.clock import now as server_now
 from pdos_next.core.database import category_for_product
-from pdos_next.core.models import Grant, Principal, Product
+from pdos_next.core.models import Category, Grant, Principal, Product
 from pdos_next.core.request_proof import snapshot_rows
 from pdos_next.core.service import digest as common_digest
 from pdos_next.domain.builds.configurations.service import _merge_reads
 from pdos_next.domain.change import order_store as store
+from pdos_next.domain.change.command_schemas import LIFECYCLE_PAYLOADS
 from pdos_next.domain.change.completion_schemas import (
     ClosePayload,
     EffectivityPayload,
@@ -30,6 +33,7 @@ from pdos_next.domain.change.execution import adapters
 from pdos_next.domain.change.execution import service as old
 from pdos_next.domain.change.execution.graph import OwnerReader
 from pdos_next.domain.change.execution.models import ChangeCurrent, ChangeRequestVersion
+from pdos_next.domain.my_work.notifications import service as notifications
 from pdos_next.domain.projects.models import Project
 from pdos_next.domain.quality.capa.fact_atom_storage import _same_uow, _uow
 from pdos_next.errors import DomainError
@@ -123,21 +127,21 @@ def snapshot(row):
         ),
         "INTEGRITY_MISMATCH",
     )
-    require(row.operation in {*old.PAYLOADS, *PAYLOADS}, "INTEGRITY_MISMATCH")
+    require(row.operation in {*old.PAYLOADS, *PAYLOADS, *LIFECYCLE_PAYLOADS}, "INTEGRITY_MISMATCH")
     if row.operation in old.PAYLOADS:
         require(not value.orders, "INTEGRITY_MISMATCH")
     return value
 
 
-def _one(s, model, *where, lock=False, nowait=False):
+def _one(s, model, *where, lock=False, nowait=False, share=False):
     query = (
         select(model)
         .where(*where)
         .limit(2)
         .execution_options(populate_existing=True, autoflush=False)
     )
-    if lock:
-        query = query.with_for_update(nowait=nowait)
+    if lock or share:
+        query = query.with_for_update(nowait=nowait, read=share)
     with s.no_autoflush:
         compiled = query.compile()
         scope_id = next(
@@ -154,7 +158,7 @@ def _one(s, model, *where, lock=False, nowait=False):
         )
         values = (
             list(s.scalars(query))
-            if lock
+            if lock or share
             else snapshot_rows(
                 s,
                 ("change-exact-row", model, str(compiled), common_digest(compiled.params)),
@@ -250,6 +254,7 @@ class PreparedChange:
     valid_until: datetime
     coverage: object = None
     completion: tuple = ()
+    sole_approver_discipline: str | None = None
 
 
 class Facts(adapters.Facts):
@@ -311,6 +316,7 @@ class Policies:
 
     def assess(self, uow, authority, request):
         return Policy(
+            sole_approver_discipline=self.phase.sole_approver_discipline,
             source=self.phase.policy.source,
             required_disciplines=self.phase.policy.required_disciplines,
         )
@@ -346,7 +352,8 @@ def parsed_payload(payload, ctx=None, request=None):
         )
     if type(payload) is store.OrderApprovePayload:
         return OrderApprove(
-            discipline=payload.discipline, text=payload.text, expires_at=payload.expires_at
+            discipline=payload.discipline, text=payload.text, expires_at=payload.expires_at,
+            reason=payload.reason, review_decision=payload.review_decision,
         )
     if type(payload) is ClosePayload:
         return Close(text=payload.text)
@@ -363,19 +370,63 @@ def parsed_payload(payload, ctx=None, request=None):
     return ImplementationRecord(item_id=payload.item_id, fact_id=payload.fact_id)
 
 
+def _sole_approver_discipline(s, ctx, scope, purpose, discipline):
+    sole = s.scalar(
+        text("SELECT public.change_no_other_approver(:tenant, :product, :project, "
+             ":signer, :discipline, :purpose, :at)"),
+        dict(tenant=scope.tenant_id, product=scope.product_id, project=scope.project_id,
+             signer=ctx.actor_id, discipline=discipline, purpose=purpose, at=clock()),
+    )
+    return discipline if sole else None
+
+
 def read_phase(
     s, ctx, command, payload, *, require_reads=True, current_cas=False, complete_recheck=False
 ):
-    from pdos_next.domain.change.implementation_owner import read_capture
-
-    uow = _uow(s)
     require(type(payload) is PAYLOADS.get(command.operation), "INVALID_PAYLOAD", 422)
     old._human(s, ctx, command.product_id, write=True)
-    stamp, callbacks = runtime(s)
     row = old._version(
         s, ctx, command.product_id, payload.change_id, payload.expected_change_revision
     )
     request = snapshot(row)
+    if type(payload) is EffectivityPayload and request.orders:
+        order = request.orders[-1]
+        signed = {a.discipline for a in order.approvals if a.review_decision}
+        outstanding = (set(order.required_disciplines) & {"customer", "regulatory"}) - signed
+        if outstanding:
+            raise DomainError(
+                "NAMED_DECISION_REQUIRED", "生效前请完成复签并说明依据。", 409,
+                detail={"disciplines": sorted(outstanding)},
+            )
+
+    retained = nullcontext()
+    if (
+        type(payload) in {
+            store.ImplementationPayload, EffectivityPayload, VerificationPayload, ClosePayload
+        }
+        and request.status in {"approved", "implementing", "verifying", "closed"}
+        and request.assessments and request.orders and request.orders[-1].approvals
+        and any(
+            item.intent.kind == "new_definition_revision" for item in request.orders[-1].plan.items
+        )
+    ):
+        from pdos_next.domain.builds.service import retained_build_evidence
+
+        builds = (n.ref.id for n in request.assessments[-1].graph.nodes if n.ref.kind == "build")
+        retained = retained_build_evidence(s, request.scope, builds)
+    with retained:
+        return _read_order_phase(
+            s, ctx, command, payload, row, request, require_reads, current_cas, complete_recheck
+        )
+
+
+def _read_order_phase(
+    s, ctx, command, payload, row, request, require_reads, current_cas, complete_recheck
+):
+    from pdos_next.domain.change.implementation_owner import read_capture
+
+    uow = _uow(s)
+    stamp, callbacks = runtime(s)
     pointer, current = current_fixed(
         s, ctx, command.product_id, payload.change_id, lock=current_cas
     )
@@ -392,6 +443,9 @@ def read_phase(
         Project.tenant_id == ctx.tenant_id,
         Project.product_id == command.product_id,
         Project.id == scope.project_id,
+        share=(
+            isinstance(payload, store.OrderApprovePayload) and request.requester_id == ctx.actor_id
+        ),
     )
     project_stamp = (
         project.id,
@@ -861,7 +915,7 @@ def read_phase(
         closure_stamp(s, ctx, scope=scope, audience=request.audience) == closure.closure,
         "RECHECK_REQUIRED",
     )
-    _same_uow(s, uow, ctx, __import__("pdos_next.core.service", fromlist=["digest"]).digest(vars(ctx)))
+    _same_uow(s, uow, ctx, common_digest(vars(ctx)))
     until = earliest_deadline(
         grant.expires_at,
         authority_until,
@@ -882,6 +936,9 @@ def read_phase(
             _merge_reads(supplied, reads) == _merge_reads(supplied),
             "MISSING_REQUIRED_EVIDENCE",
         )
+    from pdos_next.domain.change.regulated_scope import routed_policy
+
+    policy = routed_policy(s, command.product_id, request, policy)
     return PreparedChange(
         row,
         request,
@@ -914,6 +971,9 @@ def read_phase(
         until,
         coverage,
         tuple(completion),
+        _sole_approver_discipline(s, ctx, scope, purpose, payload.discipline)
+        if isinstance(payload, store.OrderApprovePayload) and request.requester_id == ctx.actor_id
+        else None,
     )
 
 
@@ -1044,10 +1104,36 @@ def _require_phase(s, ctx, command, payload, phase):
         503,
     )
     _same_uow(
-        s, value[1], ctx, __import__("pdos_next.core.service", fromlist=["digest"]).digest(vars(ctx))
+        s, value[1], ctx, common_digest(vars(ctx))
     )
     require(semantic(payload) == phase.payload_semantic)
     return value
+
+
+def _notify_self_approval(s, ctx, project_id, change_id, order_id):
+    project = _one(s, Project, Project.tenant_id == ctx.tenant_id, Project.id == project_id)
+    owner_id = project.owner_id
+    if owner_id == ctx.actor_id:
+        category = _one(
+            s, Category, Category.tenant_id == ctx.tenant_id, Category.id == project.category_id
+        )
+        owner_id = category.owner_id
+    if owner_id == ctx.actor_id:
+        recipients = s.scalars(
+            select(TenantAdministrator.principal_id).where(
+                TenantAdministrator.tenant_id == ctx.tenant_id,
+                TenantAdministrator.active.is_(True),
+                TenantAdministrator.principal_id != ctx.actor_id,
+            ).order_by(TenantAdministrator.principal_id)
+        )
+    else:
+        recipients = (owner_id,)
+    for recipient in recipients:
+        notifications.emit(
+            s, ctx, recipient, "decide", "change.self_approved",
+            project_id=project.id, kind="project", subject_id=project.id,
+            latest={"change_id": str(change_id), "order_id": str(order_id)},
+        )
 
 
 def stage_mutation(s, ctx, command, payload, phase, mutation, marker, *, at, final_guard=None):
@@ -1229,6 +1315,8 @@ def stage_mutation(s, ctx, command, payload, phase, mutation, marker, *, at, fin
     s.flush([row])  # Actual candidate trigger validates parent before pointer flush.
     s.add(atom)
     pointer.version_id, pointer.revision = row.id, row.revision
+    if command.operation == "change.order.approve" and order.approvals[-1].self_approved:
+        _notify_self_approval(s, ctx, row.project_id, request.id, order.id)
     return row
 
 
@@ -1299,6 +1387,7 @@ def apply_prepared(s, ctx, command, product, payload, phase, proof, host, module
         proof=proof,
         binding=binding,
         marker=marker,
+        payload=payload,
     )
     _PHASES[s].pop(id(phase))
     return result[0], "change_request", result[0].visibility

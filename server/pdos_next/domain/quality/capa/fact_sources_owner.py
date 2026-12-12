@@ -26,6 +26,7 @@ from pdos_next.originals.access import object_reference, read_registered_bytes, 
 from pdos_next.originals.object_storage import StorageFailure
 from pdos_next.domain.quality.execution import evidence, policy
 from pdos_next.domain.builds.professional_authority import service as professional
+from pdos_next.domain.builds.professional_authority import grant_facts
 from pdos_next.domain.builds.professional_authority.models import ProfessionalFact
 from pdos_next.domain.builds.professional_authority.schemas import DefinitionReference
 from pdos_next.schemas.verification.contracts import SourceRef
@@ -368,7 +369,11 @@ def _current_context(s, ctx, pid, scope, purpose, nature, operations):
             503,
         )
         fixed = []
+        grant_facts.check_refs(s, ctx, pid, scope.project_id, ctx.actor_id, refs)
         for ref in refs:
+            if grant_facts.is_grant(ref):
+                fixed.append({"sources": [], "reads": []})
+                continue
             row = guards._one(
                 s,
                 ProfessionalFact,

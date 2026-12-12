@@ -36,16 +36,21 @@ def _candidate_task(s, ctx, row, writer_id):
 
 
 def stage_withdrawals(s, project):
-    return {
-        identity: str(fact.receipt_id)
-        for fact in s.scalars(
-            select(PlanningWithdrawal).where(
-                PlanningWithdrawal.tenant_id == project.tenant_id,
-                PlanningWithdrawal.project_id == project.id,
-            )
+    return stage_withdrawals_by_project(s, project.tenant_id, [project.id]).get(project.id, {})
+
+
+def stage_withdrawals_by_project(s, tenant_id, project_ids):
+    withdrawn = {}
+    for fact in s.scalars(
+        select(PlanningWithdrawal).where(
+            PlanningWithdrawal.tenant_id == tenant_id,
+            PlanningWithdrawal.project_id.in_(project_ids),
         )
-        for identity in fact.body["stage_event_ids"]
-    }
+    ):
+        entries = withdrawn.setdefault(fact.project_id, {})
+        for identity in fact.body["stage_event_ids"]:
+            entries[identity] = str(fact.receipt_id)
+    return withdrawn
 
 
 def prepare(s, ctx, command, run, receipts):

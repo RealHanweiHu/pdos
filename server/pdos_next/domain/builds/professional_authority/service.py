@@ -16,6 +16,7 @@ from pdos_next.core.models import Artifact, Grant, Principal, Product, now
 from pdos_next.errors import DomainError
 from pdos_next.originals.lifecycle.rules import digest
 
+from . import grant_facts
 from .models import ProfessionalCurrent, ProfessionalFact
 from .schemas import FactInput
 
@@ -53,6 +54,9 @@ OPERATION_ROLES = {
     "test.disposition.decide": frozenset({"quality"}),
     "quality.issue.create": frozenset({"quality", "engineering", "test"}),
     "quality.issue.merge": frozenset({"quality", "engineering", "test"}),
+    "quality.capa.action.reassign": frozenset({"quality"}),
+    "quality.issue.close_no_action": frozenset({"quality"}),
+    "quality.issue.recheck": frozenset({"quality"}),
     "quality.issue.triage": frozenset({"quality", "engineering", "test"}),
     "quality.issue.containment.record": frozenset({"quality", "engineering", "test"}),
     "quality.capa.draft": frozenset({"quality", "engineering", "test"}),
@@ -67,7 +71,9 @@ OPERATION_ROLES = {
     "change.verification.record": frozenset({"quality"}),
     "change.close": frozenset({"quality"}),
     "change.order.prepare": frozenset({"engineering", "manufacturing", "quality"}),
-    "change.order.approve": frozenset({"engineering", "manufacturing", "quality"}),
+    "change.order.approve": frozenset(
+        {"engineering", "manufacturing", "quality", "regulatory", "customer"}
+    ),
     "change.implementation.record": frozenset({"engineering", "manufacturing", "quality"}),
     "change.policy.import": frozenset({"quality"}),
     "change.selection.decide": frozenset({"engineering", "manufacturing", "quality"}),
@@ -849,6 +855,10 @@ def _check_pointer(pointer, row, tenant_id, product_id, project_id, subject_id):
         raise DomainError("AUTHORITY_INTEGRITY_UNKNOWN", "专业事实固定版本和当前指针无法核对。")
 
 
+def _purpose_matches(row, purpose):
+    return grant_facts.purpose_matches(purpose, row.purposes, getattr(row, "source_kind", None))
+
+
 def _reduce(facts, operation, purpose, at, *, synthetic_enabled):
     """Pure matrix/time reducer; caller has independently verified scope/source/issuer."""
     reasons, roles, qualifications = [], set(), []
@@ -860,7 +870,9 @@ def _reduce(facts, operation, purpose, at, *, synthetic_enabled):
             reasons.append("SYNTHETIC_AUTHORITY_NOT_ALLOWED")
             continue
         applicable = (
-            fact.role in allowed and operation in fact.operations and purpose in fact.purposes
+            fact.role in allowed
+            and operation in fact.operations
+            and _purpose_matches(fact, purpose)
         )
         valid = applicable and fact.state == "active" and fact.valid_from <= at < fact.valid_until
         if fact.kind == "duty" and valid:
@@ -879,6 +891,10 @@ def _reduce(facts, operation, purpose, at, *, synthetic_enabled):
     qualified = any(matching) if matching else False if qualifications else None
     if qualified is not True:
         reasons.append("PROFESSIONAL_QUALIFICATION_REQUIRED")
+    if operation == "change.order.approve":
+        # Each regulated sign-off requires the qualification for that discipline.
+        qualified_roles = {role for role, valid in qualifications if valid}
+        roles.difference_update({"regulatory", "customer"} - qualified_roles)
     return sorted(roles), qualified, sorted(set(reasons))
 
 
@@ -1065,7 +1081,27 @@ def assess(
     else:
         pointers = list(s.scalars(query.with_for_update() if write else query))
     registry = getattr(engine, "_pdos_professional_issuers", {})
-    if not registry:
+    native = (
+        grant_facts.rows(s, ctx, product_id, project_id, subject_id, write=write)
+        if not blocked
+        else []
+    )
+    for row in native:
+        if (
+            retained_ids is not None
+            and row.id not in retained_ids
+            and not (
+                row.role in OPERATION_ROLES.get(operation, ())
+                and operation in row.operations
+                and _purpose_matches(row, purpose)
+            )
+        ):
+            continue
+        ref = grant_facts.reference(row)
+        basis.append(ref)
+        result["fact_refs"].append(ref)
+        facts.append(row)
+    if not registry and not native:
         blocked = True
         result["reason_codes"].append("TRUSTED_ISSUER_UNAVAILABLE")
 
@@ -1097,7 +1133,7 @@ def assess(
             and not (
                 row.role in OPERATION_ROLES.get(operation, ())
                 and operation in row.operations
-                and purpose in row.purposes
+                and _purpose_matches(row, purpose)
             )
         ):
             # Only later independent, inapplicable duties may be ignored. The
@@ -1218,6 +1254,8 @@ def authority_time_current(value, at):
 
 
 def _historical_facts(s, ctx, product_id, project_id, subject_id, identities):
+    if not identities:
+        return {}
     if not isinstance(s, Session):
         return {identity: s.get(ProfessionalFact, identity) for identity in identities}
     from pdos_next.core.request_proof import request_proof
@@ -1295,7 +1333,18 @@ def _rr_signature_facts(s, ctx, product_id, project_id, subject_id, identities, 
     return rows
 
 
-def recheck_snapshot(s, ctx, product_id, project_id, snapshot, at, write=False, *, retained=False):
+def recheck_snapshot(
+    s,
+    ctx,
+    product_id,
+    project_id,
+    snapshot,
+    at,
+    write=False,
+    *,
+    retained=False,
+    check_applicable_only=False,
+):
     """Read a frozen signature under the reader's scope, then compare Current watermarks.
 
     A later personnel change marks review and blocks new dependent actions. It
@@ -1333,6 +1382,9 @@ def recheck_snapshot(s, ctx, product_id, project_id, snapshot, at, write=False, 
         if len(identities) != len(refs):
             return invalid
         _project(s, ctx, product_id, project_id, write=False)
+        native_refs = [ref for ref in refs if grant_facts.is_grant(ref)]
+        native_ids = {UUID(ref["id"]) for ref in native_refs}
+        imported_ids = identities - native_ids
         pointers = None
         if (
             isinstance(s, Session)
@@ -1342,10 +1394,20 @@ def recheck_snapshot(s, ctx, product_id, project_id, snapshot, at, write=False, 
         ):
             pointers = _signature_currents(s, ctx, product_id, project_id, subject)
             rows = _rr_signature_facts(
-                s, ctx, product_id, project_id, subject, identities, pointers
+                s, ctx, product_id, project_id, subject, imported_ids, pointers
             )
         else:
-            rows = _historical_facts(s, ctx, product_id, project_id, subject, identities)
+            rows = _historical_facts(s, ctx, product_id, project_id, subject, imported_ids)
+        if native_ids:
+            historical = grant_facts.rows(
+                s, ctx, product_id, project_id, subject, identities=native_ids
+            )
+            rows = {**rows, **{row.id: row for row in historical}}
+            if any(
+                UUID(ref["id"]) not in rows or grant_facts.reference(rows[UUID(ref["id"])]) != ref
+                for ref in native_refs
+            ):
+                return invalid
         if set(rows) != identities:
             return invalid
         for ref in refs:
@@ -1366,7 +1428,7 @@ def recheck_snapshot(s, ctx, product_id, project_id, snapshot, at, write=False, 
             if row.kind == "duty"
             and row.state == "active"
             and operation in row.operations
-            and purpose in row.purposes
+            and _purpose_matches(row, purpose)
         }
         qualified = {
             row.role
@@ -1374,21 +1436,41 @@ def recheck_snapshot(s, ctx, product_id, project_id, snapshot, at, write=False, 
             if row.kind == "qualification"
             and row.state == "active"
             and operation in row.operations
-            and purpose in row.purposes
+            and _purpose_matches(row, purpose)
         }
         if not set(snapshot.get("roles", ())) or not set(snapshot["roles"]) <= roles & qualified:
             return invalid
         if pointers is None:
-            pointers = _signature_currents(
-                s, ctx, product_id, project_id, subject, write=write
-            )
+            pointers = _signature_currents(s, ctx, product_id, project_id, subject, write=write)
         current = {
             pointer.series_id: (pointer.fact_id, pointer.fact_revision, pointer.epoch)
             for pointer in pointers
         }
+        if native_ids:
+            current.update(
+                {
+                    row.series_id: (row.id, row.revision, row.revision)
+                    for row in grant_facts.rows(
+                        s, ctx, product_id, project_id, subject, write=write
+                    )
+                }
+            )
+        # A saved sample-readiness signature includes the person's other professional
+        # records as context. Only the duties and qualifications for its own action
+        # can invalidate that signature when a later build signer changes roles.
+        watched = {
+            row.id: row
+            for row in rows.values()
+            if not check_applicable_only
+            or (
+                row.role in OPERATION_ROLES.get(operation, ())
+                and operation in row.operations
+                and _purpose_matches(row, purpose)
+            )
+        }
         changed = any(
             current.get(row.series_id) != (row.id, row.revision, row.revision)
-            for row in rows.values()
+            for row in watched.values()
         )
         registry = getattr(s.get_bind(), "_pdos_professional_issuers", {})
         changed |= any(
@@ -1396,6 +1478,7 @@ def recheck_snapshot(s, ctx, product_id, project_id, snapshot, at, write=False, 
             or registry[ref["issuer_key"]].version != ref["issuer_version"]
             or registry[ref["issuer_key"]].epoch != ref["issuer_epoch"]
             for ref in refs
+            if UUID(ref["id"]) in watched and not grant_facts.is_grant(ref)
         )
         # This is a factual eligibility boundary for a new action, not a snapshot TTL.
         changed |= not authority_time_current(snapshot, _aware(at))

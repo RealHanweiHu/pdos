@@ -6,7 +6,7 @@ import { ArrowClockwise, ArrowRight, BookOpen, MagnifyingGlass } from "@phosphor
 import { Button } from "@/components/ui/button";
 import { EmptyState, ListSkeleton } from "@/components/ui/list-states";
 import { StatusChip } from "@/components/ui/list-rows";
-import { clearBrowserReadCache } from "@/lib/browser-api";
+import { clearBrowserReadCache, readStaleWhileRevalidate } from "@/lib/browser-api";
 import { readKnowledgeLibrary, readKnowledgeLibraryProducts, type KnowledgeLibraryApi } from "@/features/knowledge/lib/knowledge-library";
 import type { KnowledgeCandidate, KnowledgeRule, KnowledgeView } from "@/lib/knowledge-experience";
 import { knowledgeAnswerRoot, type VerifiedAnswer } from "@/lib/verified-knowledge";
@@ -75,16 +75,60 @@ function Index({ api, categories, principalId }: Props) {
     const buckets = scopes.map(() => ({
       dropped: false,
       categoryRows: [] as Entry[],
+      staleCategoryRows: [] as Entry[],
       answerRows: [] as Entry[],
+      staleAnswerRows: [] as Entry[],
       productRows: [] as Entry[][],
+      staleProductRows: [] as Entry[][],
       scopeErrors: [] as string[],
       productErrors: [] as string[][],
     }));
+    const clearBucketRows = (bucket: typeof buckets[number]) => {
+      bucket.categoryRows = [];
+      bucket.staleCategoryRows = [];
+      bucket.answerRows = [];
+      bucket.staleAnswerRows = [];
+      bucket.productRows = [];
+      bucket.staleProductRows = [];
+    };
     const collectErrors = () => buckets.flatMap(bucket => [...bucket.scopeErrors, ...bucket.productErrors.flat()]);
+    const collectRows = (includePending: boolean) => buckets.flatMap(bucket => {
+      if (bucket.dropped) return [];
+      const products: Entry[] = [];
+      const count = Math.max(bucket.productRows.length, bucket.staleProductRows.length);
+      for (let i = 0; i < count; i++) {
+        products.push(...(bucket.productRows[i] ?? []));
+        if (includePending) products.push(...(bucket.staleProductRows[i] ?? []));
+      }
+      return [
+        ...bucket.categoryRows,
+        ...(includePending ? bucket.staleCategoryRows : []),
+        ...products,
+        ...bucket.answerRows,
+        ...(includePending ? bucket.staleAnswerRows : []),
+      ];
+    });
+    const reconcileSelection = (nextRows: Entry[]) => {
+      select(prev => {
+        if (!prev) return null;
+        if (nextRows.includes(prev)) return prev;
+        return nextRows.find(row => row.kind === prev.kind && row.value.id === prev.value.id && row.scope.id === prev.scope.id) ?? null;
+      });
+    };
+    const publish = (includePending: boolean) => {
+      if (!active || unauthorized) return;
+      const rows = collectRows(includePending);
+      setState({ api, attempt, rows, errors: collectErrors() });
+      reconcileSelection(rows);
+    };
     const markUnauthorized = () => {
       if (unauthorized) return;
       unauthorized = true;
-      if (active) setState({ api, attempt, rows: [], errors: collectErrors() });
+      for (const bucket of buckets) clearBucketRows(bucket);
+      if (active) {
+        setState({ api, attempt, rows: [], errors: collectErrors() });
+        select(null);
+      }
     };
     const buildEntries = (scope: Category, data: KnowledgeView, product: string) => ({
       entries: [
@@ -100,23 +144,45 @@ function Index({ api, categories, principalId }: Props) {
       const context = { categoryId: scope.id, principalId, productId: null };
       const stopped = () => !active || unauthorized;
       let scopeFailed = false;
-      const skipScope = () => stopped() || scopeFailed;
+      const skipScope = () => stopped() || scopeFailed || bucket.dropped;
       const handleScopeFailure = (failure: unknown) => {
         scopeFailed = true;
+        bucket.categoryRows = [];
+        bucket.staleCategoryRows = [];
+        bucket.productRows = [];
+        bucket.staleProductRows = [];
         if (!active) return;
         const status = (failure as Error & { status?: number }).status;
+        if (status === 403 || status === 404) {
+          bucket.dropped = true;
+          clearBucketRows(bucket);
+        }
         if (unauthorized && status !== 401) return;
         if (!bucket.scopeErrors.includes(`${scope.name}暂不可读，请刷新或核对权限。`)) {
           bucket.scopeErrors.push(`${scope.name}暂不可读，请刷新或核对权限。`);
         }
-        if (status === 401) markUnauthorized();
+        if (status === 401) {
+          markUnauthorized();
+          return;
+        }
+        publish(true);
       };
+      const swr = attempt === 0;
       // Bounded concurrency (4 in-flight); each existing reader validates its category/product binding.
       // Record failure state inside limitRun before the slot is released so queued reads observe 401/403 immediately.
       const [data, products, answers] = await Promise.all([
         limitRun(skipScope, async () => {
-          try { return await readKnowledgeLibrary(api, context); }
-          catch (failure) { handleScopeFailure(failure); return null; }
+          try {
+            const fresh = await readKnowledgeLibrary(api, context, swr ? {
+              onStale: staleData => {
+                if (skipScope()) return;
+                bucket.staleCategoryRows = buildEntries(scope, staleData, "品类通用").entries;
+                publish(true);
+              },
+            } : undefined);
+            bucket.staleCategoryRows = [];
+            return fresh;
+          } catch (failure) { handleScopeFailure(failure); return null; }
         }),
         limitRun(skipScope, async () => {
           try { return await readKnowledgeLibraryProducts(api, context); }
@@ -124,49 +190,82 @@ function Index({ api, categories, principalId }: Props) {
         }),
         // P268: the category's 问答 join the same list; a failed read is said, the rest still shows.
         limitRun(skipScope, async () => {
-          try { return answersOf(await api<unknown>(`${knowledgeAnswerRoot(scope.id)}/verified-answers`)); }
-          catch (failure) { if ((failure as Error & { status?: number }).status === 401) handleScopeFailure(failure); else if (active) bucket.scopeErrors.push(`${scope.name}的问答暂不可读。`); return null; }
+          const answersPath = `${knowledgeAnswerRoot(scope.id)}/verified-answers`;
+          try {
+            const raw = swr && typeof readStaleWhileRevalidate === "function"
+              ? await readStaleWhileRevalidate<unknown>(api, answersPath, (staleRaw, meta) => {
+                  if (!meta.stale || skipScope()) return;
+                  try {
+                    bucket.staleAnswerRows = answersOf(staleRaw).map(value => ({ kind: "answer" as const, value, scope, product: "品类通用", data: null }));
+                    publish(true);
+                  } catch { /* Ignore malformed stale snapshot. */ }
+                })
+              : await api<unknown>(answersPath);
+            bucket.staleAnswerRows = [];
+            return answersOf(raw);
+          } catch (failure) {
+            bucket.staleAnswerRows = [];
+            bucket.answerRows = [];
+            if ((failure as Error & { status?: number }).status === 401) handleScopeFailure(failure);
+            else if (active) {
+              bucket.scopeErrors.push(`${scope.name}的问答暂不可读。`);
+              publish(true);
+            }
+            return null;
+          }
         }),
       ]);
-      if (answers) bucket.answerRows = answers.map(value => ({ kind: "answer" as const, value, scope, product: "品类通用", data: null }));
-      if (stopped() || scopeFailed || !data || !products) return;
+      if (!stopped() && !bucket.dropped && answers) {
+        bucket.answerRows = answers.map(value => ({ kind: "answer" as const, value, scope, product: "品类通用", data: null }));
+      }
+      if (stopped() || scopeFailed || bucket.dropped || !data || !products) return;
       const general = buildEntries(scope, data, "品类通用");
+      bucket.staleCategoryRows = [];
       bucket.categoryRows = general.entries;
       if (general.warning) bucket.scopeErrors.push(general.warning);
       bucket.productRows = products.map(() => []);
+      bucket.staleProductRows = products.map(() => []);
       bucket.productErrors = products.map(() => []);
       await Promise.all(products.map((product, productIndex) => {
         const skipProduct = () => stopped() || bucket.dropped;
         return limitRun(skipProduct, async () => {
           try {
-            const details = await readKnowledgeLibrary(api, { ...context, productId: product.id });
+            const details = await readKnowledgeLibrary(api, { ...context, productId: product.id }, swr ? {
+              onStale: staleDetails => {
+                if (skipProduct()) return;
+                bucket.staleProductRows[productIndex] = buildEntries(scope, staleDetails, product.name).entries;
+                publish(true);
+              },
+            } : undefined);
+            bucket.staleProductRows[productIndex] = [];
             if (skipProduct()) return null;
             const built = buildEntries(scope, details, product.name);
             bucket.productRows[productIndex] = built.entries;
             if (built.warning) bucket.productErrors[productIndex].push(built.warning);
             return null;
           } catch (failure) {
+            bucket.staleProductRows[productIndex] = [];
+            bucket.productRows[productIndex] = [];
             if (!active) return null;
             const status = (failure as Error & { status?: number }).status;
             if (unauthorized && status !== 401) return null;
             bucket.productErrors[productIndex].push(`${scope.name} · ${product.name}暂不可读，请刷新或核对权限。`);
             if (status === 401) { markUnauthorized(); return null; }
-            if (status === 403 || status === 404) bucket.dropped = true;
+            if (status === 403 || status === 404) {
+              bucket.dropped = true;
+              clearBucketRows(bucket);
+            }
+            publish(true);
             return null;
           }
         });
       }));
     }
-    const publish = () => {
-      if (!active || unauthorized) return;
-      const rows = buckets.flatMap(bucket => bucket.dropped ? [] : [...bucket.categoryRows, ...bucket.productRows.flat(), ...bucket.answerRows]);
-      setState({ api, attempt, rows, errors: collectErrors() });
-    };
     async function read() {
       await Promise.all(scopes.map((scope, index) => readScope(scope, index).then(() => {
-        if (scopes.length > 1) publish();
+        if (scopes.length > 1) publish(true);
       })));
-      publish();
+      publish(false);
     }
     void read(); return () => { active = false; };
   }, [api, principalId, categoryKey, attempt]);

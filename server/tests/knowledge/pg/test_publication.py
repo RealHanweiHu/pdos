@@ -16,6 +16,7 @@ from types import SimpleNamespace
 from uuid import UUID, uuid4
 
 import pytest
+from builds.professional_authority.test_grants_pg import record
 from builds.test_builds import (  # noqa: F401 -- pytest fixtures
     accepted,
     build_command,
@@ -28,6 +29,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
 from pdos_next.bootstrap.professional_import import import_professional_fact
+from pdos_next.core.agent_records import TenantAdministrator
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import (
     Artifact,
@@ -58,6 +60,7 @@ from pdos_next.domain.knowledge.models import (
     KnowledgeCandidateVersion,
 )
 from pdos_next.domain.projects.models import Project
+from tests.d47_support import confirmed, person
 
 CONTENT = "Synthetic field experience: identify the actual configuration before reusing a result."
 AUTHORITY = (
@@ -390,6 +393,36 @@ def workspace(work, *, category_only=False):
     assert response.status_code == 200, response.text
     assert snapshot(work) == before
     return response.json()
+
+
+def test_named_publication_with_wildcard_knowledge_grants(setup, configuration):
+    admin = person(setup, "Knowledge administrator")
+    with Session(setup.admin) as s, s.begin():
+        s.add(TenantAdministrator(tenant_id=setup.tenant, principal_id=admin.id))
+    for kind in ("duty", "qualification"):
+        grant = record(
+            setup, setup.human, kind, role="knowledge", operations=[RULE_OP], purposes=["*"]
+        )
+        confirmed(setup, grant, admin.headers)
+    work = SimpleNamespace(
+        setup=setup, config=configuration, project_id=UUID(configuration["project"]), at=now()
+    )
+    work.source = register(
+        work, "Field observation", CONTENT, category_only=True, visibility="category"
+    )
+    candidate = prepare(
+        work, command(work, CANDIDATE_OP, candidate_payload(work), category_only=True)
+    )
+    saved = send(work, candidate)
+    assert saved.status_code == 200, saved.text
+    value = rule_payload(work, {"id": saved.json()["subject_id"], "revision": 1})
+    value["applicability"]["purpose"] = f"Knowledge transfer for EVT {uuid4()}"
+    prepared = prepare(work, command(work, RULE_OP, value))
+    published, _ = confirmed(setup, prepared)
+    with scoped(work) as s:
+        rule = s.get(DesignRuleVersion, UUID(published["subject_id"]))
+        assert rule.nature == "real"
+        assert rule.body["applicability"]["purpose"] == value["applicability"]["purpose"]
 
 
 def test_category_experience_to_explicit_named_rule_and_retained_source_recheck(knowledge_work):

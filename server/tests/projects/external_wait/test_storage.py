@@ -108,7 +108,13 @@ def test_project_audience_rls_and_write_roles_are_not_expanded():
     assert "public.projects p" in sql and "p.owner_id=" in sql and "p.visibility=" in sql
     assert "object_audiences" not in sql
     assert "GRANT UPDATE(version_id,revision,state)" in sql
-    assert "TO pdos_agent" not in sql and "FOR DELETE" not in sql
+    assert "TO pdos_agent" not in sql
+    # P276/D935: versions stay strictly immutable (no DELETE policy); only Current allows
+    # whole-run undo DELETE under external_wait_current_withdraw_atom.
+    assert 'ON public."external_wait_versions" FOR DELETE' not in sql
+    assert (
+        'CREATE POLICY external_wait_withdraw ON public."external_wait_currents" FOR DELETE' in sql
+    )
     assert "kind='human'" not in sql  # T0 permits qualified AI; leaf guards own actual facts.
 
 
@@ -281,7 +287,8 @@ def test_complete_declarations_keep_history_and_have_no_installer_or_extra_commo
     assert upgrade == storage.upgrade_sql(definitions)
     assert downgrade == storage.downgrade_sql(definitions)
     assert not hasattr(storage, "install") and not hasattr(storage, "execute")
-    assert len(storage.trigger_sql()) == 4
+    assert len(storage.trigger_sql()) == 5
+    assert "require_external_wait_withdraw()" in storage.trigger_sql()[-1]
     assert all("ON public.external_wait_" in sql for sql in storage.trigger_sql())
     assert "public.reject_work_mutation()" in storage.trigger_sql()[0]
     assert downgrade[0].startswith("LOCK TABLE")

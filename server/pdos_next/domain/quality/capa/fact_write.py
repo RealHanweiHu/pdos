@@ -11,7 +11,7 @@ from pdos_next.core.clock import proof_deadline_current
 
 # Common initialization must precede model declarations used by the actual host.
 # ruff: noqa: I001
-from pdos_next.core.service import Context, digest
+from pdos_next.core.service import Context, digest, payload_matches_command
 
 from copy import deepcopy
 from dataclasses import dataclass
@@ -824,11 +824,15 @@ def _command(s, ctx, command, product, payload, phase, host, module):
         phase.new_write is True and command.operation == commands.SPECS[phase.kind][0],
         "FACT_NEW_WRITE_REQUIRED",
     )
-    checked = commands.payload_for(phase.kind, command.payload)
+    # W22 D948: the executed payload is authoritative; a P241 one-step save minted its token
+    # there while the command as received stays tokenless.
+    executed = commands.payload_for(phase.kind, payload)
     _require(
-        checked == commands.payload_for(phase.kind, payload)
+        payload_matches_command(
+            command, executed, lambda value: commands.payload_for(phase.kind, value)
+        )
         and callable(getattr(module, "semantic", None))
-        and module.semantic(checked) == commands.semantic(checked),
+        and module.semantic(executed) == commands.semantic(executed),
         "FACT_ACTUAL_SEMANTIC_REQUIRED",
     )
     _require(

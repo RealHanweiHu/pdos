@@ -34,6 +34,7 @@ export type PlanForecast = {
 export type ResourceDemand = { task_key: string; resource_id: string; kind: "person" | "resource"; coordinator_id: string; purpose: string; units: number };
 export type PlanProposal = { id: string; revision: number; reason: string; input_snapshot: ScheduleInput; forecast: PlanForecast; project_revision: number; base_plan_id?: string | null; resource_demands?: ResourceDemand[] };
 export type Project = {
+  can_create_build?: boolean;
   governance?: import("./project-governance").GovernanceSummary;
   id: string; name: string; purpose: string; scope: string; owner_id: string; visibility: "private" | "category" | "audience";
   revision: number; status: string; source_status: string; created_at: string;

@@ -9,6 +9,7 @@ from pdos_next.core.request_proof import scoped_rows, snapshot_get
 from pdos_next.domain.builds.operational_facts import service as operational
 from pdos_next.domain.builds.operational_facts.models import BuildOperationalFact
 from pdos_next.domain.builds.operational_facts.schemas import FactInput
+from pdos_next.domain.builds.professional_authority import grant_facts
 from pdos_next.domain.builds.professional_authority import service as professional
 from pdos_next.domain.builds.professional_authority.models import ProfessionalCurrent
 from pdos_next.errors import DomainError
@@ -41,6 +42,9 @@ def authority_watermarks(s, ctx, product_id, project_id, snapshot, at, *, retain
         # decision. Historical evaluation grants no present execution action.
         return
     subject = UUID(snapshot["subject_id"])
+    grant_facts.check_refs(
+        s, ctx, product_id, project_id, subject, refs, write=not s.info.get("read_snapshot")
+    )
     pointers = scoped_rows(
         s,
         (ProfessionalCurrent, product_id, project_id, subject),
@@ -56,6 +60,15 @@ def authority_watermarks(s, ctx, product_id, project_id, snapshot, at, *, retain
     indexed = {str(row.series_id): row for row in pointers}
     registry = getattr(s.get_bind(), "_pdos_professional_issuers", {})
     for ref in refs:
+        if grant_facts.is_grant(ref):
+            _require(
+                ref["state"] == "active"
+                and datetime.fromisoformat(ref["valid_from"])
+                <= at
+                < datetime.fromisoformat(ref["valid_until"]),
+                "PROFESSIONAL_AUTHORITY_CHANGED",
+            )
+            continue
         pointer = indexed.get(ref["series_id"])
         _require(pointer is not None, "PROFESSIONAL_AUTHORITY_CHANGED")
         summary = pointer.summary
@@ -86,6 +99,19 @@ def reservation_watermarks(s, ctx, product_id, build, assessment, saved, scope, 
     Foreign capacity remains the reservation owner's locked responsibility for
     new allocations. Another lawful allocation does not reallocate this Build.
     """
+    if saved.reservations.get("allocation") == "unmanaged":
+        current = operational.load_bundle(s, ctx, product_id, build.id, scope, at)
+        _require(
+            not current.fact_refs
+            and current.state == "READY"
+            and any(v.code == "external_allocation_not_used" for v in current.checks)
+            and current.facts_revision
+            == assessment.result["facts_revision"]
+            == saved.reservations["facts_revision"]
+            and saved.reservations["material_holds"] == []
+            and saved.reservations["resource_reservations"] == []
+        )
+        return
     proof, _ = operational.reservation_basis(
         s, ctx, product_id, build.id, scope, saved.id, saved.intent_digest
     )

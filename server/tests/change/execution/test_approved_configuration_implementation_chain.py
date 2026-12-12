@@ -229,11 +229,11 @@ def revisions(work, configuration_source, engineering=None):
 def record_one(work, change_id, item, action, output, configuration_source):
     current, _ = change.current(work, change_id)
     order = current["request_snapshot"]["orders"][-1]
-    output_kind = (
-        "engineering_configuration"
-        if item.discipline == "engineering"
-        else "manufacturing_configuration"
-    )
+    output_kind = {
+        "new_definition_revision": "spec",
+        "new_engineering_configuration": "engineering_configuration",
+        "new_manufacturing_configuration": "manufacturing_configuration",
+    }[item.intent.kind]
     occurrence = Occurrence(
         schema_version="pdos-change-implementation-occurrence-v2",
         scope=work.failure_run.scope,
@@ -344,7 +344,15 @@ def record_one(work, change_id, item, action, output, configuration_source):
     return receipt, command, occurrence
 
 
-def run_approved_configuration_implementations(work, *, after_issue=None, continuation=None):
+def run_approved_configuration_implementations(
+    work,
+    *,
+    after_issue=None,
+    continuation=None,
+    prepare_items=helper.policy_and_items,
+    on_approval=None,
+    observation_period=timedelta(days=1),
+):
     """Keep the actual upstream owners alive for a separately scoped continuation."""
     helper.declare_people(work)
     private = post(
@@ -376,7 +384,7 @@ def run_approved_configuration_implementations(work, *, after_issue=None, contin
                 )
                 is visible
             )
-    basis = helper.issue_and_actions(work)
+    basis = helper.issue_and_actions(work, observation_period=observation_period)
     if after_issue is not None:
         basis = after_issue(work, basis)
     created, create_input = change.command(
@@ -385,8 +393,8 @@ def run_approved_configuration_implementations(work, *, after_issue=None, contin
     response = post(work.quality, created)
     assert response.status_code == 200, response.text
     change_id = create_input["change_id"]
-    until = now() + timedelta(hours=1)
-    scope, policy_source, selections = helper.policy_and_items(work, change_id, basis, until)
+    until = getattr(work.setup, "test_authorization_until", None) or now() + timedelta(hours=1)
+    scope, policy_source, selections = prepare_items(work, change_id, basis, until)
     items = tuple(material.item for material, _ in selections)
     config_source = helper.original(
         work.setup,
@@ -513,10 +521,7 @@ def run_approved_configuration_implementations(work, *, after_issue=None, contin
         fixed_order = deepcopy(prepared_row["request_snapshot"]["orders"][-1])
         assert fixed_order["approvals"] == fixed_order["implementations"] == []
         before = helper.counts(work)
-        # P272: requester self-approval is permitted when qualified for the discipline,
-        # while an actor lacking the required discipline (quality attempting manufacturing
-        # or unauthorized discipline) remains forbidden; verify self-approve inputs are admitted
-        # for requester's qualified engineering discipline without mutating persisted state.
+        # The reviewer from G0 is a current member with an engineering approval grant.
         self_approve = cmd(
             work.quality,
             "change.order.approve",
@@ -525,17 +530,19 @@ def run_approved_configuration_implementations(work, *, after_issue=None, contin
                 "expected_change_revision": prepared_row["revision"],
                 "visibility": "category",
                 "discipline": "engineering",
-                "text": "P272 requester self approval with engineering qualification",
+                "text": "Approval of fixed engineering plan",
+                "reason": "I drafted this change",
                 "expires_at": until.isoformat(),
                 "sources": [reviewed.source.model_dump(mode="json")],
             },
         )
-        admitted = work.quality.client.post(
+        denied = work.quality.client.post(
             f"/v1/categories/{work.setup.category}/products/{work.setup.product}/change-execution/inputs",
             headers=work.quality.headers,
             json=self_approve,
         )
-        assert admitted.status_code == 200, admitted.text
+        assert denied.status_code == 403, denied.text
+        assert denied.json()["detail"]["reason"] == "SELF_APPROVAL_FORBIDDEN"
         assert helper.counts(work) == before
         approvals = []
         for discipline, caller in (("engineering", work.engineer), ("manufacturing", work.setup)):
@@ -580,6 +587,8 @@ def run_approved_configuration_implementations(work, *, after_issue=None, contin
             str(work.engineer.human),
             str(work.setup.human),
         }
+        if on_approval is not None:
+            return on_approval(work, change_id, approved_order, items, basis, config_source)
         # Never create the manufacturing output before the engineering fact is saved.
         engineering, engineering_command = revisions(work, config_source)
         assert stamp(approvals[-1]["created_at"]) < stamp(engineering["created_at"])

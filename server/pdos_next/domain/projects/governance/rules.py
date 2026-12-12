@@ -6,6 +6,12 @@ STAGES = {
     "concept": ("概念", ["g0"]),
     "planning": ("计划", ["baseline"]),
     "design": ("设计", ["engineering"]),
+    # P277 B-22: tooling/tool_trial/certification (portable_inflator) are gated by the
+    # approved plan baseline plus their stage-specific outcomes (T0/T1/certification reports),
+    # rather than falling back to a premature formal engineering release package.
+    "tooling": ("开模", ["baseline"]),
+    "tool_trial": ("试模", ["baseline"]),
+    "certification": ("认证", ["baseline"]),
     "evt": ("EVT", ["engineering"]),
     "dvt": ("DVT", ["engineering", "manufacturing"]),
     "prototype_validation": ("样机验证", ["engineering", "manufacturing"]),
@@ -21,6 +27,9 @@ ENTRY = {
     "concept": ["g0"],
     "planning": ["g0"],
     "design": ["baseline"],
+    "tooling": ["baseline"],
+    "tool_trial": ["baseline"],
+    "certification": ["baseline"],
     "evt": ["engineering"],
     "dvt": ["engineering"],
     "prototype_validation": ["engineering"],
@@ -78,11 +87,11 @@ HEALTH_RULES = (
     },
     {
         "id": "project.health.risk",
-        "version": 3,
+        "version": 4,
         "state": "risk",
         "label": "有风险",
         "when": (
-            "有任务过了截止日期仍未完成、下一阶段节点预测晚于基线或承诺，"
+            "有任务或阶段遗留条件逾期、下一阶段节点预测晚于基线或承诺，"
             "或出口带固定例外条件（READY_WITH_CONDITIONS）"
         ),
     },
@@ -114,11 +123,22 @@ def _tier(state, reason):
     }
 
 
-def health(*, gate_state, overdue, pending, adopted, slipped=False, setup_incomplete=None):
+def health(
+    *,
+    gate_state,
+    overdue,
+    pending,
+    adopted,
+    slipped=False,
+    setup_incomplete=None,
+    overdue_conditions=0,
+):
     # P141: overdue tasks and milestone slip are never masked by uncompleted in-stage
     # exit outcomes, and healthy mid-stage execution is Normal rather than permanently Unknown.
     if gate_state == "BLOCKED":
         return _tier("blocked", "当前出口存在硬阻塞")
+    if overdue_conditions:
+        return _tier("risk", f"{overdue_conditions} 项阶段遗留条件已过期，等待核销")
     if overdue:
         return _tier("risk", f"{overdue} 项任务过了截止日期仍未完成")
     if slipped:

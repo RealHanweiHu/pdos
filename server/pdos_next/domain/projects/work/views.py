@@ -405,6 +405,9 @@ def workspace(s, ctx, pid, project_id):
             verified_receipts[rec.id] = rec
 
     blocked = _blocked(s, ctx, pid, project_id, current_rows)
+    from pdos_next.domain.projects.lifecycle import closed_item_dispositions
+
+    dispositions = closed_item_dispositions(s, ctx, project, "task")
     tasks = []
     for row in current_rows:
         history = history_by_task.get(row.task_id, [])
@@ -419,6 +422,14 @@ def workspace(s, ctx, pid, project_id):
                 "receipt_id": str(birth.id),
             }
         view = task_view(row, history)
+        if decision := dispositions.get(view["id"]):
+            view["project_close"] = decision
+            if decision["action"] == "cancel":
+                view.update(
+                    state="cancelled",
+                    status="cancelled",
+                    cancellation={k: decision[k] for k in ("actor_id", "recorded_at", "reason")},
+                )
         assignee = UUID(view["assignee_id"]) if view["assignee_id"] else None
         change = _owner_change(project, history, assignee)
         tasks.append(

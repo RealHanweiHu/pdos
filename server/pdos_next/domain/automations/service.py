@@ -46,6 +46,11 @@ def owned(s, ctx, rule_id, *, lock=False):
 def spec_current(s, ctx, spec, *, enabled=False, rule_id=None):
     """A saved selection narrows real configuration; it does not confer a skill or wallet."""
     require_access(s, ctx, spec.product_id)
+    if enabled:
+        from .service_runtime import project_paused
+
+        if project_paused(s, spec.trigger_config):
+            raise DomainError("INVALID_STATE", "项目已关闭，自动化已暂停。")
     if spec.template is not None:
         from .templates import check_status_update
 
@@ -325,21 +330,26 @@ def version_view(row):
 
 
 def rule_view(s, pointer):
-    from .service_runtime import grant_view
+    from .service_runtime import grant_view, project_paused
 
     draft = s.get(Version, pointer.draft_version_id) if pointer.draft_version_id else None
     published = (
         s.get(Version, pointer.published_version_id) if pointer.published_version_id else None
     )
     latest = s.get(Version, pointer.version_id)
+    paused = (
+        pointer.state == "active"
+        and published
+        and project_paused(s, published.spec.get("trigger_config"))
+    )
     return {
         "id": str(pointer.rule_id),
         "revision": pointer.revision,
         "name": latest.spec["name"],
-        "state": pointer.state,
+        "state": "paused" if paused else pointer.state,
         "draft": version_view(draft),
         "published": version_view(published),
-        "service_grant": grant_view(s, pointer),
+        "service_grant": grant_view(s, pointer, project_is_paused=paused),
         "admitted_count": pointer.admitted_count,
         "last_admitted_at": pointer.last_admitted_at.isoformat()
         if pointer.last_admitted_at

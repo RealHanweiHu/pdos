@@ -13,7 +13,7 @@ from sqlalchemy import inspect, select
 
 from pdos_next.core.clock import proof_deadline_current
 from pdos_next.core.models import Confirmation, Principal, now
-from pdos_next.core.service import digest, material_digest
+from pdos_next.core.service import digest, material_digest, payload_matches_command
 from pdos_next.domain.quality.execution.evidence import merge_reads, union_sources
 from pdos_next.domain.quality.execution.models import QualityIssueCurrent, QualityIssueVersion
 from pdos_next.domain.quality.followup import service as followup
@@ -172,8 +172,9 @@ def _command(command, payload, module):
     if command.payload != payload.model_dump(mode="json", exclude_unset=True):
         # Common prepared payload may include explicitly serialized defaults;
         # compare the full validated DTO instead of deleting any fields.
-        validated = type(payload).model_validate(command.payload)
-        if validated != payload:
+        # W22 D948: compare the full validated DTO, tolerating only a token minted in this
+        # transaction by P241's one-step human save.
+        if not payload_matches_command(command, payload):
             raise DomainError("INTEGRITY_MISMATCH", "共同证明载荷与原命令不一致。")
     raw = command.model_dump(mode="json")
     raw["payload"] = module.semantic(payload)

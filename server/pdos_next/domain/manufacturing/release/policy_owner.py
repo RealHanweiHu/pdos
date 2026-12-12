@@ -25,6 +25,7 @@ from pdos_next.core.request_proof import snapshot_get, snapshot_mappings, snapsh
 from pdos_next.domain.builds.configurations.models import EngineeringConfiguration, ProcessRevision
 from pdos_next.domain.builds.professional_authority import service as professional
 from pdos_next.domain.builds.professional_authority.signature_watermarks import signature_current
+from pdos_next.domain.categories import policy_defaults
 from pdos_next.domain.categories.products.models import DefinitionRevision
 from pdos_next.domain.change.execution import service as evidence
 from pdos_next.domain.change.implementation_owner import common_group
@@ -37,7 +38,7 @@ from pdos_next.schemas.verification.contracts import Scope, SourceRef
 from . import policy_rules
 from .policy_models import ReleasePolicyCurrent as Current
 from .policy_models import ReleasePolicyFact as Fact
-from .policy_schemas import PolicyImport, PolicyMaterial
+from .policy_schemas import PolicyFact, PolicyImport, PolicyMaterial
 from .schemas import PolicyBasis, ReleaseCheck, ReleaseScope, SubjectConfiguration
 
 POLICY_OPERATION = "release.policy.import"
@@ -327,6 +328,28 @@ class PolicyRead:
     owner_id: UUID | None = None
 
 
+def _process_head(s, ctx, pid, process_id):
+    series = (
+        select(ProcessRevision.series_id)
+        .where(
+            ProcessRevision.tenant_id == ctx.tenant_id,
+            ProcessRevision.product_id == pid,
+            ProcessRevision.id == process_id,
+        )
+        .scalar_subquery()
+    )
+    return s.scalar(
+        select(ProcessRevision.revision)
+        .where(
+            ProcessRevision.tenant_id == ctx.tenant_id,
+            ProcessRevision.product_id == pid,
+            ProcessRevision.series_id == series,
+        )
+        .order_by(ProcessRevision.revision.desc())
+        .limit(1)
+    )
+
+
 class ActualReleasePolicyOwner:
     def __init__(self, engine):
         self.engine = engine
@@ -379,7 +402,106 @@ class ActualReleasePolicyOwner:
             "time_state": None,
         }
         if row is None:
-            return PolicyRead(None, (), basis, (), (), ("RELEASE_POLICY_MISSING",))
+            default = policy_defaults.for_project(s, ctx, pid, scope.project_id, purpose, "release")
+            if default is None:
+                return PolicyRead(None, (), basis, (), (), ("RELEASE_POLICY_MISSING",))
+            version = f"{default.template}/{default.source.id}/{default.revision}"
+            rules = []
+            for discipline, kind, predicate in (
+                ("engineering", "artifact", {"op": "document_present", "kind": "artifact"}),
+                (
+                    "manufacturing",
+                    "manufacturing_publication",
+                    {"op": "manufacturing_publication_present"},
+                )
+                if default.settings.release_publication_required
+                else (
+                    "manufacturing",
+                    "process_revision",
+                    {"op": "object_exists", "kind": "process_revision"},
+                ),
+            ):
+                rules.append(
+                    dict(
+                        id=f"category:{discipline}:{kind}",
+                        version=str(default.revision),
+                        scope=release_scope,
+                        discipline=discipline,
+                        applicable_if={"op": "always"},
+                        predicate=predicate,
+                        required_evidence=[kind],
+                        freshness="current",
+                        severity="required",
+                        responsible_role=discipline,
+                        waivable=False,
+                        allowed_purpose=[purpose],
+                    )
+                )
+            material = PolicyMaterial(
+                schema_version="pdos-release-policy-v1",
+                scope=scope,
+                category_id=ctx.category_id,
+                subject_config=subject_config,
+                release_scope=release_scope,
+                purpose=purpose,
+                policy_version=version,
+                publisher_id=default.receipt.actor_id,
+                owner_id=default.receipt.actor_id,
+                visibility="category",
+                nature="real",
+                status="active",
+                valid_from=None,
+                valid_until=None,
+                rules=rules,
+            )
+            basis["fact"] = {"category_default": default.watermark}
+            if not default.settings.release_publication_required:
+                # Only this template rule accepts the exact selected process. A newer
+                # revision of its series invalidates the package's saved check.
+                process = subject_config.manufacturing_configuration
+                values = [PolicyFact.model_validate(item) for item in facts]
+                for index, fact in enumerate(values):
+                    if isinstance(fact.value, dict) and (
+                        fact.ref.kind,
+                        fact.ref.id,
+                        fact.ref.revision,
+                    ) == (
+                        "process_revision",
+                        process.id,
+                        process.revision,
+                    ):
+                        head = _process_head(s, ctx, pid, process.id)
+                        basis["fact"]["process"] = {"id": str(process.id), "head": head}
+                        values[index] = fact.model_copy(
+                            update={
+                                "value": {
+                                    **fact.value,
+                                    "_release_current": head == process.revision,
+                                }
+                            }
+                        )
+                facts = values
+            policy, checks = policy_rules.evaluate(
+                material,
+                scope=scope,
+                category_id=ctx.category_id,
+                subject_config=subject_config,
+                release_scope=release_scope,
+                purpose=purpose,
+                facts=facts,
+                sources=(default.source,),
+                at=at,
+            )
+            return PolicyRead(
+                policy,
+                checks,
+                basis,
+                (default.source,),
+                tuple(SourceRead.model_validate(v) for v in default.reads),
+                (),
+                "category",
+                default.receipt.actor_id,
+            )
         _common(s, ctx, pid, row)
         marks = direct._source_watermarks(s, ctx, pid, row.source_basis)
         direct._watermarks_current(s, ctx, pid, marks)
@@ -492,11 +614,23 @@ class ActualReleasePolicyOwner:
             if _pointer_value(pointer) != basis["pointer"]:
                 return False
             if pointer is None:
+                default = policy_defaults.for_project(
+                    s, ctx, pid, scope.project_id, basis["purpose"], "release"
+                )
+                expected = {"category_default": default.watermark} if default is not None else None
+                if default and not default.settings.release_publication_required and basis["fact"]:
+                    process = basis["fact"].get("process")
+                    if process is not None:
+                        process_id = UUID(process["id"])
+                        expected["process"] = {
+                            "id": str(process_id),
+                            "head": _process_head(s, ctx, pid, process_id),
+                        }
                 return (
-                    all(
+                    basis["fact"] == expected
+                    and all(
                         basis[key] is None
                         for key in (
-                            "fact",
                             "signature",
                             "status",
                             "valid_from",

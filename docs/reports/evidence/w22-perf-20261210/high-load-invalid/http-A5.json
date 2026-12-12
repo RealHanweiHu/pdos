@@ -1,0 +1,427 @@
+{
+ "kind": "http",
+ "results": {
+  "boards-c1": {
+   "rounds": 5,
+   "guarded_rounds": [],
+   "wall_ms": {
+    "n": 5,
+    "p50": 2267.3,
+    "p95": 7729.3,
+    "max": 7729.3
+   },
+   "attempted_ms": {
+    "n": 5,
+    "p50": 2267.3,
+    "p95": 7729.3,
+    "max": 7729.3
+   },
+   "db_queries": {
+    "n": 5,
+    "p50": 112,
+    "p95": 112,
+    "max": 112
+   },
+   "throughput": 0.305,
+   "peak_in_transaction": 6,
+   "peak_connected": 10,
+   "probe_ms": {
+    "n": 38,
+    "p50": 95.4,
+    "p95": 1104.2,
+    "max": 1306.9
+   },
+   "including_admission_ms": {
+    "n": 38,
+    "p50": 95.5,
+    "p95": 1104.3,
+    "max": 1307.4
+   },
+   "errors": {},
+   "probe_errors": {},
+   "round_p95": [
+    2021.4,
+    1730.9,
+    2661.6,
+    2267.3,
+    7729.3
+   ]
+  },
+  "boards-c4": {
+   "rounds": 5,
+   "guarded_rounds": [],
+   "wall_ms": {
+    "n": 20,
+    "p50": 4205.3,
+    "p95": 6975.4,
+    "max": 7020.0
+   },
+   "attempted_ms": {
+    "n": 20,
+    "p50": 4205.3,
+    "p95": 6975.4,
+    "max": 7020.0
+   },
+   "db_queries": {
+    "n": 20,
+    "p50": 112.0,
+    "p95": 112,
+    "max": 112
+   },
+   "throughput": 0.834,
+   "peak_in_transaction": 11,
+   "peak_connected": 12,
+   "probe_ms": {
+    "n": 50,
+    "p50": 116.0,
+    "p95": 1188.0,
+    "max": 2373.7
+   },
+   "including_admission_ms": {
+    "n": 50,
+    "p50": 116.1,
+    "p95": 1188.1,
+    "max": 2373.8
+   },
+   "errors": {},
+   "probe_errors": {},
+   "round_p95": [
+    4259.8,
+    3602.7,
+    7020.0,
+    5254.6,
+    3824.9
+   ]
+  },
+  "boards-c8": {
+   "rounds": 5,
+   "guarded_rounds": [],
+   "wall_ms": {
+    "n": 36,
+    "p50": 8501.0,
+    "p95": 16684.2,
+    "max": 18249.0
+   },
+   "attempted_ms": {
+    "n": 40,
+    "p50": 8611.6,
+    "p95": 16684.2,
+    "max": 18249.0
+   },
+   "db_queries": {
+    "n": 36,
+    "p50": 112.0,
+    "p95": 112,
+    "max": 112
+   },
+   "throughput": 0.693,
+   "peak_in_transaction": 11,
+   "peak_connected": 13,
+   "probe_ms": {
+    "n": 31,
+    "p50": 127.0,
+    "p95": 1023.8,
+    "max": 1329.8
+   },
+   "including_admission_ms": {
+    "n": 31,
+    "p50": 136.1,
+    "p95": 7707.6,
+    "max": 11212.5
+   },
+   "errors": {
+    "503": 4
+   },
+   "probe_errors": {},
+   "round_p95": [
+    18249.0,
+    5872.5,
+    9881.1,
+    9384.2,
+    8426.8
+   ]
+  },
+  "reminder-c1": {
+   "rounds": 5,
+   "guarded_rounds": [],
+   "wall_ms": {
+    "n": 5,
+    "p50": 2208.0,
+    "p95": 2695.2,
+    "max": 2695.2
+   },
+   "attempted_ms": {
+    "n": 5,
+    "p50": 2208.0,
+    "p95": 2695.2,
+    "max": 2695.2
+   },
+   "db_queries": {
+    "n": 5,
+    "p50": 95,
+    "p95": 95,
+    "max": 95
+   },
+   "throughput": 0.505,
+   "peak_in_transaction": 5,
+   "peak_connected": 7,
+   "probe_ms": {
+    "n": 33,
+    "p50": 79.7,
+    "p95": 263.0,
+    "max": 579.8
+   },
+   "including_admission_ms": {
+    "n": 33,
+    "p50": 79.7,
+    "p95": 263.5,
+    "max": 579.9
+   },
+   "errors": {},
+   "probe_errors": {},
+   "round_p95": [
+    2208.0,
+    1334.7,
+    2303.4,
+    2695.2,
+    1359.2
+   ]
+  },
+  "reminder-c4": {
+   "rounds": 5,
+   "guarded_rounds": [],
+   "wall_ms": {
+    "n": 20,
+    "p50": 4645.2,
+    "p95": 5376.8,
+    "max": 5416.7
+   },
+   "attempted_ms": {
+    "n": 20,
+    "p50": 4645.2,
+    "p95": 5376.8,
+    "max": 5416.7
+   },
+   "db_queries": {
+    "n": 20,
+    "p50": 95.0,
+    "p95": 95,
+    "max": 95
+   },
+   "throughput": 0.848,
+   "peak_in_transaction": 11,
+   "peak_connected": 12,
+   "probe_ms": {
+    "n": 58,
+    "p50": 109.5,
+    "p95": 1114.5,
+    "max": 1465.5
+   },
+   "including_admission_ms": {
+    "n": 58,
+    "p50": 109.5,
+    "p95": 1114.6,
+    "max": 1465.6
+   },
+   "errors": {},
+   "probe_errors": {},
+   "round_p95": [
+    5416.7,
+    3729.9,
+    4714.7,
+    4703.3,
+    5016.5
+   ]
+  },
+  "reminder-c8": {
+   "rounds": 5,
+   "guarded_rounds": [],
+   "wall_ms": {
+    "n": 32,
+    "p50": 6945.4,
+    "p95": 9480.4,
+    "max": 50743.6
+   },
+   "attempted_ms": {
+    "n": 40,
+    "p50": 7000.6,
+    "p95": 50743.6,
+    "max": 53397.3
+   },
+   "db_queries": {
+    "n": 32,
+    "p50": 95.0,
+    "p95": 95,
+    "max": 95
+   },
+   "throughput": 0.377,
+   "peak_in_transaction": 11,
+   "peak_connected": 13,
+   "probe_ms": {
+    "n": 35,
+    "p50": 101.5,
+    "p95": 1532.1,
+    "max": 4703.1
+   },
+   "including_admission_ms": {
+    "n": 35,
+    "p50": 101.6,
+    "p95": 5641.6,
+    "max": 7444.8
+   },
+   "errors": {
+    "503": 8
+   },
+   "probe_errors": {
+    "503": 6
+   },
+   "round_p95": [
+    7195.3,
+    6899.5,
+    50743.6,
+    9480.4,
+    7798.8
+   ]
+  },
+  "decisions-c1": {
+   "rounds": 5,
+   "guarded_rounds": [],
+   "wall_ms": {
+    "n": 5,
+    "p50": 1651.5,
+    "p95": 13503.3,
+    "max": 13503.3
+   },
+   "attempted_ms": {
+    "n": 5,
+    "p50": 1651.5,
+    "p95": 13503.3,
+    "max": 13503.3
+   },
+   "db_queries": {
+    "n": 5,
+    "p50": 85,
+    "p95": 85,
+    "max": 85
+   },
+   "throughput": 0.255,
+   "peak_in_transaction": 4,
+   "peak_connected": 6,
+   "probe_ms": {
+    "n": 32,
+    "p50": 107.7,
+    "p95": 1775.4,
+    "max": 2490.5
+   },
+   "including_admission_ms": {
+    "n": 32,
+    "p50": 107.7,
+    "p95": 1775.4,
+    "max": 2490.6
+   },
+   "errors": {},
+   "probe_errors": {},
+   "round_p95": [
+    1651.5,
+    1242.5,
+    13503.3,
+    1855.8,
+    1384.0
+   ]
+  },
+  "decisions-c4": {
+   "rounds": 5,
+   "guarded_rounds": [],
+   "wall_ms": {
+    "n": 20,
+    "p50": 3529.7,
+    "p95": 29564.9,
+    "max": 29911.1
+   },
+   "attempted_ms": {
+    "n": 20,
+    "p50": 3529.7,
+    "p95": 29564.9,
+    "max": 29911.1
+   },
+   "db_queries": {
+    "n": 20,
+    "p50": 85.0,
+    "p95": 85,
+    "max": 85
+   },
+   "throughput": 0.467,
+   "peak_in_transaction": 10,
+   "peak_connected": 12,
+   "probe_ms": {
+    "n": 58,
+    "p50": 192.9,
+    "p95": 1758.1,
+    "max": 5650.0
+   },
+   "including_admission_ms": {
+    "n": 58,
+    "p50": 192.9,
+    "p95": 1758.3,
+    "max": 5650.1
+   },
+   "errors": {},
+   "probe_errors": {},
+   "round_p95": [
+    3897.0,
+    3076.9,
+    29911.1,
+    3797.6,
+    2186.2
+   ]
+  },
+  "decisions-c8": {
+   "rounds": 5,
+   "guarded_rounds": [],
+   "wall_ms": {
+    "n": 35,
+    "p50": 4270.4,
+    "p95": 32752.1,
+    "max": 33134.5
+   },
+   "attempted_ms": {
+    "n": 40,
+    "p50": 4501.2,
+    "p95": 32802.1,
+    "max": 33364.9
+   },
+   "db_queries": {
+    "n": 35,
+    "p50": 85,
+    "p95": 85,
+    "max": 85
+   },
+   "throughput": 0.64,
+   "peak_in_transaction": 11,
+   "peak_connected": 12,
+   "probe_ms": {
+    "n": 31,
+    "p50": 204.7,
+    "p95": 1482.0,
+    "max": 2474.6
+   },
+   "including_admission_ms": {
+    "n": 31,
+    "p50": 913.0,
+    "p95": 3858.4,
+    "max": 14334.9
+   },
+   "errors": {
+    "503": 5
+   },
+   "probe_errors": {},
+   "round_p95": [
+    7805.8,
+    4048.4,
+    33134.5,
+    4840.4,
+    4575.9
+   ]
+  }
+ }
+}

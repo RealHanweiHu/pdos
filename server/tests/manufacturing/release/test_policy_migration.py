@@ -11,6 +11,7 @@ from migrations import schema_s0_0782 as deadline
 from migrations.versions import s0_0781_release_policy as migration
 from migrations.versions import s0_0782_release_decision_deadline as deadline_migration
 from pdos_next.domain.manufacturing.release import policy_storage_schema as storage
+from tests.professional_scope_sql import projected_statements
 
 
 def test_policy_has_one_monotonic_successor_and_exact_actual_lifecycle_predecessor():
@@ -29,7 +30,8 @@ def test_policy_has_one_monotonic_successor_and_exact_actual_lifecycle_predecess
 
 def test_policy_frozen_sql_matches_reviewed_generator():
     up, down = storage.upgrade_sql(), storage.downgrade_sql()
-    assert frozen.SCHEMA_SQL == (*up, *frozen.POLICY_FUNCTIONS.values())
+    reviewed = projected_statements(frozen.SCHEMA_SQL, "assert_release_policy_atom(uuid,uuid)")
+    assert reviewed == (*up, *frozen.POLICY_FUNCTIONS.values())
     assert frozen.DOWNGRADE_SQL == (*down[:2], *frozen.PREVIOUS_FUNCTIONS.values(), *down[2:])
 
 

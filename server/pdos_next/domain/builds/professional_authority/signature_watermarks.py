@@ -10,8 +10,9 @@ from uuid import UUID
 
 from pdos_next.core.database import require_context
 from pdos_next.core.models import now
+from pdos_next.errors import DomainError
 
-from . import service
+from . import grant_facts, service
 
 
 def _identity(value):
@@ -33,7 +34,9 @@ def _time_current(reference, snapshot, at):
             or reference["state"] != "active"
             or reference["role"] not in snapshot.get("roles", ())
             or snapshot.get("operation") not in reference["operations"]
-            or snapshot.get("purpose") not in reference["purposes"]
+            or not grant_facts.purpose_matches(
+                snapshot.get("purpose"), reference["purposes"], reference.get("source_kind")
+            )
         ):
             return True
     for name in ("valid_from", "valid_until"):
@@ -51,9 +54,9 @@ def _time_current(reference, snapshot, at):
 def signature_current(s, ctx, pid, project_id, snapshot) -> bool:
     """Compare a sealed signature's exact dependencies under the current caller.
 
-    Only ProfessionalCurrent is read. Historical facts, role matrices, sources
-    and the old signer's present qualification are not reassessed here. The
-    caller independently checks its own ACL and any new operation's authority.
+    Imported pointer epochs and current category grant versions bind this
+    signature. The caller independently checks its own ACL and the new
+    operation's authority.
     """
     require_context(s, ctx)
     try:
@@ -73,7 +76,12 @@ def signature_current(s, ctx, pid, project_id, snapshot) -> bool:
         if at.tzinfo is None or at.utcoffset() is None:
             return False
         registry = getattr(s.get_bind(), "_pdos_professional_issuers", {})
+        grant_facts.check_refs(s, ctx, pid, project_id, subject, references)
         for reference in references:
+            if grant_facts.is_grant(reference):
+                if not _time_current(reference, snapshot, at):
+                    return False
+                continue
             identity = _identity(reference["id"])
             series = _identity(reference["series_id"])
             revision, epoch = reference["revision"], reference["epoch"]
@@ -98,7 +106,7 @@ def signature_current(s, ctx, pid, project_id, snapshot) -> bool:
                 return False
             identities.add(identity)
             expected[series] = (identity, revision, epoch)
-    except (KeyError, TypeError, ValueError, AttributeError):
+    except (KeyError, TypeError, ValueError, AttributeError, DomainError):
         return False
 
     pointers = service._signature_currents(s, ctx, pid, project_id, subject)

@@ -78,17 +78,35 @@ export function parsePersonalBoards(value: unknown, principalId: string): Person
  * passing the same key share that one read, and a different key never gets an older value.
  */
 const recent = new WeakMap<Api, Map<string, { at: number; epoch: number; key?: string; read: Promise<PersonalBoards> }>>();
+const lastResolved = new WeakMap<Api, Map<string, { at: number; clearEpoch: number; page: PersonalBoards }>>();
+const STALE_BOARDS_MAX_AGE_MS = 5 * 60_000;
 let boardsEpoch = 0;
-if (typeof window !== "undefined") {
-  window.addEventListener("pdos:read-cache-cleared", () => { boardsEpoch += 1; });
+let boardsClearEpoch = 0;
+const attachedWindows = new WeakSet<object>();
+function ensureBoardsListeners() {
+  if (typeof window === "undefined" || typeof window.addEventListener !== "function" || attachedWindows.has(window)) return;
+  attachedWindows.add(window);
+  window.addEventListener("pdos:read-cache-cleared", () => { boardsEpoch += 1; boardsClearEpoch += 1; });
+  window.addEventListener("pdos:read-cache-stale", () => { boardsEpoch += 1; });
 }
+ensureBoardsListeners();
 export const boardsMaxAgeMs = 60000;
 export const boardsReadEvent = "pdos:personal-boards-read";
 export function invalidatePersonalBoards(api?: Api) {
+  ensureBoardsListeners();
   boardsEpoch += 1;
-  if (api) recent.delete(api);
+  boardsClearEpoch += 1;
+  if (api) { recent.delete(api); lastResolved.delete(api); }
+}
+/** Last resolved boards snapshot for opt-in initial-mount SWR (wiped on full cache clear / 401 / 403 / manual refresh). */
+export function peekStalePersonalBoards(api: Api, principalId: string, now = Date.now()): PersonalBoards | null {
+  ensureBoardsListeners();
+  const held = lastResolved.get(api)?.get(principalId);
+  if (!held || held.clearEpoch !== boardsClearEpoch || held.page.principal_id !== principalId || now - held.at >= STALE_BOARDS_MAX_AGE_MS) return null;
+  return held.page;
 }
 export function peekPersonalBoards(api: Api, principalId: string, options: { key?: string; now?: number } = {}): Promise<PersonalBoards> | null {
+  ensureBoardsListeners();
   const now = options.now ?? Date.now();
   const held = recent.get(api)?.get(principalId);
   if (held && held.epoch === boardsEpoch && now - held.at < boardsMaxAgeMs && (options.key === undefined || options.key === held.key)) {
@@ -98,8 +116,10 @@ export function peekPersonalBoards(api: Api, principalId: string, options: { key
 }
 
 export function readPersonalBoards(api: Api, principalId: string, options: { key?: string; now?: number } = {}): Promise<PersonalBoards> {
+  ensureBoardsListeners();
   const now = options.now ?? Date.now();
   const epoch = boardsEpoch;
+  const clearEpoch = boardsClearEpoch;
   let people = recent.get(api);
   if (!people) recent.set(api, people = new Map());
   const held = people.get(principalId);
@@ -107,12 +127,30 @@ export function readPersonalBoards(api: Api, principalId: string, options: { key
   const read = api<unknown>(personalBoardsPath).then(value => parsePersonalBoards(value, principalId));
   const entry = { at: now, epoch, key: options.key, read };
   people.set(principalId, entry);
+  read.then(page => {
+    if (
+      clearEpoch !== boardsClearEpoch
+      || entry.epoch !== boardsEpoch
+      || recent.get(api) !== people
+      || people.get(principalId) !== entry
+      || page.principal_id !== principalId
+    ) return;
+    let resolved = lastResolved.get(api);
+    if (!resolved) lastResolved.set(api, resolved = new Map());
+    resolved.set(principalId, { at: Date.now(), clearEpoch, page });
+  }, () => undefined);
   // A deliberate re-read may have changed the numbers; anything already on screen that shows
   // them (the sidebar badge) hears about it instead of waiting for its own next read.
   // Only the latest active entry in the current epoch may broadcast, so an older slow response
   // arriving out of order never overwrites a newer badge value.
   if (options.key !== undefined) read.then(page => {
-    if (people.get(principalId) !== entry || entry.epoch !== boardsEpoch) return;
+    if (
+      clearEpoch !== boardsClearEpoch
+      || entry.epoch !== boardsEpoch
+      || recent.get(api) !== people
+      || people.get(principalId) !== entry
+      || page.principal_id !== principalId
+    ) return;
     if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(boardsReadEvent, { detail: { principalId, page } }));
   }, () => undefined);
   // A failed read is not kept: the next caller asks again.
@@ -154,7 +192,11 @@ export const boardsReadKey = (reload: number, attempt = 0) => reload > 0 || atte
 /** `reload` above zero is the person pressing refresh: that read is never served from an earlier value. */
 export function usePersonalBoards(api: Api, principalId: string, reload: number): PersonalBoardsState {
   const key = `${principalId}:${reload}`;
-  const [stored, setStored] = useState<{ key: string; api: Api; page: PersonalBoards | null; error: string } | null>(null);
+  const [stored, setStored] = useState<{ key: string; api: Api; page: PersonalBoards | null; error: string } | null>(() => {
+    if (reload !== 0) return null;
+    const stale = peekStalePersonalBoards(api, principalId);
+    return stale ? { key, api, page: stale, error: "" } : null;
+  });
   useEffect(() => {
     let live = true;
     readPersonalBoards(api, principalId, { key: boardsReadKey(reload) }).then(

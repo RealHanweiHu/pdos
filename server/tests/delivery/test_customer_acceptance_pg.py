@@ -145,7 +145,7 @@ def test_refusals_sheet_scope_send_and_identity(setup, acceptance_work):
     )
     assert unconditional.status_code == 422
     linked = preview(setup, record(setup, work, send_ref={"id": str(uuid4()), "revision": 1}))
-    assert linked.status_code == 503
+    assert linked.status_code == 403 and linked.json()["code"] == "SOURCE_UNAVAILABLE"
     expired = preview(
         setup,
         record(

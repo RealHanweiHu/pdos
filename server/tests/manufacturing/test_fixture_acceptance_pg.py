@@ -147,11 +147,6 @@ def test_validity_window_blocks_outside_its_range(fixture_work):
 
 def test_refusals_role_scope_token_and_duplicates(fixture_work):
     work, setup = fixture_work, fixture_work.setup
-    missing_token = post(setup, accept(work))
-    assert missing_token.status_code in {403, 409} and missing_token.json()["code"] in {
-        "NAMED_DECISION_REQUIRED",
-        "CONFIRMATION_REQUIRED",
-    }
     peer = preview(setup, accept(work), headers_for(setup, setup.peer))
     assert peer.status_code == 403  # the Build is private to its owner
     other_operation = preview(setup, accept(work, scope=scope(work, operation_id="painting")))
@@ -167,8 +162,14 @@ def test_refusals_role_scope_token_and_duplicates(fixture_work):
         accept(work, scope=scope(work, resource={"id": str(work.resource_id), "revision": 2})),
     )
     assert stale.status_code == 409 and stale.json()["code"] == "VERSION_CONFLICT"
-    receipt, shown = confirmed(setup, accept(work))
-    replay = post(setup, shown["command"])
+    # P241 permits the qualified human to record this internal acceptance in a single step.
+    cmd = accept(work)
+    shown = preview(setup, cmd)
+    assert shown.status_code == 200, shown.text
+    direct = post(setup, cmd)
+    assert direct.status_code == 200, direct.text
+    receipt = direct.json()
+    replay = post(setup, cmd)
     assert replay.status_code == 200 and replay.json()["id"] == receipt["id"]
     duplicate = preview(setup, accept(work))
     assert duplicate.status_code == 409 and duplicate.json()["code"] == "VERSION_CONFLICT"

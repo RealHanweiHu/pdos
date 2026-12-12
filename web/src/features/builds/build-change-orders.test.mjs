@@ -40,3 +40,80 @@ test("parent storage failure before inputs stops the first dependent POST",async
 test("storage failure after inputs stops preview and retains the original pending request",async t=>{const env=environment(t,store());await ready(env);await click(env,"预览适用性判断");const input=env.pending("/inputs");env.storage.fail=true;env.respond(input,{allowed:true,command:input.body});await env.flush();assert.equal(env.calls.some(call=>call.route.endsWith("/commands/preview")),false);const retained=JSON.parse([...env.store.values()][0]).pending;assert.equal(retained.stage,"inputs");assert.deepEqual(retained.command,input.body);});
 test("T2 null clock opens one named decision and persistence failure blocks its execution",async t=>{const env=environment(t,store());await ready(env);await preview(env);assert.match(env.html(),/确认适用性判断/);assert.match(env.html(),/有效期：不设期限/);env.storage.fail=true;await click(env,"签字确认适用性");assert.equal(env.calls.some(call=>call.route.endsWith("/commands")),false);assert.match(env.html(),/本机未能保存草稿/);});
 test("unknown T2 execution remount keeps its original key/token and performs no automatic POST",async t=>{const saved=store(),first=environment(t,saved);await ready(first);await preview(first);await click(first,"签字确认适用性");const execute=first.pending("/commands");first.reject(execute,new Error("synthetic response lost"));await first.flush();first.dispose();const next=environment(t,saved);await ready(next);assert.ok(next.calls.every(call=>call.body===undefined));await click(next,"重新提交");assert.deepEqual(next.pending("/commands").body,execute.body);});
+
+function dispositionPanel(change, api) {
+  const { BuildChangeDisposition } = load(path.join(directory, "build-change-disposition.tsx"));
+  const state = { slots: [], effects: [], dirty: false, index: 0 };
+  const locks = [];
+  let refreshed = 0;
+  const props = { change, product: { id: scope.productId, revision: 3 }, disabled: false,
+    onLock: value => locks.push(value), onSaved: async () => { refreshed++; }, api };
+  const find = predicate => {
+    state.index = 0;
+    hooks = state;
+    try {
+      const tree = BuildChangeDisposition(props);
+      state.effects.splice(0).forEach(effect => effect());
+      return nodes(tree, predicate)[0];
+    } finally { hooks = null; }
+  };
+  return { find, locks, refreshed: () => refreshed };
+}
+
+test("withdrawing a selected change saves the named reason once and retries the same request", async () => {
+  const calls = [];
+  const { find, locks, refreshed } = dispositionPanel(context().change, async (route, body) => {
+    calls.push({ route, body });
+    if (calls.length === 1) throw new Error("Response lost");
+    return { operation: body.operation, product_id: body.product_id,
+      subject_revision: 3, result: { change_id: changeId } };
+  });
+  find(n => n.type === "select").props.onChange({ target: { value: "change.request.withdraw" } });
+  assert.ok(find(n => words(n.props?.children) === "撤回变更请求" && n.props?.onClick).props.disabled);
+  find(n => n.type === "textarea").props.onChange({ target: { value: "需求方已撤回本次改动" } });
+  const submit = () => find(n => words(n.props?.children) === "撤回变更请求" && n.props?.onClick).props.onClick();
+  submit(); await tick();
+  submit(); await tick();
+  assert.deepEqual(calls[0], calls[1]);
+  assert.equal(calls[0].route, "v1/commands");
+  assert.deepEqual(calls[0].body.payload, {
+    change_id: changeId, expected_change_revision: 2, visibility: "private", reason: "需求方已撤回本次改动",
+  });
+  assert.deepEqual(locks, [true, false, true, false]);
+  assert.equal(refreshed(), 1);
+});
+
+for (const operation of ["change.order.void", "change.order.rescope"]) {
+  test(`${operation} previews, waits for a named signature and submits the prepared command`, async () => {
+    const change = context().change;
+    change.status = "approved";
+    change.request.orders = [{ approvals: [{ actor_id: scope.principalId }], plan: { items: [item] } }];
+    const calls = [];
+    let prepared;
+    const { find, refreshed } = dispositionPanel(change, async (route, body) => {
+      calls.push({ route, body });
+      if (route.endsWith("/preview")) {
+        prepared = { ...body, payload: { ...body.payload, approval_token: "server-named-proof" } };
+        return { command: prepared, review: { material: body.payload }, write_tier: "T2",
+          named_decision: true, expires_at: null };
+      }
+      return { id: id(80), subject_type: "change_request", subject_id: id(81), operation,
+        product_id: body.product_id, subject_revision: 3, result: { change_id: changeId } };
+    });
+    find(n => n.type === "select").props.onChange({ target: { value: operation } });
+    if (operation === "change.order.rescope") {
+      find(n => n.type === "select" && n.props.value === "").props.onChange({ target: { value: item.id } });
+      find(n => n.props?.type === "checkbox").props.onChange({ target: { checked: true } });
+    }
+    find(n => n.type === "textarea").props.onChange({ target: { value: "复核范围" } });
+    find(n => n.props?.onClick && words(n.props.children) === "核对处置").props.onClick();
+    await tick();
+    assert.deepEqual(calls.map(c => c.route), ["v1/commands/preview"]);
+    const card = find(n => n.props?.onConfirm);
+    assert.equal(card.props.prepared.tier, "T2");
+    card.props.onConfirm();
+    await tick();
+    assert.deepEqual(calls[1], { route: "v1/commands", body: prepared });
+    assert.equal(refreshed(), 1);
+  });
+}

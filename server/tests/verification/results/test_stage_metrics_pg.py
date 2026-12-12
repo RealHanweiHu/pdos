@@ -10,6 +10,8 @@ from projects.test_project_first_plan import accepted, post
 from pdos_next.core.database import tenant_session
 from pdos_next.core.service import Context
 from pdos_next.domain.projects.governance.metrics import calculate
+from pdos_next.domain.projects.governance.npi_outcomes import _domain_facts
+from pdos_next.domain.projects.governance.schemas import Ref
 from pdos_next.domain.projects.models import Project
 from pdos_next.domain.verification.results.service import stage_projection
 from pdos_next.errors import DomainError
@@ -45,6 +47,15 @@ def test_current_final_projection_is_read_by_fixed_project_and_version(results_w
         fixed = stage_projection(s, ctx, project, result_id, 1)
         metric = calculate({"key": "evt_pass", "name": "EVT", "minimum_percent": 95}, [fixed])
         assert fixed["final"] and metric["state"] == "met" and metric["percent"] == 100
+        report = {"performance_report"}
+        exact = Ref(id=result_id, revision=1)
+        evidence = _domain_facts(s, ctx, project, report, pinned=exact)
+        assert evidence["performance_report"]["projection_id"] == str(result_id)
+        assert not _domain_facts(s, ctx, project, report, pinned=exact, sample_build_id=uuid4())
+        assert not _domain_facts(
+            s, ctx, project, report,
+            pinned=Ref(id=UUID(partial.json()["subject_id"]), revision=1),
+        )
         with pytest.raises(DomainError) as stale:
             stage_projection(s, ctx, project, UUID(partial.json()["subject_id"]), 1)
         assert stale.value.code == "SOURCE_STALE"

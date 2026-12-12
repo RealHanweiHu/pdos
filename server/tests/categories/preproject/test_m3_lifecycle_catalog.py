@@ -30,9 +30,9 @@ def test_frozen_catalog_matches_actual_columns_without_consuming_transport():
     for name, table in models.Base.metadata.tables.items():
         assert set(COVERED_COLUMNS[name]) == set(table.columns.keys())
     assert set(M3_GUARDED) == set(migration.M3_TABLES) | {
-        "knowledge_answer_reviews", "knowledge_gap_submissions",
+        "knowledge_answer_reviews", "knowledge_gap_submissions", "professional_grants",
     }
-    assert len(M3_GUARDED) == 18
+    assert len(M3_GUARDED) == 19
     assert set(M3_GUARDED) <= set(GUARDED)
     assert not set(M3_GUARDED) & NON_CONSUMING
     assert {"proposal_prepared_candidates", "category_creation_confirmations"} <= NON_CONSUMING
@@ -502,6 +502,63 @@ def test_pg_fixed_knowledge_claim_and_definition_edges_retain_actual_original(li
                 },
             )
             assert expected_root in roots, kind
+
+
+@pytest.mark.parametrize("product_scope", [False, True], ids=["category", "product"])
+def test_pg_grant_evidence_retains_exact_original_after_revocation(lifecycle_work, product_scope):
+    from builds.professional_authority.test_grants_pg import record
+
+    from tests.d47_support import command, confirmed
+
+    setup = lifecycle_work.setup
+    original_id, _ = uploaded(lifecycle_work, product_scope, visibility="category")
+    product = setup.product if product_scope else None
+
+    def summary():
+        with scoped(setup) as session:
+            return session.execute(
+                text(
+                    "SELECT reference_count,formal_history,read_version FROM "
+                    "lifecycle_reference_summary(:t,:c,:p,ARRAY[CAST(:e AS uuid)])"
+                ),
+                {"t": setup.tenant, "c": setup.category, "p": product, "e": original_id},
+            ).one()
+
+    before = summary()
+    recorded, _ = confirmed(setup, record(setup, setup.peer, "duty", evidence_ref=str(original_id)))
+    after = summary()
+    assert after.reference_count > before.reference_count and after.formal_history
+    assert after.read_version > before.read_version
+    revoked, _ = confirmed(
+        setup,
+        {
+            **command(
+                setup,
+                "professional.grant.revoke",
+                {
+                    "grant_id": recorded["subject_id"],
+                    "expected_revision": 1,
+                    "reason": "Expired certificate",
+                },
+            ),
+            "product_id": None,
+        },
+    )
+    assert revoked["subject_revision"] == 2
+    retained = summary()
+    assert retained.formal_history and retained.reference_count >= after.reference_count
+    with scoped(setup, admin=True) as session:
+        body = {"evidence_ref": None, "reason": str(original_id)}
+        assert (
+            session.scalar(
+                text(
+                    "SELECT m3_lifecycle_source_links(:t,:c,'professional_grants',"
+                    "CAST(:body AS jsonb))"
+                ),
+                {"t": setup.tenant, "c": setup.category, "body": json.dumps(body)},
+            )
+            == []
+        )
 
 
 def test_pg_parameter_reference_resolves_fixed_version_not_current_head(setup):

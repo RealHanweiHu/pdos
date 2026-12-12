@@ -5,7 +5,7 @@ import type { ProjectApi, SourceRead } from "@/lib/project-plan-view";
 
 export type Tier = "T1" | "T2";
 export type NamedCommand = {
-  command_id: string; idempotency_key: string; product_id: string; expected_revision: number;
+  command_id: string; idempotency_key: string; category_id?: string; product_id: string | null; expected_revision: number;
   operation: string; source_read_set: SourceRead[]; payload: Record<string, unknown>;
 };
 export type PreparedCommand = { tier: Tier; command: NamedCommand; review: Record<string, unknown>; expires_at: string | null };
@@ -25,8 +25,14 @@ export function makeCommand(product: { id: string; revision: number }, operation
   return { command_id: id, idempotency_key: `${operation}:${id}`, product_id: product.id, expected_revision: product.revision, operation, source_read_set: reads.map(read => ({ ...read })), payload: { ...payload } };
 }
 
+export function makeCategoryCommand(category: { id: string; revision: number }, operation: string, payload: Record<string, unknown>, reads: SourceRead[] = []): NamedCommand {
+  const id = newId();
+  return { command_id: id, idempotency_key: `${operation}:${id}`, category_id: category.id, product_id: null, expected_revision: category.revision, operation, source_read_set: reads.map(read => ({ ...read })), payload: { ...payload } };
+}
+
 function sameIdentity(a: NamedCommand, b: Record<string, unknown>) {
-  return (["command_id", "idempotency_key", "product_id", "expected_revision", "operation"] as const).every(key => a[key] === b[key]);
+  return (["command_id", "idempotency_key", "product_id", "expected_revision", "operation"] as const).every(key => a[key] === b[key])
+    && (a.category_id === undefined || a.category_id === b.category_id);
 }
 
 // The server preview must echo our own command and carry the matching proof field.

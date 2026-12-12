@@ -20,6 +20,7 @@ from builds.test_builds import (  # noqa: F401 - imported fixture dependencies
     build_command,
     configuration,
     definition,
+    direct_build_save,
     project,
 )
 from builds.test_builds import (
@@ -503,17 +504,11 @@ def test_actual_operations_require_t1_and_stable_replay_has_one_receipt(
     setup, planned, actual, lot, operation
 ):
     command = command_for(setup, planned, actual, lot, operation)
-    refused = post(setup, command)
-    assert refused.status_code == 409 and refused.json()["code"] == "CONFIRMATION_REQUIRED"
     before = {model: count(setup, model) for model in MODELS}
-    receipt, reviewed = accepted(setup, command)
-    assert confirmation(setup, reviewed) is True
-    assert post(setup, reviewed).json()["id"] == receipt["id"]
-    replay = {**reviewed, "command_id": str(uuid4()), "idempotency_key": str(uuid4())}
-    assert post(setup, replay).json()["id"] == receipt["id"]
+    receipt = direct_build_save(setup, command, changed_fields={"reason": "Changed observation"})
     with Session(setup.admin) as session, session.begin():
         session.execute(update(Product).where(Product.id == setup.product).values(revision=2))
-    replayed = post(setup, reviewed)
+    replayed = post(setup, command)
     assert replayed.status_code == 200 and replayed.json()["id"] == receipt["id"]
     target = {
         OPERATIONS[0]: ActualConfiguration,

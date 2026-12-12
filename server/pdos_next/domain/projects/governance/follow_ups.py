@@ -70,9 +70,39 @@ def fixed(s, ctx, pid, project, items, next_stage):
     return result
 
 
+def current_owner_id(s, ctx, project, task_id, fallback):
+    """P277 D954: follow-up tasks track their current assignee rather than pinning the original."""
+    pointer = s.scalar(
+        select(WorkTaskCurrent).where(
+            WorkTaskCurrent.tenant_id == ctx.tenant_id,
+            WorkTaskCurrent.project_id == project.id,
+            WorkTaskCurrent.task_id == task_id,
+        )
+    )
+    row = s.get(WorkTaskVersion, pointer.version_id) if pointer else None
+    return (row.body.get("assignee_id") if row else None) or fallback
+
+
 def checks(s, ctx, pid, project, entries):
     result = []
     for item in entries:
+        resolution = item.get("resolution")
+        if resolution:
+            action = resolution.get("action")
+            result.append(
+                {
+                    "key": "follow_up:" + item["task"]["id"],
+                    "label": item["title"],
+                    "state": "READY",
+                    "detail": (
+                        "项目负责人已具名豁免该待办遗留项"
+                        if action == "waive"
+                        else "项目负责人已具名关闭该待办遗留项"
+                    ),
+                    "ref": item,
+                }
+            )
+            continue
         pointer = s.scalar(
             select(WorkTaskCurrent).where(
                 WorkTaskCurrent.tenant_id == ctx.tenant_id,
@@ -82,7 +112,7 @@ def checks(s, ctx, pid, project, entries):
         )
         row = s.get(WorkTaskVersion, pointer.version_id) if pointer else None
         accepted = False
-        if row and row.state == "completed" and row.body["assignee_id"] == item["owner_id"]:
+        if row and row.state == "completed":
             try:
                 owner.retained(s, ctx, pid, row)
                 owner.sources_current(s, ctx, pid, row.source_basis)
@@ -96,13 +126,19 @@ def checks(s, ctx, pid, project, entries):
                     "RECHECK_REQUIRED",
                 }:
                     raise
+        current_assignee = row.body.get("assignee_id") if row else item["owner_id"]
         result.append(
             {
                 "key": "follow_up:" + item["task"]["id"],
                 "label": item["title"],
                 "state": "READY" if accepted else "UNKNOWN",
                 "detail": "已有实际验收" if accepted else "尚缺具名待办的有效验收",
-                "ref": item | {"completion_receipt_id": str(row.receipt_id) if accepted else None},
+                "ref": item
+                | {
+                    **({"cancelled": True} if row and row.state == "cancelled" else {}),
+                    "current_owner_id": current_assignee,
+                    "completion_receipt_id": str(row.receipt_id) if accepted else None,
+                },
             }
         )
     return result

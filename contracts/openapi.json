@@ -20978,6 +20978,262 @@
         }
       }
     },
+    "/v1/categories/{category_id}/policy-defaults": {
+      "get": {
+        "summary": "Category Policy Defaults",
+        "operationId": "category_policy_defaults_v1_categories__category_id__policy_defaults_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Category Policy Update",
+        "operationId": "category_policy_update_v1_categories__category_id__policy_defaults_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Edit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/categories/{category_id}/metadata": {
       "get": {
         "summary": "Category Metadata Read",
@@ -39258,6 +39514,150 @@
         }
       }
     },
+    "/v1/categories/{category_id}/products/{product_id}/capa-facts/confirm-rule": {
+      "post": {
+        "summary": "Confirm Rule",
+        "operationId": "confirm_rule_v1_categories__category_id__products__product_id__capa_facts_confirm_rule_post",
+        "parameters": [
+          {
+            "name": "product_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Product Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmRule"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/categories/{category_id}/products/{product_id}/capa-facts": {
       "get": {
         "summary": "Get Facts",
@@ -41898,6 +42298,140 @@
         }
       }
     },
+    "/v1/categories/{category_id}/products/{product_id}/certificates": {
+      "get": {
+        "summary": "Certificates",
+        "operationId": "certificates_v1_categories__category_id__products__product_id__certificates_get",
+        "parameters": [
+          {
+            "name": "product_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Product Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/categories/{category_id}/products/{product_id}/builds/{build_id}/customer-acceptances": {
       "get": {
         "summary": "Customer Acceptances",
@@ -43377,6 +43911,132 @@
             "content": {
               "application/json": {
                 "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/categories/{category_id}/professional-grants": {
+      "get": {
+        "summary": "Professional Grants",
+        "operationId": "professional_grants_v1_categories__category_id__professional_grants_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GrantListing"
+                }
               }
             }
           },
@@ -46417,6 +47077,284 @@
               "type": "string",
               "format": "uuid",
               "title": "Parent Definition Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/categories/{category_id}/products/{product_id}/sustaining": {
+      "get": {
+        "summary": "Sustaining",
+        "operationId": "sustaining_v1_categories__category_id__products__product_id__sustaining_get",
+        "parameters": [
+          {
+            "name": "product_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Product Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/categories/{category_id}/products/{product_id}/projects/{project_id}/close-review": {
+      "get": {
+        "summary": "Close Review",
+        "operationId": "close_review_v1_categories__category_id__products__product_id__projects__project_id__close_review_get",
+        "parameters": [
+          {
+            "name": "product_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Product Id"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
             }
           },
           {
@@ -57929,6 +58867,150 @@
         }
       }
     },
+    "/v1/categories/{category_id}/products/{product_id}/verification-launch/confirm-resources": {
+      "post": {
+        "summary": "Confirm Test Resources",
+        "operationId": "confirm_test_resources_v1_categories__category_id__products__product_id__verification_launch_confirm_resources_post",
+        "parameters": [
+          {
+            "name": "product_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Product Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Confirmation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "统一错误码与具体原因",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PDOSFailure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/categories/{category_id}/products/{product_id}/verification-launch": {
       "get": {
         "summary": "Verification Launch",
@@ -61751,6 +62833,24 @@
               }
             ]
           },
+          "process_template": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "portable_inflator",
+                  "regulated_safety",
+                  "iot_connected",
+                  "structural_accessory",
+                  "smart_appliance"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Process Template"
+          },
           "allow_xiaopai": {
             "type": "boolean",
             "title": "Allow Xiaopai",
@@ -62310,6 +63410,194 @@
         ],
         "title": "ConfigurationRef"
       },
+      "ConfirmRule": {
+        "properties": {
+          "issue_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Issue Id"
+          },
+          "expected_issue_revision": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Expected Issue Revision"
+          },
+          "capa_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Capa Id"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ExactSource"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Sources"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "private",
+              "category",
+              "audience"
+            ],
+            "title": "Visibility",
+            "default": "private"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/pdos_next__domain__quality__capa__anchor__VersionRef"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FactRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "method": {
+            "$ref": "#/components/schemas/ExactSource"
+          },
+          "criterion": {
+            "$ref": "#/components/schemas/ExactSource"
+          },
+          "sampling": {
+            "$ref": "#/components/schemas/ExactSamplingRequirement"
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Valid Until"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 8,
+            "title": "Idempotency Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "issue_id",
+          "expected_issue_revision",
+          "capa_id",
+          "sources",
+          "reason",
+          "origin",
+          "method",
+          "criterion",
+          "sampling",
+          "valid_until",
+          "idempotency_key"
+        ],
+        "title": "ConfirmRule"
+      },
+      "Confirmation": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "expected_request_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Request Revision"
+          },
+          "run_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Run Id"
+          },
+          "coverage": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Coverage"
+                },
+                "type": "array",
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage"
+          },
+          "window": {
+            "$ref": "#/components/schemas/ExecutionWindow"
+          },
+          "equipment_tag": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Equipment Tag"
+          },
+          "equipment": {
+            "$ref": "#/components/schemas/DefinitionReference"
+          },
+          "calibration": {
+            "$ref": "#/components/schemas/DefinitionReference"
+          },
+          "environment": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Environment"
+          },
+          "conditions": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Conditions"
+          },
+          "decision": {
+            "type": "string",
+            "const": "已核对设备验收、校准及维护，本人与设备在此时段可用",
+            "title": "Decision"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 8,
+            "title": "Idempotency Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "expected_request_revision",
+          "run_id",
+          "window",
+          "equipment_tag",
+          "equipment",
+          "calibration",
+          "environment",
+          "conditions",
+          "decision",
+          "reason",
+          "idempotency_key"
+        ],
+        "title": "Confirmation"
+      },
       "ConflictChoice": {
         "properties": {
           "resolution": {
@@ -62438,6 +63726,7 @@
           "kind": {
             "type": "string",
             "enum": [
+              "new_definition_revision",
               "new_engineering_configuration",
               "new_manufacturing_configuration",
               "new_build",
@@ -62993,6 +64282,52 @@
         ],
         "title": "DraftFieldChange"
       },
+      "Edit": {
+        "properties": {
+          "settings": {
+            "$ref": "#/components/schemas/Settings"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expected Revision"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason"
+          },
+          "confirmation_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmation Token"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 8,
+            "title": "Idempotency Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "settings",
+          "expected_revision",
+          "reason",
+          "idempotency_key"
+        ],
+        "title": "Edit"
+      },
       "EditMessage": {
         "properties": {
           "body": {
@@ -63113,7 +64448,6 @@
               "minLength": 1
             },
             "type": "array",
-            "minItems": 1,
             "title": "Required Failure Ids"
           }
         },
@@ -63349,6 +64683,156 @@
         ],
         "title": "EvidenceInput"
       },
+      "ExactObservationTarget": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Key"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "sample",
+              "lot",
+              "population"
+            ],
+            "title": "Kind"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/FixedRef"
+          },
+          "actual_configuration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FixedRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "identity_sources": {
+            "items": {
+              "$ref": "#/components/schemas/ExactSource"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Identity Sources"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "kind",
+          "ref",
+          "actual_configuration",
+          "identity_sources"
+        ],
+        "title": "ExactObservationTarget"
+      },
+      "ExactSamplingRequirement": {
+        "properties": {
+          "targets": {
+            "items": {
+              "$ref": "#/components/schemas/ExactObservationTarget"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Targets"
+          },
+          "minimum_records": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Minimum Records"
+          },
+          "sampling_method": {
+            "$ref": "#/components/schemas/ExactSource"
+          },
+          "acceptance": {
+            "$ref": "#/components/schemas/ExactSource"
+          },
+          "observation_from": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observation From"
+          },
+          "observation_until": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observation Until"
+          },
+          "require_named_review": {
+            "type": "boolean",
+            "const": true,
+            "title": "Require Named Review",
+            "default": true
+          },
+          "require_run_review": {
+            "type": "boolean",
+            "title": "Require Run Review"
+          },
+          "require_disposition": {
+            "type": "boolean",
+            "title": "Require Disposition"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "targets",
+          "minimum_records",
+          "sampling_method",
+          "acceptance",
+          "observation_from",
+          "observation_until",
+          "require_run_review",
+          "require_disposition"
+        ],
+        "title": "ExactSamplingRequirement"
+      },
+      "ExactSource": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "revision": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Revision"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "artifact",
+              "domain",
+              "command"
+            ],
+            "title": "Kind",
+            "default": "artifact"
+          },
+          "position": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Position"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "revision",
+          "position"
+        ],
+        "title": "ExactSource",
+        "description": "Retain original SourceRef identity/position with a strict revision."
+      },
       "ExecutionWindow": {
         "properties": {
           "start": {
@@ -63377,6 +64861,34 @@
         ],
         "title": "ExecutionWindow",
         "description": "UTC [start, finish); never an Actual fact or forecast promise."
+      },
+      "FactRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "revision": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Revision"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "revision",
+          "sha256"
+        ],
+        "title": "FactRef"
       },
       "FailureReading": {
         "properties": {
@@ -63592,6 +65104,42 @@
         ],
         "title": "FeedbackInput"
       },
+      "FeedbackOrigin": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          },
+          "version_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Version Id"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceRef"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Sources"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "revision",
+          "version_id",
+          "sources"
+        ],
+        "title": "FeedbackOrigin"
+      },
       "FieldFeedbackRef": {
         "properties": {
           "id": {
@@ -63658,6 +65206,28 @@
           "revision"
         ],
         "title": "FixedNativeRef"
+      },
+      "FixedRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "revision": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "revision"
+        ],
+        "title": "FixedRef"
       },
       "FollowChange": {
         "properties": {
@@ -63795,6 +65365,198 @@
           "kind"
         ],
         "title": "GapPreviewInput"
+      },
+      "GrantListing": {
+        "properties": {
+          "category_revision": {
+            "type": "integer",
+            "title": "Category Revision"
+          },
+          "can_manage": {
+            "type": "boolean",
+            "title": "Can Manage"
+          },
+          "grants": {
+            "items": {
+              "$ref": "#/components/schemas/GrantView"
+            },
+            "type": "array",
+            "title": "Grants"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "category_revision",
+          "can_manage",
+          "grants"
+        ],
+        "title": "GrantListing"
+      },
+      "GrantView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "subject_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Subject Id"
+          },
+          "subject_name": {
+            "type": "string",
+            "title": "Subject Name"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "duty",
+              "qualification"
+            ],
+            "title": "Kind"
+          },
+          "operations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Operations"
+          },
+          "purposes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Purposes"
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Valid From"
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Valid Until"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "revoked"
+            ],
+            "title": "State"
+          },
+          "granted_by": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Granted By"
+          },
+          "self_granted": {
+            "type": "boolean",
+            "title": "Self Granted"
+          },
+          "granted_by_name": {
+            "type": "string",
+            "title": "Granted By Name"
+          },
+          "granted_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Granted At"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "evidence_ref": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Ref"
+          },
+          "receipt_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Receipt Id"
+          },
+          "revoked_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked By Name"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "revoked_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "revision",
+          "subject_id",
+          "subject_name",
+          "role",
+          "kind",
+          "operations",
+          "purposes",
+          "valid_from",
+          "valid_until",
+          "state",
+          "granted_by",
+          "self_granted",
+          "granted_by_name",
+          "granted_at",
+          "reason",
+          "evidence_ref",
+          "receipt_id",
+          "revoked_by_name",
+          "revoked_at",
+          "revoked_reason"
+        ],
+        "title": "GrantView"
       },
       "GraphCaptureInput": {
         "properties": {
@@ -64175,7 +65937,8 @@
               "triaged",
               "actioning",
               "awaiting_verification",
-              "closed"
+              "closed",
+              "merged"
             ],
             "title": "Status",
             "default": "open"
@@ -64202,8 +65965,17 @@
               "$ref": "#/components/schemas/FailureRef"
             },
             "type": "array",
-            "minItems": 1,
             "title": "Failures"
+          },
+          "field_feedback": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FeedbackOrigin"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "aliases": {
             "items": {
@@ -65583,6 +67355,7 @@
             "enum": [
               "engineering",
               "manufacturing",
+              "quality",
               "customer",
               "regulatory"
             ],
@@ -67138,7 +68911,7 @@
             "title": "Expected Build Revision"
           },
           "process": {
-            "$ref": "#/components/schemas/VersionRef"
+            "$ref": "#/components/schemas/pdos_next__domain__manufacturing__resources__schemas__VersionRef"
           },
           "execution": {
             "$ref": "#/components/schemas/OperationalScope-Input"
@@ -67163,7 +68936,7 @@
           "fact": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/VersionRef"
+                "$ref": "#/components/schemas/pdos_next__domain__manufacturing__resources__schemas__VersionRef"
               },
               {
                 "type": "null"
@@ -67272,10 +69045,10 @@
       "ResourceRelation": {
         "properties": {
           "build": {
-            "$ref": "#/components/schemas/VersionRef"
+            "$ref": "#/components/schemas/VersionRef-Output"
           },
           "process": {
-            "$ref": "#/components/schemas/VersionRef"
+            "$ref": "#/components/schemas/VersionRef-Output"
           },
           "operation_key": {
             "type": "string",
@@ -67332,10 +69105,10 @@
             "$ref": "#/components/schemas/Scope"
           },
           "build": {
-            "$ref": "#/components/schemas/VersionRef"
+            "$ref": "#/components/schemas/VersionRef-Output"
           },
           "process": {
-            "$ref": "#/components/schemas/VersionRef"
+            "$ref": "#/components/schemas/VersionRef-Output"
           },
           "execution": {
             "$ref": "#/components/schemas/OperationalScope-Output"
@@ -67360,7 +69133,7 @@
           "fact": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/VersionRef"
+                "$ref": "#/components/schemas/VersionRef-Output"
               },
               {
                 "type": "null"
@@ -67400,7 +69173,7 @@
           "fact": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/VersionRef"
+                "$ref": "#/components/schemas/VersionRef-Output"
               },
               {
                 "type": "null"
@@ -68434,6 +70207,48 @@
           "proactive_off"
         ],
         "title": "SettingInput"
+      },
+      "Settings": {
+        "properties": {
+          "risk": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ],
+            "title": "Risk"
+          },
+          "independent_verification": {
+            "type": "boolean",
+            "title": "Independent Verification"
+          },
+          "change_quality_signature": {
+            "type": "boolean",
+            "title": "Change Quality Signature"
+          },
+          "release_publication_required": {
+            "type": "boolean",
+            "title": "Release Publication Required"
+          },
+          "capa_minimum_records": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Capa Minimum Records"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "risk",
+          "independent_verification",
+          "change_quality_signature",
+          "release_publication_required",
+          "capa_minimum_records"
+        ],
+        "title": "Settings"
       },
       "ShareConfirm": {
         "properties": {
@@ -70099,7 +71914,7 @@
         ],
         "title": "VerificationPayload"
       },
-      "VersionRef": {
+      "VersionRef-Output": {
         "properties": {
           "id": {
             "type": "string",
@@ -70344,6 +72159,27 @@
         ],
         "title": "CaptureInput"
       },
+      "pdos_next__domain__manufacturing__resources__schemas__VersionRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "revision"
+        ],
+        "title": "VersionRef"
+      },
       "pdos_next__domain__my_work__inbox__service__NewMessage": {
         "properties": {
           "body": {
@@ -70392,6 +72228,33 @@
           "request_key"
         ],
         "title": "NewMessage"
+      },
+      "pdos_next__domain__quality__capa__anchor__VersionRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          },
+          "snapshot_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Snapshot Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "revision",
+          "snapshot_sha256"
+        ],
+        "title": "VersionRef"
       },
       "pdos_next__domain__verification__results__schemas__CaptureInput": {
         "properties": {

@@ -3,6 +3,7 @@
 from copy import deepcopy
 from uuid import UUID, uuid4
 
+import pytest
 from g0_fixture import create_g0_project
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
@@ -17,10 +18,9 @@ from tests.projects.npi.test_pump_project_pg import framework_command
 from tests.projects.test_project_first_plan import accepted, cmd
 
 
-def test_owner_freezes_reviewed_g0_snapshot_after_stale_review_and_atomic_retry(
-    setup, engines, monkeypatch
-):
-    admin, _, _ = engines
+@pytest.fixture
+def review_framework(setup):
+    admin = setup.admin
     with Session(admin) as s, s.begin():
         s.add(TenantAdministrator(tenant_id=setup.tenant, principal_id=setup.human, active=True))
     framework = {**deepcopy(FRAMEWORK), "definition_review_roles": ["test_engineering"]}
@@ -51,6 +51,12 @@ def test_owner_freezes_reviewed_g0_snapshot_after_stale_review_and_atomic_retry(
             },
         ),
     )
+
+
+def test_owner_freezes_reviewed_g0_snapshot_after_stale_review_and_atomic_retry(
+    setup, review_framework, monkeypatch
+):
+    admin = setup.admin
     project = create_g0_project(setup)
     base = f"/v1/categories/{setup.category}/products/{setup.product}/projects/{project.project_id}"
     route = f"/v1/categories/{setup.category}/commands"
@@ -92,9 +98,9 @@ def test_owner_freezes_reviewed_g0_snapshot_after_stale_review_and_atomic_retry(
     assert initial["checks"][0]["state"] == "pending"
     assert initial["can_publish"] is False and not initial["can_review_roles"]
     assert read(setup.peer)["can_review_roles"] == ["test_engineering"]
-    member_governance = setup.client.get(base + "/governance", headers={
-        "Authorization": f"Bearer {setup.tokens[setup.peer]}"
-    })
+    member_governance = setup.client.get(
+        base + "/governance", headers={"Authorization": f"Bearer {setup.tokens[setup.peer]}"}
+    )
     assert member_governance.status_code == 200, member_governance.text
 
     def command(operation, **extra):

@@ -1,0 +1,24 @@
+"""Hold an intermediate MVCC snapshot to distinguish the 100-rule page cap from flat cost."""
+import json
+import sys
+import runpy
+import time
+from pathlib import Path
+
+import psycopg
+
+root = Path.cwd()
+scratch = runpy.run_path(str(Path(__file__).with_name("workdir.py.txt")))["scratch"]
+sys.path.insert(0, str(root / "tools"))
+import local_environment as local
+
+local.STATE = scratch / "runtime.json"
+state = local.verified(local.read_state())
+with psycopg.connect(state["admin_url"].replace("+psycopg", "")) as conn:
+    conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+    count = conn.execute("SELECT count(*) FROM knowledge_rule_currents").fetchone()[0]
+    assert 0 < count < 100
+    (scratch / "K.snapshot").write_text(conn.execute("SELECT pg_export_snapshot()").fetchone()[0])
+    (Path(__file__).parent / "knowledge-window.json").write_text(json.dumps({"rules": count}) + "\n")
+    while not (scratch / "release-snapshot").exists():
+        time.sleep(2)

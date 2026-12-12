@@ -253,7 +253,7 @@ BEGIN
   RAISE EXCEPTION 'Release decision requires the exact package and independent named authority' USING ERRCODE='23514';
  END IF;
  FOR ref IN SELECT value FROM jsonb_array_elements(authority->'fact_refs') LOOP
-  IF NOT EXISTS(SELECT 1 FROM public.professional_authority_current cur WHERE cur.tenant_id=t
+  IF NOT EXISTS(SELECT 1 FROM public.professional_scope_current cur WHERE cur.tenant_id=t
    AND cur.category_id=v.category_id AND cur.product_id=v.product_id AND cur.project_id=v.project_id
    AND cur.subject_id=v.actor_id AND cur.fact_id::text=ref->>'id' AND cur.fact_revision::text=ref->>'revision'
    AND cur.series_id::text=ref->>'series_id' AND cur.kind=ref->>'kind' AND cur.epoch::text=ref->>'epoch') THEN

@@ -3,12 +3,36 @@
 from uuid import UUID
 
 from sqlalchemy import or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 
 from pdos_next.domain.projects.models import ProjectTask
 from pdos_next.domain.projects.work.owner import current_task_query, sources_current
 from pdos_next.errors import DomainError
 
+EXACT_DOMAIN_OUTCOMES = {
+    "bom_v1",
+    "initial_bom_suppliers",
+    "evt_samples",
+    "dvt_samples",
+    "work_instructions",
+    "performance_report",
+    "reliability_report",
+    "software_test_report",
+}
+BINDABLE_OUTCOMES = EXACT_DOMAIN_OUTCOMES | {
+    "mold_t1_samples",
+    "pfmea_fixture_acceptance",
+    "first_production_release",
+}
+SOURCE_IDS = {
+    "domain_bom": "bom_id",
+    "domain_build": "build_id",
+    "domain_tool_trial": "trial_id",
+    "domain_fixture_acceptance": "fixture_acceptance_id",
+    "domain_work_instruction": "preparation_id",
+    "domain_release_package": "release_package_id",
+    "domain_test_run": "projection_id",
+}
 SOURCE_ERRORS = {
     "FORBIDDEN_SCOPE",
     "SOURCE_UNAVAILABLE",
@@ -18,17 +42,69 @@ SOURCE_ERRORS = {
 }
 
 
-def _domain_facts(s: Session, ctx, project, wanted: set[str]) -> dict[str, dict]:
-    """P142 item 5: Zero-Entry Progress — match authoritative domain records directly."""
-    found: dict[str, dict] = {}
+def _current_builds(ctx, project, definition_id, configuration):
+    """Only this project's visible builds on the fixed definition and current configuration."""
+    from pdos_next.domain.builds.configurations.models import (
+        BomRevision,
+        EngineeringConfiguration,
+        ProcessRevision,
+    )
+    from pdos_next.domain.builds.models import Build
 
-    def visibility_ok(col):
-        return (
-            True if getattr(project, "visibility", "category") == "private" else col == "category"
+    q = (
+        select(Build.id)
+        .join(
+            EngineeringConfiguration,
+            EngineeringConfiguration.id == Build.engineering_configuration_id,
         )
+        .join(ProcessRevision, ProcessRevision.id == Build.manufacturing_configuration_id)
+        .join(BomRevision, BomRevision.id == EngineeringConfiguration.bom_id)
+        .where(
+            Build.tenant_id == ctx.tenant_id,
+            Build.product_id == project.product_id,
+            Build.project_id == project.id,
+        )
+    )
+    for model in (EngineeringConfiguration, ProcessRevision, BomRevision):
+        successor = aliased(model)
+        q = q.where(~select(successor.id).where(successor.previous_id == model.id).exists())
+    if project.visibility != "private":
+        q = q.where(Build.visibility == "category")
+    if definition_id:
+        q = q.where(EngineeringConfiguration.definition_id == UUID(definition_id))
+    if configuration:
+        q = q.where(
+            Build.engineering_configuration_id
+            == UUID(configuration["engineering_configuration"]["id"]),
+            Build.manufacturing_configuration_id
+            == UUID(configuration["manufacturing_configuration"]["id"]),
+        )
+    return q.correlate(None)
 
+
+def _domain_facts(
+    s,
+    ctx,
+    project,
+    wanted,
+    *,
+    definition_id=None,
+    configuration=None,
+    stage_key=None,
+    sample_build_id=None,
+    pinned=None,
+):
+    """Find candidate evidence. An explicit pin checks that same record again on every read."""
+    from pdos_next.domain.builds.models import Build
+
+    found = {}
+    builds_in_scope = _current_builds(ctx, project, definition_id, configuration)
     if wanted & {"initial_bom_suppliers", "bom_v1"}:
-        from pdos_next.domain.builds.configurations.models import BomLine, BomRevision
+        from pdos_next.domain.builds.configurations.models import (
+            BomLine,
+            BomRevision,
+            EngineeringConfiguration,
+        )
 
         query = select(BomRevision).where(
             BomRevision.tenant_id == ctx.tenant_id,
@@ -41,19 +117,32 @@ def _domain_facts(s: Session, ctx, project, wanted: set[str]) -> dict[str, dict]
             )
             .exists(),
         )
-        if not visibility_ok(BomRevision.visibility):
+        query = query.where(
+            BomRevision.id.in_(
+                select(EngineeringConfiguration.bom_id)
+                .join(Build, Build.engineering_configuration_id == EngineeringConfiguration.id)
+                .where(Build.id.in_(builds_in_scope))
+            )
+        )
+        if pinned:
+            query = query.where(BomRevision.id == pinned.id)
+        if project.visibility != "private":
             query = query.where(BomRevision.visibility == "category")
         bom = s.scalar(
             query.order_by(BomRevision.revision.desc(), BomRevision.created_at.desc()).limit(1)
         )
         if bom is not None:
-            ref = {"bom_id": str(bom.id), "revision": bom.revision, "source": "domain_bom"}
+            ref = {
+                "bom_id": str(bom.id),
+                "revision": bom.revision,
+                "source": "domain_bom",
+                "name": bom.name,
+            }
             for key in wanted & {"initial_bom_suppliers", "bom_v1"}:
                 found[key] = ref
 
     if wanted & {"evt_samples", "dvt_samples"}:
         from pdos_next.domain.builds.execution.models import BuildLot
-        from pdos_next.domain.builds.models import Build
         from pdos_next.domain.builds.start.models import BuildStart
 
         active_build = or_(
@@ -78,21 +167,31 @@ def _domain_facts(s: Session, ctx, project, wanted: set[str]) -> dict[str, dict]
             Build.tenant_id == ctx.tenant_id,
             Build.product_id == project.product_id,
             Build.project_id == project.id,
+            Build.id.in_(builds_in_scope),
             active_build,
         )
         if getattr(project, "visibility", "category") != "private":
             query = query.where(Build.visibility == "category")
+        if pinned:
+            query = query.where(Build.id == pinned.id)
         builds = list(s.scalars(query.order_by(Build.created_at)))
         for build in builds:
             label = f"{build.name} {build.purpose}".lower()
-            ref = {"build_id": str(build.id), "revision": build.revision, "source": "domain_build"}
+            ref = {
+                "build_id": str(build.id),
+                "revision": build.revision,
+                "source": "domain_build",
+                "name": build.name,
+            }
             if "evt_samples" in wanted and "evt_samples" not in found and build.type == "prototype":
                 found["evt_samples"] = ref
             if (
                 "dvt_samples" in wanted
                 and "dvt_samples" not in found
+                and build.type in {"prototype", "tool_trial"}
                 and (
-                    build.type == "tool_trial"
+                    (pinned is not None and build.type == "prototype")
+                    or build.type == "tool_trial"
                     or build.previous_build_id is not None
                     or "dvt" in label
                 )
@@ -150,6 +249,8 @@ def _domain_facts(s: Session, ctx, project, wanted: set[str]) -> dict[str, dict]
             else {}
         )
         for trial in eligible_trials:
+            if pinned and trial.record_id != pinned.id:
+                continue
             action = latest_actions.get(trial.request_id)
             if action and (action.input_snapshot or {}).get("outcome") == "accept":
                 found["mold_t1_samples"] = {
@@ -175,6 +276,8 @@ def _domain_facts(s: Session, ctx, project, wanted: set[str]) -> dict[str, dict]
         fixtures = list(s.scalars(query))
         accepted_rows = [row for row in fixtures if row.state == "accepted"]
         rejected_rows = [row for row in fixtures if row.state != "accepted"]
+        if pinned:
+            accepted_rows = [r for r in accepted_rows if r.version_id == pinned.id]
         if accepted_rows and not rejected_rows:
             row = accepted_rows[0]
             found["pfmea_fixture_acceptance"] = {
@@ -194,6 +297,8 @@ def _domain_facts(s: Session, ctx, project, wanted: set[str]) -> dict[str, dict]
         )
         if getattr(project, "visibility", "category") != "private":
             query = query.where(PreparationCurrent.visibility == "category")
+        if pinned:
+            query = query.where(PreparationCurrent.version_id == pinned.id)
         wi = s.scalar(query.order_by(PreparationCurrent.revision.desc()).limit(1))
         if wi is not None:
             found["work_instructions"] = {
@@ -215,6 +320,8 @@ def _domain_facts(s: Session, ctx, project, wanted: set[str]) -> dict[str, dict]
         )
         if getattr(project, "visibility", "category") != "private":
             query = query.where(ReleasePackageCurrent.visibility == "category")
+        if pinned:
+            query = query.where(ReleasePackageCurrent.version_id == pinned.id)
         pkgs = list(s.scalars(query.order_by(ReleasePackageCurrent.revision.desc())))
         if pkgs:
             disciplines_by_pkg: dict[tuple[UUID, int], set[str]] = {}
@@ -236,6 +343,26 @@ def _domain_facts(s: Session, ctx, project, wanted: set[str]) -> dict[str, dict]
                 if {"engineering", "manufacturing"} <= disciplines_by_pkg.get(
                     (pkg.version_id, pkg.revision), set()
                 ):
+                    from .service import release_evidence
+
+                    try:
+                        release, _ = release_evidence(
+                            s,
+                            ctx,
+                            project.product_id,
+                            project.id,
+                            {"id": str(pkg.version_id), "revision": pkg.revision},
+                        )
+                    except DomainError as error:
+                        if error.code not in SOURCE_ERRORS:
+                            raise
+                        continue
+                    if not release["current_for_stage"] or not {"engineering", "manufacturing"} <= {
+                        d["discipline"]
+                        for d in release["decisions"]
+                        if d["applicability"] == "current"
+                    }:
+                        continue
                     found["first_production_release"] = {
                         "release_package_id": str(pkg.version_id),
                         "revision": pkg.revision,
@@ -293,6 +420,13 @@ def _domain_facts(s: Session, ctx, project, wanted: set[str]) -> dict[str, dict]
                 "联调",
             ),
         }
+        if sample_build_id:
+            builds_in_scope = builds_in_scope.where(Build.id == sample_build_id)
+        if stage_key == "evt":
+            builds_in_scope = builds_in_scope.where(Build.type == "prototype")
+        elif stage_key in {"dvt", "tool_trial"}:
+            builds_in_scope = builds_in_scope.where(Build.type.in_(("prototype", "tool_trial")))
+        newer = aliased(TestResultProjection)
         projections = list(
             s.scalars(
                 select(TestResultProjection)
@@ -300,7 +434,17 @@ def _domain_facts(s: Session, ctx, project, wanted: set[str]) -> dict[str, dict]
                     TestResultProjection.tenant_id == ctx.tenant_id,
                     TestResultProjection.product_id == project.product_id,
                     TestResultProjection.project_id == project.id,
+                    TestResultProjection.build_id.in_(builds_in_scope),
                     TestResultProjection.result == "pass",
+                    ~select(newer.id)
+                    .where(
+                        newer.tenant_id == TestResultProjection.tenant_id,
+                        newer.request_id == TestResultProjection.request_id,
+                        newer.result != "pass",
+                        newer.created_at >= TestResultProjection.created_at,
+                    )
+                    .exists(),
+                    TestResultProjection.id == pinned.id if pinned else True,
                 )
                 .order_by(TestResultProjection.created_at.desc(), TestResultProjection.id)
                 .limit(100)
@@ -353,14 +497,33 @@ def _domain_facts(s: Session, ctx, project, wanted: set[str]) -> dict[str, dict]
                 "source": "domain_test_run",
             }
             for rkey in sorted(report_keys):
-                if rkey not in found and any(kw in haystack for kw in keyword_rules[rkey]):
+                if rkey not in found and (
+                    pinned or any(kw in haystack for kw in keyword_rules[rkey])
+                ):
                     found[rkey] = ref
             if report_keys <= found.keys():
                 break
-    return found
+    return {
+        key: {**ref, "id": ref[SOURCE_IDS[ref["source"]]]}
+        for key, ref in found.items()
+        if not pinned or ref["revision"] == pinned.revision
+    }
 
 
-def evaluate(s, ctx, project, stage, definition):
+def evidence_scope(stage, definition, bindings, configuration):
+    sample_key = {"evt": "evt_samples", "dvt": "dvt_samples"}.get(stage.get("key"))
+    sample = (bindings.get(sample_key) or {}).get("evidence")
+    return {
+        "definition_id": definition.get("id"),
+        "configuration": configuration,
+        "stage_key": stage.get("key"),
+        "sample_build_id": UUID(sample["id"]) if sample else None,
+    }
+
+
+def evaluate(s, ctx, project, stage, definition, bindings=None, configuration=None):
+    from .schemas import Ref
+
     evidence_plan_id = stage.get("evidence_plan_id")
     plan_id = UUID(evidence_plan_id) if evidence_plan_id else project.current_plan_id
     accepted = {}
@@ -406,7 +569,7 @@ def evaluate(s, ctx, project, stage, definition):
             item["key"] for item in review.get("checks", ()) if item.get("decision") == "accepted"
         }
         for outcome, result_key in mapped:
-            if result_key in checked:
+            if result_key in checked and outcome not in EXACT_DOMAIN_OUTCOMES:
                 accepted[outcome] = {
                     "task_id": str(row.task_id),
                     "revision": row.revision,
@@ -432,15 +595,30 @@ def evaluate(s, ctx, project, stage, definition):
     from pdos_next.domain.projects.npi.models import FrameworkRevision
     from pdos_next.domain.projects.npi.waivers import current as current_waivers
 
-    framework = s.get(FrameworkRevision, project.framework_id)
-    waived = current_waivers(s, project, framework, definition)
+    framework = s.get(FrameworkRevision, project.framework_id) if project.framework_id else None
+    waived = current_waivers(s, project, framework, definition) if framework else {}
     for key, decision in waived.items():
         accepted[key] = {"waiver": decision}
     remaining = {outcome["key"] for outcome in stage["outcomes"]} - set(accepted)
-    domain_matched = (
-        _domain_facts(s, ctx, project, remaining) if isinstance(s, Session) and remaining else {}
+    bindings = bindings or {}
+    pending = remaining - bindings.keys()
+    scope = evidence_scope(stage, definition, bindings, configuration)
+    suggestions = (
+        _domain_facts(s, ctx, project, pending, **scope)
+        if isinstance(s, Session) and pending
+        else {}
     )
-    accepted.update(domain_matched)
+    for key in remaining & bindings.keys():
+        binding = bindings[key]
+        pin = Ref.model_validate(binding["evidence"])
+        if ref := _domain_facts(s, ctx, project, {key}, pinned=pin, **scope).get(key):
+            accepted[key] = {
+                **ref,
+                "actor_id": binding["actor_id"],
+                "receipt_id": binding["receipt_id"],
+            }
+        else:
+            suggestions.update(_domain_facts(s, ctx, project, {key}, **scope))
     return [
         {
             "key": outcome["key"],
@@ -450,12 +628,20 @@ def evaluate(s, ctx, project, stage, definition):
             if outcome["key"] == "specification_freeze" and freeze_error
             else "项目负责人已对本版条件成果具名豁免"
             if outcome["key"] in waived
-            else "已由对应领域业务记录自动核对就绪"
-            if outcome["key"] in domain_matched
+            else "具名绑定的领域记录已核对"
+            if outcome["key"] in bindings and outcome["key"] in accepted
             else "已有当前验收或规格冻结记录"
             if outcome["key"] in accepted
             else "尚缺当前成果依据",
             "ref": accepted.get(outcome["key"]),
+            **(
+                {"bindable": True}
+                if outcome["key"] in BINDABLE_OUTCOMES and outcome["key"] not in accepted
+                else {}
+            ),
+            **(
+                {"suggestion": suggestions[outcome["key"]]} if outcome["key"] in suggestions else {}
+            ),
         }
         for outcome in stage["outcomes"]
     ]

@@ -296,7 +296,7 @@ def _check_origin(origin, failures):
     ):
         reject("Anchor starts only at a genuinely completed, unmerged, unrechecked investigation.")
     if (
-        origin.operation != "quality.capa.actions.complete"
+        origin.operation not in {"quality.capa.actions.complete", "quality.issue.root_cause.decide"}
         or not issue.history
         or issue.history[-1].operation != origin.operation
         or issue.history[-1].actor_kind != "human"
@@ -311,7 +311,7 @@ def _check_origin(origin, failures):
         or set(issue.capa.requirement.required_failure_ids) != {f.identity for f in issue.failures}
     ):
         reject(
-            "Origin must retain the actual named final completion and exact failure requirement."
+            "Origin must retain the named completion or root-cause decision and the fixed failures."
         )
     if {f.failure.identity for f in failures} != {f.identity for f in issue.failures} or len(
         failures

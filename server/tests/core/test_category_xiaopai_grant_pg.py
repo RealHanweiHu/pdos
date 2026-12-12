@@ -73,8 +73,12 @@ def test_the_owners_choice_grants_xiaopai_once_with_its_own_receipt(setup):
     replay = setup.client.post("/v1/categories", headers=setup.headers, json=payload)
     assert replay.status_code == 201 and replay.json()["subject_id"] == category
     receipts, events, grant = counts(setup, category)
-    assert receipts == {"category.create": 1, "category.member.grant": 1}
-    assert events == {"category.created": 1, "category.member_granted": 1}
+    assert receipts == {
+        "category.create": 1,
+        "category.member.grant": 1,
+        "evidence.artifact.register": 1,
+    }
+    assert events == {"category.created": 1, "category.member_granted": 1, "artifact.registered": 1}
     assert grant.can_write is True and grant.expires_at is None
     with Session(setup.admin) as s:
         result = s.scalar(

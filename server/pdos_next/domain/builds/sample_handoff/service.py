@@ -142,7 +142,7 @@ class ReadContext:
                 raise DomainError(*saved[1])
             return deepcopy(saved[1])
         try:
-            value = execution_projection(s, ctx, product_id, build_id)
+            value = execution_projection(s, ctx, product_id, build_id, retained_authority=True)
         except DomainError as error:
             # Reusing a failure cannot grant access; its memo lives only in this GET.
             self.projections[key] = (stamp, (error.reason, error.message, error.status))
@@ -286,12 +286,14 @@ def _start_context(s, ctx, product_id, chain, *, read_context=None, retained_at=
     # The original Start signer's authority determines execution qualification.
     # A quality reader does not have to impersonate a current manufacturing actor.
     if read_context is None:
-        projection = execution_projection(s, ctx, product_id, build.id, retained_at=retained_at)
+        projection = execution_projection(
+            s, ctx, product_id, build.id, retained_at=retained_at, retained_authority=True
+        )
     else:
         projection = read_context.projection(s, ctx, product_id, start, build.id)
     if (
         not projection
-        or projection.get("execution_status") != "executing"
+        or projection.get("execution_status") not in {"executing", "completed"}
         or projection.get("execution_qualification") != "limited_current"
         or projection.get("stop_required") is True
     ):
@@ -1100,6 +1102,7 @@ def _inspect(
             row.authority_snapshot,
             at,
             retained=retained_at is not None,
+            check_applicable_only=True,
         )
         objective["authority"] = (
             proof["assessment"]["facts_revision"] if proof.get("assessment") else None

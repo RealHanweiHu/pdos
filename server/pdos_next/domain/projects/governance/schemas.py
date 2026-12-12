@@ -1,5 +1,5 @@
 from datetime import date
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import Field, model_serializer, model_validator
@@ -84,12 +84,42 @@ class FollowUp(StrictModel):
     due_date: date
 
 
+class OutcomeBindPayload(Payload):
+    stage_id: UUID
+    outcome_key: str = Field(min_length=1, max_length=80)
+    evidence: Ref
+    confirmation_token: str | None = Field(default=None, min_length=20, max_length=128)
+
+
+class RiskCosignPayload(Payload):
+    review: Ref
+    check_keys: tuple[Annotated[str, Field(min_length=1, max_length=200)], ...] = Field(
+        min_length=1, max_length=60
+    )
+    approval_token: str | None = Field(default=None, min_length=20, max_length=128)
+
+    @model_validator(mode="after")
+    def unique_checks(self):
+        if len(set(self.check_keys)) != len(self.check_keys):
+            raise ValueError("同一评审检查项只能选择一次")
+        return self
+
+
 class Condition(StrictModel):
     """P251 第 4 项: one open exit check carried into the next stage."""
 
     check_key: str = Field(min_length=1, max_length=200)
     owner_id: UUID
     due_date: date
+
+    risk_reason: str | None = Field(default=None, min_length=3, max_length=2000)
+
+    @model_serializer(mode="wrap")
+    def omit_unsigned_reason(self, handler):
+        result = handler(self)
+        if self.risk_reason is None:
+            result.pop("risk_reason", None)
+        return result
 
 
 class DecidePayload(Payload):
@@ -129,11 +159,22 @@ class WaivePayload(Payload):
     approval_token: str | None = Field(default=None, min_length=20, max_length=128)
 
 
+class ConditionResolvePayload(Payload):
+    """P277 D954: project owner closes or waives a single carried stage condition by name."""
+
+    condition_key: str = Field(min_length=1, max_length=200)
+    action: Literal["close", "waive"]
+    approval_token: str | None = Field(default=None, min_length=20, max_length=128)
+
+
 OPERATIONS = {
     "work.stage.milestone.bind": (MilestonePayload, "T1", "stage.milestone_bound"),
     "work.stage.adopt": (AdoptPayload, "T1", "stage.adopted"),
     "work.baseline.approve": (BaselinePayload, "T2", "baseline.approved"),
     "work.stage.review.submit": (ReviewPayload, "T1", "stage.review_submitted"),
     "work.stage.decide": (DecidePayload, "T2", "stage.decided"),
+    "work.outcome.bind": (OutcomeBindPayload, "T1", "stage.outcome_bound"),
+    "work.stage.risk.cosign": (RiskCosignPayload, "T2", "stage.risk_cosigned"),
+    "work.stage.condition.resolve": (ConditionResolvePayload, "T2", "stage.condition_resolved"),
     "work.outcome.waive": (WaivePayload, "T2", "project.outcome_waived"),
 }

@@ -4,6 +4,7 @@
  * Health, slip and exit conditions are never recomputed here.
  */
 import type { ReviewMetric } from "./project-governance";
+import { readStaleWhileRevalidate } from "./browser-api";
 
 export type CockpitApi = <T>(path: string, body?: unknown) => Promise<T>;
 export type Person = { id: string; name: string | null };
@@ -148,7 +149,17 @@ export async function readProjectOverview(api: CockpitApi, scope: { categoryId: 
   return parseOverview(await api<unknown>(`v1/categories/${scope.categoryId}/products/${scope.productId}/projects/${scope.projectId}/overview`), scope.projectId);
 }
 
-export async function readProjectCockpit(api: CockpitApi): Promise<ProjectCockpit> {
+export async function readProjectCockpit(
+  api: CockpitApi,
+  options?: { onStale?: (stale: ProjectCockpit) => void },
+): Promise<ProjectCockpit> {
+  if (options?.onStale && typeof readStaleWhileRevalidate === "function") {
+    const raw = await readStaleWhileRevalidate<unknown>(api, "v1/personal/project-cockpit", (value, meta) => {
+      if (!meta.stale) return;
+      try { options.onStale!(parseCockpit(value)); } catch { /* Ignore malformed stale snapshot. */ }
+    });
+    return parseCockpit(raw);
+  }
   return parseCockpit(await api<unknown>("v1/personal/project-cockpit"));
 }
 

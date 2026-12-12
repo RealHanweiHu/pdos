@@ -149,6 +149,10 @@ def configure_local_synthetic(
 
 
 def _configure(engine, key, version, tenant_id, product_id, project_id, nature, verifier):
+    from .human import ISSUER
+
+    if key == ISSUER:
+        raise ValueError("Reserved native test resource issuer")
     if (
         not all(isinstance(v, str) and v.strip() and len(v) <= 100 for v in (key, version))
         or not isinstance(tenant_id, UUID)
@@ -179,6 +183,14 @@ def disable_issuer(engine, key):
 
 
 def _issuer(s, ctx, product_id, project_id, value):
+    from .human import ISSUER, issuer
+
+    if (
+        isinstance(value, IssuerContext)
+        and value.key == ISSUER
+        and value == issuer(ctx.tenant_id, product_id, project_id)
+    ):
+        return value
     registry = getattr(s.get_bind(), "_pdos_test_resource_issuers", {})
     if (
         not isinstance(value, IssuerContext)
@@ -190,6 +202,22 @@ def _issuer(s, ctx, product_id, project_id, value):
     ):
         raise DomainError("TRUSTED_ISSUER_REQUIRED", "缺少当前精确范围的可信测试事实端口。", 403)
     return value
+
+
+def fact_issuer(s, fact):
+    from .human import ISSUER, issuer
+
+    if fact.issuer_key == ISSUER:
+        return issuer(fact.tenant_id, fact.product_id, fact.project_id)
+    return getattr(s.get_bind(), "_pdos_test_resource_issuers", {}).get(fact.issuer_key)
+
+
+def issuer_epoch(s, key):
+    from .human import ISSUER
+
+    if key == ISSUER:
+        return 1
+    return getattr(s.get_bind(), "_pdos_test_resource_issuer_epochs", {}).get(key)
 
 
 def _at(value):
@@ -1096,7 +1124,7 @@ def _scoped_fingerprint_material(s, ctx, pid, binding, fact, issuer, material):
         or issuer.version != fact.issuer_version
         or issuer.nature != fact.nature
         or issuer.epoch != fact.issuer_epoch
-        or getattr(s.get_bind(), "_pdos_test_resource_issuer_epochs", {}).get(fact.issuer_key)
+        or issuer_epoch(s, fact.issuer_key)
         != fact.issuer_epoch
     ):
         raise DomainError("TRUSTED_ISSUER_REQUIRED", "v2缺少当前精确固定资源依赖。", 503)
@@ -1180,6 +1208,22 @@ def _validate_fingerprint_v2_json(material):
     )
     validation_copy = dict(material) if read_only else deepcopy(material)
     validation_copy["issuer"] = [issuer["key"], issuer["version"], issuer["epoch"], True]
+    refs = validation_copy.get("authority", {}).get("fact_refs", ())
+    if any(isinstance(ref, dict) and "source_kind" in ref for ref in refs):
+        normalized = []
+        for ref in refs:
+            if "source_kind" in ref:
+                if (
+                    ref["source_kind"],
+                    ref.get("issuer_key"),
+                    ref.get("issuer_version"),
+                    ref.get("nature"),
+                    ref.get("issuer_epoch"),
+                ) != ("category_grant", "category_grant", "1", "real", 1):
+                    raise TypeError("Invalid category grant reference")
+                ref = {key: value for key, value in ref.items() if key != "source_kind"}
+            normalized.append(ref)
+        validation_copy["authority"] = {**validation_copy["authority"], "fact_refs": normalized}
     try:
         validate_material(validation_copy)
     except DomainError as exc:
@@ -1315,7 +1359,7 @@ def _load(
                 detail="Imported original/source or issuer access epoch changed",
             )
         )
-    issuer = getattr(s.get_bind(), "_pdos_test_resource_issuers", {}).get(fact.issuer_key)
+    issuer = fact_issuer(s, fact)
     if (
         issuer is None
         or issuer.version != fact.issuer_version

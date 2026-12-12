@@ -32,6 +32,9 @@ class ReviewFields(DTO):
 
 
 class CandidatePayload(ReviewFields):
+    project_close_receipt_id: UUID | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     candidate: VersionRef | None = None
     project_id: UUID | None = None
     visibility: Literal["private", "category"] = "private"
@@ -94,7 +97,7 @@ class Applicability(DTO):
 
 
 class RulePublishPayload(ReviewFields):
-    project_id: UUID
+    project_id: UUID | None = None
     candidate: VersionRef
     rule: VersionRef | None = None
     title: str = Field(min_length=1, max_length=200)

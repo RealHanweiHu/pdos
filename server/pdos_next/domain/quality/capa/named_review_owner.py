@@ -68,20 +68,28 @@ class ActualReviewApplicability:
 
 
 def _checked_refs(s, ctx, pid, value):
-    value = _wire(value)
-    if isinstance(value, dict):
-        if {"id", "revision", "kind", "position"} <= value.keys():
-            return (a.SourceRef.model_validate(value),)
-        if {"artifact_id", "expected_revision", "line", "quote"} <= value.keys():
-            # Quote can be only part of the actual whole line. Never hash the
-            # client quote and pretend it is the complete line's locator.
-            return evidence.refs_from_exact(
-                s, ctx, pid, (DefinitionReference.model_validate(value),)
-            )
-        return tuple(ref for child in value.values() for ref in _checked_refs(s, ctx, pid, child))
-    if isinstance(value, list):
-        return tuple(ref for child in value for ref in _checked_refs(s, ctx, pid, child))
-    return ()
+    exact_refs = {}
+
+    def visit(node):
+        if isinstance(node, dict):
+            if {"id", "revision", "kind", "position"} <= node.keys():
+                yield a.SourceRef.model_validate(node)
+            elif {"artifact_id", "expected_revision", "line", "quote"} <= node.keys():
+                # Multiple action receipts can embed the same original. Resolve
+                # each distinct quote against the actual whole line in this read.
+                key = (node["artifact_id"], node["expected_revision"], node["line"], node["quote"])
+                if key not in exact_refs:
+                    exact = DefinitionReference.model_validate(node)
+                    (exact_refs[key],) = evidence.refs_from_exact(s, ctx, pid, (exact,))
+                yield exact_refs[key]
+            else:
+                for child in node.values():
+                    yield from visit(child)
+        elif isinstance(node, list):
+            for child in node:
+                yield from visit(child)
+
+    return tuple(visit(_wire(value)))
 
 
 def _coverage(payload, candidate, saved):
@@ -516,6 +524,9 @@ class ActualNamedReviewOwner:
                     *(ref for v in observations for ref in v.fact.sources),
                     *(a.SourceRef.model_validate(v) for v in policy_value["sources"]),
                     *(applicability.sources if applicability else ()),
+                    # The signed review embeds the full action-owner material,
+                    # including the original completion and implementation receipts.
+                    *_checked_refs(s, ctx, pid, reviewed_actions),
                 )
             )
             reads = a.canonical_reads(

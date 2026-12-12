@@ -85,6 +85,28 @@ def command_digest(command: Command) -> str:
     )
 
 
+_MINTED_TOKENS = ("confirmation_token", "approval_token")
+
+
+def payload_matches_command(command, payload, parse=None) -> bool:
+    """The executed ``payload`` is the command's own payload (W22 D948).
+
+    P241's one-step direct human save mints the confirmation or approval token in the same
+    transaction and puts it into ``payload`` only, so the command as received carries none.
+    A token is ignored only when the received command has none; a received token must still
+    equal the executed one, and every other field must match exactly. ``parse`` is the
+    owner's own payload parser (default: the payload's model class).
+    """
+    parse = parse or type(payload).model_validate
+    received = parse(command.payload).model_dump(mode="json")
+    executed = parse(payload).model_dump(mode="json")
+    for token in _MINTED_TOKENS:
+        if received.get(token) is None:
+            received.pop(token, None)
+            executed.pop(token, None)
+    return received == executed
+
+
 EVENTS = {
     "work.framework.draft": "framework.drafted",
     "work.framework.publish": "framework.publication_decided",
@@ -95,6 +117,15 @@ EVENTS = {
     "work.baseline.approve": "baseline.approved",
     "work.stage.review.submit": "stage.review_submitted",
     "work.stage.decide": "stage.decided",
+    "project.close": "project.closed",
+    "project.owner.transfer": "project.owner_transferred",
+    "project.sustaining.open": "project.sustaining_opened",
+    "quality.issue.from_feedback": "issue.created",
+    "professional.grant.record": "professional.grant_recorded",
+    "professional.grant.revoke": "professional.grant_revoked",
+    "work.outcome.bind": "stage.outcome_bound",
+    "work.stage.risk.cosign": "stage.risk_cosigned",
+    "work.stage.condition.resolve": "stage.condition_resolved",
     "work.outcome.waive": "project.outcome_waived",
     "field.feedback.create": "field.feedback_created",
     "field.feedback.locate": "field.feedback_located",
@@ -110,6 +141,7 @@ EVENTS = {
     "ai.automation.pause": "ai.automation_paused",
     "platform.link.create": "platform.linked",
     "research.snapshot.register": "research.snapshot_registered",
+    "category.policy_defaults.update": "category.policy_defaults_updated",
     "category.knowledge.add": "category.knowledge_added",
     "category.knowledge.withdraw": "category.knowledge_withdrawn",
     "category.knowledge.promote": "category.knowledge_promoted",
@@ -153,6 +185,7 @@ EVENTS = {
     "product.definition.publish": "definition.published",
     "engineering.interface.update": "interface.updated",
     "npi.tooltrial.create": "tooltrial.created",
+    "certificate.record": "certificate.recorded",
     "customer.acceptance.record": "customer.acceptance_recorded",
     "supply.alternate.approve": "alternate.approved",
     "evidence.source.withdraw": "source.withdrawn",
@@ -193,6 +226,9 @@ EVENTS = {
     "npi.pilot.create": "pilot.created",
     "npi.pilot.result.record": "pilot.results_recorded",
     "build.create": "build.created",
+    "build.end": "build.ended",
+    "build.deviation.accept": "build.deviation_accepted",
+    "test.run.void": "test.run_voided",
     "build.readiness.compute": "readiness.computed",
     "build.engineering.authorize": "build.engineering_authorization_decided",
     "build.manufacturing.authorize": "build.manufacturing_authorization_decided",
@@ -220,10 +256,16 @@ EVENTS = {
     "test.result.compute": "test.result_computed",
     "test.run.review": "test.run_reviewed",
     "test.disposition.decide": "test.disposition_decided",
+    "quality.capa.rule.confirm": "quality.capa.rule_confirmed",
+    "test.resources.confirm": "test.resources_confirmed",
     "test.resources.import": "test.resources_imported",
     "professional.authority.import": "professional.authority_imported",
     "quality.issue.create": "issue.created",
     "quality.issue.merge": "issues.merged",
+    "quality.issue.recheck": "issue.recheck_recorded",
+    "quality.capa.action.reassign": "capa.action_reassigned",
+    "quality.issue.close_no_action": "issue.closed_no_action",
+    "release.lifecycle.record": "release.lifecycle_recorded",
     "quality.issue.triage": "issue.triaged",
     "quality.issue.containment.record": "issue.contained",
     "quality.capa.draft": "capa.drafted",
@@ -232,6 +274,12 @@ EVENTS = {
     "quality.capa.followup.link": "capa.followup_linked",
     "quality.capa.verification.candidate.record": "CapaVerificationCandidateRecorded",
     "quality.capa.verification.rule.import": "CapaVerificationRulePublished",
+    "change.request.withdraw": "change.request_withdrawn",
+    "change.order.void": "change.order_voided",
+    "change.order.reassess": "change.impact_reopened",
+    "change.verification.retry": "change.verification_reopened",
+    "change.order.renew": "change.order_renewal_requested",
+    "change.order.rescope": "change.order_rescoped",
     "change.order.prepare": "change.order_prepared",
     "change.order.approve": "change.approved",
     "change.implementation.record": "change.implementation_recorded",
@@ -811,7 +859,12 @@ def material_digest(ctx, command, payload, module):
 
 
 MINIMAL_CURRENT_OPERATIONS = frozenset(
-    {"quality.issue.triage", "quality.issue.containment.record", "test.run.start"}
+    {
+        "quality.issue.recheck",
+        "quality.issue.triage",
+        "quality.issue.containment.record",
+        "test.run.start",
+    }
 )
 
 
@@ -1335,6 +1388,20 @@ def execute(s, ctx: Context, command: Command, *, synthetic_mode=False):
         else:
             subject, subject_type, visibility = module.apply(s, ctx, command, product, payload)
         if material_confirmation is not None and command.operation in {
+            "build.end",
+            "build.deviation.accept",
+            "test.run.void",
+            "quality.capa.action.reassign",
+            "quality.issue.close_no_action",
+            "release.lifecycle.record",
+            "project.close",
+            "project.owner.transfer",
+            "project.sustaining.open",
+            "quality.issue.from_feedback",
+            "certificate.record",
+            "category.policy_defaults.update",
+            "professional.grant.record",
+            "professional.grant.revoke",
             "model.configuration.save",
             "proposal.create",
             "proposal.item.patch",

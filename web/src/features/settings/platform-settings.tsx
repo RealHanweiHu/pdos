@@ -34,11 +34,12 @@ const AccountManagement = dynamic(() => import("./accounts").then(m => m.Account
 const WorkCalendarSettings = dynamic(() => import("./work-calendar").then(m => m.WorkCalendarSettings), { loading: sectionLoading });
 const RoleCatalogSettings = dynamic(() => import("./role-catalog").then(m => m.RoleCatalogSettings), { loading: sectionLoading });
 const NpiFrameworkSettings = dynamic(() => import("./npi-frameworks").then(m => m.NpiFrameworkSettings), { loading: sectionLoading });
+const ProfessionalGrantsSettings = dynamic(() => import("./professional-grants").then(m => m.ProfessionalGrantsSettings), { loading: sectionLoading });
 
 // Only these views are actually scoped per category; tenant-wide tabs (skills, budgets,
 // embedding, memory, integrations) reuse the active category transport silently without
 // confusing admins with an unrelated category dropdown.
-const categoryScopedTabs = new Set(["members", "frameworks"]);
+const categoryScopedTabs = new Set(["members", "professional-grants", "frameworks"]);
 function Retained({ active, children }: { active: boolean; children: ReactNode }) {
   const [visited, setVisited] = useState(active);
   if (active && !visited) setVisited(true);
@@ -95,6 +96,7 @@ function ScopedSettings({ categoryId, principalId, tab, onOpenRun, modelView, ad
   const integrationTabs = [["connections", "外部连接"], ["agreements", "服务商协议"]];
   return <>
     <Retained active={tab === "members"}><Members categoryId={categoryId} administrator={administrator}/></Retained>
+    <Retained active={tab === "professional-grants"}><ProfessionalGrantsSettings api={api} categoryId={categoryId} principalId={principalId} administrator={administrator}/></Retained>
     <Retained active={tab === "frameworks"}><NpiFrameworkSettings api={api} categoryId={categoryId} principalId={principalId}/></Retained>
     <Retained active={tab === "pai"}>
       <Retained active={tab === "pai" && modelView === "embedding"}><ConnectedEmbeddingSettings api={api} categoryId={categoryId} principalId={principalId}/></Retained>

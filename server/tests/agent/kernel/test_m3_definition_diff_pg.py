@@ -373,7 +373,11 @@ def test_g0_and_old_published_baseline_keep_fixed_dto_and_digest(work, baseline_
         parent = session.get(DefinitionRevision, parent_id)
         before = definition_view(session, work.ctx, parent)
         before_digest = publication_digest(before)
-    child_id = accepted(work, inherit(work, parent_id))
+    # Existing pre-D957 drafts remain comparable after their original parent froze.
+    if baseline_kind == "published":
+        child_id = synthetic_parent(work, revision=2, parent_id=parent_id, status="draft").id
+    else:
+        child_id = accepted(work, inherit(work, parent_id))
     values(work, child_id, added=0)
     arguments = {
         "baseline": fixed(work, parent_id, 1),

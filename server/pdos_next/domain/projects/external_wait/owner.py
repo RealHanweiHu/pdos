@@ -1,6 +1,6 @@
 """Scoped immutable waiting records and current source proof in the caller's UOW."""
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 
 from pdos_next.core.service import digest
 from pdos_next.domain.change.implementation_owner import common_group
@@ -11,6 +11,14 @@ from . import calendar_owner
 from .models import EVENT, OPERATION, ExternalWaitCurrent, ExternalWaitVersion
 from .rules import require
 from .schemas import Snapshot
+
+
+def lock_identity(s, tenant_id, wait_id):
+    """Keep a wait reference and withdrawal ordered until the caller commits."""
+    s.execute(
+        text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+        {"key": f"external-wait:{tenant_id}:{wait_id}"},
+    )
 
 
 def retained(s, ctx, pid, row):

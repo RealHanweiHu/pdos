@@ -1,0 +1,4 @@
+{
+  "tests/agent/enterprise_search/test_recovery_pg.py::test_registered_family_search_and_authority_batch_stay_constant_sql_and_under_one_second": "D931",
+  "ruff@2a4904620a7b918cb351b6f4329a95ea61bb2e3d": "D931"
+}

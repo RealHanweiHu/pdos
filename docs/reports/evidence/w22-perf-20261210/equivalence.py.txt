@@ -1,0 +1,39 @@
+"""Compare complete serialized results, keeping time inputs identical in both processes."""
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import runpy
+from datetime import UTC, datetime
+from pathlib import Path
+
+parser = argparse.ArgumentParser()
+parser.add_argument("size", choices=["K62", "S", "2S"])
+parser.add_argument("reads", nargs="+")
+parser.add_argument("--series", choices=["d940", "d941", "d945"], help="Keep follow-up measurements separate")
+args = parser.parse_args()
+label = "-".join(filter(None, [args.series, args.size]))
+root = Path.cwd()
+here = Path(__file__).resolve().parent
+scratch = runpy.run_path(str(Path(__file__).with_name("workdir.py.txt")))["scratch"]
+clock = datetime.now(UTC).isoformat()
+paths = {}
+for arm, code in (("reference", scratch/"reference"),
+                  ("candidate", Path(os.environ.get("W22_CANDIDATE_CODE", root)))):
+    paths[arm] = scratch / "response-bytes" / label / arm
+    subprocess.run([sys.executable, str(here/"scale-reads.py.txt"), "--only", *args.reads,
+                    "--repeat", "1", "--label", "bytes-"+label+"-"+arm,
+                    "--pinned-clock", clock, "--capture-to", str(paths[arm])],
+                   env=dict(os.environ, W22_BENCH_CODE=str(code), PDOS_SLOW_REQUEST_MS="90000"),
+                   check=True)
+checks = {}
+for name in args.reads:
+    arms = {arm: (path/(name+".bin")).read_bytes() for arm, path in paths.items()}
+    checks[name] = {"equal": arms["candidate"] == arms["reference"],
+                    "bytes": len(arms["reference"]),
+                    "sha256": {k: hashlib.sha256(v).hexdigest() for k, v in arms.items()}}
+(here/("equivalence-"+label+".json")).write_text(
+    json.dumps({"clock": clock, "reads": checks}, indent=2)+"\n")
+assert all(r["equal"] for r in checks.values()), checks

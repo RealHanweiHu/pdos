@@ -295,9 +295,12 @@ def order_context(s, ctx, pid, change_id):
     field_options = field.options(s, ctx, pid, request)
     missing, policy = [], None
     try:
-        actual = controlled.policy_callback(
+        from pdos_next.domain.change.regulated_scope import routed_policy
+
+        current_policy = controlled.policy_callback(
             s, ctx, pid, scope=request.scope, purpose=purpose, request=request
-        ).model_dump(mode="json")
+        )
+        actual = routed_policy(s, pid, request, current_policy).model_dump(mode="json")
         policy = {
             "current": True,
             **{

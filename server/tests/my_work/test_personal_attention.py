@@ -283,10 +283,13 @@ def test_due_prompts_target_fact_holders_deterministically_without_llm():
         for q in due_prompts.queries(ctx, "decide")
     ]
     # P253 step 3: the personal commitment prompt is retired (dates reach people as my_task_due).
-    assert len(compiled) == 1
+    assert len(compiled) == 2
     # 1) Task progress prompt targets assignee_id on accepted / in_progress tasks past 1 workday.
     assert "task_progress_prompt:" in compiled[0]
     assert "assignee_id" in compiled[0] and str(ctx.requester_id) in compiled[0]
     assert "work_weekday_add" in compiled[0] and "'due_prompt', true" in compiled[0].lower()
     assert "my_commitment_due" not in compiled[0]
+    # 2) D964: a certificate nearing or past expiry reminds its own holder, without an LLM.
+    assert "product_certificate_versions" in compiled[1]
+    assert f"owner_id = '{ctx.requester_id}'" in compiled[1]
 

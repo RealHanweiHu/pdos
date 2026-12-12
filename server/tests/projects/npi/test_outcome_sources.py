@@ -73,7 +73,7 @@ def test_merged_outcome_alias_uses_the_actual_review_key(monkeypatch, decision):
     assert bool(result[0]["ref"]) is (decision == "accepted")
 
 
-def test_p171_domain_test_run_auto_satisfies_matching_npi_test_reports(monkeypatch):
+def test_test_run_keywords_suggest_evidence_for_matching_npi_reports(monkeypatch):
     from pdos_next.domain.projects.governance import npi_outcomes
     from pdos_next.domain.verification.results import service as results_service
 
@@ -127,5 +127,5 @@ def test_p171_domain_test_run_auto_satisfies_matching_npi_test_reports(monkeypat
     assert matched["performance_report"]["source"] == "domain_test_run"
     assert matched["performance_report"]["projection_id"] == str(proj_perf.id)
     assert matched["software_test_report"]["projection_id"] == str(proj_fw.id)
-    # Unreviewed (final=False) reliability run must NOT auto-satisfy gate outcome
+    # Only finalized results appear among the unconfirmed suggestions.
     assert "reliability_report" not in matched

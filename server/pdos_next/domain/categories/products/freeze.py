@@ -9,15 +9,18 @@ from sqlalchemy import select, text
 from pdos_next.domain.categories.preproject.access import human
 from pdos_next.domain.categories.preproject.baseline import publication_digest, validate_sources
 from pdos_next.domain.categories.preproject.proposal_views import maturity
+from pdos_next.domain.change.definition_revision import publication_change
 from pdos_next.domain.projects.npi.models import FrameworkRevision
-from pdos_next.domain.projects.npi.planning import assignments, current_definition
+from pdos_next.domain.projects.npi.planning import assignments
 from pdos_next.domain.projects.npi.rules import Framework
 from pdos_next.domain.projects.service import _project
 from pdos_next.domain.projects.work.rules import require
 from pdos_next.errors import DomainError
 
+from .definitions import definition_view
 from .freeze_models import DefinitionSignoff
 from .freeze_schemas import PublishPayload, ReviewPayload  # noqa: F401
+from .models import DefinitionRevision
 
 logger = logging.getLogger(__name__)
 
@@ -30,13 +33,30 @@ def semantic(payload):
     return payload.model_dump(mode="json", exclude={"confirmation_token", "approval_token"})
 
 
+def latest_definition(s, ctx, product_id, variant_id):
+    row = s.scalar(
+        select(DefinitionRevision)
+        .where(
+            DefinitionRevision.tenant_id == ctx.tenant_id,
+            DefinitionRevision.category_id == ctx.category_id,
+            DefinitionRevision.product_id == product_id,
+            DefinitionRevision.variant_id == variant_id,
+        )
+        .order_by(DefinitionRevision.revision.desc())
+        .limit(1)
+    )
+    if row is None:
+        raise DomainError("SOURCE_UNAVAILABLE", "当前型号定义不可读。", 403)
+    return row, definition_view(s, ctx, row)
+
+
 def material(s, ctx, product_id, project_id, *, lock=False):
     if lock:
         from pdos_next.domain.projects.work.owner import project as lock_project
 
         lock_project(s, ctx, product_id, project_id, lock=True)
     project, link, _ = _project(s, ctx, product_id, project_id)
-    row, view = current_definition(s, ctx, product_id, link.variant_id)
+    row, view = latest_definition(s, ctx, product_id, link.variant_id)
     validate_sources(s, ctx, view)
     framework = s.get(FrameworkRevision, project.framework_id) if project.framework_id else None
     require(framework is not None, "项目须先固定适用框架。", "SOURCE_UNAVAILABLE")
@@ -70,31 +90,46 @@ def material(s, ctx, product_id, project_id, *, lock=False):
             ]
         }
     )["freeze_blockers"]
+    change = publication_change(s, row, link)
     people = assignments(s, ctx, project)
     from pdos_next.domain.projects.team.roles import names
 
     role_names = names(s, ctx.tenant_id)
     authors = {str(row.owner_id), *(item.get("writer_id") for item in view["specs"])}
+    requester = str(ctx.requester_id)
+    is_author = requester in authors
     allowed = [
         key
         for key in roles or ()
-        if str(ctx.requester_id) in people.get(key, ()) and str(ctx.requester_id) not in authors
+        if requester in people.get(key, ()) and (not is_author or people[key] == [requester])
     ]
-    checks = [
-        {
-            "role_key": role,
-            "role_name": role_names.get(role, role),
-            "state": latest[role].body["declaration"]["decision"] if role in latest else "pending",
-            "review": review_view(latest[role]) if role in latest else None,
-            "candidates": people.get(role, ()),
-        }
-        for role in roles or ()
-    ]
+    checks = []
+    for role in roles or ():
+        candidates = people.get(role, [])
+        review = review_view(latest[role]) if role in latest else None
+        current = review and (
+            row.status == "published"
+            or not review["self_reviewed"]
+            or candidates == [review["actor_id"]]
+        )
+        checks.append(
+            {
+                "role_key": role,
+                "role_name": role_names.get(role, role),
+                "state": review["declaration"]["decision"] if current else "pending",
+                "review": review,
+                "candidates": candidates,
+            }
+        )
     return (
         project,
         row,
         {
             "definition": {"id": str(row.id), "revision": row.revision, "title": row.title},
+            "linked_definition": {
+                "id": str(link.definition_id),
+                "revision": link.definition_revision,
+            },
             "definition_digest": digest,
             "framework": {"id": str(framework.id), "revision": framework.revision},
             "review_revision": reviews[-1].revision if reviews else 0,
@@ -105,11 +140,14 @@ def material(s, ctx, product_id, project_id, *, lock=False):
             else "draft",
             "review_policy_configured": roles is not None,
             "checks": checks,
+            **({"change_control": change} if change else {}),
             "blockers": blockers,
+            "self_review_roles": allowed if is_author and row.status != "published" else [],
             "can_review_roles": allowed if row.status != "published" else [],
             "can_publish": ctx.requester_id == project.owner_id
             and row.status != "published"
             and roles is not None
+            and (change is None or change["order_id"] is not None)
             and not blockers
             and all(item["state"] in {"accepted", "not_applicable"} for item in checks),
             "receipt_id": str(row.publication_receipt_id) if row.publication_receipt_id else None,
@@ -149,6 +187,7 @@ def review_view(row):
         "id": str(row.id),
         "revision": row.revision,
         "actor_id": str(row.actor_id),
+        "self_reviewed": row.body.get("self_reviewed", False),
         "receipt_id": str(row.receipt_id),
         **{
             key: row.body[key]
@@ -183,7 +222,7 @@ def validate(s, ctx, command, product, payload):
     if command.operation == REVIEW:
         require(
             payload.role_key in value["can_review_roles"],
-            "协审须由项目内对应专业人员本人办理，作者不得自审。",
+            "协审须由本专业成员办理。作者仅在本人是该专业唯一合资格成员时可以自审。",
             "FORBIDDEN_SCOPE",
             403,
         )
@@ -194,6 +233,10 @@ def validate(s, ctx, command, product, payload):
             "FORBIDDEN_SCOPE",
             403,
         )
+        if value.get("change_control") and not value["change_control"]["order_id"]:
+            raise DomainError(
+                "MISSING_REQUIRED_EVIDENCE", "再次冻结须先批准涵盖此冻结规格的变更单。", 422
+            )
         require(
             value["can_publish"],
             "尚缺当前版专业核对或规格完整性依据。",
@@ -210,11 +253,23 @@ def confirmation_subject(s, ctx, command, product, payload):
 
 def preview_view(s, ctx, command, product, payload):
     value = validate(s, ctx, command, product, payload)
-    return {"operation": command.operation, "declaration": semantic(payload), **value.review}
+    return _snapshot(command, payload, value)
+
+
+def _snapshot(command, payload, value):
+    review = {"operation": command.operation, "declaration": semantic(payload), **value.review}
+    if command.operation == REVIEW:
+        review["self_reviewed"] = payload.role_key in value.review["self_review_roles"]
+    else:
+        review["project_definition_link"] = {
+            "previous": value.review["linked_definition"],
+            "current": {"id": str(value.definition.id), "revision": value.definition.revision},
+        }
+    return review
 
 
 def apply_validated(s, ctx, command, product, payload, value):
-    review = preview_view(s, ctx, command, product, payload)
+    review = _snapshot(command, payload, value)
     publication = command.operation == PUBLISH
     row = DefinitionSignoff(
         id=value.definition.id if publication else uuid4(),
@@ -240,6 +295,23 @@ def apply_validated(s, ctx, command, product, payload, value):
         "definition_digest": value.review["definition_digest"],
         "project_id": str(value.project.id),
     }
+    if publication:
+        row.action_result["project_definition_link"] = review["project_definition_link"]
+        if "change_control" in review:
+            row.action_result["change_control"] = review["change_control"]
+    elif review["self_reviewed"]:
+        from pdos_next.domain.my_work.notifications import service as notifications
+
+        notifications.emit(
+            s,
+            ctx,
+            value.project.owner_id,
+            "decide",
+            "definition.self_reviewed",
+            project_id=value.project.id,
+            kind="project",
+            subject_id=value.project.id,
+        )
     s.add(row)
     return (
         row,

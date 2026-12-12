@@ -14,12 +14,13 @@ from uuid import UUID
 
 from sqlalchemy import String, all_, cast, event, func, literal, or_, select, text
 from sqlalchemy.dialects.postgresql import ARRAY
-from sqlalchemy.orm import defer
+from sqlalchemy.orm import defer, load_only
 
-from pdos_next.agent.session.models import AgentEvent, AgentRun
+from pdos_next.core.agent_records import AgentEvent, AgentRun
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Artifact, Category, Receipt, RequestKey
 from pdos_next.core.request_proof import request_proof
+from pdos_next.core.run_waits import current_wait_answered, wait_events
 from pdos_next.domain.categories.preproject.models import PreparedCandidate, Proposal
 from pdos_next.domain.my_work.views import _heads, _personal
 from pdos_next.errors import DomainError
@@ -69,7 +70,7 @@ def _open(engine, ctx, category_id=None):
 # each. Loading whole rows cost ~0.2 s per category to decompress and parse them (EXPLAIN
 # 27 ms, the same statement 260 ms on the preview). The cards never read the result
 # (raiseload: a later use fails loudly). Only a run waiting for my answer reads its version
-# record (the source check in _questions), so that one loads it on use.
+# record for its source check. _question_page loads those versions together.
 _RUN_CARD = (defer(AgentRun.versions), defer(AgentRun.result, raiseload=True))
 
 
@@ -134,14 +135,49 @@ def _visible(session, ctx, run):
     return subject
 
 
-def _questions(session, run):
-    if run.state != "waiting_input" or run.error_code in REVIEW_CODES:
-        return None, None
-    from pdos_next.agent.enterprise_search.assistant_answer import checked_sources
-    from pdos_next.agent.session.run_store import pending_question
+def _question_page(session, ctx, runs):
+    """Runs already limited to RUN_LIMIT in one personal or category RR snapshot."""
+    from pdos_next.agent.enterprise_search.assistant_answer import hidden_runs
 
-    checked_sources(session, run)
-    event = pending_question(session, run)
+    waiting = [run for run in runs if run.state == "waiting_input"]
+    if not waiting:
+        return {}, set(), set()
+    checked = [run for run in waiting if run.error_code not in REVIEW_CODES]
+    hidden = set()
+    if checked:
+        # Populate only the deferred source-proof versions on the selected identity-map rows.
+        session.scalars(
+            select(AgentRun)
+            .options(load_only(AgentRun.id, AgentRun.versions))
+            .where(
+                AgentRun.tenant_id == ctx.tenant_id,
+                AgentRun.id.in_([run.id for run in checked]),
+            )
+        ).all()
+        try:
+            hidden = hidden_runs(session, checked)
+        except DomainError:
+            # An exceptional proof must not suppress unrelated runs on this page.
+            for run in checked:
+                try:
+                    hidden.update(hidden_runs(session, [run]))
+                except DomainError:
+                    hidden.add(run.id)
+    ids = [run.id for run in waiting if run.id not in hidden]
+    # As before batching: a run stopped for review (REVIEW_CODES) shows a review card, never
+    # questions, even if its current turn is a needs_input event.
+    review = {run.id for run in waiting if run.error_code in REVIEW_CODES}
+    events, answered = {}, set()
+    if ids:
+        for event, input_id in wait_events(session, ctx.tenant_id, ids):
+            if input_id is not None:
+                answered.add(event.run_id)
+            elif event.body["type"] == "needs_input" and event.run_id not in review:
+                events[event.run_id] = event
+    return events, answered, hidden
+
+
+def _questions(event):
     raw = event.body.get("questions") if event else None
     if not isinstance(raw, list):
         return None, None
@@ -317,7 +353,7 @@ def _preload_projection(session, ctx, runs, by_run):
     return {"candidates": candidates, "keys": keys, "receipts": receipts}
 
 
-def _group(session, ctx, run, category, events=None, *, preloaded=None):
+def _group(session, ctx, run, category, question, answered, events=None, *, preloaded=None):
     from pdos_next.agent.domain_bindings.domain_candidates import project_rows
 
     subject = _visible(session, ctx, run)
@@ -334,8 +370,9 @@ def _group(session, ctx, run, category, events=None, *, preloaded=None):
             )
             if item.get("state") == "pending"
         ]
-    questions, question_sequence = _questions(session, run)
-    if not candidates and not questions and run.state != "waiting_input":
+    questions, question_sequence = _questions(question)
+    waiting = run.state == "waiting_input" and not answered
+    if not candidates and not waiting:
         return None
     return {
         "run_id": str(run.id),
@@ -352,7 +389,7 @@ def _group(session, ctx, run, category, events=None, *, preloaded=None):
         "project_id": str(run.project_id) if run.project_id else None,
         "questions": questions or [],
         "question_sequence": question_sequence,
-        "needs_review": run.state == "waiting_input" and not questions,
+        "needs_review": waiting and not questions,
         "candidates": candidates,
         "more_candidates": more,
     }
@@ -476,7 +513,7 @@ def _category_groups(engine, scoped, category, set_aside=(), before=None):
                         AgentRun.id.notin_(set_aside),
                         *((AgentRun.created_at < before,) if before is not None else ()),
                         or_(
-                            AgentRun.state == "waiting_input",
+                            (AgentRun.state == "waiting_input") & ~current_wait_answered(),
                             _undecided(scoped, known_keys),
                         ),
                     )
@@ -488,9 +525,22 @@ def _category_groups(engine, scoped, category, set_aside=(), before=None):
             runs = runs[:RUN_LIMIT]
             events = _candidate_events(s, scoped, runs)
             preloaded = _preload_projection(s, scoped, runs, events)
+            questions, answered, hidden = _question_page(s, scoped, runs)
+            unavailable += len(hidden)
             for run in runs:
+                if run.id in hidden:
+                    continue
                 try:
-                    group = _group(s, scoped, run, category, events[run.id], preloaded=preloaded)
+                    group = _group(
+                        s,
+                        scoped,
+                        run,
+                        category,
+                        questions.get(run.id),
+                        run.id in answered,
+                        events[run.id],
+                        preloaded=preloaded,
+                    )
                 except DomainError:
                     unavailable += 1
                     continue
@@ -528,6 +578,7 @@ def read(engine, ctx, before=None, *, category_workers=None):
                     *_mine(ctx),
                     AgentRun.category_id.is_(None),
                     AgentRun.state == "waiting_input",
+                    ~current_wait_answered(),
                     AgentRun.id.notin_(aside_ids),
                     *((AgentRun.created_at < before,) if before is not None else ()),
                 )
@@ -537,9 +588,14 @@ def read(engine, ctx, before=None, *, category_workers=None):
         )
         truncated = len(personal) > RUN_LIMIT
         groups, unavailable = [], 0
-        for run in personal[:RUN_LIMIT]:
+        personal = personal[:RUN_LIMIT]
+        questions, answered, hidden = _question_page(s, ctx, personal)
+        unavailable += len(hidden)
+        for run in personal:
+            if run.id in hidden:
+                continue
             try:
-                group = _group(s, ctx, run, None)
+                group = _group(s, ctx, run, None, questions.get(run.id), run.id in answered)
             except DomainError:
                 unavailable += 1
                 continue

@@ -17,7 +17,7 @@ export type SampleRef = VersionRef & {
   source: SourcePosition | null;
 };
 export type RequestStatus = "draft" | "offered" | "accepted" | "scheduled" | "executing" | "reported" | "disposed";
-export type RunStatus = "planned" | "running" | "results_pending" | "reviewed" | "disposed";
+export type RunStatus = "planned" | "running" | "results_pending" | "reviewed" | "disposed" | "voided";
 export type ResultStatus = "pending" | "pass" | "fail" | "indeterminate" | "invalid";
 export type TimeKind = "request_created" | "sample_ready" | "documents_complete" | "offered" | "accepted" | "promised_start" | "actual_start" | "preliminary_result" | "final_result" | "disposed";
 export type TimeFact = { kind: TimeKind; at: string; timezone: string; source: SourcePosition; scope: string };
@@ -164,7 +164,7 @@ export type VerificationCallbacks = {
 };
 
 export const requestStatusNames: Record<RequestStatus, string> = { draft: "准备中", offered: "已提出交接", accepted: "已接收明确范围", scheduled: "已排定开测", executing: "验证执行中", reported: "结果已返回", disposed: "已处置" };
-export const runStatusNames: Record<RunStatus, string> = { planned: "待开测", running: "测试执行中", results_pending: "等待结果核对", reviewed: "结果已审阅", disposed: "已处置" };
+export const runStatusNames: Record<RunStatus, string> = { planned: "待开测", running: "测试执行中", results_pending: "等待结果核对", reviewed: "结果已审阅", disposed: "已处置", voided: "已作废" };
 export const resultStatusNames: Record<ResultStatus, string> = { pending: "尚无结论", pass: "通过", fail: "不通过", indeterminate: "不确定", invalid: "无效" };
 export const timeKindNames: Record<TimeKind, string> = { request_created: "请求建立", sample_ready: "实物就绪", documents_complete: "资料齐套", offered: "提出交接", accepted: "正式接收", promised_start: "原定开测", actual_start: "实际开测", preliminary_result: "部分结果返回", final_result: "最终结果返回", disposed: "处置" };
 export const missingFieldNames: Record<MissingMeasurementField, string> = { rawValue: "原始读数", unit: "单位", conditions: "工况", equipment: "设备", environment: "环境", method: "方法版本", sourcePosition: "来源位置", observedAt: "真实观测时间", originalTimezone: "观测原始时区" };

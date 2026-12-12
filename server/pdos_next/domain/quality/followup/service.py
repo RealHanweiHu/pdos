@@ -779,11 +779,14 @@ def _read_row(s, ctx, pid, row, *, current):
                 authority = professional.assess(s, ctx, pid, row.project_id, op, row.purpose, now())
                 authorities[op] = authority
                 reads = merge_reads(reads, authority["required_source_read_set"])
-                legal = issue.status == "actioning" and issue.capa is not None
                 if op == ROOT_CAUSE:
-                    legal &= issue.root_cause is None and "quality" in authority.get("roles", [])
+                    legal = (
+                        issue.status in {"actioning", "awaiting_verification"}
+                        and issue.root_cause is None
+                        and "quality" in authority.get("roles", [])
+                    )
                 else:
-                    legal &= (
+                    legal = issue.status == "actioning" and (
                         any(
                             a.executor_id == ctx.requester_id and a.completion is None
                             for a in issue.capa.actions
@@ -869,7 +872,7 @@ def _read_row(s, ctx, pid, row, *, current):
         "purpose": row.purpose,
         "owner_id": str(row.owner_id),
         "visibility": row.visibility,
-        "status": row.status,
+        "status": "merged" if issue.merged_into else row.status,
         "issue": issue.model_dump(mode="json"),
         "is_current": current,
         "source_status": state,
@@ -888,7 +891,7 @@ def _read_row(s, ctx, pid, row, *, current):
         "completion_observations": row.source_basis.get("completion_observations", []),
         "source_options": options,
         "source_options_has_more": current and len(union_sources(row.sources)) > 100,
-        "historical_root_cause_limit": "根因仅执行措施中可决定；全部完成后不能补办根因。",
+        "historical_root_cause_limit": "办理措施或待验证时均可判定根因，随后验证有效性。",
     }
 
 

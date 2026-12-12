@@ -20,9 +20,8 @@ from pdos_next.core.service import Context
 from pdos_next.domain.categories.preproject.access import human
 from pdos_next.domain.categories.preproject.models import ProposalDecision
 from pdos_next.domain.projects.models import Project
+from pdos_next.domain.projects.service import _project
 from pdos_next.errors import DomainError
-
-from .planning import current_definition
 
 GOAL = (
     "按项目固定的 NPI 框架和后附的项目规划依据，为刚立项的项目准备首版计划。"
@@ -157,7 +156,7 @@ def queue(engine, event):
         decision = s.get(ProposalDecision, project.g0_decision_id)
         if decision is None:
             return None
-        run = _admit(s, ctx, project, decision, key(project))
+        run = _admit(s, ctx, project, key(project))
         return reference(run, ctx) if run else None
 
 
@@ -165,10 +164,9 @@ def _lock(s, project):
     s.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(:key,0))"), {"key": key(project)})
 
 
-def _admit(s, ctx, project, decision, intent):
+def _admit(s, ctx, project, intent):
     product_id, project_id = project.product_id, project.id
-    variant_id = decision.created_variant_id
-    _, definition = current_definition(s, ctx, product_id, variant_id)
+    _, _, definition = _project(s, ctx, product_id, project_id)
     sources = {}
     for source in definition["sources"]:
         artifact_id, revision = UUID(source["artifact_id"]), source["expected_revision"]
@@ -226,7 +224,6 @@ def _admit(s, ctx, project, decision, intent):
 
 def retry(s, ctx, product_id, project_id, data):
     from pdos_next.core.service import require_access
-    from pdos_next.domain.projects.service import _project
 
     from .candidate import events
 
@@ -258,7 +255,7 @@ def retry(s, ctx, product_id, project_id, data):
         or decision.created_project_id != project.id
     ):
         raise DomainError("SOURCE_UNAVAILABLE", "缺少当前项目的固定立项决定。")
-    run = _admit(s, ctx, project, decision, intent)
+    run = _admit(s, ctx, project, intent)
     if run is None:
         raise DomainError("SOURCE_UNAVAILABLE", "请先启用当前租户的项目工作技能。")
     s.flush()

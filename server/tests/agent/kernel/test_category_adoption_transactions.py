@@ -31,15 +31,18 @@ def test_adoption_resolves_without_agent_grant_and_dispatches_same_reference(set
     assert isinstance(witness, VerifiedResolution)
     assert witness.receipt_envelope["category_id"] == receipt["subject_id"]
     events = claim_events(setup.dispatch, setup.tenant)
-    assert len(events) == 1
-    reference = dispatch_reference(setup.dispatch, events[0])
+    (created,) = [event for event in events if event.event_type == "category.created"]
+    (policy,) = [event for event in events if event.event_type == "artifact.registered"]
+    assert created.subject_id == receipt["subject_id"]
+    assert policy.subject_id == receipt["result"]["policy_defaults"]["artifact_id"]
+    reference = dispatch_reference(setup.dispatch, created)
     assert reference == {"tenant_id": setup.tenant, "run_id": f.run.id, "input_ref": UUID(identity)}
     assert (
-        dispatch_reference(setup.dispatch, replace(events[0], tenant_id=str(setup.other_tenant)))
+        dispatch_reference(setup.dispatch, replace(created, tenant_id=str(setup.other_tenant)))
         is None
     )
     with pytest.raises(DBAPIError):
-        dispatch_reference(setup.engine, events[0])
+        dispatch_reference(setup.engine, created)
     signals = []
 
     class Client:
@@ -55,13 +58,13 @@ def test_adoption_resolves_without_agent_grant_and_dispatches_same_reference(set
 
     sender = TemporalSender(Client(), dispatch_engine=setup.dispatch)
     with pytest.raises(RuntimeError, match="unknown delivery"):
-        asyncio.run(sender(events[0]))
-    assert delivery_unknown(setup.dispatch, events[0])
-    assert asyncio.run(sender(events[0])).endswith(str(f.run.id))
-    assert acknowledge(setup.dispatch, events[0], workflow_id="synthetic-category-workflow")
+        asyncio.run(sender(created))
+    assert delivery_unknown(setup.dispatch, created)
+    assert asyncio.run(sender(created)).endswith(str(f.run.id))
+    assert acknowledge(setup.dispatch, created, workflow_id="synthetic-category-workflow")
     assert signals == [identity, identity]
     with Session(setup.admin) as session:
-        assert session.get(Outbox, UUID(events[0].event_id)).delivered_at
+        assert session.get(Outbox, UUID(created.event_id)).delivered_at
         assert (
             session.scalar(
                 select(Grant.id).where(
@@ -125,7 +128,8 @@ def test_terminal_candidate_not_signalled_and_receipt_authority_loss_rejects_rec
     receipt, _ = adopted(setup, f)
     assert "continuation_state" not in receipt
     events = claim_events(setup.dispatch, setup.tenant)
-    assert dispatch_reference(setup.dispatch, events[0]) is None
+    (created,) = [event for event in events if event.event_type == "category.created"]
+    assert dispatch_reference(setup.dispatch, created) is None
     with Session(setup.admin) as session, session.begin():
         session.execute(
             text("DELETE FROM grants WHERE tenant_id=:t AND category_id=:c"),

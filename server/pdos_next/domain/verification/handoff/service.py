@@ -21,6 +21,7 @@ from pdos_next.core.request_proof import command_inputs_once, snapshot_get, snap
 from pdos_next.core.service import digest, require_access
 from pdos_next.domain.builds.configurations.service import _merge_reads
 from pdos_next.domain.manufacturing.supply_execution.service import _human, _read_evidence, _sources
+from pdos_next.domain.verification.coverage import coverage_gaps
 from pdos_next.domain.verification.execution import service as preparation
 from pdos_next.domain.verification.ports import Invocation
 from pdos_next.domain.verification.preparation import service as front
@@ -36,7 +37,6 @@ from pdos_next.domain.verification.preparation.models import (
 from pdos_next.domain.verification.rules import (
     accepted_coverage,
     check_coverage,
-    coverage_gaps,
     document_gaps,
     pairs,
 )
@@ -295,6 +295,11 @@ def _proof_stamp(s, ctx, product_id, row):
     ):
         raise DomainError("FORBIDDEN_SCOPE", "当前本人品类读取权限已失效。", 403)
     subject = UUID(row.authority_snapshot["subject_id"])
+    from pdos_next.domain.builds.professional_authority import grant_facts
+
+    grant_facts.check_refs(
+        s, ctx, product_id, row.project_id, subject, row.authority_snapshot.get("fact_refs", ())
+    )
     pointers = scoped_rows(
         s,
         (ProfessionalCurrent, product_id, row.project_id, subject),
@@ -535,7 +540,7 @@ def _execution(s, ctx, product_id, build, *, read_context=None):
         value = inspect_execution(s, ctx, product_id, build.id, read_context=read_context)
         if (
             not value
-            or value["execution_status"] != "executing"
+            or value["execution_status"] not in {"executing", "completed"}
             or value["execution_qualification"] != "limited_current"
             or value["stop_required"]
         ):
@@ -552,10 +557,10 @@ def _execution(s, ctx, product_id, build, *, read_context=None):
     saved = starts._row(s, ctx, product_id, BuildStart, saved.id)
     if _read_evidence(s, ctx, product_id, saved) != "current":
         raise DomainError("SOURCE_STALE", "原开工固定来源已变化。")
-    value = starts.execution_projection(s, ctx, product_id, build.id)
+    value = starts.execution_projection(s, ctx, product_id, build.id, retained_authority=True)
     if (
         not value
-        or value["execution_status"] != "executing"
+        or value["execution_status"] not in {"executing", "completed"}
         or value["execution_qualification"] != "limited_current"
         or value["stop_required"]
     ):
@@ -855,7 +860,12 @@ def _actual_apply(s, ctx, command, product, payload, bound):
 
 def _payload_kernel(payload):
     if isinstance(payload, OfferPayload):
-        return HandoffOffer(samples=payload.samples, coverage=payload.coverage, at=payload.at)
+        return HandoffOffer(
+            samples=payload.samples,
+            coverage=payload.coverage,
+            at=payload.at,
+            accept_reduced_scope=payload.accept_reduced_scope,
+        )
     if isinstance(payload, AcceptPayload):
         return HandoffAccept(
             coverage=payload.coverage,
@@ -1240,7 +1250,7 @@ def _request_view(
         "sources": row.sources,
         "required_source_read_set": row.required_source_read_set,
         "is_current": current,
-        "zero_occupancy": request.status != "executing",
+        "zero_occupancy": request.timeline.actual_start is None,
         "physical_timeline_empty": not any(
             getattr(request.timeline, k) for k in ("sample_ready", "offered", "accepted")
         ),
@@ -1685,7 +1695,17 @@ def list_verification_handoff(s, ctx, product_id, *, build_id=None):
                 )
                 if key == "handoff_offer":
                     allowed = (
-                        allowed and executing and request.status == "draft" and bool(inspected)
+                        allowed
+                        and executing
+                        and (
+                            request.status == "draft"
+                            or (
+                                request.status in {"offered", "accepted", "scheduled", "executing"}
+                                and bool(pending)
+                                and bool(request.returns)
+                            )
+                        )
+                        and bool(inspected)
                     )
                 elif key == "handoff_accept":
                     allowed = (

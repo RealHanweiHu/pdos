@@ -37,8 +37,8 @@ from pdos_next.schemas.supply_cost.dto import Scope
 TEXT = "Synthetic requirement is unverified"
 
 
-def compute(setup, config):
-    receipt, _ = accepted(setup, build_command(setup, config))
+def compute(setup, config, **build_fields):
+    receipt, _ = accepted(setup, build_command(setup, config, **build_fields))
     command = cmd(
         setup,
         "build.readiness.compute",

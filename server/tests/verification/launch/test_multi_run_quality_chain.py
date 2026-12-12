@@ -157,7 +157,7 @@ def test_batched_run_failure_issue_followup_and_paired_outputs_keep_exact_run_id
 
         # This existing fixture creates one exact Issue, triages/contains it and
         # drafts two investigation actions using real API commands and originals.
-        followup_fixture = followup.followup_work.__wrapped__(work)
+        followup_fixture = followup.followup_work.__wrapped__(work, None)
         work = next(followup_fixture)
         cleanup.callback(followup_fixture.close)
         first_issue = followup.fixed_issue(work)

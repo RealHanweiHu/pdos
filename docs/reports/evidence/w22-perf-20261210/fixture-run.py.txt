@@ -1,0 +1,31 @@
+"""Use the repo's bootstrap and verified test target from the worktree root."""
+import os
+import sys
+import runpy
+from pathlib import Path
+
+root = Path.cwd()
+sys.path[:0] = [str(root/"tools"), str(root/"server"), str(root/"packages/pdos-agent-runtime/src")]
+import local_environment as local
+
+scratch = runpy.run_path(str(Path(__file__).with_name("workdir.py.txt")))["scratch"]
+local.STATE = scratch / "runtime.json"
+local.REPORT = scratch / "bootstrap-report"
+if sys.argv[1:] == ["create"]:
+    local.create()
+else:
+    state = local.verified(local.read_state())
+    temp = scratch / "tmp"
+    temp.mkdir(mode=0o700, parents=True, exist_ok=True)
+    env = dict(local.environment(state), PYTHONDONTWRITEBYTECODE="1", TMPDIR=str(temp),
+               PYTHONPATH=os.pathsep.join(str(root/p) for p in ("server","packages/pdos-agent-runtime/src")),
+               PDOS_PERF_ACCOUNT=str(scratch/"account.json"))
+    stage = sys.argv[1]
+    env["PDOS_PERF_STAGE"] = stage
+    seed = ["-qs", "tests/perf_scale_fixture.py::test_seed_s"]
+    extend = ["-qs", "tests/perf_scale_fixture.py::test_extend_to_2s"]
+    options = {"K62": seed, "S": seed, "complete-S": extend, "2S": extend}
+    assert stage in {*options, "pytest"}
+    args = options[stage] if stage in options else sys.argv[2:]
+    os.chdir(root / "server")
+    os.execve(sys.executable, [sys.executable, "-m", "pytest", *args], env)

@@ -68,6 +68,16 @@ def session(engine, ref):
     )
 
 
+def project_paused(s, config):
+    from pdos_next.domain.projects.models import Project
+
+    project_id = (config or {}).get("project_id")
+    if not project_id:
+        return False
+    project = s.get(Project, UUID(str(project_id)))
+    return project is None or project.status != "active"
+
+
 def saved(s, ref, *, admission=False):
     ctx = context(ref)
     grant = s.get(Grant, UUID(ref["grant_id"]))
@@ -130,6 +140,8 @@ def run_binding(s, run, *, for_execution=True):
         raise DomainError("FORBIDDEN_SCOPE", "运行超出固定服务授权。", 403)
     if not for_execution and run.state not in {"completed", "partial"}:
         raise DomainError("FORBIDDEN_SCOPE", "未完成服务运行不能作为历史读取证明。", 403)
+    if for_execution and project_paused(s, spec.trigger_config):
+        raise DomainError("INVALID_STATE", "项目已关闭，自动化已暂停。")
     if for_execution and grant.expires_at is not None and now() >= grant.expires_at:
         raise DomainError("FORBIDDEN_SCOPE", "服务授权已到明确截止时刻。", 403)
     return attempt, spec
@@ -345,7 +357,7 @@ def tick(engine, ref, *, ports=None):
             pointer = s.scalar(select(Current).where(Current.rule_id == grant.rule_id))
             if not pointer or pointer.published_version_id != grant.published_version_id:
                 raise DomainError("CANCELLED_RUN", "SUPERSEDED")
-            if pointer.state != "active":
+            if pointer.state != "active" or project_paused(s, spec.trigger_config):
                 return {"state": "stopped", "wake_at": None, "reason": "PAUSED"}
             if grant.expires_at is not None and point >= grant.expires_at:
                 raise DomainError("CANCELLED_RUN", "EXPIRED")
@@ -470,13 +482,13 @@ def tick(engine, ref, *, ports=None):
         return {"state": "stopped", "wake_at": None, "reason": reason}
 
 
-def grant_view(s, pointer):
+def grant_view(s, pointer, *, project_is_paused=False):
     grant = s.scalar(
         select(Grant).where(Grant.published_version_id == pointer.published_version_id)
     )
     if grant is None:
         return None
-    state = "active" if pointer.state == "active" else "paused"
+    state = "active" if pointer.state == "active" and not project_is_paused else "paused"
     if grant.expires_at is not None and now() >= grant.expires_at:
         state = "expired"
     stopped = s.scalar(

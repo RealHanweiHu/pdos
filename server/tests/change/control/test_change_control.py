@@ -264,11 +264,11 @@ def test_ai_or_unidentified_approval_is_denied(mode, code):
     assert not host.order.approvals
 
 
-def test_p272_requester_with_discipline_can_self_approve_and_lacking_discipline_denied():
+def test_sole_qualified_requester_may_approve_one_discipline():
     host = FakeHost()
     host.prepare()
-    # Requester holds engineering role -> self-approval succeeds through two-step T2 confirmation
-    payload = approval_payload("engineering")
+    host.policy = replace(host.policy, sole_approver_discipline="engineering")
+    payload = dict(approval_payload("engineering"), reason="Only qualified engineer")
     host.run("change.order.approve", payload)
     assert len(host.order.approvals) == 1
     assert host.order.approvals[0].actor_id == host.request_value.requester_id

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { isRunTrace, nodeLabels, seconds, timeSlices } from "@/lib/run-trace";
+import { isRunTrace, nodeLabels, seconds, timeSlices, traceTechnicalDetails } from "@/lib/run-trace";
 import type { RunTrace } from "@/lib/run-trace";
 
 type Api = <T>(path: string, body?: unknown) => Promise<T>;
@@ -52,7 +52,8 @@ export function RunTraceBody({ trace }: { trace: RunTrace }) {
       <thead><tr><th scope="col" className="py-1 pr-3">工具</th><th scope="col" className="py-1 pr-3">用时</th><th scope="col" className="py-1">结果</th></tr></thead>
       <tbody>{trace.tools.map(tool => <tr key={`${tool.subtask ?? ""}:${tool.call_id}`}><th scope="row" className="py-1 pr-3 font-normal break-all">{tool.subtask ? `${tool.subtask} / ` : ""}{tool.tool}{tool.facade_kind ? ` · ${tool.facade_kind}` : ""}</th><td className="pr-3 tabular-nums">{seconds(tool.duration_ms)}</td><td>{tool.outcome}{tool.code ? ` · ${tool.code}` : ""}{tool.reason_key ? ` / ${tool.reason_key}` : ""}</td></tr>)}</tbody></table></div>}
     {trace.context.projected.length > 0 && <div><p className="mb-1 font-medium">注入的上下文字段</p><p className="subtle break-words">{trace.context.projected.at(-1)!.fields.join("、") || "—"}</p>{trace.context.projected.at(-1)!.omitted.length > 0 && <p className="subtle break-words">省略：{trace.context.projected.at(-1)!.omitted.join("、")}</p>}</div>}
-    <p className="subtle">只含名称、计数与耗时，不含对话内容。运行编号 {trace.run.run_id}</p>
+    <p className="subtle">只含名称、计数与耗时，不含对话内容。</p>
+    <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">技术详情</summary><dl className="mt-1 grid gap-1">{traceTechnicalDetails(trace).map(([label, value]) => <div key={label} className="flex gap-2"><dt>{label}</dt><dd className="break-all font-mono">{value}</dd></div>)}</dl></details>
   </div>;
 }
 

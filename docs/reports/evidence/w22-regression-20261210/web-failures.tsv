@@ -1,0 +1,15 @@
+file	test_name	class	original_alone	original_detached	after_test_fixes
+src/features/categories/product/definition-draft-actions.test.tsx	unmount and refresh recover unknown exact command without automatic submission	stale test	ts-tests-2021-alone	ts-tests-2021-detached	passed
+src/features/categories/product/definition-draft-actions.test.tsx	401/403 clear private presentation and retain the exact request across refresh 401	stale test	ts-nested-401-alone	ts-nested-401-detached	passed
+src/features/categories/product/definition-draft-actions.test.tsx	401/403 clear private presentation and retain the exact request across refresh 403	stale test	ts-nested-403-alone	ts-nested-403-detached	passed
+src/features/categories/product/definition-draft-actions.test.tsx	401/403 clear private presentation and retain the exact request across refresh	stale test	ts-tests-2092-alone	ts-tests-2092-detached	passed
+src/features/categories/product/definition-draft-actions.test.tsx	unknown 409 and 5xx never release the original request 409	stale test	ts-nested-409-alone	ts-nested-409-detached	passed
+src/features/categories/product/definition-draft-actions.test.tsx	unknown 409 and 5xx never release the original request 503	stale test	ts-nested-503-alone	ts-nested-503-detached	passed
+src/features/categories/product/definition-draft-actions.test.tsx	unknown 409 and 5xx never release the original request	stale test	ts-tests-2149-alone	ts-tests-2149-detached	passed
+src/features/categories/product/definition-draft-actions.test.tsx	a new unknown request clears the previous success and preserves exact manual recovery	stale test	ts-tests-2165-alone	ts-tests-2165-detached	passed
+src/features/categories/product/definition-draft-actions.test.tsx	storage failure prevents a new write and mismatched receipts preserve recovery	stale test	ts-tests-2189-alone	ts-tests-2189-detached	passed
+src/lib/display-hygiene.test.ts	页面正文不再新增原始 JSON、编码兜底、记录版本号和编号	product bug	ts-tests-4227-alone	ts-tests-4227-detached	failed
+src/lib/project-work.test.ts	a supplied result requires its own source while a missing result can remain empty	stale test	ts-tests-4960-alone	ts-tests-4960-detached	passed
+src/lib/project-work.test.ts	a G0 task draft binds its fixed item and decision with an empty artifact read set	stale test	ts-tests-5034-alone	ts-tests-5034-detached	passed
+src/lib/project-work.test.ts	only the current actual G0 task permits new task commands without artifact sources	stale test	ts-tests-5050-alone	ts-tests-5050-detached	passed
+src/lib/project-work.test.ts	checked plan sources remain readable through execution	stale test	ts-tests-5082-alone	ts-tests-5082-detached	passed

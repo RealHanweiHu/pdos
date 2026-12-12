@@ -71,6 +71,7 @@ function load(filename) {
 }
 
 const { KnowledgeIndex } = load(path.join(directory, "knowledge-index.tsx"));
+const { browserApi, clearBrowserReadCache, markBrowserReadCacheStale } = load(path.join(webRoot, "src/lib/browser-api.ts"));
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const at = "2026-10-18T12:34:56.000000+08:00";
 const principalId = id(1);
@@ -133,7 +134,7 @@ function productRow(categoryId, n, name) {
 const tick = () => new Promise(resolve => setImmediate(resolve));
 function mount(t, categories, read, { answers = false } = {}) {
   // P268: each category's 问答 are read too; most tests are about the experience reads only.
-  const api = (route, ...rest) => !answers && route.endsWith("/verified-answers") ? Promise.resolve({ items: [] }) : read(route, ...rest);
+  const api = answers ? read : (route, ...rest) => route.endsWith("/verified-answers") ? Promise.resolve({ items: [] }) : read(route, ...rest);
   let instance = null, tree = null;
   const dispose = () => {
     if (instance && !instance.disposed) {
@@ -158,6 +159,8 @@ function mount(t, categories, read, { answers = false } = {}) {
   t.after(dispose);
   return {
     html: () => renderToStaticMarkup(tree),
+    tree: () => tree,
+    render,
     dispose,
     async flush(steps = 12) {
       for (let i = 0; i < steps; i++) {
@@ -336,4 +339,219 @@ test("P268: one list holds rules, experience and 问答; type and status filter 
   assert.doesNotMatch(html, /问答-需复核/);
   assert.match(html, /<option value="" selected="">全部类型<\/option>/);
   assert.match(html, /<option value="current" selected="">当前有效<\/option>/);
+});
+
+function elements(node, predicate) {
+  if (!node || typeof node !== "object") return [];
+  if (Array.isArray(node)) return node.flatMap(child => elements(child, predicate));
+  return [...(predicate(node) ? [node] : []), ...elements(node.props?.children, predicate)];
+}
+
+function categoryCandidateView(seed, title) {
+  const base = candidateView(seed, title);
+  return { ...base, candidates: [{ ...base.candidates[0], project_id: null }] };
+}
+
+function setupBrowserFetch(t, fetchImpl) {
+  const prevWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+  const prevFetch = Object.getOwnPropertyDescriptor(globalThis, "fetch");
+  const listeners = new Map();
+  const win = {
+    addEventListener(type, fn) { if (!listeners.has(type)) listeners.set(type, new Set()); listeners.get(type).add(fn); },
+    removeEventListener(type, fn) { listeners.get(type)?.delete(fn); },
+    dispatchEvent(event) { for (const fn of listeners.get(event.type) ?? []) fn(event); },
+  };
+  Object.defineProperty(globalThis, "window", { configurable: true, writable: true, value: win });
+  Object.defineProperty(globalThis, "fetch", { configurable: true, writable: true, value: fetchImpl });
+  clearBrowserReadCache();
+  t.after(() => {
+    clearBrowserReadCache();
+    if (prevWindow) Object.defineProperty(globalThis, "window", prevWindow);
+    else delete globalThis.window;
+    if (prevFetch) Object.defineProperty(globalThis, "fetch", prevFetch);
+    else delete globalThis.fetch;
+  });
+}
+
+const jsonRes = (body, status = 200) => ({
+  ok: status >= 200 && status < 300,
+  status,
+  headers: { get: () => null },
+  json: async () => structuredClone(body),
+});
+
+for (const failStatus of [503, 403]) {
+  test(`D966: stale Q&A rows are cleared and open detail closes when re-read fails with ${failStatus}`, async t => {
+    const cat = { id: id(30), name: "声学类" };
+    const oldAnswer = {
+      id: id(501), lineage_id: id(502), version: 1,
+      content: { title: "旧缓存问答", question: "旧问题？", answer: "旧答案", draft_origin: "ai_draft" },
+      review: { state: "verified", label: "有效", priority: 1, verified_by: principalId, draft_origin: "ai_draft", responsible_id: principalId, applicability_scope: "全系列", review_due_at: at },
+      basis_count: 1,
+    };
+    const pending = [];
+    let phase = "prime";
+    setupBrowserFetch(t, url => {
+      if (phase === "prime") {
+        if (url.endsWith("/verified-answers")) return Promise.resolve(jsonRes({ items: [oldAnswer] }));
+        if (url.endsWith("/products")) return Promise.resolve(jsonRes([productRow(cat.id, 31, "M1")]));
+        if (url.endsWith(`${id(31)}/experience`)) return Promise.resolve(jsonRes(ruleView(503, "核对后规则")));
+        return Promise.resolve(jsonRes(emptyCategoryView()));
+      }
+      return new Promise(resolve => pending.push({ url, resolve }));
+    });
+
+    // Prime browserApi cache, then mark stale to simulate SWR on next mount.
+    await browserApi(`v1/categories/${cat.id}/experience`);
+    await browserApi(`v1/categories/${cat.id}/products`);
+    await browserApi(`v1/categories/${cat.id}/experience/verified-answers`);
+    await browserApi(`v1/categories/${cat.id}/products/${id(31)}/experience`);
+    markBrowserReadCacheStale();
+    phase = "revalidate";
+
+    const env = mount(t, [cat], browserApi, { answers: true });
+    await env.flush(4);
+    // While revalidation is in flight, stale Q&A renders; open its detail panel.
+    assert.match(env.html(), /旧缓存问答/);
+    const answerBtn = elements(env.tree(), el => el.type === "button" && el.props.className === "workspace-row" && renderToStaticMarkup(el).includes("旧缓存问答"))[0];
+    assert.ok(answerBtn, "stale Q&A row should be clickable while revalidating");
+    answerBtn.props.onClick();
+    env.render();
+    assert.match(env.html(), /问答详情/);
+
+    // Settle Round 1: category experience & products succeed, Q&A fails with 503 or 403.
+    for (const call of pending.splice(0, pending.length)) {
+      if (call.url.endsWith("/verified-answers")) call.resolve(jsonRes({ message: "unavailable" }, failStatus));
+      else if (call.url.endsWith("/products")) call.resolve(jsonRes([productRow(cat.id, 31, "M1")]));
+      else call.resolve(jsonRes(emptyCategoryView()));
+    }
+    await env.flush(6);
+    // Settle Round 2: product experience succeeds.
+    for (const call of pending.splice(0, pending.length)) {
+      call.resolve(jsonRes(ruleView(503, "核对后规则")));
+    }
+    await env.flush(8);
+
+    const html = env.html();
+    assert.match(html, /声学类的问答暂不可读/);
+    assert.match(html, /核对后规则/);
+    assert.doesNotMatch(html, /旧缓存问答/);
+    assert.doesNotMatch(html, /问答详情/);
+  });
+}
+
+for (const failStatus of [403, 503]) {
+  test(`D966: stale category rows are cleared and open detail closes when category re-read fails with ${failStatus}`, async t => {
+    const cat1 = { id: id(40), name: "失权品类" };
+    const cat2 = { id: id(41), name: "保留品类" };
+    const cat1Answer = {
+      id: id(601), lineage_id: id(602), version: 1,
+      content: { title: "失权品类问答", question: "问题？", answer: "答案", draft_origin: "ai_draft" },
+      review: { state: "verified", label: "有效", priority: 1, verified_by: principalId, draft_origin: "ai_draft", responsible_id: principalId, applicability_scope: "全系列", review_due_at: at },
+      basis_count: 1,
+    };
+    const pending = [];
+    let phase = "prime";
+    setupBrowserFetch(t, url => {
+      if (phase === "prime") {
+        if (url.includes(cat1.id) && url.endsWith("/experience")) return Promise.resolve(jsonRes(categoryCandidateView(610, "旧品类经验")));
+        if (url.includes(cat1.id) && url.endsWith("/verified-answers")) return Promise.resolve(jsonRes({ items: [cat1Answer] }));
+        if (url.includes(cat2.id) && url.endsWith("/experience")) return Promise.resolve(jsonRes(categoryCandidateView(611, "保留品类经验")));
+        if (url.endsWith("/products")) return Promise.resolve(jsonRes([]));
+        return Promise.resolve(jsonRes({ items: [] }));
+      }
+      return new Promise(resolve => pending.push({ url, resolve }));
+    });
+
+    await browserApi(`v1/categories/${cat1.id}/experience`);
+    await browserApi(`v1/categories/${cat1.id}/products`);
+    await browserApi(`v1/categories/${cat1.id}/experience/verified-answers`);
+    await browserApi(`v1/categories/${cat2.id}/experience`);
+    await browserApi(`v1/categories/${cat2.id}/products`);
+    await browserApi(`v1/categories/${cat2.id}/experience/verified-answers`);
+    markBrowserReadCacheStale();
+    phase = "revalidate";
+
+    const env = mount(t, [cat1, cat2], browserApi, { answers: true });
+    await env.flush(4);
+    assert.match(env.html(), /旧品类经验/);
+    const candBtn = elements(env.tree(), el => el.type === "button" && el.props.className === "workspace-row" && renderToStaticMarkup(el).includes("旧品类经验"))[0];
+    assert.ok(candBtn, "stale category candidate row should be clickable while revalidating");
+    candBtn.props.onClick();
+    env.render();
+    assert.match(env.html(), /经验详情/);
+
+    while (pending.length) {
+      for (const call of pending.splice(0, pending.length)) {
+        if (call.url.includes(cat1.id) && call.url.endsWith("/experience")) {
+          call.resolve(jsonRes({ message: "denied" }, failStatus));
+        } else if (call.url.includes(cat1.id) && call.url.endsWith("/verified-answers")) {
+          call.resolve(jsonRes({ items: [cat1Answer] }));
+        } else if (call.url.includes(cat2.id) && call.url.endsWith("/experience")) {
+          call.resolve(jsonRes(categoryCandidateView(611, "保留品类经验")));
+        } else if (call.url.endsWith("/products")) {
+          call.resolve(jsonRes([]));
+        } else {
+          call.resolve(jsonRes({ items: [] }));
+        }
+      }
+      await env.flush(6);
+    }
+
+    const html = env.html();
+    assert.match(html, /失权品类暂不可读/);
+    assert.doesNotMatch(html, /旧品类经验/);
+    assert.doesNotMatch(html, /经验详情/);
+    if (failStatus === 403) assert.doesNotMatch(html, /失权品类问答/);
+    assert.match(html, /保留品类经验/);
+  });
+}
+
+test("D966: stale product rule rows are cleared and open detail closes when product re-read fails with 503", async t => {
+  const cat = { id: id(50), name: "电机类" };
+  const pending = [];
+  let phase = "prime";
+  setupBrowserFetch(t, url => {
+    if (phase === "prime") {
+      if (url.endsWith("/products")) return Promise.resolve(jsonRes([productRow(cat.id, 51, "P-Old")]));
+      if (url.endsWith(`${id(51)}/experience`)) return Promise.resolve(jsonRes(ruleView(701, "旧型号缓存规则")));
+      if (url.endsWith("/verified-answers")) return Promise.resolve(jsonRes({ items: [] }));
+      return Promise.resolve(jsonRes(emptyCategoryView()));
+    }
+    return new Promise(resolve => pending.push({ url, resolve }));
+  });
+
+  await browserApi(`v1/categories/${cat.id}/experience`);
+  await browserApi(`v1/categories/${cat.id}/products`);
+  await browserApi(`v1/categories/${cat.id}/experience/verified-answers`);
+  await browserApi(`v1/categories/${cat.id}/products/${id(51)}/experience`);
+  markBrowserReadCacheStale();
+  phase = "revalidate";
+
+  const env = mount(t, [cat], browserApi, { answers: true });
+  await env.flush(4);
+  // Settle Round 1 so product experience starts and emits stale rule row.
+  for (const call of pending.splice(0, pending.length)) {
+    if (call.url.endsWith("/products")) call.resolve(jsonRes([productRow(cat.id, 51, "P-Old")]));
+    else if (call.url.endsWith("/verified-answers")) call.resolve(jsonRes({ items: [] }));
+    else call.resolve(jsonRes(emptyCategoryView()));
+  }
+  await env.flush(6);
+  assert.match(env.html(), /旧型号缓存规则/);
+  const ruleBtn = elements(env.tree(), el => el.type === "button" && el.props.className === "workspace-row" && renderToStaticMarkup(el).includes("旧型号缓存规则"))[0];
+  assert.ok(ruleBtn, "stale product rule should be clickable while revalidating");
+  ruleBtn.props.onClick();
+  env.render();
+  assert.match(env.html(), /规则详情/);
+
+  // Product experience re-read fails with 503.
+  for (const call of pending.splice(0, pending.length)) {
+    call.resolve(jsonRes({ message: "unavailable" }, 503));
+  }
+  await env.flush(8);
+
+  const html = env.html();
+  assert.match(html, /电机类 · P-Old暂不可读/);
+  assert.doesNotMatch(html, /旧型号缓存规则/);
+  assert.doesNotMatch(html, /规则详情/);
 });

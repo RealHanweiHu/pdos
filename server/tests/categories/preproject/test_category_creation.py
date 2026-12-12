@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from pdos_next.core.clock import now, using_clock
 from pdos_next.core.database import tenant_session
-from pdos_next.core.models import Audit, Category, Grant, Outbox, Receipt, RequestKey
+from pdos_next.core.models import Artifact, Audit, Category, Grant, Outbox, Receipt, RequestKey
 from pdos_next.core.service import Context
 from pdos_next.domain.categories.preproject import category_creation as creation
 from pdos_next.domain.categories.preproject.category_creation import CategoryCreate, InitialGroups
@@ -177,6 +177,7 @@ def test_unit_preview_writes_only_proof_and_create_consumes_once(monkeypatch):
     assert result["category_id"] == str(proof.reserved_category_id)
     assert proof.consumed
     assert {type(row) for row in write_session.added} == {
+        Artifact,
         Category,
         Grant,
         ParameterVersion,

@@ -1,0 +1,45 @@
+{
+  "clock": "2026-12-11T06:01:56.229689+00:00",
+  "reads": {
+    "boards": {
+      "equal": true,
+      "bytes": 35189,
+      "sha256": {
+        "reference": "3af35a93e68ca4043b431c6809391375fd055906d7be407f3b560e3e140723f0",
+        "candidate": "3af35a93e68ca4043b431c6809391375fd055906d7be407f3b560e3e140723f0"
+      }
+    },
+    "reminder": {
+      "equal": true,
+      "bytes": 126,
+      "sha256": {
+        "reference": "b6475073f9c54a7cb754868d967fe3004bfcdec3bb496a0f5b07a1bd13e7ebd5",
+        "candidate": "b6475073f9c54a7cb754868d967fe3004bfcdec3bb496a0f5b07a1bd13e7ebd5"
+      }
+    },
+    "decisions": {
+      "equal": true,
+      "bytes": 10675,
+      "sha256": {
+        "reference": "a8726191beed5f4fcde2f1d824ce2d96fad49e407f07540b81493dd1d19837df",
+        "candidate": "a8726191beed5f4fcde2f1d824ce2d96fad49e407f07540b81493dd1d19837df"
+      }
+    },
+    "export": {
+      "equal": true,
+      "bytes": 12065,
+      "sha256": {
+        "reference": "f135e76e943936d1f722c76d29c93bc2da2474e232f791d98c9f43230590e624",
+        "candidate": "f135e76e943936d1f722c76d29c93bc2da2474e232f791d98c9f43230590e624"
+      }
+    },
+    "workspace_all": {
+      "equal": true,
+      "bytes": 29055,
+      "sha256": {
+        "reference": "6bf9887e142237d0654cc60d82df9c56b33a6c804f1fb2aad18ec36510b0b3b8",
+        "candidate": "6bf9887e142237d0654cc60d82df9c56b33a6c804f1fb2aad18ec36510b0b3b8"
+      }
+    }
+  }
+}

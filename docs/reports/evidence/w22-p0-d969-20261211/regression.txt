@@ -1,0 +1,62 @@
+Target: verified isolated pdos_test, s0_1019
+Runner: one pytest process, -p no:cacheprovider -o faulthandler_timeout=600
+Coverage: 51 files from keyword-files.txt, migration/ORM guard, storage schema drift and layer imports.
+13 exact nodes already green in the targeted run were deselected; the expanded publication-authority test ran again.
+
+REGRESSION 1242 passed, 13 deselected, 1466 warnings, 1 error in 5137.45s (1:25:37)
+tests.quality.execution.test_transactions::test_original_bytes_read_runtime_revocation_is_atomic[professional] error
+tests.core.test_trusted_source_work 1 passed
+tests.core.test_storage_schema_drift_pg 1 passed
+tests.core.test_layer_imports 2 passed
+tests.agent.kernel.test_d720_draft_fallback 2 passed
+tests.agent.kernel.test_h1_exposure_and_rubrics 4 passed
+tests.agent.kernel.test_work_skill_contracts 26 passed
+tests.agent.memory.test_scene_recipes_pg 5 passed
+tests.agent.model_configuration.test_configuration 71 passed
+tests.builds.professional_authority.test_assessment 27 passed
+tests.builds.professional_authority.test_build_grant_integration_pg 2 passed
+tests.builds.professional_authority.test_grants_pg 8 passed
+tests.builds.start.test_transactions 19 passed
+tests.categories.preproject.test_review_fixes 30 passed
+tests.change.control.test_change_control 105 passed
+tests.change.execution.test_transactions 4 passed
+tests.core.test_p241_reduced_approvals 8 passed
+tests.engineering.test_interfaces_pg 4 passed
+tests.knowledge.scope_notes.test_scope_note_t0_pg 9 passed
+tests.knowledge.test_authority 17 passed
+tests.manufacturing.preparation.test_definition_closure 33 passed
+tests.manufacturing.preparation.test_lifecycle_pg 1 passed
+tests.manufacturing.preparation.test_preparation 80 passed
+tests.manufacturing.preparation.test_publication_pg 1 passed
+tests.manufacturing.preparation_transactions.test_transactions 1 passed
+tests.manufacturing.release.test_policy_owner 19 passed
+tests.manufacturing.release_policy_transactions.test_decisions 1 passed
+tests.manufacturing.release_transactions.test_transactions 2 passed
+tests.manufacturing.test_fixture_acceptance_pg 6 passed
+tests.manufacturing.trials.test_handlers 45 passed
+tests.projects.test_gate_evidence_risk_pg 2 passed
+tests.projects.test_launch_plan_preview 37 passed
+tests.quality.capa.test_candidate_write_prepare 19 passed
+tests.quality.capa.test_common_execute_validation 29 passed
+tests.quality.capa.test_fixed_candidate_anchor 37 passed
+tests.quality.capa_link_phases.test_write_phase 50 passed
+tests.quality.effectiveness.test_capa_effectiveness_pg 3 passed
+tests.quality.execution.test_capa_draft_revision 48 passed
+tests.quality.execution.test_pure 33 passed
+tests.quality.execution.test_transactions 10 passed, 1 error
+tests.quality.followup_host.test_pure 37 passed
+tests.quality.followup_transactions.test_capa_fact_flow 2 passed
+tests.quality.followup_transactions.test_transactions 18 passed
+tests.quality.issues.test_quality_issues 108 passed
+tests.verification.handoff.test_pure 42 passed
+tests.verification.handoff.test_transactions 12 passed
+tests.verification.kernel.test_handlers 79 passed
+tests.verification.launch.test_formal_projection_reuse 14 passed
+tests.verification.launch.test_pure 45 passed
+tests.verification.launch.test_transactions 13 passed
+tests.verification.preparation.test_pure 16 passed
+tests.verification.preparation.test_transactions 11 passed
+tests.verification.results.test_pure 43 passed
+
+RETRY 1 passed, 9 warnings in 57.94s
+tests.quality.execution.test_transactions 1 passed

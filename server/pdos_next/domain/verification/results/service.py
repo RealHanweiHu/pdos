@@ -175,6 +175,8 @@ def _base(s, ctx, pid, request_id, request_revision, run_id, run_revision, *, wr
         raise DomainError("FORBIDDEN_SCOPE", "结果必须引用已有同范围Run身份。", 403)
     run_row = launch._version(s, ctx, pid, run_id, run_revision)
     run, plan = launch._snapshot(run_row)
+    if run.status == "voided":
+        raise DomainError("INVALID_STATE", "已作废的运行不能继续办理结果。")
     if run.request_id != request.id or run.build != request.build or run.scope != request.scope:
         raise DomainError("SOURCE_CHANGED", "Run和请求固定范围无法核对。")
     reads = _union(request_row.required_source_read_set, run_row.required_source_read_set)
@@ -1672,7 +1674,15 @@ def stage_projection(s, ctx, project, identity, revision):
         or launch._read_evidence(s, ctx, project.product_id, row) != "current"
     ):
         raise DomainError("SOURCE_STALE", "固定测试结果的当前依据已变化。")
-    return {**_projection_view(row), "final": run.final_result is not None}
+    from pdos_next.domain.builds.configurations.evidence import tested_configurations
+
+    return {
+        **_projection_view(row),
+        "final": run.final_result is not None,
+        "build_id": str(run.build.id),
+        "build_revision": run.build.revision,
+        "tested_configurations": tested_configurations(s, ctx, project.product_id, run),
+    }
 
 
 def list_results(s, ctx, product_id, *, build_id=None, run_id=None):
@@ -1760,6 +1770,7 @@ def list_results(s, ctx, product_id, *, build_id=None, run_id=None):
                     status == "current"
                     and request_view["source_status"] == "current"
                     and run.actual_start
+                    and run.status != "voided"
                 ):
                     try:
                         _read_capabilities(
@@ -1883,6 +1894,16 @@ def list_results(s, ctx, product_id, *, build_id=None, run_id=None):
             except DomainError as error:
                 if error.status != 403:
                     result["unavailable_count"] += 1
+    from .current_pairs import list_current
+
+    readable_measurements = {row["measurement"]["id"] for row in result["measurements"]}
+    readable_versions = {row["id"] for row in result["runs"] if row["is_current"]}
+    result["current_pair_results"] = [
+        pair
+        for pair in list_current(s, ctx, product_id, build_id, run_id)
+        if str(pair["run_version_id"]) in readable_versions
+        and str(pair["measurement_id"]) in readable_measurements
+    ]
     result["report_sources"] = _report_sources(s, ctx, product_id) if result["runs"] else []
     result["next_owners"] = list({v["id"]: v for v in result["next_owners"]}.values())
     return result

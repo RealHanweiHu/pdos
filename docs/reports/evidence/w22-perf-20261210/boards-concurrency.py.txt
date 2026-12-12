@@ -1,0 +1,236 @@
+"""Paired HTTP bursts over inherited, private loopback listeners and marked pdos_test."""
+import argparse
+import contextlib
+import json
+import os
+import runpy
+import socket
+import subprocess
+import sys
+import threading
+import time
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import psycopg
+
+ROOT = Path.cwd()
+HERE = Path(__file__).resolve().parent
+SCRATCH = runpy.run_path(str(Path(__file__).with_name("workdir.py.txt")))["scratch"]
+sys.path.insert(0, str(ROOT / "tools"))
+import local_environment as local
+import perf_baseline as perf
+
+QuietWindow = runpy.run_path(str(HERE / "quiet-window.py.txt"))["QuietWindow"]
+
+PATHS = dict(boards="/v1/personal/boards", reminder="/v1/personal/boards?only=reminder",
+             decisions="/v1/personal/run-decisions")
+local.STATE = SCRATCH / "runtime.json"
+
+
+@contextlib.contextmanager
+def arm(label, code, state, token, *, stock=False):
+    left, right = socket.socketpair()
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen()
+        url = f"http://127.0.0.1:{listener.getsockname()[1]}"
+        env = dict(local.environment(state), PGAPPNAME=f"w22-{label}",
+                   PYTHONDONTWRITEBYTECODE="1", PDOS_SLOW_REQUEST_MS="90000",
+                   PDOS_DB_POOL_SIZE="2", PDOS_DB_MAX_OVERFLOW="8",
+                   PDOS_AUTH_DB_POOL_SIZE="2", PDOS_AUTH_DB_MAX_OVERFLOW="4",
+                   PYTHONPATH=os.pathsep.join(str(code / p) for p in
+                                              ("server", "packages/pdos-agent-runtime/src")))
+        if stock:
+            for key in ("PDOS_DB_POOL_SIZE", "PDOS_DB_MAX_OVERFLOW", "PDOS_AUTH_DB_POOL_SIZE",
+                        "PDOS_AUTH_DB_MAX_OVERFLOW"):
+                env.pop(key, None)
+        with (SCRATCH / f"server-{label}.log").open("a") as log:
+            proc = subprocess.Popen([sys.executable, str(HERE / "board-server.py.txt"),
+                str(listener.fileno()), str(right.fileno()), str(code / "server")],
+                pass_fds=[listener.fileno(), right.fileno()], env=env, cwd=code / "server",
+                stdout=log, stderr=log)
+        right.close()
+        control = left.makefile("rwb", buffering=0)
+        try:
+            for _ in range(90):
+                if proc.poll() is not None:
+                    raise RuntimeError(f"Arm {label} stopped; inspect its local log")
+                if perf._get(url, "/v1/session", token, 1)["status"] == 200:
+                    break
+            else:
+                raise RuntimeError("The marked fixture member could not open a session")
+            yield url, control
+        finally:
+            if proc.poll() is None:
+                control.write(b"stop\n")
+                proc.wait(timeout=30)
+            control.close()
+            left.close()
+
+
+def burst(api, token, name, concurrency, monitor, app_name, waves):
+    # At c=8 an eighth board and a session request cannot share the last slot.
+    # Start all eight boards; when a slot frees, submit the waiting probe in that
+    # slot. Record both wire latency and admission-inclusive probe latency.
+    slots = threading.BoundedSemaphore(8)
+    started = threading.Barrier(concurrency + 1)
+    stop = threading.Event()
+    probes, peaks, db_errors, loads = [], [], [], []
+    floor_kib = 1024 * 768
+    submitted = threading.Event()
+
+    def board(i):
+        if i < concurrency:
+            slots.acquire()
+            started.wait()
+            submitted.wait()
+        else:
+            slots.acquire()
+        try:
+            if stop.is_set():
+                return {"status": "aborted", "wall_ms": 0}
+            return perf._get(api, PATHS[name], token, 120)
+        finally:
+            slots.release()
+            if concurrency == 8:
+                time.sleep(.001)  # let a waiting probe acquire the returned slot
+
+    def probe():
+        while not stop.is_set():
+            queued = time.perf_counter()
+            with slots:
+                # Complete the probe that already started waiting on the eight-slot gate.
+                # Its admission-inclusive result must also survive a simultaneous wave finish.
+                sample = perf._get(api, "/v1/session", token, 120)
+            sample["including_admission_ms"] = 1000 * (time.perf_counter() - queued)
+            probes.append(sample)
+            stop.wait(.2)
+
+    def sample_db():
+        last_sample = time.time()
+        while not stop.is_set():
+            try:
+                now = time.time()
+                if now - last_sample > 20:
+                    db_errors.append("monitoring gap exceeded 20 seconds")
+                last_sample = now
+                loads.append(os.getloadavg()[0])
+                row = monitor.execute("""
+                    SELECT count(*), count(*) FILTER (WHERE state <> 'idle'),
+                           (regexp_match(pg_read_file('/proc/meminfo',0,8192),
+                            'MemAvailable:[[:space:]]+([0-9]+)'))[1]::int
+                    FROM pg_stat_activity WHERE datname=current_database()
+                    AND application_name=%s AND backend_type='client backend'
+                    AND usename IN ('pdos_next_app','pdos_next_auth')
+                """, (app_name,)).fetchone()
+                peaks.append(tuple(row))
+                if row[2] < floor_kib:
+                    db_errors.append("Docker VM available memory below 768 MiB")
+                    stop.set()
+                    monitor.execute("""SELECT pg_cancel_backend(pid) FROM pg_stat_activity
+                        WHERE datname=current_database() AND application_name=%s
+                        AND state='active'""", (app_name,))
+                    return
+            except psycopg.Error as err:
+                db_errors.append(type(err).__name__)
+                stop.set()
+                return
+            stop.wait(.05)
+
+    with ThreadPoolExecutor(concurrency) as pool:
+        jobs = [pool.submit(board, i) for i in range(waves * concurrency)]
+        started.wait()
+        db = threading.Thread(target=sample_db)
+        observer = threading.Thread(target=probe)
+        db.start()
+        t = time.perf_counter()
+        submitted.set()
+        observer.start()
+        responses = [job.result() for job in jobs]
+        elapsed = time.perf_counter() - t
+        stop.set()
+        observer.join()
+        db.join()
+    return dict(endpoint=name, concurrency=concurrency, seconds=elapsed, boards=responses,
+                peak_load1=max([os.getloadavg()[0], *loads]),
+                probes=probes, samples=len(peaks), peak_connected=max((r[0] for r in peaks), default=0),
+                peak_in_transaction=max((r[1] for r in peaks), default=0),
+                min_vm_available_mib=round(min((r[2] for r in peaks), default=0)/1024),
+                monitor_errors=db_errors)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--rounds", type=int, default=5)
+    parser.add_argument("--waves", type=int, default=1)
+    parser.add_argument("--bounded-pools", action="store_true", help="Explicit secondary profile: app 2+8, auth 2+4")
+    parser.add_argument("--fix", action="store_true",
+                        help="Compare the clean P273 reference and the candidate on the full board")
+    parser.add_argument("--stock-b", action="store_true",
+                        help="Measure the released board at c=8 with stock pools in isolation")
+    args = parser.parse_args()
+    assert not (args.stock_b and args.fix)
+    urllib.request.install_opener(urllib.request.build_opener(urllib.request.ProxyHandler({})))
+    state = local.verified(local.read_state())
+    acct = json.loads((SCRATCH / "account.json").read_text())
+    assert acct["marker"] == state["marker"] and (args.fix or acct["size"] == "S")
+    token = acct["token"]
+    out = HERE / ("board-quiet-fix.jsonl" if args.fix else "board-quiet-rounds.jsonl")
+    if args.bounded_pools:
+        out = out.with_stem(out.stem + "-bounded")
+    if args.stock_b:
+        out = HERE / "board-quiet-stock-b.jsonl"
+    variants = (("reference", SCRATCH / "reference"), ("candidate", ROOT)) if args.fix else (
+        ("A", SCRATCH), ("B", SCRATCH / "reference"))
+    with QuietWindow() as quiet, out.open("x") as raw, psycopg.connect(state["admin_url"].replace("+psycopg", ""),
+                                               autocommit=True) as monitor:
+        for r in range(args.rounds):
+            # Alternate the leading paired arm; rotate the non-default fan-outs.
+            sweep = [1, 3, 5]
+            sweep = sweep[r % 3:] + sweep[:r % 3]
+            arms = ([("A", 5), ("B", 2)] if r % 2 == 0 else [("B", 2), ("A", 5)])
+            if args.fix:
+                arms = [(k, 2) for k, _ in (variants if r % 2 == 0 else reversed(variants))]
+                sweep = []
+            if args.stock_b:
+                arms, sweep = [("B", 2)], []
+            for label, workers in arms + [("B", n) for n in sweep]:
+                block_window = quiet.wait()
+                with arm(label, dict(variants)[label], state, token, stock=not args.bounded_pools) as (api, ctl):
+                    ctl.write(f"{workers}\n".encode())
+                    assert ctl.readline() == b"ok\n"
+                    load = subprocess.check_output(["uptime"], text=True).strip()
+                    measured_paths = PATHS if not (args.fix or args.stock_b) and (label, workers) in arms else ["boards"]
+                    for name in measured_paths:
+                        for c in ((8,) if args.stock_b else (1, 8) if args.fix else (1, 4, 8)):
+                            while True:
+                                ctl.write(b"reset\n")
+                                assert ctl.readline() == b"ok\n"
+                                assert perf._get(api, PATHS[name], token, 120)["status"] == 200
+                                cell_window = quiet.wait()
+                                result = burst(api, token, name, c, monitor, "w22-" + label, args.waves)
+                                result.update(round=r+1, arm=label, workers=workers, uptime=load,
+                                              round_window=block_window, cell_window=cell_window,
+                                              valid_load=result["peak_load1"] < 12 and "monitoring gap exceeded 20 seconds" not in result["monitor_errors"], pool_profile="bounded" if args.bounded_pools else "stock")
+                                raw.write(json.dumps(result) + "\n")
+                                raw.flush()
+                                print(r+1, label, workers, name, c, round(result["seconds"], 2), flush=True)
+                                if result["monitor_errors"]:
+                                    if result["monitor_errors"] != ["Docker VM available memory below 768 MiB"]:
+                                        raise RuntimeError(result["monitor_errors"])
+                                    if not args.bounded_pools:
+                                        raise RuntimeError("Stock pool hit the VM memory floor; see recorded requests")
+                                    # This burst is recorded as failed. Dispose all of its idle backends
+                                    # before another independent cell; never count a cancelled call as fast.
+                                    ctl.write(b"reset\n")
+                                    assert ctl.readline() == b"ok\n"
+                                    time.sleep(2)
+                                if result["valid_load"]:
+                                    break
+
+
+
+if __name__ == "__main__":
+    main()

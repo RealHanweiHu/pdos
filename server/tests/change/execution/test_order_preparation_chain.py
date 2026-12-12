@@ -23,7 +23,7 @@ from quality.execution.fixtures import (  # noqa: F401
     ready_work,
     results_work,
 )
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from verification.results import fixtures as results
 
 from pdos_next.core.database import tenant_session
@@ -568,6 +568,20 @@ def test_shared_capa_policy_two_selections_prepare_order_without_approving_unkno
         )
         assert recorded.order_snapshot == order
         assert recorded.content_sha256 == order["content_digest"]
+        # A policy can expire independently of a plan or approval clock. Evaluate
+        # the same DB rule used for preview and commit against the stored policy.
+        policy_renewal = stored.scalar(
+            text("""
+                SELECT change_lifecycle_transition(v.request_snapshot,'change.order.renew',
+                    '{}'::jsonb, (o.policy_snapshot->>'valid_until')::timestamptz,
+                    (o.policy_snapshot->>'valid_until')::timestamptz)
+                FROM change_order_records o JOIN change_request_versions v
+                  ON v.id=o.change_version_id WHERE o.id=:order_record
+            """),
+            {"order_record": recorded.id},
+        )
+        assert policy_renewal["status"] == "draft"
+        assert policy_renewal["renewals"][-1]["order_id"] == str(recorded.order_id)
         proof = stored.get(Confirmation, recorded.shared_proof_id)
         assert proof.consumed is True and proof.operation == "change.order.prepare"
     replay = post(work.quality, prepared)
@@ -581,3 +595,25 @@ def test_shared_capa_policy_two_selections_prepare_order_without_approving_unkno
     )
     assert unchanged_issue["issue"]["capa"]["effectiveness"] is None
     assert unchanged_issue["issue"]["closure"] is None
+
+    # Reopen the actual reviewed ECN, then capture and compute on the new exact version.
+    reassess = cmd(work.quality, "change.order.reassess", {
+        "change_id": change_id, "expected_change_revision": current["revision"],
+        "visibility": current["visibility"], "reason": "Obtain the missing impact evidence",
+    })
+    reopened = post(work.quality, reassess)
+    assert reopened.status_code == 200, reopened.text
+    assert reopened.json()["result"]["status"] == "draft"
+    captured = change.capture_post(work, {
+        "capture_key": str(uuid4()), "change_id": change_id,
+        "expected_change_revision": reopened.json()["subject_revision"],
+        "reason": "Reassess the previously unknown impact",
+    })
+    assert captured.status_code == 200, captured.text
+    impact, _ = change.command(work, "change.impact.compute", captured.json()["impact_payload"])
+    recomputed = post(work.quality, impact)
+    assert recomputed.status_code == 200, recomputed.text
+    refreshed, _ = change.current(work, change_id)
+    assert refreshed["status"] == "analysis"
+    assert refreshed["request_snapshot"]["assessments"][-1]["id"] != fixed_assessment["id"]
+    assert not refreshed["request_snapshot"]["orders"]

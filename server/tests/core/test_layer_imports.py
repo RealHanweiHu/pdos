@@ -24,7 +24,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2] / "pdos_next"
 AGENT = "pdos_next.agent"
 # 12-07 review: 130 and 35; 12-08 before the move 131 and 45; after it 86 and 41.
-CEILING = {"domain": 86, "core": 41}
+CEILING = {"domain": 84, "core": 41}
 
 
 def reverse_imports(layer):

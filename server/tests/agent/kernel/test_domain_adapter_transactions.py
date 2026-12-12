@@ -30,8 +30,8 @@ from tests.agent.kernel.test_execution_binding import ledger
 
 
 def fixture(
-    setup, *, artifact_id=None, proposal_id=None, project_id=None, skill_key="public_research",
-    tool_groups=(), trigger="conversation",
+    setup, *, artifact_id=None, artifact_product_id=None, proposal_id=None, project_id=None,
+    skill_key="public_research", tool_groups=(), trigger="conversation",
 ):
     verify_test_target(setup.admin)
     f = ledger()
@@ -99,7 +99,11 @@ def fixture(
     run.trigger, run.goal = f.scope.trigger, "Synthetic actual common domain adapter"
     run.intent_key, run.intent_digest = str(uuid4()), digest(str(uuid4()))
     run.read_sources = [
-        {"artifact_id": str(artifact_id), "expected_revision": 1, "product_id": None}
+        {
+            "artifact_id": str(artifact_id),
+            "expected_revision": 1,
+            "product_id": str(artifact_product_id) if artifact_product_id else None,
+        }
     ]
     _, prompt_identity = PromptCatalog().active.compose(f.catalog.index)
     binding = ModelBinding(

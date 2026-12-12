@@ -1,7 +1,12 @@
 """A closed server registry; neither model nor client can choose their write tier."""
 
+from pdos_next.domain.change.command_schemas import LIFECYCLE_PAYLOADS, SIGNED_DISPOSITIONS
+
 CATEGORY_OPERATIONS = frozenset(
     {
+        "category.policy_defaults.update",
+        "professional.grant.record",
+        "professional.grant.revoke",
         "work.framework.draft",
         "work.framework.publish",
         "embedding.profile.save",
@@ -54,10 +59,18 @@ CATEGORY_OPERATIONS = frozenset(
 
 T2_OPERATIONS = frozenset(
     {
+        "project.close",
+        "project.owner.transfer",
+        "professional.grant.record",
+        "professional.grant.revoke",
         "product.definition.publish",
         "work.framework.publish",
         "work.baseline.approve",
         "work.stage.decide",
+        "quality.issue.close_no_action",
+        "release.lifecycle.record",
+        "work.stage.condition.resolve",
+        "work.stage.risk.cosign",
         "work.outcome.waive",
         "knowledge.rule.publish",
         "customer.sample.send",
@@ -69,6 +82,7 @@ T2_OPERATIONS = frozenset(
         "ai.skill.qualify",
         "mcp.connector.allow",
         "change.order.approve",
+        *SIGNED_DISPOSITIONS,
         "change.verification.record",
         "change.close",
         "proposal.g0.decide",
@@ -105,6 +119,8 @@ SIMPLIFIED_T2_OPERATIONS = frozenset(
         "mcp.connector.allow",
         "knowledge.rule.publish",
         "work.framework.publish",
+        "work.stage.risk.cosign",
+        "work.stage.condition.resolve",
         # P270: internal waiver and exception withdrawal are single-step T1, not core T2 signoffs.
         "work.outcome.waive",
         "release.exception.withdraw",
@@ -119,6 +135,12 @@ CORE_T2_OPERATIONS = T2_OPERATIONS - SIMPLIFIED_T2_OPERATIONS
 
 T1_OPERATIONS = frozenset(
     {
+        *(LIFECYCLE_PAYLOADS.keys() - SIGNED_DISPOSITIONS),
+        "quality.capa.action.reassign",
+        "project.sustaining.open",
+        "quality.issue.from_feedback",
+        "certificate.record",
+        "category.policy_defaults.update",
         "work.task.change.propose",
         "work.task.change.decide",
         "product.definition.review",
@@ -133,6 +155,7 @@ T1_OPERATIONS = frozenset(
         "work.stage.milestone.bind",
         "work.stage.adopt",
         "work.stage.review.submit",
+        "work.outcome.bind",
         "work.task.assign",
         "work.task.revise",
         "work.task.accept",
@@ -179,6 +202,9 @@ T1_OPERATIONS = frozenset(
         "npi.pilot.create",
         "npi.pilot.result.record",
         "build.create",
+        "build.end",
+        "build.deviation.accept",
+        "test.run.void",
         "build.configuration.actual.record",
         "build.output.record",
         "build.sample.allocate",
@@ -196,6 +222,7 @@ T1_OPERATIONS = frozenset(
         "test.run.start",
         "test.results.import",
         "quality.issue.merge",
+        "quality.issue.recheck",
         "quality.issue.triage",
         "quality.issue.containment.record",
         "quality.capa.actions.complete",
@@ -307,6 +334,26 @@ LIVE_CONSUMPTION_OPERATIONS = PHASED_MATERIAL_OPERATIONS - {"quality.capa.follow
 
 
 def handler(operation):
+    if operation in LIFECYCLE_PAYLOADS:
+        from pdos_next.domain.change import lifecycle
+
+        return lifecycle
+    if operation in {"project.close", "project.owner.transfer", "project.sustaining.open"}:
+        from pdos_next.domain.projects import lifecycle
+
+        return lifecycle
+    if operation == "quality.issue.from_feedback":
+        from pdos_next.domain.quality.field_feedback import complaint
+
+        return complaint
+    if operation == "category.policy_defaults.update":
+        from pdos_next.domain.categories import policy_defaults
+
+        return policy_defaults
+    if operation in {"professional.grant.record", "professional.grant.revoke"}:
+        from pdos_next.domain.builds.professional_authority import grants
+
+        return grants
     if operation in {"work.task.change.propose", "work.task.change.decide"}:
         from pdos_next.domain.projects.work import changes
 
@@ -329,6 +376,9 @@ def handler(operation):
         "work.baseline.approve",
         "work.stage.review.submit",
         "work.stage.decide",
+        "work.outcome.bind",
+        "work.stage.risk.cosign",
+        "work.stage.condition.resolve",
         "work.outcome.waive",
     }:
         from pdos_next.domain.projects.governance import service
@@ -424,6 +474,14 @@ def handler(operation):
         from pdos_next.domain.categories.products import platforms
 
         return platforms
+    if operation in {"quality.capa.action.reassign", "quality.issue.close_no_action"}:
+        from pdos_next.domain.quality.issues import disposition
+
+        return disposition
+    if operation == "release.lifecycle.record":
+        from pdos_next.domain.manufacturing.release import lifecycle
+
+        return lifecycle
     if operation == "quality.capa.effectiveness.decide":
         from pdos_next.domain.quality.capa_effectiveness import service as effectiveness
 
@@ -440,6 +498,10 @@ def handler(operation):
         from pdos_next.domain.manufacturing.alternate_approvals import service as alternate_approval
 
         return alternate_approval
+    if operation == "certificate.record":
+        from pdos_next.domain.delivery.certificates import service as certificates
+
+        return certificates
     if operation == "customer.acceptance.record":
         from pdos_next.domain.delivery.customer_acceptance import service as customer_acceptance
 
@@ -543,6 +605,7 @@ def handler(operation):
     if operation in {
         "quality.issue.create",
         "quality.issue.merge",
+        "quality.issue.recheck",
         "quality.issue.triage",
         "quality.issue.containment.record",
         "quality.capa.draft",
@@ -563,6 +626,14 @@ def handler(operation):
         from pdos_next.domain.verification.results import service
 
         return service
+    if operation in {"build.end", "build.deviation.accept"}:
+        from pdos_next.domain.builds import lifecycle
+
+        return lifecycle
+    if operation == "test.run.void":
+        from pdos_next.domain.verification.launch import void
+
+        return void
     if operation in {"test.run.plan", "test.run.start"}:
         from pdos_next.domain.verification.launch import service
 

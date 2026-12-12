@@ -1,0 +1,64 @@
+"""Verify fixture cardinalities, optionally preserve S for a later equivalence replay."""
+import argparse
+import json
+import sys
+import runpy
+import time
+from pathlib import Path
+from uuid import UUID
+
+import psycopg
+
+root = Path.cwd()
+scratch = runpy.run_path(str(Path(__file__).with_name("workdir.py.txt")))["scratch"]
+sys.path.insert(0, str(root / "tools"))
+import local_environment as local
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--series", choices=["d940", "d941", "d945"])
+parser.add_argument("--hold", action="store_true")
+parser.add_argument("--snapshot-name", default="S", choices=("S", "S-final"))
+args = parser.parse_args()
+local.STATE = scratch / "runtime.json"
+state = local.verified(local.read_state())
+acct = json.loads((scratch / "account.json").read_text())
+assert state["marker"] == acct["marker"]
+with psycopg.connect(state["admin_url"].replace("+psycopg", "")) as conn:
+    conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+    facts = {"port": state["port"], "marker": state["marker"],
+             "database": conn.execute("SELECT current_database()").fetchone()[0],
+             "version": conn.execute("SHOW server_version").fetchone()[0],
+             "head": conn.execute("SELECT version_num FROM alembic_version").fetchone()[0]}
+    for table in ("projects", "project_tasks", "work_task_currents", "project_tracking_entries",
+                  "knowledge_rule_currents", "project_status_updates", "agent_runs"):
+        row = conn.execute("SELECT count(*) FROM " + table + " WHERE tenant_id=%s" +
+                           (" AND state='waiting_input'" if table == "agent_runs" else ""),
+                           (UUID(acct["tenant"]),)).fetchone()
+        facts[table] = row[0]
+    scale = 2 if acct["size"] == "2S" else 1
+    pairs = 62 if acct["size"] == "K62" else 100*scale
+    assert facts["head"] == "s0_0990"
+    assert [facts[t] for t in ("projects", "project_tasks", "work_task_currents",
+           "project_tracking_entries", "knowledge_rule_currents", "project_status_updates",
+           "agent_runs")] == [20*scale, 200*scale, 200*scale, 60*scale, pairs, 40*scale, 8*scale]
+    tenant = (UUID(acct["tenant"]),)
+    facts["candidate_count"] = conn.execute(
+        "SELECT count(*) FROM knowledge_candidate_currents WHERE tenant_id=%s", tenant
+    ).fetchone()[0]
+    facts["staged_projects"] = conn.execute(
+        "SELECT count(DISTINCT project_id) FROM project_governance_events WHERE tenant_id=%s "
+        "AND operation='work.stage.adopt'", tenant
+    ).fetchone()[0]
+    facts["tracking_types"] = dict(conn.execute(
+        "SELECT body->>'type',count(*) FROM project_tracking_entries WHERE tenant_id=%s "
+        "AND kind='issue' GROUP BY 1", tenant
+    ).fetchall())
+    assert (facts["candidate_count"], facts["staged_projects"]) == (pairs, 10*scale)
+    assert facts["tracking_types"] == {"risk": 40*scale, "issue": 20*scale}
+    out = Path(__file__).parent / ("fixture-" + "-".join(filter(None, [args.series, acct["size"]])) + ".json")
+    out.write_text(json.dumps(facts, indent=2) + "\n")
+    if args.hold:
+        # MVCC only. No restore, role change or rollback of the 2S extension.
+        (scratch / (args.snapshot_name + ".snapshot")).write_text(conn.execute("SELECT pg_export_snapshot()").fetchone()[0])
+        while not (scratch / ("release-" + args.snapshot_name)).exists():
+            time.sleep(2)

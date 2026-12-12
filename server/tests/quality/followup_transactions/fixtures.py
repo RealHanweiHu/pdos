@@ -245,7 +245,7 @@ def no_effect(work, before, prepared, old_issue):
 
 
 @pytest.fixture
-def followup_work(quality_work):
+def followup_work(quality_work, request):
     work = quality_work
     # Separate series, before Issue creation: do not invalidate its authority basis.
     work.followup_authority = {
@@ -293,7 +293,11 @@ def followup_work(quality_work):
             "id": str(uuid4()),
             "kind": "corrective",
             "text": f"Investigate fixed cause {index}",
-            "executor_id": str(work.quality.human),
+            "executor_id": str(
+                work.setup.human
+                if getattr(request, "param", None) == "prior_executor" and index == 0
+                else work.quality.human
+            ),
         }
         for index in range(2)
     ]

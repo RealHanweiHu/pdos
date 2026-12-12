@@ -1,0 +1,147 @@
+{
+ "kind": "http",
+ "results": {
+  "boards-c1": {
+   "rounds": 5,
+   "guarded_rounds": [],
+   "wall_ms": {
+    "n": 5,
+    "p50": 2518.4,
+    "p95": 10992.1,
+    "max": 10992.1
+   },
+   "attempted_ms": {
+    "n": 5,
+    "p50": 2518.4,
+    "p95": 10992.1,
+    "max": 10992.1
+   },
+   "db_queries": {
+    "n": 5,
+    "p50": 112,
+    "p95": 112,
+    "max": 112
+   },
+   "throughput": 0.182,
+   "peak_in_transaction": 6,
+   "peak_connected": 10,
+   "probe_ms": {
+    "n": 47,
+    "p50": 291.7,
+    "p95": 1010.6,
+    "max": 2054.9
+   },
+   "including_admission_ms": {
+    "n": 47,
+    "p50": 291.8,
+    "p95": 1010.8,
+    "max": 2055.0
+   },
+   "errors": {},
+   "probe_errors": {},
+   "round_p95": [
+    10097.4,
+    2518.4,
+    1510.0,
+    10992.1,
+    2361.0
+   ]
+  },
+  "boards-c4": {
+   "rounds": 5,
+   "guarded_rounds": [],
+   "wall_ms": {
+    "n": 20,
+    "p50": 7014.7,
+    "p95": 34770.5,
+    "max": 36839.4
+   },
+   "attempted_ms": {
+    "n": 20,
+    "p50": 7014.7,
+    "p95": 34770.5,
+    "max": 36839.4
+   },
+   "db_queries": {
+    "n": 20,
+    "p50": 112.0,
+    "p95": 112,
+    "max": 112
+   },
+   "throughput": 0.267,
+   "peak_in_transaction": 11,
+   "peak_connected": 12,
+   "probe_ms": {
+    "n": 92,
+    "p50": 272.6,
+    "p95": 1612.0,
+    "max": 5033.7
+   },
+   "including_admission_ms": {
+    "n": 92,
+    "p50": 272.7,
+    "p95": 1612.2,
+    "max": 5033.8
+   },
+   "errors": {},
+   "probe_errors": {},
+   "round_p95": [
+    4637.0,
+    36839.4,
+    4082.9,
+    22238.5,
+    7110.2
+   ]
+  },
+  "boards-c8": {
+   "rounds": 5,
+   "guarded_rounds": [],
+   "wall_ms": {
+    "n": 26,
+    "p50": 6725.9,
+    "p95": 13795.7,
+    "max": 13969.7
+   },
+   "attempted_ms": {
+    "n": 40,
+    "p50": 9360.7,
+    "p95": 13724.3,
+    "max": 13969.7
+   },
+   "db_queries": {
+    "n": 26,
+    "p50": 112.0,
+    "p95": 112,
+    "max": 112
+   },
+   "throughput": 0.523,
+   "peak_in_transaction": 10,
+   "peak_connected": 13,
+   "probe_ms": {
+    "n": 44,
+    "p50": 119.7,
+    "p95": 361.7,
+    "max": 487.3
+   },
+   "including_admission_ms": {
+    "n": 44,
+    "p50": 120.7,
+    "p95": 5267.9,
+    "max": 9715.2
+   },
+   "errors": {
+    "503": 14
+   },
+   "probe_errors": {
+    "503": 1
+   },
+   "round_p95": [
+    7221.6,
+    13969.7,
+    6160.2,
+    9790.7,
+    10016.3
+   ]
+  }
+ }
+}

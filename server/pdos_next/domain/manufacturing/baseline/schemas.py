@@ -4,7 +4,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
 Kind = Literal["work_instruction", "control_plan", "manufacturing_baseline"]
 Revision = Annotated[int, Field(strict=True, ge=1)]
@@ -214,6 +214,14 @@ class RequiredRead(Closed):
     expected_revision: Revision
 
 
+class DispositionReading(Closed):
+    state: Literal["withdrawn", "retired"]
+    actor_id: UUID
+    reason: str
+    receipt_id: UUID
+    recorded_at: AwareDatetime
+
+
 class PreparationView(Closed):
     schema_version: Literal["pdos-manufacturing-preparation-v1"]
     id: UUID
@@ -232,7 +240,10 @@ class PreparationView(Closed):
     previous_revision: Revision | None
     created_at: str
     is_current: Annotated[bool, Field(strict=True)]
-    source_status: Literal["current", "needs_recheck"]
+    source_status: Literal["current", "needs_recheck", "withdrawn", "retired"]
+    disposition: DispositionReading | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     required_source_read_set: Annotated[list[RequiredRead], Field()]
     body: dict
     sources: list[Source]

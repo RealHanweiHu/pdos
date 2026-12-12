@@ -3,7 +3,6 @@
 from datetime import datetime
 from uuid import UUID
 
-from pdos_next.core.models import Base, Row
 from sqlalchemy import (
     CheckConstraint,
     DateTime,
@@ -15,6 +14,8 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
+
+from pdos_next.core.models import Base, Row
 
 
 class ChangeRequestVersion(Row, Base):
@@ -67,11 +68,13 @@ class ChangeRequestVersion(Row, Base):
         ),
         CheckConstraint(
             "visibility IN ('private','category','audience') AND status IN "
-            "('draft','analysis','review','approved','implementing','verifying','closed')"
+            "('draft','analysis','review','approved','implementing','verifying','closed','withdrawn','voided')"
         ),
         CheckConstraint(
             "operation IN ('change.request.create','change.impact.compute',"
             "'change.order.prepare','change.order.approve','change.implementation.record',"
+            "'change.request.withdraw','change.order.void','change.order.reassess',"
+            "'change.verification.retry','change.order.rescope','change.order.renew',"
             "'change.effectivity.record','change.verification.record','change.close')"
         ),
         CheckConstraint(
@@ -83,6 +86,8 @@ class ChangeRequestVersion(Row, Base):
         CheckConstraint(
             "(operation IN ('change.order.prepare','change.order.approve',"
             "'change.implementation.record','change.effectivity.record',"
+            "'change.request.withdraw','change.order.void','change.order.reassess',"
+            "'change.verification.retry','change.order.rescope','change.order.renew',"
             "'change.verification.record','change.close')) OR "
             "COALESCE(request_snapshot->'orders' = '[]'::jsonb, false)"
         ),

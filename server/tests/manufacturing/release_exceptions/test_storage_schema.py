@@ -6,8 +6,10 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
+from migrations.versions.s0_1005_professional_grants import VIEWS as PROFESSIONAL_VIEWS
 from pdos_next.core.models import Base
 from pdos_next.domain.manufacturing.release.exceptions import storage_schema as storage
+from pdos_next.originals.lifecycle.catalog import COVERED_VIEWS
 
 
 @pytest.fixture(autouse=True)
@@ -34,7 +36,8 @@ def test_guard_relations_and_typed_record_fields_match_existing_metadata():
     for sql in storage.upgrade_sql():
         for match in relation.finditer(sql):
             if not sql[match.end() :].lstrip().startswith("("):
-                assert match.group(1) in tables, match.group(1)
+                name = match.group(1)
+                assert name in tables or f"CREATE VIEW {name} " in PROFESSIONAL_VIEWS, name
     for body, aliases in (
         (
             storage.MEMBERS,
@@ -45,8 +48,8 @@ def test_guard_relations_and_typed_record_fields_match_existing_metadata():
             storage.AUTHORITY,
             {
                 "v": "release_exception_decisions",
-                "f": "professional_authority_facts",
-                "cur": "professional_authority_current",
+                "f": "professional_scope_facts",
+                "cur": "professional_scope_current",
             },
         ),
         (
@@ -65,9 +68,8 @@ def test_guard_relations_and_typed_record_fields_match_existing_metadata():
         ),
     ):
         for variable, table in aliases.items():
-            assert set(re.findall(rf"\b{variable}\.([a-z_]+)\b", body)) <= set(
-                tables[table].c.keys()
-            )
+            columns = COVERED_VIEWS[table] if table in COVERED_VIEWS else tables[table].c.keys()
+            assert set(re.findall(rf"\b{variable}\.([a-z_]+)\b", body)) <= set(columns)
 
 
 def test_both_t2_original_common_groups_keep_named_signer_and_optional_deadline():

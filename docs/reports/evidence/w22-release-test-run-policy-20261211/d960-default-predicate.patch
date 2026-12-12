@@ -1,0 +1,58 @@
+--- a/server/tests/manufacturing/release_transactions/test_transactions.py
++++ b/server/tests/manufacturing/release_transactions/test_transactions.py
+@@ -218,7 +218,7 @@
+ 
+ 
+ @pytest.mark.parametrize("launch_work", [{"window_minutes": 45, "fact_minutes": 60}], indirect=True)
+-def test_blocked_stage_needs_per_item_named_acceptance(native_case, monkeypatch):
++def test_blocked_stage_needs_per_item_named_acceptance(native_case):
+     """A real disposed failure cannot satisfy a rule requiring a planned test."""
+     import json
+ 
+@@ -249,19 +249,6 @@
+         "regions": ["CN"],
+     }
+     verification = {"kind": "test_run", "id": str(run.id), "revision": run.revision}
+-    # The release owner collects the real run into a nested snapshot. Seed a fixed
+-    # policy rule for this fixture; discard it before any stage is opened. The
+-    # release package, source validation, stage gate and decisions use their real owners.
+-    from pdos_next.domain.manufacturing.release import policy_rules
+-
+-    original_predicate = policy_rules._predicate
+-
+-    def planned_run(expression, facts):
+-        if expression == {"op": "fixture_planned_run"}:
+-            fact = next(f for f in facts if f.ref.model_dump(mode="json") == verification)
+-            return fact.value["snapshot"]["snapshot"]["status"] == "planned"
+-        return original_predicate(expression, facts)
+-
+     authorize(work, setup.human, "engineering", ["release.policy.import"])
+     policy = {
+         "schema_version": "pdos-release-policy-v1",
+@@ -289,8 +276,8 @@
+                 "discipline": "engineering",
+                 "scope": scope,
+                 "applicable_if": {"op": "always"},
+-                "predicate": {"op": "fixture_planned_run"},
+-                "required_evidence": [],
++                "predicate": {"op": "test_run_status", "status": "planned"},
++                "required_evidence": [verification],
+                 "freshness": "current",
+                 "severity": "required",
+                 "responsible_role": "engineering",
+@@ -315,7 +302,6 @@
+             command_id=uuid4(),
+             request_key=str(uuid4()),
+         )
+-    monkeypatch.setattr(policy_rules, "_predicate", planned_run)
+     assemble, inputs = prepare(
+         work,
+         "release.package.assemble",
+@@ -333,7 +319,6 @@
+     assert inputs["assessments"]["engineering"]["state"] == "BLOCKED"
+     response = post(setup, assemble)
+     assert response.status_code == 200, response.text
+-    monkeypatch.setattr(policy_rules, "_predicate", original_predicate)
+     package = {"id": response.json()["subject_id"], "revision": 1}
+     gov = get(setup, project)
+     accepted(setup, _command(setup, project, gov, "work.stage.adopt", template="small-change@1"))

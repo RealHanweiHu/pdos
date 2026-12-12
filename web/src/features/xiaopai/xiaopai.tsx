@@ -7,6 +7,7 @@ import { panelVisible, QuestionCard, type Question } from "@/features/categories
 import { PaiComposer } from "@/features/xiaopai/composer";
 import { clearPaiComposerDrafts, useSessionDraft, writePaiComposerDraft } from "@/features/xiaopai/use-session-draft";
 import type { WorkspaceTransport } from "@/lib/workspace-api";
+import { startVisibilityPoll } from "@/lib/visibility-poll";
 import { proofClockCurrent } from "@/lib/proof-clock";
 import { RunWithdrawalResult, type WithdrawalResult } from "@/features/xiaopai/run-withdrawal-result";
 import { RunFeedback } from "@/features/xiaopai/run-feedback";
@@ -308,12 +309,11 @@ function ScopedXiaopai({ api, productId, onComposeChange, initialRunId, category
     const id = run?.run_id ?? resumingRunId;
     if (!id || !resumingRunId && (!run || run.reverted || !["queued", "running"].includes(run.status) && !reconciliationNeeded(run))) return;
     let reading = false;
-    const timer = setInterval(() => {
-      if (writeLock.current || reading || globalThis.document?.visibilityState === "hidden") return;
+    return startVisibilityPoll(() => {
+      if (writeLock.current || reading) return;
       reading = true;
       void readRun(id, undefined, backgroundRun !== id).catch(failure => setError(failure.message)).finally(() => { reading = false; });
     }, 3000);
-    return () => clearInterval(timer);
   }, [run, resumingRunId, readRun, backgroundRun]);
 
   async function send(value: Pending) {

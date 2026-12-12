@@ -9,15 +9,40 @@ from sqlalchemy import func, select, text, update
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.kernel.bindings import execution_key
+from pdos_next.agent.session.run_store import KernelStore
+from pdos_next.core.command_handlers import handler
+from pdos_next.core.contracts import PAYLOADS, Command
 from pdos_next.core.database import tenant_session
-from pdos_next.core.models import Artifact, Audit, Confirmation, Grant, Outbox, Product, now
+from pdos_next.core.models import (
+    Artifact,
+    Audit,
+    Confirmation,
+    Grant,
+    Outbox,
+    Product,
+    Receipt,
+    now,
+)
+from pdos_next.core.service import (
+    Context,
+    _auto_confirm_direct_human,
+    material_confirmation_for,
+)
 from pdos_next.domain.builds.models import Build, BuildReadiness
 from pdos_next.errors import DomainError
+from tests.agent.kernel.test_domain_adapter_transactions import fixture as build_agent_run
+from tests.agent.kernel.test_snapshot_proof_transactions import model_for
 
 
 @pytest.fixture
 def configuration(setup, definition, project):  # noqa: F811 - imported pytest fixtures
-    source, defined = definition
+    return build_configuration(setup, definition, project, visibility="private")
+
+
+def build_configuration(setup, fixed, project_id, *, visibility):
+    source, defined = fixed
     reference = {
         "artifact_id": source,
         "expected_revision": 1,
@@ -25,7 +50,7 @@ def configuration(setup, definition, project):  # noqa: F811 - imported pytest f
         "quote": "Synthetic requirement is unverified",
     }
     common = {
-        "visibility": "private",
+        "visibility": visibility,
         "reason": "Synthetic fixed preparation",
         "sources": [reference],
     }
@@ -80,7 +105,7 @@ def configuration(setup, definition, project):  # noqa: F811 - imported pytest f
     return {
         "source": source,
         "definition": defined,
-        "project": project,
+        "project": project_id,
         "bom": bom,
         "engineering": engineering,
         "process": process,
@@ -134,14 +159,97 @@ def counts(setup, table):
         return s.scalar(select(func.count()).select_from(table))
 
 
-def test_plan_requires_confirmation_and_duplicate_is_one_atomic_receipt(setup, configuration):
-    command = build_command(setup, configuration)
-    assert post(setup, command).json()["code"] == "CONFIRMATION_REQUIRED"
-    receipt, prepared = accepted(setup, command)
-    assert post(setup, prepared).json()["id"] == receipt["id"]
-    replay = {**prepared, "command_id": str(uuid4()), "idempotency_key": str(uuid4())}
-    replay["payload"] = {**replay["payload"], "planned_quantity": "10.000"}
+def assert_build_requires_human_card(setup, command):
+    operation = command["operation"]
+    run = build_agent_run(
+        setup,
+        skill_key="build_execution",
+        tool_groups=("execution",),
+        artifact_id=UUID(command["source_read_set"][0]["artifact_id"]),
+        artifact_product_id=setup.product,
+        project_id=UUID(setup.g0.project_id),
+    )
+    run.store = KernelStore(setup.engine)
+    source = model_for(run, operation, command["payload"])
+    host = Bootstrap(setup.engine)
+    host.route = lambda *_: run.route
+    candidate = host.prepare_candidate(
+        run.scope,
+        run.registry.get(operation),
+        command["payload"],
+        execution_key(run.scope.run_id, source.model_call_id, 0),
+    )
+    assert candidate["state"] == "candidate" and candidate["requires_human"] is True
+    assert candidate["write_tier"] == "T1" and candidate["event_id"]
+
+    # The command API binds the signed-in person as requester. Exercise the card
+    # gate with a distinct requester as well, independently of Build's ownership rules.
+    parsed = Command.model_validate(command)
+    payload_cls = PAYLOADS[parsed.operation]
+    payload = payload_cls.model_validate(parsed.payload)
+    module = handler(parsed.operation)
+    ctx = Context(setup.tenant, setup.human, setup.peer, category_id=setup.category)
+    with tenant_session(
+        setup.engine,
+        setup.tenant,
+        actor_id=ctx.actor_id,
+        requester_id=ctx.requester_id,
+        category_id=setup.category,
+    ) as s:
+        unconfirmed = _auto_confirm_direct_human(s, ctx, parsed, payload, payload_cls, module)
+        assert unconfirmed.confirmation_token is None
+        with pytest.raises(DomainError) as refused:
+            material_confirmation_for(
+                s, ctx, parsed, s.get(Product, setup.product), unconfirmed, module
+            )
+        assert refused.value.reason == "CONFIRMATION_REQUIRED"
+
+
+def direct_build_save(setup, command, *, changed_fields, equivalent_fields=None):
+    receipts_before = counts(setup, Receipt)
+    confirmations_before = counts(setup, Confirmation)
+    assert_build_requires_human_card(setup, command)
+    assert counts(setup, Receipt) == receipts_before
+    direct = post(setup, command)
+    assert direct.status_code == 200, direct.text
+    receipt = direct.json()
+    assert post(setup, command).json()["id"] == receipt["id"]
+    replay = {**command, "command_id": str(uuid4()), "idempotency_key": str(uuid4())}
+    replay["payload"] = {**command["payload"], **(equivalent_fields or {})}
     assert post(setup, replay).json()["id"] == receipt["id"]
+    changed = {
+        **command,
+        "command_id": str(uuid4()),
+        "payload": {**command["payload"], **changed_fields},
+    }
+    conflict = post(setup, changed)
+    assert conflict.status_code == 409 and conflict.json()["code"] == "DUPLICATE_INTENT_CONFLICT"
+    assert counts(setup, Receipt) == receipts_before + 1
+    assert counts(setup, Confirmation) == confirmations_before + 1
+
+    with tenant_session(
+        setup.engine, setup.tenant, actor_id=setup.human, category_id=setup.category
+    ) as s:
+        proofs = s.scalars(
+            text("""
+                SELECT c.consumed FROM confirmations c JOIN action_receipts r
+                  ON c.xmin = r.xmin AND c.actor_id = r.actor_id
+                 AND c.product_id = r.product_id AND c.operation = r.operation
+                 WHERE r.id = :receipt AND r.actor_id = :human
+            """),
+            {"receipt": UUID(receipt["id"]), "human": setup.human},
+        ).all()
+        assert proofs == [True]
+    return receipt
+
+
+def test_plan_requires_confirmation_and_duplicate_is_one_atomic_receipt(setup, configuration):
+    receipt = direct_build_save(
+        setup,
+        build_command(setup, configuration),
+        changed_fields={"planned_quantity": "11"},
+        equivalent_fields={"planned_quantity": "10.000"},
+    )
     row = listed(setup)["items"][0]
     assert row["status"] == "planned" and row["readiness"] is None
     assert row["planned_start"] is row["planned_end"] is None

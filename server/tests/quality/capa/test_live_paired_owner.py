@@ -759,7 +759,11 @@ def test_planned_read_does_not_create_capture_deadline_from_unrelated_fact(monke
     monkeypatch.setattr(bridge.resources, "expired", lambda value, at: False)
     gate = work.attest()
     assert gate.valid_until is None and next_at not in gate.time_constraints
-    assert not any("professional_authority_current" in str(query) for query in work.memory.queries)
+    for query in work.memory.queries:
+        sql = str(query)
+        assert "professional_authority_current" not in sql
+        assert "professional_grant_current" not in sql
+        assert "professional_scope_current" not in sql
 
 
 def test_planned_actual_resource_condition_crossed_during_final_io_denies_gate(monkeypatch):

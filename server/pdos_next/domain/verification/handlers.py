@@ -4,6 +4,7 @@ import hashlib
 import json
 from uuid import UUID
 
+from pdos_next.domain.verification.coverage import coverage_gaps, require_idle_pairs
 from pdos_next.errors import DomainError
 from pdos_next.schemas.verification.contracts import (
     Acceptance,
@@ -35,7 +36,6 @@ from .rules import (
     accepted_coverage,
     check_coverage,
     compute_results,
-    coverage_gaps,
     document_gaps,
     pairs,
 )
@@ -408,7 +408,38 @@ class VerificationHandler:
             )
         elif isinstance(payload, HandoffOffer):
             if request.status != "draft":
-                raise DomainError("INVALID_STATE", "当前请求不能再次发起交接。")
+                returned = {
+                    pair
+                    for event in request.returns
+                    if event.at.received_at >= request.timeline.offered.received_at
+                    for pair in pairs(event.coverage)
+                }
+                removed = pairs(request.offered_coverage) - pairs(payload.coverage)
+                accepted = pairs(accepted_coverage(request))
+                if (
+                    request.status not in {"offered", "accepted", "scheduled", "executing"}
+                    or not returned - accepted
+                    or not removed <= returned - accepted
+                ):
+                    raise DomainError("INVALID_STATE", "仅可调整已退回且尚未接收的范围。")
+                fixed = {s.id: s for s in request.samples}
+                if any(
+                    fixed[s.id] != s for s in payload.samples if s.id in {k for k, _ in accepted}
+                ):
+                    raise DomainError("ACCEPTED_SCOPE_FROZEN", "已接收样件及其配置必须保留。")
+                if not payload.accept_reduced_scope and coverage_gaps(
+                    _replace(request, samples=payload.samples, reduced_scope=False),
+                    payload.coverage,
+                ):
+                    raise DomainError(
+                        "INVALID_COVERAGE",
+                        "新交接未覆盖原要求，请补齐替换样件或明确接受缩减范围。",
+                        422,
+                    )
+                if payload.at.occurred_at < max(event.at.occurred_at for event in request.returns):
+                    raise DomainError("INVALID_EVENT_TIME", "重新交接不能早于实验室退回。", 422)
+            elif payload.accept_reduced_scope:
+                raise DomainError("INVALID_STATE", "范围调整须依据已退回记录。")
             coverage = payload.coverage
             self._build(authority, request.build, actual=True)
             if {s.id for s in payload.samples} != {c.sample_id for c in coverage}:
@@ -431,7 +462,8 @@ class VerificationHandler:
             )
             request = _replace(
                 request,
-                status="offered",
+                status="offered" if request.status == "draft" else request.status,
+                reduced_scope=payload.accept_reduced_scope,
                 samples=payload.samples,
                 offered_coverage=coverage,
                 timeline=timeline,
@@ -551,12 +583,13 @@ class VerificationHandler:
                 "暂定测试时段；不占用资源。",
             )
         elif isinstance(payload, RunPlan):
-            if request.status not in {"accepted", "scheduled", "executing"}:
+            if request.status not in {"accepted", "scheduled", "executing", "reported"}:
                 raise DomainError("INVALID_STATE", "Run 只能计划在已接收范围内。")
             coverage = payload.coverage
             check_coverage(request, coverage)
             if not pairs(coverage) <= pairs(accepted_coverage(request)):
                 raise DomainError("INVALID_COVERAGE", "Run 超出实际接收范围。", 422)
+            require_idle_pairs(self._port("commands").runs(authority.scope, request.id), coverage)
             self._build(authority, request.build, actual=True)
             self._inspect(authority, request, request.samples, coverage, ready=True)
             selected = {c.item_id for c in coverage}
@@ -611,7 +644,7 @@ class VerificationHandler:
             run = _replace(run, status="running", actual_start=fact, execution=payload.execution)
             request = _replace(
                 request,
-                status="executing",
+                status="reported" if request.status == "reported" else "executing",
                 revision=request.revision + 1,
                 timeline=_replace(
                     request.timeline, actual_start=request.timeline.actual_start or fact
@@ -725,17 +758,25 @@ class VerificationHandler:
     def _request_complete(self, authority, request, current_run, *, disposed=False):
         runs = self._port("commands").runs(authority.scope, request.id)
         compatible = [r for r in runs if r.id != current_run.id] + [current_run]
-        completed = tuple(
-            c
-            for r in compatible
-            if r.final_result is not None
+        # Each pair takes its latest actual run. A pending retest prevents a premature close.
+        active = [r for r in compatible if r.status != "voided"]
+        latest = {}
+        for r in sorted(
+            (r for r in active if r.actual_start), key=lambda r: (r.actual_start.received_at, r.id)
+        ):
+            latest.update({key: r for key in pairs(r.coverage)})
+        pending = {key for r in active if r.status == "planned" for key in pairs(r.coverage)}
+        completed = {
+            key
+            for key, r in latest.items()
+            if key not in pending
+            and r.final_result
             and r.result != "invalid"
             and (not disposed or r.status == "disposed")
-            for c in r.coverage
-        )
+        }
         accepted = accepted_coverage(request)
         return (
             pairs(accepted) == pairs(request.offered_coverage)
-            and pairs(completed) >= pairs(accepted)
+            and completed >= pairs(accepted)
             and not coverage_gaps(request, accepted)
         )

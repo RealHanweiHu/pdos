@@ -22,7 +22,7 @@ from . import fact_atom_storage as guards
 from pdos_next.domain.quality.execution.models import QualityIssueCurrent, QualityIssueVersion
 from pdos_next.domain.projects.models import Project
 from pdos_next.domain.quality.followup import service as followup
-from pdos_next.domain.quality.followup.schemas import ActionsCompletePayload
+from pdos_next.domain.quality.followup.schemas import ActionsCompletePayload, RootCausePayload
 from pdos_next.errors import DomainError
 from pdos_next.core.models import Audit, Confirmation, Grant, Outbox, Principal, Receipt, RequestKey
 from pdos_next.core.receipt_request_binding import readable_receipt_request_bound
@@ -60,7 +60,7 @@ class StoredCompletionGroup(DTO):
     proof_id: UUID
     proof_revision: a.Revision
     proof_created_at: AwareDatetime
-    proof_expires_at: AwareDatetime
+    proof_expires_at: AwareDatetime | None
     receipt_created_at: AwareDatetime
     domain_intent_sha256: a.Sha256
     common_intent_sha256: a.Sha256
@@ -226,8 +226,9 @@ def _previous(s, ctx, pid, row):
 
 
 def _complete_shape(row, issue, before, previous):
+    late_root = row.operation == followup.ROOT_CAUSE
     _require(
-        row.operation == OPERATION
+        row.operation in {OPERATION, followup.ROOT_CAUSE}
         and issue.status == "awaiting_verification"
         and issue.merged_into is None
         and not issue.needs_recheck
@@ -238,34 +239,86 @@ def _complete_shape(row, issue, before, previous):
         and issue.capa.effectiveness is None
         and not issue.capa.effectiveness_history
         and issue.closure is None
-        and previous.status == "actioning"
+        and (
+            (
+                late_root
+                and before.operation == OPERATION
+                and previous.status == "awaiting_verification"
+                and previous.root_cause is None
+            )
+            or (
+                not late_root and previous.status == "actioning" and previous.root_cause is not None
+            )
+        )
         and previous.capa is not None
-        and previous.root_cause is not None
         and not previous.merged_into
         and not previous.needs_recheck
         and not previous.recheck_reasons,
         "ORIGIN_NOT_COMPLETED",
-        "原锚只接受真实无待重核、无有效性/关闭的最终措施完成版。",
+        "原锚须为措施全部完成且根因已签发的待验证版本。",
     )
     raw = deepcopy(row.input_snapshot)
     _require(
         isinstance(raw, dict) and not {"confirmation_token", "approval_token"} & raw.keys(),
         "ORIGIN_SEMANTIC_MISSING",
-        "不能以秘密或缺失原语义回填完成材料。",
+        "原锚须保留签发时的业务载荷。",
         503,
     )
     try:
-        payload = ActionsCompletePayload.model_validate(raw)
+        payload = (RootCausePayload if late_root else ActionsCompletePayload).model_validate(raw)
     except ValidationError:
-        raise DomainError("ORIGIN_SEMANTIC_MISSING", "完成原载荷缺少精确typed语义。", 503) from None
+        raise DomainError("ORIGIN_SEMANTIC_MISSING", "原锚载荷与实际业务操作不符。", 503) from None
     semantic = followup.semantic(payload)
     _require(
         semantic == raw
         and payload.issue_id == row.issue_id
         and payload.expected_issue_revision == before.revision,
         "ORIGIN_SEMANTIC_MISMATCH",
-        "完成原载荷未匹配固定历史CAS。",
+        "原锚载荷与问题身份或固定前版不符。",
     )
+    _require(
+        len(issue.history) == len(previous.history) + 1 and issue.history[:-1] == previous.history,
+        "ORIGIN_HISTORY_MISMATCH",
+        "原锚须保留全部问题历史并只追加本次事件。",
+    )
+    last = issue.history[-1]
+    _require(
+        last.operation == row.operation
+        and last.actor_kind == "human"
+        and last.actor_id == row.writer_id
+        and last.note == (payload.text if late_root else OPERATION)
+        and last.at <= row.created_at,
+        "ORIGIN_HISTORY_MISMATCH",
+        "原锚历史须匹配本次具名人、命令和保存时间。",
+    )
+    expected = previous.model_dump(mode="json")
+    expected.update(
+        revision=row.revision,
+        status="awaiting_verification",
+        history=[*expected["history"], last.model_dump(mode="json")],
+    )
+    if late_root:
+        conclusion = issue.root_cause
+        _require(
+            conclusion.actor_id == row.writer_id
+            and conclusion.text == payload.text
+            and conclusion.model_dump(mode="json")["sources"] == raw["sources"]
+            and conclusion.at == last.at,
+            "ORIGIN_ROOT_CAUSE_MISMATCH",
+            "待验证根因须与本次具名结论和原文相符。",
+        )
+        expected["root_cause"] = conclusion.model_dump(mode="json")
+    else:
+        expected["capa"]["actions"] = _completed_actions(row, issue, previous, payload)
+    _require(
+        expected == issue.model_dump(mode="json"),
+        "ORIGIN_COMPLETION_MISMATCH",
+        "原锚快照与本次签发的根因或措施完成记录不符。",
+    )
+    return payload
+
+
+def _completed_actions(row, issue, previous, payload):
     delta = {v.id: v for v in payload.completions}
     actions = []
     for action in previous.capa.actions:
@@ -288,34 +341,7 @@ def _complete_shape(row, issue, before, previous):
         "ORIGIN_COMPLETION_MISMATCH",
         "完成措施或原失败覆盖不匹配。",
     )
-    _require(
-        len(issue.history) == len(previous.history) + 1 and issue.history[:-1] == previous.history,
-        "ORIGIN_HISTORY_MISMATCH",
-        "完成版须保留全部历史前缀并只追加本次事件。",
-    )
-    last = issue.history[-1]
-    _require(
-        last.operation == OPERATION
-        and last.actor_kind == "human"
-        and last.actor_id == row.writer_id
-        and last.note == OPERATION
-        and last.at <= row.created_at,
-        "ORIGIN_HISTORY_MISMATCH",
-        "实际完成历史未绑定当次具名人、原命令与时钟。",
-    )
-    expected = previous.model_dump(mode="json")
-    expected.update(
-        revision=row.revision,
-        status="awaiting_verification",
-        history=[*expected["history"], last.model_dump(mode="json")],
-    )
-    expected["capa"]["actions"] = actions
-    _require(
-        expected == issue.model_dump(mode="json"),
-        "ORIGIN_COMPLETION_MISMATCH",
-        "完成版不能暗改根因、措施、失败、要求或原历史字段。",
-    )
-    return payload
+    return actions
 
 
 def _descriptor(row, issue, before):
@@ -367,6 +393,7 @@ def _descriptor(row, issue, before):
 
 
 def _group(s, ctx, pid, row, issue, before, previous, payload):
+    late_root = row.operation == followup.ROOT_CAUSE
     writer = _one(s, Principal, Principal.tenant_id == ctx.tenant_id, Principal.id == row.writer_id)
     _require(writer.kind == "human", "ORIGIN_WRITER_MISMATCH", "历史完成者须是当时具名人。")
     receipt = _one(
@@ -374,7 +401,7 @@ def _group(s, ctx, pid, row, issue, before, previous, payload):
         Receipt,
         Receipt.tenant_id == ctx.tenant_id,
         Receipt.product_id == pid,
-        Receipt.operation == OPERATION,
+        Receipt.operation == row.operation,
         Receipt.subject_type == "quality_issue",
         Receipt.subject_id == row.id,
         Receipt.subject_revision == row.revision,
@@ -382,7 +409,7 @@ def _group(s, ctx, pid, row, issue, before, previous, payload):
     semantic = followup.semantic(payload)
     domain = digest(
         {
-            "operation": OPERATION,
+            "operation": row.operation,
             "actor": str(row.writer_id),
             "product": str(pid),
             "payload": semantic,
@@ -390,7 +417,7 @@ def _group(s, ctx, pid, row, issue, before, previous, payload):
     )
     common = digest(
         {
-            "operation": OPERATION,
+            "operation": row.operation,
             "category": ctx.category_id,
             "product": pid,
             "payload": semantic,
@@ -445,9 +472,9 @@ def _group(s, ctx, pid, row, issue, before, previous, payload):
     outbox = _one(s, Outbox, Outbox.tenant_id == ctx.tenant_id, Outbox.receipt_id == receipt.id)
     _require(
         audit.actor_id == row.writer_id
-        and audit.operation == OPERATION
+        and audit.operation == row.operation
         and outbox.actor_id == row.writer_id
-        and outbox.type == EVENT
+        and outbox.type == ("issue.root_cause_decided" if late_root else EVENT)
         and outbox.subject_id == row.id
         and outbox.subject_revision == row.revision
         and outbox.schema_version == 1
@@ -457,9 +484,9 @@ def _group(s, ctx, pid, row, issue, before, previous, payload):
     )
     saved = row.source_basis.get("shared_proof", {})
     _require(
-        isinstance(saved, dict) and saved.get("tier") == "T1",
+        isinstance(saved, dict) and saved.get("tier") == ("T2" if late_root else "T1"),
         "ORIGIN_PROOF_MISSING",
-        "原完成版缺实际共同T1证明身份。",
+        "CAPA 验证原锚缺少该操作对应的共同证明。",
         503,
     )
     try:
@@ -477,10 +504,14 @@ def _group(s, ctx, pid, row, issue, before, previous, payload):
         proof.consumed is True
         and proof.actor_id == row.writer_id
         and proof.subject_id == pid
-        and proof.operation == OPERATION
+        and proof.operation == row.operation
         and type(proof.revision) is int
         and proof.revision > 0
-        and proof.created_at <= row.created_at < proof.expires_at,
+        and proof.created_at <= row.created_at
+        and (
+            (late_root and proof.expires_at is None)
+            or (proof.expires_at is not None and row.created_at < proof.expires_at)
+        ),
         "ORIGIN_PROOF_MISMATCH",
         "原共同证明未绑定原人/产品/操作/实际保存期限。",
     )
@@ -491,7 +522,7 @@ def _group(s, ctx, pid, row, issue, before, previous, payload):
             "tenant": ctx.tenant_id,
             "actor": row.writer_id,
             "requester": row.writer_id,
-            "operation": OPERATION,
+            "operation": row.operation,
             "category": ctx.category_id,
             "product": pid,
             "expected_revision": proof.revision,

@@ -31,6 +31,7 @@ const recentQuickStatus = new WeakMap<Api, Map<string, { at: number; epoch: numb
 let quickStatusEpoch = 0;
 if (typeof window !== "undefined") {
   window.addEventListener("pdos:read-cache-cleared", () => { quickStatusEpoch += 1; });
+  window.addEventListener("pdos:read-cache-stale", () => { quickStatusEpoch += 1; });
 }
 const QUICK_STATUS_TTL_MS = 60_000;
 

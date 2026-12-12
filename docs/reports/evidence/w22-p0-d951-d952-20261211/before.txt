@@ -1,0 +1,15 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_______________ test_revision_two_freeze_and_build[sole-writer] ________________
+tests/projects/npi/test_definition_freeze_link_pg.py:62: in test_revision_two_freeze_and_build
+    assert prepared.status_code == 200, prepared.text
+E   AssertionError: {"code":"FORBIDDEN_SCOPE","message":"协审须由项目内对应专业人员本人办理，作者不得自审。","detail":{"reason":"FORBIDDEN_SCOPE"}}
+E   assert 403 == 200
+E    +  where 403 = <Response [403 Forbidden]>.status_code
+_______________ test_revision_two_freeze_and_build[independent] ________________
+tests/projects/npi/test_definition_freeze_link_pg.py:78: in test_revision_two_freeze_and_build
+    assert (str(link.definition_id), link.definition_revision) == (new_id, 2)
+E   AssertionError: assert ('b8724b54-bf...0389a5a0b', 1) == ('dc8c9c8f-bb...32b14aa57', 2)
+E     
+E     At index 0 diff: 'b8724b54-bf30-4fcc-a305-e090389a5a0b' != 'dc8c9c8f-bb6c-47f4-9ae3-a0132b14aa57'
+E     Use -v to get more diff

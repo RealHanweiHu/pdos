@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 import { sameOrigin } from "@/lib/server/request-origin";
 import { candidateTransportOptions } from "@/lib/server/candidate-transport";
 
-const paths = /^(?:v1\/(?:session|products|commands(?:\/preview)?)|v1\/products\/[a-f0-9-]+\/(?:workspace|definitions|projects|configurations(?:\/bom-import\/inputs|\/price-import\/inputs|\/quote-comparison|\/boms\/[a-f0-9-]{36}\/review)?|builds|supply|supply-captures|costs|cost-captures|verification|verification-professional|verification-handoff|verification-launch(?:\/inputs)?|verification-results(?:\/(?:inputs|captures))?|sample-handoff|build-start(?:\/assessment-inputs)?|build-execution(?:\/compare)?|model-calls|variants(?:\/[a-f0-9-]+\/compare)?|original-lifecycle(?:\/[a-f0-9-]+\/candidate|\/intents\/[a-f0-9-]+\/reconcile)?|originals(?:\/[a-f0-9-]+\/(?:download|scan))?|receipts\/[a-f0-9-]+\/revert-preview))$/;
+const paths = /^(?:v1\/(?:session|products|commands(?:\/preview)?)|v1\/products\/[a-f0-9-]+\/(?:workspace|definitions|projects|configurations(?:\/bom-import\/inputs|\/price-import\/inputs|\/quote-comparison|\/boms\/[a-f0-9-]{36}\/review)?|builds|supply|supply-captures|costs|cost-captures|verification|verification-professional|verification-handoff|verification-launch(?:\/(?:inputs|confirm-resources))?|capa-facts\/confirm-rule|verification-results(?:\/(?:inputs|captures))?|sample-handoff|build-start(?:\/assessment-inputs)?|build-execution(?:\/compare)?|model-calls|variants(?:\/[a-f0-9-]+\/compare)?|original-lifecycle(?:\/[a-f0-9-]+\/candidate|\/intents\/[a-f0-9-]+\/reconcile)?|originals(?:\/[a-f0-9-]+\/(?:download|scan))?|receipts\/[a-f0-9-]+\/revert-preview))$/;
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const agentPaths = /^v1\/agent-runs(?:\/[a-f0-9-]{36}(?:\/(?:events|candidates(?:\/confirm)?|answers|steer|cancel|reconciliation|process|trace|feedback|continuation|calls\/[a-f0-9-]{36}\/recover))?)?$/i;
 const personalAgentPaths = /^v1\/personal\/agent-runs(?:\/[a-f0-9-]{36}(?:\/(?:events|category-draft-edits|answers|steer|cancel|reconciliation|process|trace|feedback|continuation|calls\/[a-f0-9-]{36}\/recover))?)?$/i;
@@ -14,11 +14,11 @@ const categoryKnowledgePaths = /^v1\/(?:knowledge|parameters)$/;
 const platformPaths = /^v1\/(?:platforms(?:\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})?|products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/platform-links)$/i;
 const proposalClaimPaths = /^v1\/claims(?:\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})?$/i;
 const resourceInspectPaths = /^v1\/products\/[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}\/builds\/[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}\/resources\/inspect$/;
-const projectPlanningPaths = /^v1\/products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/projects\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}(?:\/(?:plan-comparison|npi(?:\/retry)?|specification|overview|governance(?:\/review-inputs)?))?$/i;
+const projectPlanningPaths = /^v1\/products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/projects\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}(?:\/(?:plan-comparison|npi(?:\/retry)?|specification|overview|close-review|governance(?:\/review-inputs)?))?$/i;
 // D47 supplier commitments per fixed Build (READ); records use the common command entry.
 const supplyCommitmentPaths = /^v1\/products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/(?:builds\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/supply-commitments|supply-commitments\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i;
 // D47 (P95–P97, P120) read-only views: interfaces, fixture acceptances, CAPA effectiveness, alternates, customer acceptances.
-const d47ReadPaths = /^v1\/products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/(?:projects\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/(?:interfaces|fixture-acceptances|capa-effectiveness)|interfaces\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|builds\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/(?:alternate-approvals|customer-acceptances|tool-trials))$/i;
+const d47ReadPaths = /^v1\/products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/(?:certificates|projects\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/(?:interfaces|fixture-acceptances|capa-effectiveness)|interfaces\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|builds\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/(?:alternate-approvals|customer-acceptances|tool-trials))$/i;
 // D56 permission-filtered Excel exports (READ, named human only); one exact scope parameter each.
 const exportPaths = /^v1\/(?:products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/exports\/(?:project|bom-diff|test-summary)|personal\/exports\/my-work)$/i;
 const exportScope: Record<string, string | null> = { project: "project_id", "bom-diff": "bom_id", "test-summary": "build_id", "my-work": null };
@@ -33,7 +33,7 @@ const projectWorkPaths = /^v1\/products\/[a-f0-9-]{36}\/project-work(?:\/templat
 const projectWorkCommands = new Set(["work.task.change.propose", "work.task.change.decide", "work.external_wait.record", "work.task.create", "work.task.assign", "work.task.revise", "work.task.accept", "work.task.start", "work.task.submit", "work.task.review", "work.status_update.create"]);
 const knowledgeExperiencePaths = /^v1\/(?:products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/)?experience(?:\/inputs)?$/i;
 const fieldFeedbackPaths = /^v1\/(?:products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/)?field-feedback(?:\/inputs)?$/i;
-const fieldCommands = new Set(["field.feedback.create", "field.feedback.locate", "field.feedback.action.record", "field.feedback.followup.link"]);
+const fieldCommands = new Set(["field.feedback.create", "field.feedback.locate", "field.feedback.action.record", "field.feedback.followup.link", "quality.issue.from_feedback"]);
 const knowledgeCommands = new Set(["knowledge.candidate.create", "knowledge.rule.publish"]);
 // D75: the fixed rule-template catalog is a read beside the owner's rules.
 const automationPaths = /^v1\/(?:automation-rules(?:\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}(?:\/trigger)?)?|automation-templates)$/i;
@@ -62,7 +62,7 @@ function validSelectionMaterial(value: unknown): boolean {
   if (Object.keys(target).some(key => !["kind", "feedback", "executor_id"].includes(key)) || target.kind !== "field_intent" || !isRecord(target.feedback) || Object.keys(target.feedback).some(key => !["id", "revision"].includes(key)) || typeof target.feedback.id !== "string" || !uuid.test(target.feedback.id) || !positiveRevision(target.feedback.revision) || typeof target.executor_id !== "string" || !uuid.test(target.executor_id)) return false;
   if (!["applicable", "not_applicable", "unknown"].includes(String(value.status)) || typeof value.reason !== "string" || value.reason.trim().length < 3 || value.reason.trim().length > 2000 || value.valid_until !== undefined && value.valid_until !== null && (typeof value.valid_until !== "string" || !/(?:Z|[+-]\d{2}:\d{2})$/.test(value.valid_until) || !Number.isFinite(Date.parse(value.valid_until)))) return false;
   const item = value.item;
-  if (!isRecord(item) || Object.keys(item).some(key => !["id", "discipline", "selection", "intent", "verification_requirement"].includes(key)) || typeof item.id !== "string" || !uuid.test(item.id) || !["engineering", "manufacturing", "customer", "regulatory"].includes(String(item.discipline)) || typeof item.verification_requirement !== "string" || !item.verification_requirement.trim() || !isRecord(item.selection) || !isRecord(item.intent)) return false;
+  if (!isRecord(item) || Object.keys(item).some(key => !["id", "discipline", "selection", "intent", "verification_requirement"].includes(key)) || typeof item.id !== "string" || !uuid.test(item.id) || !["engineering", "manufacturing", "quality", "customer", "regulatory"].includes(String(item.discipline)) || typeof item.verification_requirement !== "string" || !item.verification_requirement.trim() || !isRecord(item.selection) || !isRecord(item.intent)) return false;
   // The BFF checks a complete input shape; native references, applicability,
   // authority and scope remain the domain owner's independent decisions.
   const selection = item.selection, intent = item.intent;
@@ -182,21 +182,22 @@ function validKnowledgeCommand(value: unknown, productId: string | null, categor
     if (p.result_receipts === undefined) return true;
     return Array.isArray(p.result_receipts) && p.result_receipts.every(row => isRecord(row) && Object.keys(row).every(key => key === "receipt_id") && typeof row.receipt_id === "string" && uuid.test(row.receipt_id)) && new Set(p.result_receipts.map(row => row.receipt_id.toLowerCase())).size === p.result_receipts.length;
   }
-  if (productId === null || typeof p.project_id !== "string" || !ref(p.candidate) || p.rule != null && !ref(p.rule) || !nonempty(p.rule_text) || !isRecord(p.applicability) || !(p.approval_token == null || typeof p.approval_token === "string" && p.approval_token.length >= 20 && p.approval_token.length <= 128)) return false;
+  if (productId === null || !ref(p.candidate) || p.rule != null && !ref(p.rule) || !nonempty(p.rule_text) || !isRecord(p.applicability) || !(p.approval_token == null || typeof p.approval_token === "string" && p.approval_token.length >= 20 && p.approval_token.length <= 128)) return false;
   const a = p.applicability, t = a.target;
   return Object.keys(a).every(key => ["target", "purpose", "differences", "adopted_rule", "conditions", "decision", "rationale", "valid_from", "valid_until"].includes(key)) && isRecord(t) && Object.keys(t).every(key => ["kind", "id", "revision"].includes(key)) && ["engineering_configuration", "process_revision"].includes(String(t.kind)) && ref({ id: t.id, revision: t.revision }) && nonempty(a.purpose, 2000) && Array.isArray(a.differences) && a.differences.every(row => nonempty(row)) && nonempty(a.adopted_rule) && Array.isArray(a.conditions) && a.conditions.every(row => nonempty(row)) && ["applicable", "not_applicable", "unknown", "conflicted"].includes(String(a.decision)) && nonempty(a.rationale) && instant(a.valid_from) && (a.valid_until == null || instant(a.valid_until) && Date.parse(a.valid_until) > Date.parse(a.valid_from));
 }
 function validFieldCommand(value: unknown, productId: string | null, categoryId: string): boolean {
-  if (!isRecord(value) || Object.keys(value).some(key => !["command_id","idempotency_key","operation","category_id","product_id","expected_revision","payload","source_read_set"].includes(key)) || value.category_id !== categoryId || (value.product_id ?? null) !== productId || typeof value.operation !== "string" || !fieldCommands.has(value.operation) || typeof value.command_id !== "string" || !uuid.test(value.command_id) || typeof value.idempotency_key !== "string" || value.idempotency_key.length < 8 || value.idempotency_key.length > 160 || !positiveRevision(value.expected_revision) || !isRecord(value.payload) || !Array.isArray(value.source_read_set) || !value.source_read_set.length) return false;
+  if (!isRecord(value) || Object.keys(value).some(key => !["command_id","idempotency_key","operation","category_id","product_id","expected_revision","payload","source_read_set"].includes(key)) || value.category_id !== categoryId || (value.product_id ?? null) !== productId || typeof value.operation !== "string" || !fieldCommands.has(value.operation) || typeof value.command_id !== "string" || !uuid.test(value.command_id) || typeof value.idempotency_key !== "string" || value.idempotency_key.length < 8 || value.idempotency_key.length > 160 || !positiveRevision(value.expected_revision) || !isRecord(value.payload) || !Array.isArray(value.source_read_set) || (!value.source_read_set.length && value.operation !== "quality.issue.from_feedback")) return false;
   const p=value.payload, seen=new Map<string,number>();
   const text=(x:unknown,max=4000)=>typeof x==="string" && !!x.trim() && x.trim().length<=max;
   const ref=(x:unknown)=>isRecord(x) && Object.keys(x).every(k=>["id","revision"].includes(k)) && typeof x.id==="string" && uuid.test(x.id) && positiveRevision(x.revision);
   for(const r of value.source_read_set){if(!isRecord(r) || Object.keys(r).some(k=>!["artifact_id","expected_revision"].includes(k)) || typeof r.artifact_id!=="string" || !uuid.test(r.artifact_id) || !positiveRevision(r.expected_revision) || seen.has(r.artifact_id.toLowerCase()))return false;seen.set(r.artifact_id.toLowerCase(),r.expected_revision);}
+  if (value.operation === "quality.issue.from_feedback") return productId !== null && ref(p.feedback) && text(p.reason) && (p.confirmation_token == null || text(p.confirmation_token,128)) && Object.keys(p).every(k => ["feedback","reason","confirmation_token"].includes(k));
   if (!text(p.reason) || !Array.isArray(p.sources) || !p.sources.length || !p.sources.every(r=>isRecord(r) && Object.keys(r).every(k=>["id","revision","kind","position"].includes(k)) && r.kind==="artifact" && typeof r.id==="string" && uuid.test(r.id) && positiveRevision(r.revision) && text(r.position,2000) && seen.get(r.id.toLowerCase())===r.revision))return false;
   const create=value.operation==="field.feedback.create", locate=value.operation==="field.feedback.locate", link=value.operation==="field.feedback.followup.link";
   const allowed=create?["sources","reason","visibility","title","description","channel","feedback_kind","received_at","reported","purpose"]:locate?["sources","reason","feedback","confirmation_token","project_id","engineering_configuration","manufacturing_configuration","batch"]:["sources","reason","feedback","confirmation_token","description","occurred_at","visibility",link?"result_receipts":"action_kind"];
   if(Object.keys(p).some(k=>!allowed.includes(k)))return false;
-  if(create)return text(p.title,200) && text(p.description) && text(p.purpose,2000) && ["field","customer"].includes(String(p.channel)) && ["observation","opinion","change_request","conditional_acceptance","formal_acceptance_claim"].includes(String(p.feedback_kind)) && isRecord(p.reported) && Object.keys(p.reported).every(k=>["product_label","batch_label","configuration_label"].includes(k));
+  if(create)return text(p.title,200) && text(p.description) && text(p.purpose,2000) && ["field","customer"].includes(String(p.channel)) && ["observation","complaint","opinion","change_request","conditional_acceptance","formal_acceptance_claim"].includes(String(p.feedback_kind)) && isRecord(p.reported) && Object.keys(p.reported).every(k=>["product_label","batch_label","configuration_label"].includes(k));
   if(!ref(p.feedback) || !(p.confirmation_token==null || text(p.confirmation_token,128)))return false;
   if(locate)return productId!==null && ref(p.engineering_configuration) && (p.manufacturing_configuration==null || ref(p.manufacturing_configuration)) && (p.batch==null || ref(p.batch)) && (p.project_id==null || typeof p.project_id==="string" && uuid.test(p.project_id));
   return text(p.description) && (link?Array.isArray(p.result_receipts) && p.result_receipts.length>0 && p.result_receipts.every(r=>isRecord(r) && Object.keys(r).every(k=>k==="receipt_id") && typeof r.receipt_id==="string" && uuid.test(r.receipt_id)):["containment","improvement"].includes(String(p.action_kind)));
@@ -214,7 +215,7 @@ const longCommands = new Set([
   ...qualityFollowupCommands,
   ...capaFactCommands,
   "test.results.import", "test.result.compute", "test.run.review", "test.disposition.decide",
-  "quality.issue.create", "quality.issue.merge", "quality.issue.triage",
+  "quality.issue.create", "quality.issue.merge", "quality.issue.recheck", "quality.issue.triage",
   "quality.issue.containment.record", "quality.capa.draft", "change.request.create", "change.impact.compute",
   "change.selection.decide", "change.order.prepare", "change.order.approve", "change.implementation.record",
   "change.effectivity.record", "change.verification.record", "change.close",
@@ -291,6 +292,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
   const inbox = /^v1\/personal\/inbox\/(?:reminders|daily-summary|summaries|summary-options|states|conversations(?:\/[a-f0-9-]{36}\/messages)?)$/i.test(forwardPath.join("/"));
   // P34 §8 / D73 / D74: personal notifications, state, settings, polling fallback and own handover items.
   const notifications = /^v1\/personal\/(?:notifications(?:\/state|\/changes)?|notification-preferences(?:\/[a-f0-9-]{36})?|handover)$/i.test(forwardPath.join("/"));
+  const professionalGrants = categoryId && forwardPath.length === 4 && forwardPath[3] === "professional-grants";
   const categoryMembers = categoryId && forwardPath.length === 4 && forwardPath[3] === "members";
   // P125: the owner revokes a member; anyone in the category reads 小Pai's access there.
   const categoryMemberRevoke = categoryId && forwardPath.length === 5 && forwardPath[3] === "members" && forwardPath[4] === "revoke";
@@ -306,14 +308,14 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
   const path = categoryId ? ["v1", ...forwardPath.slice(3)] : forwardPath;
   const pathname = path.join("/");
   const resourceInspect = resourceInspectPaths.test(pathname);
-  const projectPlanning = projectPlanningPaths.test(pathname);
+  const projectPlanning = projectPlanningPaths.test(pathname) || (path.length === 4 && path[1] === "products" && uuid.test(path[2]) && path[3] === "sustaining");
   const npiFrameworks = /^v1\/npi-frameworks\/(?:new_product|derivative)(?:\/settings)?$/.test(pathname);
   const supplyCommitments = supplyCommitmentPaths.test(pathname) || d47ReadPaths.test(pathname);
   const exportView = exportPaths.test(pathname);
   const preproject = preprojectPaths.test(pathname);
   const proposalView = proposalViewPaths.test(pathname);
   const categoryKnowledge = categoryKnowledgePaths.test(pathname);
-  const categoryMetadata = pathname === "v1/metadata";
+  const categoryMetadata = pathname === "v1/metadata" || pathname === "v1/policy-defaults";
   const categoryHome = Boolean(categoryId) && pathname === "v1/home";
   const categoryParticipants = pathname === "v1/participants";
   // D338: the members page reads all of the category's project teams at once.
@@ -358,9 +360,14 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
   const automation = automationPaths.test(pathname);
   const factPath = capaFactPaths.test(pathname);
   const qualityFollowup = qualityFollowupPaths.test(pathname) || capaCandidatePaths.test(pathname) || factPath;
-  if (!categoryRoot && !categoryPreview && !categorySeed && !categoryMembers && !categoryMemberRevoke && !categoryMemberImpact && !categoryXiaopaiAccess && !paths.test(pathname) && !qualityChange && !qualityFollowup && !manufacturingPreparation && !manufacturingPublication && !nativePilot && !release && !externalHandoff && !releaseException && !projectWork && !knowledgeExperience && !answerKnowledge && !knowledgeReminders && !fieldFeedback && !automation && !resourceInspect && !projectPlanning && !npiFrameworks && !supplyCommitments && !exportView && !preproject && !proposalView && !proposalClaim && !agent && !modelConfiguration && !modelConnections && !providerAgreement && !mcpManagement && !agentSkill && !skillQualification && !agentBudget && !categoryKnowledge && !categoryMetadata && !categoryHome && !categoryParticipants && !categoryProjectTeams && !standardMatch && !marketImportPreview && !categoryOriginalScan && !platform && !personalView && !knowledgeReminders && !personalWorkProducts && !workState && !memory && !enterpriseSearch && !assistantSource && !inbox && !notifications && !projectSets && !roleCatalog && !projectTeam && !projectTracking && !toolingProgress && !discussion && !scopeNotes) return Response.json({ code: "NOT_FOUND", message: "此入口不可用。" }, { status: 404 });
+  // D950c (P277 item 1): category originals for the optional evidence picker on the grants page.
+  const categoryOriginals = Boolean(categoryId) && pathname === "v1/originals";
+  if (!categoryRoot && !categoryPreview && !categorySeed && !professionalGrants && !categoryOriginals && !categoryMembers && !categoryMemberRevoke && !categoryMemberImpact && !categoryXiaopaiAccess && !paths.test(pathname) && !qualityChange && !qualityFollowup && !manufacturingPreparation && !manufacturingPublication && !nativePilot && !release && !externalHandoff && !releaseException && !projectWork && !knowledgeExperience && !answerKnowledge && !knowledgeReminders && !fieldFeedback && !automation && !resourceInspect && !projectPlanning && !npiFrameworks && !supplyCommitments && !exportView && !preproject && !proposalView && !proposalClaim && !agent && !modelConfiguration && !modelConnections && !providerAgreement && !mcpManagement && !agentSkill && !skillQualification && !agentBudget && !categoryKnowledge && !categoryMetadata && !categoryHome && !categoryParticipants && !categoryProjectTeams && !standardMatch && !marketImportPreview && !categoryOriginalScan && !platform && !personalView && !knowledgeReminders && !personalWorkProducts && !workState && !memory && !enterpriseSearch && !assistantSource && !inbox && !notifications && !projectSets && !roleCatalog && !projectTeam && !projectTracking && !toolingProgress && !discussion && !scopeNotes) return Response.json({ code: "NOT_FOUND", message: "此入口不可用。" }, { status: 404 });
   const query = new URLSearchParams();
-  if (assistantSource) {
+  if (professionalGrants) {
+    if (request.method !== "GET") return Response.json({ code: "VALIDATION_FAILED", message: "专业授权清单只支持读取。" }, { status: 405, headers: { Allow: "GET" } });
+    if (request.nextUrl.searchParams.size) return Response.json({ code: "VALIDATION_FAILED", message: "此清单只接受路径中的品类。" }, { status: 422 });
+  } else if (assistantSource) {
     if (request.method !== "GET") return Response.json({ code: "VALIDATION_FAILED", message: "资料片段只支持读取。" }, { status: 405, headers: { Allow: "GET" } });
     for (const [key, value] of request.nextUrl.searchParams) {
       if (query.has(key) || !(key === "cursor" && /^(0|[1-9]\d*)$/.test(value) || key === "page_chars" && /^[1-9]\d*$/.test(value) && Number(value) <= 2000 || key === "change_id" && /^[a-f0-9]{64}$/.test(value))) return Response.json({ code: "VALIDATION_FAILED", message: "资料片段分页条件无效。" }, { status: 422 });
@@ -612,13 +619,16 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
       // Preserve every parameter occurrence and its order; comparison belongs to the API.
       query.append(key, value);
     }
+  } else if (pathname.endsWith("/verification-launch/confirm-resources") || pathname.endsWith("/capa-facts/confirm-rule")) {
+    if (request.method !== "POST") return Response.json({ message: "请由本人提交本次确认。" }, { status: 405, headers: { Allow: "POST" } });
+    if (request.nextUrl.searchParams.size) return Response.json({ message: "确认只使用正文中的业务范围。" }, { status: 422 });
   } else if (categoryHome) {
     if (request.method !== "GET") return Response.json({ code: "VALIDATION_FAILED", message: "品类概览仅用于读取。" }, { status: 405, headers: { Allow: "GET" } });
     for (const [key, value] of request.nextUrl.searchParams) {
       if (key !== "status" || !["active", "withdrawn"].includes(value) || query.has(key)) return Response.json({ code: "VALIDATION_FAILED", message: "品类概览筛选条件无效。" }, { status: 422 });
       query.set(key, value);
     }
-  } else if (categoryMetadata || categoryParticipants || categoryProjectTeams) {
+  } else if (categoryMetadata || categoryParticipants || categoryProjectTeams || categoryOriginals) {
     const methods = categoryMetadata ? ["GET", "POST"] : ["GET"];
     if (!methods.includes(request.method)) return Response.json({ message: "此入口不支持这类请求。" }, { status: 405, headers: { Allow: methods.join(", ") } });
     if (request.nextUrl.searchParams.size) return Response.json({ message: "品类资料只按当前范围读取。" }, { status: 422 });

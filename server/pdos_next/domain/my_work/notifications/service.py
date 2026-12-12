@@ -39,8 +39,13 @@ REASON_LABELS = {
     "topic": "发起了讨论",
     "team.joined": "把你加入了项目团队",
     "proposal.approved": "批准了你的立项书，项目已建立，请接着完善产品定义",
+    "project.owner.transferred": "已办理项目负责人移交，请查看移交回执",
+    "project.close.follow_up": "在项目关闭评审中指派了后续事项，请查看处置回执",
     "project.owner_named": "批准立项并指定你为项目负责人，请组建团队、采用计划",
     "g0.open_item.assigned": "在立项评审中将遗留事项指派给你处理",
+    "capa.action_reassigned": "变更了整改措施的执行人",
+    "change.self_approved": "自批了一项变更专业，请核对批准理由",
+    "definition.self_reviewed": "完成了规格自审，请核对自审理由",
     "stage.condition.assigned": "带条件通过阶段，把遗留检查交给你在下一阶段评审前完成",
     "issue.reported": "登记了问题或风险，请你跟进",
     "task.proposed": "新建了任务，等你分派",
@@ -291,6 +296,12 @@ def _subject_text(s, ctx, row, names):
                 ),
             },
         }
+    if row.reason == "capa.action_reassigned":
+        return {"title": "整改措施改派", "snippet": None, "target": {"view": "issues"}}
+    if row.reason == "change.self_approved":
+        return {"title": "变更专业自批", "snippet": None, "target": {"view": "issues"}}
+    if row.reason == "definition.self_reviewed":
+        return {"title": "规格自审", "snippet": None, "target": {"view": "gates"}}
     if row.reason == "stage.condition.assigned":
         latest = row.latest or {}
         due = latest.get("due_date")

@@ -1,5 +1,6 @@
 import { parseKnowledgeView, type KnowledgeCandidate, type KnowledgeRule, type KnowledgeView } from "@/lib/knowledge-experience";
 import { workRecord, workUuid, type ProjectWorkApi } from "@/lib/project-work";
+import { readStaleWhileRevalidate } from "@/lib/browser-api";
 
 export type KnowledgeLibraryApi = ProjectWorkApi;
 export type KnowledgeLibraryScope = { categoryId: string; principalId: string; productId: string | null };
@@ -36,10 +37,7 @@ export async function readKnowledgeLibraryProducts(api: KnowledgeLibraryApi, sco
   return raw as KnowledgeLibraryProduct[];
 }
 
-/** Bounded original view; server usability and fixed references are never recomputed. */
-export async function readKnowledgeLibrary(api: KnowledgeLibraryApi, scope: KnowledgeLibraryScope): Promise<KnowledgeView> {
-  const root = categoryRoot(scope);
-  const raw = await api<unknown>(scope.productId === null ? `${root}/experience` : `${root}/products/${scope.productId}/experience`);
+function validateKnowledgeView(raw: unknown, scope: KnowledgeLibraryScope): KnowledgeView {
   // The shared parser uses projectId only as an optional filtering constraint.
   const value = parseKnowledgeView(raw, { categoryId: scope.categoryId, principalId: scope.principalId, productId: scope.productId, projectId: "" });
   if (value.projects.length > 100 || value.candidates.length > 100 || value.rules.length > 100
@@ -52,4 +50,21 @@ export async function readKnowledgeLibrary(api: KnowledgeLibraryApi, scope: Know
   // A rule can bind a past candidate/configuration absent from these bounded
   // current lists. Its explicit fixed reference must remain that original.
   return value;
+}
+
+/** Bounded original view; server usability and fixed references are never recomputed. */
+export async function readKnowledgeLibrary(
+  api: KnowledgeLibraryApi,
+  scope: KnowledgeLibraryScope,
+  options?: { onStale?: (stale: KnowledgeView) => void },
+): Promise<KnowledgeView> {
+  const root = categoryRoot(scope);
+  const path = scope.productId === null ? `${root}/experience` : `${root}/products/${scope.productId}/experience`;
+  const raw = options?.onStale && typeof readStaleWhileRevalidate === "function"
+    ? await readStaleWhileRevalidate<unknown>(api, path, (staleRaw, meta) => {
+        if (!meta.stale) return;
+        try { options.onStale!(validateKnowledgeView(staleRaw, scope)); } catch { /* Ignore malformed stale snapshot. */ }
+      })
+    : await api<unknown>(path);
+  return validateKnowledgeView(raw, scope);
 }

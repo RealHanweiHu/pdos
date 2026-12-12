@@ -50,6 +50,8 @@ SUPERSEDED = {
         "protect_work_receipt": "52839eba65dd488a",
         "protect_work_member": "99291d712026cbb0",
         "require_work_member": "159df7a5cafb2668",
+        # s0_0987/s0_0988 (P251 D821, P270): any active project member may post the update.
+        "assert_project_status_update": "4c7a86edfb7eb590",
     },
 }
 

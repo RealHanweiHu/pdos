@@ -46,3 +46,8 @@ export function isRunTrace(value: unknown): value is RunTrace {
   const v = value as Partial<RunTrace>;
   return v.version === 1 && !!v.run && typeof v.run.run_id === "string" && !!v.time && Array.isArray(v.nodes) && Array.isArray(v.model_calls) && Array.isArray(v.tools) && Array.isArray(v.findings);
 }
+
+/** Support-only technical metadata kept collapsed under “技术详情” (D849). */
+export function traceTechnicalDetails(trace: RunTrace): [label: string, value: string][] {
+  return [["运行编号", trace.run.run_id]];
+}

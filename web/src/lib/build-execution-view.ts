@@ -13,7 +13,7 @@ export type ActualConfiguration = ExecutionBase & {
   planned: FixedConfigurations; actual: FixedConfigurations;
   planned_engineering_configuration_id: string; planned_manufacturing_configuration_id: string;
   actual_engineering_configuration_id: string; actual_manufacturing_configuration_id: string;
-  observed_at: string; differences: ExplainedDifference[];
+  acceptance_reason?: string; observed_at: string; differences: ExplainedDifference[];
 };
 export type Observation = { system: string; external_id: string; nature: "real" | "synthetic"; occurred_at: string };
 export type BuildLot = ExecutionBase & { actual_configuration_id: string; actual_configuration_revision: number; lot_label: string; observed_unit_count: number; build_observed_unit_count: number; unit: string; identified_count: number; remaining_unit_count: number; over_planned_quantity: boolean; observation: Observation & { received_at: string }; status: "observed" };

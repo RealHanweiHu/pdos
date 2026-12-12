@@ -305,6 +305,7 @@ def test_runtime_revocation_after_owner_io_is_rejected(monkeypatch):
     monkeypatch.setattr(service, "_authority", lambda *args, **kwargs: {"qualified": True})
     monkeypatch.setattr(service, "_runtime_stamp", lambda s: "revoked-then-restored-epoch")
     bound = SimpleNamespace(
+        change_id=uuid4(),
         coverage=None,
         reader=work.reader,
         scope=work.scope,
@@ -343,6 +344,7 @@ def test_io_refresh_checks_sources_after_owner_io_not_before(monkeypatch):
     monkeypatch.setattr(service, "_authority", lambda *a, **k: order.append("authority") or {})
     monkeypatch.setattr(service, "_runtime_stamp", lambda s: "stable")
     bound = SimpleNamespace(
+        change_id=uuid4(),
         coverage=None,
         reader=work.reader,
         scope=work.scope,
@@ -792,6 +794,10 @@ def lean_quality_fixture(monkeypatch):
             projection_id=uuid4(),
             basis_sha256="a" * 64,
             required_source_read_set=(),
+            watermark={
+                "failure_identity": failure.identity,
+                "current_run": {"revision": failure.run.revision},
+            },
         )
 
     def policy(*args):
@@ -830,7 +836,11 @@ def test_lean_issue_keeps_fixed_failure_risk_policy_and_reads_without_unrelated_
         object(), object(), host.row.product_id, host.row, current=True, assess_capabilities=False
     )
     assert host.calls["source"] == host.calls["failure"] == host.calls["policy"] == 2
-    assert set(host.calls["authority"]) == set(host.quality.PAYLOADS) - {"quality.issue.create"}
+    # Recheck is assessed only when a newer result exists; this fixture has none.
+    assert set(host.calls["authority"]) == set(host.quality.PAYLOADS) - {
+        "quality.issue.create",
+        "quality.issue.recheck",
+    }
     assert len(host.calls["authority"]) == 4
     assert lean.issue == full.issue == host.issue
     assert lean.source_status == "current" and lean.is_current

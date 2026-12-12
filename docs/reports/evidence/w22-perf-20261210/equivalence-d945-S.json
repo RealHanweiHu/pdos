@@ -1,0 +1,13 @@
+{
+  "clock": "2026-12-11T06:57:54.252891+00:00",
+  "reads": {
+    "knowledge": {
+      "equal": true,
+      "bytes": 299654,
+      "sha256": {
+        "reference": "2b2b9c0db216664d173c6c0ffba8524d21f41d3251f0af2da68496eaa4d94861",
+        "candidate": "2b2b9c0db216664d173c6c0ffba8524d21f41d3251f0af2da68496eaa4d94861"
+      }
+    }
+  }
+}

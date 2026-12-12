@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DecisionSummary } from "@/components/ui/decision-summary";
 import { gateStateNames, type BasisChange, type Governance, type PlanFinish, type ReviewPack, type StageCondition, type StageFollowUp } from "@/lib/project-governance";
@@ -6,7 +7,50 @@ import { formatDay } from "@/lib/format-time";
 import { utcText } from "@/lib/project-plan-view";
 import styles from "./project-governance.module.css";
 
-export type ConditionEdits = Record<string, { owner_id: string; due_date: string }>;
+export type ConditionEdits = Record<string, { owner_id: string; due_date: string; risk_reason?: string }>;
+
+export function StageRiskCosign({ items, disabled, onSign }: {
+  items: { key: string; label: string }[];
+  disabled: boolean;
+  onSign: (keys: string[], reason: string) => void;
+}) {
+  const [selected, setSelected] = useState<string[]>([]);
+  const [reason, setReason] = useState("");
+  return <fieldset className={styles.history} disabled={disabled}>
+    <legend>当前评审的风险会签</legend>
+    {items.map(item => <label key={item.key}><input type="checkbox" checked={selected.includes(item.key)}
+      onChange={event => setSelected(event.target.checked ? [...selected, item.key] : selected.filter(key => key !== item.key))}/>
+      {item.label}</label>)}
+    <label>所选检查项的会签理由<textarea maxLength={2000} value={reason} onChange={event => setReason(event.target.value)}/></label>
+    <Button size="sm" disabled={!selected.length || reason.trim().length < 3} onClick={() => onSign(selected, reason.trim())}>
+      具名会签所选检查项
+    </Button>
+  </fieldset>;
+}
+
+export function StageConditionResolution({ data, disabled, onResolve }: {
+  data: Governance;
+  disabled: boolean;
+  onResolve: (key: string, action: "close" | "waive", reason: string) => void;
+}) {
+  const [key, setKey] = useState("");
+  const [reason, setReason] = useState("");
+  const entries = data.condition_actions ?? {};
+  if (!Object.keys(entries).length) return null;
+  const actions = entries[key];
+  return <fieldset className={styles.history} disabled={disabled}>
+    <legend>办理遗留条件</legend>
+    <label>条件<select value={key} onChange={event => { setKey(event.target.value); setReason(""); }}>
+      <option value="">选择条件</option>
+      {data.gate.checks.filter(c => c.key in entries).map(c => <option key={c.key} value={c.key}>{c.label}</option>)}
+    </select></label>
+    {actions && (actions.length ? <>
+      <label>办理理由<textarea maxLength={2000} value={reason} onChange={event => setReason(event.target.value)}/></label>
+      {actions.map(action => <Button key={action} size="sm" disabled={reason.trim().length < 3}
+        onClick={() => onResolve(key, action, reason.trim())}>{action === "close" ? "具名关闭" : "具名豁免"}</Button>)}
+    </> : <p>请补齐依据或提交新的阶段决定。</p>)}
+  </fieldset>;
+}
 
 /** Whole days from a to b (date part only); null when either is missing. */
 function daysBetween(a: string | null | undefined, b: string | null | undefined) {
@@ -30,7 +74,7 @@ export function changeText(change: BasisChange) {
 }
 
 export function conditionsOf(decision: NonNullable<Governance["decision"]>, edits: ConditionEdits) {
-  return decision.conditions.map(item => ({ check_key: item.check_key, owner_id: edits[item.check_key]?.owner_id ?? item.owner_id, due_date: edits[item.check_key]?.due_date ?? item.due_date }));
+  return decision.conditions.map(item => ({ check_key: item.check_key, owner_id: edits[item.check_key]?.owner_id ?? item.owner_id, due_date: edits[item.check_key]?.due_date ?? item.due_date, ...(item.risk_required ? {risk_reason: edits[item.check_key]?.risk_reason?.trim()} : {}) }));
 }
 
 /** The payload of the decision the owner takes on the submitted review (P251 第 4–6 项). */
@@ -50,7 +94,7 @@ export function decisionFields(data: Governance, outcome: "approved" | "returned
  */
 export function StageDecision({ data, reason, onReason, edits, onEdit, followUpDates, onFollowUpDate, disabled, onDecide }: {
   data: Governance; reason: string; onReason: (value: string) => void;
-  edits: ConditionEdits; onEdit: (key: string, value: { owner_id: string; due_date: string }) => void;
+  edits: ConditionEdits; onEdit: (key: string, value: { owner_id: string; due_date: string; risk_reason?: string }) => void;
   followUpDates: Record<string, string>; onFollowUpDate: (taskId: string, value: string) => void;
   disabled: boolean; onDecide: (outcome: "approved" | "returned") => void;
 }) {
@@ -79,10 +123,12 @@ export function StageDecision({ data, reason, onReason, edits, onEdit, followUpD
     {stale && !!decision.basis_changes?.length && <div className="mt-2"><h4 className="mb-0.5 text-xs font-medium text-muted-foreground">提交后的变化</h4><ul className="list-disc pl-[18px]">{decision.basis_changes.map((change, index) => <li key={change.key ?? index}>{changeText(change)}</li>)}</ul></div>}
     {!!open.length && !lastStage && <details className="mt-2" open><summary className="cursor-pointer text-xs font-medium">跟进项（已预填负责人与期限，只改需要改的）</summary>
       {open.map(item => {
-        const value = { owner_id: edits[item.check_key]?.owner_id ?? item.owner_id, due_date: edits[item.check_key]?.due_date ?? item.due_date };
+        const value = { ...edits[item.check_key], owner_id: edits[item.check_key]?.owner_id ?? item.owner_id, due_date: edits[item.check_key]?.due_date ?? item.due_date };
         return <div key={item.check_key} className={styles.formRow}><p>{item.label}</p>
           <label>负责人<select value={value.owner_id} disabled={disabled || item.owner_fixed} onChange={event => onEdit(item.check_key, { ...value, owner_id: event.target.value })}>{decision.people.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}{!names.has(value.owner_id) && <option value={value.owner_id}>任务执行人</option>}</select></label>
           <label>期限<input type="date" value={value.due_date} disabled={disabled} onChange={event => onEdit(item.check_key, { ...value, due_date: event.target.value })}/></label>
+          {item.risk_required && <label>本人接受此项风险的理由<textarea minLength={3} maxLength={2000} disabled={disabled} value={value.risk_reason ?? ""} onChange={event => onEdit(item.check_key, {...value, risk_reason: event.target.value})}/></label>}
+          {item.cosign_required && <p>{item.cosignature ? `已会签 · ${item.cosignature.reason}` : "等待另一位项目成员会签此项风险"}</p>}
         </div>;
       })}
     </details>}
@@ -93,7 +139,7 @@ export function StageDecision({ data, reason, onReason, edits, onEdit, followUpD
     <label className="mt-2 grid gap-1">决定说明<textarea maxLength={2000} value={reason} disabled={disabled} onChange={event => onReason(event.target.value)} placeholder="决定的依据和要求"/></label>
     <div className={styles.actions}>
       <Button size="sm" variant="outline" disabled={disabled} onClick={() => onDecide("returned")}>退回</Button>
-      <Button size="sm" disabled={disabled || blockedAtEnd} onClick={() => onDecide("approved")}>{open.length ? "带条件通过，进入下一阶段" : lastStage ? "批准，完成项目阶段" : "批准，进入下一阶段"}</Button>
+      <Button size="sm" disabled={disabled || blockedAtEnd || open.some(item => item.risk_required && ((edits[item.check_key]?.risk_reason?.trim().length ?? 0) < 3 || (item.cosign_required && !item.cosignature)))} onClick={() => onDecide("approved")}>{open.length ? "带条件通过，进入下一阶段" : lastStage ? "批准，完成项目阶段" : "批准，进入下一阶段"}</Button>
     </div>
   </DecisionSummary>;
 }

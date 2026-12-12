@@ -3,7 +3,6 @@
 from datetime import datetime
 from uuid import UUID
 
-from pdos_next.core.models import Base, Row
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
@@ -16,6 +15,8 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
+
+from pdos_next.core.models import Base, Row
 
 
 def project_fk():
@@ -66,12 +67,15 @@ class QualityIssueVersion(Row, Base):
         ForeignKeyConstraint(["tenant_id", "owner_id"], ["principals.tenant_id", "principals.id"]),
         ForeignKeyConstraint(["tenant_id", "writer_id"], ["principals.tenant_id", "principals.id"]),
         CheckConstraint("revision>0 AND visibility IN ('private','category','audience')"),
-        CheckConstraint("status IN ('open','triaged','actioning','awaiting_verification','closed')"),
         CheckConstraint(
-            "operation IN ('quality.issue.create','quality.issue.merge','quality.issue.triage',"
+            "status IN ('open','triaged','actioning','awaiting_verification','closed','merged')"
+        ),
+        CheckConstraint(
+            "operation IN ('quality.issue.create','quality.issue.from_feedback',"
+            "'quality.issue.merge','quality.issue.recheck','quality.issue.triage',"
             "'quality.issue.containment.record','quality.capa.draft',"
             "'quality.issue.root_cause.decide','quality.capa.actions.complete',"
-            "'quality.capa.effectiveness.decide')"
+            "'quality.capa.action.reassign','quality.issue.close_no_action','quality.capa.effectiveness.decide')"
         ),
         CheckConstraint(
             "jsonb_typeof(required_source_read_set)='array' "

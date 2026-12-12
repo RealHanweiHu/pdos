@@ -1,0 +1,6 @@
+downgrade s0_1001
+s0_1001 function definitions match the seven original pg_get_functiondef strings and the original link trigger.
+upgrade s0_1002
+downgrade s0_1001
+upgrade s0_1002
+Round trip reproduced both function sets and link trigger bindings exactly.

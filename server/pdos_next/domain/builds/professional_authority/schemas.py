@@ -39,7 +39,7 @@ class FactInput(DTO):
     subject_id: UUID
     external_id: str = Field(min_length=1, max_length=200)
     kind: Literal["duty", "qualification"]
-    role: Literal["engineering", "quality", "manufacturing", "knowledge"]
+    role: Literal["engineering", "quality", "manufacturing", "knowledge", "regulatory", "customer"]
     operations: list[str] = Field(min_length=1)
     purposes: list[str] = Field(min_length=1)
     state: Literal["active", "withdrawn", "revoked"] = "active"
@@ -66,6 +66,13 @@ class FactInput(DTO):
             raise ValueError("用途和操作不能重复")
         return sorted(normalized)
 
+    @field_validator("purposes")
+    @classmethod
+    def explicit_purposes(cls, value):
+        if "*" in value:
+            raise ValueError("外部专业事实须逐项列明用途")
+        return value
+
     @model_validator(mode="after")
     def bound(self) -> Self:
         if self.valid_until <= self.valid_from:
@@ -81,3 +88,72 @@ class FactInput(DTO):
         ) != len(self.sources):
             raise ValueError("精确来源不能重复")
         return self
+
+
+class GrantCommand(DTO):
+    reason: str = Field(min_length=3, max_length=2000)
+    approval_token: str | None = Field(default=None, min_length=20, max_length=128)
+
+
+class RecordGrant(GrantCommand):
+    subject_id: UUID
+    kind: Literal["duty", "qualification"]
+    role: Literal["engineering", "quality", "manufacturing", "knowledge", "regulatory", "customer"]
+    operations: list[str] = Field(min_length=1)
+    purposes: list[str] = Field(min_length=1)
+    valid_from: AwareDatetime
+    valid_until: AwareDatetime
+    evidence_ref: UUID | None = None
+
+    @field_validator("operations", "purposes")
+    @classmethod
+    def precise_list(cls, value):
+        return FactInput.precise_list(value)
+
+    @field_validator("purposes")
+    @classmethod
+    def wildcard_is_exclusive(cls, value):
+        if "*" in value and value != ["*"]:
+            raise ValueError("全部用途须单独填写 *")
+        return value
+
+    @model_validator(mode="after")
+    def valid_window(self) -> Self:
+        if self.valid_until <= self.valid_from:
+            raise ValueError("授权截止时间须晚于生效时间")
+        return self
+
+
+class RevokeGrant(GrantCommand):
+    grant_id: UUID
+    expected_revision: int = Field(ge=1, strict=True)
+
+
+class GrantView(DTO):
+    id: UUID
+    revision: int
+    subject_id: UUID
+    subject_name: str
+    role: str
+    kind: Literal["duty", "qualification"]
+    operations: list[str]
+    purposes: list[str]
+    valid_from: AwareDatetime
+    valid_until: AwareDatetime
+    state: Literal["active", "revoked"]
+    granted_by: UUID
+    self_granted: bool
+    granted_by_name: str
+    granted_at: AwareDatetime
+    reason: str
+    evidence_ref: UUID | None
+    receipt_id: UUID
+    revoked_by_name: str | None
+    revoked_at: AwareDatetime | None
+    revoked_reason: str | None
+
+
+class GrantListing(DTO):
+    category_revision: int
+    can_manage: bool
+    grants: list[GrantView]

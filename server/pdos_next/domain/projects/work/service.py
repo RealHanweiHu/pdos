@@ -23,6 +23,7 @@ from .constants import (
     START,
     STATUS,
     STEP_BACK,
+    SUBMIT,
     TASK_OPERATIONS,
 )
 from .models import (
@@ -196,6 +197,11 @@ def validate(s, ctx, command, product, payload):
     )
     owner.handover_lane(s, ctx, payload)
     project = owner.project(s, ctx, product.id, payload.project_id, lock=True)
+    if project.status == "closed":
+        from pdos_next.domain.projects.lifecycle import continuing_scope
+
+        ref = getattr(payload, "task", None)
+        continuing_scope(s, ctx, project, "task", ref.id if ref else None)
     automated = bool(ctx.agent_run_id)
     if automated:
         from pdos_next.domain.projects.npi.automatic import require_context
@@ -216,6 +222,11 @@ def validate(s, ctx, command, product, payload):
         for cid in calendar_ids:
             get_work_calendar(s, ctx.tenant_id, cid)
     previous, pointer, task_row, task_snapshot = None, None, None, None
+    replacing = command.operation == REVISE and payload.action == "replace_sources"
+    administrative = command.operation == ASSIGN or (
+        command.operation == REVISE and payload.action in {"replace_sources", "cancel"}
+    )
+    withdrawn = set()
     if hasattr(payload, "task"):
         task_row, task_snapshot, pointer = owner.task(
             s,
@@ -229,7 +240,16 @@ def validate(s, ctx, command, product, payload):
             task_row.project_id == project.id, "任务不属于当前项目。", "FORBIDDEN_SCOPE", 403
         )
         if command.operation != REVIEW:
-            owner.sources_current(s, ctx, product.id, task_row.source_basis)
+            owner.sources_current(
+                s,
+                ctx,
+                product.id,
+                task_row.source_basis,
+                withdrawn=withdrawn if administrative else None,
+                replacement_prompt=command.operation in {START, SUBMIT},
+            )
+            if replacing:
+                rules.require(withdrawn, "任务没有已撤回的来源。", "VALIDATION_FAILED", 422)
         elif task_row.source_basis.get("g0_open_item") or task_row.source_basis.get(
             "npi_plan_task"
         ):
@@ -413,7 +433,10 @@ def validate(s, ctx, command, product, payload):
     source_basis = {"artifacts": basis}
     if task_row is not None:
         if command.operation != REVIEW:
-            source_basis = _merge_basis(task_row.source_basis, source_basis)
+            retained = task_row.source_basis.get("artifacts", [])
+            if replacing:
+                retained = [item for item in retained if item["id"] not in withdrawn]
+            source_basis = _merge_basis({"artifacts": retained}, source_basis)
         if task_row.source_basis.get("merge_sources"):
             source_basis["merge_sources"] = deepcopy(task_row.source_basis["merge_sources"])
     if native_basis is not None:
@@ -437,7 +460,7 @@ def validate(s, ctx, command, product, payload):
         command.operation == REVISE
         and not automated
         and ctx.requester_id == project.owner_id
-        and payload.action in DIRECT_ACTIONS
+        and (payload.action in DIRECT_ACTIONS or payload.action == "replace_sources")
     ):
         # P251 item 7 / P270: the project owner edits, cancels or splits a started task
         # directly; the executor is told via notification. Merging still needs a change request.
@@ -545,6 +568,7 @@ def validate(s, ctx, command, product, payload):
             "visibility": project.visibility,
         },
         "declaration": semantic(payload),
+        **({"withdrawn_artifacts": sorted(withdrawn)} if withdrawn else {}),
         "before": task_snapshot.model_dump(mode="json") if task_snapshot else None,
         "after": _without_recorded(plan.model_dump(mode="json")),
         "sources": [ref.model_dump(mode="json") for ref in refs],
@@ -567,8 +591,7 @@ def validate(s, ctx, command, product, payload):
             else {}
         ),
         "effect": (
-            "任务分派、开始、成果提交和验收分别保存；"
-            "周报仅追加引用，不改四时间或业务状态。"
+            "任务分派、开始、成果提交和验收分别保存；周报仅追加引用，不改四时间或业务状态。"
         ),
     }
     value = Validated(
@@ -645,7 +668,7 @@ def _common(ctx, command, project, value):
         category_id=ctx.category_id,
         product_id=command.product_id,
         project_id=project.id,
-        owner_id=project.owner_id,
+        owner_id=value.previous.owner_id if value.previous else project.owner_id,
         visibility=project.visibility,
         writer_id=ctx.actor_id,
         actor_id=ctx.actor_id,
@@ -779,7 +802,23 @@ def finalize_receipt(s, ctx, command, product, payload, subject, receipt):
         "工作记录缺原事务的共同回执绑定。",
         "INTEGRITY_MISMATCH",
     )
-    owner.sources_current(s, ctx, product.id, value.source_basis)
+    withdrawn = set()
+    owner.sources_current(
+        s,
+        ctx,
+        product.id,
+        value.source_basis,
+        withdrawn=withdrawn
+        if command.operation == ASSIGN
+        or (command.operation == REVISE and payload.action == "cancel")
+        else None,
+    )
+    if withdrawn:
+        rules.require(
+            sorted(withdrawn) == value.review.get("withdrawn_artifacts"),
+            "任务来源已变化，请重新核对。",
+            "SOURCE_STALE",
+        )
     del subject._work_phase
     owner.after_fact(s, ctx, command.operation, subject)
     if command.operation in TASK_OPERATIONS:

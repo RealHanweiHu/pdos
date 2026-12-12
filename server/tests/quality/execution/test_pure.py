@@ -202,7 +202,7 @@ def host(monkeypatch):
         "risk": "high",
         "independent_verification": True,
         "nature": "synthetic",
-        "sources": (),
+        "sources": [],
         "required_source_read_set": [],
         "facts_revision": digest("policy"),
         "valid_until": None,
@@ -248,7 +248,10 @@ def host(monkeypatch):
             basis_sha256=fixed.basis_sha256,
             sources=fixed.sources,
             required_source_read_set=fixed.required_source_read_set,
-            watermark={"synthetic_host": True},
+            watermark={
+                "failure_identity": failure.identity,
+                "current_run": {"revision": fixed.run_revision},
+            },
             event_ids=(),
         )
 
@@ -703,6 +706,7 @@ def test_no_t2_completion_or_close_registered_and_t1_has_no_second_confirmation_
     assert set(service.PAYLOADS) == {
         "quality.issue.create",
         "quality.issue.merge",
+        "quality.issue.recheck",
         "quality.issue.triage",
         "quality.issue.containment.record",
         "quality.capa.draft",
@@ -768,7 +772,7 @@ def test_merge_retains_alias_history_and_blocks_followup_pending_independent_rec
     assert second.revision == 1 and second.issue_snapshot["merged_into"] is None
     assert {r.issue_id for r in host.s.rows if isinstance(r, QualityFailureMap)} == {first.issue_id}
     view = service._view(host.s, host.ctx, host.product.id, merged, current=True)
-    assert not any(view.capabilities.values())
+    assert {op for op, allowed in view.capabilities.items() if allowed} == {"quality.issue.recheck"}
     assert_code(
         "RECHECK_REQUIRED",
         lambda: call(

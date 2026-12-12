@@ -182,7 +182,7 @@ def initial_configuration(setup):
     }
 
 
-def declare_people(work):
+def declare_people(work, *, sole_engineer=False):
     """Import actual finite synthetic series before any new signer snapshots."""
     for person, role, operations in (
         (
@@ -196,7 +196,9 @@ def declare_people(work):
             ],
         ),
         (work.quality.human, "engineering", ["change.selection.decide", "change.order.approve"]),
-        (work.quality.human, "manufacturing", ["change.selection.decide"]),
+        (work.quality.human, "manufacturing", [
+            "change.selection.decide", *(["change.order.approve"] if sole_engineer else []),
+        ]),
         (work.engineer.human, "engineering", ["change.order.approve"]),
         (
             work.setup.human,
@@ -204,6 +206,8 @@ def declare_people(work):
             ["change.order.approve", "change.implementation.record"],
         ),
     ):
+        if sole_engineer and person == work.engineer.human:
+            continue
         for kind in ("duty", "qualification"):
             import_authority(
                 work,
@@ -215,7 +219,7 @@ def declare_people(work):
             )
 
 
-def issue_and_actions(work):
+def issue_and_actions(work, *, observation_period=timedelta(days=1)):
     quality.publish_policy(work)
     response = post(
         work.quality,
@@ -281,7 +285,7 @@ def issue_and_actions(work):
                         "Exact applicable independent verification; "
                         "implementation is not verification"
                     ),
-                    "observation_until": (now() + timedelta(days=1)).isoformat(),
+                    "observation_until": (now() + observation_period).isoformat(),
                     "required_failure_ids": [
                         value["identity"] for value in contained["issue"]["failures"]
                     ],
@@ -451,7 +455,7 @@ def publish_coverage(work, scope, change_id, graph, until, *, paths, facet_state
             "change_id": change_id,
             "origin_version_id": binding["origin_version_id"],
             "origin_revision": binding["origin_revision"],
-            "owner_id": str(work.quality.human),
+            "owner_id": binding["fixed_request"]["requester_id"],
             "visibility": "category",
             "publisher_id": str(work.quality.human),
             "roots": [ref.model_dump(mode="json") for ref in graph.roots],

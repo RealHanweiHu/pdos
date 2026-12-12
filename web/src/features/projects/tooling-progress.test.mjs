@@ -105,3 +105,11 @@ test("新建等待时可点选本品类用过的等待对象，已填的那个�
   // An older server answer has no suggestions; the field stays plain free text.
   assert.deepEqual(externalWaitTargets({}), []);
 });
+
+test("试模和客户承认从项目主视图办理", () => {
+  const { professionalViews } = load(path.join(directory, "../../lib/project-workspace-navigation.ts"));
+  assert.ok(professionalViews.builds.panels.some(([key]) => key === "tool-trials"));
+  assert.ok(professionalViews.builds.panels.some(([key]) => key === "customer-acceptances"));
+  assert.ok(professionalViews.review.panels.some(([key]) => key === "customer-acceptances"));
+  assert.match(html(empty), />登记试模</);
+});

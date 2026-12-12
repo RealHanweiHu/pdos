@@ -13,6 +13,7 @@ from sqlalchemy.dialects.postgresql import dialect
 from sqlalchemy.engine import Engine
 from sqlalchemy.schema import AddConstraint, DropConstraint
 
+from migrations.versions.s0_1005_professional_grants import VIEWS as PROFESSIONAL_VIEWS
 from pdos_next.core import models
 from pdos_next.domain.manufacturing.trials import native_storage_schema as storage
 from pdos_next.domain.manufacturing.trials.native_models import BINDING
@@ -113,7 +114,8 @@ def test_all_new_guard_relations_and_typed_row_fields_exist_in_actual_metadata()
     for sql in storage.install_sql():
         for match in relation.finditer(sql):
             if not sql[match.end() :].lstrip().startswith("("):
-                assert match.group(1) in tables, match.group(1)
+                name = match.group(1)
+                assert name in tables or f"CREATE VIEW {name} " in PROFESSIONAL_VIEWS, name
     root, _, observation = storage.TABLES
     cases = (
         (storage.ROOT_ATOM, {"v": root}),

@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 from uuid import UUID, uuid4
 
@@ -40,6 +41,7 @@ from pdos_next.domain.builds.configurations.price_import import (
     QuoteCompareRequest,
 )
 from pdos_next.domain.builds.configurations.schemas import BomImportRequest
+from pdos_next.domain.builds.professional_authority.schemas import GrantListing
 from pdos_next.domain.builds.start.schemas import BuildAssessmentPayload
 from pdos_next.domain.categories.products.definitions import list_definitions
 from pdos_next.domain.manufacturing.cost_execution.schemas import CostCaptureInput
@@ -195,6 +197,12 @@ def create_app(
 
         configure_local_profiles(engine, test_resource_synthetic_profiles)
 
+    if not hasattr(engine, "_pdos_test_resource_issuers") and not hasattr(
+        engine, "_pdos_test_resource_issuer_epochs"
+    ):
+        engine._pdos_test_resource_issuers = {}
+        engine._pdos_test_resource_issuer_epochs = {}
+
     if quality_synthetic_profile is not None:
         from pdos_next.bootstrap.quality import configure_local_profile
 
@@ -259,7 +267,9 @@ def create_app(
         capa_fact_material_owner = ActualFactOwner(
             publisher=configure_rule_profiles(engine, capa_facts_synthetic_profiles)
         )
-    fact_owner = capa_fact_material_owner or ActualFactOwner()
+    from pdos_next.domain.quality.capa.named_rule import NamedRulePublisher
+
+    fact_owner = capa_fact_material_owner or ActualFactOwner(publisher=NamedRulePublisher())
     from pdos_next.domain.quality.paired_followup_adapter import (
         configure as configure_paired_followup,
     )
@@ -573,10 +583,12 @@ def create_app(
     )
 
     register_effectiveness_routes(app, engine, auth_dependency)
+    from pdos_next.domain.delivery.certificates.api import register_routes as certificate_routes
     from pdos_next.domain.delivery.customer_acceptance.api import (
         register_routes as register_customer_acceptance_routes,
     )
 
+    certificate_routes(app, engine, auth_dependency)
     register_customer_acceptance_routes(app, engine, auth_dependency)
     from pdos_next.domain.manufacturing.alternate_approvals.api import (
         register_routes as register_alternate_approval_routes,
@@ -666,18 +678,22 @@ def create_app(
 
     @app.post("/v1/categories", status_code=201)
     async def category_create(data: CategoryCreate, ctx: Context = auth_dependency):
-        with tenant_session(
-            engine, ctx.tenant_id, actor_id=ctx.actor_id, requester_id=ctx.requester_id
-        ) as s:
-            value = create_category(s, ctx, data)
-            proof = value.get("result", {})
-            continuation = None
-            if proof.get("adoption_input_ref"):
-                from pdos_next.agent.session.models import AgentRun
+        def create():
+            with tenant_session(
+                engine, ctx.tenant_id, actor_id=ctx.actor_id, requester_id=ctx.requester_id
+            ) as s:
+                value = create_category(s, ctx, data)
+                proof = value.get("result", {})
+                if proof.get("adoption_input_ref"):
+                    from pdos_next.agent.session.models import AgentRun
 
-                run = s.get(AgentRun, UUID(proof["prepared_by_run_id"]))
-                if run and run.state in {"queued", "running", "waiting_input"}:
-                    continuation = (run.id, UUID(proof["adoption_input_ref"]))
+                    run = s.get(AgentRun, UUID(proof["prepared_by_run_id"]))
+                    if run and run.state in {"queued", "running", "waiting_input"}:
+                        return value, (run.id, UUID(proof["adoption_input_ref"]))
+                return value, None
+
+        # D907 / D936: the transaction runs off the event loop, like P273's handlers.
+        value, continuation = await asyncio.to_thread(create)
         if continuation:
             signal = agent_api_ports.signal_workflow if agent_api_ports else kernel_temporal.signal
             try:
@@ -727,6 +743,20 @@ def create_app(
             category_id=ctx.category_id,
         ) as s:
             return revoke_member(s, ctx, data)
+
+    @app.get("/v1/categories/{category_id}/professional-grants", response_model=GrantListing)
+    def professional_grants(ctx: Context = auth_dependency):
+        from pdos_next.domain.builds.professional_authority.grants import listing
+
+        with tenant_session(
+            engine,
+            ctx.tenant_id,
+            actor_id=ctx.actor_id,
+            requester_id=ctx.requester_id,
+            category_id=ctx.category_id,
+            read_snapshot=True,
+        ) as s:
+            return listing(s, ctx)
 
     @app.get("/v1/categories/{category_id}/members")
     def category_members(ctx: Context = auth_dependency):
@@ -1614,6 +1644,20 @@ def create_app(
             category_id=ctx.category_id,
         ) as s:
             return assessment_inputs(s, ctx, product_id, data)
+
+    from pdos_next.domain.builds.test_resources import human as test_resources_human
+
+    @app.post(
+        "/v1/categories/{category_id}/products/{product_id}/verification-launch/confirm-resources"
+    )
+    def confirm_test_resources(
+        product_id: UUID, data: test_resources_human.Confirmation, ctx: Context = auth_dependency
+    ):
+        from pdos_next.core.database import category_transaction
+
+        return category_transaction(
+            engine, ctx, lambda s: test_resources_human.confirm(s, ctx, product_id, data)
+        )
 
     @app.get("/v1/categories/{category_id}/products/{product_id}/verification-launch")
     def verification_launch(

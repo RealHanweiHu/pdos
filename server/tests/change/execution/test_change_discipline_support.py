@@ -1,4 +1,4 @@
-"""D26: changes needing disciplines no professional role can sign off are refused up front."""
+"""D964: named regulatory and customer roles can complete an order."""
 
 from datetime import timedelta
 from types import SimpleNamespace
@@ -9,7 +9,6 @@ import pytest
 from pdos_next.core.clock import now
 from pdos_next.domain.change import order_service
 from pdos_next.domain.change import order_store as store
-from pdos_next.errors import DomainError
 
 SCOPE = {"product_id": str(uuid4())}
 
@@ -33,13 +32,8 @@ def policy(*disciplines):
 
 
 @pytest.mark.parametrize("extra", ["regulatory", "customer"])
-def test_unsigned_disciplines_are_refused_with_a_clear_reason(extra):
-    with pytest.raises(DomainError) as caught:
-        policy("engineering", "manufacturing", extra)
-    assert caught.value.reason == "CHANGE_DISCIPLINE_UNSUPPORTED"
-    assert caught.value.code == "VALIDATION_FAILED" and caught.value.status == 422
-    assert caught.value.detail["disciplines"] == [extra]
-    assert "暂不支持" in caught.value.message
+def test_regulated_disciplines_are_routed(extra):
+    assert extra in policy("engineering", "manufacturing", extra).required_disciplines
 
 
 def test_disciplines_with_signing_roles_still_pass():

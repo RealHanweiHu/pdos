@@ -8,7 +8,7 @@ from weakref import WeakKeyDictionary
 
 from pdos_next.core.clock import deadline_current, earliest_deadline
 from pdos_next.core.models import Product
-from pdos_next.core.service import confirmation_for
+from pdos_next.core.service import confirmation_for, payload_matches_command
 from pdos_next.core.service import digest as common_digest
 from pdos_next.domain.change import controlled_owner as owner
 from pdos_next.domain.change import controlled_store as models
@@ -87,7 +87,7 @@ def _read(s, ctx, command, payload, *, new_write, require_reads=True):
     owner.require(
         type(payload) is Payload
         and command.operation == OPERATION
-        and Payload.model_validate(command.payload) == payload,
+        and payload_matches_command(command, payload, Payload.model_validate),  # W22 D948
         "INVALID_PAYLOAD",
         422,
     )

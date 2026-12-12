@@ -17,6 +17,7 @@ from pdos_next.core.database import require_context
 from pdos_next.core.models import Audit, Category, Grant, Outbox, Principal, Receipt, RequestKey
 from pdos_next.core.schema_base import StrictModel
 from pdos_next.core.service import digest, receipt_view
+from pdos_next.domain.categories.policy_schemas import Template
 
 from .access import fail
 from .category_creation_models import CategoryCreationConfirmation
@@ -96,6 +97,7 @@ class CategoryCreate(StrictModel):
     human_edits: CategoryHumanEdits | None = None
     # P125: the owner's own named decision to let 小Pai work in the new category.
     # Never part of an AI candidate; only the person's confirmation form sets it.
+    process_template: Template | None = None
     allow_xiaopai: bool = False
     idempotency_key: str = Field(min_length=8, max_length=160)
     confirmation_token: str | None = None
@@ -218,6 +220,8 @@ def _semantic(data):
     result = data.model_dump(mode="json", exclude={"confirmation_token", "idempotency_key"})
     if data.human_edits is None:
         result.pop("human_edits", None)
+    if data.process_template is None:
+        result.pop("process_template", None)
     if not data.allow_xiaopai:
         result.pop("allow_xiaopai", None)
     return result
@@ -607,6 +611,10 @@ def _apply(s, ctx, data, proof, semantic, intent, material, writer=None):
     )
     s.add(grant)
     s.flush([grant])
+    from pdos_next.domain.categories import policy_defaults
+
+    template, settings = policy_defaults.preset(category, data.process_template)
+    defaults = policy_defaults.register(s, ctx, category, template, settings, 1)
     provenance = dict(
         origin=_origin(material),
         writer_id=candidate.run.writer_id if candidate else ctx.actor_id,
@@ -725,6 +733,7 @@ def _apply(s, ctx, data, proof, semantic, intent, material, writer=None):
             ),
             "tier": "T1",
             "owner_product_manager": True,
+            "policy_defaults": defaults,
             "knowledge": knowledge,
             "parameters": parameters,
             "snapshot_refs": snapshot_refs,

@@ -37,6 +37,7 @@ from pdos_next.domain.manufacturing.supply_execution.service import (
     _sources,
     _visibility,
 )
+from pdos_next.domain.projects.team import daily_work
 from pdos_next.errors import DomainError
 from pdos_next.schemas.supply_cost.dto import BoundDemand, CostInputs, CostProjection, Freshness
 
@@ -322,7 +323,7 @@ def prepare_capture(s, ctx, product_id, data: CostCaptureInput):
         }
     product = s.scalar(select(Product).where(Product.id == product_id).with_for_update())
     _human(s, ctx, product_id, write=True)
-    build = _build(s, ctx, product_id, data.build_id, write=True)
+    build = _build(s, ctx, product_id, data.build_id, write=True, daily_roles=daily_work.COST)
     existing = s.scalar(
         select(CostCapture).where(
             CostCapture.tenant_id == ctx.tenant_id,
@@ -348,7 +349,9 @@ def prepare_capture(s, ctx, product_id, data: CostCaptureInput):
     captured_at = now()
     bound = _bound(s, ctx, product_id, build, captured_at)
     _, previous = _current(s, ctx, product_id, build.id, lock=True)
-    _, _, _, planned_reads = _linked(s, ctx, product_id, build, write=True)
+    _, _, _, planned_reads = _linked(
+        s, ctx, product_id, build, write=True, daily_roles=daily_work.COST
+    )
     reads = _merge_reads(
         planned_reads, references, previous.required_source_read_set if previous else []
     )
@@ -400,12 +403,20 @@ def _inputs(s, ctx, command, product, payload):
     if command.product_id != product.id or product.tenant_id != ctx.tenant_id:
         raise DomainError("FORBIDDEN_SCOPE", "成本命令不在当前型号范围。", 403)
     if isinstance(payload, InputsRecordPayload):
-        row, build = _row(s, ctx, product.id, CostCapture, payload.capture_id, write=True)
+        row, build = _row(
+            s,
+            ctx,
+            product.id,
+            CostCapture,
+            payload.capture_id,
+            write=True,
+            daily_roles=daily_work.COST,
+        )
     else:
         row, build = _row(s, ctx, product.id, CostInputSnapshot, payload.cost_input_id)
     if build.id != payload.build_id:
         raise DomainError("FORBIDDEN_SCOPE", "成本命令不属于该固定试制轮次。", 403)
-    _linked(s, ctx, product.id, build)
+    _linked(s, ctx, product.id, build, write=True, daily_roles=daily_work.COST)
     supplied = {str(ref.artifact_id): ref.expected_revision for ref in command.source_read_set}
     for ref in row.required_source_read_set:
         if supplied.get(ref["artifact_id"]) != ref["expected_revision"]:

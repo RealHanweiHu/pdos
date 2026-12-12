@@ -92,6 +92,10 @@ CURRENT_ONLY = frozenset({
     "project.status.read",
     # D806: trials, tasks and mold-maker waits change often; a later turn reads them again.
     "project.tooling_progress.read",
+    # D814: a change moves through approval, implementation and closure; read it again.
+    "project.changes.read",
+    # D814: a new estimate or a changed price makes the last one stale; read it again.
+    "project.cost.read",
     # P149: supplier commitments change often; a later turn reads them again.
     "supply.commitment.read",
     # D675: personal cross-project attention changes continuously; a later turn reads live state.
@@ -126,10 +130,10 @@ TABLES = {
     "release_decision": "release_decisions", "release_exception": "release_exception_decisions",
 }
 
-PROJECT_REFERENCES = frozenset({
-    "project", "plan", "plan_task", "work_task", "work_commitment", "project_status_update",
 # `work_commitment` stays accepted in retained project contexts written before D853: it has no
 # table any more, so `conversation_permissions.metadata` finds nothing and the answer reads hidden.
+PROJECT_REFERENCES = frozenset({
+    "project", "plan", "plan_task", "work_task", "work_commitment", "project_status_update",
     "project_open_item", "project_governance", "release_package", "release_decision",
     "release_exception", "definition",
 })
@@ -341,7 +345,10 @@ def collect_call(name, args, value, run):
         for item in value.get("items", []):
             if item.get("id"):
                 deps.append(dependency("plan_task", item["id"]))
-    elif name in {"project.team.read", "project.status.read", "project.tooling_progress.read"}:
+    elif name in {
+        "project.team.read", "project.status.read", "project.tooling_progress.read",
+        "project.changes.read", "project.cost.read",
+    }:
         if value.get("project_id"):
             deps.append(dependency("project", value["project_id"]))
         if value.get("product_id"):

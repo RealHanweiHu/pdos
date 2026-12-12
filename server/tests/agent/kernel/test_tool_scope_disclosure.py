@@ -21,6 +21,8 @@ PROJECT_READS = {
     "project.team.read",
     "project.status.read",
     "project.tooling_progress.read",
+    "project.changes.read",
+    "project.cost.read",
     "supply.commitment.read",
 }
 

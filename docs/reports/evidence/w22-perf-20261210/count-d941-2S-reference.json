@@ -1,0 +1,75 @@
+{
+  "kind": "http",
+  "results": {
+    "boards": {
+      "db_queries": {
+        "n": 1,
+        "p50": 166,
+        "p95": 166,
+        "max": 166
+      },
+      "wall_ms": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      }
+    },
+    "reminder": {
+      "db_queries": {
+        "n": 1,
+        "p50": 149,
+        "p95": 149,
+        "max": 149
+      },
+      "wall_ms": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      }
+    },
+    "decisions": {
+      "db_queries": {
+        "n": 1,
+        "p50": 139,
+        "p95": 139,
+        "max": 139
+      },
+      "wall_ms": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      }
+    },
+    "export": {
+      "db_queries": {
+        "n": 1,
+        "p50": 158,
+        "p95": 158,
+        "max": 158
+      },
+      "wall_ms": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      }
+    },
+    "workspace_all": {
+      "db_queries": {
+        "n": 1,
+        "p50": 245,
+        "p95": 245,
+        "max": 245
+      },
+      "wall_ms": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      }
+    }
+  }
+}

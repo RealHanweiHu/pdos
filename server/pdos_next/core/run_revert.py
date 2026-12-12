@@ -27,29 +27,20 @@ DIRECT_OPERATIONS = frozenset(
         "evidence.link.create",
         "product.definition.item.patch",
         "category.knowledge.add",
+        "work.external_wait.record",
     }
 )
 
-# P271 (s0_0989): additive/draft T0 operations reverted uniformly via ``run_reverted_records``
-# when no subsequent action receipt has touched the subject.
-UNIVERSAL_REVERT_OPERATIONS = frozenset(
-    {
-        "change.request.create",
-        "field.feedback.create",
-        "knowledge.candidate.create",
-        "product.definition.draft",
-        "proposal.item.patch",
-        "quality.capa.draft",
-        "quality.issue.create",
-        "release.package.assemble",
-        "research.snapshot.register",
-        "supply.commitment.record",
-        "verification.request.create",
-        "verification.schedule.propose",
-        "work.external_wait.record",
-        "work.plan.propose",
-    }
-)
+# P271 (s0_0989) reverted 14 additive/draft T0 operations by writing a side-table tombstone
+# (``run_reverted_records``). P276 / D934: only 4 single views read that table; boards,
+# attention prompts, automations, figures, gates and 小Pai reads did not, so a "reverted"
+# record stayed active everywhere else while the revert returned 200. The set stays empty
+# (``tests/agent/kernel/test_run_revert_coverage.py`` locks it): a whole-run undo must change
+# the subject's own state, which every reader already respects, and is registered in
+# ``DIRECT_OPERATIONS`` or a dedicated revert hook (D935). Runs holding these receipts are
+# refused with ``UNDO_BLOCKED_BY_DEPENDENCY`` like any other unsupported result. The table
+# and the four view filters stay for tombstones already written on local previews.
+UNIVERSAL_REVERT_OPERATIONS: frozenset[str] = frozenset()
 
 
 def reverted_receipt_ids(s, tenant_id, *, operations=None):
@@ -87,6 +78,7 @@ class RevertPlan:
     item_plan: object | None = None
     npi_plan: object | None = None
     knowledge_plan: object | None = None
+    external_wait_plan: object | None = None
     universal_receipts: tuple = ()
 
 
@@ -136,12 +128,23 @@ def prepared(s, ctx, command, scope, payload):
         if any(r.operation == knowledge_revert.OPERATION for r in receipts)
         else None
     )
+    from pdos_next.domain.projects.external_wait import revert as external_wait_revert
+
+    external_wait_plan = (
+        external_wait_revert.prepare(s, ctx, run, receipts)
+        if any(r.operation == external_wait_revert.OPERATION for r in receipts)
+        else None
+    )
     subjects = []
     universal_receipts = []
     own_receipt_ids = {r.id for r in receipts}
     # Lock the complete target set in a stable order before applying any effect.
     for receipt in sorted(receipts, key=lambda r: (r.subject_type, str(r.subject_id))):
-        if receipt.operation in {"product.definition.item.patch", knowledge_revert.OPERATION}:
+        if receipt.operation in {
+            "product.definition.item.patch",
+            knowledge_revert.OPERATION,
+            external_wait_revert.OPERATION,
+        }:
             continue
         if receipt.operation in UNIVERSAL_REVERT_OPERATIONS:
             if receipt.category_id != ctx.category_id or (
@@ -290,6 +293,10 @@ def prepared(s, ctx, command, scope, payload):
                     {"type": "category_knowledge", "id": str(undo.current.lineage_id)}
                     for undo in (knowledge_plan.lineages if knowledge_plan else ())
                 ]
+                + [
+                    {"type": "external_wait", "id": str(undo.current.wait_id)}
+                    for undo in (external_wait_plan.waits if external_wait_plan else ())
+                ]
             ),
             "receipts": [row.id for row in legacy_receipts],
         },
@@ -302,6 +309,7 @@ def prepared(s, ctx, command, scope, payload):
         run.cancel_epoch,
         item_plan,
         knowledge_plan=knowledge_plan,
+        external_wait_plan=external_wait_plan,
         universal_receipts=tuple(universal_receipts),
     )
 
@@ -376,6 +384,11 @@ def apply(s, ctx, command, scope, payload):
         knowledge_changes = knowledge_revert.apply(
             s, ctx, plan.knowledge_plan, receipt_id, payload.run_id
         )
+    external_wait_changes = []
+    if plan.external_wait_plan:
+        from pdos_next.domain.projects.external_wait import revert as external_wait_revert
+
+        external_wait_changes = external_wait_revert.apply(s, ctx, plan.external_wait_plan)
     for subject in plan.subjects:
         if isinstance(subject, DefinitionSpecRow):
             continue
@@ -398,6 +411,11 @@ def apply(s, ctx, command, scope, payload):
                 "definition_item_changes": [definition_items._change(row) for row in changed_rows],
                 "retained_items": list(plan.item_plan.retained) if plan.item_plan else [],
                 **({"knowledge_changes": knowledge_changes} if knowledge_changes else {}),
+                **(
+                    {"external_wait_changes": external_wait_changes}
+                    if external_wait_changes
+                    else {}
+                ),
                 **(
                     {
                         "reverted_records": [

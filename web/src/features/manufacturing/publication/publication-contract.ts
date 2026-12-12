@@ -18,12 +18,13 @@ export type PublicationCommand = {
   product_id: string; expected_revision: number; source_read_set: MpRead[]; payload: PublicationPayload;
 };
 export type PublicationVersion = {
+  disposition?: unknown;
   schema_version: "pdos-manufacturing-publication-v1"; id: string; revision: number; series_id: string;
   project_id: string; owner_id: string; visibility: string; status: "published"; purpose: string;
   body: Record<string, unknown>; gaps: { code: string; detail: string }[];
   baseline: { kind: "manufacturing_baseline"; id: string; revision: number };
   process: { id: string; revision: number }; receipt_id: string; created_at: string;
-  is_current: boolean; source_status: "current" | "needs_recheck";
+  is_current: boolean; source_status: "current" | "needs_recheck" | "withdrawn" | "retired";
   qualification: "unknown"; manufacturing_release: null;
 };
 export type PublicationReceipt = { id: string; subject_id: string; subject_revision: number; operation: typeof publicationOperation; subject_type: "manufacturing_publication" };
@@ -81,7 +82,7 @@ export function publicationReceipt(value: unknown, command: PublicationCommand):
   return mpRecord(value) && value.operation === publicationOperation && value.subject_type === "manufacturing_publication" && mpUuid(value.id) && mpUuid(value.subject_id) && value.subject_revision === (command.payload.expected_previous_revision ?? 0) + 1;
 }
 export function publicationVersion(value: unknown, projectId: string): value is PublicationVersion {
-  return mpRecord(value) && value.schema_version === "pdos-manufacturing-publication-v1" && mpUuid(value.id) && mpRevision(value.revision) && value.project_id === projectId && value.status === "published" && typeof value.is_current === "boolean" && ["current", "needs_recheck"].includes(String(value.source_status)) && value.qualification === "unknown" && value.manufacturing_release === null && typeof value.purpose === "string" && mpRecord(value.body) && value.body.qualification === "unknown" && value.body.manufacturing_release === null && mpRecord(value.baseline) && value.baseline.kind === "manufacturing_baseline" && mpUuid(value.baseline.id) && mpRevision(value.baseline.revision) && mpRecord(value.process) && mpUuid(value.process.id) && mpRevision(value.process.revision) && Array.isArray(value.gaps) && value.gaps.every(v => mpRecord(v) && typeof v.code === "string" && typeof v.detail === "string") && mpUuid(value.receipt_id);
+  return mpRecord(value) && value.schema_version === "pdos-manufacturing-publication-v1" && mpUuid(value.id) && mpRevision(value.revision) && value.project_id === projectId && value.status === "published" && typeof value.is_current === "boolean" && ["current", "needs_recheck", "withdrawn", "retired"].includes(String(value.source_status)) && value.qualification === "unknown" && value.manufacturing_release === null && typeof value.purpose === "string" && mpRecord(value.body) && value.body.qualification === "unknown" && value.body.manufacturing_release === null && mpRecord(value.baseline) && value.baseline.kind === "manufacturing_baseline" && mpUuid(value.baseline.id) && mpRevision(value.baseline.revision) && mpRecord(value.process) && mpUuid(value.process.id) && mpRevision(value.process.revision) && Array.isArray(value.gaps) && value.gaps.every(v => mpRecord(v) && typeof v.code === "string" && typeof v.detail === "string") && mpUuid(value.receipt_id);
 }
 export async function runPublicationRequest(api: PublicationApi, pending: PublicationPending, principalId: string, onStage: (next: PublicationPending) => void, active: () => boolean) {
   if (!validPublicationCommand(pending.command) || !["inputs", "preview", "execute"].includes(pending.stage) || (pending.stage === "execute" ? !pending.command.payload.approval_token : pending.command.payload.approval_token !== undefined)) throw new Error("提交内容已变化，请重新核对。");

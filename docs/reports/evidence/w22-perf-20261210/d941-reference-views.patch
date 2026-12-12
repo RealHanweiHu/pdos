@@ -1,0 +1,27 @@
+--- a/server/pdos_next/domain/my_work/views.py
++++ b/server/pdos_next/domain/my_work/views.py
+@@ -142,16 +142,14 @@
+ 
+ def _task_finishes(session, ctx, rows, plans):
+     """P258 / D859 part 1: each planned project's finish, computed from its tasks."""
+-    from pdos_next.domain.projects.work.forecast import current_forecast
+-
+-    result = {}
+-    for row in rows:
+-        if row.current_plan_id not in plans:
+-            continue
+-        computed = current_forecast(session, ctx, row)
+-        if computed["status"] != "no_tasks":
+-            result[row.id] = computed["finish"]
+-    return result
++    from pdos_next.domain.projects.work.forecast import current_forecasts
++
++    planned = (row for row in rows if row.current_plan_id in plans)
++    return {
++        row.id: computed["finish"]
++        for row, computed in current_forecasts(session, ctx, planned)
++        if computed["status"] != "no_tasks"
++    }
+ 
+ 
+ def _open_items(session, ctx, project_ids, *, mine):

@@ -8,6 +8,8 @@ import pytest
 
 from pdos_next.core.service import digest
 from pdos_next.domain.categories.preproject import proposal_views as service
+from pdos_next.domain.knowledge.models import DesignRuleVersion
+from pdos_next.domain.quality.execution.models import QualityIssueVersion
 from pdos_next.errors import DomainError
 
 
@@ -532,10 +534,20 @@ def test_comparison_view_keeps_actual_proposal_baseline_parameter_scope(
     result_comparison = comparison()
     result_comparison["input_digest"] = "actual-comparison-input"
 
+    class Rows(list):
+        def all(self):
+            return list(self)
+
     class Session:
         def scalars(self, statement):
+            if statement.column_descriptions[0]["entity"] is DesignRuleVersion:
+                return Rows()  # D962: this synthetic product has no published model rule.
             observed.append(statement)
-            return SimpleNamespace(all=lambda: [competitor_id])
+            return Rows([competitor_id])
+
+        def execute(self, statement):
+            assert statement.column_descriptions[0]["entity"] is QualityIssueVersion
+            return Rows()
 
     def compare(session, ctx, payload):
         assert isinstance(session, Session)

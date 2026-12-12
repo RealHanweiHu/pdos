@@ -2,25 +2,68 @@ from datetime import datetime
 from decimal import Decimal
 from uuid import UUID
 
-from pdos_next.core.models import Base, Row
 from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKeyConstraint,
+    Index,
     Integer,
     Numeric,
     String,
     Text,
     UniqueConstraint,
+    func,
+    select,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, column_property, mapped_column
+
+from pdos_next.core.models import Base, Row
 
 
 def scoped_fk(column, table):
     return ForeignKeyConstraint(
         ["tenant_id", "product_id", column],
         [f"{table}.tenant_id", f"{table}.product_id", f"{table}.id"],
+    )
+
+
+class BuildLifecycleDecision(Row, Base):
+    __tablename__ = "build_lifecycle_decisions"
+    product_id: Mapped[UUID]
+    project_id: Mapped[UUID]
+    build_id: Mapped[UUID]
+    actual_configuration_id: Mapped[UUID | None]
+    status: Mapped[str] = mapped_column(String(16))
+    actor_id: Mapped[UUID]
+    reason: Mapped[str] = mapped_column(Text)
+    revision: Mapped[int] = mapped_column(Integer, default=1)
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "product_id", "project_id", "build_id"],
+            [f"builds.{key}" for key in ("tenant_id", "product_id", "project_id", "id")],
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "product_id", "project_id", "build_id", "actual_configuration_id"],
+            [
+                f"actual_configurations.{key}"
+                for key in ("tenant_id", "product_id", "project_id", "build_id", "id")
+            ],
+        ),
+        ForeignKeyConstraint(["tenant_id", "actor_id"], ["principals.tenant_id", "principals.id"]),
+        CheckConstraint(
+            "(actual_configuration_id IS NULL AND status IN ('completed','cancelled')) OR "
+            "(actual_configuration_id IS NOT NULL AND status='accepted')"
+        ),
+        CheckConstraint("revision=1 AND length(btrim(reason))>0"),
+        Index(
+            "uq_build_lifecycle_end",
+            "build_id",
+            unique=True,
+            postgresql_where=text("actual_configuration_id IS NULL"),
+        ),
+        UniqueConstraint("actual_configuration_id"),
     )
 
 
@@ -44,7 +87,7 @@ class Build(Row, Base):
     disposition_plan: Mapped[str] = mapped_column(Text)
     visibility: Mapped[str] = mapped_column(String(16))
     revision: Mapped[int] = mapped_column(Integer, default=1)
-    status: Mapped[str] = mapped_column(String(16), default="planned")
+    plan_status: Mapped[str] = mapped_column("status", String(16), default="planned")
     __table_args__ = (
         UniqueConstraint("tenant_id", "product_id", "id"),
         UniqueConstraint("tenant_id", "product_id", "project_id", "id"),
@@ -79,13 +122,31 @@ class Build(Row, Base):
         ),
         ForeignKeyConstraint(["tenant_id", "owner_id"], ["principals.tenant_id", "principals.id"]),
         CheckConstraint("revision > 0 AND project_revision > 0 AND planned_quantity > 0"),
-        CheckConstraint("visibility IN ('private','category','audience') AND status = 'planned'"),
+        CheckConstraint(
+            "visibility IN ('private','category','audience') AND "
+            "status IN ('planned','started','completed','cancelled')"
+        ),
         CheckConstraint("type IN ('prototype','tool_trial','pilot')"),
         CheckConstraint(
             "planned_end IS NULL OR planned_start IS NULL OR planned_end >= planned_start"
         ),
         CheckConstraint("previous_build_id IS DISTINCT FROM id"),
     )
+
+
+# Keep the approved plan immutable while exposing the decided lifecycle to every reader.
+Build.status = column_property(
+    func.coalesce(
+        select(BuildLifecycleDecision.status)
+        .where(
+            BuildLifecycleDecision.build_id == Build.id,
+            BuildLifecycleDecision.actual_configuration_id.is_(None),
+        )
+        .correlate_except(BuildLifecycleDecision)
+        .scalar_subquery(),
+        Build.plan_status,
+    )
+)
 
 
 class BuildReadiness(Row, Base):

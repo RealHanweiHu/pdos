@@ -190,15 +190,14 @@ def _fixed_dependency(s, ctx, product_id, binding, bundle, *, fresh=False):
         and fact.nature == bundle.fact_ref.nature
         and fact.binding == binding.model_dump(mode="json")
     )
-    issuer = getattr(s.get_bind(), "_pdos_test_resource_issuers", {}).get(fact.issuer_key)
+    issuer = resources.fact_issuer(s, fact)
     issuer = resources._issuer(s, ctx, product_id, binding.project_id, issuer)
-    epochs = getattr(s.get_bind(), "_pdos_test_resource_issuer_epochs", {})
+    epoch = resources.issuer_epoch(s, fact.issuer_key)
     _require(
-        type(epochs) is dict
-        and type(epochs.get(fact.issuer_key)) is int
+        type(epoch) is int
         and type(fact.issuer_epoch) is int
         and type(issuer.epoch) is int
-        and epochs[fact.issuer_key] == fact.issuer_epoch == issuer.epoch
+        and epoch == fact.issuer_epoch == issuer.epoch
         and issuer.epoch > 0
         and issuer.key == fact.issuer_key
         and issuer.version == fact.issuer_version

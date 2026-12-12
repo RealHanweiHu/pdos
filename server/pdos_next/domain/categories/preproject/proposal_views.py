@@ -33,7 +33,7 @@ def read_document(s, ctx, proposal_id):
     frozen = (
         result["status"] == "in_review"
         and submission is not None
-        and submission["reviewer_id"] == str(ctx.requester_id)
+        and (submission["reviewer_id"] == str(ctx.requester_id) or submission.get("can_decide"))
     )
     if frozen and submission.get("frozen_document") is None:
         fail("SOURCE_UNAVAILABLE", "frozen_source_unreadable", "提交副本的来源不在当前可读范围。")
@@ -47,8 +47,14 @@ def read_document(s, ctx, proposal_id):
         "submission_id": submission["id"] if frozen else None,
         "document_mode": "frozen" if frozen else "current",
     }
+    experience = []
+    if baseline := document.get("baseline_product_id"):
+        from pdos_next.domain.knowledge.views import model_experience
+
+        experience = model_experience(s, ctx, [UUID(str(baseline))])
     return {
         **result,
+        "model_experience": experience,
         "display_document": document,
         "document_identity": identity,
         "maturity": views.maturity(document),

@@ -142,16 +142,14 @@ def _plan_summaries(session, ctx, rows):
 
 def _task_finishes(session, ctx, rows, plans):
     """P258 / D859 part 1: each planned project's finish, computed from its tasks."""
-    from pdos_next.domain.projects.work.forecast import current_forecast
+    from pdos_next.domain.projects.work.forecast import current_forecasts
 
-    result = {}
-    for row in rows:
-        if row.current_plan_id not in plans:
-            continue
-        computed = current_forecast(session, ctx, row)
-        if computed["status"] != "no_tasks":
-            result[row.id] = computed["finish"]
-    return result
+    planned = (row for row in rows if row.current_plan_id in plans)
+    return {
+        row.id: computed["finish"]
+        for row, computed in current_forecasts(session, ctx, planned)
+        if computed["status"] != "no_tasks"
+    }
 
 
 def _open_items(session, ctx, project_ids, *, mine):
@@ -380,6 +378,13 @@ def projects(session, ctx, *, cursor=None, page_size=50, project_id=None, catego
         governance_by_project = governance_summaries_batch(
             session, ctx, rows, present_ids=governance_present
         )
+    from pdos_next.domain.projects.team import daily_work
+
+    held = (
+        daily_work.by_project(session, ctx, [row.id for row, *_ in visible])
+        if view == "full"
+        else {}
+    )
     for row, product, category, definition, refs in visible:
         if view != "full":
             entry = {
@@ -424,6 +429,8 @@ def projects(session, ctx, *, cursor=None, page_size=50, project_id=None, catego
                     "purpose": row.purpose,
                     "scope": row.scope,
                     "owner_id": str(row.owner_id),
+                    "can_create_build": row.owner_id == ctx.requester_id
+                    or bool(held.get(row.id, set()) & daily_work.BUILD),
                     "owner_name": people[row.owner_id].name if row.owner_id in people else None,
                     "can_ask_pai": row.category_id in ask_categories,
                     "visibility": row.visibility,
@@ -516,7 +523,15 @@ def run_activity(session, ctx, *, cursor=None, page_size=50, waiting=False):
     ]
     anchor_scope = tuple(filters)
     if waiting:
-        filters.append(AgentRun.state == "waiting_input")
+        from pdos_next.core.run_waits import current_wait_answered
+
+        filters.extend(
+            (
+                AgentRun.state == "waiting_input",
+                AgentRun.reverted_at.is_(None),
+                ~current_wait_answered(),
+            )
+        )
     rows, next_cursor = _page(
         session,
         ctx,

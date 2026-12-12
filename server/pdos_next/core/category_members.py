@@ -10,7 +10,8 @@ from uuid import UUID, uuid4
 from pydantic import Field
 from sqlalchemy import func, select
 
-from pdos_next.core.category_scope import active_xiaopai_id, category_scope
+from pdos_next.core.accounts.management import named_administrator
+from pdos_next.core.category_scope import active_xiaopai_id, advance_member_revision, category_scope
 from pdos_next.core.contracts import StrictModel
 from pdos_next.core.models import (
     Audit,
@@ -44,12 +45,14 @@ def _owner(s, ctx):
         or not actor
         or actor.kind != "human"
         or not actor.active
-        or category.owner_id != actor.id
+        or (category.owner_id != actor.id and not named_administrator(s, ctx))
         or ctx.run_id
         or ctx.agent_run_id
         or ctx.actor_id != ctx.requester_id
     ):
-        raise DomainError("NAMED_DECISION_REQUIRED", "须品类负责人本人办理成员授权。", 403)
+        raise DomainError(
+            "NAMED_DECISION_REQUIRED", "须品类负责人或租户管理员本人办理成员授权。", 403
+        )
     return category
 
 
@@ -81,8 +84,7 @@ def revoke_member(s, ctx, data):
         raise DomainError("NOT_FOUND", "该成员在本品类没有有效授权。", 404)
     grant.expires_at = at
     grant.access_epoch += 1
-    category.revision += 1
-    s.flush()
+    advance_member_revision(s, ctx, category)
     receipt = Receipt(
         tenant_id=ctx.tenant_id,
         category_id=category.id,
@@ -166,7 +168,7 @@ def xiaopai_access(s, ctx):
             writer
             and actor
             and actor.kind == "human"
-            and scope.owner_id == actor.id
+            and (scope.owner_id == actor.id or named_administrator(s, ctx))
             and not ctx.run_id
             and not ctx.agent_run_id
             and ctx.actor_id == ctx.requester_id
@@ -175,10 +177,10 @@ def xiaopai_access(s, ctx):
 
 
 def members(s, ctx):
-    """People who currently hold this category, and whom its owner could still add (P136).
+    """Current category members and candidates available to a named manager (P136, P277).
 
-    Reading needs the reader's own current grant. Only the owner, acting in person,
-    gets the list of other active people in the tenant to choose from.
+    Reading needs a current category grant. The category owner and named tenant administrators
+    can choose from other active people in the tenant.
     """
     scope = category_scope(s, ctx)
     at = now()
@@ -186,7 +188,7 @@ def members(s, ctx):
     can_manage = bool(
         actor
         and actor.kind == "human"
-        and scope.owner_id == actor.id
+        and (scope.owner_id == actor.id or named_administrator(s, ctx))
         and not ctx.run_id
         and not ctx.agent_run_id
         and ctx.actor_id == ctx.requester_id

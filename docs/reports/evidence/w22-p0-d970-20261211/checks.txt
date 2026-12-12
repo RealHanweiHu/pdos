@@ -1,0 +1,285 @@
+D970 · w22-d970 · PostgreSQL 16 · s0_1017 / s0_1020
+pytest -p no:cacheprovider -o faulthandler_timeout=600 -vv --tb=short --show-capture=no
+
+s0_1017, integrated baseline. HTTP response bodies and approval tokens omitted.
+tests/projects/test_close_execution_d970_pg.py::test_open_build_blocks_preview_and_prepared_close_until_ended FAILED [ 25%]
+tests/projects/test_close_execution_d970_pg.py::test_db_refuses_open_build_with_python_check_bypassed FAILED [ 50%]
+tests/projects/test_close_execution_d970_pg.py::test_handover_succeeds_and_new_owner_sees_only_a_restricted_blocker FAILED [ 75%]
+tests/projects/test_close_execution_d970_pg.py::test_current_run_blocks_until_void_even_after_build_completed FAILED [100%]
+E   assert 200 == 409
+E   assert 200 == 422
+E   assert 200 == 409
+E   KeyError: 'blockers'
+================== 4 failed, 37 warnings in 85.50s (0:01:25) ===================
+
+s0_1017 -> s0_1020 -> s0_1017 -> s0_1020
+Guard installed; both insert fences present; read helpers executable by app, inaccessible to pdos_agent. 2bbf1fb26ca815c39dafea86b13bd618d31682033bceece4e0cf02f9001f6808
+Restored original guard (byte comparison), helpers removed. 39d1d6548f87dfc5981b5ff2be1e0628265c780630ac25e5f4e0ff6985f4e609
+Guard installed; both insert fences present; read helpers executable by app, inaccessible to pdos_agent. 2bbf1fb26ca815c39dafea86b13bd618d31682033bceece4e0cf02f9001f6808
+
+s0_1020 · keyword regression and required shared checks (per file)
+  4  tests/projects/test_close_execution_d970_pg.py
+  4  tests/agent/kernel/test_h1_exposure_and_rubrics.py
+ 26  tests/automations/rules/test_rules.py
+  4  tests/builds/test_build_lifecycle_pg.py
+  7  tests/change/execution/test_native_completion_host.py
+  4  tests/projects/test_close_work_d962_pg.py
+ 10  tests/projects/test_lifecycle_d962_pg.py
+  4  tests/projects/test_sustaining_quality_d962_pg.py
+  2  tests/projects/work_pg/test_direct_reassignment_pg.py
+ 48  tests/quality/execution/test_capa_draft_revision.py
+ 52  tests/quality/followup/test_pure.py
+ 45  tests/verification/launch/test_pure.py
+ 11  tests/verification/test_run_lifecycle_pg.py
+  1  tests/core/test_trusted_source_work.py
+  1  tests/core/test_storage_schema_drift_pg.py
+  2  tests/core/test_layer_imports.py
+
+tests/projects/test_close_execution_d970_pg.py::test_open_build_blocks_preview_and_prepared_close_until_ended PASSED [  0%]
+tests/projects/test_close_execution_d970_pg.py::test_db_refuses_open_build_with_python_check_bypassed PASSED [  0%]
+tests/projects/test_close_execution_d970_pg.py::test_handover_succeeds_and_new_owner_sees_only_a_restricted_blocker PASSED [  1%]
+tests/projects/test_close_execution_d970_pg.py::test_current_run_blocks_until_void_even_after_build_completed PASSED [  1%]
+tests/agent/kernel/test_h1_exposure_and_rubrics.py::test_d780_human_only_stays_in_domain_catalog_and_out_of_agent_space PASSED [  2%]
+tests/agent/kernel/test_h1_exposure_and_rubrics.py::test_d780_zero_orphan_skill_gated_tools_and_no_skill_references_human_only PASSED [  2%]
+tests/agent/kernel/test_h1_exposure_and_rubrics.py::test_d780_tool_spec_rejects_contradictory_exposure PASSED [  3%]
+tests/agent/kernel/test_h1_exposure_and_rubrics.py::test_d783_every_active_and_draft_skill_has_verified_rubric_section_and_build_fails_if_missing PASSED [  3%]
+tests/automations/rules/test_rules.py::test_closed_commands_keep_server_authority_and_trigger_fields_out_of_public_payloads PASSED [  4%]
+tests/automations/rules/test_rules.py::test_unimplemented_trigger_cannot_be_published_as_manual[schedule] PASSED [  4%]
+tests/automations/rules/test_rules.py::test_unimplemented_trigger_cannot_be_published_as_manual[domain_event] PASSED [  4%]
+tests/automations/rules/test_rules.py::test_unimplemented_trigger_cannot_be_published_as_manual[relative_milestone] PASSED [  5%]
+tests/automations/rules/test_rules.py::test_read_only_slice_does_not_accept_enabled_or_coerced_capabilities[change0] PASSED [  5%]
+tests/automations/rules/test_rules.py::test_read_only_slice_does_not_accept_enabled_or_coerced_capabilities[change1] PASSED [  6%]
+tests/automations/rules/test_rules.py::test_read_only_slice_does_not_accept_enabled_or_coerced_capabilities[change2] PASSED [  6%]
+tests/automations/rules/test_rules.py::test_read_only_slice_does_not_accept_enabled_or_coerced_capabilities[change3] PASSED [  7%]
+tests/automations/rules/test_rules.py::test_read_only_slice_does_not_accept_enabled_or_coerced_capabilities[change4] PASSED [  7%]
+tests/automations/rules/test_rules.py::test_read_only_slice_does_not_accept_enabled_or_coerced_capabilities[change5] PASSED [  8%]
+tests/automations/rules/test_rules.py::test_read_only_slice_does_not_accept_enabled_or_coerced_capabilities[change6] PASSED [  8%]
+tests/automations/rules/test_rules.py::test_skills_pin_one_version_per_key_without_claiming_catalog_or_qualification PASSED [  8%]
+tests/automations/rules/test_rules.py::test_resource_limits_reject_coercion_and_invalid_boundaries[change0] PASSED [  9%]
+tests/automations/rules/test_rules.py::test_resource_limits_reject_coercion_and_invalid_boundaries[change1] PASSED [  9%]
+tests/automations/rules/test_rules.py::test_resource_limits_reject_coercion_and_invalid_boundaries[change2] PASSED [ 10%]
+tests/automations/rules/test_rules.py::test_resource_limits_reject_coercion_and_invalid_boundaries[change3] PASSED [ 10%]
+tests/automations/rules/test_rules.py::test_resource_limits_reject_coercion_and_invalid_boundaries[change4] PASSED [ 11%]
+tests/automations/rules/test_rules.py::test_resource_limits_reject_coercion_and_invalid_boundaries[change5] PASSED [ 11%]
+tests/automations/rules/test_rules.py::test_stale_revision_or_different_published_version_precedes_state_and_rate_limits PASSED [ 12%]
+tests/automations/rules/test_rules.py::test_only_active_rule_can_admit_a_new_run[draft] PASSED [ 12%]
+tests/automations/rules/test_rules.py::test_only_active_rule_can_admit_a_new_run[paused] PASSED [ 12%]
+tests/automations/rules/test_rules.py::test_only_active_rule_can_admit_a_new_run[retired] PASSED [ 13%]
+tests/automations/rules/test_rules.py::test_first_and_exact_cooldown_boundary_admit_without_mutating_owner_watermarks PASSED [ 13%]
+tests/automations/rules/test_rules.py::test_all_admitted_runs_count_even_with_no_success_and_no_cooldown PASSED [ 14%]
+tests/automations/rules/test_rules.py::test_cooldown_uses_real_utc_elapsed_time_across_a_daylight_saving_fold PASSED [ 14%]
+tests/automations/rules/test_rules.py::test_owner_watermarks_and_server_clock_cannot_default_missing_or_invalid_facts PASSED [ 15%]
+tests/builds/test_build_lifecycle_pg.py::test_named_end_releases_material_and_resource_holds[completed] PASSED [ 15%]
+tests/builds/test_build_lifecycle_pg.py::test_named_end_releases_material_and_resource_holds[cancelled] PASSED [ 16%]
+tests/builds/test_build_lifecycle_pg.py::test_pilot_creation_offers_supported_human_path PASSED [ 16%]
+tests/builds/test_build_lifecycle_pg.py::test_human_acceptance_binds_one_actual_deviation PASSED [ 16%]
+tests/change/execution/test_native_completion_host.py::test_native_operations_use_the_actual_human_common_consumer[change.effectivity.record-T1-change.effectivity_recorded] PASSED [ 17%]
+tests/change/execution/test_native_completion_host.py::test_native_operations_use_the_actual_human_common_consumer[change.verification.record-T2-change.verification_recorded] PASSED [ 17%]
+tests/change/execution/test_native_completion_host.py::test_native_operations_use_the_actual_human_common_consumer[change.close-T2-change.closed] PASSED [ 18%]
+tests/change/execution/test_native_completion_host.py::test_later_state_can_reprove_old_implementation_but_cannot_create_another[verifying] PASSED [ 18%]
+tests/change/execution/test_native_completion_host.py::test_later_state_can_reprove_old_implementation_but_cannot_create_another[closed] PASSED [ 19%]
+tests/change/execution/test_native_completion_host.py::test_named_verification_and_close_previews_label_only_the_new_save_clocks PASSED [ 19%]
+tests/change/execution/test_native_completion_host.py::test_completion_directory_checks_write_access_without_mutation_locks PASSED [ 20%]
+tests/projects/test_close_work_d962_pg.py::test_transfer_existing_open_task_can_still_be_assigned PASSED [ 20%]
+tests/projects/test_close_work_d962_pg.py::test_close_wait_task_all_dispositions_and_knowledge_flow PASSED [ 20%]
+tests/projects/test_close_work_d962_pg.py::test_closed_project_cadence_stops_before_admission PASSED [ 21%]
+tests/projects/test_close_work_d962_pg.py::test_review_uses_open_issue_and_offers_resolved_issue_for_category PASSED [ 21%]
+tests/projects/test_lifecycle_d962_pg.py::test_model_sustaining_home_without_g0 PASSED [ 22%]
+tests/projects/test_lifecycle_d962_pg.py::test_named_project_owner_transfer[category-False] PASSED [ 22%]
+tests/projects/test_lifecycle_d962_pg.py::test_named_project_owner_transfer[private-False] PASSED [ 23%]
+tests/projects/test_lifecycle_d962_pg.py::test_named_project_owner_transfer[private-True] PASSED [ 23%]
+tests/projects/test_lifecycle_d962_pg.py::test_unsigned_transfer_rolls_back_team_and_owner PASSED [ 24%]
+tests/projects/test_lifecycle_d962_pg.py::test_close_requires_current_dispositions_and_emits_once PASSED [ 24%]
+tests/projects/test_lifecycle_d962_pg.py::test_rule_accepts_model_scope[knowledge_rule_versions] PASSED [ 24%]
+tests/projects/test_lifecycle_d962_pg.py::test_rule_accepts_model_scope[knowledge_rule_currents] PASSED [ 25%]
+tests/projects/test_lifecycle_d962_pg.py::test_real_status_check_accepts_lifecycle_states[projects-projects_check-accepted_states0] PASSED [ 25%]
+tests/projects/test_lifecycle_d962_pg.py::test_real_status_check_accepts_lifecycle_states[builds-builds_check1-accepted_states1] PASSED [ 26%]
+tests/projects/test_sustaining_quality_d962_pg.py::test_model_rule_publishes_without_project PASSED [ 26%]
+tests/projects/test_sustaining_quality_d962_pg.py::test_returned_model_without_g0_or_configuration_can_open_an_investigation PASSED [ 27%]
+tests/projects/test_sustaining_quality_d962_pg.py::test_located_complaint_in_sustaining_without_test_run[without-project] PASSED [ 27%]
+tests/projects/test_sustaining_quality_d962_pg.py::test_located_complaint_in_sustaining_without_test_run[from-closed-project] PASSED [ 28%]
+tests/projects/work_pg/test_direct_reassignment_pg.py::test_owner_reassigns_a_started_task_at_once_and_the_previous_executor_is_told PASSED [ 28%]
+tests/projects/work_pg/test_direct_reassignment_pg.py::test_only_the_owner_reassigns_and_the_database_holds_that_line PASSED [ 28%]
+tests/quality/execution/test_capa_draft_revision.py::test_imports_resolve_to_the_explicit_staged_or_actual_layout PASSED [ 29%]
+tests/quality/execution/test_capa_draft_revision.py::test_real_kernel_preserves_complete_issue_and_old_capa_except_text_revision_history PASSED [ 29%]
+tests/quality/execution/test_capa_draft_revision.py::test_kernel_preview_is_text_only_without_writing_or_consuming_any_t1_proof PASSED [ 30%]
+tests/quality/execution/test_capa_draft_revision.py::test_revision_refuses_every_non_text_scope_identity_or_requirement_change[capa_id] PASSED [ 30%]
+tests/quality/execution/test_capa_draft_revision.py::test_revision_refuses_every_non_text_scope_identity_or_requirement_change[hypothesis_text] PASSED [ 31%]
+tests/quality/execution/test_capa_draft_revision.py::test_revision_refuses_every_non_text_scope_identity_or_requirement_change[hypothesis_source] PASSED [ 31%]
+tests/quality/execution/test_capa_draft_revision.py::test_revision_refuses_every_non_text_scope_identity_or_requirement_change[method] PASSED [ 32%]
+tests/quality/execution/test_capa_draft_revision.py::test_revision_refuses_every_non_text_scope_identity_or_requirement_change[acceptance] PASSED [ 32%]
+tests/quality/execution/test_capa_draft_revision.py::test_revision_refuses_every_non_text_scope_identity_or_requirement_change[observation_until] PASSED [ 32%]
+tests/quality/execution/test_capa_draft_revision.py::test_revision_refuses_every_non_text_scope_identity_or_requirement_change[failure] PASSED [ 33%]
+tests/quality/execution/test_capa_draft_revision.py::test_revision_refuses_every_non_text_scope_identity_or_requirement_change[action_id] PASSED [ 33%]
+tests/quality/execution/test_capa_draft_revision.py::test_revision_refuses_every_non_text_scope_identity_or_requirement_change[kind] PASSED [ 34%]
+tests/quality/execution/test_capa_draft_revision.py::test_revision_refuses_every_non_text_scope_identity_or_requirement_change[executor] PASSED [ 34%]
+tests/quality/execution/test_capa_draft_revision.py::test_revision_refuses_every_non_text_scope_identity_or_requirement_change[add] PASSED [ 35%]
+tests/quality/execution/test_capa_draft_revision.py::test_revision_refuses_every_non_text_scope_identity_or_requirement_change[remove] PASSED [ 35%]
+tests/quality/execution/test_capa_draft_revision.py::test_revision_refuses_every_non_text_scope_identity_or_requirement_change[reorder] PASSED [ 36%]
+tests/quality/execution/test_capa_draft_revision.py::test_revision_refuses_every_non_text_scope_identity_or_requirement_change[duplicate] PASSED [ 36%]
+tests/quality/execution/test_capa_draft_revision.py::test_unchanged_new_draft_intent_does_not_append_a_revision PASSED [ 36%]
+tests/quality/execution/test_capa_draft_revision.py::test_any_formal_decision_completion_or_terminal_state_freezes_text_draft[root] PASSED [ 37%]
+tests/quality/execution/test_capa_draft_revision.py::test_any_formal_decision_completion_or_terminal_state_freezes_text_draft[completion] PASSED [ 37%]
+tests/quality/execution/test_capa_draft_revision.py::test_any_formal_decision_completion_or_terminal_state_freezes_text_draft[effectiveness] PASSED [ 38%]
+tests/quality/execution/test_capa_draft_revision.py::test_any_formal_decision_completion_or_terminal_state_freezes_text_draft[effectiveness_history] PASSED [ 38%]
+tests/quality/execution/test_capa_draft_revision.py::test_any_formal_decision_completion_or_terminal_state_freezes_text_draft[closure] PASSED [ 39%]
+tests/quality/execution/test_capa_draft_revision.py::test_any_formal_decision_completion_or_terminal_state_freezes_text_draft[needs_recheck] PASSED [ 39%]
+tests/quality/execution/test_capa_draft_revision.py::test_any_formal_decision_completion_or_terminal_state_freezes_text_draft[merged] PASSED [ 40%]
+tests/quality/execution/test_capa_draft_revision.py::test_any_formal_decision_completion_or_terminal_state_freezes_text_draft[open] PASSED [ 40%]
+tests/quality/execution/test_capa_draft_revision.py::test_any_formal_decision_completion_or_terminal_state_freezes_text_draft[awaiting_verification] PASSED [ 40%]
+tests/quality/execution/test_capa_draft_revision.py::test_any_formal_decision_completion_or_terminal_state_freezes_text_draft[closed] PASSED [ 41%]
+tests/quality/execution/test_capa_draft_revision.py::test_initial_capa_creation_keeps_existing_root_cause_contract PASSED [ 41%]
+tests/quality/execution/test_capa_draft_revision.py::test_kernel_revision_cas_and_original_authority_evidence_gates_remain[revision] PASSED [ 42%]
+tests/quality/execution/test_capa_draft_revision.py::test_kernel_revision_cas_and_original_authority_evidence_gates_remain[authorization] PASSED [ 42%]
+tests/quality/execution/test_capa_draft_revision.py::test_kernel_revision_cas_and_original_authority_evidence_gates_remain[qualification] PASSED [ 43%]
+tests/quality/execution/test_capa_draft_revision.py::test_kernel_revision_cas_and_original_authority_evidence_gates_remain[source] PASSED [ 43%]
+tests/quality/execution/test_capa_draft_revision.py::test_kernel_revision_cas_and_original_authority_evidence_gates_remain[failure] PASSED [ 44%]
+tests/quality/execution/test_capa_draft_revision.py::test_old_kernel_successful_draft_replay_after_named_root_does_not_rewrite_current PASSED [ 44%]
+tests/quality/execution/test_capa_draft_revision.py::test_kernel_transaction_failure_leaves_original_issue_and_delivery_groups PASSED [ 44%]
+tests/quality/execution/test_capa_draft_revision.py::test_host_stages_new_immutable_issue_current_history_and_preserves_original_row PASSED [ 45%]
+tests/quality/execution/test_capa_draft_revision.py::test_host_blocks_saved_links_before_new_write_and_after_last_owner_io[already_saved] PASSED [ 45%]
+tests/quality/execution/test_capa_draft_revision.py::test_host_blocks_saved_links_before_new_write_and_after_last_owner_io[final_refresh] PASSED [ 46%]
+tests/quality/execution/test_capa_draft_revision.py::test_host_link_presence_is_exact_scoped_bounded_and_does_not_skip_private_or_stale_rows PASSED [ 46%]
+tests/quality/execution/test_capa_draft_revision.py::test_host_old_successful_draft_replay_still_checks_current_sources_and_qualification PASSED [ 47%]
+tests/quality/execution/test_capa_draft_revision.py::test_host_revision_cas_private_scope_full_readset_and_trust_gates_remain[product] PASSED [ 47%]
+tests/quality/execution/test_capa_draft_revision.py::test_host_revision_cas_private_scope_full_readset_and_trust_gates_remain[issue] PASSED [ 48%]
+tests/quality/execution/test_capa_draft_revision.py::test_host_revision_cas_private_scope_full_readset_and_trust_gates_remain[private] PASSED [ 48%]
+tests/quality/execution/test_capa_draft_revision.py::test_host_revision_cas_private_scope_full_readset_and_trust_gates_remain[reads] PASSED [ 48%]
+tests/quality/execution/test_capa_draft_revision.py::test_host_revision_cas_private_scope_full_readset_and_trust_gates_remain[qualification] PASSED [ 49%]
+tests/quality/execution/test_capa_draft_revision.py::test_host_revision_cas_private_scope_full_readset_and_trust_gates_remain[retained] PASSED [ 49%]
+tests/quality/execution/test_capa_draft_revision.py::test_host_qualification_epoch_changes_during_final_original_refresh_block_append PASSED [ 50%]
+tests/quality/followup/test_pure.py::test_completion_observed_time_matches_instant_and_preserves_microseconds[Z] PASSED [ 50%]
+tests/quality/followup/test_pure.py::test_completion_observed_time_matches_instant_and_preserves_microseconds[offset] PASSED [ 51%]
+tests/quality/followup/test_pure.py::test_completion_wrong_exact_field_or_naive_clock_is_not_observed_fact[issue_id-75f90e5a-b794-5cf8-95ae-b569607b062e] PASSED [ 51%]
+tests/quality/followup/test_pure.py::test_completion_wrong_exact_field_or_naive_clock_is_not_observed_fact[capa_id-ae39f235-62ad-554a-b279-e3cd0200f3b7] PASSED [ 52%]
+tests/quality/followup/test_pure.py::test_completion_wrong_exact_field_or_naive_clock_is_not_observed_fact[action_id-a1b32513-9cca-591d-b15c-1fcf60086736] PASSED [ 52%]
+tests/quality/followup/test_pure.py::test_completion_wrong_exact_field_or_naive_clock_is_not_observed_fact[executor_id-e7211371-de5a-5b30-9a6f-d525b1621e83] PASSED [ 52%]
+tests/quality/followup/test_pure.py::test_completion_wrong_exact_field_or_naive_clock_is_not_observed_fact[operation-quality.issue.root_cause.decide] PASSED [ 53%]
+tests/quality/followup/test_pure.py::test_completion_wrong_exact_field_or_naive_clock_is_not_observed_fact[purpose-other-purpose] PASSED [ 53%]
+tests/quality/followup/test_pure.py::test_completion_wrong_exact_field_or_naive_clock_is_not_observed_fact[text-Different completion statement] PASSED [ 54%]
+tests/quality/followup/test_pure.py::test_completion_wrong_exact_field_or_naive_clock_is_not_observed_fact[original_timezone-UTC] PASSED [ 54%]
+tests/quality/followup/test_pure.py::test_completion_wrong_exact_field_or_naive_clock_is_not_observed_fact[occurred_at-2026-10-02T17:00:00+00:00] PASSED [ 55%]
+tests/quality/followup/test_pure.py::test_completion_wrong_exact_field_or_naive_clock_is_not_observed_fact[occurred_at-2026-10-02T17:59:00] PASSED [ 55%]
+tests/quality/followup/test_pure.py::test_completion_wrong_exact_field_or_naive_clock_is_not_observed_fact[occurred_at-1790963940] PASSED [ 56%]
+tests/quality/followup/test_pure.py::test_completion_wrong_exact_field_or_naive_clock_is_not_observed_fact[original_timezone-invalid-zone] PASSED [ 56%]
+tests/quality/followup/test_pure.py::test_duplicate_keys_extra_server_fields_missing_values_and_nonfinite_json_rejected[<lambda>0] PASSED [ 56%]
+tests/quality/followup/test_pure.py::test_duplicate_keys_extra_server_fields_missing_values_and_nonfinite_json_rejected[<lambda>1] PASSED [ 57%]
+tests/quality/followup/test_pure.py::test_duplicate_keys_extra_server_fields_missing_values_and_nonfinite_json_rejected[<lambda>2] PASSED [ 57%]
+tests/quality/followup/test_pure.py::test_duplicate_keys_extra_server_fields_missing_values_and_nonfinite_json_rejected[<lambda>3] PASSED [ 58%]
+tests/quality/followup/test_pure.py::test_duplicate_keys_extra_server_fields_missing_values_and_nonfinite_json_rejected[<lambda>4] PASSED [ 58%]
+tests/quality/followup/test_pure.py::test_unknown_action_other_executor_and_future_completion_are_blocked PASSED [ 59%]
+tests/quality/followup/test_pure.py::test_wrappers_forbid_other_tier_and_server_identity[RootCausePayload-confirmation_token] PASSED [ 59%]
+tests/quality/followup/test_pure.py::test_wrappers_forbid_other_tier_and_server_identity[ActionsCompletePayload-approval_token] PASSED [ 60%]
+tests/quality/followup/test_pure.py::test_completions_cannot_repeat_or_add_future_effective_clock PASSED [ 60%]
+tests/quality/followup/test_pure.py::test_t2_never_substitutes_accepted_boolean_for_actual_shared_proof[None] PASSED [ 60%]
+tests/quality/followup/test_pure.py::test_t2_never_substitutes_accepted_boolean_for_actual_shared_proof[True] PASSED [ 61%]
+tests/quality/followup/test_pure.py::test_t2_never_substitutes_accepted_boolean_for_actual_shared_proof[accepted] PASSED [ 61%]
+tests/quality/followup/test_pure.py::test_actual_t2_proof_is_invocation_decision_id_and_original_hypotheses_survive PASSED [ 62%]
+tests/quality/followup/test_pure.py::test_t2_rejects_ai_and_nonquality[ai-roles0-NAMED_DECISION_REQUIRED] PASSED [ 62%]
+tests/quality/followup/test_pure.py::test_t2_rejects_ai_and_nonquality[human-roles1-FORBIDDEN_OPERATION] PASSED [ 63%]
+tests/quality/followup/test_pure.py::test_partial_then_final_completion_allows_one_late_root_without_effectiveness PASSED [ 63%]
+tests/quality/followup/test_pure.py::test_preview_clock_only_normalizes_new_server_times_and_preserves_observed_microseconds PASSED [ 64%]
+tests/quality/followup/test_pure.py::test_host_assessment_cannot_promote_unknown_or_formal_draft_or_unbound_positive[change0-ACTION_COMPLETION_UNVERIFIED] PASSED [ 64%]
+tests/quality/followup/test_pure.py::test_host_assessment_cannot_promote_unknown_or_formal_draft_or_unbound_positive[change1-ACTION_COMPLETION_UNVERIFIED] PASSED [ 64%]
+tests/quality/followup/test_pure.py::test_host_assessment_cannot_promote_unknown_or_formal_draft_or_unbound_positive[change2-ACTION_COMPLETION_UNVERIFIED] PASSED [ 65%]
+tests/quality/followup/test_pure.py::test_host_assessment_cannot_promote_unknown_or_formal_draft_or_unbound_positive[change3-ACTION_COMPLETION_UNVERIFIED] PASSED [ 65%]
+tests/quality/followup/test_pure.py::test_host_assessment_cannot_promote_unknown_or_formal_draft_or_unbound_positive[change4-ACTION_COMPLETION_UNVERIFIED] PASSED [ 66%]
+tests/quality/followup/test_pure.py::test_host_assessment_cannot_promote_unknown_or_formal_draft_or_unbound_positive[change5-INTEGRITY_MISMATCH] PASSED [ 66%]
+tests/quality/followup/test_pure.py::test_host_assessment_cannot_promote_unknown_or_formal_draft_or_unbound_positive[change6-INTEGRITY_MISMATCH] PASSED [ 67%]
+tests/quality/followup/test_pure.py::test_host_assessment_cannot_promote_unknown_or_formal_draft_or_unbound_positive[change7-INTEGRITY_MISMATCH] PASSED [ 67%]
+tests/quality/followup/test_pure.py::test_missing_callback_fails_closed_and_no_default_runtime PASSED [ 68%]
+tests/quality/followup/test_pure.py::test_semantic_removes_only_proof_fields_and_canonicalizes_completion_order PASSED [ 68%]
+tests/quality/followup/test_pure.py::test_preview_facade_never_calls_real_proof_or_append PASSED [ 68%]
+tests/quality/followup/test_pure.py::test_apply_actual_proof_binds_new_version_and_host_alone_owns_append PASSED [ 69%]
+tests/quality/followup/test_pure.py::test_source_io_revoke_prior_result_cannot_reach_append PASSED [ 69%]
+tests/quality/followup/test_pure.py::test_completion_owner_callback_revokes_prior_result_then_terminal_refresh_rejects PASSED [ 70%]
+tests/quality/followup/test_pure.py::test_terminal_current_authority_policy_configuration_and_expiry_are_hard_guards[authority] PASSED [ 70%]
+tests/quality/followup/test_pure.py::test_terminal_current_authority_policy_configuration_and_expiry_are_hard_guards[policy] PASSED [ 71%]
+tests/quality/followup/test_pure.py::test_terminal_current_authority_policy_configuration_and_expiry_are_hard_guards[runtime] PASSED [ 71%]
+tests/quality/followup/test_pure.py::test_terminal_current_authority_policy_configuration_and_expiry_are_hard_guards[deadline] PASSED [ 72%]
+tests/quality/followup/test_pure.py::test_actual_proof_is_rechecked_after_final_source_io_without_second_consumption PASSED [ 72%]
+tests/quality/followup/test_pure.py::test_completion_gate_samples_final_clock_after_reading_actual_source PASSED [ 72%]
+tests/quality/followup/test_pure.py::test_historical_row_never_deep_assesses_or_grants_new_capabilities PASSED [ 73%]
+tests/verification/launch/test_pure.py::test_plan_is_zero_occupancy_and_preserves_unaccepted_gaps PASSED [ 73%]
+tests/verification/launch/test_pure.py::test_actual_start_uses_kernel_and_reserves_once_before_recording PASSED [ 74%]
+tests/verification/launch/test_pure.py::test_kernel_blocks_unknown_or_hold_or_inapplicable_before_plan[unknown-True] PASSED [ 74%]
+tests/verification/launch/test_pure.py::test_kernel_blocks_unknown_or_hold_or_inapplicable_before_plan[hold-True] PASSED [ 75%]
+tests/verification/launch/test_pure.py::test_kernel_blocks_unknown_or_hold_or_inapplicable_before_plan[ready-False] PASSED [ 75%]
+tests/verification/launch/test_pure.py::test_common_confirmation_required_before_any_effect PASSED [ 76%]
+tests/verification/launch/test_pure.py::test_current_actor_must_be_fixed_executor PASSED [ 76%]
+tests/verification/launch/test_pure.py::test_public_plan_rejects_trusted_field_injection[tenant_id] PASSED [ 76%]
+tests/verification/launch/test_pure.py::test_public_plan_rejects_trusted_field_injection[qualified] PASSED [ 77%]
+tests/verification/launch/test_pure.py::test_public_plan_rejects_trusted_field_injection[nature] PASSED [ 77%]
+tests/verification/launch/test_pure.py::test_public_plan_rejects_trusted_field_injection[resource_units] PASSED [ 78%]
+tests/verification/launch/test_pure.py::test_run_selects_nonempty_accepted_subset_without_hiding_request_scope PASSED [ 78%]
+tests/verification/launch/test_pure.py::test_closed_start_cannot_replace_execution_plan PASSED [ 79%]
+tests/verification/launch/test_pure.py::test_alias_semantic_ignores_token_and_coverage_order_only PASSED [ 79%]
+tests/verification/launch/test_pure.py::test_http_json_plan_matches_complete_strict_resource_binding_values PASSED [ 80%]
+tests/verification/launch/test_pure.py::test_reviewed_request_metadata_and_occupancy_match_the_proposed_version[test.run.plan-False-True] PASSED [ 80%]
+tests/verification/launch/test_pure.py::test_reviewed_request_metadata_and_occupancy_match_the_proposed_version[test.run.start-True-False] PASSED [ 80%]
+tests/verification/launch/test_pure.py::test_material_preview_stable_across_current_server_report_clocks PASSED [ 81%]
+tests/verification/launch/test_pure.py::test_material_preview_still_binds_complete_facts_checks_and_occupancy_epochs[input_digest] PASSED [ 81%]
+tests/verification/launch/test_pure.py::test_material_preview_still_binds_complete_facts_checks_and_occupancy_epochs[conditions] PASSED [ 82%]
+tests/verification/launch/test_pure.py::test_material_preview_still_binds_complete_facts_checks_and_occupancy_epochs[status] PASSED [ 82%]
+tests/verification/launch/test_pure.py::test_material_preview_still_binds_complete_facts_checks_and_occupancy_epochs[fixed_resources] PASSED [ 83%]
+tests/verification/launch/test_pure.py::test_every_fixed_plan_field_still_participates_in_binding_comparison[window] PASSED [ 83%]
+tests/verification/launch/test_pure.py::test_every_fixed_plan_field_still_participates_in_binding_comparison[executor_id] PASSED [ 84%]
+tests/verification/launch/test_pure.py::test_every_fixed_plan_field_still_participates_in_binding_comparison[equipment] PASSED [ 84%]
+tests/verification/launch/test_pure.py::test_every_fixed_plan_field_still_participates_in_binding_comparison[calibration] PASSED [ 84%]
+tests/verification/launch/test_pure.py::test_every_fixed_plan_field_still_participates_in_binding_comparison[environment] PASSED [ 85%]
+tests/verification/launch/test_pure.py::test_every_fixed_plan_field_still_participates_in_binding_comparison[conditions] PASSED [ 85%]
+tests/verification/launch/test_pure.py::test_replay_subject_family_is_version_row_not_generic_lifecycle[plan-test_run] PASSED [ 86%]
+tests/verification/launch/test_pure.py::test_replay_subject_family_is_version_row_not_generic_lifecycle[start-test_run] PASSED [ 86%]
+tests/verification/launch/test_pure.py::test_snapshot_hash_and_execution_conditions_are_exact PASSED [ 87%]
+tests/verification/launch/test_pure.py::test_event_checks_current_exact_artifact_and_whole_fixed_json[iso] PASSED [ 87%]
+tests/verification/launch/test_pure.py::test_event_checks_current_exact_artifact_and_whole_fixed_json[z] PASSED [ 88%]
+tests/verification/launch/test_pure.py::test_event_checks_current_exact_artifact_and_whole_fixed_json[offset] PASSED [ 88%]
+tests/verification/launch/test_pure.py::test_event_rejects_ambiguous_or_unaware_source_clock[naive] PASSED [ 88%]
+tests/verification/launch/test_pure.py::test_event_rejects_ambiguous_or_unaware_source_clock[duplicate] PASSED [ 89%]
+tests/verification/launch/test_pure.py::test_event_rejects_ambiguous_or_unaware_source_clock[missing] PASSED [ 89%]
+tests/verification/launch/test_pure.py::test_event_rejects_ambiguous_or_unaware_source_clock[extra] PASSED [ 90%]
+tests/verification/launch/test_pure.py::test_inputs_return_complete_sources_and_never_call_apply_or_effect PASSED [ 90%]
+tests/verification/launch/test_pure.py::test_scoped_get_checks_authoritative_linked_reads_before_queries PASSED [ 91%]
+tests/verification/launch/test_pure.py::test_host_current_qualification_guard_precedes_physical_and_effect[expired] PASSED [ 91%]
+tests/verification/launch/test_pure.py::test_host_current_qualification_guard_precedes_physical_and_effect[unqualified] PASSED [ 92%]
+tests/verification/launch/test_pure.py::test_host_current_qualification_guard_precedes_physical_and_effect[wrong_subject] PASSED [ 92%]
+tests/verification/launch/test_pure.py::test_start_needs_only_an_accepted_request_not_a_promise[accepted-True] PASSED [ 92%]
+tests/verification/launch/test_pure.py::test_start_needs_only_an_accepted_request_not_a_promise[offered-False] PASSED [ 93%]
+tests/verification/test_run_lifecycle_pg.py::test_expired_planned_run_can_be_voided_and_replanned PASSED [ 93%]
+tests/verification/test_run_lifecycle_pg.py::test_running_abort_has_invalid_current_result PASSED [ 94%]
+tests/verification/test_run_lifecycle_pg.py::test_reoffer_reduces_returned_scope_and_completes PASSED [ 94%]
+tests/verification/test_run_lifecycle_pg.py::test_reoffer_replaces_returned_sample_and_completes PASSED [ 95%]
+tests/verification/test_run_lifecycle_pg.py::test_reported_request_retest_supersedes_only_its_pair PASSED [ 95%]
+tests/verification/test_run_lifecycle_pg.py::test_same_pair_cannot_be_planned_twice_while_active PASSED [ 96%]
+tests/verification/test_run_lifecycle_pg.py::test_lapsed_original_build_signer_allows_sample_plan PASSED [ 96%]
+tests/verification/test_run_lifecycle_pg.py::test_lapsed_original_build_signer_allows_handoff_offer[revoked] PASSED [ 96%]
+tests/verification/test_run_lifecycle_pg.py::test_lapsed_original_build_signer_allows_handoff_offer[expired] PASSED [ 97%]
+tests/verification/test_run_lifecycle_pg.py::test_handoff_of_produced_samples_respects_named_end[completed] PASSED [ 97%]
+tests/verification/test_run_lifecycle_pg.py::test_handoff_of_produced_samples_respects_named_end[cancelled] PASSED [ 98%]
+tests/core/test_trusted_source_work.py::test_migration_matches_orm_and_test_guard PASSED [ 98%]
+tests/core/test_storage_schema_drift_pg.py::test_storage_schema_copies_match_the_live_functions_or_are_listed PASSED [ 99%]
+tests/core/test_layer_imports.py::test_reverse_imports_of_the_agent_layer_do_not_grow[core] PASSED [ 99%]
+tests/core/test_layer_imports.py::test_reverse_imports_of_the_agent_layer_do_not_grow[domain] PASSED [100%]
+================ 225 passed, 349 warnings in 1139.61s (0:18:59) ================
+
+v1.1 catalog/source coverage passed: 87 operations, 116 events, 70 acceptance IDs.
+This is design coverage only; no runtime, model or manufacturing qualification inferred.
+tsc --noEmit --incremental false: exit 0
+eslint src/features/projects/project-close-review.tsx: exit 0
+ruff check (four changed .py files): exit 0
+Rendered close review: correct project/build and project/build/request/run links, close disabled, handover enabled, no disposition for blockers, restricted placeholder rendered.
+Project close 409 refreshed the review and disabled resubmission after new blockers appeared.
+✔ continuing an already displayed auto-selected Build does not leave its records loading forever (13.529875ms)
+✔ unreadable deep-linked Build remains an explicit error instead of adopting another Build (2.940916ms)
+✔ late reads from an earlier refresh cannot replace current records (6.531333ms)
+✔ quality actual row detail mounts history using that exact fixed issue version (5.47625ms)
+✔ followup actual row detail mounts history using that exact fixed issue version (4.5505ms)
+✔ change row detail mounts the selected historical version without merge or creation callbacks (4.482291ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 606.009084

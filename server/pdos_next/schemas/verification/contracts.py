@@ -181,7 +181,7 @@ class Acceptance(DTO):
 RequestState = Literal[
     "draft", "offered", "accepted", "scheduled", "executing", "reported", "disposed"
 ]
-RunState = Literal["planned", "running", "results_pending", "reviewed", "disposed"]
+RunState = Literal["planned", "running", "results_pending", "reviewed", "disposed", "voided"]
 Result = Literal["pending", "pass", "fail", "indeterminate", "invalid"]
 
 
@@ -200,6 +200,7 @@ class VerificationRequest(DTO):
     status: RequestState = "draft"
     samples: tuple[SampleRef, ...] = ()
     offered_coverage: tuple[Coverage, ...] = ()
+    reduced_scope: bool = Field(default=False, exclude_if=lambda v: not v)
     acceptances: tuple[Acceptance, ...] = ()
     returns: tuple[ReturnedScope, ...] = ()
     timeline: Timeline
@@ -354,6 +355,7 @@ class MethodPrepare(DTO):
 
 
 class HandoffOffer(DTO):
+    accept_reduced_scope: bool = Field(default=False, exclude_if=lambda v: not v)
     samples: tuple[SampleRef, ...] = Field(min_length=1)
     coverage: tuple[Coverage, ...] = Field(min_length=1)
     at: EventTime

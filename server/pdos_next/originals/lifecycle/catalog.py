@@ -3169,6 +3169,7 @@ COVERED_COLUMNS.update(
             "variant_id",
             "owner_id",
             "parent_definition_id",
+            "change_request_id",  # Scoped lifecycle identity, without original content.
             "title",
             "purpose",
             "revision",
@@ -5638,6 +5639,11 @@ _D47_SCOPE["alternate_approval"] = (
     "visibility",
 )
 GUARDED = (*GUARDED, *_d47_chain("alternate_approval"))
+_D47_SCOPE["product_certificate"] = (
+    "product_id", "project_id", "market", "scheme", "owner_id", "visibility"
+)
+_D47_EXTRA["product_certificate_versions"] = ("valid_until",)
+GUARDED = (*GUARDED, *_d47_chain("product_certificate"))
 _D47_SCOPE["customer_acceptance"] = (
     "product_id",
     "project_id",
@@ -5808,10 +5814,55 @@ COVERED_COLUMNS["run_reverted_records"] = (
     "created_at",
 )
 
+# D950a: a grant version adopts its declared original. The pointer stores identities only.
+COVERED_COLUMNS["professional_grants"] = (
+    "category_id", "series_id", "subject_id", "kind", "role", "operations", "purposes",
+    "valid_from", "valid_until", "state", "granted_by", "self_granted", "reason",
+    "evidence_ref", "revision", "receipt_id", "fact_sha256", "id", "tenant_id", "created_at",
+)
+COVERED_COLUMNS["professional_grant_current"] = (
+    "category_id", "version_id", "id", "tenant_id", "created_at",
+)
+M3_GUARDED += ("professional_grants",)
+GUARDED += ("professional_grants",)
+# P277: disposition records refer to immutable business versions and their
+# receipts. They store a named reason and contain no direct original references.
+COVERED_COLUMNS["release_dispositions"] = (
+    "product_id", "project_id", "target_kind", "target_id", "target_revision",
+    "owner_id", "visibility", "actor_id", "reason", "status", "receipt_id",
+    "id", "tenant_id", "created_at", "category_id",
+)
+# D958: configuration series current pointers. The version table's insert trigger
+# maintains them, and they store identities and revision numbers only.
+for _series_current in (
+    "bom_revision_currents", "engineering_configuration_currents", "process_revision_currents",
+):
+    COVERED_COLUMNS[_series_current] = ("id", "tenant_id", "product_id", "version_id", "revision")
+# Named trial decisions contain identities and a reason. Their original sources
+# are already retained by the referenced build/actual configuration and receipt.
+COVERED_COLUMNS["build_lifecycle_decisions"] = (
+    "id", "tenant_id", "category_id", "product_id", "project_id", "build_id",
+    "actual_configuration_id", "status", "actor_id", "reason", "revision", "created_at",
+)
+
 # Reviewed read-only security-invoker views (relkind='v'): not ORM tables and
 # store no rows of their own; underlying tables stay separately covered/guarded.
 # Materialized views ('m') and unreviewed views still fail closed.
 COVERED_VIEWS = {
+    "professional_scope_facts": (
+        "id", "tenant_id", "category_id", "product_id", "project_id", "subject_id", "series_id",
+        "revision", "kind", "role", "operations", "purposes", "state", "valid_from",
+        "valid_until", "nature", "issuer_key", "issuer_version", "fact_sha256",
+        "required_source_read_set",
+    ),
+    "professional_scope_current": (
+        "tenant_id", "category_id", "product_id", "project_id", "subject_id", "kind",
+        "series_id", "fact_id", "fact_revision", "epoch",
+    ),
+    "verification_current_pair_results": (
+        "tenant_id", "category_id", "product_id", "build_id", "request_id", "run_id",
+        "run_version_id", "sample_id", "item_id", "measurement_id", "result",
+    ),
     "personal_inbox_reminders": (
         "id",
         "tenant_id",

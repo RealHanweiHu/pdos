@@ -113,6 +113,8 @@ def failure_ref(verified: VerifiedRun, measurement_id: UUID) -> FailureRef:
 def issue_sources(issue, *, distinct=False):
     """Current judgments, optionally one occurrence per exact direct reference."""
     sources = tuple(s for c in issue.containment for s in (*c.evidence, c.at.source))
+    if issue.field_feedback:
+        sources += issue.field_feedback.sources
     if issue.root_cause:
         sources += issue.root_cause.sources
     if issue.capa:

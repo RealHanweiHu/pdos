@@ -148,6 +148,7 @@ const recentGuide = new WeakMap<Api, Map<string, { at: number; epoch: number; vi
 let guideEpoch = 0;
 if (typeof window !== "undefined") {
   window.addEventListener("pdos:read-cache-cleared", () => { guideEpoch += 1; });
+  window.addEventListener("pdos:read-cache-stale", () => { guideEpoch += 1; });
 }
 const GUIDE_CACHE_TTL_MS = 60_000;
 

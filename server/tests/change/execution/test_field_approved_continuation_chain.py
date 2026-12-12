@@ -13,6 +13,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from uuid import UUID, uuid4
 
+from builds.start.test_transactions import import_authority
 from projects.test_project_first_plan import accepted, cmd, post
 from sqlalchemy import func, select
 
@@ -23,6 +24,7 @@ from pdos_next.domain.change.controlled_store import ChangeSelectionFact
 from pdos_next.domain.change.coverage import trust
 from pdos_next.domain.change.implementation_owner import FieldOccurrence
 from pdos_next.domain.change.order_store import ImplementationCapture
+from pdos_next.domain.my_work.notifications.models import Notification
 from pdos_next.domain.quality.execution.models import QualityIssueVersion
 from pdos_next.domain.quality.field_feedback.models import FieldFeedbackVersion, FieldResponseRecord
 from pdos_next.schemas.change_control.contracts import (
@@ -378,8 +380,17 @@ def test_native_field_to_named_approvals_actual_outputs_and_new_run(quality_work
         assert session.scalar(select(func.count()).select_from(QualityIssueVersion)) == 0
     feedback, report = native_field(work)
     milestone(work, "field_located", feedback=feedback)
+    # The G0 project owner also owns the category. They request the change and
+    # subsequently approve manufacturing while an independent engineer signs engineering.
+    for kind in ("duty", "qualification"):
+        import_authority(
+            work, "manufacturing", kind, subject_id=str(work.setup.human),
+            operations=["change.request.create"],
+            external_id=f"field-requester-{work.build_id}-{kind}",
+        )
+    requester = SimpleNamespace(**{**vars(work), "quality": work.setup})
     created, inputs = change.command(
-        work,
+        requester,
         "change.request.create",
         {
             "title": "Synthetic actual Field corrective configuration change",
@@ -390,7 +401,7 @@ def test_native_field_to_named_approvals_actual_outputs_and_new_run(quality_work
             "visibility": "category",
         },
     )
-    response = post(work.quality, created)
+    response = post(work.setup, created)
     assert response.status_code == 200, response.text
     change_id = inputs["change_id"]
     until = now() + timedelta(hours=1)
@@ -491,6 +502,8 @@ def test_native_field_to_named_approvals_actual_outputs_and_new_run(quality_work
                     "visibility": "category",
                     "discipline": discipline,
                     "text": "Named professional approval of the fixed actual Field plan",
+                    **({"reason": "Only qualified manufacturing approver in this project"}
+                       if caller is work.setup else {}),
                     "expires_at": None,
                     "sources": [
                         policy.source.model_dump(mode="json"),
@@ -504,6 +517,22 @@ def test_native_field_to_named_approvals_actual_outputs_and_new_run(quality_work
             )
         current, _ = change.current(work, change_id)
         assert current["status"] == "approved"
+        order_view = work.engineer.client.get(
+            endpoint(work) + "/order-context", headers=work.engineer.headers,
+            params={"change_id": change_id},
+        )
+        assert order_view.status_code == 200, order_view.text
+        request = order_view.json()["change"]["request"]
+        assert request["requester_id"] == str(work.setup.human)
+        signed = request["orders"][-1]["approvals"][-1]
+        assert signed["self_approved"] is True
+        assert signed["reason"] == "Only qualified manufacturing approver in this project"
+        with helper.session(work, work.setup) as session:
+            assert session.scalar(select(Notification.id).where(
+                Notification.recipient_id == work.setup.human,
+                Notification.project_id == UUID(work.config["project"]),
+                Notification.reason == "change.self_approved",
+            )) is None
         milestone(work, "dual_approved", change_id=change_id, feedback=feedback)
         config_source = helper.original(
             work.setup,

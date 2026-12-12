@@ -3,12 +3,12 @@
 from copy import deepcopy
 from dataclasses import dataclass
 from hashlib import sha256
-from uuid import uuid4, uuid5
+from uuid import UUID, uuid4, uuid5
 
 from sqlalchemy import select
 
 from pdos_next.core.contracts import Command
-from pdos_next.core.models import now
+from pdos_next.core.models import Receipt, now
 from pdos_next.core.service import command_digest, command_scope, digest
 from pdos_next.domain.builds.professional_authority import service as authority
 from pdos_next.domain.categories.preproject.access import human
@@ -88,7 +88,7 @@ def _publication_material(s, ctx, product, payload, *, lock=False):
         s,
         ctx,
         product.id,
-        payload.project_id,
+        target[0].id,
         RULE_OP,
         payload.applicability.purpose,
         now(),
@@ -116,9 +116,57 @@ def validate(s, ctx, command, product, payload):
     artifacts, private = provenance.direct_basis(
         s, ctx, product, payload.sources, command.source_read_set
     )
+    source_product = product.id
+    if close_id := getattr(payload, "project_close_receipt_id", None):
+        from pdos_next.domain.projects.lifecycle import knowledge_offers
+        from pdos_next.domain.projects.models import Project
+
+        human(s, ctx)
+        receipt = s.get(Receipt, close_id)
+        rules.require(
+            product.id is None
+            and payload.project_id is None
+            and payload.candidate is None
+            and receipt is not None
+            and receipt.operation == "project.close"
+            and receipt.category_id == ctx.category_id,
+            "请从本品类的关闭评审选取经验。",
+            "FORBIDDEN_SCOPE",
+            403,
+        )
+        origin = s.get(Project, receipt.subject_id)
+        rules.require(
+            origin is not None and origin.status == "closed",
+            "来源项目不可读。",
+            "FORBIDDEN_SCOPE",
+            403,
+        )
+        # Exact receipt, lesson and available original references bind the category draft.
+        offered = knowledge_offers(s, ctx, origin)
+        matched = next(
+            (
+                o["payload"]
+                for o in offered
+                if o["payload"]["lesson"] == payload.lesson
+                and o["payload"]["title"] == payload.title
+                and o["payload"]["project_close_receipt_id"] == str(close_id)
+            ),
+            None,
+        )
+        rules.require(
+            matched is not None
+            and payload.visibility == "private"
+            and (
+                not matched["sources"]
+                or matched["sources"] == [r.model_dump(mode="json") for r in payload.sources]
+            ),
+            "须保留已核对的结项经验与原文。",
+            "SOURCE_STALE",
+        )
+        source_product = origin.product_id
     rules.require(
         all(
-            item["product_id"] in (None, str(product.id) if product.id else None)
+            item["product_id"] in (None, str(source_product) if source_product else None)
             for item in artifacts
         ),
         "本次直接输入须在当前型号或品类范围；跨型号经验通过固定候选来源及明确适用性采用。",
@@ -213,7 +261,7 @@ def validate(s, ctx, command, product, payload):
             or target_row.visibility != "category"
             or target_private
         )
-        visibility, project_id = "private" if private else "category", native_project.id
+        visibility, project_id = "private" if private else "category", payload.project_id
         if candidate.visibility == "private":
             rules.require(
                 candidate.owner_id == owner_id,
@@ -440,7 +488,7 @@ def apply_validated(s, ctx, command, product, payload, value):
         pointer_model, key, kind = DesignRuleCurrent, "rule_id", "design_rule"
         row.action_result = {
             "rule_id": str(value.identity),
-            "project_id": str(value.project_id),
+            "project_id": str(value.project_id) if value.project_id else None,
             "assessment_id": str(value.assessment_id),
         }
     s.add(row)
@@ -492,7 +540,7 @@ def finalize_receipt(s, ctx, command, product, payload, subject, receipt):
             s,
             ctx,
             product.id,
-            payload.project_id,
+            UUID(value.source_basis["professional"]["scope"]["project_id"]),
             value.source_basis["professional"],
             now(),
             write=True,

@@ -153,7 +153,12 @@ def location(s, ctx, pid, payload):
                 ProjectProductLink.definition_revision == engineering.definition_revision,
             )
         )
-        require(link is not None, "配置不属于本项目固定的型号定义。", "FORBIDDEN_SCOPE", 403)
+        require(
+            native_project.trigger_type == "sustaining" or link is not None,
+            "配置不属于本项目固定的型号定义。",
+            "FORBIDDEN_SCOPE",
+            403,
+        )
         rows.append(native_project)
     refs, reads = _target_content(s, ctx, pid, views)
     value = {

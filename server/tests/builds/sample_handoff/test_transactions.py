@@ -604,6 +604,38 @@ def test_signer_qualification_revoke_restore_epoch_does_not_revive_readiness(han
     assert data["current_by_sample"][sample["id"]]["revision"] == 1
 
 
+def test_wildcard_category_qualification_revocation_marks_saved_sample_for_review(handoff_work):
+    from builds.professional_authority.test_grants_pg import record
+    from pdos_next.core.agent_records import TenantAdministrator
+    from tests.d47_support import command, confirmed, person
+
+    work, sample = handoff_work, handoff_work.samples[0]
+    setup = work.setup
+    admin = person(setup, "Manufacturing grant administrator")
+    with Session(setup.admin) as s, s.begin():
+        s.add(TenantAdministrator(tenant_id=setup.tenant, principal_id=admin.id))
+    grant, _ = confirmed(
+        setup,
+        record(
+            setup, setup.human, "qualification", role="manufacturing",
+            operations=["build.sample.readiness.record"], purposes=["*"],
+        ),
+        admin.headers,
+    )
+    signature, _ = readiness(work, sample)
+    assert listing(work)["availability_by_sample"][sample["id"]]["availability"] == "ready"
+    revoke = command(
+        setup, "professional.grant.revoke",
+        {"grant_id": grant["subject_id"], "expected_revision": 1, "reason": "制造资格已撤销"},
+    )
+    confirmed(setup, {**revoke, "product_id": None}, admin.headers)
+    after = listing(work, caller=work.quality)
+    state = after["availability_by_sample"][sample["id"]]
+    assert state["availability"] == "unknown"
+    assert "SAMPLE_AUTHORITY_CHANGED" in state["reason_codes"]
+    assert after["current_by_sample"][sample["id"]]["readiness_id"] == signature["subject_id"]
+
+
 def test_physical_fact_and_current_pointer_immutable_history_cannot_be_overwritten(handoff_work):
     work, sample = handoff_work, handoff_work.samples[0]
     original = listing(work)["current_by_sample"][sample["id"]]

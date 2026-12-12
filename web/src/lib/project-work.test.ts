@@ -17,7 +17,14 @@ for (const operation of ["work.task.assign", "work.task.accept", "work.task.star
 test("acceptance carries no promise (D853)", () => { const accept = parseWorkPayload(payload("work.task.accept"), "work.task.accept", scope); assert.equal("promised_at" in accept, false); assert.equal("promise" in accept, false); });
 test("explicit actual time preserves microseconds and cannot be naive or unknown", () => { assert.deepEqual(workSemantic("work.task.start", payload("work.task.start")), workSemantic("work.task.start", { ...payload("work.task.start"), actual_at: "2030-10-17T20:00:00.123456+08:00" })); assert.throws(() => parseWorkPayload({ ...payload("work.task.start"), actual_at: "2030-10-17T12:00" }, "work.task.start", scope)); assert.throws(() => parseWorkPayload({ ...payload("work.task.start"), original_timezone: "made-up-zone" }, "work.task.start", scope)); });
 test("exact original source versions and client-injected policy facts are rejected", () => { assert.throws(() => newWorkCommand(scope, 3, "work.task.accept", { ...payload("work.task.accept"), sources: [source, { ...source, revision: 2 }] }), /两个版本/); for (const field of ["ready", "actor_id", "state", "qualified"]) assert.throws(() => parseWorkPayload({ ...payload("work.task.accept"), [field]: true }, "work.task.accept", scope)); });
-test("a supplied result requires its own source while a missing result can remain empty", () => { const c = payload("work.task.submit"); assert.throws(() => parseWorkPayload({ ...c, results: [{ key: "report", text: "已提供", status: "present", sources: [] }] }, "work.task.submit", scope)); assert.ok(parseWorkPayload({ ...c, results: [{ key: "report", text: "尚缺", status: "missing", sources: [] }] }, "work.task.submit", scope)); });
+test("result sources are optional, and a supplied reference must pin an artifact version", () => {
+  const submit = (status: string, sources: unknown[]) => parseWorkPayload({
+    ...payload("work.task.submit"), results: [{ key: "report", text: "测试报告", status, sources }],
+  }, "work.task.submit", scope);
+  for (const status of ["present", "partial", "missing"]) assert.doesNotThrow(() => submit(status, []));
+  assert.doesNotThrow(() => submit("present", [source]));
+  assert.throws(() => submit("present", [{ ...source, revision: 0 }]));
+});
 test("preview verifies the original key/version/readset and requires the actual T1 token and deadline", () => { const c = command(), pending: WorkPending = { stage: "preview", command: c, inputs: inputs(c) as never }; assert.ok(workPrepared(preview(c), pending, scope)); for (const fault of ["idempotency_key", "expected_revision", "source_read_set"] as const) { const changed = preview(c); (changed.command as Record<string, unknown>)[fault] = fault === "expected_revision" ? 4 : fault === "source_read_set" ? [] : id(90); assert.equal(workPrepared(changed, pending, scope), null); } assert.equal(workPrepared({ ...preview(c), expires_at: null }, pending, scope), null); assert.equal(workPrepared({ ...preview(c), expires_at: "2000-01-01T00:00:00Z" }, pending, scope), null); });
 test("unknown execution is never retried automatically; explicit replay preserves exact body/key/token", async () => { const c = preview(command()).command, original = structuredClone(c), calls: unknown[] = []; let first = true; const api: ProjectWorkApi = async <T>(_route: string, body?: unknown) => { calls.push(body); if (first) { first = false; throw new Error("response lost"); } return { id: id(20), operation: c.operation, subject_id: id(21), subject_revision: 3, subject_type: "task" } as T; }; const pending: WorkPending = { stage: "execute", command: c }; await assert.rejects(runProjectWorkRequest(api, pending, scope, () => assert.fail(), () => true)); assert.equal(calls.length, 1); assert.equal((await runProjectWorkRequest(api, pending, scope, () => assert.fail(), () => true))?.stage, "saved"); assert.deepEqual(c, original); assert.deepEqual(calls, [original, original]); });
 test("stage persistence failure prevents a T0 or T1 irreversible save", async () => { const c = command("work.task.create"), calls: string[] = []; await assert.rejects(runProjectWorkRequest(async <T>(route: string) => { calls.push(route); return inputs(c) as T; }, { stage: "inputs", command: c }, scope, () => { throw new Error("storage unavailable"); }, () => true), /storage unavailable/); assert.equal(calls.length, 1); });
@@ -35,21 +42,25 @@ test("a G0 task draft binds its fixed item and decision with an empty artifact r
   const routes: string[] = [];
   const saved = await runProjectWorkRequest(async <T>(route: string) => { routes.push(route); return (route.endsWith("/inputs") ? inputs(c) : { id: id(92), operation: c.operation, subject_id: id(93), subject_revision: 1, subject_type: "task" }) as T; }, { stage: "inputs", command: c }, scope, () => {}, () => true);
   assert.equal(saved?.stage, "saved"); assert.equal(routes.length, 2); assert.equal(routes.some(route => route.endsWith("/preview")), false);
-  for (const value of [null, { id: g0.id }, { ...g0, approved: true }]) assert.throws(() => newWorkCommand(scope, 3, "work.task.create", { ...payload("work.task.create"), sources: [], g0_open_item: value }));
+  assert.deepEqual(newWorkCommand(scope, 3, "work.task.create", { ...payload("work.task.create"), sources: [], g0_open_item: null }).source_read_set, []);
+  for (const value of [{ id: g0.id }, { ...g0, approved: true }]) assert.throws(() => newWorkCommand(scope, 3, "work.task.create", { ...payload("work.task.create"), sources: [], g0_open_item: value }));
   assert.deepEqual(workSemantic("work.task.create", payload("work.task.create")), workSemantic("work.task.create", { ...payload("work.task.create"), g0_open_item: null }));
 });
-test("only the current actual G0 task permits new task commands without artifact sources", () => {
+test("task commands can omit artifacts and still bind their task version", () => {
   const actualTask = { id: id(6), revision: 2, g0_open_item: g0 } as WorkTask;
   for (const operation of ["work.task.assign", "work.task.accept", "work.task.start", "work.task.submit", "work.task.review"] as WorkOperation[]) {
     const body: WorkPayload = { ...payload(operation), sources: [] };
     if (operation === "work.task.submit") body.results = [{ key: "report", text: "尚缺", status: "missing", sources: [] }];
     assert.doesNotThrow(() => newWorkCommand(scope, 3, operation, body, actualTask));
-    assert.throws(() => newWorkCommand(scope, 3, operation, body));
-    assert.throws(() => newWorkCommand(scope, 3, operation, body, { ...actualTask, revision: 3 }));
-    assert.throws(() => newWorkCommand(scope, 3, operation, body, { ...actualTask, g0_open_item: null }));
+    const ordinary = newWorkCommand(scope, 3, operation, body);
+    assert.deepEqual(ordinary.source_read_set, []);
+    assert.deepEqual(ordinary.payload.task, { id: actualTask.id, revision: actualTask.revision });
+    assert.throws(() => newWorkCommand(scope, 3, operation, { ...body, task: { id: actualTask.id } }));
   }
-  for (const operation of ["work.status_update.create"] as WorkOperation[]) assert.throws(() => newWorkCommand(scope, 3, operation, { ...payload(operation), sources: [] }, actualTask));
-  assert.throws(() => newWorkCommand(scope, 3, "work.task.submit", { ...payload("work.task.submit"), sources: [], results: [{ key: "report", text: "报告已提供", status: "present", sources: [] }] }, actualTask));
+  const status = newWorkCommand(scope, 3, "work.status_update.create", { ...payload("work.status_update.create"), sources: [] });
+  assert.deepEqual(status.source_read_set, []);
+  const submitted = newWorkCommand(scope, 3, "work.task.submit", { ...payload("work.task.submit"), sources: [], results: [{ key: "report", text: "报告已提供", status: "present", sources: [source] }] }, actualTask);
+  assert.deepEqual(submitted.source_read_set, [{ artifact_id: source.id, expected_revision: source.revision }]);
 });
 test("empty-source G0 request restoration is structural and exact unknown-save replay keeps old revision and key", async () => {
   const actualTask = { id: id(6), revision: 2, g0_open_item: g0 } as WorkTask, original = preview(newWorkCommand(scope, 3, "work.task.accept", { ...payload("work.task.accept"), sources: [] }, actualTask)).command;
@@ -80,7 +91,7 @@ test("checked plan sources remain readable through execution", () => {
   const acceptance = newWorkCommand(scope,1,"work.task.accept",
     {project_id:scope.projectId,task:{id:task.id,revision:2},sources:[],reason:"本人承接"},task);
   assert.deepEqual(acceptance.source_read_set,[]);
-  assert.throws(()=>parseProjectWork({...view,tasks:[{...task,checked_plan_source:undefined}]},scope));
+  assert.equal(parseProjectWork({...view,tasks:[{...task,checked_plan_source:undefined}]},scope).tasks[0].checked_plan_source, undefined);
   assert.throws(()=>parseProjectWork({...view,tasks:[{...task,checked_plan_source:{...task.checked_plan_source,task:{...plan,revision:2}}}]},scope));
 });
 

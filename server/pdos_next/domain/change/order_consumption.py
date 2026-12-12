@@ -13,7 +13,7 @@ from datetime import UTC, datetime
 from types import MappingProxyType
 from uuid import UUID
 
-from pdos_next.core.service import Context, digest, material_digest
+from pdos_next.core.service import Context, digest, material_digest, payload_matches_command
 from pdos_next.domain.quality.capa import fact_atom_storage as storage
 from pdos_next.domain.quality.capa.facts import canonical_reads, json_value
 from pdos_next.core.contracts import Command
@@ -78,7 +78,7 @@ def _material(ctx, command, payload, module):
     _require(isinstance(ctx, Context) and isinstance(command, Command))
     _require(ctx.actor_id == ctx.requester_id and ctx.run_id is None)
     _require(
-        type(payload).model_validate(command.payload) == payload, "FACT_COMMAND_PAYLOAD_MISMATCH"
+        payload_matches_command(command, payload), "FACT_COMMAND_PAYLOAD_MISMATCH"  # W22 D948
     )
     semantic = module.semantic(payload)
     _require(isinstance(semantic, dict), "FACT_DOMAIN_SEMANTIC_REQUIRED")

@@ -76,6 +76,24 @@ class ToolingProgressReadInput(StrictModel):
     """No parameters: the tooling progress of the project bound to this run (D806, P232)."""
 
 
+class ProjectCostReadInput(StrictModel):
+    """No parameters: the formal Build cost estimates of the project bound to this run."""
+
+
+ChangeFilter = Literal[
+    "open", "draft", "analysis", "review", "approved", "implementing", "verifying",
+    "closed", "withdrawn", "voided",
+]
+
+
+class ProjectChangesReadInput(StrictModel):
+    """The change records of the project bound to this run (D814 ③)."""
+
+    status: ChangeFilter | None = Field(
+        default=None, description="open = 还在办理的全部，不含已关闭、已撤回、已作废；不填 = 全部"
+    )
+
+
 class SupplyCommitmentReadInput(StrictModel):
     build_id: UUID | None = Field(
         default=None,
@@ -98,6 +116,10 @@ SCHEMAS = {
     "supply.commitment.read": SupplyCommitmentReadInput,
     # D806: the 开模进度 page's own composition, read as the requester.
     "project.tooling_progress.read": ToolingProgressReadInput,
+    # D814 ③: the project's change records, from the rows the change page reads.
+    "project.changes.read": ProjectChangesReadInput,
+    # D814 ④: each Build's newest cost estimate, as the cost page computes it.
+    "project.cost.read": ProjectCostReadInput,
 }
 
 PLAN_FORECAST_KEYS = (
@@ -301,6 +323,25 @@ class ProjectWorkReads:
                 session, ctx, product.id, project.id, include_private=bool(allow_private)
             )
             # Top-level identities let the conversation ACL close over this project.
+            return {"project_id": str(project.id), "product_id": str(product.id), **view}
+        if name == "project.changes.read":
+            from pdos_next.domain.change.execution import project_summary
+
+            view = project_summary.read(
+                session,
+                ctx,
+                product.id,
+                project.id,
+                status=payload.status,
+                include_private=bool(allow_private),
+            )
+            return {"project_id": str(project.id), "product_id": str(product.id), **view}
+        if name == "project.cost.read":
+            from pdos_next.domain.manufacturing.cost_execution import project_cost
+
+            view = project_cost.read(
+                session, ctx, product.id, project.id, include_private=bool(allow_private)
+            )
             return {"project_id": str(project.id), "product_id": str(product.id), **view}
         if name == "work.plan.read":
             return self._read_plan(session, ctx, project, product, payload, allow_private)

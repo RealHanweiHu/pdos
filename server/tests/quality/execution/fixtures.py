@@ -143,7 +143,9 @@ def publish_policy(work, *, previous=None, risk="high", independent=True, state=
         "independent_verification": independent,
         "state": state,
         "valid_from": (at - timedelta(minutes=1)).isoformat(),
-        "valid_until": (at + timedelta(hours=1)).isoformat(),
+        "valid_until": (
+            getattr(work.setup, "test_authorization_until", None) or at + timedelta(hours=1)
+        ).isoformat(),
         "approval": {
             "system": "Synthetic quality policy register",
             "external_id": "SYN-POLICY-APPROVAL",
@@ -296,7 +298,7 @@ def triage(work, receipt):
         "quality.issue.triage",
         {
             "issue_id": issue_id,
-            "expected_issue_revision": 1,
+            "expected_issue_revision": receipt["subject_revision"],
             "reason": "Synthetic named triage, no root-cause decision",
         },
     )
@@ -305,9 +307,9 @@ def triage(work, receipt):
 
 
 def draft_capa(work, receipt):
-    """Current sourced Issue v1 -> real T1 triage/containment -> CAPA v4 draft."""
+    """Triage the current issue, record containment, and draft its CAPA."""
     issue_id = receipt["result"]["issue_id"]
-    triage(work, receipt)
+    triaged, _ = triage(work, receipt)
     contained, _ = accepted(
         work.quality,
         command(
@@ -315,7 +317,7 @@ def draft_capa(work, receipt):
             "quality.issue.containment.record",
             {
                 "issue_id": issue_id,
-                "expected_issue_revision": 2,
+                "expected_issue_revision": triaged["subject_revision"],
                 "action": {
                     "id": str(uuid4()),
                     "text": "Synthetic containment observed by the named person.",
@@ -330,7 +332,7 @@ def draft_capa(work, receipt):
             },
         ),
     )
-    assert contained["subject_revision"] == 3
+    assert contained["subject_revision"] == triaged["subject_revision"] + 1
     issue = issue_current(work, issue_id)
     capa_id = uuid4()
     response = post(
@@ -340,7 +342,7 @@ def draft_capa(work, receipt):
             "quality.capa.draft",
             {
                 "issue_id": issue_id,
-                "expected_issue_revision": 3,
+                "expected_issue_revision": contained["subject_revision"],
                 "capa_id": str(capa_id),
                 "hypotheses": [
                     {

@@ -1,15 +1,15 @@
-"""P271 on real PostgreSQL: universal whole-run undo (`run_reverted_records`, s0_0989).
+"""P276 / D934 on real PostgreSQL: no tombstone-only whole-run undo.
 
-Verifies that:
-- Reverting an AI run whose receipt is in ``UNIVERSAL_REVERT_OPERATIONS`` (e.g.
-  ``work.external_wait.record``) records a ``run_reverted_records`` row, stamps
-  ``agent_runs.reverted_at``, and hides the reverted draft from active reads.
-- If a later receipt has touched the same subject after the run, ``ai.run.revert``
-  refuses with 409 ``UNDO_BLOCKED_BY_DEPENDENCY``.
+P271 reverted 14 draft T0 operations by writing ``run_reverted_records`` only; boards,
+attention prompts, figures and 小Pai reads ignored that table, so the "reverted" record stayed
+active while the revert returned 200. Until a reverse changes the subject's own state (D935),
+``ai.run.revert`` refuses such a run with 409 ``UNDO_BLOCKED_BY_DEPENDENCY``, writes no
+tombstone and leaves the run unreverted.
 """
 
 from uuid import uuid4
 
+import pytest
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
@@ -62,76 +62,37 @@ def _finish(store, scope):
         row.state, row.result = "completed", {"synthetic_history": True}
 
 
-def test_universal_run_undo_records_reversion_and_hides_receipt(setup):
+@pytest.mark.parametrize(
+    ("operation", "subject_type"),
+    [
+        ("supply.commitment.record", "supply_commitment"),
+        ("release.package.assemble", "release_package"),
+    ],
+)
+def test_run_holding_a_draft_without_its_own_reverse_is_refused_honestly(
+    setup, operation, subject_type
+):
     verify_test_target(setup.admin)
     store, scope = run(setup, product_id=setup.product)
-    wait_id = uuid4()
-    orig_receipt = _write_receipt(
+    _write_receipt(
         setup,
         run_id=scope.run_id,
-        operation="work.external_wait.record",
-        subject_type="work_external_wait",
-        subject_id=wait_id,
+        operation=operation,
+        subject_type=subject_type,
+        subject_id=uuid4(),
     )
     _finish(store, scope)
 
-    candidate = preview(setup, scope)
-    assert candidate.status_code == 200, candidate.text
-    assert {r["operation"] for r in candidate.json()["review"]["receipts"]} == {
-        "work.external_wait.record"
-    }
-    done = setup.client.post(
-        f"/v1/categories/{setup.category}/commands",
-        headers=setup.headers,
-        json=candidate.json()["command"],
-    )
-    assert done.status_code == 200, done.text
-    result = done.json()
-    assert len(result["result"]["reverted_records"]) == 1
-    assert result["result"]["reverted_records"][0]["original_receipt_id"] == str(orig_receipt)
+    refused = preview(setup, scope)
+    assert refused.status_code == 409, refused.text
+    assert "UNDO_BLOCKED_BY_DEPENDENCY" in refused.text
 
     with Session(setup.admin) as s:
-        actual = s.get(AgentRun, scope.run_id)
-        assert actual.reverted_at is not None
-        records = s.scalars(
+        assert s.get(AgentRun, scope.run_id).reverted_at is None
+        assert not s.scalars(
             select(RunRevertedRecord).where(
                 RunRevertedRecord.tenant_id == setup.tenant,
                 RunRevertedRecord.run_id == scope.run_id,
             )
         ).all()
-        assert len(records) == 1
-        assert records[0].original_receipt_id == orig_receipt
-        assert records[0].revert_receipt_id == actual.revert_receipt_id
-        assert records[0].subject_id == wait_id
-        assert orig_receipt in reverted_receipt_ids(
-            s, setup.tenant, operations=("work.external_wait.record",)
-        )
-
-
-def test_universal_run_undo_refuses_when_subject_changed_after_run(setup):
-    verify_test_target(setup.admin)
-    store, scope = run(setup, product_id=setup.product)
-    issue_id = uuid4()
-    _write_receipt(
-        setup,
-        run_id=scope.run_id,
-        operation="quality.issue.create",
-        subject_type="quality_issue",
-        subject_id=issue_id,
-        revision=1,
-    )
-    _finish(store, scope)
-    # A human subsequently triaged the issue (new receipt on same subject).
-    _write_receipt(
-        setup,
-        run_id=None,
-        operation="quality.issue.triage",
-        subject_type="quality_issue",
-        subject_id=issue_id,
-        revision=2,
-        actor=setup.human,
-    )
-
-    refused = preview(setup, scope)
-    assert refused.status_code == 409, refused.text
-    assert "UNDO_BLOCKED_BY_DEPENDENCY" in refused.text
+        assert not reverted_receipt_ids(s, setup.tenant, operations=(operation,))

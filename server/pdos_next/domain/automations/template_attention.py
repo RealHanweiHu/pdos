@@ -21,6 +21,7 @@ from uuid import UUID
 from sqlalchemy import DateTime, String, and_, cast, func, literal, select
 
 from pdos_next.core import models as registered_models  # noqa: F401 -- registry first
+from pdos_next.domain.delivery.certificates import attention as certificates
 from pdos_next.domain.my_work.attention_common import columns
 from pdos_next.domain.projects.external_wait.models import ExternalWaitCurrent, ExternalWaitVersion
 from pdos_next.domain.projects.work import business_days, due_dates
@@ -45,6 +46,8 @@ def _same(left, right, keys):
 
 
 def _waits(ctx, *, owner_only=True, project_ids=None):
+    from pdos_next.domain.projects.models import Project
+
     current, row = ExternalWaitCurrent, ExternalWaitVersion
     check = cast(row.body["next_check_at"].astext, DateTime(timezone=True))
     replied = cast(row.body["reply"]["recorded_at"].astext, DateTime(timezone=True))
@@ -113,6 +116,7 @@ def _waits(ctx, *, owner_only=True, project_ids=None):
         )
         .where(
             row.tenant_id == ctx.tenant_id,
+            row.project_id.in_(select(Project.id).where(Project.status == "active")),
             row.state == "open",
             row.body["responsible_id"].astext != cast(row.owner_id, String),
             row.body["next_check_at"].astext.is_not(None),
@@ -136,13 +140,14 @@ def queries(ctx, queue=None):
 
 EXCEPTION_KINDS = ("task_due", "external_wait_overdue")
 EXCEPTION_SOURCE = (
-    "小Pai 自动化规则例外：任务到期提醒与外部等待升级两条确定性规则当前触发的事项，"
+    "小Pai 自动化规则例外：任务和证书到期提醒及外部等待升级规则当前触发的事项，"
     "按读者本人当前可见范围逐项目计数，未经模型、不写入（D401）。"
 )
 
 
 def _exception_queries(ctx, project_ids):
     return (
+        certificates.due(ctx, project_ids=project_ids).subquery(),
         due_dates.exceptions(ctx, project_ids).subquery(),
         _waits(ctx, owner_only=False, project_ids=project_ids).subquery(),
     )

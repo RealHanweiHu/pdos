@@ -1,0 +1,38 @@
+Isolated, marked pdos_test. No load test or model provider calls.
+Reference: 2a490462 plus D932/D940 (d941-reference.sha256), including the same statement-count test.
+Candidate: D941.
+
+Statement guard, measured via before_cursor_execute on the application engine:
+                two waits   six waits
+Reference              29          55     expected failure (55 == 29)
+Candidate              26          26     passes
+
+Candidate paths in the primary related-test invocation:
+tests/agent/enterprise_search/test_page_source_check_pg.py
+tests/agent/kernel/test_answer_outbox_pg.py
+tests/agent/kernel/test_candidate_package_pg.py
+tests/agent/kernel/test_domain_candidates_pg.py
+tests/agent/kernel/test_eval_business_simulation_real_pg.py
+tests/agent/kernel/test_p0_business_streaming.py
+tests/agent/kernel/test_personal_work_reads_pg.py
+tests/agent/kernel/test_public_run_revert.py
+tests/agent/kernel/test_run_decisions_paging_pg.py
+tests/core/test_p273_w21_perf_and_event_loop.py
+tests/exports/test_export_agent_runs_pg.py
+tests/exports/test_export_pg.py
+tests/exports/test_workbook.py
+tests/my_work/attention_pg/test_work.py
+tests/my_work/test_pending_run_reads.py
+tests/my_work/test_personal_views.py
+
+94 passed, 1 skipped, 301 warnings in 632.96s (0:10:32)
+Additional target in the separate invocation: tests/agent/kernel/test_generic_candidates_pg.py (three tests).
+That invocation also reran the four new regression tests; totals count those once.
+7 passed, 23 warnings in 36.71s
+Unique outcome: 97 passed, 1 opt-in real-provider simulation skipped.
+
+New tests on this marked database:
+test_run_decisions_statement_count_is_flat_with_more_waits_in_the_same_scopes
+test_pending_turns_observe_each_category_snapshot_and_hide_revoked_or_foreign_runs
+test_answer_cancellation_and_whole_run_revert_remove_the_pending_turn
+test_answer_hides_only_its_turn_and_retains_an_independent_candidate

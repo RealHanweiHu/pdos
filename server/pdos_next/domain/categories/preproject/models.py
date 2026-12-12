@@ -265,13 +265,9 @@ class ProposalDecision(Row, Base):
             ],
         ),
         ForeignKeyConstraint(
-            ["tenant_id", "submission_id", "owner_id", "decided_by"],
-            [
-                "proposal_submissions.tenant_id",
-                "proposal_submissions.id",
-                "proposal_submissions.owner_id",
-                "proposal_submissions.reviewer_id",
-            ],
+            ["tenant_id", "decided_by"],
+            ["principals.tenant_id", "principals.id"],
+            name="proposal_decision_signer",
         ),
         principal_fk("project_owner_id"),
         ForeignKeyConstraint(

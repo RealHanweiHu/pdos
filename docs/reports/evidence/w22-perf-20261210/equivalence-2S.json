@@ -1,0 +1,53 @@
+{
+  "clock": "2026-12-11T05:26:09.311147+00:00",
+  "reads": {
+    "project_full": {
+      "equal": true,
+      "bytes": 111361,
+      "sha256": {
+        "reference": "f4bcd4616abed3b56c469dac2fb05d40cc9cfec70e3b6fc6bc7f1827948da9a8",
+        "candidate": "f4bcd4616abed3b56c469dac2fb05d40cc9cfec70e3b6fc6bc7f1827948da9a8"
+      }
+    },
+    "cockpit": {
+      "equal": true,
+      "bytes": 68208,
+      "sha256": {
+        "reference": "2a74f18c3d83e09e8dbddf4eb38e466b65ebcaad585bf4b3668767d339cef031",
+        "candidate": "2a74f18c3d83e09e8dbddf4eb38e466b65ebcaad585bf4b3668767d339cef031"
+      }
+    },
+    "weekly_brief": {
+      "equal": true,
+      "bytes": 53142,
+      "sha256": {
+        "reference": "561c7ef212e09b5fa5301b986369b904c135663a3237ae215f555f01802bec60",
+        "candidate": "561c7ef212e09b5fa5301b986369b904c135663a3237ae215f555f01802bec60"
+      }
+    },
+    "workspace_inspect": {
+      "equal": true,
+      "bytes": 22473,
+      "sha256": {
+        "reference": "04d54c7fce9679d019da1add525b0884e542fb976dbb78bb3512b6a05c6bf417",
+        "candidate": "04d54c7fce9679d019da1add525b0884e542fb976dbb78bb3512b6a05c6bf417"
+      }
+    },
+    "workspace_all": {
+      "equal": true,
+      "bytes": 29055,
+      "sha256": {
+        "reference": "54ecead5c7b174eb6ffcfffb6f13e745444f9e3a3095c244ee09440bb5f7ce4c",
+        "candidate": "54ecead5c7b174eb6ffcfffb6f13e745444f9e3a3095c244ee09440bb5f7ce4c"
+      }
+    },
+    "overview": {
+      "equal": true,
+      "bytes": 11222,
+      "sha256": {
+        "reference": "917b2dbe8e19a50c3cf69e6d9280a475fddefd8d0a223a3d9c30092fc50e4d4c",
+        "candidate": "917b2dbe8e19a50c3cf69e6d9280a475fddefd8d0a223a3d9c30092fc50e4d4c"
+      }
+    }
+  }
+}

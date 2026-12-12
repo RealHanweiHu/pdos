@@ -7,7 +7,7 @@ from pdos_next.schemas.verification.contracts import DTO
 
 from .handlers import ChangeControlHandler
 from .ports import Ports
-from .rules import effectivity_status
+from .rules import active_units, effectivity_status
 
 
 class ItemReading(DTO):
@@ -90,6 +90,8 @@ class ChangeControlReader:
             not in {
                 "draft",
                 "analysis",
+                "withdrawn",
+                "voided",
             }
             else None
         )
@@ -118,7 +120,7 @@ class ChangeControlReader:
                         implementation_status=facts[-1].outcome if facts else "pending",
                         effectivity_status=effectivity_status(order, item),
                         covered_units=tuple(sorted(covered)),
-                        remaining_units=tuple(sorted(set(item.selection.units) - covered)),
+                        remaining_units=tuple(sorted(active_units(order, item) - covered)),
                     )
                 )
         return ChangeReading(

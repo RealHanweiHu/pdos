@@ -29,7 +29,7 @@ from pdos_next.core.service import digest as common_digest
 from pdos_next.core.service import source_for
 from pdos_next.domain.builds.professional_authority import service as professional
 from pdos_next.domain.change import order_store as store
-from pdos_next.domain.change.control.rules import digest
+from pdos_next.domain.change.control.rules import active_units, digest, valid_approval_actors
 from pdos_next.domain.change.controlled_schemas import FieldFeedbackRef
 from pdos_next.domain.change.execution import service as old
 from pdos_next.domain.change.execution.graph import OwnerReader
@@ -430,15 +430,21 @@ def verify_outputs(s, ctx, pid, request, order, fact):
     item = next((value for value in order.plan.items if value.id == fact.item_id), None)
     _require(item is not None and item.intent.id == fact.intent_id)
     expected_kind = {
+        "new_definition_revision": "spec",
         "new_engineering_configuration": "engineering_configuration",
         "new_manufacturing_configuration": "manufacturing_configuration",
     }.get(item.intent.kind)
     basis = {}
     for ref in fact.outputs:
-        _require(ref.kind in OUTPUTS, "IMPLEMENTATION_OUTPUT_OWNER_REQUIRED", 503)
+        _require(ref.kind in {*OUTPUTS, "spec"}, "IMPLEMENTATION_OUTPUT_OWNER_REQUIRED", 503)
         _require(ref.kind == expected_kind, "IMPLEMENTATION_OWNER_MISMATCH")
         obj = reader.resolve(ref)
         _require(obj.current, "RECHECK_REQUIRED")
+        if ref.kind == "spec":
+            from .definition_revision import published_output
+
+            basis[str(ref.id)] = published_output(s, ctx, pid, request, order, item, fact, ref, obj)
+            continue
         operation, family, event = OUTPUTS[ref.kind]
         # Exact configuration row and actual owner save; future Build/Run/ERP owners
         # are intentionally absent rather than using a planned UUID as execution.
@@ -510,9 +516,9 @@ def validate_binding(s, ctx, pid, request, order, occurrence, *, new_write=False
         403,
     )
     _require(
-        all(
-            v.actor_id != request.requester_id
-            and v.content_digest == order.content_digest
+        valid_approval_actors(order.approvals, request.requester_id)
+        and all(
+            v.content_digest == order.content_digest
             and v.at <= occurrence.occurred_at
             and deadline_current(v.expires_at, occurrence.occurred_at)
             for v in order.approvals
@@ -528,6 +534,7 @@ def validate_binding(s, ctx, pid, request, order, occurrence, *, new_write=False
     item = next((v for v in order.plan.items if v.id == occurrence.item_id), None)
     _require(item is not None and item.intent.id == occurrence.intent_id)
     if new_write:
+        _require(active_units(order, item), "INVALID_EFFECTIVITY_SCOPE")
         _require(
             ctx.actor_id == ctx.requester_id == occurrence.executor_id,
             "NAMED_EXECUTOR_REQUIRED",

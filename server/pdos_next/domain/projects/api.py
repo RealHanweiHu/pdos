@@ -17,7 +17,55 @@ from .service import _project
 
 
 def register_routes(app, engine, auth_dependency):
-    @app.get("/v1/categories/{category_id}/products/{product_id}/projects/{project_id}/specification")
+    from . import lifecycle
+
+    @app.get("/v1/categories/{category_id}/products/{product_id}/sustaining")
+    def sustaining(product_id: UUID, ctx: Context = auth_dependency):
+        with tenant_session(
+            engine,
+            ctx.tenant_id,
+            actor_id=ctx.actor_id,
+            requester_id=ctx.requester_id,
+            category_id=ctx.category_id,
+            read_snapshot=True,
+        ) as s:
+            return lifecycle.sustaining_view(s, ctx, require_access(s, ctx, product_id))
+
+    @app.get(
+        "/v1/categories/{category_id}/products/{product_id}/projects/{project_id}/close-review"
+    )
+    def close_review(product_id: UUID, project_id: UUID, ctx: Context = auth_dependency):
+        with tenant_session(
+            engine,
+            ctx.tenant_id,
+            actor_id=ctx.actor_id,
+            requester_id=ctx.requester_id,
+            category_id=ctx.category_id,
+            read_snapshot=True,
+        ) as s:
+            project = lifecycle.scoped_project(s, ctx, product_id, project_id)
+            receipt = (
+                lifecycle.close_receipt(s, ctx, project) if project.status == "closed" else None
+            )
+            return {
+                "project_id": str(project.id),
+                "revision": project.revision,
+                "product_revision": require_access(s, ctx, product_id).revision,
+                "category_revision": require_access(s, ctx, None).revision,
+                "status": project.status,
+                "items": lifecycle.inventory(s, ctx, project),
+                "blockers": lifecycle.close_blockers(s, ctx, project),
+                "closure": {
+                    "receipt_id": str(receipt.id),
+                    "reason": receipt.result["reason"],
+                    "dispositions": receipt.result["dispositions"],
+                } if receipt else None,
+                "knowledge_candidates": lifecycle.knowledge_offers(s, ctx, project, receipt),
+            }
+
+    @app.get(
+        "/v1/categories/{category_id}/products/{product_id}/projects/{project_id}/specification"
+    )
     def project_specification(product_id: UUID, project_id: UUID, ctx: Context = auth_dependency):
         from pdos_next.domain.categories.products.freeze import readable_material
 

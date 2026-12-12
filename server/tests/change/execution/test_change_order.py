@@ -25,6 +25,7 @@ from pdos_next.domain.change.control.rules import digest, replace
 from pdos_next.domain.change.execution.models import ChangeCurrent, ChangeRequestVersion
 from pdos_next.domain.change.order_consumption import ConsumptionHost
 from pdos_next.errors import DomainError
+from pdos_next.schemas.change_control.contracts import Approval
 
 from . import kernel_helpers as helper
 
@@ -218,15 +219,44 @@ def test_forged_current_marker_or_changed_snapshot_rejected():
     s.close()
 
 
-def test_real_kernel_keeps_unknown_and_dual_discipline_gates_with_p272_self_approval():
+def test_pre_p277_approval_snapshot_keeps_its_signed_digest():
+    previous = {
+        "actor_id": str(helper.uid("engineer")),
+        "at": "2026-10-02T12:00:00Z",
+        "text": "Independent engineering approval",
+        "read_digest": "a" * 64,
+        "sources": [helper.SOURCE.model_dump(mode="json")],
+        "discipline": "engineering",
+        "decision_id": str(helper.uid("decision")),
+        "content_digest": "b" * 64,
+        "expires_at": None,
+    }
+    approval = Approval.model_validate(previous)
+    assert not approval.self_approved
+    assert approval.model_dump(mode="json") == previous
+    assert digest(approval) == digest(previous)
+
+
+def test_current_membership_does_not_change_the_signed_order_policy():
+    policy = helper.FakeHost().policy
+    original = {
+        "source": policy.source.model_dump(mode="json"),
+        "required_disciplines": list(policy.required_disciplines),
+    }
+    assert digest(policy) == digest(original)
+    assert digest(replace(policy, sole_approver_discipline="engineering")) == digest(original)
+
+
+def test_kernel_requires_both_disciplines_after_sole_engineer_self_approval():
     h = helper.FakeHost()
     h.prepare()
-    # P272: requester holding engineering role can self-approve their discipline
+    h.policy = replace(h.policy, sole_approver_discipline="engineering")
     h.run(
         "change.order.approve",
         {
             "discipline": "engineering",
             "text": "My own proposal engineering signoff",
+            "reason": "Only qualified engineer",
             "expires_at": helper.NOW + timedelta(hours=1),
         },
     )

@@ -1,7 +1,7 @@
 import { ClipboardText, WarningCircle } from "@phosphor-icons/react";
 import { sourceText, versionText, type FailureRef, type Issue } from "./contracts";
 
-const statusLabel = { open: "待分诊", triaged: "已分诊", actioning: "措施中", awaiting_verification: "待有效性验证", closed: "已关闭" };
+const statusLabel = { open: "待分诊", triaged: "已分诊", actioning: "措施中", awaiting_verification: "待有效性验证", closed: "已关闭", merged: "已合并" };
 export function FailureReading({ failure }: { failure: FailureRef }) {
   const refs = [["测试", failure.run], ["样件", failure.sample], ["实际配置", failure.actualConfiguration], ["工程配置", failure.engineeringConfiguration], ["制造配置", failure.manufacturingConfiguration]] as const;
   const measurementReadable = failure.serverVerified && [failure.source, failure.method, failure.criterion].every(source => source.status === "current") && failure.rawValue !== null;

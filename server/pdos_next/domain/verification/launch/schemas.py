@@ -30,6 +30,9 @@ class LaunchBase(DTO):
 
 
 class PlanPayload(LaunchBase):
+    replaces_voided_run_id: UUID | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     run_id: UUID
     coverage: tuple[Coverage, ...] = Field(min_length=1)
     execution_plan: ExecutionPlan
@@ -46,6 +49,13 @@ class PromisePayload(LaunchBase):
     expected_run_revision: Revision
     expected_plan_sha256: Sha256
     at: EventTime
+
+
+class VoidPayload(DTO):
+    run_id: UUID
+    expected_run_revision: Revision
+    reason: Text
+    confirmation_token: str | None = Field(default=None, min_length=20, max_length=128)
 
 
 class StartPayload(PromisePayload):

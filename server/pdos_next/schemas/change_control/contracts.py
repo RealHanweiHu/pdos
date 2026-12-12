@@ -7,8 +7,12 @@ from pydantic import AwareDatetime, Field, model_validator
 
 from pdos_next.schemas.verification.contracts import DTO, Key, Revision, Scope, SourceRef, Text
 
-State = Literal["draft", "analysis", "review", "approved", "implementing", "verifying", "closed"]
-Discipline = Literal["engineering", "manufacturing", "customer", "regulatory"]
+State = Literal[
+    "draft", "analysis", "review", "approved", "implementing", "verifying", "closed",
+    "withdrawn", "voided",
+]
+Discipline = Literal["engineering", "manufacturing", "quality", "customer", "regulatory"]
+ReviewDecision = Literal["reconfirmed", "no_recertification_needed"]
 Kind = Literal[
     "spec",
     "part",
@@ -208,6 +212,7 @@ class Selection(DTO):
 class ControlledIntent(DTO):
     id: UUID
     kind: Literal[
+        "new_definition_revision",
         "new_engineering_configuration",
         "new_manufacturing_configuration",
         "new_build",
@@ -224,6 +229,15 @@ class PlanItem(DTO):
     selection: Selection
     intent: ControlledIntent
     verification_requirement: Text
+
+    @model_validator(mode="after")
+    def definition_scope(self):
+        if self.intent.kind == "new_definition_revision" and not any(
+            ref.kind == "spec" and ref.key is None and ref in self.selection.objects
+            for ref in self.intent.basis
+        ):
+            raise ValueError("规格修订须在实施依据和适用范围中选择同一份完整的固定规格")
+        return self
 
 
 class Disposition(DTO):
@@ -273,6 +287,10 @@ class NamedRecord(DTO):
 
 
 class Approval(NamedRecord):
+    review_decision: ReviewDecision | None = Field(default=None, exclude_if=lambda v: v is None)
+    # Omit the defaults so historical approvals keep their signed JSON and digest.
+    self_approved: bool = Field(default=False, exclude_if=lambda value: not value)
+    reason: Text | None = Field(default=None, exclude_if=lambda value: value is None)
     discipline: Discipline
     decision_id: UUID
     content_digest: Key
@@ -352,6 +370,10 @@ class ChangeOrder(DTO):
     effectivity: tuple[EffectivityFact, ...] = ()
     verifications: tuple[Verification, ...] = ()
     closure: NamedRecord | None = None
+    # A named reduction keeps the original plan and its signed digest intact.
+    excluded_units: dict[UUID, tuple[Key, ...]] = Field(
+        default_factory=dict, exclude_if=lambda v: not v
+    )
 
 
 class History(DTO):
@@ -362,6 +384,12 @@ class History(DTO):
     from_state: State | None
     to_state: State
     note: Text
+
+
+class Renewal(DTO):
+    previous_revision: Revision
+    order_id: UUID
+    had_effectivity: bool
 
 
 class ChangeRequest(DTO):
@@ -378,6 +406,8 @@ class ChangeRequest(DTO):
     status: State = "draft"
     assessments: tuple[ImpactAssessment, ...] = ()
     orders: tuple[ChangeOrder, ...] = ()
+    # Each reference resolves to an immutable earlier cycle on this same CR.
+    renewals: tuple[Renewal, ...] = Field(default=(), exclude_if=lambda value: not value)
     needs_recheck: bool = False
     recheck_reasons: tuple[Text, ...] = ()
     history: tuple[History, ...] = ()
@@ -417,9 +447,17 @@ class OrderPrepare(DTO):
 
 
 class OrderApprove(DTO):
+    review_decision: ReviewDecision | None = Field(default=None, exclude_if=lambda v: v is None)
+    reason: Text | None = Field(default=None, exclude_if=lambda value: value is None)
     discipline: Discipline
     text: Text
     expires_at: AwareDatetime | None = None
+
+    @model_validator(mode="after")
+    def require_review_decision(self):
+        if (self.discipline in {"customer", "regulatory"}) != (self.review_decision is not None):
+            raise ValueError("客户或法规复签须选择复核结论，并在说明中填写依据")
+        return self
 
 
 class ImplementationRecord(DTO):

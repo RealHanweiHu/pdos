@@ -90,7 +90,9 @@ class QualityIssueHandler:
         _, tier, human, _ = OPERATIONS[operation]
         if (human or tier == "T2") and authority.actor_kind != "human":
             raise DomainError("NAMED_DECISION_REQUIRED", "该动作须当前具名人办理。", 403)
-        if tier == "T2" and "quality" not in authority.roles:
+        if (
+            tier == "T2" or operation == "quality.issue.recheck"
+        ) and "quality" not in authority.roles:
             raise DomainError("FORBIDDEN_OPERATION", "品质专业决定须品质职责。", 403)
 
     def _parse(self, operation, payload):
@@ -358,7 +360,9 @@ class QualityIssueHandler:
                 }
                 policy = self._port("policies").assess(authority, failures)
                 changes = tuple(
-                    self._updated(o, authority, inv, payload.reason, merged_into=issue.id)
+                    self._updated(
+                        o, authority, inv, payload.reason, status="merged", merged_into=issue.id
+                    )
                     for o in originals
                 )
                 before += tuple(Ref(id=o.id, revision=o.revision) for o in originals)
@@ -382,7 +386,10 @@ class QualityIssueHandler:
                     "containment": issue.containment + (payload.action,),
                 }
             elif isinstance(payload, RootCauseDecide):
-                if issue.status != "actioning" or issue.root_cause is not None:
+                if (
+                    issue.status not in {"actioning", "awaiting_verification"}
+                    or issue.root_cause is not None
+                ):
                     raise DomainError("INVALID_STATE", "根因结论不覆盖已有具名决定。")
                 for source in payload.sources:
                     self._source(authority, source)

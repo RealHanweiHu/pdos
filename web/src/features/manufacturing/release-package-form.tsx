@@ -94,7 +94,7 @@ export function ReleasePackageForm({ api, productId, projectId, draft, packages,
     const next = { definition: subject.definition ?? null, engineering_configuration: subject.engineering_configuration ?? null, manufacturing_configuration: subject.manufacturing_configuration ?? null, [name]: value };
     if (name === "definition") { next.engineering_configuration = null; next.manufacturing_configuration = null; }
     if (name === "engineering_configuration") next.manufacturing_configuration = null;
-    set({ subject_config: next });
+    set({ subject_config: next, verification_carryovers: undefined });
   };
   const range = mpRecord(draft.release_scope) ? draft.release_scope : {};
   const setRange = (patch: Record<string, unknown>) => set({ release_scope: { quantity: null, unit: null, lots: null, site: null, lines: null, regions: null, ...range, ...patch } });
@@ -105,6 +105,10 @@ export function ReleasePackageForm({ api, productId, projectId, draft, packages,
   const processOptions = choices.processes.filter(row => !engineering || row.engineeringId === engineering.id);
   const regions = Array.isArray(range.regions) ? range.regions.join("、") : "";
   const kept = [Array.isArray(draft.documents) && draft.documents.length && `${draft.documents.length} 份文档`].filter(Boolean);
+  const carryovers = Array.isArray(draft.verification_carryovers) ? draft.verification_carryovers.filter(ref) : [];
+  function setCarryovers(values: (Ref & Record<string, unknown>)[], patch: Record<string, unknown> = {}) {
+    set({ ...patch, verification_carryovers: values.length ? values : undefined });
+  }
   const residuals = Array.isArray(draft.residuals) ? draft.residuals.filter(mpRecord) : [];
   return <fieldset className="min-w-0 space-y-4" disabled={disabled}>
     <label className="grid gap-1 text-sm">用途<input value={typeof draft.purpose === "string" ? draft.purpose : ""} placeholder="例如：P2 小批量试产放行" onChange={event => set({ purpose: event.target.value })}/></label>
@@ -125,7 +129,19 @@ export function ReleasePackageForm({ api, productId, projectId, draft, packages,
     <label className="grid gap-1 text-sm">制造发布<select value={key(draft.manufacturing_publication)} onChange={event => set({ manufacturing_publication: pickRef(choices.publications, event.target.value) })}><option value="">不引用（选填）</option>{choices.publications.map(row => <option key={key(row)} value={key(row)}>{row.label}</option>)}</select></label>
     <RefChecklist label="试产" options={choices.pilots} chosen={refs(draft.pilots)} onChange={next => set({ pilots: next })}/>
     <RefChecklist label="已签放行例外" options={choices.exceptions} chosen={refs(draft.exceptions)} onChange={next => set({ exceptions: next })}/>
-    {choices.testRuns === null ? <p className="text-sm"><span className="font-medium">测试</span><span className="text-xs text-muted-foreground">：没能读取，稍后刷新再选。</span></p> : <RefChecklist label="测试" options={choices.testRuns} chosen={refs(draft.verifications)} onChange={next => set({ verifications: next })}/>}
+    {choices.testRuns === null ? <p className="text-sm"><span className="font-medium">测试</span><span className="text-xs text-muted-foreground">：没能读取，稍后刷新再选。</span></p> : <RefChecklist label="测试" options={choices.testRuns} chosen={refs(draft.verifications)} onChange={next => setCarryovers(carryovers.filter(row => next.some(v => key(v) === key(row))), { verifications: next })}/>}
+    {refs(draft.verifications).map(test => {
+      const reason = carryovers.find(row => key(row) === key(test))?.reason;
+      const label = choices.testRuns?.find(row => key(row) === key(test))?.label ?? "测试";
+      return <label key={key(test)} className="grid gap-1 text-sm">{label} · 第 {test.revision} 版的沿用理由
+        <textarea value={typeof reason === "string" ? reason : ""} maxLength={2000} placeholder="跨配置沿用时，说明差异及其对测试结论的影响"
+          onChange={event => {
+            const next = carryovers.filter(row => key(row) !== key(test));
+            if (event.target.value) next.push({ ...test, reason: event.target.value });
+            setCarryovers(next);
+          }}/>
+      </label>;
+    })}
     <ResidualChecklist options={choices.residuals} chosen={residuals} onChange={next => set({ residuals: next })}/>
     {kept.length > 0 && <p className="text-xs text-muted-foreground">草稿里还带着 {kept.join("、")}，会一起提交；要改请用下方开发者入口。</p>}
     <SourcedTextList label="限制" rows={sourcedRows(draft.limits)} sources={sources} placeholder="例如：仅限华东两家门店销售" onChange={rows => set({ limits: rows })}/>

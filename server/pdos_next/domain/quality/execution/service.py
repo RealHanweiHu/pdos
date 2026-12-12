@@ -26,11 +26,12 @@ from pdos_next.schemas.quality_issues.contracts import (
     Issue,
     IssueCreate,
     IssueMerge,
+    IssueRecheck,
     IssueTriage,
 )
 from pdos_next.schemas.verification.contracts import Scope
 
-from . import policy
+from . import direct, policy
 from .adapters import TransactionCommands, kernel
 from .evidence import check_source, merge_reads, source_basis, union_sources
 from .models import (
@@ -46,6 +47,7 @@ from .schemas import (
     FailureReading,
     IssueCreatePayload,
     IssueMergePayload,
+    IssueRecheckPayload,
     IssueTriagePayload,
     IssueView,
     QualityReading,
@@ -54,11 +56,12 @@ from .schemas import (
 PAYLOADS = {
     "quality.issue.create": IssueCreatePayload,
     "quality.issue.merge": IssueMergePayload,
+    "quality.issue.recheck": IssueRecheckPayload,
     "quality.issue.triage": IssueTriagePayload,
     "quality.issue.containment.record": ContainmentPayload,
     "quality.capa.draft": CapaDraftPayload,
 }
-T1 = {"quality.issue.merge", "quality.issue.triage", "quality.issue.containment.record"}
+T1 = direct.OPERATIONS | {"quality.issue.merge"}
 deduplicate_subject = frozenset({"quality_issue"})
 EFFECT = "保存固定失败/问题与草稿；不认定根因、有效性或关闭，不改原测试与配置。"
 
@@ -218,6 +221,7 @@ def _domain(payload):
         return IssueCreate.model_validate(payload.model_dump(exclude={"visibility"}))
     cls = {
         IssueMergePayload: IssueMerge,
+        IssueRecheckPayload: IssueRecheck,
         IssueTriagePayload: IssueTriage,
         ContainmentPayload: ContainmentRecord,
         CapaDraftPayload: CapaDraft,
@@ -274,10 +278,8 @@ class Bound:
 
 @command_inputs_once
 def _load(s, ctx, command, product, payload, *, require_reads=True):
-    if command.operation in {"quality.issue.triage", "quality.issue.containment.record"}:
-        from .direct import load
-
-        return load(s, ctx, command, product, payload, require_reads=require_reads)
+    if command.operation in direct.OPERATIONS:
+        return direct.load(s, ctx, command, product, payload, require_reads=require_reads)
     prepare_batch = getattr(s.get_bind(), "_pdos_quality_result_prepare_batch", None)
     if not getattr(s, "info", {}).get("read_snapshot", False) and callable(prepare_batch):
         # This boundary ends before any common confirmation can be consumed.
@@ -380,8 +382,19 @@ def _load_material(s, ctx, command, product, payload, *, require_reads=True):
                 if other.project_id != scope.project_id or other.purpose != purpose:
                     raise DomainError("FORBIDDEN_SCOPE", "归并不能跨项目或固定用途。", 403)
                 rows[other.issue_id], issues[other.issue_id] = other, _snapshot(other)
+    from pdos_next.domain.projects.lifecycle import professional_scope
+
+    authority_project = professional_scope(
+        s, ctx, scope.project_id, "quality_issue", getattr(payload, "issue_id", None)
+    )
+    if (
+        not create
+        and command.operation.startswith("quality.capa.")
+        and (capa := issues[row.issue_id].capa)
+    ):
+        professional_scope(s, ctx, scope.project_id, "capa", capa.id)
     authority = professional.assess(
-        s, ctx, product.id, scope.project_id, command.operation, purpose, now(), write=write
+        s, ctx, product.id, authority_project, command.operation, purpose, now(), write=write
     )
     if authority.get("authorized") is not True or authority.get("qualified") is not True:
         raise DomainError("QUALIFICATION_REQUIRED", "当前具名专业职责与资格不足。", 403)
@@ -402,7 +415,7 @@ def _load_material(s, ctx, command, product, payload, *, require_reads=True):
                 raise DomainError("RECHECK_REQUIRED", "原问题失败的精确依据已经变化。")
             results.append(value)
             bindings.append(binding)
-    published = None if create else policy.assess(s, ctx, product.id, scope.project_id, purpose)
+    published = None if create else policy.assess(s, ctx, product.id, authority_project, purpose)
     if published and published["private"] and visibility != "private":
         raise DomainError("FORBIDDEN_SCOPE", "政策私有出处不能扩大问题受众。", 403)
     extra = union_sources(_extra_sources(payload), *(issue_sources(i) for i in issues.values()))
@@ -476,6 +489,8 @@ def _refresh(s, ctx, pid, operation, bound):
 
 def _refresh_results(s, ctx, pid, bound):
     write = not getattr(s, "info", {}).get("read_snapshot", False)
+    if not bound.results:
+        return
     refresh = getattr(s.get_bind(), "_pdos_quality_result_refresh", None)
     if not callable(refresh):
         raise DomainError("INTEGRATION_REQUIRED", "全部原值读取后历史执行重核接口待接入。", 503)
@@ -492,16 +507,21 @@ def _refresh_results(s, ctx, pid, bound):
 
 def _refresh_access(s, ctx, pid, operation, bound):
     write = not getattr(s, "info", {}).get("read_snapshot", False)
+    from pdos_next.domain.projects.lifecycle import professional_scope
+
+    authority_project = professional_scope(
+        s, ctx, bound.scope.project_id, "quality_issue", bound.invocation.subject_id
+    )
     policy_seal = _policy_issuer_seal(s, bound)
     if bound.policy is not None:
-        current = policy.assess(s, ctx, pid, bound.scope.project_id, bound.purpose)
+        current = policy.assess(s, ctx, pid, authority_project, bound.purpose)
         if current != bound.policy:
             raise DomainError("SOURCE_STALE", "政策或签发入口已变化，请重新核对。")
     actual, _ = source_basis(s, ctx, pid, bound.reads)
     if actual != bound.source_basis["artifact_sources"]:
         raise DomainError("SOURCE_STALE", "品质原文或安全状态已变化。")
     authority = professional.assess(
-        s, ctx, pid, bound.scope.project_id, operation, bound.purpose, now(), write=write
+        s, ctx, pid, authority_project, operation, bound.purpose, now(), write=write
     )
     if (
         authority != bound.authority
@@ -930,7 +950,7 @@ def inputs(s, ctx, pid, command):
     with (
         read_batch(s, ctx, pid)
         if callable(read_batch)
-        and command.operation not in {"quality.issue.triage", "quality.issue.containment.record"}
+        and command.operation not in direct.OPERATIONS
         else nullcontext()
     ):
         material = _inputs(s, ctx, pid, command)
@@ -979,8 +999,10 @@ def _view(s, ctx, pid, row, *, current, assess_capabilities=True):
     refs = issue_refs(issue)
     reads = merge_reads([{"artifact_id": str(r.id), "expected_revision": r.revision} for r in refs])
     source_current = True
+    sources_readable = False
     try:
         actual, _ = direct_source_basis(s, ctx, pid, refs, reads)
+        sources_readable = True
         saved = {entry["id"]: entry for entry in row.source_basis.get("artifact_sources", [])}
         if any(saved.get(entry["id"]) != entry for entry in actual):
             raise DomainError("SOURCE_STALE", "问题的直接来源水位已变化。")
@@ -999,11 +1021,36 @@ def _view(s, ctx, pid, row, *, current, assess_capabilities=True):
     )
     failures, authorities, published = [], {}, None
     state = "not_evaluated_historical" if source_current else "needs_recheck"
-    if current and source_current:
-        state = "current"
+    if current and sources_readable:
+        recheck_available = issue.needs_recheck or not source_current
+        watermarks = row.source_basis.get("result_watermarks")
+        if assess_capabilities and watermarks is None and any(
+            entry.operation == "quality.issue.recheck" for entry in issue.history
+        ):
+            # A CAPA draft or root-cause decision has its own source basis. Its
+            # successor still inherits the last named review of the fixed failure.
+            watermarks = s.scalar(
+                select(QualityIssueVersion.source_basis["result_watermarks"])
+                .where(
+                    QualityIssueVersion.tenant_id == ctx.tenant_id,
+                    QualityIssueVersion.product_id == pid,
+                    QualityIssueVersion.issue_id == issue.id,
+                    QualityIssueVersion.operation == "quality.issue.recheck",
+                    QualityIssueVersion.revision <= row.revision,
+                )
+                .order_by(QualityIssueVersion.revision.desc())
+                .limit(1)
+            )
+        last_reviews = {
+            v["failure_identity"]: v["current_run"]["revision"] for v in watermarks or ()
+        }
+        state = "current" if source_current else "needs_recheck"
         for failure in issue.failures:
             try:
                 value = direct_issue_failure(s, ctx, pid, issue, failure, purpose=row.purpose)
+                recheck_available |= value.watermark["current_run"]["revision"] > last_reviews.get(
+                    failure.identity, failure.run.revision
+                )
                 failures.append(
                     FailureReading(
                         failure=failure,
@@ -1021,7 +1068,7 @@ def _view(s, ctx, pid, row, *, current, assess_capabilities=True):
                 failures.append(
                     FailureReading(failure=failure, available=False, reason_codes=(exc.code,))
                 )
-        if state == "current" and not issue.needs_recheck and not issue.merged_into:
+        if all(f.available for f in failures) and not issue.merged_into:
             try:
                 published = policy.assess(s, ctx, pid, row.project_id, row.purpose)
                 reads = merge_reads(reads, published["required_source_read_set"])
@@ -1029,11 +1076,19 @@ def _view(s, ctx, pid, row, *, current, assess_capabilities=True):
                     for op in PAYLOADS:
                         if op == "quality.issue.create":
                             continue
+                        recheck = op == "quality.issue.recheck"
+                        if (issue.needs_recheck or not source_current) and not recheck:
+                            continue
+                        if recheck and (
+                            not recheck_available
+                            or issue.status not in {"open", "triaged", "actioning"}
+                        ):
+                            continue
                         authority = professional.assess(
                             s, ctx, pid, row.project_id, op, row.purpose, now()
                         )
                         authorities[op] = authority
-                        legal = (
+                        legal = recheck or (
                             (
                                 op in {"quality.issue.triage", "quality.issue.merge"}
                                 and issue.status == "open"
@@ -1077,7 +1132,7 @@ def _view(s, ctx, pid, row, *, current, assess_capabilities=True):
         purpose=row.purpose,
         visibility=row.visibility,
         owner_id=row.owner_id,
-        status=row.status,
+        status="merged" if issue.merged_into else row.status,
         issue=issue,
         is_current=current,
         source_status=state,
@@ -1510,7 +1565,12 @@ def _failure_candidates(s, ctx, pid, run_id, build_id, *, known=(), issue_rows=(
         for reading in view.failures
         if reading.available and reading.failure.run.id == run_id
     }
+    from pdos_next.domain.verification.results.current_pairs import list_current
+
+    eligible = {str(pair["measurement_id"]) for pair in list_current(s, ctx, pid, build_id, run_id)}
     for result in row.run_snapshot.get("computed_results", []):
+        if result.get("measurement_id") not in eligible:
+            continue
         if result["result"] != "fail" or row.run_snapshot["result"] != "fail":
             continue
         saved = saved_failures.get(result["measurement_id"])

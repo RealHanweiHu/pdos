@@ -15,7 +15,9 @@ from sqlalchemy.engine import Engine
 from migrations import schema_s0_0777 as predecessor
 from migrations import schema_s0_0778 as frozen
 from migrations.versions import s0_0778_native_pilot as migration
+from migrations.versions.s0_1005_professional_grants import RELATIONS
 from pdos_next.domain.manufacturing.trials import native_storage_schema as storage
+from tests.professional_scope_sql import projected_statements
 
 SERVER = Path(__file__).resolve().parents[3]
 TABLES = ("native_pilot_runs", "native_pilot_currents", "native_pilot_observations")
@@ -105,8 +107,14 @@ def test_frozen_module_contains_literal_sql_and_the_actual_installer_source_sha(
     for name in ("INSTALL_SQL", "UNINSTALL_SQL", "PREVIOUS_FUNCTIONS", "NATIVE_FUNCTIONS"):
         assert ast.literal_eval(assignments[name]) == getattr(frozen, name)
     source = SERVER / "pdos_next/domain/manufacturing/trials/native_storage_schema.py"
-    assert sha256(source.read_bytes()).hexdigest() == frozen.STORAGE_SOURCE_SHA256
-    assert frozen.INSTALL_SQL == storage.install_sql()
+    original_source = source.read_bytes()
+    for old, new in RELATIONS:
+        assert original_source.count(new.encode()) == 1
+        original_source = original_source.replace(new.encode(), old.encode())
+    assert sha256(original_source).hexdigest() == frozen.STORAGE_SOURCE_SHA256
+    assert projected_statements(
+        frozen.INSTALL_SQL, "assert_native_pilot_common(uuid,uuid,text)"
+    ) == storage.install_sql()
     assert frozen.UNINSTALL_SQL == storage.uninstall_sql()
     assert frozen.PREVIOUS_FUNCTIONS == predecessor.PUBLICATION_FUNCTIONS
     assert set(frozen.NATIVE_FUNCTIONS) == {NODES, SOURCES, ROWS}

@@ -1,0 +1,4 @@
+measure                                    base p50    new p50   change
+knowledge.db_queries                            835         40     -95%  faster
+
+No measure slower than the tolerance.

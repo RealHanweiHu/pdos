@@ -114,6 +114,11 @@ def validate(s, ctx, command, product, payload):
         # P56-1: a removed member may still update their own open external wait.
         handover.open_lane(s, ctx, payload.project_id, "external_wait", payload.wait.id)
     project = owner.project(s, ctx, product.id, payload.project_id, lock=True)
+    if project.status == "closed":
+        from pdos_next.domain.projects.lifecycle import continuing_scope
+
+        ref = payload.wait
+        continuing_scope(s, ctx, project, "wait", ref.id if ref else None)
     human_actor = not ctx.agent_run_id and not ctx.run_id
     if human_actor:
         human(s, ctx)
@@ -239,7 +244,7 @@ def apply_validated(s, ctx, command, product, payload, value):
         category_id=ctx.category_id,
         product_id=product.id,
         project_id=project.id,
-        owner_id=project.owner_id,
+        owner_id=previous.owner_id if previous else project.owner_id,
         visibility=project.visibility,
         writer_id=ctx.actor_id,
         actor_id=ctx.actor_id,

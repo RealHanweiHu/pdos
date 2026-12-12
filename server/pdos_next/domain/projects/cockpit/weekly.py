@@ -17,6 +17,7 @@ from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from sqlalchemy import func, select
+from sqlalchemy.orm import aliased
 
 from pdos_next.domain.projects.work import business_days
 
@@ -84,39 +85,41 @@ def _issue_changes(s, ctx, project_ids, since):
         .group_by(Entry.project_id)
     ):
         opened[project_id], closed[project_id] = new, done
-    readable = (QualityIssueVersion.visibility != "private") | (
-        QualityIssueVersion.owner_id == ctx.requester_id
-    )
-    for project_id, count in s.execute(
-        select(QualityIssueVersion.project_id, func.count())
-        .where(
-            QualityIssueVersion.tenant_id == ctx.tenant_id,
-            QualityIssueVersion.project_id.in_(project_ids),
-            QualityIssueVersion.revision == 1,
-            QualityIssueVersion.created_at > since,
-            readable,
+    created = aliased(QualityIssueVersion)
+    current = QualityIssueVersion
+    for project_id, new, done in s.execute(
+        select(
+            current.project_id,
+            func.count().filter(created.created_at > since),
+            func.count().filter((current.status == "closed") & (current.created_at > since)),
         )
-        .group_by(QualityIssueVersion.project_id)
-    ):
-        opened[project_id] = opened.get(project_id, 0) + count
-    for project_id, count in s.execute(
-        select(QualityIssueVersion.project_id, func.count())
+        .select_from(current)
         .join(
             QualityIssueCurrent,
-            (QualityIssueCurrent.tenant_id == QualityIssueVersion.tenant_id)
-            & (QualityIssueCurrent.product_id == QualityIssueVersion.product_id)
-            & (QualityIssueCurrent.issue_version_id == QualityIssueVersion.id),
+            (QualityIssueCurrent.tenant_id == current.tenant_id)
+            & (QualityIssueCurrent.product_id == current.product_id)
+            & (QualityIssueCurrent.issue_version_id == current.id),
+        )
+        .join(
+            created,
+            (created.tenant_id == current.tenant_id)
+            & (created.product_id == current.product_id)
+            & (created.project_id == current.project_id)
+            & (created.issue_id == current.issue_id)
+            & (created.revision == 1),
         )
         .where(
-            QualityIssueVersion.tenant_id == ctx.tenant_id,
-            QualityIssueVersion.project_id.in_(project_ids),
-            QualityIssueVersion.status == "closed",
-            QualityIssueVersion.created_at > since,
-            readable,
+            current.tenant_id == ctx.tenant_id,
+            current.project_id.in_(project_ids),
+            current.created_at > since,
+            (current.visibility != "private") | (current.owner_id == ctx.requester_id),
+            current.status != "merged",
+            current.issue_snapshot["merged_into"].astext.is_(None),
         )
-        .group_by(QualityIssueVersion.project_id)
+        .group_by(current.project_id)
     ):
-        closed[project_id] = closed.get(project_id, 0) + count
+        opened[project_id] = opened.get(project_id, 0) + new
+        closed[project_id] = closed.get(project_id, 0) + done
     return opened, closed
 
 

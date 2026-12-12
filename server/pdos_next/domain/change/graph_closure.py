@@ -121,7 +121,7 @@ def require_same_graph(expected, current):
 def approved_projection(
     graph, current, reader, output_refs, original_owner_sha256, *, native_refs=()
 ):
-    """Remove only actual approved configuration outputs from a rebuilt graph.
+    """Remove only actual approved specification/configuration outputs from a rebuilt graph.
 
     The retained coverage digest includes each original owner's complete view,
     reads and source basis. Topology alone cannot prove that an old owner stayed
@@ -134,7 +134,7 @@ def approved_projection(
     _require(not original.intersection(outputs))
     _require(
         all(
-            ref.kind in {"engineering_configuration", "manufacturing_configuration"}
+            ref.kind in {"spec", "engineering_configuration", "manufacturing_configuration"}
             and ref.key is None
             for ref in output_refs
         )

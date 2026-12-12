@@ -210,6 +210,15 @@ test("P252: the weekly status prompt opens the project's drafted status-update e
   assert.equal(query.get("projectView"), null);
 });
 
+test("certificate expiry opens the project's certificate records", () => {
+  const { personalAttentionHref } = load(path.join(directory, "lib", "personal-attention.ts"));
+  const href = personalAttentionHref({ kind: "certificate_expiry", target: "project", category: { id: "category" }, project: { id: "project" } });
+  const query = new URLSearchParams(href.split("?")[1]);
+  assert.equal(query.get("project"), "project");
+  assert.equal(query.get("projectView"), "review");
+  assert.equal(query.get("panel"), "certificates");
+});
+
 test("P253: due-date reminders open the task itself", () => {
   const { personalAttentionHref } = load(path.join(directory, "lib", "personal-attention.ts"));
   const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;

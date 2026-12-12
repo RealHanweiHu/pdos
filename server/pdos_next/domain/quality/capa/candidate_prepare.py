@@ -16,7 +16,7 @@ from datetime import UTC, datetime
 from weakref import WeakKeyDictionary, ref
 from uuid import UUID
 
-from pdos_next.core.service import Context, digest
+from pdos_next.core.service import Context, digest, payload_matches_command
 
 from . import anchor as anchors
 from . import anchor_owner
@@ -29,6 +29,7 @@ from pdos_next.domain.quality.capa.verification import service as followup
 from pdos_next.domain.quality.capa.verification.models import CapaVerificationEvidence
 from pdos_next.domain.quality.capa.verification.schemas import CandidateBinding, CandidateInspect
 from pdos_next.domain.builds.professional_authority import service as professional
+from pdos_next.domain.builds.professional_authority import grant_facts
 from pdos_next.domain.builds.professional_authority.models import ProfessionalFact
 from pdos_next.domain.quality.execution import evidence, policy
 from pdos_next.errors import DomainError
@@ -233,7 +234,9 @@ def _authority(s, ctx, pid, basis):
         503,
     )
     exact_refs = []
-    for item in refs:
+    for item in grant_facts.snapshot_currents(
+        s, ctx, pid, basis.scope.project_id, ctx.requester_id, refs
+    ):
         try:
             identity = UUID(item["id"])
             revision = item["revision"]
@@ -646,7 +649,7 @@ def _immutable_proof(s, ctx, command, payload, proof):
     del saved["consumed"]
     _require(loaded == saved, "CANDIDATE_PERSISTED_PROOF_CHANGED")
     _require(
-        commands._payload(command.payload) == commands._payload(payload)
+        payload_matches_command(command, payload, commands._payload)  # W22 D948
         and proof.token_hash == digest(payload.confirmation_token)
         and proof.payload_digest
         == restoration.material_digest(ctx, command, payload, restoration.commands),

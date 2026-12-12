@@ -544,7 +544,11 @@ def fixed_failure_result(
         raise DomainError("SOURCE_STALE", "品质批次终核期间不能追加失败材料。")
     runtime_stamp = _runtime_stamp(s)
     if event_id is not None:
+        from pdos_next.domain.verification.results.current_pairs import current_measurement
+
         row, projection = _event_run(s, ctx, product_id, run_id, event_id)
+        if not current_measurement(s, ctx, product_id, run_id, measurement_id):
+            raise DomainError("SOURCE_STALE", "该测量已被复测取代或运行已作废。")
         if run_revision is not None and row.revision != run_revision:
             raise DomainError("FAILURE_EVENT_CHANGED", "事件必须绑定原精确运行版本。")
     else:

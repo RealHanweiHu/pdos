@@ -1,6 +1,6 @@
 ---
 key: change_control
-version: 0.1.3-draft
+version: 0.1.6-draft
 purpose: 办理同时穿透产品与制造的工程变更：按来源建立变更请求，用确定性工具算显式影响并与 AI 待核线索分栏，准备变更单与实施计划，登记实际实施事实，维护工程配置/BOM 与派生变体版本，并为逐项取舍与专业批准准备具名决定材料；取舍与批准由专业本人作出。
 input_schema:
   type: object
@@ -48,6 +48,10 @@ allowed_operations:
   - {tool: change.impact.compute, tier: T0, note: "按固定快照算显式影响；推测不进此结果"}
   - {tool: product.definition.draft, tool_group: engineering, tier: T0, note: "定义草稿；人工值不覆盖"}
   - {tool: product.definition.item.patch, tool_group: engineering, tier: T0, note: "条目级补丁；只改 AI 起草且无人工值的条目"}
+  - {tool: change.request.withdraw, tool_group: order, tier: T1, note: "撤回变更请求，预填理由并由具名人员确认"}
+  - {tool: change.order.reassess, tool_group: order, tier: T1, note: "仅在尚无批准或正式规格发布时退回重评，预填理由并由具名人员确认"}
+  - {tool: change.verification.retry, tool_group: order, tier: T1, note: "重新发起变更验证，预填理由并由具名人员确认"}
+  - {tool: change.order.renew, tool_group: order, tier: T1, note: "到期后重新送审，保留旧周期的生效记录，重新计算影响和具名批准"}
   - {tool: change.order.prepare, tool_group: order, tier: T1, note: "变更单与实施计划，带评估依据"}
   - {tool: change.effectivity.record, tool_group: order, tier: T1, note: "仅明确批准的继任开发 Build 实际 Lot/样件采用；不代表库存或 ERP/MES 切换"}
   - {tool: change.verification.record, tool_group: order, tier: T2-prepare-only, note: "只准备全部计划项与实际新 Run/样件/方法对应，交独立品质人员具名验证"}
@@ -88,7 +92,7 @@ preload_when: []
 - `order` 变更单、取舍与批准材料、实施、实际采用、独立验证与关闭（`change.order.prepare`、`change.selection.decide`、`change.order.approve`、`change.implementation.record`、`change.effectivity.record`、`change.verification.record`、`change.close`）。
 - `engineering` 定义草稿/补丁、BOM、工程配置与变体派生/改基线（`product.definition.draft`、`product.definition.item.patch`、`engineering.bom.revise`、`engineering.configuration.create`、`product.variant.derive`、`product.variant.rebase`）。
 
-1. 固定对象：`change_ref`、`definition_ref`、`roots` 来自页面、触发对象或用户消息。本技能没有 Change/配置的领域读取端口，缺 id 或版本就提问。
+1. 固定对象：`change_ref`、`definition_ref`、`roots` 来自页面、触发对象或用户消息。问项目有哪些变更、某个变更到哪一步或还缺谁批准时，在项目对话里调 `workspace.inspect(kind=project_changes)`（可传 `status`，`open` 为还在办理）：与变更页同源，只给当前版本，计数和缺的专业批准都已算好，照读不自行加减；办理时仍以它给出的 `change_id` 与 `revision` 为准。配置与 BOM 没有领域读取端口，缺 id 或版本就提问。
 2. 建立与算影响：`change.request.create`（T0，来源明确）→ `change.impact.compute`（T0，按固定快照）；差异比较交 `calc.derivation_diff` 与 `calc.spec_compare`。
 3. 取舍与批准：`change.selection.decide` 与 `change.order.approve` 只准备材料；`change.order.prepare`（T1）形成变更单与实施计划。
 4. 版本落地：`engineering.bom.revise`、`engineering.configuration.create`（T1）；派生与基线 `product.variant.derive`、`product.variant.rebase`（T1）；定义草稿与条目补丁按 T0。
@@ -120,6 +124,7 @@ preload_when: []
 6. **实施与收尾**：实施事实逐条登记并关联产出；复验按新一轮实物与测试办理；在途对象的处置显式列出。
 
 **边界与禁止**：
+- 作废和缩小范围须由项目负责人或本单已签批人在页面具名签字。已有实施记录的单不能作废，正式发布规格后不能作废、退回重评或缩小范围。
 - 不替专业作取舍或批准；不以准备动作冒充批准。
 - 不把推测写进影响范围；不因参数相近直接替料。
 - 不覆盖人工值与历史版本；不静默改变在途 Build 的计划配置。

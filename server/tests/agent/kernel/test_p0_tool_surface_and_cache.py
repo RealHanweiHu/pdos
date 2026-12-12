@@ -230,7 +230,7 @@ def test_previous_order_never_smuggles_ineligible_or_duplicate_tools():
     [
         (
             "build_execution",
-            "0.1.6-draft",
+            "0.1.7-draft",
             {"execution", "supply_cost", "manufacturing", "authority"},
             {"build.readiness.compute", "build.create", "build.configuration.actual.record"},
         ),
@@ -246,7 +246,7 @@ def test_previous_order_never_smuggles_ineligible_or_duplicate_tools():
         ),
         (
             "change_control",
-            "0.1.3-draft",
+            "0.1.6-draft",
             {"order", "engineering"},
             {"change.request.create", "change.impact.compute"},
         ),

@@ -464,13 +464,13 @@ END
 
 PROFESSIONAL_ATOM = r"""
 DECLARE v public.knowledge_rule_versions; authority jsonb; reference jsonb;
- fact public.professional_authority_facts; pointer public.professional_authority_current;
+ fact public.professional_scope_facts; pointer public.professional_scope_current;
  has_duty boolean=false; has_qualification boolean=false;
 BEGIN
  SELECT * INTO STRICT v FROM public.knowledge_rule_versions WHERE tenant_id=t AND id=target;
  authority=v.source_basis->'professional';
  IF jsonb_typeof(authority) IS DISTINCT FROM 'object'
-  OR authority->'scope' IS DISTINCT FROM jsonb_build_object('tenant_id',t,'product_id',v.product_id,'project_id',v.project_id)
+  OR authority->'scope' IS DISTINCT FROM jsonb_build_object('tenant_id',t,'product_id',v.product_id,'project_id',COALESCE(v.project_id,(SELECT h.id FROM public.projects h WHERE h.tenant_id=t AND h.category_id=v.category_id AND h.product_id=v.product_id AND h.trigger_type='sustaining')))
   OR authority->>'subject_id' IS DISTINCT FROM v.actor_id::text
   OR authority->>'operation' IS DISTINCT FROM v.operation
   OR authority->>'purpose' IS DISTINCT FROM v.body->'applicability'->>'purpose'
@@ -481,10 +481,10 @@ BEGIN
   OR v.nature IS DISTINCT FROM (CASE WHEN authority->'synthetic'='true'::jsonb THEN 'synthetic' ELSE 'real' END) THEN
   RAISE EXCEPTION 'Knowledge publication requires its own actual named authority scope' USING ERRCODE='23514'; END IF;
  FOR reference IN SELECT value FROM jsonb_array_elements(authority->'fact_refs') LOOP
-  SELECT * INTO fact FROM public.professional_authority_facts f WHERE f.tenant_id=t AND f.product_id=v.product_id AND f.project_id=v.project_id
+  SELECT * INTO fact FROM public.professional_scope_facts f WHERE f.tenant_id=t AND f.product_id=v.product_id AND f.project_id=COALESCE(v.project_id,(SELECT h.id FROM public.projects h WHERE h.tenant_id=t AND h.category_id=v.category_id AND h.product_id=v.product_id AND h.trigger_type='sustaining'))
    AND f.subject_id=v.actor_id AND f.id::text=reference->>'id' AND f.revision::text=reference->>'revision';
   IF NOT FOUND THEN RAISE EXCEPTION 'Knowledge authority cannot be invented from a snapshot' USING ERRCODE='23514'; END IF;
-  SELECT * INTO pointer FROM public.professional_authority_current p WHERE p.tenant_id=t AND p.product_id=v.product_id AND p.project_id=v.project_id
+  SELECT * INTO pointer FROM public.professional_scope_current p WHERE p.tenant_id=t AND p.product_id=v.product_id AND p.project_id=COALESCE(v.project_id,(SELECT h.id FROM public.projects h WHERE h.tenant_id=t AND h.category_id=v.category_id AND h.product_id=v.product_id AND h.trigger_type='sustaining'))
    AND p.subject_id=v.actor_id AND p.fact_id=fact.id AND p.fact_revision=fact.revision AND p.series_id=fact.series_id AND p.epoch::text=reference->>'epoch';
   IF NOT FOUND OR fact.fact_sha256 IS DISTINCT FROM reference->>'fact_sha256'
    OR fact.series_id::text IS DISTINCT FROM reference->>'series_id'
@@ -495,7 +495,7 @@ BEGIN
    OR NOT coalesce(v.reads @> fact.required_source_read_set,false) THEN
    RAISE EXCEPTION 'Knowledge authority snapshot must bind actual current duty and qualification facts' USING ERRCODE='23514'; END IF;
   IF fact.role='knowledge' AND fact.state='active' AND fact.valid_from<=v.created_at AND v.created_at<fact.valid_until
-   AND fact.operations @> jsonb_build_array(v.operation) AND fact.purposes @> jsonb_build_array(v.body->'applicability'->>'purpose') THEN
+   AND fact.operations @> jsonb_build_array(v.operation) AND public.professional_purpose_matches(v.body->'applicability'->>'purpose',fact.purposes,fact.issuer_key,fact.id::text) THEN
    IF fact.kind='duty' THEN has_duty=true; ELSIF fact.kind='qualification' THEN has_qualification=true; END IF;
   END IF;
  END LOOP;
@@ -546,7 +546,7 @@ BEGIN
    AND target.id::text=applicability->'target'->>'id' AND target.revision::text=applicability->'target'->>'revision'
    AND v.source_basis->'target'=jsonb_build_object('kind','engineering_configuration','id',target.id,'revision',target.revision,'product_id',target.product_id,'owner_id',target.owner_id,'visibility',target.visibility,'sources',target.sources,'required_source_read_set',target.required_source_read_set)
    AND coalesce(v.reads @> target.required_source_read_set,false)
-   AND EXISTS(SELECT 1 FROM public.project_product_links link WHERE link.tenant_id=t AND link.category_id=v.category_id AND link.product_id=v.product_id AND link.project_id=v.project_id AND link.definition_id=target.definition_id AND link.definition_revision=target.definition_revision)
+   AND (v.project_id IS NULL OR EXISTS(SELECT 1 FROM public.project_product_links link WHERE link.tenant_id=t AND link.category_id=v.category_id AND link.product_id=v.product_id AND link.project_id=v.project_id AND link.definition_id=target.definition_id AND link.definition_revision=target.definition_revision))
    AND (target.visibility='category' OR target.owner_id=public.scope_requester() OR EXISTS(SELECT 1 FROM public.object_audiences audience WHERE audience.tenant_id=t AND audience.category_id=v.category_id AND audience.object_type='engineering_configurations' AND audience.subject_id=target.id AND audience.owner_id=target.owner_id AND audience.principal_id=public.scope_requester()))
    AND (v.visibility='private' OR target.visibility='category')) THEN
    RAISE EXCEPTION 'Knowledge target must be an actual readable fixed engineering configuration' USING ERRCODE='23514'; END IF;
@@ -555,8 +555,8 @@ BEGIN
    AND target.id::text=applicability->'target'->>'id' AND target.revision::text=applicability->'target'->>'revision'
    AND v.source_basis->'target'=jsonb_build_object('kind','process_revision','id',target.id,'revision',target.revision,'product_id',target.product_id,'owner_id',target.owner_id,'visibility',target.visibility,'sources',target.sources,'required_source_read_set',target.required_source_read_set)
    AND coalesce(v.reads @> target.required_source_read_set,false)
-   AND EXISTS(SELECT 1 FROM public.engineering_configurations engineering JOIN public.project_product_links link ON link.tenant_id=engineering.tenant_id AND link.category_id=engineering.category_id AND link.product_id=engineering.product_id AND link.definition_id=engineering.definition_id AND link.definition_revision=engineering.definition_revision
-    WHERE engineering.tenant_id=t AND engineering.category_id=v.category_id AND engineering.product_id=v.product_id AND engineering.id=target.engineering_configuration_id AND engineering.revision=target.engineering_revision AND link.project_id=v.project_id)
+   AND (v.project_id IS NULL OR EXISTS(SELECT 1 FROM public.engineering_configurations engineering JOIN public.project_product_links link ON link.tenant_id=engineering.tenant_id AND link.category_id=engineering.category_id AND link.product_id=engineering.product_id AND link.definition_id=engineering.definition_id AND link.definition_revision=engineering.definition_revision
+    WHERE engineering.tenant_id=t AND engineering.category_id=v.category_id AND engineering.product_id=v.product_id AND engineering.id=target.engineering_configuration_id AND engineering.revision=target.engineering_revision AND link.project_id=v.project_id))
    AND (target.visibility='category' OR target.owner_id=public.scope_requester() OR EXISTS(SELECT 1 FROM public.object_audiences audience WHERE audience.tenant_id=t AND audience.category_id=v.category_id AND audience.object_type='process_revisions' AND audience.subject_id=target.id AND audience.owner_id=target.owner_id AND audience.principal_id=public.scope_requester()))
    AND (v.visibility='private' OR target.visibility='category')) THEN
    RAISE EXCEPTION 'Knowledge target must be an actual readable fixed manufacturing configuration' USING ERRCODE='23514'; END IF;

@@ -1,0 +1,99 @@
+D968 · PostgreSQL 16 · explicit marker-verified pdos_test
+Before: captured integrated s0_1014 code and database. Candidate: s0_1018.
+pytest options: -o faulthandler_timeout=600 -vv --tb=short --show-capture=no
+Worker ran one pytest process at a time. Only verdicts, duration and schema fingerprints are retained.
+
+Against s0_1014
+tests/change/execution/test_self_approval_authority_pg.py::test_qualified_owner_without_membership_prevents_self_approval FAILED
+tests/change/execution/test_self_approval_guard_pg.py::test_database_refuses_self_approval_with_another_qualified_owner FAILED
+tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[expired-change.order.void-voided] FAILED
+tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[narrow-change.order.rescope-verifying] FAILED
+tests/change/execution/test_lifecycle_recovery_pg.py::test_disposition_preserves_work[implemented-change.order.void-IMPLEMENTATION_RECORDED] FAILED
+tests/change/execution/test_lifecycle_recovery_pg.py::test_disposition_preserves_work[signed-change.order.reassess-APPROVAL_ALREADY_RECORDED] FAILED
+tests/change/execution/test_lifecycle_recovery_pg.py::test_signer_can_dispose_but_unsigned_requester_cannot[change.order.void] FAILED
+tests/change/execution/test_lifecycle_recovery_pg.py::test_signer_can_dispose_but_unsigned_requester_cannot[change.order.rescope] FAILED
+tests/change/execution/test_lifecycle_recovery_pg.py::test_publication_blocks_disposition_of_its_exact_order FAILED
+9 failed, 15 deselected, 81 warnings in 55.03s
+
+Against s0_1018 · focused
+tests/change/execution/test_lifecycle_recovery_pg.py  13 PASSED
+tests/change/execution/test_self_approval_authority_pg.py  3 PASSED
+tests/change/execution/test_self_approval_guard_pg.py  8 PASSED
+24 passed, 181 warnings in 132.43s (0:02:12)
+
+Against s0_1018 · regression
+tests/agent/kernel/test_command_usage.py  7 PASSED
+tests/agent/kernel/test_generic_candidates.py  1 FAILED
+tests/agent/kernel/test_generic_candidates.py  5 PASSED
+tests/agent/kernel/test_h1_exposure_and_rubrics.py  1 FAILED
+tests/agent/kernel/test_h1_exposure_and_rubrics.py  3 PASSED
+tests/agent/kernel/test_h2_dry_run_verifier.py  4 PASSED
+tests/agent/kernel/test_instructed_direct_p271.py  1 FAILED
+tests/agent/kernel/test_instructed_direct_p271.py  6 PASSED
+tests/agent/kernel/test_p0_tool_surface_and_cache.py  22 PASSED
+tests/agent/kernel/test_run_revert_coverage.py  4 PASSED
+tests/agent/kernel/test_work_skill_contracts.py  27 PASSED
+tests/agent/memory/test_scene_recipes_pg.py  5 PASSED
+tests/categories/preproject/test_category_policy_defaults_pg.py  3 PASSED
+tests/change/control/test_change_control.py  105 PASSED
+tests/change/coverage/test_owner_boundary.py  112 PASSED
+tests/change/execution/test_action_intent_handle.py  3 PASSED
+tests/change/execution/test_approved_configuration_implementation_chain.py  1 PASSED
+tests/change/execution/test_approved_order_source_basis.py  16 PASSED
+tests/change/execution/test_change_order.py  44 PASSED
+tests/change/execution/test_combined_registries.py  10 PASSED
+tests/change/execution/test_completion_deadline_pg.py  6 PASSED
+tests/change/execution/test_definition_revision_order_pg.py  1 PASSED
+tests/change/execution/test_field_approved_continuation_chain.py  1 PASSED
+tests/change/execution/test_native_field_completion_chain.py  1 PASSED
+tests/change/execution/test_order_preparation_chain.py  1 PASSED
+tests/change/execution/test_order_review_shape.py  3 PASSED
+tests/change/execution/test_public_integration.py  21 PASSED
+tests/change/execution/test_retained_named_proof.py  12 PASSED
+tests/change/graph_closure/test_closure.py  71 PASSED
+tests/change/manufacturing_transactions/test_graph.py  3 PASSED
+tests/core/test_layer_imports.py  2 PASSED
+tests/core/test_p241_reduced_approvals.py  8 PASSED
+tests/core/test_storage_schema_drift_pg.py  1 PASSED
+tests/core/test_trusted_source_work.py  1 PASSED
+tests/manufacturing/release/test_policy_migration.py  4 PASSED
+tests/projects/activity/test_catalog.py  1 FAILED
+tests/projects/activity/test_catalog.py  16 PASSED
+4 failed, 529 passed, 163 warnings in 2732.65s (0:45:32)
+
+Against s0_1018 · final-focused
+tests/agent/kernel/test_h1_exposure_and_rubrics.py  4 PASSED
+tests/change/execution/test_lifecycle_recovery_pg.py  13 PASSED
+tests/change/execution/test_self_approval_authority_pg.py  3 PASSED
+tests/change/execution/test_self_approval_guard_pg.py  8 PASSED
+28 passed, 235 warnings in 98.28s (0:01:38)
+
+Against s0_1018 · final-cards
+tests/agent/kernel/test_instructed_direct_p271.py  7 PASSED
+7 passed in 1.36s
+
+Distinct collected cases, latest verdict per node
+{'PASSED': 555, 'FAILED': 2}
+
+Integrated source rerun of two unrelated failures (pure tests)
+tests/projects/activity/test_catalog.py::test_every_operation_has_one_primary_subject_and_a_real_registered_event FAILED
+tests/agent/kernel/test_generic_candidates.py::test_d712_candidate_delivery_ratchet_only_decreases FAILED
+2 failed in 0.23s
+
+Schema and view permissions · before = after downgrade
+s0_1014
+require_change_lifecycle() 31aeee8f95588cf7d601a354dc07e3d93ed7aed3873ad9523bd56f726c6947b0
+require_change_order_atom() f341f1a05840bf7f3860cbdc4cf043b03f87500691d57e50ec60b82c80db53a9
+change_lifecycle_transition(jsonb,text,jsonb,timestamptz,timestamptz) 37c5ff9e0c6feee3a3c0fd16df189234c08fd3a3efe6c71220c2d83c119a300e
+ck_confirmations_decision_deadline 247ae5ab79f23888d5c04bd268e685eceaf38f452a3a39b0661ac195e5179e7f
+professional_scope_current False
+professional_scope_facts False
+
+Schema and view permissions · first upgrade = final upgrade
+s0_1018
+require_change_lifecycle() 489f5432146a18dcda75ad0fe771482ad3023559cc7b326e99f562cca1e70cf5
+require_change_order_atom() 4d6b4592eea60e10cd46af2754df45b033bc153d45fd5c7c0d2814af058fb163
+change_lifecycle_transition(jsonb,text,jsonb,timestamptz,timestamptz) c111490c55b813b3c3807f46d808fda2daf71786f787e32f645f3ce37a6f180d
+ck_confirmations_decision_deadline 41cea8a29325d0e97f980c1c62ba7f5a19685fb7159e9593efe42f0850f832b6
+professional_scope_current True
+professional_scope_facts True

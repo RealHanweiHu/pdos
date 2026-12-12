@@ -650,6 +650,7 @@ def test_approved_action_owner_final_io_cannot_outlive_original_approver_deadlin
     order = SimpleNamespace(
         id=uuid4(),
         plan=SimpleNamespace(items=(work.payload.item,), expires_at=work.payload.valid_until),
+        excluded_units={},
         approvals=(SimpleNamespace(expires_at=work.payload.valid_until),),
     )
     request = SimpleNamespace(

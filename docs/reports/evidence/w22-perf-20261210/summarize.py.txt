@@ -1,0 +1,84 @@
+"""Pool raw successful calls; retain errors and per-round totals, emit perf_baseline files."""
+import collections
+import json
+import sys
+from pathlib import Path
+
+root = Path.cwd()
+here = Path(__file__).resolve().parent
+sys.path.insert(0, str(root / "tools"))
+from perf_baseline import _stats
+
+
+def save(name, obj):
+    (here / name).write_text(json.dumps(obj, indent=1, ensure_ascii=False) + "\n")
+
+
+def summarize(rounds):
+    successes, probes, admission = [], [], []
+    failures, probe_failures = collections.Counter(), collections.Counter()
+    queries = []
+    for r in rounds:
+        for b in r["boards"]:
+            if b["status"] == 200:
+                successes.append(b["wall_ms"])
+                queries.append(b["db_queries"])
+            else:
+                failures[str(b["status"])] += 1
+        for b in r["probes"]:
+            if b["status"] == 200:
+                probes.append(b["wall_ms"])
+                admission.append(b["including_admission_ms"])
+            else:
+                probe_failures[str(b["status"])] += 1
+    return dict(rounds=len(rounds), guarded_rounds=[r["round"] for r in rounds if r["monitor_errors"]],
+                wall_ms=_stats(successes),
+                attempted_ms=_stats([b["wall_ms"] for r in rounds for b in r["boards"]]),
+                db_queries=_stats(queries),
+                throughput=round(len(successes)/sum(r["seconds"] for r in rounds), 3),
+                peak_in_transaction=max(r["peak_in_transaction"] for r in rounds),
+                peak_connected=max(r["peak_connected"] for r in rounds),
+                probe_ms=_stats(probes), including_admission_ms=_stats(admission),
+                errors=failures, probe_errors=probe_failures,
+                round_p95=[_stats([b["wall_ms"] for b in r["boards"]
+                                   if b["status"] == 200])["p95"] for r in rounds])
+
+
+if __name__ == "__main__":
+    grouped = collections.defaultdict(list)
+    for line in (here / "board-quiet-rounds.jsonl").read_text().splitlines():
+        r = json.loads(line)
+        if not r["valid_load"]:
+            continue
+        key = (r["arm"]+str(r["workers"]), r["endpoint"]+"-c"+str(r["concurrency"]))
+        grouped[key].append(r)
+    expected = {(arm, f"{endpoint}-c{c}")
+                for arm in ("A5", "B2", "B1", "B3", "B5")
+                for endpoint in (("boards", "reminder", "decisions") if arm in ("A5", "B2") else ("boards",))
+                for c in (1, 4, 8)}
+    if set(grouped) != expected or any(len({r["round"] for r in rows}) < 5 for rows in grouped.values()):
+        raise SystemExit("Incomplete quiet matrix; preserved raw attempts, no acceptance summary.")
+    result = collections.defaultdict(dict)
+    for (arm, key), rows in grouped.items():
+        result[arm][key] = summarize(rows)
+    for arm, rows in result.items():
+        save("http-"+arm+".json", dict(kind="http", results=rows))
+    fix = here / "board-quiet-fix.jsonl"
+    if fix.exists():
+        by_fix = collections.defaultdict(list)
+        for line in fix.read_text().splitlines():
+            r = json.loads(line)
+            if not r["valid_load"]:
+                continue
+            by_fix[(r["arm"], r["concurrency"])].append(r)
+        for arm in ("reference", "candidate"):
+            save(f"http-fix-{arm}.json", dict(kind="http", results={
+                f"boards-c{c}": summarize(rows)
+                for (variant, c), rows in by_fix.items() if variant == arm
+            }))
+    for label in sys.argv[1:]:
+        raw = json.loads((here/f"reads-{label}.json").read_text())["rounds"]
+        save(f"baseline-{label}.json", dict(kind="http", results={
+            k: dict(wall_ms=_stats([s["ms"] for s in rows]),
+                    db_queries=_stats([s["sql"] for s in rows])) for k, rows in raw.items()
+        }))

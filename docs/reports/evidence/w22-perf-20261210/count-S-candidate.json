@@ -1,0 +1,89 @@
+{
+  "kind": "http",
+  "results": {
+    "project_full": {
+      "db_queries": {
+        "n": 1,
+        "p50": 149,
+        "p95": 149,
+        "max": 149
+      },
+      "wall_ms": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      }
+    },
+    "cockpit": {
+      "db_queries": {
+        "n": 1,
+        "p50": 172,
+        "p95": 172,
+        "max": 172
+      },
+      "wall_ms": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      }
+    },
+    "weekly_brief": {
+      "db_queries": {
+        "n": 1,
+        "p50": 176,
+        "p95": 176,
+        "max": 176
+      },
+      "wall_ms": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      }
+    },
+    "workspace_inspect": {
+      "db_queries": {
+        "n": 1,
+        "p50": 163,
+        "p95": 163,
+        "max": 163
+      },
+      "wall_ms": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      }
+    },
+    "workspace_all": {
+      "db_queries": {
+        "n": 1,
+        "p50": 298,
+        "p95": 298,
+        "max": 298
+      },
+      "wall_ms": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      }
+    },
+    "overview": {
+      "db_queries": {
+        "n": 1,
+        "p50": 93,
+        "p95": 93,
+        "max": 93
+      },
+      "wall_ms": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      }
+    }
+  }
+}

@@ -296,13 +296,11 @@ def test_real_chain_preserves_two_configurations_unknowns_and_audit_outbox(setup
         assert s.scalar(select(func.count()).select_from(PartIdentity)) == 1
 
 
-def test_t1_review_rejects_unconfirmed_or_changed_quantity(setup):
+def test_t1_bom_verifies_reviewed_quantity_and_allows_direct_human_save(setup):
     chain = source_definition(setup)
     request = command(
         setup, "engineering.bom.revise", bom_payload(chain["reference"]), chain["reads"]
     )
-    refused = post(setup, request)
-    assert refused.status_code == 409 and refused.json()["code"] == "CONFIRMATION_REQUIRED"
     reviewed = post(setup, request, True)
     assert reviewed.status_code == 200, reviewed.text
     assert reviewed.json()["review"]["after"]["lines"][0]["quantity"] is None
@@ -318,8 +316,48 @@ def test_t1_review_rejects_unconfirmed_or_changed_quantity(setup):
         category_id=setup.category,
     ) as s:
         assert s.scalar(select(func.count()).select_from(BomRevision)) == 0
-        assert s.scalar(select(Confirmation)).consumed is False
+        proof = s.scalars(
+            select(Confirmation).where(Confirmation.operation == request["operation"])
+        ).one()
+        assert not proof.consumed
+    saved = post(setup, request)
+    assert saved.status_code == 200, saved.text
+    with Session(setup.admin) as s:
+        receipt = s.get(Receipt, UUID(saved.json()["id"]))
+        assert receipt.actor_id == setup.human
+        assert s.get(BomRevision, receipt.subject_id).owner_id == receipt.actor_id
+        assert s.scalars(
+            select(Confirmation).where(
+                Confirmation.tenant_id == setup.tenant,
+                Confirmation.actor_id == setup.human,
+                Confirmation.operation == request["operation"],
+                Confirmation.consumed,
+            )
+        ).one()
 
+
+def test_t1_bom_direct_save_replays_once_and_refuses_changed_intent(setup):
+    chain = source_definition(setup)
+    request = command(
+        setup, "engineering.bom.revise", bom_payload(chain["reference"]), chain["reads"]
+    )
+    saved = post(setup, request)
+    assert saved.status_code == 200, saved.text
+    replay = post(setup, request)
+    assert replay.status_code == 200 and replay.json()["id"] == saved.json()["id"]
+    changed = deepcopy(request)
+    changed["payload"]["lines"][0]["quantity"] = "2"
+    refused = post(setup, changed)
+    assert refused.status_code == 409 and refused.json()["code"] == "DUPLICATE_INTENT_CONFLICT"
+    with tenant_session(
+        setup.engine,
+        setup.tenant,
+        actor_id=setup.human,
+        requester_id=setup.human,
+        category_id=setup.category,
+    ) as s:
+        assert s.scalar(select(func.count()).select_from(BomRevision)) == 1
+        assert s.scalars(select(BomLine)).one().quantity is None
 
 def test_append_reuses_exact_part_and_prior_receipt_survives_new_head_and_product_revision(setup):
     chain = configuration_chain(setup)

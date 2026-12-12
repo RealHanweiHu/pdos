@@ -48,6 +48,13 @@ test("Field original request survives inputs preview and execution with exact ke
  for(const path of [root+"/inputs",`v1/categories/${id(1)}/commands/preview`,`v1/categories/${id(1)}/commands`]){const h=harness(),body=command();assert.equal((await h.send(path,{method:"POST",body})).status,200);assert.deepEqual(JSON.parse(h.calls[0].init.body),body);}
  const h=harness(),body={...command(),product_id:null};assert.equal((await h.send(category+"/inputs",{method:"POST",body})).status,200);
 });
+test("a model-bound customer complaint keeps its kind without a configuration claim", async () => {
+  const h = harness(), body = command();
+  body.payload.feedback_kind = "complaint";
+  body.payload.reported.configuration_label = null;
+  assert.equal((await h.send(root + "/inputs", { method: "POST", body })).status, 200);
+  assert.deepEqual(JSON.parse(h.calls[0].init.body), body);
+});
 test("Field namespace rejects fabricated owners scope and mismatched source reads",async()=>{
  for(const body of [{...command(),actor_id:id(9)},{...command(),product_id:id(9)},{...command(),operation:"quality.issue.create"},{...command(),payload:{...command().payload,owner_id:id(9)}},{...command(),source_read_set:[]},{...command(),payload:{...command().payload,sources:[{...source,revision:3}]}}]){const h=harness();assert.equal((await h.send(root+"/inputs",{method:"POST",body})).status,422);assert.equal(h.calls.length,0);}
 });

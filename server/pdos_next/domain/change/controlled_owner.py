@@ -4,6 +4,7 @@ import hashlib
 import json
 from copy import deepcopy
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from uuid import UUID, uuid4
 from weakref import WeakKeyDictionary
 
@@ -21,7 +22,7 @@ from pdos_next.domain.builds.professional_authority import service as profession
 from pdos_next.domain.change import controlled_store as models
 from pdos_next.domain.change import field_selection as field
 from pdos_next.domain.change import order_store as outputs
-from pdos_next.domain.change.control.rules import digest
+from pdos_next.domain.change.control.rules import active_units, digest, valid_approval_actors
 from pdos_next.domain.change.controlled_schemas import FieldIntentTarget, FieldSelectionMaterial
 from pdos_next.domain.change.disciplines import require_signing_roles
 from pdos_next.domain.change.execution import service as old
@@ -299,7 +300,31 @@ def policy_callback(s, ctx, pid, *, scope, purpose, request, previous=None):
     caller, until = _caller(s, ctx, pid, write=False)
     _, project = _project(s, ctx, scope)
     pointer, row = policy_pointer(s, ctx, pid, scope, purpose)
-    require(row is not None, "CHANGE_POLICY_OWNER_REQUIRED", 503)
+    if row is None:
+        from pdos_next.domain.categories.policy_defaults import for_project
+
+        default = for_project(s, ctx, pid, scope.project_id, purpose, "change")
+        require(default is not None, "CHANGE_POLICY_OWNER_REQUIRED", 503)
+        roles = ["engineering", "manufacturing"]
+        if default.settings.change_quality_signature:
+            roles.append("quality")
+        result = outputs.ControlledPolicy(
+            scope=scope.model_dump(mode="json"),
+            purpose=purpose,
+            owner_id=default.receipt.actor_id,
+            visibility="category",
+            nature="real",
+            source=default.source,
+            required_disciplines=roles,
+            valid_from=default.receipt.created_at,
+            valid_until=datetime.max.replace(tzinfo=UTC),
+            epoch=default.revision,
+            required_source_read_set=default.reads,
+            source_basis=default.watermark,
+            owner_proof=default.watermark,
+        )
+        require(previous is None or previous == result, "SOURCE_STALE")
+        return result
     require(row.visibility != "private" or row.owner_id == ctx.requester_id, "FORBIDDEN_SCOPE", 403)
     source = SourceRef.model_validate(row.source)
     material, _ = original(s, ctx, pid, source, models.PolicyMaterial)
@@ -878,7 +903,7 @@ class ApprovedActionIntentOwner:
         order = next((o for o in request.orders if o.id == order_id), None)
         require(order is not None, "APPROVED_ACTION_INTENT_REQUIRED", 503)
         item = next((i for i in order.plan.items if i.id == item_id), None)
-        require(item is not None, "ACTION_INTENT_SCOPE_MISMATCH")
+        require(item is not None and active_units(order, item), "ACTION_INTENT_SCOPE_MISMATCH")
         # This calls the actual immutable order/dual T2 approval owner, not a status flag.
         approval_until = approved_order(s, ctx, pid, request, order)
         _, purpose = old._seed(s, ctx, pid, (*request.roots, *request.references))
@@ -961,7 +986,9 @@ def approved_order(s, ctx, pid, request, order):
     from pdos_next.domain.change.execution.models import ChangeRequestVersion
 
     require(
-        {a.discipline for a in order.approvals} == set(order.required_disciplines)
+        request.status not in {"withdrawn", "voided"}
+        and valid_approval_actors(order.approvals, request.requester_id)
+        and {a.discipline for a in order.approvals} == set(order.required_disciplines)
         and {"engineering", "manufacturing"} <= set(order.required_disciplines),
         "DUAL_APPROVAL_REQUIRED",
     )
@@ -993,7 +1020,6 @@ def approved_order(s, ctx, pid, request, order):
             atom.approval_snapshot == decision.model_dump(mode="json")
             and atom.shared_proof_id == decision.decision_id
             and atom.actor_id == decision.actor_id
-            and atom.actor_id != request.requester_id
             and decision.content_digest == order.content_digest,
             "INTEGRITY_MISMATCH",
         )

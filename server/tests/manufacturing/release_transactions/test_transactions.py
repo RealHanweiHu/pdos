@@ -215,3 +215,166 @@ def test_fixed_package_revision_recovery_unknown_decision_and_rollback(native_ca
     assert response.status_code == 200 and response.json() == second_receipt, response.text
     assert snapshot(work) == before
     assert UUID(second["id"]) != UUID(first["id"])
+
+
+@pytest.mark.parametrize("launch_work", [{"window_minutes": 45, "fact_minutes": 60}], indirect=True)
+def test_blocked_stage_needs_per_item_named_acceptance(native_case):
+    """A real disposed failure cannot satisfy a rule requiring a planned test."""
+    import json
+
+    from projects.test_gate_evidence_risk_pg import _command
+    from projects.test_project_first_plan import accepted
+    from projects.test_project_governance import get
+
+    from manufacturing.preparation import publication_pg_helpers as pub
+    from manufacturing.release_policy_transactions.test_decisions import authorize, source
+    from pdos_next.domain.manufacturing.release.policy_owner import ActualReleasePolicyOwner
+
+    work, setup = native_case, native_case.setup
+    project = str(work.project_id)
+    run = work.upstream.failure_run
+    with pub.session(work) as s:
+        ec = s.get(EngineeringConfiguration, work.basis.engineering_configuration.id)
+        config = {
+            "definition": {"id": str(ec.definition_id), "revision": ec.definition_revision},
+            "engineering_configuration": {"id": str(ec.id), "revision": ec.revision},
+            "manufacturing_configuration": work.process_ref,
+        }
+    scope = {
+        "quantity": None,
+        "unit": None,
+        "lots": [],
+        "site": work.site,
+        "lines": [],
+        "regions": ["CN"],
+    }
+    verification = {"kind": "test_run", "id": str(run.id), "revision": run.revision}
+    authorize(work, setup.human, "engineering", ["release.policy.import"])
+    policy = {
+        "schema_version": "pdos-release-policy-v1",
+        "scope": {
+            "tenant_id": str(setup.tenant),
+            "product_id": str(setup.product),
+            "project_id": project,
+        },
+        "category_id": str(setup.category),
+        "subject_config": config,
+        "release_scope": scope,
+        "purpose": work.purpose,
+        "policy_version": "d960-test-plan",
+        "publisher_id": str(setup.human),
+        "owner_id": str(setup.human),
+        "visibility": "category",
+        "nature": "synthetic",
+        "status": "active",
+        "valid_from": None,
+        "valid_until": None,
+        "rules": [
+            {
+                "id": "engineering.plan",
+                "version": "1",
+                "discipline": "engineering",
+                "scope": scope,
+                "applicable_if": {"op": "always"},
+                "predicate": {"op": "test_run_status", "status": "planned"},
+                "required_evidence": [verification],
+                "freshness": "current",
+                "severity": "required",
+                "responsible_role": "engineering",
+                "waivable": False,
+                "allowed_purpose": [work.purpose],
+            }
+        ],
+    }
+    line = json.dumps(policy, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    artifact = pub.register_text(setup, "D960 stage test policy", line)
+    with pub.session(work) as s:
+        ActualReleasePolicyOwner(setup.engine).import_policy(
+            s,
+            setup.ctx,
+            setup.product,
+            {
+                "project_id": project,
+                "source": source(artifact, line),
+                "expected_previous": None,
+                "reason": "Synthetic stage risk rule",
+            },
+            command_id=uuid4(),
+            request_key=str(uuid4()),
+        )
+    assemble, inputs = prepare(
+        work,
+        "release.package.assemble",
+        {
+            "project_id": project,
+            "subject_config": config,
+            "release_scope": scope,
+            "purpose": work.purpose,
+            "verifications": [{"id": str(run.id), "revision": run.revision}],
+            "sources": [work.create.statistics.source.model_dump(mode="json")],
+            "visibility": "category",
+            "reason": "Fixed stage risk basis",
+        },
+    )
+    assert inputs["assessments"]["engineering"]["state"] == "BLOCKED"
+    response = post(setup, assemble)
+    assert response.status_code == 200, response.text
+    package = {"id": response.json()["subject_id"], "revision": 1}
+    gov = get(setup, project)
+    accepted(setup, _command(setup, project, gov, "work.stage.adopt", template="small-change@1"))
+    for stage in ("planning", "design"):
+        gov = get(setup, project)
+        assert gov["current_stage"]["key"] == stage
+        submit = _command(
+            setup,
+            project,
+            gov,
+            "work.stage.review.submit",
+            stage_id=gov["current_stage"]["id"],
+            release_package=package,
+        )
+        submit["source_read_set"] = list(
+            {
+                r["artifact_id"]: r
+                for r in [*submit["source_read_set"], *assemble["source_read_set"]]
+            }.values()
+        )
+        rev, _ = accepted(setup, submit)
+        gov = get(setup, project)
+        conditions = [
+            {"check_key": c["check_key"], "owner_id": c["owner_id"], "due_date": c["due_date"]}
+            for c in gov["decision"]["conditions"]
+        ]
+        decide = _command(
+            setup,
+            project,
+            gov,
+            "work.stage.decide",
+            review={"id": rev["subject_id"], "revision": rev["subject_revision"]},
+            outcome="approved",
+            conditions=conditions,
+        )
+        if stage == "design":
+            assert (
+                next(c for c in gov["gate"]["checks"] if c["key"] == "engineering")["state"]
+                == "BLOCKED"
+            )
+            denied = post(setup, decide, True)
+            assert denied.status_code == 409, denied.text
+            next(c for c in conditions if c["check_key"] == "engineering")["risk_reason"] = (
+                "复核测试状态偏差，保留条件到下阶段复测"
+            )
+            if any(c.get("cosign_required") for c in gov["decision"]["conditions"]):
+                from projects.test_stage_condition_gate_p0_pg import cosign_required_risks
+
+                assert post(setup, decide, True).status_code == 409
+                gov = cosign_required_risks(setup, setup.product, project, gov)
+                decide["payload"]["expected_governance_revision"] = gov["revision"]
+        receipt, _ = accepted(setup, decide)
+    gov = get(setup, project)
+    assert gov["current_stage"]["key"] == "dvt"
+    risk = next(c for c in gov["history"][-1]["conditions"] if c["check_key"] == "engineering")[
+        "risk_acceptance"
+    ]
+    assert risk["actor_id"] == str(setup.human) and risk["receipt_id"] == receipt["id"]
+    assert risk["reason"] == "复核测试状态偏差，保留条件到下阶段复测"

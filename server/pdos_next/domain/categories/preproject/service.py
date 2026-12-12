@@ -5,6 +5,7 @@ from uuid import UUID, uuid4
 
 from sqlalchemy import func, select, text
 
+from pdos_next.core.accounts.management import named_administrator
 from pdos_next.core.models import Artifact, Outbox, Principal
 from pdos_next.core.service import digest, source_for
 
@@ -502,7 +503,8 @@ def validate(s, ctx, command, scope, payload):
     elif isinstance(payload, G0Decide):
         sub = _submission(s, ctx, row, payload)
 
-        if ctx.requester_id != sub.reviewer_id or (
+        deputy = ctx.requester_id != sub.reviewer_id
+        if (deputy and (ctx.requester_id == row.owner_id or not named_administrator(s, ctx))) or (
             ctx.requester_id == row.owner_id
             and not self_review_allowed(s, ctx.tenant_id, ctx.category_id, row.owner_id, lock=True)
         ):
@@ -510,6 +512,8 @@ def validate(s, ctx, command, scope, payload):
                 "NAMED_DECISION_REQUIRED", "reviewer_only", "只有本次具名评审人可作立项决定。", 403
             )
         member(s, ctx, ctx.requester_id, reviewer=True)
+        if deputy and not payload.rationale.strip():
+            fail("VALIDATION_FAILED", "reason_required", "代办立项决定须写明理由。")
         if payload.outcome == "approved":
             from .derivation import validate_baseline
 
@@ -654,6 +658,8 @@ def preview_view(s, ctx, command, scope, payload):
             {row.owner_id, sub.reviewer_id, owner, *(d.owner_id for d in payload.dispositions)},
             key=str,
         )
+        if ctx.requester_id != sub.reviewer_id:
+            result.update(on_behalf_of=str(sub.reviewer_id), reason=payload.rationale)
         result.update(
             project_team=[
                 {"id": str(person), "name": getattr(s.get(Principal, person), "name", "")}
@@ -1011,6 +1017,11 @@ def apply_validated(s, ctx, command, scope, payload, validated):
                 project_owner_id=owner if approved else None,
                 project_owner_audience_added=added if approved else False,
                 signer_grant_snapshot={
+                    **(
+                        {"on_behalf_of": str(sub.reviewer_id)}
+                        if ctx.actor_id != sub.reviewer_id
+                        else {}
+                    ),
                     "id": str(grant.id),
                     "access_epoch": grant.access_epoch,
                     "product_manager": grant.product_manager,
@@ -1065,6 +1076,11 @@ def apply_validated(s, ctx, command, scope, payload, validated):
             row.status = payload.outcome
             row.action_result = {
                 "decision_id": str(decision.id),
+                **(
+                    {"on_behalf_of": str(sub.reviewer_id), "reason": payload.rationale}
+                    if ctx.requester_id != sub.reviewer_id
+                    else {}
+                ),
                 "product_id": str(decision.created_product_id) if approved else None,
                 "variant_id": str(decision.created_variant_id)
                 if approved and decision.created_variant_id

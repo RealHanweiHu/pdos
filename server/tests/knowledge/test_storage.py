@@ -3,6 +3,9 @@
 import re
 
 import pytest
+from sqlalchemy import CheckConstraint, UniqueConstraint, text
+from sqlalchemy.engine import Engine
+
 from pdos_next.core import models as registered_models  # noqa: F401 -- parent registry
 from pdos_next.domain.knowledge import storage_schema as storage
 from pdos_next.domain.knowledge.models import (
@@ -14,8 +17,7 @@ from pdos_next.domain.knowledge.models import (
     DesignRuleVersion,
     KnowledgeCandidateVersion,
 )
-from sqlalchemy import CheckConstraint, UniqueConstraint, text
-from sqlalchemy.engine import Engine
+from pdos_next.originals.lifecycle.catalog import COVERED_VIEWS
 
 
 @pytest.fixture(autouse=True)
@@ -74,7 +76,8 @@ def test_category_candidate_does_not_require_a_fabricated_product_or_project():
 
 def test_publication_and_assessment_require_actual_scope_and_named_t2():
     rule = DesignRuleVersion.__table__
-    assert "product_id IS NOT NULL AND project_id IS NOT NULL" in checks(rule)
+    assert "product_id IS NOT NULL" in checks(rule)
+    assert "project_id IS NOT NULL" not in checks(rule)
     assert "operation='knowledge.rule.publish' AND confirmation_id IS NOT NULL" in checks(rule)
     assert "writer_id=actor_id AND actor_id=requester_id" in checks(rule)
     assert "nature IN ('real','synthetic')" in checks(rule)
@@ -84,9 +87,9 @@ def test_publication_and_assessment_require_actual_scope_and_named_t2():
         assert "visibility IN ('private','category')" in checks(table)
         assert "audience" not in checks(table)
     for name in (ASSESSMENT, RULE_CURRENT):
-        assert "product_id IS NOT NULL AND project_id IS NOT NULL" in checks(
-            registered_models.Base.metadata.tables[name]
-        )
+        constraints = checks(registered_models.Base.metadata.tables[name])
+        assert "product_id IS NOT NULL" in constraints
+        assert "project_id IS NOT NULL" not in constraints
 
 
 def test_assessment_has_no_independent_operation_or_confirmation_and_is_reciprocal():
@@ -204,8 +207,8 @@ def test_target_is_fixed_real_configuration_with_ordinary_audience_and_single_pr
 def test_authority_is_real_current_named_knowledge_duty_and_qualification_not_booleans():
     atom = storage.PROFESSIONAL_ATOM
     assert "authority->'roles' IS DISTINCT FROM '[\"knowledge\"]'::jsonb" in atom
-    assert "FROM public.professional_authority_facts" in atom
-    assert "FROM public.professional_authority_current" in atom
+    assert "FROM public.professional_scope_facts" in atom
+    assert "FROM public.professional_scope_current" in atom
     assert "f.subject_id=v.actor_id" in atom
     assert (
         "pointer.fact_revision" not in atom
@@ -272,17 +275,18 @@ def test_sql_references_columns_present_on_actual_models():
             storage.PROFESSIONAL_ATOM,
             {
                 "v": RULE,
-                "fact": "professional_authority_facts",
-                "pointer": "professional_authority_current",
+                "fact": "professional_scope_facts",
+                "pointer": "professional_scope_current",
             },
         ),
         (storage.ASSESSMENT_ATOM, {"assessment": ASSESSMENT, "publication": RULE}),
     ):
         for alias, table in aliases.items():
-            assert set(re.findall(rf"\b{alias}\.([a-z_]+)\b", body)) <= {
-                *registered_models.Base.metadata.tables[table].c.keys(),
-                "xmin",
-            }
+            columns = (
+                set(COVERED_VIEWS[table]) if table in COVERED_VIEWS
+                else {*registered_models.Base.metadata.tables[table].c.keys(), "xmin"}
+            )
+            assert set(re.findall(rf"\b{alias}\.([a-z_]+)\b", body)) <= columns
 
 
 def test_complete_sql_is_declarative_and_downgrade_refuses_any_retained_history():

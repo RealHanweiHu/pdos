@@ -1,0 +1,8 @@
+measure                                    base p50    new p50   change
+boards.db_queries                               112         78     -30%  faster
+decisions.db_queries                             85         51     -40%  faster
+export.db_queries                               104         70     -33%  faster
+reminder.db_queries                              95         61     -36%  faster
+workspace_all.db_queries                        188        154     -18%
+
+No measure slower than the tolerance.

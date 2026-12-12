@@ -60,11 +60,13 @@ export function targetHref(item: NotificationItem) {
     const openItem = item.target?.subject_type === "open_item" ? item.target.subject_id : undefined;
     return openItem ? `${base}&openItem=${openItem}` : base;
   }
+  if (item.reason === "change.self_approved") {
+    return projectWorkspaceHref(item.project.category_id, product, item.project.id, "issues", "changes");
+  }
   if (item.reason === "issue.reported") {
     return projectWorkspaceHref(item.project.category_id, product, item.project.id, "issues", "project-issues");
   }
-  // D820: a condition carried from a stage decision is checked on the stage page.
-  if (item.reason === "stage.condition.assigned") return projectWorkspaceHref(item.project.category_id, product, item.project.id, "gates");
+  if (item.target?.view === "gates" || item.reason === "stage.condition.assigned") return projectWorkspaceHref(item.project.category_id, product, item.project.id, "gates");
   const view = item.subject_kind === "member_handover" ? "team" : item.target?.view === "tasks" || item.subject_kind === "work_task" ? "tasks" : "now";
   const href = projectWorkspaceHref(item.project.category_id, product, item.project.id, view);
   if (item.subject_kind === "work_task") return `${href}&task=${item.subject_id}`;
@@ -115,6 +117,7 @@ function openLabelOf(item: NotificationItem) {
   if (item.reason === "proposal.approved") return "打开产品定义";
   if (item.reason === "g0.open_item.assigned") return "处理遗留事项";
   if (item.reason === "issue.reported") return "查看问题";
+  if (item.reason === "definition.self_reviewed") return "查看规格自审";
   if (item.reason === "stage.condition.assigned") return "查看阶段门禁";
   if (item.subject_kind === "member_handover") return "查看交接";
   if (item.subject_kind === "work_task" || item.target?.subject_type === "work_task") return "打开任务";

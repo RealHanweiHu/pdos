@@ -209,9 +209,8 @@ def test_t1_records_unknowns_and_real_reference_samples_without_quality_authorit
     setup, verification_work
 ):
     work = verification_work
+    # P241: a person submits in one step; a preview on its own must still write nothing.
     request = command(setup, work)
-    refused = post(setup, request)
-    assert refused.json()["code"] == "CONFIRMATION_REQUIRED", refused.text
     reviewed = post(setup, request, True)
     assert reviewed.status_code == 200, reviewed.text
     assert count(setup, VerificationPreparation) == count(setup, VerificationCurrent) == 0

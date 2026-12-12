@@ -7,6 +7,7 @@ import { workRecord, workRoot, workUuid, type ProjectWorkApi, type WorkRef, type
 const destinations = {
   plan: ["projects", "plan", ""], build: ["projects", "builds", "prepare"], start: ["projects", "builds", "start"], execution: ["projects", "builds", "execution"], supply: ["projects", "builds", "supply"], cost: ["projects", "builds", "cost"],
   verification: ["projects", "verification", "prepare"], professional: ["projects", "verification", "request"], handoff: ["projects", "verification", "handoff"], launch: ["projects", "verification", "launch"], results: ["projects", "verification", "results"], quality: ["projects", "issues", ""],
+  packages: ["projects", "reviews", "packages"],
   definition: ["products", "definition", ""], variants: ["products", "variants", ""], originals: ["projects", "files", ""], sources: ["knowledge", "sources", ""],
 } as const;
 export type ActivityView = keyof typeof destinations;

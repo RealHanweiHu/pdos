@@ -19,7 +19,7 @@ from pdos_next.schemas.verification.contracts import (
     Text,
 )
 
-IssueState = Literal["open", "triaged", "actioning", "awaiting_verification", "closed"]
+IssueState = Literal["open", "triaged", "actioning", "awaiting_verification", "closed", "merged"]
 Risk = Literal["low", "medium", "high", "critical"]
 
 
@@ -94,7 +94,8 @@ class EffectivenessRequirement(DTO):
     method: Text
     acceptance: Text
     observation_until: datetime
-    required_failure_ids: tuple[Key, ...] = Field(min_length=1)
+    # A field-origin issue has a fixed complaint and no lab failures.
+    required_failure_ids: tuple[Key, ...]
 
     @field_validator("observation_until")
     @classmethod
@@ -131,6 +132,11 @@ class Capa(DTO):
         return self
 
 
+class FeedbackOrigin(Ref):
+    version_id: UUID
+    sources: tuple[SourceRef, ...] = Field(min_length=1)
+
+
 class Issue(DTO):
     id: UUID
     revision: Revision
@@ -139,7 +145,8 @@ class Issue(DTO):
     title: Text
     status: IssueState = "open"
     risk: Risk | None = None
-    failures: tuple[FailureRef, ...] = Field(min_length=1)
+    failures: tuple[FailureRef, ...]
+    field_feedback: FeedbackOrigin | None = Field(default=None, exclude_if=lambda v: v is None)
     aliases: tuple[UUID, ...] = ()
     merged_into: UUID | None = None
     containment: tuple[Containment, ...] = ()
@@ -152,6 +159,8 @@ class Issue(DTO):
 
     @model_validator(mode="after")
     def fixed_identities(self):
+        if not self.failures and self.field_feedback is None:
+            raise ValueError("问题须有固定的测试失败或现场反馈")
         if len({f.identity for f in self.failures}) != len(self.failures):
             raise ValueError("稳定失败身份不可重复")
         if len(set(self.aliases)) != len(self.aliases) or self.id in self.aliases:

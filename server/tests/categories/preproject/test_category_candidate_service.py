@@ -10,8 +10,8 @@ from uuid import uuid4
 
 import pytest
 
-from pdos_next.agent.session.models import PublicWebSnapshot
 from pdos_next.agent.research.types import Snapshot
+from pdos_next.agent.session.models import PublicWebSnapshot
 from pdos_next.core.clock import now
 from pdos_next.core.models import Audit, Category, Grant, Outbox, Receipt, RequestKey
 from pdos_next.core.service import Context, digest
@@ -204,7 +204,9 @@ def test_create_retains_ai_authorship_and_registers_each_snapshot_once(candidate
         assert row.prepared_candidate_id is None and row.receipt_id == snapshot.receipt_id
     voice = next(row for row in materials if isinstance(row, KnowledgeEntry))
     assert voice.content["sample_size"] == 1  # Repeated refs cannot inflate the sample.
-    receipt = next(row for row in session.added if isinstance(row, Receipt))
+    receipt = next(
+        row for row in session.added if isinstance(row, Receipt) and row.id == snapshot.receipt_id
+    )
     assert (
         receipt.actor_id == f.ctx.actor_id
         and receipt.agent_run_id is None

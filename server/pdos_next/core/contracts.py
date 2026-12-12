@@ -204,7 +204,12 @@ from pdos_next.domain.builds.configurations.schemas import (  # noqa: E402
     EngineeringConfigurationCreatePayload,
     NpiProcessRevisePayload,
 )
-from pdos_next.domain.builds.schemas import BuildCreatePayload, BuildReadinessPayload  # noqa: E402
+from pdos_next.domain.builds.schemas import (  # noqa: E402
+    BuildCreatePayload,
+    BuildEndPayload,
+    BuildReadinessPayload,
+    DeviationAcceptPayload,
+)
 
 PAYLOADS.update(
     {
@@ -212,6 +217,8 @@ PAYLOADS.update(
         "engineering.configuration.create": EngineeringConfigurationCreatePayload,
         "npi.process.revise": NpiProcessRevisePayload,
         "build.create": BuildCreatePayload,
+        "build.end": BuildEndPayload,
+        "build.deviation.accept": DeviationAcceptPayload,
         "build.readiness.compute": BuildReadinessPayload,
     }
 )
@@ -328,10 +335,12 @@ from pdos_next.domain.verification.launch.schemas import (  # noqa: E402
 from pdos_next.domain.verification.launch.schemas import (  # noqa: E402
     StartPayload as TestStartPayload,
 )
+from pdos_next.domain.verification.launch.schemas import VoidPayload  # noqa: E402
 
 PAYLOADS.update(
     {
         "test.run.plan": TestPlanPayload,
+        "test.run.void": VoidPayload,
         "test.run.start": TestStartPayload,
     }
 )
@@ -367,6 +376,7 @@ from pdos_next.domain.quality.execution.schemas import (  # noqa: E402
     ContainmentPayload,
     IssueCreatePayload,
     IssueMergePayload,
+    IssueRecheckPayload,
     IssueTriagePayload,
 )
 
@@ -374,6 +384,7 @@ PAYLOADS.update(
     {
         "quality.issue.create": IssueCreatePayload,
         "quality.issue.merge": IssueMergePayload,
+        "quality.issue.recheck": IssueRecheckPayload,
         "quality.issue.triage": IssueTriagePayload,
         "quality.issue.containment.record": ContainmentPayload,
         "quality.capa.draft": CapaDraftPayload,
@@ -419,6 +430,7 @@ PAYLOADS.update(
 # Canonical Change operations; selection is an explicit auxiliary proposal.
 # The host-only policy publisher is deliberately absent from PAYLOADS.
 from pdos_next.domain.change.command_schemas import (  # noqa: E402
+    LIFECYCLE_PAYLOADS,
     ImplementationPayload,
     OrderApprovePayload,
     OrderPreparePayload,
@@ -432,6 +444,7 @@ from pdos_next.domain.change.controlled_schemas import SelectionPayload  # noqa:
 
 PAYLOADS.update(
     {
+        **LIFECYCLE_PAYLOADS,
         "change.order.prepare": OrderPreparePayload,
         "change.order.approve": OrderApprovePayload,
         "change.implementation.record": ImplementationPayload,
@@ -590,18 +603,29 @@ PAYLOADS[task_changes.DECIDE] = task_changes.DecidePayload
 PAYLOADS.update(INTERFACE_PAYLOADS)
 PAYLOADS.update(FIXTURE_ACCEPTANCE_PAYLOADS)
 PAYLOADS.update(SOURCE_WITHDRAW_PAYLOADS)
+from pdos_next.domain.manufacturing.release.lifecycle_schemas import (  # noqa: E402
+    PAYLOADS as RELEASE_LIFECYCLE,
+)
+from pdos_next.domain.quality.issues.disposition_schemas import (  # noqa: E402
+    PAYLOADS as CAPA_DISPOSITIONS,
+)
+
 PAYLOADS.update(CAPA_EFFECTIVENESS_PAYLOADS)
+PAYLOADS.update(CAPA_DISPOSITIONS)
+PAYLOADS.update(RELEASE_LIFECYCLE)
 from pdos_next.domain.manufacturing.alternate_approvals.schemas import (  # noqa: E402
     PAYLOADS as ALTERNATE_APPROVAL_PAYLOADS,
 )
 
 # D47 (P96 第 5–7 项): alternate approval for one Build's kit, T2 named engineering decision.
 PAYLOADS.update(ALTERNATE_APPROVAL_PAYLOADS)
+# D47 (P97 第 5–8 项): customer acceptance from a signed sample sheet, T2 named record.
+from pdos_next.domain.delivery.certificates.schemas import CertificatePayload  # noqa: E402
 from pdos_next.domain.delivery.customer_acceptance.schemas import (  # noqa: E402
     PAYLOADS as CUSTOMER_ACCEPTANCE_PAYLOADS,
 )
 
-# D47 (P97 第 5–8 项): customer acceptance from a signed sample sheet, T2 named record.
+PAYLOADS["certificate.record"] = CertificatePayload
 PAYLOADS.update(CUSTOMER_ACCEPTANCE_PAYLOADS)
 from pdos_next.domain.manufacturing.tool_trials.schemas import (  # noqa: E402
     PAYLOADS as TOOL_TRIAL_PAYLOADS,
@@ -621,3 +645,19 @@ from pdos_next.domain.knowledge.scope_notes.schemas import (  # noqa: E402
 # M2b (P87; P121 第 3、4、6 项): scope notes. save/retire are T1; observation.record is the
 # T0 lane for an unverified observation or an evidence link, which needs a qualification.
 PAYLOADS.update(SCOPE_NOTE_PAYLOADS)
+
+from pdos_next.domain.categories.policy_schemas import PolicyChange  # noqa: E402
+
+PAYLOADS["category.policy_defaults.update"] = PolicyChange
+from pdos_next.domain.builds.professional_authority.schemas import (  # noqa: E402
+    RecordGrant,
+    RevokeGrant,
+)
+from pdos_next.domain.projects.lifecycle_schemas import (  # noqa: E402
+    PAYLOADS as PROJECT_LIFECYCLE_PAYLOADS,
+)
+
+PAYLOADS.update(PROJECT_LIFECYCLE_PAYLOADS)
+PAYLOADS.update(
+    {"professional.grant.record": RecordGrant, "professional.grant.revoke": RevokeGrant}
+)

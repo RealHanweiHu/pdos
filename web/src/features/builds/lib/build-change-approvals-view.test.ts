@@ -124,6 +124,21 @@ test("only the latest review Order and an outstanding required professional deci
   assert.equal(original.payload.approval_token, undefined);
 });
 
+test("a protected discipline explicitly reconfirms the scope or records a reasoned waiver", () => {
+  for (const role of ["customer", "regulatory"] as const) {
+    const current = scope();
+    current.orders[0].required_disciplines.push(role);
+    assert.throws(() => command(current, role));
+    for (const decision of ["reconfirmed", "no_recertification_needed"] as const) {
+      const proposal = { ...draft(role), review_decision: decision };
+      const fixed = makeApprovalCommand(product, current, orderId, proposal, id(14), id(15), now);
+      assert.equal(fixed.payload.review_decision, decision);
+      assert.throws(() => makeApprovalCommand(product, current, orderId, { ...proposal, text: " " }, id(14), id(15), now));
+      assert.throws(() => approvalInputs({ allowed: true, command: { ...fixed, payload: { ...fixed.payload, review_decision: undefined } } }, fixed));
+    }
+  }
+});
+
 test("either profession may approve first but the Change stays in review until all required disciplines are complete", () => {
   for (const first of ["engineering", "manufacturing"] as const) {
     const initial = scope(), firstPreview = preview(initial, first);
@@ -270,4 +285,19 @@ test("变更令批准摘要：影响件数、处置、生效点和待批准专�
   assert.deepEqual(summary.dispositions, { covered: 1, unchanged: 0, unknown: 1 });
   assert.deepEqual(summary.unknownObjects, ["库存外壳是否返工未定"]);
   assert.deepEqual(summary.waiting, ["manufacturing"]);
+});
+
+test("self-approval preview binds the requester's reason and marker", () => {
+  const current = scope();
+  current.context.change.request.requester_id = principal;
+  const reason = "本项目只有我具备工程批准资格";
+  const original = makeApprovalCommand(product, current, orderId, { ...draft(), reason: "  " + reason + "  " }, id(14), id(15), now);
+  const value = preview(current);
+  Object.assign(value.command.payload, { reason });
+  const decision = value.review.after.orders.at(-1)!.approvals.at(-1)!;
+  assert.equal(validates(value, original, current), false);
+  Object.assign(decision, { self_approved: true, reason });
+  assert.equal(validates(value, original, current), true);
+  Object.assign(decision, { reason: "替换的自批理由" });
+  assert.equal(validates(value, original, current), false);
 });

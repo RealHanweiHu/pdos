@@ -62,6 +62,8 @@ class DepthClient(SyntheticClient):
             ]})
         if len(values) == (3 if mode == "quick" else 2):
             return call("workspace.search", {"kind": "enterprise", "query": "密封 漏气"})
+        if mode == "quick" and len(values) == 4:
+            return call("workspace.search", {"kind": "enterprise", "query": "漏气 复验"})
         ids = list(dict.fromkeys(row["citation_id"] for row in values[1]["rows"]))
         return ModelTurn(structured={
             "status": "completed", "summary": "已核对本轮允许范围内的密封措施。",
@@ -109,14 +111,14 @@ def test_public_fast_then_deep_same_session_uses_actual_claim_limits_and_idempot
             assert fast["versions"]["assistant_depth"]["mode"] == "quick"
             assert len(fast["result"]["result"]["assistant"]["citation_ids"]) == 3
             claims = completed_claims(setup, quick_id)
-            assert claims.count(("workspace.search", "completed")) == 1
+            assert claims.count(("workspace.search", "completed")) == 2
             assert claims.count(("workspace.search", "failed")) == 1
             assert claims.count(("assistant.extract", "completed")) == 1
             assert claims.count(("assistant.extract", "failed")) == 1
             coverage = fast["result"]["result"]["assistant"]["coverage"]["search"]
             assert coverage["incomplete_queries"] == 1
             assert fast["process"]["steps"]
-            assert len(source_calls[quick_id, "assistant.search"]) == 1
+            assert len(source_calls[quick_id, "assistant.search"]) == 2
             # Each extraction Activity resumes the same sealed read claim.
             assert len(set(source_calls[quick_id, "assistant.extract"])) == 1
 

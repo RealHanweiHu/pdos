@@ -7,12 +7,14 @@ credentials become credentials for the new draft.
 
 from copy import deepcopy
 from dataclasses import dataclass
+from uuid import UUID
 
 from sqlalchemy import select
 
 from pdos_next.core.service import require_access
 from pdos_next.domain.categories.preproject.access import fail, human
 from pdos_next.domain.categories.preproject.baseline import validate_sources
+from pdos_next.domain.change.definition_revision import draft_request
 
 from .models import DefinitionRevision, DefinitionSource, DefinitionSpecCurrent, DefinitionSpecRow
 
@@ -54,6 +56,7 @@ class InheritedDefinition:
     parent: DefinitionRevision
     specs: tuple[DefinitionSpecRow, ...]
     sources: tuple[DefinitionSource, ...]
+    change_request_id: UUID | None = None
 
 
 def semantic(payload):
@@ -64,6 +67,7 @@ def semantic(payload):
             "parent_definition_id",
             "expected_parent_revision",
             "change_reason",
+            "change_request_id",
         },
     )
 
@@ -112,6 +116,9 @@ def validate(s, ctx, command, product, payload):
     if newer:
         fail("VERSION_CONFLICT", "definition_not_current", "已有后续定义版本，请读取当前版本。")
 
+    change_id = None
+    if command.operation == "product.definition.draft" or parent.status != "published":
+        change_id = draft_request(s, parent, payload.change_request_id)
     # This traverses typed references, nested knowledge, fixed parents and actual
     # source visibility/status. Reading the definition header alone is insufficient.
     validate_sources(s, ctx, definition_view(s, ctx, parent))
@@ -146,7 +153,7 @@ def validate(s, ctx, command, product, payload):
             .order_by(DefinitionSource.id)
         )
     )
-    return InheritedDefinition(parent, specs, sources)
+    return InheritedDefinition(parent, specs, sources, change_id)
 
 
 def apply_draft(s, ctx, command, product, payload):
@@ -155,7 +162,11 @@ def apply_draft(s, ctx, command, product, payload):
     inherited = validate(s, ctx, command, product, payload)
     parent = inherited.parent
     fields = {name: deepcopy(getattr(parent, name)) for name in _HEADER_CONTENT}
-    fields.update(parent_definition_id=parent.id, change_reason=payload.change_reason)
+    fields.update(
+        change_request_id=inherited.change_request_id,
+        parent_definition_id=parent.id,
+        change_reason=payload.change_reason,
+    )
     subject = create_revision(
         s,
         ctx,

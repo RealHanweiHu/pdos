@@ -15,6 +15,7 @@ from pdos_next.domain.builds.configurations.service import (
     get_engineering,
     get_process,
 )
+from pdos_next.domain.projects.team import daily_work
 from pdos_next.errors import DomainError
 
 from .comparison import compare_configurations
@@ -57,7 +58,7 @@ def _row(s, ctx, product_id, model, identity, *, write=False):
         ),
         scope_id=product_id,
     )
-    if not row or (write and row.owner_id != ctx.requester_id):
+    if not row:
         raise DomainError("FORBIDDEN_SCOPE", "本轮观察或样件不在当前可用范围。", 403)
     return row
 
@@ -65,8 +66,10 @@ def _row(s, ctx, product_id, model, identity, *, write=False):
 def _build_context(s, ctx, product_id, build_id, *, write=False):
     from pdos_next.domain.builds.service import _build, _linked
 
-    build = _build(s, ctx, product_id, build_id, write=write)
-    project, engineering, manufacturing, reads = _linked(s, ctx, product_id, build, write=write)
+    build = _build(s, ctx, product_id, build_id, write=write, daily_roles=daily_work.BUILD)
+    project, engineering, manufacturing, reads = _linked(
+        s, ctx, product_id, build, write=write, daily_roles=daily_work.BUILD
+    )
     return build, project, engineering, manufacturing, reads
 
 
@@ -209,6 +212,16 @@ def get_actual_configuration(s, ctx, product_id, identity):
     value = _actual_context(s, ctx, product_id, identity)
     row = value["actual_row"]
     result = _base_view(s, ctx, product_id, row)
+    if row.differences:
+        from pdos_next.domain.builds.models import BuildLifecycleDecision
+
+        decision = s.scalar(
+            select(BuildLifecycleDecision).where(
+                BuildLifecycleDecision.actual_configuration_id == row.id
+            )
+        )
+        if decision is not None:
+            result["acceptance_reason"] = decision.reason
     result.update(
         {
             "planned": value["planned"],
@@ -458,6 +471,12 @@ def _duplicate(s, ctx, product_id, model, condition, code, message):
 
 
 def _new_write(s, ctx, command, product, payload, value):
+    from pdos_next.domain.builds.lifecycle import require_open
+
+    if value["build"].status == "cancelled" or isinstance(
+        payload, (ActualConfigurationPayload, OutputPayload)
+    ):
+        require_open(value["build"])
     if command.expected_revision != product.revision:
         raise DomainError("VERSION_CONFLICT", "型号范围已变化，请重新读取。")
     if isinstance(payload, ActualConfigurationPayload):

@@ -15,7 +15,7 @@ from sqlalchemy import inspect
 
 from pdos_next.core.contracts import Command
 from pdos_next.core.models import Product
-from pdos_next.core.service import Context, confirmation_for, digest
+from pdos_next.core.service import Context, confirmation_for, digest, payload_matches_command
 from pdos_next.domain.quality.execution.models import QualityIssueCurrent, QualityIssueVersion
 from pdos_next.errors import DomainError
 
@@ -123,7 +123,8 @@ def _command(ctx, command, payload, product_id):
         403,
     )
     checked = candidate_commands._payload(payload)
-    _require(candidate_commands._payload(command.payload) == checked)
+    # W22 D948: P241 one-step saves mint the token into ``payload`` only.
+    _require(payload_matches_command(command, checked, candidate_commands._payload))
     return checked
 
 

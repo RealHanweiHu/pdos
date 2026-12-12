@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { UPLOAD_ACCEPT, createUploadIntent, isPhotoFilename, paiUploadApi, readUploadReceipt, readUploadTarget, restoreUploadPointer, uploadOriginal } from "@/lib/pai-upload";
 import type { PaiUploadApi, PaiUploadIntent, PaiUploadPointer, PaiUploadReceipt, PaiUploadScope, PaiUploadTarget } from "@/lib/pai-upload";
 import { originalReason, parseStateNames, scanReplyNames, scanStateNames } from "@/lib/original-security";
+import { startVisibilityPoll } from "@/lib/visibility-poll";
 import styles from "./file-upload.module.css";
 
 /** A dropped file opens this panel prefilled; the person still confirms the upload. */
@@ -108,19 +109,20 @@ function ScopedFileUpload({ api, uploadApi, scope, disabled, dropped, onSourceRe
     let active = true;
     let attempts = 0;
     const own = lifecycle.current;
-    const timer = setInterval(() => {
-      if (!active || lock.current || globalThis.document?.visibilityState === "hidden") return;
-      if (++attempts > 15) { clearInterval(timer); return; }
+    let stop: () => void = () => undefined;
+    stop = startVisibilityPoll(() => {
+      if (!active || lock.current) return;
+      if (++attempts > 15) { stop(); return; }
       void readUploadReceipt(api, { principalId, categoryId, productId, proposalId }, pointer)
         .then(value => {
           if (active && lifecycle.current === own) {
             setReading(value);
-            if (value.source?.availability.available) clearInterval(timer);
+            if (value.source?.availability.available) stop();
           }
         })
         .catch(() => { /* Manual inspect button remains available on transient errors. */ });
     }, 2000);
-    return () => { active = false; clearInterval(timer); };
+    return () => { active = false; stop(); };
   }, [waitingParse, pointer, api, principalId, categoryId, productId, proposalId]);
 
   function remember(value: PaiUploadPointer) {

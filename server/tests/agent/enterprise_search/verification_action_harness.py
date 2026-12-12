@@ -130,7 +130,10 @@ class VerificationClient:
         self.context = contexts[-1]
         if self.step == 0:
             self.step = 1
-            return call("assistant.materials.read", {"artifact_ids": [self.source["artifact_id"]]})
+            return call("workspace.inspect", {
+                "kind": "assistant_materials",
+                "params": {"artifact_ids": [self.source["artifact_id"]]},
+            })
         if self.step == 1:
             self.step = 2
             row = next(row for row in values[-1]["items"]

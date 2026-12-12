@@ -6,6 +6,7 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
+from migrations.versions.s0_1005_professional_grants import VIEWS as PROFESSIONAL_VIEWS
 from pdos_next.core import models
 from pdos_next.domain.manufacturing.release import storage_schema as storage
 from pdos_next.domain.manufacturing.release.schemas import OPERATIONS
@@ -35,7 +36,8 @@ def test_every_guard_relation_and_typed_descriptor_is_a_real_model():
     for sql in storage.upgrade_sql():
         for match in relation.finditer(sql):
             if not sql[match.end() :].lstrip().startswith("("):
-                assert match.group(1) in tables, match.group(1)
+                name = match.group(1)
+                assert name in tables or f"CREATE VIEW {name} " in PROFESSIONAL_VIEWS, name
     cases = (
         (storage.COMMON, {"r": tables["action_receipts"]}),
         (

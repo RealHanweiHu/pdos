@@ -1,0 +1,36 @@
+"""Verify separately committed exports against the exact XLSX bytes observed on the wire."""
+import json
+import runpy
+import sys
+from pathlib import Path
+from uuid import UUID
+
+import psycopg
+
+here = Path(__file__).resolve().parent
+scratch = runpy.run_path(str(here / "workdir.py.txt"))["scratch"]
+sys.path.insert(0, str(Path.cwd() / "tools"))
+import local_environment as local
+
+local.STATE = scratch / "runtime.json"
+state = local.verified(local.read_state())
+account = json.loads((scratch / "account.json").read_text())
+assert account["marker"] == state["marker"]
+results = []
+with psycopg.connect(state["admin_url"].replace("+psycopg", "")) as conn:
+    conn.execute("SET TRANSACTION READ ONLY")
+    assert conn.execute("SELECT current_database()").fetchone() == ("pdos_test",)
+    for size in ("S", "2S"):
+        for arm in ("reference", "candidate"):
+            sample = json.loads((here / f"reads-d941-live-export-{size}-{arm}.json").read_text())
+            body = sample["rounds"]["export"][0]
+            row = conn.execute(
+                """SELECT count(*), max(row_count) FROM export_audits
+                   WHERE tenant_id=%s AND actor_id=%s AND view='my_work'
+                     AND file_format='xlsx' AND byte_size=%s AND content_sha256=%s""",
+                (UUID(account["tenant"]), UUID(account["person"]), body["bytes"], body["sha256"]),
+            ).fetchone()
+            assert row[0] == 1 and row[1] > 0, (size, arm, row)
+            results.append(dict(size=size, arm=arm, sql=body["sql"], bytes=body["bytes"],
+                                sha256=body["sha256"], audit_rows=row[0], workbook_rows=row[1]))
+(here / "d941-export-audits.json").write_text(json.dumps(results, indent=2) + "\n")

@@ -1,0 +1,37 @@
+{
+  "board-10app-two-wave.jsonl": {
+    "cells": 21,
+    "load1_min": 21.68,
+    "load1_max": 29.04,
+    "cells_over_12": 21,
+    "quiet_window_proofs": 0
+  },
+  "board-16app-guard.jsonl": {
+    "cells": 5,
+    "load1_min": 25.16,
+    "load1_max": 25.16,
+    "cells_over_12": 5,
+    "quiet_window_proofs": 0
+  },
+  "board-initial-dual-process.jsonl": {
+    "cells": 14,
+    "load1_min": 30.79,
+    "load1_max": 34.75,
+    "cells_over_12": 14,
+    "quiet_window_proofs": 0
+  },
+  "board-rounds.jsonl": {
+    "cells": 135,
+    "load1_min": 25.08,
+    "load1_max": 212.4,
+    "cells_over_12": 135,
+    "quiet_window_proofs": 0
+  },
+  "board-single-default-guard.jsonl": {
+    "cells": 3,
+    "load1_min": 24.5,
+    "load1_max": 24.5,
+    "cells_over_12": 3,
+    "quiet_window_proofs": 0
+  }
+}

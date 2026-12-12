@@ -148,7 +148,10 @@ def _current(s, ctx, pid, change_id, *, lock=False):
 
 
 def _snapshot(row):
+    from pdos_next.domain.change.command_schemas import LIFECYCLE_PAYLOADS
+
     if row.operation in {
+        *LIFECYCLE_PAYLOADS,
         "change.order.prepare",
         "change.order.approve",
         "change.implementation.record",
@@ -240,15 +243,18 @@ def _seed(s, ctx, pid, refs):
     ]
 
 
-def _authority(s, ctx, pid, scope, operation, purpose, *, write=False):
+def _authority(s, ctx, pid, scope, operation, purpose, *, write=False, change_id=None):
+    from pdos_next.domain.projects.lifecycle import professional_scope
+
+    authority_project = professional_scope(s, ctx, scope.project_id, "ecn", change_id)
     value = professional.assess(
-        s, ctx, pid, scope.project_id, operation, purpose, now(), write=write
+        s, ctx, pid, authority_project, operation, purpose, now(), write=write
     )
     if "PROFESSIONAL_OPERATION_NOT_CONFIGURED" in value["reason_codes"]:
         raise DomainError("INTEGRATION_REQUIRED", "变更专业职责/资格操作矩阵尚未接入。", 503)
     if value["authorized"] is not True or value["qualified"] is not True:
         raise DomainError("QUALIFICATION_REQUIRED", "当前具名专业职责/精确用途资格未满足。", 403)
-    if not set(value["roles"]) & {"engineering", "manufacturing", "quality"}:
+    if not set(value["roles"]).intersection(professional.OPERATION_ROLES.get(operation, ())):
         raise DomainError("FORBIDDEN_OPERATION", "当前专业职责不能办理变更。", 403)
     return value
 
@@ -520,7 +526,9 @@ def _load(s, ctx, command, product, payload, *, require_reads=True):
         from pdos_next.domain.change.graph_closure import lock_dependency_clock
 
         lock_dependency_clock(s, ctx, scope=scope, audience=target)
-    authority = _authority(s, ctx, product.id, scope, command.operation, purpose, write=True)
+    authority = _authority(
+        s, ctx, product.id, scope, command.operation, purpose, write=True, change_id=change_id
+    )
     reader = OwnerReader(s, ctx, product.id, scope, target, _issue_loader(s))
     graph_refs = tuple(node.ref for node in graph.nodes) if graph else ()
     for ref in (*roots, *refs, *graph_refs):
@@ -604,7 +612,9 @@ def _refresh(s, ctx, pid, operation, bound):
             ):
                 raise DomainError("SOURCE_STALE", "固定所有者或直接来源证明变化。")
     evidence, _, _ = _evidence(s, ctx, pid, bound.reads, bound.sources, io=False)
-    value = _authority(s, ctx, pid, bound.scope, operation, bound.purpose, write=True)
+    value = _authority(
+        s, ctx, pid, bound.scope, operation, bound.purpose, write=True, change_id=bound.change_id
+    )
     if (
         value != bound.authority
         or evidence != bound.source_basis["evidence"]
@@ -876,7 +886,9 @@ def _input_bound(s, ctx, command, product, payload):
     ):
         raise DomainError("FIXED_REFERENCE_MISMATCH", "图捕获不属于固定Change版。")
     lock_dependency_clock(s, ctx, scope=scope, audience=request.audience)
-    authority = _authority(s, ctx, product.id, scope, command.operation, purpose, write=True)
+    authority = _authority(
+        s, ctx, product.id, scope, command.operation, purpose, write=True, change_id=row.change_id
+    )
     if not _capture_is_current(s, ctx, product.id, capture, request, purpose, authority):
         raise DomainError("SOURCE_STALE", "固定图的直接来源、资格或依赖水位已变化。")
 
@@ -1041,7 +1053,16 @@ def prepare_capture(s, ctx, product_id, input: GraphCaptureInput):
     row = _version(s, ctx, product_id, input.change_id, input.expected_change_revision)
     request = _snapshot(row)
     scope, purpose = _scope_seed(s, ctx, product_id, (*request.roots, *request.references))
-    authority = _authority(s, ctx, product_id, scope, "change.impact.compute", purpose, write=True)
+    authority = _authority(
+        s,
+        ctx,
+        product_id,
+        scope,
+        "change.impact.compute",
+        purpose,
+        write=True,
+        change_id=row.change_id,
+    )
     stamp = _runtime_stamp(s)
     from pdos_next.domain.change.graph_closure import closure_stamp, lock_dependency_clock
 
@@ -1521,7 +1542,7 @@ def list_changes(
                 "required_source_read_set": row.required_source_read_set,
                 "authority": authority,
                 "capabilities": {
-                    "impact_compute": eligible,
+                    "impact_compute": eligible and request.status in {"draft", "analysis"},
                     "order_approve": False,
                     "implementation_record": False,
                     "effectivity_record": False,

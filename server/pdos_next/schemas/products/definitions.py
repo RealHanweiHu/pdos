@@ -102,6 +102,7 @@ class DefinitionDraftPayload(StrictModel):
     title: str | None = Field(default=None, min_length=2, max_length=200)
     purpose: str | None = Field(default=None, min_length=3, max_length=2000)
     visibility: Literal["private", "category", "audience"] = "private"
+    change_request_id: UUID | None = Field(default=None, exclude_if=lambda value: value is None)
     parent_definition_id: UUID | None = None
     expected_parent_revision: int | None = Field(default=None, ge=1)
     use_cases: list[str] = Field(default_factory=list)
@@ -126,7 +127,13 @@ class DefinitionDraftPayload(StrictModel):
     @model_validator(mode="after")
     def consistent_definition(self) -> Self:
         if self.mode == "inherit_parent":
-            allowed = {"mode", "parent_definition_id", "expected_parent_revision", "change_reason"}
+            allowed = {
+                "mode",
+                "parent_definition_id",
+                "expected_parent_revision",
+                "change_reason",
+                "change_request_id",
+            }
             if (
                 self.model_fields_set - allowed
                 or self.parent_definition_id is None

@@ -33,13 +33,21 @@ def due_at(task=WorkTaskVersion):
 
 
 def _current(query, task=WorkTaskVersion, current=WorkTaskCurrent):
-    return query.select_from(current).join(
-        task,
-        and_(
-            *(getattr(task, key) == getattr(current, key)
-              for key in (*BINDING, "task_id", "revision", "state")),
-            task.id == current.version_id,
-        ),
+    from pdos_next.domain.projects.models import Project
+
+    return (
+        query.where(task.project_id.in_(select(Project.id).where(Project.status == "active")))
+        .select_from(current)
+        .join(
+            task,
+            and_(
+                *(
+                    getattr(task, key) == getattr(current, key)
+                    for key in (*BINDING, "task_id", "revision", "state")
+                ),
+                task.id == current.version_id,
+            ),
+        )
     )
 
 

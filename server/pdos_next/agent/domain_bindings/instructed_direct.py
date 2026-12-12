@@ -10,15 +10,14 @@ path as the requester (core ``execute`` mints and consumes the P241 one-step con
 permissions, sources, receipts, audit and request keys are the page's own. Nothing here
 reads a model argument as a policy fact (non-negotiable 2).
 
-P271 policy (exclusion list + tiered D885 taint):
-- Live interactive conversation (``trigger == "conversation"``): every T1 operation in
-  ``generic_candidates.OPERATIONS`` is eligible EXCEPT explicit destructive, irreversible,
-  cross-party-handoff, or heavy-gate operations in ``CONVERSATION_EXCLUDED_OPERATIONS``
-  (and ``work.task.revise`` actions other than ``edit`` / ``step_back``; ``scope_note.retire``
-  actions other than ``withdraw``).
+Policy (P271 tiered taint; P276 / D930 fail-closed list):
+- Live interactive conversation (``trigger == "conversation"``): only the closed list
+  ``INSTRUCTED_DIRECT_OPERATIONS`` (operations with a verified reverse command) is
+  eligible. Every other T1 operation in ``generic_candidates.OPERATIONS`` stays a one-click
+  confirmation card, so a new generic operation never becomes directly executable by default.
 - Unattended personal automation rules (``automation_manual`` / ``automation_service``, P267):
-  stay scoped to ``RULE_DIRECT_OPERATIONS`` (reversible team memos and safe task updates),
-  admitted on the rule version that is still active.
+  the same closed list (``RULE_DIRECT_OPERATIONS``), admitted on the rule version that is
+  still active.
 - Tiered indirect-injection taint (D885 + P271):
   - Hard external untrusted content (``research.*``, ``mcp.*``, ``dingtalk.*``) taints the
     ENTIRE conversation (all turns stay confirmation cards).
@@ -37,59 +36,34 @@ from pdos_next.core.contracts import Command
 from pdos_next.core.models import Principal, RequestKey
 from pdos_next.errors import DomainError
 
-# P271: destructive, irreversible, cross-party, or heavy-gate T1 operations that ALWAYS
-# require an explicit confirmation card even in live interactive conversation.
-CONVERSATION_EXCLUDED_OPERATIONS = frozenset(
-    {
-        "evidence.claim.withdraw",
-        "evidence.original.withdraw",
-        "evidence.lifecycle.cancel",
-        "evidence.lifecycle.protection.record",
-        "evidence.lifecycle.quarantine",
-        "evidence.lifecycle.restore",
-        "evidence.lifecycle.upload.abandon",
-        "quality.issue.merge",
-        "product.variant.rebase",
-        "work.stage.review.submit",
-        "work.plan.apply",
-        "build.start",
-        "test.run.start",
-        "change.order.prepare",
-        "change.effectivity.record",
-        "npi.manufacturing_baseline.record",
-        "verification.handoff.offer",
-        "verification.handoff.accept",
-        "verification.handoff.return",
-    }
-)
-
-# P267 / P271: unattended personal automation rules stay scoped to easily reversible memos
-# and safe task updates (never bulk BOM/cost/test writes).
-RULE_DIRECT_OPERATIONS = frozenset(
+# P276 (D930): closed list. An operation may be done at once on the requester's own
+# instruction only when it has a verified reverse command (P250 decision 1, AGENTS.md
+# non-negotiable 1): a memo saved this way is withdrawn with ``scope_note.retire``
+# (withdraw), an accept or start steps back with ``work.task.revise`` (step_back; candidate
+# undo on the page). Assignments and edits (forward re-edit only, no step back), memo
+# withdrawal (terminal) and recorded facts (test results, outputs, acceptance reviews, CAPA
+# completion, BOM/definition/cost revisions, …) stay one-click cards. Adding an operation
+# needs its reverse command, an ``UNDO_HINTS`` entry, a T1 tool spec and a test
+# (``tests/agent/kernel/test_instructed_direct_p271.py``).
+INSTRUCTED_DIRECT_OPERATIONS = frozenset(
     {
         "scope_note.save",
         "work.task.accept",
         "work.task.start",
-        "work.task.assign",
-        "work.task.revise",
     }
 )
 
-# P271: low-risk reversible internal operations allowed on a fresh explicit instruction in
-# later turns after an earlier turn read internal workspace documents or chat history.
-LOW_RISK_INTERNAL_OPERATIONS = frozenset(
-    {
-        "scope_note.save",
-        "scope_note.retire",
-        "work.task.accept",
-        "work.task.start",
-        "work.task.assign",
-        "work.task.revise",
-    }
-)
+# P267: an unattended personal rule does the same closed list; task assignment and edits
+# stay cards there until ``ai.run.revert`` covers ``work.task.*``.
+RULE_DIRECT_OPERATIONS = INSTRUCTED_DIRECT_OPERATIONS
 
-# Backward-compatible export of the original core reversible operations.
-OPERATIONS = frozenset({"scope_note.save", "work.task.accept", "work.task.start"})
+# P271: operations allowed on a fresh explicit instruction in later turns after an earlier
+# turn read internal workspace documents or chat history. Since P276 this is the whole
+# closed list; kept as its own name so the taint rule can narrow independently.
+LOW_RISK_INTERNAL_OPERATIONS = INSTRUCTED_DIRECT_OPERATIONS
+
+# The closed list under its D816 name (tests and ``tools/xiaopai_p250_metrics.py``).
+OPERATIONS = INSTRUCTED_DIRECT_OPERATIONS
 
 RULE_TRIGGERS = frozenset({"automation_manual", "automation_service"})
 LIMIT = 5
@@ -125,43 +99,22 @@ _PUNCT = re.compile(r"[\s，。！？,.!?；;：:、~～]+")
 
 UNDO_HINTS = {
     "scope_note.save": "要撤回这条备忘，告诉小Pai“撤回刚才的备忘”，或在备忘上停用。",
-    "scope_note.retire": "已按你的指示撤回备忘，记录仍保留在历史中。",
     "work.task.accept": "已按你的指示承接。要撤回，点这条记录上的“撤回这一项”，任务回到待承接。",
     "work.task.start": "已按你的指示登记开工。要撤回，点这条记录上的“撤回这一项”，回到开工之前。",
-    "work.task.assign": "已按你的指示分派任务。如需调整，可直接告诉小Pai 或在任务页改派。",
-    "work.task.revise": "已按你的指示更新任务。如需恢复，可告诉小Pai 改回或在任务页修改。",
 }
 DEFAULT_UNDO_HINT = "已按你的指示直接保存。如有偏差，可在对应页面修改或告诉小Pai 调整。"
 
 
-def _payload_of(command):
-    if command is None:
-        return {}
-    if isinstance(command, dict):
-        payload = command.get("payload")
-        return payload if isinstance(payload, dict) else {}
-    payload = getattr(command, "payload", None)
-    return payload if isinstance(payload, dict) else {}
-
-
 def _operation_allowed(operation, command, *, rule):
-    """True when this T1 operation (and its payload action) is permitted for direct execution."""
+    """True when this T1 operation is on the closed list (``command`` kept for callers)."""
     from .generic_candidates import OPERATIONS as GENERIC_OPERATIONS
     from .tools import HUMAN_ONLY
 
     if operation not in GENERIC_OPERATIONS or operation in HUMAN_ONLY:
         return False
-    if operation in CONVERSATION_EXCLUDED_OPERATIONS:
+    if operation not in INSTRUCTED_DIRECT_OPERATIONS:
         return False
-    if rule and operation not in RULE_DIRECT_OPERATIONS:
-        return False
-    payload = _payload_of(command)
-    if operation == "work.task.revise":
-        allowed_actions = ("edit",) if rule else ("edit", "step_back")
-        return payload.get("action") in allowed_actions
-    if operation == "scope_note.retire":
-        return payload.get("action") == "withdraw"
-    return True
+    return not rule or operation in RULE_DIRECT_OPERATIONS
 
 
 def _is_bare_continuation(goal):

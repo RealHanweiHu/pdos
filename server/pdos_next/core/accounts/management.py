@@ -60,6 +60,15 @@ def is_administrator(s) -> bool:
     return bool(s.scalar(text("SELECT public.account_administrator()")))
 
 
+def named_administrator(s, ctx):
+    return (
+        not ctx.run_id
+        and not ctx.agent_run_id
+        and ctx.actor_id == ctx.requester_id
+        and is_administrator(s)
+    )
+
+
 def require_administrator(s, ctx, *, lock=False):
     if lock:
         s.execute(

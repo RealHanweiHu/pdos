@@ -51,7 +51,7 @@ _STANDARD_FREEZE_POINTS = [
     },
     {
         "key": "cert_sample_freeze",
-        "stage": "evt",
+        "stage": "dvt",
         "name": "法规认证送样配置冻结",
         "scope": "锁定安规/EMC/射频送样样机的关键安全元器件与天馈参数",
         "when_any": ["needs_new_certification"],
@@ -824,7 +824,7 @@ _IOT_CONNECTED_NEW = {
         *_STANDARD_FREEZE_POINTS[:2],
         {
             "key": "rf_ota_freeze",
-            "stage": "evt",
+            "stage": "dvt",
             "name": "射频匹配与核准送样冻结",
             "scope": "锁定天馈匹配电路、PCBA 叠层与无线电核准送检固件",
             "when_any": ["has_rf_wireless", "needs_new_certification"],
@@ -1803,12 +1803,14 @@ _REGULATED_SAFETY_NEW = {
     ],
 }
 
-# 5. 便携充气泵 / 开模件流程 (P227, D806)
+# 5. 便携充气泵 / 开模件流程 (P227, D806; P277 B-22)
 # Stage names follow how a pump factory talks about a new model: the mould is sent out,
 # so 开模 and 试模 are stages of their own rather than items inside EVT/DVT. Outcome keys
 # shared with the standard flow keep their keys, so the same domain facts satisfy them
-# (BOM, tool-trial acceptance, test reports, work instructions). Day ranges are starting
-# estimates for a category owner to adjust, not measured lead times.
+# (BOM, tool-trial acceptance, test reports, work instructions). Tooling, tool_trial, and
+# certification are gated by the approved plan baseline and their own stage outcomes in
+# governance/rules.py rather than requiring a formal engineering release package before PVT.
+# Day ranges are starting estimates for a category owner to adjust, not measured lead times.
 _PORTABLE_INFLATOR_NEW = {
     "activation_mode": "stage_gated",
     "definition_review_roles": _DEFAULT_REVIEW_ROLES,

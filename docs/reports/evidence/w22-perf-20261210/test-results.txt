@@ -1,0 +1,21 @@
+Marked independent pdos_test, Alembic s0_0990.
+
+Clean 2a490462 plus the new regression test:
+E               AssertionError: ('projects', 2)
+E               assert 2 == 1
+1 failed, 22 warnings in 12.38s
+
+Candidate plus regression test:
+.                                                                        [100%]
+1 passed, 25 warnings in 11.07s
+
+Candidate plus the affected suite:
+--disable-warnings \
+ tests/my_work/test_forecast_reads.py tests/my_work/test_personal_views.py \
+ tests/projects/cockpit_pg/ tests/projects/planning_engine/test_forecast.py \
+ tests/projects/npi/test_framework.py::test_d684_cross_project_role_capacity_and_d681_g0_goal_constraints \
+ tests/agent/kernel/test_project_current_context.py tests/agent/kernel/test_project_work_task_context.py \
+ tests/automations/rules/test_trigger_sources.py tests/automations/pg/test_service_relative_pg.py
+........................................................................ [ 50%]
+........................................................................ [100%]
+144 passed, 323 warnings in 113.95s (0:01:53)

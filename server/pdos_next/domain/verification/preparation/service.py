@@ -25,9 +25,10 @@ from pdos_next.domain.manufacturing.supply_execution.service import (
     _read_evidence,
     _sources,
 )
+from pdos_next.domain.verification.coverage import coverage_gaps
 from pdos_next.domain.verification.execution import service as preparation_service
 from pdos_next.domain.verification.ports import Invocation
-from pdos_next.domain.verification.rules import accepted_coverage, coverage_gaps, document_gaps
+from pdos_next.domain.verification.rules import accepted_coverage, document_gaps
 from pdos_next.errors import DomainError
 from pdos_next.schemas.resource_readiness.contracts import ExecutionWindow
 from pdos_next.schemas.verification.contracts import (
@@ -223,6 +224,7 @@ def _snapshot(row):
             and row.operation
             not in {
                 "verification.schedule.promise",
+                "verification.handoff.offer",
                 "verification.handoff.accept",
                 "verification.handoff.return",
             }
@@ -232,6 +234,7 @@ def _snapshot(row):
             and row.operation
             not in {
                 "verification.schedule.promise",
+                "verification.handoff.offer",
                 "verification.handoff.accept",
                 "verification.handoff.return",
                 "test.run.start",
@@ -243,7 +246,12 @@ def _snapshot(row):
         or (
             value.status == "reported"
             and row.operation
-            not in {"test.results.import", "test.run.review", "test.disposition.decide"}
+            not in {
+                "test.run.start",
+                "test.results.import",
+                "test.run.review",
+                "test.disposition.decide",
+            }
         )
         or (value.status == "disposed" and row.operation != "test.disposition.decide")
         or (
@@ -259,6 +267,14 @@ def _snapshot(row):
         or (
             value.status != "draft"
             and (not value.samples or not value.offered_coverage or value.timeline.offered is None)
+        )
+        or (
+            row.operation == "verification.handoff.offer"
+            and value.status in {"accepted", "scheduled", "executing"}
+            and (
+                not value.returns
+                or value.timeline.offered.received_at < max(r.at.received_at for r in value.returns)
+            )
         )
         or (
             value.status in {"accepted", "scheduled", "executing", "reported", "disposed"}

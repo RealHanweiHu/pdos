@@ -8,6 +8,7 @@ from uuid import UUID
 
 from sqlalchemy import (
     String,
+    Uuid,
     and_,
     case,
     cast,
@@ -28,6 +29,7 @@ from pdos_next.core.database import require_context
 from pdos_next.core.models import Outbox, Principal, Receipt
 from pdos_next.core.service import EVENTS
 from pdos_next.domain.projects.activity_catalog import OPERATION_LABELS, SOURCES
+from pdos_next.domain.projects.models import Project
 from pdos_next.domain.projects.work.owner import project as readable_project
 from pdos_next.errors import DomainError
 
@@ -62,6 +64,7 @@ LINK_LABELS = {
     "launch": "打开开测",
     "results": "打开结果与处置",
     "quality": "打开问题与变更",
+    "packages": "打开评审与交付",
 }
 
 
@@ -156,7 +159,10 @@ def receipt_binding(source, receipt=Receipt):
         receipt.operation.in_(source.operations),
     ]
     # G0 has an actual receipt_id and a receipt-owned revision, not a Decision revision.
-    if not isinstance(revision.type, NullType):
+    if model is Project:
+        # The project row advances in place. Earlier receipts retain the version at signing.
+        conditions.append(receipt.subject_revision <= revision)
+    elif not isinstance(revision.type, NullType):
         conditions.append(receipt.subject_revision == revision)
     if hasattr(model, "receipt_id"):
         conditions.append(receipt.id == model.receipt_id)
@@ -192,7 +198,7 @@ def hydrate_activity_people(session, ctx, rows):
     person_ids = {
         identity
         for row in rows
-        for identity in (row["actor_id"], row["requester_id"])
+        for identity in (row["actor_id"], row["requester_id"], row["on_behalf_of"])
         if identity is not None
     }
     people = (
@@ -211,9 +217,15 @@ def hydrate_activity_people(session, ctx, rows):
     for row in rows:
         actor = people.get(row["actor_id"])
         requester = people.get(row["requester_id"])
+        summary = row["summary"]
+        if represented_id := row["on_behalf_of"]:
+            represented = people.get(represented_id)
+            name = represented.name if represented else str(represented_id)
+            summary = f"代{name}{summary or OPERATION_LABELS[row['operation']]}"
         hydrated.append(
             {
                 **row,
+                "summary": summary,
                 "actor_name": actor.name if actor else None,
                 "actor_kind": actor.kind if actor else None,
                 "requester_name": requester.name if requester else None,
@@ -331,6 +343,7 @@ def activity_records(
                 receipt.subject_revision.label("subject_revision"),
                 receipt.actor_id.label("actor_id"),
                 *person_cols,
+                cast(source.on_behalf_of, Uuid).label("on_behalf_of"),
                 receipt.agent_run_id.label("run_id"),
                 expression("title", String).label("title"),
                 expression("summary", String).label("summary"),
@@ -409,6 +422,7 @@ def activity_records(
             AgentEvent.sequence.label("subject_revision"),
             actor_id.label("actor_id"),
             *run_person_cols,
+            cast(literal(None), Uuid).label("on_behalf_of"),
             AgentRun.id.label("run_id"),
             cast(literal(None), String).label("title"),
             case(*[(kind == key, value) for key, value in RUN_EVENTS.items()]).label("summary"),

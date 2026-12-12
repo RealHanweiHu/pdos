@@ -137,7 +137,7 @@ def release_choices(s, ctx, pid, *, project_id: UUID):
             f"{ISSUE_STATES.get(row.status, '状态待核对')}",
         }
         for row in sorted(issues, key=lambda value: str(value.issue_id))
-        if row.status != "closed"
+        if row.status not in {"closed", "merged"} and not row.issue_snapshot.get("merged_into")
     ] + [
         {
             "kind": "change",

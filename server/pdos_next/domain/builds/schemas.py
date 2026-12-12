@@ -42,6 +42,22 @@ class BuildCreatePayload(StrictModel):
         return self
 
 
+class LifecyclePayload(StrictModel):
+    build_id: UUID
+    reason: str = Field(min_length=1, max_length=2000)
+    confirmation_token: str | None = Field(default=None, min_length=20, max_length=128)
+
+
+class BuildEndPayload(LifecyclePayload):
+    expected_build_revision: int = Field(ge=1)
+    status: Literal["completed", "cancelled"]
+
+
+class DeviationAcceptPayload(LifecyclePayload):
+    actual_configuration_id: UUID
+    expected_actual_revision: int = Field(ge=1)
+
+
 class BuildReadinessPayload(StrictModel):
     build_id: UUID
     expected_build_revision: int = Field(ge=1)

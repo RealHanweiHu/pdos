@@ -1,0 +1,44 @@
+Isolated pdos_test, s0_0990. Same four D932 source files in the reference and the D940 candidate:
+81bc502f17b31e6c293d6fa23c605b7b28ac9d44138c083cb9e6e65888667977  server/pdos_next/domain/my_work/views.py
+6f775ef74f8455ffc1eb2af69cca04df259dc4257a161fe920d2f103f7df0a54  server/pdos_next/domain/projects/work/forecast.py
+fcee9b307ac2ff7412a3780b7f730103dcd06982ef8735d52406188584efa97e  server/pdos_next/domain/projects/work/owner.py
+182618a0c3127a21be173f31c57c53bb6e13210155f294007648d888d0e06d01  server/pdos_next/domain/projects/team/capacity.py
+
+Reference plus test_directory_batches_adopted_project_governance:
+E           AssertionError: assert 2 == 1
+1 failed, 18 warnings in 8.87s
+
+D940 candidate, same regression test:
+.                                                                        [100%]
+1 passed, 18 warnings in 8.62s
+
+D940 affected suite, pytest -q --disable-warnings with these paths:
+tests/agent/kernel/test_baseline_watermarks_pg.py
+tests/agent/kernel/test_m3_definition_diff.py
+tests/agent/kernel/test_m3_definition_diff_pg.py
+tests/agent/kernel/test_project_work_reads.py
+tests/builds/test_build_project_scope.py
+tests/categories/preproject/test_baseline.py
+tests/categories/preproject/test_baseline_guard_callback.py
+tests/categories/preproject/test_derivation_transactions.py
+tests/categories/preproject/test_m3_link_citations.py
+tests/categories/preproject/test_spec_bound_transactions_pg.py
+tests/manufacturing/preparation/test_definition_closure.py
+tests/my_work/test_forecast_reads.py
+tests/my_work/test_personal_views.py
+tests/projects/cockpit/test_project_status.py
+tests/projects/cockpit_pg
+tests/projects/npi/test_activation_read_cost_pg.py
+tests/projects/npi/test_framework.py
+tests/projects/npi/test_withdrawal_pg.py
+tests/projects/test_governance_batch.py
+tests/projects/test_project_first_plan.py
+tests/projects/test_project_governance.py
+tests/ui/test_project_release_packages_projection_pg.py
+
+........................................................................ [ 20%]
+........................................................................ [ 40%]
+........................................................................ [ 60%]
+........................................................................ [ 80%]
+........................................................................ [100%]
+360 passed, 1468 warnings in 568.75s (0:09:28)

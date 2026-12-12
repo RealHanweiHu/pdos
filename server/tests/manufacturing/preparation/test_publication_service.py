@@ -33,6 +33,7 @@ from pdos_next.core.models import (
 )
 from pdos_next.domain.manufacturing.baseline import publication_service as service
 from pdos_next.domain.manufacturing.baseline import service as preparation
+from pdos_next.domain.manufacturing.baseline.models import PreparationCurrent
 from pdos_next.domain.manufacturing.baseline.publication_models import (
     ManufacturingBaselinePublication as Publication,
 )
@@ -75,11 +76,17 @@ class MemorySession(Session):
         if model is RequestKey and self.hide_keys:
             return []
         for clause in query._where_criteria:
-            assert clause.operator in {operators.eq, operators.is_}
             wanted = getattr(clause.right, "value", None)
-            values = [value for value in values if getattr(value, clause.left.key) == wanted]
+            if clause.operator is operators.in_op:
+                values = [value for value in values if getattr(value, clause.left.key) in wanted]
+            else:
+                assert clause.operator in {operators.eq, operators.is_}
+                values = [value for value in values if getattr(value, clause.left.key) == wanted]
         if query._limit_clause is not None:
             values = values[: query._limit_clause.value]
+        expression = query.column_descriptions[0]["expr"]
+        if expression is not model:
+            return [getattr(value, expression.key) for value in values]
         return values
 
     def scalar(self, query, *args, **kwargs):
@@ -216,6 +223,22 @@ def work(monkeypatch):
         )
     )
     s.product, s.person, s.grant, s.clock = product, person, grant, clock
+    for version in (case.material.baseline, *case.material.documents):
+        s.seed(
+            PreparationCurrent(
+                id=uuid4(),
+                tenant_id=ctx.tenant_id,
+                category_id=ctx.category_id,
+                product_id=product.id,
+                project_id=version.project_id,
+                kind=version.kind,
+                series_id=version.series_id,
+                owner_id=version.owner_id,
+                visibility=version.visibility,
+                version_id=version.id,
+                revision=version.revision,
+            )
+        )
     s.info["scope"] = (ctx.tenant_id, ctx.actor_id, ctx.requester_id, ctx.category_id)
     command = Command(
         command_id=uuid4(),

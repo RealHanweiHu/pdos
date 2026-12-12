@@ -31,6 +31,8 @@ export type DefinitionReadSpec = Omit<DefinitionSpec, "value_type" | "state" | "
 export type DefinitionRevision = Omit<DefinitionPayload, "expected_parent_revision" | "sources" | "specs"> & {
   id: string; category_id: string; product_id: string; variant_id: string | null;
   owner_id: string; revision: number; status: "draft" | "published"; sealed: boolean; created_at: string;
+  change_publication?: { change_request_id: string; order_id: string; project_id: string;
+    definition: { id: string; revision: number }; publisher_id: string; published_at: string };
   specs: DefinitionReadSpec[]; item_versions: ItemWatermark[];
   sources: (DefinitionReference & { title: string; status: string; spec_keys: string[] })[];
   source_status: "current" | "needs_recheck";

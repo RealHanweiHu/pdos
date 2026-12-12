@@ -1,0 +1,272 @@
+Baseline application on the integrated s0_1010 PostgreSQL database
+red.log
+  FAILED tests/builds/test_build_lifecycle_pg.py::test_named_end_releases_material_and_resource_holds[completed]
+  FAILED tests/builds/test_build_lifecycle_pg.py::test_named_end_releases_material_and_resource_holds[cancelled]
+  FAILED tests/builds/test_build_lifecycle_pg.py::test_pilot_creation_offers_supported_human_path
+  FAILED tests/builds/test_build_lifecycle_pg.py::test_human_acceptance_binds_one_actual_deviation
+  FAILED tests/verification/test_run_lifecycle_pg.py::test_expired_planned_run_can_be_voided_and_replanned
+  FAILED tests/verification/test_run_lifecycle_pg.py::test_running_abort_has_invalid_current_result
+  FAILED tests/verification/test_run_lifecycle_pg.py::test_reoffer_reduces_returned_scope_and_completes
+  FAILED tests/verification/test_run_lifecycle_pg.py::test_same_pair_cannot_be_planned_twice_while_active
+  FAILED tests/verification/test_run_lifecycle_pg.py::test_lapsed_original_build_signer_allows_sample_plan
+red-retest.log
+  FAILED tests/verification/test_run_lifecycle_pg.py::test_lapsed_original_build_signer_allows_handoff_offer
+red-retest-final.log
+  FAILED tests/verification/test_run_lifecycle_pg.py::test_reported_request_retest_supersedes_only_its_pair
+red-expiry.log
+  FAILED tests/verification/test_run_lifecycle_pg.py::test_lapsed_original_build_signer_allows_handoff_offer[expired]
+
+Supplementary checks with the baseline application on the marked PostgreSQL instance (s0_1012)
+red-supplement.log
+  FAILED tests/verification/test_run_lifecycle_pg.py::test_reoffer_replaces_returned_sample_and_completes
+  FAILED tests/verification/launch/test_named_resources_pg.py::test_named_build_and_lab_without_external_issuers
+
+Changed application on the s0_1012 PostgreSQL database
+green-final.log
+  PASSED tests/builds/test_build_lifecycle_pg.py::test_named_end_releases_material_and_resource_holds[completed]
+  PASSED tests/builds/test_build_lifecycle_pg.py::test_named_end_releases_material_and_resource_holds[cancelled]
+  PASSED tests/builds/test_build_lifecycle_pg.py::test_pilot_creation_offers_supported_human_path
+  PASSED tests/builds/test_build_lifecycle_pg.py::test_human_acceptance_binds_one_actual_deviation
+  PASSED tests/verification/test_run_lifecycle_pg.py::test_expired_planned_run_can_be_voided_and_replanned
+  PASSED tests/verification/test_run_lifecycle_pg.py::test_running_abort_has_invalid_current_result
+  PASSED tests/verification/test_run_lifecycle_pg.py::test_reoffer_reduces_returned_scope_and_completes
+  PASSED tests/verification/test_run_lifecycle_pg.py::test_same_pair_cannot_be_planned_twice_while_active
+  PASSED tests/verification/test_run_lifecycle_pg.py::test_lapsed_original_build_signer_allows_sample_plan
+  PASSED tests/core/test_trusted_source_work.py::test_migration_matches_orm_and_test_guard
+  PASSED tests/core/test_storage_schema_drift_pg.py::test_storage_schema_copies_match_the_live_functions_or_are_listed
+  PASSED tests/core/test_layer_imports.py::test_reverse_imports_of_the_agent_layer_do_not_grow[core]
+  PASSED tests/core/test_layer_imports.py::test_reverse_imports_of_the_agent_layer_do_not_grow[domain]
+green-retest.log
+  PASSED tests/verification/test_run_lifecycle_pg.py::test_lapsed_original_build_signer_allows_handoff_offer
+green-final-proof.log
+  PASSED tests/verification/test_run_lifecycle_pg.py::test_reported_request_retest_supersedes_only_its_pair
+  PASSED tests/verification/test_run_lifecycle_pg.py::test_lapsed_original_build_signer_allows_handoff_offer[expired]
+  PASSED tests/core/test_trusted_source_work.py::test_migration_matches_orm_and_test_guard
+  PASSED tests/core/test_storage_schema_drift_pg.py::test_storage_schema_copies_match_the_live_functions_or_are_listed
+  PASSED tests/core/test_layer_imports.py::test_reverse_imports_of_the_agent_layer_do_not_grow[core]
+  PASSED tests/core/test_layer_imports.py::test_reverse_imports_of_the_agent_layer_do_not_grow[domain]
+green-authority.log
+  PASSED tests/verification/test_run_lifecycle_pg.py::test_lapsed_original_build_signer_allows_sample_plan
+  PASSED tests/builds/sample_handoff/test_transactions.py::test_signer_qualification_revoke_restore_epoch_does_not_revive_readiness
+green-supplement.log
+  PASSED tests/verification/test_run_lifecycle_pg.py::test_reoffer_replaces_returned_sample_and_completes
+  PASSED tests/verification/launch/test_named_resources_pg.py::test_named_build_and_lab_without_external_issuers
+  PASSED tests/verification/test_run_lifecycle_pg.py::test_reoffer_reduces_returned_scope_and_completes
+  PASSED tests/core/test_trusted_source_work.py::test_migration_matches_orm_and_test_guard
+  PASSED tests/core/test_storage_schema_drift_pg.py::test_storage_schema_copies_match_the_live_functions_or_are_listed
+  PASSED tests/core/test_layer_imports.py::test_reverse_imports_of_the_agent_layer_do_not_grow[core]
+  PASSED tests/core/test_layer_imports.py::test_reverse_imports_of_the_agent_layer_do_not_grow[domain]
+regression.log
+  PASSED tests/verification/test_run_lifecycle_pg.py::test_lapsed_original_build_signer_allows_handoff_offer[revoked]
+  PASSED tests/verification/test_run_lifecycle_pg.py::test_lapsed_original_build_signer_allows_handoff_offer[expired]
+  PASSED tests/builds/test_build_lifecycle_pg.py::test_named_end_releases_material_and_resource_holds[completed]
+  PASSED tests/builds/test_build_lifecycle_pg.py::test_named_end_releases_material_and_resource_holds[cancelled]
+  PASSED tests/verification/test_run_lifecycle_pg.py::test_running_abort_has_invalid_current_result
+  PASSED tests/verification/test_run_lifecycle_pg.py::test_handoff_of_produced_samples_respects_named_end[completed]
+  PASSED tests/verification/test_run_lifecycle_pg.py::test_handoff_of_produced_samples_respects_named_end[cancelled]
+regression-resume-0.log
+  PASSED tests/verification/test_run_lifecycle_pg.py::test_same_pair_cannot_be_planned_twice_while_active
+regression-resume-1.log
+  PASSED tests/builds/sample_handoff/test_transactions.py::test_signer_qualification_revoke_restore_epoch_does_not_revive_readiness
+target-final-0.log
+target-final-1.log
+target-final-2.log
+  PASSED tests/core/test_layer_imports.py::test_reverse_imports_of_the_agent_layer_do_not_grow[core]
+  PASSED tests/core/test_layer_imports.py::test_reverse_imports_of_the_agent_layer_do_not_grow[domain]
+target-final-3.log
+restored-space-0.log
+  PASSED tests/builds/test_build_lifecycle_pg.py::test_human_acceptance_binds_one_actual_deviation
+  PASSED tests/builds/test_build_lifecycle_pg.py::test_named_end_releases_material_and_resource_holds[cancelled]
+  PASSED tests/builds/test_build_lifecycle_pg.py::test_named_end_releases_material_and_resource_holds[completed]
+  PASSED tests/builds/test_build_lifecycle_pg.py::test_pilot_creation_offers_supported_human_path
+  PASSED tests/verification/test_run_lifecycle_pg.py::test_expired_planned_run_can_be_voided_and_replanned
+  PASSED tests/verification/test_run_lifecycle_pg.py::test_handoff_of_produced_samples_respects_named_end[cancelled]
+  PASSED tests/verification/test_run_lifecycle_pg.py::test_handoff_of_produced_samples_respects_named_end[completed]
+  PASSED tests/verification/test_run_lifecycle_pg.py::test_lapsed_original_build_signer_allows_handoff_offer[expired]
+  PASSED tests/verification/test_run_lifecycle_pg.py::test_lapsed_original_build_signer_allows_handoff_offer[revoked]
+  PASSED tests/verification/test_run_lifecycle_pg.py::test_lapsed_original_build_signer_allows_sample_plan
+  PASSED tests/verification/test_run_lifecycle_pg.py::test_reoffer_reduces_returned_scope_and_completes
+  PASSED tests/verification/test_run_lifecycle_pg.py::test_reoffer_replaces_returned_sample_and_completes
+  PASSED tests/verification/test_run_lifecycle_pg.py::test_reported_request_retest_supersedes_only_its_pair
+  PASSED tests/verification/test_run_lifecycle_pg.py::test_running_abort_has_invalid_current_result
+  PASSED tests/verification/test_run_lifecycle_pg.py::test_same_pair_cannot_be_planned_twice_while_active
+restored-space-1.log
+restored-space-2.log
+restored-space-3.log
+restored-space-4.log
+verified-fix-0.log
+
+Round trip on the final four-function migration
+four base signatures on clean baseline marker
+assert_test_run_atom | eaa53c096933a1048d357008d0992df9
+physical_capacity_summary | 71e0836db51849daba9d7a4dddf939fe
+protect_test_resource_fact | d49b6ab02e28006ca7b5d2837b2487b5
+require_test_launch_atom | a0a84e4505c115dda6b6280b91c36379
+four-function upgrade
+four upgraded signatures
+assert_test_run_atom | 196e5c04a6143baa2e6490070d503a7e
+physical_capacity_summary | 9888ded923d9229dda424f2cef95f13c
+protect_test_resource_fact | 5c254e09fc4aa8d2c3b19599b2f4be07
+require_test_launch_atom | 27f16b7eaaa179a3df3d94f40118dbf1
+four-function downgrade
+four restored signatures
+assert_test_run_atom | eaa53c096933a1048d357008d0992df9
+physical_capacity_summary | 71e0836db51849daba9d7a4dddf939fe
+protect_test_resource_fact | d49b6ab02e28006ca7b5d2837b2487b5
+require_test_launch_atom | a0a84e4505c115dda6b6280b91c36379
+four-function reinstallation
+four reinstalled signatures
+assert_test_run_atom | 196e5c04a6143baa2e6490070d503a7e
+physical_capacity_summary | 9888ded923d9229dda424f2cef95f13c
+protect_test_resource_fact | 5c254e09fc4aa8d2c3b19599b2f4be07
+require_test_launch_atom | 27f16b7eaaa179a3df3d94f40118dbf1
+
+Database identity, head, RLS, FORCE RLS, pdos_agent INSERT/UPDATE/DELETE and pair-view options
+pdos_test | s0_1012 | True | True | False | False | False | ['security_invoker=true']
+
+Ruff
+All checks passed!
+
+Web checks
+web-handoff.log: tests=28, pass=28, fail=0, skipped=0
+web-launch.log: tests=25, pass=25, fail=0, skipped=0
+web-prefill.log: tests=3, pass=3, fail=0, skipped=0
+web-project.log: tests=61, pass=61, fail=0, skipped=0
+web-results.log: tests=29, pass=29, fail=0, skipped=0
+web-start.log: tests=16, pass=16, fail=0, skipped=0
+web-verification.log: tests=19, pass=19, fail=0, skipped=0
+
+Contract checks
+Exported 156 implemented payload schemas and actual OpenAPI routes.
+v1.1 catalog/source coverage passed: 87 operations, 113 events, 70 acceptance IDs.
+This is design coverage only; no runtime, model or manufacturing qualification inferred.
+
+Keyword regression by final observed case result
+tests/agent/enterprise_search/test_business_sources_pg.py: PASSED=1
+tests/agent/enterprise_search/test_execution_records_pg.py: PASSED=1, SKIPPED=1
+tests/agent/kernel/test_generic_candidates.py: PASSED=6
+tests/agent/kernel/test_h2_dry_run_verifier.py: PASSED=4
+tests/agent/kernel/test_instructed_direct_p271.py: PASSED=6
+tests/agent/kernel/test_p0_integration.py: PASSED=4
+tests/agent/kernel/test_prompt_cache_policy.py: PASSED=21
+tests/builds/professional_authority/test_assessment.py: PASSED=27
+tests/builds/professional_authority/test_grants_pg.py: PASSED=3
+tests/builds/professional_authority/test_transactions.py: PASSED=27
+tests/builds/professional_authority_batch_transactions/test_current_fact_batch.py: PASSED=2
+tests/builds/sample_handoff/test_current_pair_reads.py: PASSED=4
+tests/builds/sample_handoff/test_read_context.py: PASSED=18
+tests/builds/sample_handoff/test_rules.py: PASSED=41
+tests/builds/sample_handoff/test_transactions.py: PASSED=9
+tests/builds/start/test_rules.py: PASSED=51
+tests/builds/start/test_transactions.py: PASSED=19
+tests/builds/start/test_writer_projection.py: PASSED=12
+tests/builds/test_build_execution.py: PASSED=60
+tests/builds/test_build_lifecycle_pg.py: PASSED=4
+tests/builds/test_builds.py: PASSED=26
+tests/builds/test_resources/test_rules.py: PASSED=37
+tests/builds/test_retained_execution.py: PASSED=26
+tests/categories/preproject/test_lifecycle_guard_repair_pg.py: FAILED=2
+tests/categories/preproject/test_m3_lifecycle_catalog.py: FAILED=2, PASSED=63
+tests/change/execution/test_combined_registries.py: FAILED=1, PASSED=9
+tests/change/execution/test_native_build_adoption.py: PASSED=44
+tests/change/execution/test_transactions.py: PASSED=4
+tests/core/test_layer_imports.py: PASSED=2
+tests/core/test_p246_waves2_to_4.py: PASSED=18
+tests/integrations/dingtalk/test_retention_proposal.py: PASSED=5
+tests/manufacturing/external_handoff/test_material_owner.py: PASSED=15
+tests/manufacturing/preparation/test_public_protocol.py: FAILED=1, PASSED=28
+tests/manufacturing/preparation/test_publication_storage_schema.py: PASSED=10
+tests/manufacturing/release_exceptions/test_storage_schema.py: PASSED=9
+tests/manufacturing/test_supply_execution.py: ENV_HANG=1, PASSED=28
+tests/my_work/attention_pg/test_handoff_and_results.py: PASSED=2
+tests/originals/test_original_lifecycle_integration.py: FAILED=23, PASSED=6
+tests/projects/test_launch_plan_integration.py: PASSED=4
+tests/projects/test_launch_plan_preview.py: PASSED=37
+tests/quality/capa/test_paired_followup_adapter.py: PASSED=29
+tests/quality/capa/test_paired_followup_dispatch.py: PASSED=24
+tests/quality/capa/test_participants_owner.py: PASSED=76
+tests/quality/capa/test_shared_link_authority.py: PASSED=28
+tests/quality/capa_verification/test_fixed_request_owner.py: PASSED=13
+tests/quality/followup_root/test_request_options.py: PASSED=12
+tests/verification/handoff/test_pure.py: PASSED=42
+tests/verification/handoff/test_transactions.py: PASSED=12
+tests/verification/kernel/test_handlers.py: PASSED=79
+tests/verification/kernel/test_preview_order.py: PASSED=2
+tests/verification/kernel/test_rules.py: PASSED=51
+tests/verification/launch/test_multi_run_chain.py: PASSED=1
+tests/verification/launch/test_multi_run_quality_chain.py: PASSED=1
+tests/verification/launch/test_named_resources_pg.py: PASSED=1
+tests/verification/launch/test_pure.py: PASSED=45
+tests/verification/launch/test_read_projection_reuse.py: PASSED=14
+tests/verification/launch/test_transactions.py: PASSED=13
+tests/verification/results/test_disposition_outcome_pg.py: PASSED=5
+tests/verification/results/test_guards.py: ENV_HANG=2, PASSED=4
+tests/verification/results/test_pure.py: PASSED=43
+tests/verification/results/test_runtime_guards.py: PASSED=3
+tests/verification/results/test_stage_metrics_pg.py: PASSED=1
+tests/verification/results/test_transactions.py: ENV_HANG=1, PASSED=1
+tests/verification/test_handoff_common.py: PASSED=7
+tests/verification/test_launch_common.py: PASSED=6
+tests/verification/test_run_lifecycle_pg.py: PASSED=11
+tests/verification/test_verification_execution.py: FAILED=1, PASSED=31
+Total observed unique cases: 1283; {'PASSED': 1248, 'ENV_HANG': 4, 'FAILED': 30, 'SKIPPED': 1}
+
+Baseline offline attribution for the original-reference inventory
+Missing from the integrated s0_1010 catalog: professional_grants, professional_grant_current.
+baseline-catalog-offline.log: FAILED tests/change/execution/test_combined_registries.py::test_actual_models_have_complete_lifecycle_and_exact_fk_parent_keys
+baseline-catalog-extra.log: FAILED tests/categories/preproject/test_m3_lifecycle_catalog.py::test_frozen_catalog_matches_actual_columns_without_consuming_transport
+baseline-catalog-extra.log: FAILED tests/manufacturing/preparation/test_public_protocol.py::test_full_lifecycle_catalog_matches_actual_isolated_model_namespace
+
+Read-only inventory check in the marked PostgreSQL database
+tables absent from catalog: ['professional_grant_current', 'professional_grants']
+tables absent from database: []
+tables columns differ: []
+views absent from catalog: ['professional_scope_current', 'professional_scope_facts']
+views absent from database: []
+views columns differ: []
+D961b decision table columns match: True
+D961b result view columns match: True
+
+Unresolved checks by final observed case
+SKIPPED tests/agent/enterprise_search/test_execution_records_pg.py::test_professional_record_runs_through_authenticated_temporal_and_fixed_source
+FAILED tests/categories/preproject/test_lifecycle_guard_repair_pg.py::test_disabled_restored_guard_denies_coverage_and_rollback_restores_it
+FAILED tests/categories/preproject/test_lifecycle_guard_repair_pg.py::test_restored_guards_are_enabled_and_keep_original_before_after_timing
+FAILED tests/categories/preproject/test_m3_lifecycle_catalog.py::test_frozen_catalog_matches_actual_columns_without_consuming_transport
+FAILED tests/categories/preproject/test_m3_lifecycle_catalog.py::test_pg_actual_coverage_and_private_helpers_have_no_runtime_execute
+FAILED tests/change/execution/test_combined_registries.py::test_actual_models_have_complete_lifecycle_and_exact_fk_parent_keys
+FAILED tests/manufacturing/preparation/test_public_protocol.py::test_full_lifecycle_catalog_matches_actual_isolated_model_namespace
+ENV_HANG tests/manufacturing/test_supply_execution.py::test_committed_kit_replay_rechecks_current_scope_and_evidence[source]
+FAILED tests/originals/test_original_lifecycle_integration.py::test_abandon_retention_quarantine_restore_keeps_exact_bytes_and_once_receipts
+FAILED tests/originals/test_original_lifecycle_integration.py::test_acl_aba_invalidates_unconsumed_preview_but_success_replay_checks_current_acl
+FAILED tests/originals/test_original_lifecycle_integration.py::test_category_original_lifecycle_with_unbounded_membership
+FAILED tests/originals/test_original_lifecycle_integration.py::test_concurrent_confirmations_of_same_basis_create_one_intent_and_receipt
+FAILED tests/originals/test_original_lifecycle_integration.py::test_current_owner_product_tenant_and_agent_cannot_be_bypassed
+FAILED tests/originals/test_original_lifecycle_integration.py::test_final_outbox_failure_rolls_back_intent_request_object_and_confirmation
+FAILED tests/originals/test_original_lifecycle_integration.py::test_late_registration_after_named_abandonment_is_rejected
+FAILED tests/originals/test_original_lifecycle_integration.py::test_lifecycle_event_claim_and_ack_preserve_reference_epoch_before_real_effect
+FAILED tests/originals/test_original_lifecycle_integration.py::test_missing_journal_unbound_original_and_partial_inventory_cannot_prove_orphan
+FAILED tests/originals/test_original_lifecycle_integration.py::test_pending_cancel_has_no_attempt_and_worker_cannot_later_apply
+FAILED tests/originals/test_original_lifecycle_integration.py::test_private_consumer_blocks_cleanup_without_exposing_its_body
+FAILED tests/originals/test_original_lifecycle_integration.py::test_product_fence_is_held_through_real_storage_effect
+FAILED tests/originals/test_original_lifecycle_integration.py::test_reviewed_business_write_advances_reference_epoch_and_invalidates_preview
+FAILED tests/originals/test_original_lifecycle_integration.py::test_rls_agent_zero_direct_access_and_immutable_candidates_and_object_identity
+FAILED tests/originals/test_original_lifecycle_integration.py::test_same_fact_different_candidate_and_keys_reuse_original_receipt_before_t1_consumption
+FAILED tests/originals/test_original_lifecycle_integration.py::test_timeout_or_lost_reply_has_one_attempt_then_observe_only[False]
+FAILED tests/originals/test_original_lifecycle_integration.py::test_timeout_or_lost_reply_has_one_attempt_then_observe_only[True]
+FAILED tests/originals/test_original_lifecycle_integration.py::test_unreviewed_schema_is_unknown_and_transactional_ddl_is_always_rolled_back[disabled_category_trigger]
+FAILED tests/originals/test_original_lifecycle_integration.py::test_unreviewed_schema_is_unknown_and_transactional_ddl_is_always_rolled_back[disabled_trigger]
+FAILED tests/originals/test_original_lifecycle_integration.py::test_unreviewed_schema_is_unknown_and_transactional_ddl_is_always_rolled_back[unknown_column]
+FAILED tests/originals/test_original_lifecycle_integration.py::test_unreviewed_schema_is_unknown_and_transactional_ddl_is_always_rolled_back[unknown_matview]
+FAILED tests/originals/test_original_lifecycle_integration.py::test_unreviewed_schema_is_unknown_and_transactional_ddl_is_always_rolled_back[unknown_table]
+FAILED tests/originals/test_original_lifecycle_integration.py::test_unreviewed_schema_is_unknown_and_transactional_ddl_is_always_rolled_back[unknown_view]
+ENV_HANG tests/verification/results/test_guards.py::test_report_source_withdrawal_blocks_pending_confirm_and_receipt_replay_keeps_history
+ENV_HANG tests/verification/results/test_guards.py::test_result_tables_are_immutable_and_rls_agent_zero_write
+ENV_HANG tests/verification/results/test_transactions.py::test_import_last_outbox_failure_rolls_back_measurements_projection_chain_and_token
+FAILED tests/verification/test_verification_execution.py::test_t1_records_unknowns_and_real_reference_samples_without_quality_authority
+
+Baseline preparation confirmation check with the integrated prior application on the same marked instance at s0_1012
+FAILED tests/verification/test_verification_execution.py::test_t1_records_unknowns_and_real_reference_samples_without_quality_authority
+First command response did not include 'code'; the original assertion raised KeyError on both application versions.
+
+Restored capacity, first observations for 169 queued cases: {'PASSED': 135, 'ENV_HANG': 4, 'ERROR': 2, 'FAILED': 27, 'SKIPPED': 1}
+After isolated repeats for two fixture errors: {'PASSED': 137, 'ENV_HANG': 4, 'FAILED': 27, 'SKIPPED': 1}

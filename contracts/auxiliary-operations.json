@@ -359,6 +359,96 @@
       "implementation": "implemented_local_slice"
     },
     {
+      "operation": "change.request.withdraw",
+      "write_tier": "T1",
+      "executor": "named_human",
+      "event": "change.request_withdrawn",
+      "purpose": "Withdraw a request before an order is issued.",
+      "canonical_policy_preserved": [
+        "change.request.create:T0",
+        "change.impact.compute:T0",
+        "change.order.approve:T2",
+        "change.implementation.record:T1"
+      ],
+      "payload_schema": "payloads.schema.json",
+      "implementation": "implemented_local_slice"
+    },
+    {
+      "operation": "change.order.void",
+      "write_tier": "T2",
+      "executor": "named_human",
+      "event": "change.order_voided",
+      "purpose": "The project owner or an order signer may void it before implementation, effectivity or formal specification publication.",
+      "canonical_policy_preserved": [
+        "change.request.create:T0",
+        "change.impact.compute:T0",
+        "change.order.approve:T2",
+        "change.implementation.record:T1"
+      ],
+      "payload_schema": "payloads.schema.json",
+      "implementation": "implemented_local_slice"
+    },
+    {
+      "operation": "change.order.reassess",
+      "write_tier": "T1",
+      "executor": "named_human",
+      "event": "change.impact_reopened",
+      "purpose": "Return an unsigned, unimplemented order for fresh impact assessment before effectivity or formal specification publication.",
+      "canonical_policy_preserved": [
+        "change.request.create:T0",
+        "change.impact.compute:T0",
+        "change.order.approve:T2",
+        "change.implementation.record:T1"
+      ],
+      "payload_schema": "payloads.schema.json",
+      "implementation": "implemented_local_slice"
+    },
+    {
+      "operation": "change.verification.retry",
+      "write_tier": "T1",
+      "executor": "named_human",
+      "event": "change.verification_reopened",
+      "purpose": "Open a fresh independent verification after a failed result.",
+      "canonical_policy_preserved": [
+        "change.request.create:T0",
+        "change.impact.compute:T0",
+        "change.order.approve:T2",
+        "change.implementation.record:T1"
+      ],
+      "payload_schema": "payloads.schema.json",
+      "implementation": "implemented_local_slice"
+    },
+    {
+      "operation": "change.order.rescope",
+      "write_tier": "T2",
+      "executor": "named_human",
+      "event": "change.order_rescoped",
+      "purpose": "The project owner or an order signer may narrow the unadopted scope before formal specification publication.",
+      "canonical_policy_preserved": [
+        "change.request.create:T0",
+        "change.impact.compute:T0",
+        "change.order.approve:T2",
+        "change.implementation.record:T1"
+      ],
+      "payload_schema": "payloads.schema.json",
+      "implementation": "implemented_local_slice"
+    },
+    {
+      "operation": "change.order.renew",
+      "write_tier": "T1",
+      "executor": "named_human",
+      "event": "change.order_renewal_requested",
+      "purpose": "Start a fresh impact and approval cycle after expiry, retaining prior adoption.",
+      "canonical_policy_preserved": [
+        "change.request.create:T0",
+        "change.impact.compute:T0",
+        "change.order.approve:T2",
+        "change.implementation.record:T1"
+      ],
+      "payload_schema": "payloads.schema.json",
+      "implementation": "implemented_local_slice"
+    },
+    {
       "operation": "change.selection.decide",
       "write_tier": "T2",
       "executor": "named_qualified_item_discipline",
@@ -367,6 +457,45 @@
       "canonical_policy_preserved": [
         "change.order.approve:T2",
         "change.implementation.record:T1"
+      ],
+      "payload_schema": "payloads.schema.json",
+      "implementation": "implemented_local_slice"
+    },
+    {
+      "operation": "quality.capa.action.reassign",
+      "write_tier": "T1",
+      "executor": "named_project_owner_or_quality",
+      "event": "capa.action_reassigned",
+      "purpose": "Reassign one pending CAPA action and notify both executors.",
+      "payload_schema": "payloads.schema.json",
+      "implementation": "implemented_local_slice"
+    },
+    {
+      "operation": "quality.issue.close_no_action",
+      "write_tier": "T2",
+      "executor": "named_quality",
+      "event": "issue.closed_no_action",
+      "purpose": "具名品质人员说明无需措施的理由并关闭问题。具名品质人员核对固定版本后签批。",
+      "payload_schema": "payloads.schema.json",
+      "implementation": "implemented_local_slice"
+    },
+    {
+      "operation": "release.lifecycle.record",
+      "write_tier": "T2",
+      "executor": "named_authorized_human",
+      "event": "release.lifecycle_recorded",
+      "purpose": "具名撤回或退役固定版本，保留原签名与依据。已发布记录由原签署人或持有同专业职责及资格的人核对后签批。",
+      "payload_schema": "payloads.schema.json",
+      "implementation": "implemented_local_slice"
+    },
+    {
+      "operation": "quality.issue.recheck",
+      "write_tier": "T1",
+      "executor": "named_qualified_professional",
+      "event": "issue.recheck_recorded",
+      "purpose": "A qualified human in the quality role checks the retained failure references and current sources of an issue.",
+      "canonical_policy_preserved": [
+        "quality.issue.merge:T1"
       ],
       "payload_schema": "payloads.schema.json",
       "implementation": "implemented_local_slice"
@@ -734,6 +863,45 @@
       "event": "stage.decided",
       "purpose": "本人核对固定阶段评审后批准推进或退回；不替代专业签核。",
       "canonical_policy_preserved": [
+        "work.baseline.approve:T2",
+        "release.engineering.approve:T2",
+        "release.manufacturing.approve:T2"
+      ]
+    },
+    {
+      "operation": "work.outcome.bind",
+      "write_tier": "T1",
+      "executor": "named_human",
+      "event": "stage.outcome_bound",
+      "purpose": "负责人具名绑定阶段成果与该项目领域证据的固定版本。",
+      "canonical_policy_preserved": [
+        "work.stage.decide:T2",
+        "work.baseline.approve:T2",
+        "release.engineering.approve:T2",
+        "release.manufacturing.approve:T2"
+      ]
+    },
+    {
+      "operation": "work.stage.risk.cosign",
+      "write_tier": "T2",
+      "executor": "named_human",
+      "event": "stage.risk_cosigned",
+      "purpose": "同一评审中，项目成员可一次具名会签多项红线或放行、测试受阻检查。由另一位有权成员本人一步办理，每项分别固定依据。",
+      "canonical_policy_preserved": [
+        "work.stage.decide:T2",
+        "work.baseline.approve:T2",
+        "release.engineering.approve:T2",
+        "release.manufacturing.approve:T2"
+      ]
+    },
+    {
+      "operation": "work.stage.condition.resolve",
+      "write_tier": "T2",
+      "executor": "named_human",
+      "event": "stage.condition_resolved",
+      "purpose": "项目负责人关闭已满足的遗留条件或已取消的跟进任务，或豁免可豁免的非红线条件。仅限项目负责人本人一步办理，其他情形须提交新的阶段决定。",
+      "canonical_policy_preserved": [
+        "work.stage.decide:T2",
         "work.baseline.approve:T2",
         "release.engineering.approve:T2",
         "release.manufacturing.approve:T2"
@@ -1695,6 +1863,128 @@
           "path": "/v1/categories/{category_id}/members/revoke"
         }
       ]
+    },
+    {
+      "operation": "category.policy_defaults.update",
+      "write_tier": "T1",
+      "executor": "named_human",
+      "event": "category.policy_defaults_updated",
+      "purpose": "品类负责人或租户管理员确认质量、变更和放行默认政策。",
+      "api_bindings": [
+        {
+          "method": "POST",
+          "path": "/v1/categories/{category_id}/policy-defaults"
+        }
+      ]
+    },
+    {
+      "operation": "category.policy_defaults.read",
+      "write_tier": "READ",
+      "executor": "scoped_reader",
+      "event": null,
+      "purpose": "读取本品类当前有效的默认政策、版本及编辑权限。",
+      "api_bindings": [
+        {
+          "method": "GET",
+          "path": "/v1/categories/{category_id}/policy-defaults"
+        }
+      ]
+    },
+    {
+      "operation": "test.resources.confirm",
+      "write_tier": "T1",
+      "executor": "named_human",
+      "event": "test.resources_confirmed",
+      "purpose": "具名执行人确认本次测试窗口、设备及校准来源。",
+      "api_bindings": [
+        {
+          "method": "POST",
+          "path": "/v1/categories/{category_id}/products/{product_id}/verification-launch/confirm-resources"
+        }
+      ]
+    },
+    {
+      "operation": "quality.capa.rule.confirm",
+      "write_tier": "T1",
+      "executor": "named_human",
+      "event": "quality.capa.rule_confirmed",
+      "purpose": "具名质量人员在固定 CAPA 上登记抽样、方法和判据。",
+      "api_bindings": [
+        {
+          "method": "POST",
+          "path": "/v1/categories/{category_id}/products/{product_id}/capa-facts/confirm-rule"
+        }
+      ]
+    },
+    {
+      "operation": "professional.grant.record",
+      "write_tier": "T2",
+      "executor": "named_human",
+      "event": "professional.grant_recorded",
+      "purpose": "登记本品类成员的专业职责或资格（P277 D950）。"
+    },
+    {
+      "operation": "professional.grant.revoke",
+      "write_tier": "T2",
+      "executor": "named_human",
+      "event": "professional.grant_revoked",
+      "purpose": "撤销本品类成员的专业职责或资格（P277 D950）。"
+    },
+    {
+      "operation": "project.sustaining.open",
+      "write_tier": "T1",
+      "executor": "named_human",
+      "event": "project.sustaining_opened",
+      "purpose": "为型号开启持续工程与售后容器。"
+    },
+    {
+      "operation": "project.owner.transfer",
+      "write_tier": "T2",
+      "executor": "named_human",
+      "event": "project.owner_transferred",
+      "purpose": "项目负责人具名移交并通知原、新负责人。"
+    },
+    {
+      "operation": "project.close",
+      "write_tier": "T2",
+      "executor": "named_human",
+      "event": "project.closed",
+      "purpose": "逐项处置在途事项后关闭项目。"
+    },
+    {
+      "operation": "quality.issue.from_feedback",
+      "write_tier": "T1",
+      "executor": "named_human",
+      "event": "issue.created",
+      "purpose": "从本型号的现场反馈建立质量问题。"
+    },
+    {
+      "operation": "build.end",
+      "write_tier": "T1",
+      "executor": "named_human",
+      "event": "build.ended",
+      "purpose": "完成或取消本轮试制并释放占用"
+    },
+    {
+      "operation": "build.deviation.accept",
+      "write_tier": "T1",
+      "executor": "named_human",
+      "event": "build.deviation_accepted",
+      "purpose": "接受指定实物配置记录上的偏差"
+    },
+    {
+      "operation": "test.run.void",
+      "write_tier": "T1",
+      "executor": "named_human",
+      "event": "test.run_voided",
+      "purpose": "取消计划中的测试或中止进行中的测试"
+    },
+    {
+      "operation": "certificate.record",
+      "write_tier": "T1",
+      "executor": "named_human",
+      "event": "certificate.recorded",
+      "purpose": "登记或续版型号市场证书与检测报告（D964）。"
     }
   ],
   "inbound_endpoints": [

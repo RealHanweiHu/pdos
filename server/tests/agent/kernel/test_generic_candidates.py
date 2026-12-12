@@ -8,7 +8,7 @@ from uuid import NAMESPACE_URL, uuid4, uuid5
 import pytest
 
 from pdos_next.agent.domain_bindings import domain_candidates, generic_candidates, intake_candidates
-from pdos_next.agent.domain_bindings.tools import PREPARE_ONLY, default_registry
+from pdos_next.agent.domain_bindings.tools import HUMAN_ONLY, PREPARE_ONLY, default_registry
 from pdos_next.agent.kernel.bindings import SkillBinding, WriteSource, execution_key
 from pdos_next.core.command_handlers import (
     PHASED_MATERIAL_OPERATIONS,
@@ -223,7 +223,7 @@ def test_d712_candidate_delivery_ratchet_only_decreases():
     business_writes = sorted(
         op
         for op in (set(PAYLOADS) | {"category.create"})
-        if op not in PREPARE_ONLY
+        if op not in HUMAN_ONLY and op not in PREPARE_ONLY
         and not op.startswith(ADMIN_PREFIXES)
         and (op == "category.create" or tier_of(op) in {"T0", "T1"})
     )
@@ -231,7 +231,6 @@ def test_d712_candidate_delivery_ratchet_only_decreases():
         op
         for op in business_writes
         if op not in DEDICATED_CANDIDATES and op not in generic_candidates.OPERATIONS
-        and op not in generic_candidates.RETIRED
     ]
     assert len(uncovered) <= generic_candidates.PENDING_CANDIDATE_LIMIT, (
         f"{len(uncovered)} business T0/T1 commands lack durable candidate delivery "

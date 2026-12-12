@@ -17,7 +17,7 @@ import {
   type MyOpenItem,
   type WorkPortfolio,
 } from "@/lib/portfolio-reads";
-import { boardsReadKey, readPersonalBoards } from "@/features/my-work/lib/personal-boards";
+import { boardsReadKey, peekStalePersonalBoards, readPersonalBoards } from "@/features/my-work/lib/personal-boards";
 import type { PaiContext } from "@/features/xiaopai/pai-rail";
 import { clearBrowserReadCache, type browserApi } from "@/lib/browser-api";
 import { usePersonalProjectWork } from "@/features/my-work/lib/personal-project-work";
@@ -128,7 +128,11 @@ export function MyWork({
   }, []);
   const scope = JSON.stringify([session.principal_id, reload]);
   const current = readIdentity?.scope === scope && readIdentity.api === api;
-  const portfolio = current ? portfolioResult : null;
+  // Initial-mount SWR: render the last resolved boards portfolio immediately while revalidating once.
+  const stalePortfolio = !current && reload === 0
+    ? workPortfolioFromPage(peekStalePersonalBoards(api, session.principal_id)?.work_portfolio)
+    : null;
+  const portfolio = current ? portfolioResult : stalePortfolio;
   const error = current ? readError : "";
   // Start the shared server boards read first so sibling hooks reuse the same in-flight snapshot.
   const runDecisions = useRunDecisions(api, session.principal_id, reload);

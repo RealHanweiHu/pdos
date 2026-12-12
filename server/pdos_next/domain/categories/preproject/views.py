@@ -1,7 +1,7 @@
 from datetime import date, timedelta
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 
 from .access import proposal
 
@@ -335,6 +335,14 @@ def read(s, ctx, proposal_id):
             "id": str(submission.id),
             "revision": submission.revision,
             "reviewer_id": str(submission.reviewer_id),
+            "can_decide": bool(
+                row.status == "in_review"
+                and frozen_document is not None
+                and s.scalar(
+                    text("SELECT m3_reviewer(:t,:c,:p)"),
+                    {"t": ctx.tenant_id, "c": ctx.category_id, "p": row.id},
+                )
+            ),
             "document_digest": submission.document_digest,
             "context_refs": submission.context_refs
             if frozen_document is not None

@@ -1,6 +1,24 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { dueState, groupByCategory, myOpenItems, openRisks, openTasks, projectStateLabel, readPortfolio, readRunActivity, type Portfolio, type PortfolioProject } from "./portfolio-reads";
+import {
+  consumePortfolioProject,
+  dueState,
+  forgetPortfolioProject,
+  groupByCategory,
+  knownPortfolioProject,
+  knownProjectProduct,
+  myOpenItems,
+  openRisks,
+  openTasks,
+  portfolioEntryMaxAgeMs,
+  projectStateLabel,
+  readPortfolio,
+  readRunActivity,
+  rememberPortfolioProject,
+  replacePortfolioProjects,
+  type Portfolio,
+  type PortfolioProject,
+} from "./portfolio-reads";
 
 const me = "11111111-2222-4333-8444-555555555555";
 const other = "99999999-8888-4333-8444-555555555555";
@@ -134,4 +152,50 @@ test("等待答复跨页保留，最近运行只取明确的一页", async () =>
   calls.length = 0;
   assert.equal((await readRunActivity(api)).length, 1);
   assert.deepEqual(calls, ["v1/personal/run-activity?page_size=12&waiting=false"]);
+});
+
+test("D966: 完整目录替换按 API 与本人驱逐消失项目，详情缓存具备有效期、单次消费与单项驱逐", () => {
+  const api1 = async <T,>(): Promise<T> => ({}) as T;
+  const api2 = async <T,>(): Promise<T> => ({}) as T;
+  const j1 = entry("j1-cache", "甲项目", true, []);
+  j1.product = { id: "prod-j1", name: "型号甲", purpose: "" };
+  const j2 = entry("j2-cache", "乙项目", false, []);
+  j2.product = { id: "prod-j2", name: "型号乙", purpose: "" };
+  const t0 = 1_700_000_000_000;
+
+  replacePortfolioProjects(api1, me, [j1, j2], t0);
+  replacePortfolioProjects(api1, other, [j1], t0);
+  replacePortfolioProjects(api2, me, [j1], t0);
+  assert.equal(knownPortfolioProject(api1, me, j1.project.id, t0)?.project.name, "甲项目");
+  assert.equal(knownProjectProduct(j1.project.id), "prod-j1");
+
+  // Fresh complete catalog omits j1 for (api1, me): j1 is evicted for (api1, me), while other principal & other API keep theirs.
+  replacePortfolioProjects(api1, me, [j2], t0 + 100);
+  assert.equal(knownPortfolioProject(api1, me, j1.project.id, t0 + 100), undefined);
+  assert.equal(knownProjectProduct(j1.project.id), undefined);
+  assert.equal(knownPortfolioProject(api1, me, j2.project.id, t0 + 100)?.project.name, "乙项目");
+  assert.equal(knownPortfolioProject(api1, other, j1.project.id, t0 + 100)?.project.name, "甲项目");
+  assert.equal(knownPortfolioProject(api2, me, j1.project.id, t0 + 100)?.project.name, "甲项目");
+
+  // Empty complete catalog evicts all remaining projects for (api1, me).
+  replacePortfolioProjects(api1, me, [], t0 + 200);
+  assert.equal(knownPortfolioProject(api1, me, j2.project.id, t0 + 200), undefined);
+  assert.equal(knownProjectProduct(j2.project.id), undefined);
+
+  // Expiry evicts remembered project once portfolioEntryMaxAgeMs elapses.
+  rememberPortfolioProject(api1, me, j1, t0);
+  assert.equal(knownPortfolioProject(api1, me, j1.project.id, t0 + portfolioEntryMaxAgeMs - 1)?.project.id, j1.project.id);
+  assert.equal(knownPortfolioProject(api1, me, j1.project.id, t0 + portfolioEntryMaxAgeMs), undefined);
+
+  // One-navigation consumption returns the entry once and clears it for any subsequent read.
+  rememberPortfolioProject(api1, me, j1, t0);
+  assert.equal(consumePortfolioProject(api1, me, j1.project.id, t0 + 10)?.project.id, j1.project.id);
+  assert.equal(knownPortfolioProject(api1, me, j1.project.id, t0 + 10), undefined);
+
+  // Single-project eviction clears both remembered entry and product hint.
+  rememberPortfolioProject(api1, me, j1, t0);
+  assert.equal(knownProjectProduct(j1.project.id), "prod-j1");
+  forgetPortfolioProject(api1, me, j1.project.id);
+  assert.equal(knownPortfolioProject(api1, me, j1.project.id, t0), undefined);
+  assert.equal(knownProjectProduct(j1.project.id), undefined);
 });

@@ -44,7 +44,18 @@ def _draft_skill_operations() -> dict[str, frozenset[str]]:
 
 def test_d780_human_only_stays_in_domain_catalog_and_out_of_agent_space():
     registry = default_registry()
-    assert len(HUMAN_ONLY) == 27
+    assert {
+        "professional.grant.record", "professional.grant.revoke", "category.policy_defaults.update",
+        "work.outcome.bind", "work.stage.risk.cosign", "work.stage.condition.resolve",
+        "quality.issue.recheck",
+        "quality.capa.action.reassign", "quality.issue.close_no_action", "release.lifecycle.record",
+        "project.owner.transfer", "project.close", "project.sustaining.open",
+        "quality.issue.from_feedback",
+        "build.end", "build.deviation.accept", "test.run.void",
+        "certificate.record", "change.order.void", "change.order.rescope",
+    } <= HUMAN_ONLY
+    assert "work.stage.condition.resolve" in HUMAN_ONLY
+    assert len(HUMAN_ONLY) == 47
 
     main_disclosable = {item["name"] for item in registry.definitions("main")}
     all_catalog = {spec.name for spec in registry.specs(include_human_only=True)}

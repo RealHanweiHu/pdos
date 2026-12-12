@@ -306,7 +306,7 @@ def _bundle(s, ctx, product_id, build, scope, at, *, write=False, saved_start=No
     from pdos_next.domain.builds.operational_facts.service import load_bundle, recheck_reservation
 
     validate_scope(build, scope)
-    if saved_start is None:
+    if saved_start is None or saved_start.reservations.get("allocation") == "unmanaged":
         value = load_bundle(s, ctx, product_id, build.id, _port_scope(scope), at, write=write)
     else:
         value = recheck_reservation(
@@ -345,6 +345,14 @@ def _bundle(s, ctx, product_id, build, scope, at, *, write=False, saved_start=No
     return raw
 
 
+def actual_differs_from_plan(row, build):
+    return (
+        bool(row.differences)
+        or row.actual_engineering_configuration_id != build.engineering_configuration_id
+        or row.actual_manufacturing_configuration_id != build.manufacturing_configuration_id
+    )
+
+
 def _actual_binding(s, ctx, product_id, build):
     from sqlalchemy import func
 
@@ -372,15 +380,27 @@ def _actual_binding(s, ctx, product_id, build):
         raise DomainError(
             "SOURCE_UNAVAILABLE", "本轮实物配置含当前不可读依据，须由有权限的人员核对。", 403
         )
-    facts, reads, deviation = [], [], False
+    from pdos_next.domain.builds.models import BuildLifecycleDecision
+
+    deviating = {row.id for row in rows if actual_differs_from_plan(row, build)}
+
+    accepted = (
+        dict(
+            s.execute(
+                select(
+                    BuildLifecycleDecision.actual_configuration_id, BuildLifecycleDecision.id
+                ).where(
+                    BuildLifecycleDecision.build_id == build.id,
+                    BuildLifecycleDecision.actual_configuration_id.in_(deviating),
+                )
+            ).all()
+        )
+        if deviating
+        else {}
+    )
+    facts, reads = [], []
     for row in rows:
         reads.extend(row.required_source_read_set)
-        differs = (
-            bool(row.differences)
-            or row.actual_engineering_configuration_id != build.engineering_configuration_id
-            or row.actual_manufacturing_configuration_id != build.manufacturing_configuration_id
-        )
-        deviation |= differs
         facts.append(
             {
                 "id": str(row.id),
@@ -394,10 +414,11 @@ def _actual_binding(s, ctx, product_id, build):
                         "differences": row.differences,
                     }
                 ),
-                "deviation": differs,
+                "deviation": row.id in deviating,
+                **({"acceptance_id": str(accepted[row.id])} if row.id in accepted else {}),
             }
         )
-    return facts, _reads(reads), deviation
+    return facts, _reads(reads), bool(deviating - accepted.keys())
 
 
 def _reads(*groups):
@@ -436,7 +457,11 @@ def _assessment(s, ctx, product_id, payload):
         raise DomainError(
             "ASSESSMENT_VERSION_CONFLICT", "固定评估版本或摘要已变化，请重新读取。", 409
         )
-    return row, _build(s, ctx, product_id, row.build_id), _scope_of(row)
+    from pdos_next.domain.builds.lifecycle import require_open
+
+    build = _build(s, ctx, product_id, row.build_id)
+    require_open(build)
+    return row, build, _scope_of(row)
 
 
 def _current_assessment_guard(s, ctx, product_id, row):
@@ -488,7 +513,10 @@ def _match_execution_bundle(assessment, bundle, at):
         expected != current
         or len(indexed) != len(observations)
         or any(indexed.get(row["id"]) != row for row in fixed_observations)
-        or any(row.get("deviation") is not False for row in observations)
+        or any(
+            row.get("deviation") is not False and not row.get("acceptance_id")
+            for row in observations
+        )
     ):
         raise DomainError(
             "OPERATIONAL_FACTS_CHANGED",
@@ -716,7 +744,10 @@ def _scope_view(scope):
 
 
 def _assessment_candidate(s, ctx, command, product, payload, at):
+    from pdos_next.domain.builds.lifecycle import require_open
+
     build = _build(s, ctx, product.id, payload.build_id)
+    require_open(build)
     if build.revision != payload.expected_build_revision:
         raise DomainError("BUILD_VERSION_CONFLICT", "固定试制计划版本已变化。", 409)
     if _start(s, ctx, product.id, build.id) is not None:
@@ -892,6 +923,7 @@ def preview_view(s, ctx, command, product, payload):
             ),
             "authority_snapshot": authority,
             "fact_binding": _binding(bundle),
+            **({"allocation": "unmanaged"} if not bundle["fact_refs"] else {}),
             "execution_result": _resolved(assessment, engineering, manufacturing),
             "reservations": {
                 "disposition": "atomic_on_save",
@@ -1023,6 +1055,7 @@ def apply(s, ctx, command, product, payload):
         authority_snapshot=authority,
         reservations={
             **_json(reservations),
+            **({"allocation": "unmanaged"} if not bundle["fact_refs"] else {}),
             "execution_result": _resolved(assessment, engineering, manufacturing),
         },
         sources=(
@@ -1110,7 +1143,17 @@ def _allowed(authority, role, scope):
 
 
 def _saved_capabilities(
-    s, ctx, product_id, build, assessment, decisions, saved, *, as_of=None, include_actions=True
+    s,
+    ctx,
+    product_id,
+    build,
+    assessment,
+    decisions,
+    saved,
+    *,
+    as_of=None,
+    include_actions=True,
+    retained_authority=False,
 ):
     """Stored execution result plus exact Current/source watermarks; no reallocation."""
     from .current import _require, authority_watermarks, reservation_watermarks
@@ -1128,7 +1171,7 @@ def _saved_capabilities(
         "blockers": [],
         "required_source_read_set": deepcopy(saved.required_source_read_set),
         "needs_input": assessment is None,
-        "execution_status": "executing",
+        "execution_status": build.status if build.status != "planned" else "executing",
         "stop_required": True,
         "execution_qualification": "needs_recheck",
     }
@@ -1141,6 +1184,8 @@ def _saved_capabilities(
         )
         _require(digest(_material(saved)) == saved.snapshot_sha256, "INTEGRITY_MISMATCH")
         scope = _scope_of(assessment)
+        authority_at = saved.occurred_at if retained_authority else at
+        _require(build.status != "cancelled", "BUILD_ENDED")
         for role in ("engineering", "manufacturing"):
             decision = decisions.get(role)
             _require(
@@ -1153,7 +1198,8 @@ def _saved_capabilities(
                 "AUTHORIZATION_NOT_CURRENT",
             )
             _require(
-                decision.valid_until is None or decision.valid_until > at, "AUTHORIZATION_EXPIRED"
+                decision.valid_until is None or decision.valid_until > authority_at,
+                "AUTHORIZATION_EXPIRED",
             )
             authority_watermarks(
                 s,
@@ -1161,8 +1207,8 @@ def _saved_capabilities(
                 product_id,
                 build.project_id,
                 decision.authority_snapshot,
-                at,
-                retained=as_of is not None,
+                authority_at,
+                retained=retained_authority or as_of is not None,
             )
         authority_watermarks(
             s,
@@ -1170,8 +1216,8 @@ def _saved_capabilities(
             product_id,
             build.project_id,
             saved.authority_snapshot,
-            at,
-            retained=as_of is not None,
+            authority_at,
+            retained=retained_authority or as_of is not None,
         )
         reservation_watermarks(s, ctx, product_id, build, assessment, saved, _port_scope(scope), at)
         actual, actual_reads, deviation = _actual_binding(s, ctx, product_id, build)
@@ -1194,7 +1240,7 @@ def _saved_capabilities(
         if error.status == 403 and error.reason in {"FORBIDDEN_SCOPE", "SOURCE_UNAVAILABLE"}:
             raise
         caps["blockers"].append({"code": error.reason, "detail": error.message})
-    if include_actions and as_of is None and assessment is not None:
+    if include_actions and build.status == "planned" and as_of is None and assessment is not None:
         from pdos_next.core.service import require_access
 
         try:
@@ -1244,6 +1290,9 @@ def _capabilities(s, ctx, product_id, build, assessment, decisions, saved, *, as
         "stop_required": False,
         "execution_qualification": "not_started" if saved is None else "needs_recheck",
     }
+    if build.status != "planned":
+        caps["execution_status"] = build.status
+        return caps
     try:
         require_access(s, ctx, product_id, write=True)
         _human(s, ctx, product_id)
@@ -1739,8 +1788,10 @@ def _writer_projection_stamp(s, ctx, product_id, token):
     expected = (ctx.tenant_id, ctx.actor_id, ctx.requester_id, ctx.category_id)
     settings = tuple(func.current_setting(f"pdos.{name}", True) for name in names)
     matches = and_(
-        *(setting == (str(value) if value is not None else "")
-          for setting, value in zip(settings, expected, strict=True))
+        *(
+            setting == (str(value) if value is not None else "")
+            for setting, value in zip(settings, expected, strict=True)
+        )
     )
     clock = (
         select(Product.lifecycle_epoch)
@@ -1823,8 +1874,13 @@ def _projection_writer(s, ctx, product_id, build):
     key = (
         "build-projection-writer-raw",
         (
-            ctx.tenant_id, product_id, build.tenant_id, build.category_id,
-            build.product_id, build.project_id, build.id,
+            ctx.tenant_id,
+            product_id,
+            build.tenant_id,
+            build.category_id,
+            build.product_id,
+            build.project_id,
+            build.id,
         ),
         token,
         epoch,
@@ -1903,7 +1959,9 @@ def _projection_writer(s, ctx, product_id, build):
     return assessment, decisions, saved
 
 
-def execution_projection(s, ctx, product_id, build_id, *, retained_at=None):
+def execution_projection(
+    s, ctx, product_id, build_id, *, retained_at=None, retained_authority=False
+):
     """Historical start stays executing; current authority/fact drift requires stop/recheck."""
     from pdos_next.core.service import require_access
 
@@ -1942,6 +2000,7 @@ def execution_projection(s, ctx, product_id, build_id, *, retained_at=None):
                 saved,
                 as_of=retained_at,
                 include_actions=False,
+                retained_authority=retained_authority,
             )
         else:
             result = _capabilities(

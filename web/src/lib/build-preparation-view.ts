@@ -44,7 +44,7 @@ export type ReadinessResult = {
   coverage: Record<string, unknown> | null;
 };
 export type Build = Omit<BuildPayload, "expected_project_revision" | "engineering_configuration_id" | "manufacturing_configuration_id" | "confirmation_token"> & {
-  id: string; revision: number; status: "planned"; owner_id: string; visibility: Visibility; project_name: string;
+  id: string; revision: number; status: "planned" | "completed" | "cancelled"; end_decision?: { reason: string; actor_id: string; created_at: string; receipt_id: string | null } | null; owner_id: string; visibility: Visibility; project_name: string; can_record_execution?: boolean; can_record_cost?: boolean; can_record_supply?: boolean;
   engineering_configuration: ConfigurationBase & Record<string, unknown>;
   manufacturing_configuration: ConfigurationBase & Record<string, unknown>;
   required_source_read_set: SourceRead[]; source_status?: string;
@@ -136,6 +136,13 @@ export function externalPayload(draft: ExternalDraft, refs: DefinitionReference[
   if ((!draft.revision.trim() || !as_of || !draft.hash.trim()) && !basis) throw new Error("外部引用的版本、截至时间或摘要未齐全，请选择精确原文依据。");
   return { system: draft.system.trim(), external_id: draft.externalId.trim(), revision: draft.revision.trim() || null, as_of, content_sha256: draft.hash.trim().toLowerCase() || null, basis };
 }
+export function canMakeRevisionPrivate(versions: ConfigurationBase[], previousId: string, principalId: string): boolean {
+  if (!previousId) return true;
+  const previous = versions.find(version => version.id === previousId);
+  const first = previous?.revision === 1 ? previous : versions.find(version => version.id === previous?.series_id);
+  return !first || first.owner_id === principalId;
+}
+
 export function revisionPayload(draft: RevisionDraft, previous: ConfigurationBase | undefined, refs: DefinitionReference[]): RevisionPayload {
   if (draft.name.trim().length < 2 || draft.reason.trim().length < 3 || !refs.length) throw new Error("请填写名称、至少 3 字的保存原因，并选择精确原文依据。");
 

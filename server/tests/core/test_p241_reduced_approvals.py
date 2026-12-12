@@ -174,13 +174,22 @@ def test_p241_exempt_t0_draft_scope_and_withdrawal_only_gate():
         "research.snapshot.register",
         "category.knowledge.add",
         "scope_note.observation.record",
-        "quality.capa.draft",
-        "quality.issue.create",
-        "work.plan.propose",
         "work.task.create",
+        "work.external_wait.record",
         "build.readiness.compute",
     ):
         assert op in private_drafts.RULES
+    # P276 / D935: human-only operations are never exempt.
+    for op in (
+        "quality.issue.create",
+        "quality.capa.draft",
+        "change.request.create",
+        "product.definition.draft",
+        "verification.request.create",
+        "verification.schedule.propose",
+        "work.plan.propose",
+    ):
+        assert op not in private_drafts.RULES
     for op in CORE_T2_OPERATIONS:
         assert op not in private_drafts.RULES
 
@@ -263,7 +272,7 @@ def test_p241_automation_guard_allows_t0_writes_and_blocks_t1_and_external(monke
         None, scope, SimpleNamespace(key="work_management", version="2", digest="new")
     )
     # T0 reversible write is allowed
-    automation_runtime.guard_tool(None, scope, "quality.issue.create", writing=True)
+    automation_runtime.guard_tool(None, scope, "work.external_wait.record", writing=True)
     # T1 write is still blocked
     with pytest.raises(DomainError):
         automation_runtime.guard_tool(None, scope, "work.task.assign", writing=True)

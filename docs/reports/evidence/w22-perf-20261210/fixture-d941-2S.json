@@ -1,0 +1,20 @@
+{
+  "port": 59597,
+  "marker": "3c6d1b97-3533-40de-9485-49c9e4dfd79f",
+  "database": "pdos_test",
+  "version": "16.14 (Debian 16.14-1.pgdg12+1)",
+  "head": "s0_0990",
+  "projects": 40,
+  "project_tasks": 400,
+  "work_task_currents": 400,
+  "project_tracking_entries": 120,
+  "knowledge_rule_currents": 200,
+  "project_status_updates": 80,
+  "agent_runs": 16,
+  "candidate_count": 200,
+  "staged_projects": 20,
+  "tracking_types": {
+    "issue": 40,
+    "risk": 80
+  }
+}

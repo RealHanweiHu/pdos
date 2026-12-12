@@ -15,7 +15,7 @@ const rows = (value: unknown): unknown[] => Array.isArray(value) ? value : [];
 const original = (value: unknown) => typeof value === "string" || typeof value === "number" ? String(value) : "未提供";
 const names = { engineering: "工程", manufacturing: "制造" };
 const states = { BLOCKED: "阻塞", UNKNOWN: "未知", READY_WITH_CONDITIONS: "附条件满足本范围检查", READY: "满足本范围检查" };
-const applicability = (value: unknown) => value === "current" ? "当前适用依据可核" : value === "needs_recheck" ? "适用依据需重核，历史保留" : "适用性未核对";
+const applicability = (value: unknown) => value === "retired" ? "已退役" : value === "withdrawn" ? "已撤回" : value === "current" ? "当前适用依据可核" : value === "needs_recheck" ? "适用依据需重核，历史保留" : "适用性未核对";
 const objectNames: Record<string, string> = { definition: "产品定义", engineering_configuration: "工程配置", manufacturing_configuration: "制造配置", process_revision: "制造配置", manufacturing_publication: "制造基线发布", test_run: "测试运行", pilot_run: "试产运行", issue: "问题", change: "变更", exception: "例外决定", artifact: "原件资料", work_instruction: "作业指导书", control_plan: "控制计划", build_lot: "制造批次", line: "产线" };
 
 export function ProjectReleasePackages(props: Props) {

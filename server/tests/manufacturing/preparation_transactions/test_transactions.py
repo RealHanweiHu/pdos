@@ -99,13 +99,17 @@ def test_current_manufacturing_first_save_history_unknown_and_common_rollback(
         inputs(work, "control_plan", cp_body),
     )
     assert effect_counts(work) == authority_effects
-    missing_confirmation = post(setup, wi_inputs["command"])
-    assert missing_confirmation.status_code == 409, missing_confirmation.text
-    assert missing_confirmation.json()["code"] == "CONFIRMATION_REQUIRED"
-    assert effect_counts(work) == authority_effects
     assert "INSTRUCTION_CONDITIONS_UNKNOWN" in gap_codes(wi_inputs["review"]["after"]["body"])
     assert "CONTROL_CHECK_INCOMPLETE" in gap_codes(cp_inputs["review"]["after"]["body"])
-    cp_command, cp_receipt, cp_current = save(work, cp_inputs)
+    # P241 (W22 D948): a qualified person's direct save without a token is one step; the
+    # confirmation is minted and consumed in the same transaction. This used to be a 409
+    # probe, and after P241 the owner's full-payload check refused it with 422.
+    cp_command = cp_inputs["command"]
+    assert "confirmation_token" not in cp_command["payload"]
+    direct = post(setup, cp_command)
+    assert direct.status_code == 200, direct.text
+    cp_receipt = direct.json()
+    cp_current = fixed(work, cp_receipt["subject_type"], cp_receipt)
     assert cp_current["revision"] == 1 and cp_current["status"] == "draft"
     assert cp_current["body"]["input"]["checks"][0]["criterion"] is None
 
@@ -369,7 +373,9 @@ def test_current_manufacturing_first_save_history_unknown_and_common_rollback(
     assert peer.status_code == 200, peer.text
     assert peer.json()["versions"] == []
     assert work.document_source not in peer.text
+    # The control plan was the one-step direct save (P241); the others were confirmed first.
+    assert "confirmation_token" not in cp_command["payload"]
     assert all(
         command["payload"].get("confirmation_token")
-        for command in (cp_command, wi_command, wi2_command, baseline_command, failed_command)
+        for command in (wi_command, wi2_command, baseline_command, failed_command)
     )

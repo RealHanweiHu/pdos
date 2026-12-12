@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { notFound } from "next/navigation";
 import { parsePlanProgress, planStatusLabels, planStatusOrder, type PlanItem, type PlanItemStatus, type PlanProgress } from "@/lib/plan-progress";
 import { PlanItemsTable } from "@/features/projects/plan/plan-items-table";
 import { readPlanSource } from "@/lib/server/plan-source";
@@ -113,6 +115,10 @@ function Loops({ plan }: { plan: PlanProgress }) {
 }
 
 export default async function PlanPage() {
+  // W22 P0-A-12: the internal plan (engineering to-dos, incident notes) is local-preview only,
+  // gated exactly like /preview; anywhere else it is not found.
+  const host = (await headers()).get("host") ?? "";
+  if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host) || !(process.env.PDOS_NEXT_LOCAL_SESSION || process.env.PDOS_NEXT_PREVIEW_CONFIG)) notFound();
   const source = await readPlanSource();
   if ("failure" in source) {
     return <>

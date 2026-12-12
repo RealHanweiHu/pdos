@@ -1,0 +1,104 @@
+D964 · 仅本工作树的合成测试输出摘录；不含凭据和业务数据。
+
+--- s0_1011 red ---
+FAILED tests/delivery/test_product_certificates_pg.py::test_certificate_versions_and_originals
+FAILED tests/delivery/test_product_certificates_pg.py::test_expiry_in_my_work_and_project
+FAILED tests/delivery/test_product_certificates_pg.py::test_customer_signed_configuration_routes_even_with_mixed_scope_decisions
+FAILED tests/delivery/test_product_certificates_pg.py::test_named_professional_can_be_assigned_to_reconfirm[customer]
+FAILED tests/delivery/test_product_certificates_pg.py::test_named_professional_can_be_assigned_to_reconfirm[regulatory]
+5 failed, 28 warnings in 32.54s
+--- 同一真实订单专业列表的基线与候选校验器 ---
+Dispatched policy validator + persisted required disciplines: 422 CHANGE_DISCIPLINE_UNSUPPORTED ['regulatory']
+Candidate policy validator + same persisted required disciplines: accepted ['engineering', 'manufacturing', 'regulatory']
+--- 早期 PostgreSQL 专测和核心检查 ---
+9 passed, 34 warnings in 35.74s
+--- 认证订单从零建单和具名复签 ---
+tests/change/execution/test_certified_order_pg.py::test_certified_order_requires_a_reasoned_named_decision[launch_work0]
+PASSED [  0%]
+Persisted order status, required roles, discipline, decision, tier, proof consumed, same named signer, same order digest, human receipt:
+approved ['engineering', 'manufacturing', 'regulatory'] regulatory no_recertification_needed T2 True True True True
+--- 独立法规人员通过共用应用入口复签 ---
+FAILED tests/change/execution/test_certified_order_pg.py::test_certified_order_requires_a_reasoned_named_decision[setup0] - AssertionError: {"code":"FORBIDDEN_SCOPE","message":"当前专业职责不能办理变更。","detail":{"reason":"FORBIDDEN_OPERATION"}}
+================== 1 failed, 19 warnings in 265.27s (0:04:25) ==================
+regulatory no_recertification_needed ['regulatory'] T2 True
+--- 受保护变更的后继配置效力、独立验证和关闭 ---
+PASSED [100%]
+================= 1 passed, 28 warnings in 1030.06s (0:17:10) ==================
+regulatory no_recertification_needed 2 True 1 1
+Final professional authority evaluator accepts the persisted regulatory-only signature from the closed PostgreSQL order at its sign-off time.
+--- 只有一项资格且具有两项职责时的缺陷复现 ---
+tests/delivery/test_product_certificates_pg.py::test_named_professional_can_be_assigned_to_reconfirm[customer] FAILED [  2%]
+tests/delivery/test_product_certificates_pg.py::test_named_professional_can_be_assigned_to_reconfirm[regulatory] FAILED [  3%]
+================== 2 failed, 64 passed, 51 warnings in 52.32s ==================
+E   AssertionError: assert ['customer', 'regulatory'] == ['customer']
+E   AssertionError: assert ['customer', 'regulatory'] == ['regulatory']
+--- 两类专业资格和相关命令的最终回归 ---
+tests/delivery/test_product_certificates_pg.py::test_certificate_versions_and_originals PASSED [  0%]
+tests/delivery/test_product_certificates_pg.py::test_expiry_in_my_work_and_project PASSED [  0%]
+tests/delivery/test_product_certificates_pg.py::test_customer_signed_configuration_routes_even_with_mixed_scope_decisions PASSED [  1%]
+tests/delivery/test_product_certificates_pg.py::test_named_professional_can_be_assigned_to_reconfirm[customer] PASSED [  1%]
+tests/delivery/test_product_certificates_pg.py::test_named_professional_can_be_assigned_to_reconfirm[regulatory] PASSED [  2%]
+================ 218 passed, 145 warnings in 153.91s (0:02:33) =================
+--- 配置、客户签样单和到期读路径，含核心检查 ---
+tests/change/execution/test_change_discipline_support.py::test_regulated_disciplines_are_routed[regulatory] PASSED [  6%]
+tests/change/execution/test_change_discipline_support.py::test_regulated_disciplines_are_routed[customer] PASSED [ 12%]
+tests/change/execution/test_change_discipline_support.py::test_disciplines_with_signing_roles_still_pass PASSED [ 18%]
+tests/delivery/test_customer_acceptance_pg.py::test_scopes_record_what_is_and_is_not_accepted_and_reviews_only_list_it PASSED [ 25%]
+tests/delivery/test_customer_acceptance_pg.py::test_refusals_sheet_scope_send_and_identity PASSED [ 31%]
+tests/delivery/test_customer_acceptance_pg.py::test_ai_cannot_sign_for_the_customer PASSED [ 37%]
+tests/delivery/test_product_certificates_pg.py::test_certificate_versions_and_originals PASSED [ 43%]
+tests/delivery/test_product_certificates_pg.py::test_expiry_in_my_work_and_project PASSED [ 50%]
+tests/delivery/test_product_certificates_pg.py::test_customer_signed_configuration_routes_even_with_mixed_scope_decisions PASSED [ 56%]
+tests/delivery/test_product_certificates_pg.py::test_named_professional_can_be_assigned_to_reconfirm[customer] PASSED [ 62%]
+tests/delivery/test_product_certificates_pg.py::test_named_professional_can_be_assigned_to_reconfirm[regulatory] PASSED [ 68%]
+tests/projects/cockpit_pg/test_cockpit_agent_exceptions.py::test_due_task_is_counted_as_a_rule_exception_per_reader PASSED [ 75%]
+tests/core/test_trusted_source_work.py::test_migration_matches_orm_and_test_guard PASSED [ 81%]
+tests/core/test_storage_schema_drift_pg.py::test_storage_schema_copies_match_the_live_functions_or_are_listed PASSED [ 87%]
+tests/core/test_layer_imports.py::test_reverse_imports_of_the_agent_layer_do_not_grow[core] PASSED [ 93%]
+tests/core/test_layer_imports.py::test_reverse_imports_of_the_agent_layer_do_not_grow[domain] PASSED [100%]
+================= 16 passed, 86 warnings in 334.93s (0:05:34) ==================
+--- 范围函数还原并重装 ---
+Exact final D964 scope functions installed, removed and installed again in marked test database.
+445f6aa536ab072d64f88b1193261e0eaa3b136967fdf169c8a582d2c4d637c2
+a886baf682335323fb6d54508d4a517c1bc6614588803a0c580284c58d3f090f
+--- 关键词候选 ---
+collecting ... collected 678 items
+=========== 1 failed, 677 passed, 384 warnings in 2698.82s (0:44:58) ===========
+--- 派发基线和候选版本的生命周期差异；另行将协调树五项登记用于同一检查 ---
+Model tables absent from lifecycle catalog: ['bom_revision_currents', 'engineering_configuration_currents', 'process_revision_currents', 'professional_grant_current', 'professional_grants']
+Existing table column mismatches: {}
+Model tables absent from lifecycle catalog: ['bom_revision_currents', 'engineering_configuration_currents', 'process_revision_currents', 'professional_grant_current', 'professional_grants']
+Existing table column mismatches: {}
+Full guarded column coverage: product_certificate_currents
+Full guarded column coverage: product_certificate_versions
+Candidate certificate catalog + five verbatim coordinator entries: complete ORM columns and exact foreign keys passed.
+--- Web 测试 ---
+web-approvals.log
+ℹ tests 21
+ℹ pass 21
+ℹ fail 0
+web-grants.log
+ℹ tests 6
+ℹ pass 6
+ℹ fail 0
+web-attention.log
+ℹ tests 16
+ℹ pass 16
+ℹ fail 0
+webtests.log
+ℹ tests 12
+ℹ pass 12
+ℹ fail 0
+--- 合同导出与校验 ---
+Exported 161 implemented payload schemas and actual OpenAPI routes.
+v1.1 catalog/source coverage passed: 87 operations, 110 events, 70 acceptance IDs.
+This is design coverage only; no runtime, model or manufacturing qualification inferred.
+--- 改动 Python 文件的 Ruff ---
+All checks passed!
+--- 两个正式函数在事务内还原、重新安装 ---
+Restored complete PostgreSQL definition public.change_lifecycle_transition(jsonb,text,jsonb,timestamptz,timestamptz) 37c5ff9e0c6feee3a3c0fd16df189234c08fd3a3efe6c71220c2d83c119a300e
+Restored complete PostgreSQL definition public.require_change_order_atom() f341f1a05840bf7f3860cbdc4cf043b03f87500691d57e50ec60b82c80db53a9
+Reinstalled complete PostgreSQL definition public.require_change_order_atom() 5c0aa6c6653d558f68b82bdcdffa05fc47f19b4c38b844fcd4aef4ec61a65b11
+Reinstalled complete PostgreSQL definition public.change_lifecycle_transition(jsonb,text,jsonb,timestamptz,timestamptz) c58d37d4041b70fb0bfee5918f430f561b2337823b8b0591c9431a06751ecaa1
+--- 隔离环境清理 ---
+Verified removal of the D964 marked synthetic container and its 1 anonymous volumes.

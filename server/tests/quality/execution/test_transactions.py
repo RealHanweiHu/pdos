@@ -8,6 +8,7 @@ from datetime import timedelta
 from uuid import UUID, uuid4
 
 import pytest
+from projects.activity_pg.test_activity import assert_activity_receipts
 from projects.test_project_first_plan import accepted, post
 from sqlalchemy import event, select, text, update
 from sqlalchemy.exc import DBAPIError
@@ -34,6 +35,7 @@ from quality.execution.fixtures import (  # noqa: F401
     counts,
     create_issue,
     current_rows,
+    draft_capa,
     issue_current,
     known_configuration,
     launch_work,
@@ -145,6 +147,7 @@ def test_fixed_failure_replay_across_title_key_and_later_event_keeps_one_created
     quality_work,
 ):
     work = quality_work
+    publish_policy(work)
     first, value = create_issue(work)
     baseline = counts(work)
     replay = post(work.quality, value)
@@ -194,8 +197,36 @@ def test_fixed_failure_replay_across_title_key_and_later_event_keeps_one_created
             work.failure_run.revision + 1,
         }
 
+    # A named review advances the run while preserving this exact failed measurement.
+    issue_id = first["result"]["issue_id"]
+    reviewed_issue = issue_current(work, issue_id)
+    assert reviewed_issue["capabilities"]["quality.issue.recheck"]
+    response = post(
+        work.quality,
+        command(
+            work,
+            "quality.issue.recheck",
+            {
+                "issue_id": issue_id,
+                "expected_issue_revision": 1,
+                "reason": "Checked the fixed failed measurement against the reviewed run",
+            },
+        ),
+    )
+    assert response.status_code == 200, response.text
+    assert_activity_receipts(
+        work.quality, work.config["project"], [response.json()], hidden_from=work.setup.peer
+    )
+    refreshed = issue_current(work, issue_id)
+    assert refreshed["issue"]["failures"] == reviewed_issue["issue"]["failures"]
+    assert not refreshed["capabilities"]["quality.issue.recheck"]
+    assert refreshed["capabilities"]["quality.issue.triage"]
+    _, drafted = draft_capa(work, response.json())
+    assert drafted["issue"]["capa"] is not None
+    assert not drafted["capabilities"]["quality.issue.recheck"]
 
-def test_one_result_event_with_two_failures_creates_two_then_merge_retains_recheck_block(
+
+def test_merge_then_recheck_restores_triage_and_containment(
     quality_work,
 ):
     work = quality_work
@@ -223,7 +254,9 @@ def test_one_result_event_with_two_failures_creates_two_then_merge_retains_reche
         if row["id"] == view["current_by_issue"][target_id]["issue_version_id"]
     )
     assert current["issue"]["needs_recheck"] is True and len(current["issue"]["failures"]) == 2
-    assert not any(current["capabilities"].values())
+    assert {op for op, allowed in current["capabilities"].items() if allowed} == {
+        "quality.issue.recheck"
+    }
     alias = next(
         row
         for row in view["issues"]
@@ -231,6 +264,59 @@ def test_one_result_event_with_two_failures_creates_two_then_merge_retains_reche
     )
     assert alias["is_current"] is True and alias["issue"]["merged_into"] == target_id
     assert not any(alias["capabilities"].values())
+    assert alias["status"] == "merged"
+    from pdos_next.agent.domain_bindings.generic_candidates import (
+        OPERATIONS as candidate_operations,
+    )
+    from pdos_next.agent.domain_bindings.tools import default_registry
+    from pdos_next.core.command_handlers import tier_of
+
+    assert tier_of("quality.issue.recheck") == "T1"
+    assert default_registry().get("quality.issue.recheck").exposure == "human_only"
+    assert "quality.issue.recheck" not in candidate_operations
+    for revision, op in [(2, "quality.issue.recheck"), (3, "quality.issue.triage")]:
+        saved = post(
+            work.quality,
+            command(
+                work,
+                op,
+                {
+                    "issue_id": target_id,
+                    "expected_issue_revision": revision,
+                    "reason": "Checked both fixed failures",
+                },
+            ),
+        )
+        assert saved.status_code == 200, saved.text
+    current_target = issue_current(work, target_id)
+    assert current_target["issue"]["needs_recheck"] is False
+    assert current_target["capabilities"]["quality.issue.containment.record"]
+    source = work.containment_source.model_dump(mode="json")
+    saved = post(
+        work.quality,
+        command(
+            work,
+            "quality.issue.containment.record",
+            {
+                "issue_id": target_id,
+                "expected_issue_revision": 4,
+                "action": {
+                    "id": str(uuid4()),
+                    "executor_id": str(work.quality.human),
+                    "text": "Hold both affected samples",
+                    "evidence": [source],
+                    "at": {
+                        "occurred_at": now().isoformat(),
+                        "original_timezone": "UTC",
+                        "source": source,
+                    },
+                },
+            },
+        ),
+    )
+    assert saved.status_code == 200, saved.text
+    assert issue_current(work, target_id)["status"] == "actioning"
+
     for identity, original_receipt in ((target_id, first), (original_id, second)):
         history = [row for row in view["issues"] if row["issue_id"] == identity]
         assert {row["revision"] for row in history} == {1, 2}
@@ -246,6 +332,19 @@ def test_one_result_event_with_two_failures_creates_two_then_merge_retains_reche
         requester_id=work.quality.ctx.requester_id,
         category_id=work.setup.category,
     ) as session:
+        from pdos_next.domain.manufacturing.release.choices import release_choices
+        from pdos_next.domain.projects.cockpit.weekly import _issue_changes
+        from pdos_next.domain.projects.tracking import open_quality_query
+
+        project_id = UUID(work.config["project"])
+        ctx = work.quality.ctx
+        assert {
+            str(row.issue_id) for row in session.scalars(open_quality_query(ctx, [project_id]))
+        } == {target_id}
+        opened, closed = _issue_changes(session, ctx, [project_id], now() - timedelta(hours=1))
+        assert opened[project_id] == 1 and closed[project_id] == 0
+        choices = release_choices(session, ctx, work.setup.product, project_id=project_id)
+        assert {r["id"] for r in choices["residuals"] if r["kind"] == "issue"} == {target_id}
         mappings = list(session.scalars(select(QualityFailureMap)))
         assert {m.issue_id for m in mappings} == {UUID(first["result"]["issue_id"])}
 

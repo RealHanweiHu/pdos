@@ -23,6 +23,7 @@ from pdos_next.domain.quality.capa.fact_registry_storage import read_stored_fact
 from pdos_next.domain.quality.capa.fact_write import CurrentSeries, FactWriteMaterial, _json
 from pdos_next.domain.quality.capa.facts import IssuerRef, _action_bindings, _all_source_refs
 from pdos_next.domain.builds.professional_authority import service as professional
+from pdos_next.domain.builds.professional_authority import grant_facts
 from pdos_next.domain.builds.professional_authority.models import ProfessionalFact
 from pdos_next.domain.builds.professional_authority.schemas import DefinitionReference
 from pdos_next.domain.quality.execution import evidence, policy
@@ -209,7 +210,9 @@ class ActualFactOwner:
             origin.nature == "synthetic" or value.get("synthetic") is False, "NATURE_MISMATCH", 403
         )
         sources = []
-        for ref in value["fact_refs"]:
+        for ref in grant_facts.snapshot_currents(
+            s, ctx, pid, origin.scope.project_id, ctx.actor_id, value["fact_refs"]
+        ):
             row = guards._one(
                 s,
                 ProfessionalFact,

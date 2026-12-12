@@ -587,7 +587,31 @@ def get_publication_fact(s, ctx, pid, publication_id, revision=None):
         if error.status in {401, 403} or error.code not in {"SOURCE_STALE", "SOURCE_UNAVAILABLE"}:
             raise
         status = "needs_recheck"
-    return row, _view(row, plan, row.receipt_id, pointer, status)
+    from pdos_next.domain.manufacturing.release.lifecycle import disposition, view
+
+    from .models import PreparationCurrent
+
+    pins = {plan.baseline.id}
+    for operation in plan.operations:
+        pins.update(ref.id for ref in (operation.work_instruction, operation.control_plan) if ref)
+    current_pins = set(
+        s.scalars(
+            select(PreparationCurrent.version_id)
+            .filter_by(
+                tenant_id=ctx.tenant_id,
+                product_id=pid,
+                project_id=row.project_id,
+            )
+            .where(PreparationCurrent.version_id.in_(pins))
+        )
+    )
+    if pins != current_pins or disposition(s, ctx, pid, "manufacturing_baseline", row.baseline_id):
+        status = "needs_recheck"
+    result = _view(row, plan, row.receipt_id, pointer, status)
+    ended = disposition(s, ctx, pid, "manufacturing_publication", row.id)
+    if ended:
+        result.update(source_status=ended.status, is_current=False, disposition=view(ended))
+    return row, result
 
 
 def get_publication(s, ctx, pid, publication_id, revision=None):
@@ -623,6 +647,9 @@ def _compose(s, ctx, command, product, payload, material_read, *, retained_curre
     previous, previous_record, previous_view, current = None, None, None, None
     if payload.previous_id is not None:
         previous = _row(s, ctx, product.id, payload.previous_id, payload.expected_previous_revision)
+        from pdos_next.domain.manufacturing.release.lifecycle import require_active
+
+        require_active(s, ctx, product.id, "manufacturing_publication", previous.id)
         previous_record = _read_record(s, ctx, product.id, previous)
         pointer = _pointer(s, ctx, product.id, previous)
         current = retained_current or (

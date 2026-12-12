@@ -1,4 +1,5 @@
 "use client";
+import { DispositionNote, ReleaseDisposition, terminalState } from "./release-disposition";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowClockwise, Package, Plus } from "@phosphor-icons/react";
@@ -58,9 +59,30 @@ export function ReleaseSummary({ assessments, policyMissing = false, current = t
 export function ReleaseAssessmentReading({ assessments }: { assessments: ReleaseAssessment[] }) {
   return <div className={styles.grid}>{(["engineering", "manufacturing"] as const).map(discipline => { const row = assessments.find(v => v.discipline === discipline); return <section className={styles.card} key={discipline} aria-label={`${names[discipline]}检查`}><h4>{names[discipline]}：{row ? states[row.state] : "未知"}</h4>{row?.checks.map((v, i) => <div key={i}><Diagnostic value={v}/>{v.non_waivable === true && <p>不允许例外</p>}</div>)}{row?.blocked.map((v, i) => <Diagnostic key={`b${i}`} value={v} prefix="未通过："/>)}{row?.unknown.map((v, i) => <Diagnostic key={`u${i}`} value={v} prefix="待确认："/>)}{row?.conditions.length ? <p>附条件：{row.conditions.length} 项已签例外</p> : null}</section>; })}</div>;
 }
+function ConfigurationChanges({ tested, target }: { tested: unknown; target: unknown }) {
+  if (!mpRecord(tested) || !mpRecord(target)) return null;
+  const parts = [["bom", "BOM"], ["engineering_configuration", "工程配置"], ["manufacturing_configuration", "制造配置"]].flatMap(([key, label]) => {
+    const from = tested[key], to = target[key];
+    if (!mpRecord(from) && !mpRecord(to)) return [];
+    const same = mpRecord(from) && mpRecord(to) && from.id === to.id && from.revision === to.revision;
+    const name = mpRecord(to) && typeof to.name === "string" && to.name.trim() ? `（${to.name.trim()}）` : "";
+    return [`${label}${name}${same ? "未变更" : "已更新"}`];
+  });
+  return parts.length ? <p>受测与放行配置对比：{parts.join("、")}</p> : null;
+}
+
+function CarryoverReceipts({ values }: { values: unknown }) {
+  if (!Array.isArray(values) || !values.length) return null;
+  return <section><h4>跨配置沿用的测试</h4>{values.filter(mpRecord).map((item, index) => <div key={String(item.id)}>
+    <p>{typeof item.title === "string" && item.title.trim() ? item.title.trim() : `沿用测试 ${index + 1}`}</p>
+    {Array.isArray(item.tested) && item.tested.map((pin, i) => <ConfigurationChanges key={i} tested={pin} target={item.target}/>)}
+    <p>沿用理由：{String(item.reason)}</p>
+    <p>{typeof item.actor_name === "string" && item.actor_name.trim() ? `具名确认人：${item.actor_name.trim()}` : "已由本人具名确认沿用"}</p>
+  </div>)}</section>;
+}
 export function ReleasePackageReading({ detail }: { detail: ReleaseDetail }) {
   const assessments = releaseAssessments(detail.assessments) ?? [];
-  return <section className={styles.card} aria-label="已保存发布包"><h3>发布包 · {String((mpRecord(detail.package.declaration) ? detail.package.declaration.purpose : null) ?? "未写用途")}</h3><ReleaseSummary assessments={assessments} policyMissing={detail.package.policy == null} current={detail.applicability === "current"}/><p>{mpSame(detail.current.version, { id: detail.id, revision: detail.revision }) ? "当前版本" : "历史版本"} · {detail.applicability === "current" ? "依据有效" : "依据需要重新确认"}</p><FixedContent plan={detail.package}/>{detail.package.policy == null && <p>缺少发布政策，暂不能做工程或制造决定。</p>}<ReleaseAssessmentReading assessments={assessments}/>{(["engineering", "manufacturing"] as const).map(discipline => <div key={discipline}><h4>{names[discipline]}决定</h4>{detail.decisions.filter(d => d.discipline === discipline).length ? detail.decisions.filter(d => d.discipline === discipline).map(d => <details key={String(d.id)}><summary>第 {String(d.revision)} 版决定 · {d.applicability === "current" ? "有效" : "待重新确认"}</summary>{mpRecord(d.decision) && <><FixedContent plan={d.decision}/><p>签署人：{Array.isArray(d.decision.signers) ? d.decision.signers.join("、") : "待确认"}；期限：{d.decision.expiry == null ? "未另设期限" : formatMoment(String(d.decision.expiry), { form: "long" })}</p></>}</details>) : <p>还没有决定。</p>}</div>)}</section>;
+  return <section className={styles.card} aria-label="已保存发布包"><h3>发布包 · {String((mpRecord(detail.package.declaration) ? detail.package.declaration.purpose : null) ?? "未写用途")}</h3><ReleaseSummary assessments={assessments} policyMissing={detail.package.policy == null} current={detail.applicability === "current"}/><p>{mpSame(detail.current.version, { id: detail.id, revision: detail.revision }) ? "当前版本" : "历史版本"} · {terminalState(detail.applicability) ?? (detail.applicability === "current" ? "依据有效" : "依据需要重新确认")}</p><DispositionNote value={detail.disposition}/><FixedContent plan={detail.package}/><CarryoverReceipts values={detail.verification_carryovers}/>{detail.package.policy == null && <p>缺少发布政策，暂不能做工程或制造决定。</p>}<ReleaseAssessmentReading assessments={assessments}/>{(["engineering", "manufacturing"] as const).map(discipline => <div key={discipline}><h4>{names[discipline]}决定</h4>{detail.decisions.filter(d => d.discipline === discipline).length ? detail.decisions.filter(d => d.discipline === discipline).map(d => <details key={String(d.id)}><summary>第 {String(d.revision)} 版决定 · {terminalState(d.applicability) ?? (d.applicability === "current" ? "有效" : "待重新确认")}</summary><DispositionNote value={d.disposition}/>{mpRecord(d.decision) && <><FixedContent plan={d.decision}/><p>签署人：{Array.isArray(d.decision.signers) ? d.decision.signers.join("、") : "待确认"}；期限：{d.decision.expiry == null ? "未另设期限" : formatMoment(String(d.decision.expiry), { form: "long" })}</p></>}</details>) : <p>还没有决定。</p>}</div>)}</section>;
 }
 export function ReleasePackages(props: ReleasePackagesProps) { return <ReleasePanel key={`${props.categoryId}:${props.principalId}:${props.product.id}:${props.projectId}`} {...props}/>; }
 function ReleasePanel({ categoryId, projectId, product, principalId, api, onSaved, onPendingChange, blocked = false }: ReleasePackagesProps) {
@@ -143,8 +165,17 @@ function ReleasePanel({ categoryId, projectId, product, principalId, api, onSave
     {notice && <p role="status">{notice}</p>}{reading && <p>正在读取…</p>}{failed && !reading && !denied && <p role="alert">没能读取发布包，暂不能新建。请刷新重试。</p>}
     {!denied && !failed && !reading && <>
       {local.receipt && <p role="status">已保存{operationNames[local.receipt.operation]}。如需继续，请新建草稿。</p>}
-      <div className={styles.row}><Button variant="outline" disabled={!editable} onClick={() => { edit({ ...local, operation: releaseOperations[0], selected: null }); setDetail(null); }}><Plus/>新建发布包</Button><label>已保存发布包<select disabled={!editable} value={local.selected?.id ?? ""} onChange={e => void selectPackage(e.target.value)}><option value="">选择发布包</option>{items.map(v => <option key={v.id} value={v.id}>{v.purpose ?? "未写用途"} · 第 {v.revision} 版 · {v.applicability === "current" ? "有效" : v.applicability === "not_checked" ? "未检查" : "待重新确认"}</option>)}</select></label></div>
+      <div className={styles.row}><Button variant="outline" disabled={!editable} onClick={() => { edit({ ...local, operation: releaseOperations[0], selected: null }); setDetail(null); }}><Plus/>新建发布包</Button><label>已保存发布包<select disabled={!editable} value={local.selected?.id ?? ""} onChange={e => void selectPackage(e.target.value)}><option value="">选择发布包</option>{items.map(v => <option key={v.id} value={v.id}>{v.purpose ?? "未写用途"} · 第 {v.revision} 版 · {terminalState(v.applicability) ?? (v.applicability === "current" ? "有效" : v.applicability === "not_checked" ? "未检查" : "待重新确认")}</option>)}</select></label></div>
       {detail && <ReleasePackageReading detail={detail}/>}
+      {editable && detail && <>
+        {!terminalState(detail.applicability) && detail.current.version.id === detail.id &&
+          <ReleaseDisposition key={detail.id} api={api} product={product} projectId={projectId} kind="release_package"
+            id={detail.id} revision={detail.revision} label="发布包" onSaved={async () => { await refresh(); await onSaved(); }}/>}
+        {detail.decisions.filter(d => !terminalState(d.applicability)).map(d => <ReleaseDisposition key={String(d.id)}
+          api={api} product={product} projectId={projectId} kind="release_decision" id={String(d.id)}
+          revision={Number(d.revision)} label={d.discipline === "engineering" ? "工程放行" : "制造放行"}
+          onSaved={async () => { await refresh(); await onSaved(); }}/>)}
+      </>}
       <fieldset className={styles.card} disabled={!editable}><legend>办理</legend><label>操作<select value={local.operation} onChange={e => chooseOperation(e.target.value as ReleaseOperation)}><option value={releaseOperations[0]}>保存发布包（不做放行决定）</option><option value={releaseOperations[1]} disabled={!detail}>工程决定</option><option value={releaseOperations[2]} disabled={!detail}>制造决定</option></select></label>{discipline && <p role="status">{!canDecide ? `缺少${names[discipline]}发布政策或依据，暂不能做决定。` : `${names[discipline]}检查：${assessment ? states[assessment.state] : "未知"}`}</p>}{discipline ? <>{draftObject ? <div className={styles.stack}>
         <label>用途<input value={typeof draftObject.purpose === "string" ? draftObject.purpose : ""} onChange={e => setField("purpose", e.target.value)}/></label>
         <DateTimeField key={draftKey} label="决定期限" optional emptyText="不设期限" value={typeof draftObject.expiry === "string" ? draftObject.expiry : null} onChange={value => setField("expiry", value)}/>

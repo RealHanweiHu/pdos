@@ -172,11 +172,14 @@ def temporal(s, ctx, pid, scope):
         .order_by(ProfessionalCurrent.fact_id)
         .execution_options(populate_existing=True, autoflush=False)
     )
+    facts = professional.grant_facts.rows(s, ctx, pid, scope.project_id, None)
     for pointer in pointers:
         row = professional._summary_row(pointer)
         professional._check_current(
             pointer, row, ctx, pid, pointer.project_id, pointer.subject_id, summary=True
         )
+        facts.append(row)
+    for row in facts:
         stamps.append(
             [
                 str(row.id),

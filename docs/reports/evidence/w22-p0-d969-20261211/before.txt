@@ -1,0 +1,9 @@
+tests/quality/followup_transactions/test_capa_disposition_pg.py::test_named_capa_disposition[quality.issue.close_no_action-prior_executor] FAILED [ 25%]
+tests/manufacturing/release_policy_transactions/test_decisions.py::test_withdraw_decision_and_retire_package FAILED [ 50%]
+tests/projects/test_stage_condition_gate_p0_pg.py::test_release_condition_follows_current_revision_and_unmet_baseline_blocks_final_stage FAILED [ 75%]
+tests/projects/test_gate_evidence_risk_pg.py::test_selected_redlines_share_one_receipt_and_keep_independent_signatures FAILED [100%]
+E   assert (200 == 409)
+E   assert 200 == 403
+E   assert (200 == 422)
+E   assert 422 == 200
+=========== 4 failed, 1 deselected, 52 warnings in 250.44s (0:04:10) ===========

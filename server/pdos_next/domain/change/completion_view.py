@@ -10,7 +10,7 @@ from pdos_next.core.service import require_access
 from pdos_next.domain.builds.execution.models import BuildLot, SampleUnit
 from pdos_next.domain.builds.models import Build
 from pdos_next.domain.change.completion_schemas import CompletionMaterial
-from pdos_next.domain.change.control.rules import digest, fully_effective
+from pdos_next.domain.change.control.rules import active_items, digest, fully_effective
 from pdos_next.domain.change.order_service import _one, inputs
 from pdos_next.domain.change.preparation_view import _current
 from pdos_next.domain.verification.launch.models import (
@@ -33,7 +33,10 @@ def completion_context(s, ctx, pid, change_id):
     items, adoptions, runs = [], [], []
     if order is not None:
         old_builds = {
-            ref.id for item in order.plan.items for ref in item.intent.basis if ref.kind == "build"
+            ref.id
+            for item in active_items(order)
+            for ref in item.intent.basis
+            if ref.kind == "build"
         }
         builds = (
             list(
@@ -164,14 +167,14 @@ def completion_context(s, ctx, pid, change_id):
                     for f in order.effectivity
                 ),
             }
-            for item in order.plan.items
+            for item in active_items(order)
         ]
     from pdos_next.domain.change.build_adoption import DEVELOPMENT_BUILD_ADOPTION_CONDITION
 
     supported_adoption = order is not None and any(
         item.selection.conditions == (DEVELOPMENT_BUILD_ADOPTION_CONDITION,)
         and any(ref.kind == "build" for ref in item.intent.basis)
-        for item in order.plan.items
+        for item in active_items(order)
     )
     capabilities = {}
     for operation in ("change.effectivity.record", "change.verification.record", "change.close"):

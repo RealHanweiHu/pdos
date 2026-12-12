@@ -10,7 +10,7 @@ import styles from "./project-governance.module.css";
 type Operation = "product.definition.review" | "product.definition.publish";
 type ReviewDecision = "accepted" | "returned" | "not_applicable";
 type ProfessionalReview = {
-  id: string; actor_id: string; receipt_id: string;
+  id: string; actor_id: string; receipt_id: string; self_reviewed: boolean;
   declaration: { decision: ReviewDecision; reason: string };
 };
 type Specification = {
@@ -19,6 +19,8 @@ type Specification = {
   definition_digest: string; framework: { id: string; revision: number };
   review_revision: number; workflow_state: "draft" | "in_review" | "published";
   review_policy_configured: boolean; can_review_roles: string[]; can_publish: boolean;
+  change_control?: { change_request_id: string | null; order_id: string | null };
+  self_review_roles: string[];
   checks: { role_key: string; role_name: string; state: ReviewDecision | "pending"; review: ProfessionalReview | null; candidates: string[] }[];
   blockers: { content: { key: string; parameter: string }; blocker_reasons: string[] }[];
   receipt_id: string | null;
@@ -31,7 +33,7 @@ type Command = {
   payload: Record<string, unknown>;
 };
 type Pending = { stage: "preview" | "execute"; command: Command };
-type Prepared = { command: Command; review: Specification & { operation: Operation; declaration: { reason: string; decision?: ReviewDecision } } };
+type Prepared = { command: Command; review: Specification & { operation: Operation; self_reviewed?: boolean; declaration: { reason: string; decision?: ReviewDecision } } };
 const decisions = { accepted: "通过", returned: "退回", not_applicable: "不适用", pending: "待核对" };
 
 export function SpecificationFreeze(props: { api: ProjectApi; categoryId: string; productId: string; projectId: string; principalId: string; onSaved: () => void; readVersion: number }) {
@@ -148,12 +150,13 @@ function FreezeForm({ api, categoryId, productId, projectId, principalId, onSave
     {!data ? <Button size="sm" variant="ghost" disabled={busy} onClick={() => setAttempt(value => value + 1)}>加载规格</Button> : <>
       <p>{data.definition.title} · v{data.definition.revision} · {data.workflow_state === "published" ? "已冻结" : data.workflow_state === "in_review" ? "核对中" : "待核对"}</p>
       {!data.review_policy_configured && <p role="status">框架里还没有设置规格核对专业，请先在框架中补充。</p>}
-      {data.checks.map(item => <details key={item.role_key}><summary>{item.role_name ?? item.role_key} · {decisions[item.state]}</summary>
-        {item.review ? <p>{item.review.declaration.reason} · 办理人 {item.review.actor_id}</p> : <p>{item.candidates.length ? "等待该专业的成员核对。" : "项目里还没有这个专业的成员。"}</p>}
+      {data.checks.map(item => <details key={item.role_key}><summary>{item.role_name ?? item.role_key} · {decisions[item.state]}{item.review?.self_reviewed && " · 作者自审"}</summary>
+        {item.review ? <p>{item.review.self_reviewed && "自审理由："}{item.review.declaration.reason} · 办理人 {item.review.actor_id}</p> : <p>{item.candidates.length ? "等待该专业的成员核对。" : "项目里还没有这个专业的成员。"}</p>}
       </details>)}
+      {data.change_control && !data.change_control.order_id && <p>冻结后修订须先取得涵盖当前规格的变更单批准。</p>}
       {!!data.blockers.length && <details><summary>{data.blockers.length} 项规格待补齐</summary><ul>{data.blockers.map((item,index) => <li key={`${item.content.key}:${index}`}>{item.content.parameter} · {item.blocker_reasons.join("、")}</li>)}</ul></details>}
       {data.workflow_state !== "published" && <fieldset disabled={busy || !!pending || !!prepared}>
-        <label>说明<textarea maxLength={2000} value={reason} onChange={event => setReason(event.target.value)}/></label>
+        <label>{data.self_review_roles.includes(role || data.can_review_roles[0]) ? "自审理由（必填）" : "说明"}<textarea maxLength={2000} value={reason} onChange={event => setReason(event.target.value)}/></label>
         {!!data.can_review_roles.length && <div className={styles.formRow}>
           <label>专业<select value={role || data.can_review_roles[0]} onChange={event => setRole(event.target.value)}>{data.can_review_roles.map(key => <option key={key} value={key}>{data.checks.find(item=>item.role_key===key)?.role_name ?? key}</option>)}</select></label>
           <label>核对结果<select value={decision} onChange={event => setDecision(event.target.value as ReviewDecision)}><option value="accepted">通过</option><option value="returned">退回</option><option value="not_applicable">不适用</option></select></label>
@@ -164,7 +167,7 @@ function FreezeForm({ api, categoryId, productId, projectId, principalId, onSave
     </>}
     {prepared && <DetailSheet title={prepared.command.operation === "product.definition.publish" ? "冻结规格" : "提交核对意见"} onClose={() => { if (!busy && !pending) setPrepared(null); }}>
       <p>{prepared.review.definition.title} · v{prepared.review.definition.revision}</p>
-      <p>{prepared.review.declaration.reason}</p>
+      <p>{prepared.review.self_reviewed && "自审理由："}{prepared.review.declaration.reason}</p>
       {prepared.review.declaration.decision && <p>{decisions[prepared.review.declaration.decision]}</p>}
       {error && <p role="alert" className={styles.error}>{error}</p>}
       <Button disabled={busy || !!pending} onClick={() => void run({stage:"execute",command:prepared.command})}>{prepared.command.operation === "product.definition.publish" ? "本人签字冻结" : "确认提交"}</Button>

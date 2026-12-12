@@ -8,12 +8,14 @@ from pydantic import Field, model_validator
 from sqlalchemy import func, or_, select
 
 from pdos_next.core.database import require_context
-from pdos_next.core.models import Grant
+from pdos_next.core.models import Audit, Grant, Outbox, Receipt
 from pdos_next.core.schema_base import StrictModel
+from pdos_next.core.service import digest
 from pdos_next.domain.categories.preproject.access import human
 from pdos_next.domain.categories.preproject.models import ProposalDecision
 from pdos_next.domain.categories.preproject.views import read as read_proposal
 from pdos_next.domain.projects.models import ProjectTrackingEntry as Entry
+from pdos_next.domain.projects.team import daily_work
 from pdos_next.domain.projects.team.models import ProjectMember
 from pdos_next.domain.projects.work.owner import project as accessible_project
 from pdos_next.errors import DomainError
@@ -396,13 +398,26 @@ def _target(s, ctx, project, issue_id):
 
 def record(s, ctx, product_id, project_id, data):
     project = _scope(s, ctx, product_id, project_id, lock=True)
+    follow_up_owner = None
+    if project.status == "closed":
+        from .lifecycle import continuation
+
+        decision, home_id = continuation(s, ctx, project, "issue", getattr(data, "issue_id", None))
+        follow_up_owner = decision.get("follow_up_owner_id")
+        sustaining = accessible_project(s, ctx, product_id, home_id)
+    else:
+        sustaining = project
     target = _target(s, ctx, project, data.issue_id) if data.kind in FOLLOW_UPS else None
     # P258: the person a G0 decision named for a risk may follow it up without being a member.
     named = target is not None and target.get("named_owner_id") == ctx.requester_id
-    if not (_member(s, ctx, project) or named) or (
-        data.kind == "cost" and project.owner_id != ctx.requester_id
+    if not (_member(s, ctx, sustaining) or named or str(ctx.requester_id) == follow_up_owner) or (
+        data.kind == "cost"
+        and project.owner_id != ctx.requester_id
+        and not daily_work.allowed(s, ctx, product_id, project.id, daily_work.COST)
     ):
-        raise DomainError("FORBIDDEN_SCOPE", "请由项目成员登记问题，成本由项目负责人更新。", 403)
+        raise DomainError(
+            "FORBIDDEN_SCOPE", "请由项目成员登记问题，成本由项目负责人或成本相关专业成员更新。", 403
+        )
     query = _entries(ctx, project_id)
     body = data.model_dump(
         mode="json",
@@ -422,6 +437,8 @@ def record(s, ctx, product_id, project_id, data):
         )
         if prior.kind != data.kind or prior.body != body or not same_target:
             raise DomainError("VERSION_CONFLICT", "此请求已经保存了其他内容。", 409)
+        if data.kind == "cost" and s.get(Receipt, prior.id):
+            return {"id": prior.id, "receipt_id": prior.id}
         return {"id": prior.id}
     revision = issue_id = open_item_id = None
     if data.kind in FOLLOW_UPS:
@@ -463,6 +480,48 @@ def record(s, ctx, product_id, project_id, data):
     )
     s.add(entry)
     s.flush([entry])
+    if data.kind == "cost":
+        receipt = Receipt(
+            id=entry.id,
+            tenant_id=ctx.tenant_id,
+            category_id=ctx.category_id,
+            product_id=product_id,
+            command_id=entry.id,
+            actor_id=ctx.actor_id,
+            requester_id=ctx.requester_id,
+            operation="project.concept_cost.record",
+            subject_type="project_tracking_entry",
+            subject_id=entry.id,
+            subject_revision=revision,
+            visibility="private",
+            request_digest=digest(body),
+            intent_digest=digest(["project.concept_cost.record", entry.id]),
+            result={"project_id": str(project.id), "cost_revision": revision},
+        )
+        s.add(receipt)
+        s.flush()
+        s.add_all(
+            [
+                Audit(
+                    tenant_id=ctx.tenant_id,
+                    category_id=ctx.category_id,
+                    receipt_id=receipt.id,
+                    actor_id=ctx.actor_id,
+                    operation=receipt.operation,
+                ),
+                Outbox(
+                    tenant_id=ctx.tenant_id,
+                    category_id=ctx.category_id,
+                    receipt_id=receipt.id,
+                    actor_id=ctx.actor_id,
+                    type="project.concept_cost_recorded",
+                    subject_id=entry.id,
+                    subject_revision=revision,
+                    correlation_id=entry.id,
+                ),
+            ]
+        )
+        return {"id": entry.id, "receipt_id": receipt.id}
     assignee = data.assignee_id if data.kind in ("issue", "update") else None
     if data.kind == "issue" or (data.kind == "update" and assignee):
         from pdos_next.domain.my_work.notifications import service as notifications
@@ -698,7 +757,8 @@ def project_cost(s, ctx, project):
             latest,
             build_estimates(s, ctx, [project.id]).get(project.id),
         ),
-        "can_edit": project.owner_id == ctx.requester_id and _can_write(s, ctx),
+        "can_edit": (project.owner_id == ctx.requester_id and _can_write(s, ctx))
+        or daily_work.allowed(s, ctx, project.product_id, project.id, daily_work.COST),
     }
 
 
@@ -721,7 +781,7 @@ def open_quality_query(ctx, project_ids):
                 QualityIssueVersion.owner_id == ctx.requester_id,
             ),
             QualityIssueVersion.issue_snapshot["merged_into"].astext.is_(None),
-            QualityIssueVersion.status != "closed",
+            QualityIssueVersion.status.not_in(("closed", "merged")),
         )
     )
 

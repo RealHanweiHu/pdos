@@ -46,7 +46,11 @@ def post(setup, command, preview=False):
 
 @pytest.fixture
 def definition(setup):
-    setup.g0 = create_g0_project(setup)
+    return create_definition(setup, visibility="private")
+
+
+def create_definition(setup, *, visibility):
+    setup.g0 = create_g0_project(setup, visibility=visibility)
     registered = post(
         setup,
         cmd(
@@ -56,7 +60,7 @@ def definition(setup):
                 "title": "Synthetic project input",
                 "content": "Synthetic requirement is unverified",
                 "source_label": "Synthetic fixture",
-                "visibility": "private",
+                "visibility": visibility,
             },
         ),
     )

@@ -1,0 +1,12 @@
+PostgreSQL checks without a completed assertion after the capacity recovery
+
+ENV_HANG (4): Timed out after 900 seconds without progress.
+tests/manufacturing/test_supply_execution.py::test_committed_kit_replay_rechecks_current_scope_and_evidence[source]
+tests/verification/results/test_guards.py::test_report_source_withdrawal_blocks_pending_confirm_and_receipt_replay_keeps_history
+tests/verification/results/test_guards.py::test_result_tables_are_immutable_and_rls_agent_zero_write
+tests/verification/results/test_transactions.py::test_import_last_outbox_failure_rolls_back_measurements_projection_chain_and_token
+
+SKIPPED (1): Shared local development Temporal endpoint was unavailable.
+tests/agent/enterprise_search/test_execution_records_pg.py::test_professional_record_runs_through_authenticated_temporal_and_fixed_source
+
+See checks.txt for all completed assertion failures and baseline attribution.

@@ -14,7 +14,7 @@ type Props = ProjectBuildScope & { api: ProjectBuildApi; principalId: string; re
 type BuildReading = Awaited<ReturnType<typeof readProjectBuilds>>;
 type TestReading = Awaited<ReturnType<typeof readBuildTestSummary>>;
 const typeNames: Record<string, string> = { prototype: "原型验证", tool_trial: "试模 / 工装试验", pilot: "试产验证" };
-const runStates: Record<string, string> = { planned: "已计划", running: "已开测", results_pending: "待复核", reviewed: "已复核", disposed: "已处置" };
+const runStates: Record<string, string> = { planned: "已计划", running: "已开测", voided: "已作废", results_pending: "待复核", reviewed: "已复核", disposed: "已处置" };
 const resultNames: Record<string, string> = { pending: "未判定", pass: "通过", fail: "未通过", indeterminate: "无法判定", invalid: "无效" };
 const print = (value: unknown) => value === null || value === undefined || value === "" ? "未填写" : typeof value === "object" ? JSON.stringify(value) : String(value);
 const sourceState = (value: unknown) => value === "current" ? "依据有效" : value === "needs_recheck" ? "依据需重新确认" : "依据状态未知";

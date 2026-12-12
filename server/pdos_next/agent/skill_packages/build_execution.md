@@ -1,6 +1,6 @@
 ---
 key: build_execution
-version: 0.1.6-draft
+version: 0.1.7-draft
 purpose: 在已立项项目内办理制造轮次：按固定计划配置建立 Build、登记实际配置与差异、产出批次与样件去向，记录制造基线/工艺/作业与控制计划，准备工程与制造双专业授权材料，并用确定性工具算齐套与成本；实际数量、参数和时点只按真实记录写入。
 input_schema:
   type: object
@@ -101,7 +101,7 @@ preload_when: []
 
 1. 先固定对象：`build_ref`/`lot_ref`/`sample_refs` 来自页面、触发对象、用户消息或领域读取；`conversation.history` 可取同会话已固定过的版本。可先用 `build.read` → `build.lot.read` → `build.sample.read` 在当前项目分页发现并核对 id 与 revision；固定引用须来自真实返回。
 2. 读依据：`product.baseline.read` 取已发布定义/BOM/模具引用，`evidence.search` 取已登记的试模记录与测量原件。
-3. 算：准备度 `build.readiness.compute`、齐套 `supply.kit.compute`、成本 `cost.estimate.compute`，各自需要固定的输入版本（供应快照、成本输入）。
+3. 算：准备度 `build.readiness.compute`、齐套 `supply.kit.compute`、成本 `cost.estimate.compute`，各自需要固定的输入版本（供应快照、成本输入）。只问现有成本时先调 `workspace.inspect(kind=project_cost)`：每个 Build 的最新估算与成本页同源，金额与币种照引擎原值，估算标为需重算或已过时、范围不完整或有缺价问题时如实说明，需要新数再算。
 4. 登记：建轮次 `build.create` → 双专业授权（只准备）→ `build.start` → 实际配置 `build.configuration.actual.record` → 产出 `build.output.record` → 样件 `build.sample.allocate` / `build.sample.readiness.record`。
 5. 制造侧版本：`npi.process.revise`、`npi.work_instruction.record`、`npi.control_plan.record`、`npi.manufacturing_baseline.record`；基线发布只准备材料。
 6. 交接与缺陷：实物就绪后加载 `test_verification` 办理交接；出现缺陷加载 `quality_issue`，不在本技能里下判定。

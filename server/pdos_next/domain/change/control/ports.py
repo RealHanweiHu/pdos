@@ -55,6 +55,8 @@ class Currentness(DTO):
 class Policy(DTO):
     source: SourceRef
     required_disciplines: tuple[Discipline, ...] = ("engineering", "manufacturing")
+    # Current membership is checked at approval time, outside the signed order plan.
+    sole_approver_discipline: Discipline | None = Field(default=None, exclude=True)
 
 
 class Preview(DTO):

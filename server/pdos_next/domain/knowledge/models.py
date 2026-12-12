@@ -7,7 +7,6 @@ assessment belong to one actual project and one named T2 transaction.
 from datetime import datetime
 from uuid import UUID
 
-from pdos_next.core.models import Base, Row
 from sqlalchemy import (
     CheckConstraint,
     DateTime,
@@ -18,6 +17,8 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
+
+from pdos_next.core.models import Base, Row
 
 CANDIDATE = "knowledge_candidate_versions"
 CANDIDATE_CURRENT = "knowledge_candidate_currents"
@@ -213,7 +214,7 @@ class ApplicabilityAssessment(_Scope, Base):
             initially="DEFERRED",
         ),
         CheckConstraint(
-            "product_id IS NOT NULL AND project_id IS NOT NULL "
+            "product_id IS NOT NULL "
             "AND candidate_revision>0 AND jsonb_typeof(body)='object' "
             "AND body_sha256 ~ '^[a-f0-9]{64}$'",
             name="knowledge_assessment_fixed_scope",
@@ -280,7 +281,7 @@ class DesignRuleVersion(_Fact, Base):
             name="knowledge_rule_t2_only",
         ),
         CheckConstraint(
-            "product_id IS NOT NULL AND project_id IS NOT NULL AND candidate_revision>0 "
+            "product_id IS NOT NULL AND candidate_revision>0 "
             "AND nature IN ('real','synthetic') "
             "AND (valid_until IS NULL OR valid_from<valid_until)",
             name="knowledge_rule_fixed_scope",
@@ -302,7 +303,7 @@ class DesignRuleCurrent(_Scope, Base):
             ("tenant_id", "category_id", "rule_id", "id", "revision"),
         ),
         CheckConstraint(
-            "product_id IS NOT NULL AND project_id IS NOT NULL AND revision>0",
+            "product_id IS NOT NULL AND revision>0",
             name="knowledge_rule_current_scope",
         ),
     )

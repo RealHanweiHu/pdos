@@ -568,6 +568,18 @@ def fact_context(s, ctx, pid, issue_id, candidate_id=None, history_cursor=None):
 
 
 def register_routes(app: FastAPI, engine, auth_dependency):
+    from . import named_rule
+
+    @app.post("/v1/categories/{category_id}/products/{product_id}/capa-facts/confirm-rule")
+    def confirm_rule(
+        product_id: UUID, data: named_rule.ConfirmRule, ctx: Context = auth_dependency
+    ):
+        from pdos_next.core.database import category_transaction
+
+        return category_transaction(
+            engine, ctx, lambda s: named_rule.confirm(s, ctx, product_id, data)
+        )
+
     @app.get("/v1/categories/{category_id}/products/{product_id}/capa-facts")
     def get_facts(
         product_id: UUID,

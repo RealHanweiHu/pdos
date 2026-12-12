@@ -1,0 +1,13 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.10, pytest-9.1.1, pluggy-1.6.0 -- /Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/bin/python
+rootdir: /Users/huhanwei/orca/workspaces/ai-native-R&D-platform/w22-p0b-gates/server
+configfile: pyproject.toml
+plugins: langsmith-0.14.3, anyio-4.15.1
+collecting ... collected 4 items
+
+tests/agent/kernel/test_h1_exposure_and_rubrics.py::test_d780_human_only_stays_in_domain_catalog_and_out_of_agent_space PASSED [ 25%]
+tests/agent/kernel/test_h1_exposure_and_rubrics.py::test_d780_zero_orphan_skill_gated_tools_and_no_skill_references_human_only PASSED [ 50%]
+tests/agent/kernel/test_h1_exposure_and_rubrics.py::test_d780_tool_spec_rejects_contradictory_exposure PASSED [ 75%]
+tests/agent/kernel/test_h1_exposure_and_rubrics.py::test_d783_every_active_and_draft_skill_has_verified_rubric_section_and_build_fails_if_missing PASSED [100%]
+
+============================== 4 passed in 3.05s ===============================

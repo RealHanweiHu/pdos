@@ -1,0 +1,39 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.10, pytest-9.1.1, pluggy-1.6.0 -- /Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/bin/python
+rootdir: /Users/huhanwei/orca/workspaces/ai-native-R&D-platform/w22-p0-freeze/.local/w22-p0-freeze/base/server
+configfile: pyproject.toml
+plugins: langsmith-0.14.3, anyio-4.15.1
+collecting ... collected 4 items
+
+tests/builds/test_build_execution.py::test_actual_operations_require_t1_and_stable_replay_has_one_receipt[build.configuration.actual.record] FAILED [ 25%]
+tests/builds/test_build_execution.py::test_actual_operations_require_t1_and_stable_replay_has_one_receipt[build.output.record] FAILED [ 50%]
+tests/builds/test_build_execution.py::test_actual_operations_require_t1_and_stable_replay_has_one_receipt[build.sample.allocate] FAILED [ 75%]
+tests/builds/test_builds.py::test_plan_requires_confirmation_and_duplicate_is_one_atomic_receipt FAILED [100%]
+
+=================================== FAILURES ===================================
+_ test_actual_operations_require_t1_and_stable_replay_has_one_receipt[build.configuration.actual.record] _
+tests/builds/test_build_execution.py:507: in test_actual_operations_require_t1_and_stable_replay_has_one_receipt
+    assert refused.status_code == 409 and refused.json()["code"] == "CONFIRMATION_REQUIRED"
+E   assert (200 == 409)
+E    +  where 200 = <Response [200 OK]>.status_code
+_ test_actual_operations_require_t1_and_stable_replay_has_one_receipt[build.output.record] _
+tests/builds/test_build_execution.py:507: in test_actual_operations_require_t1_and_stable_replay_has_one_receipt
+    assert refused.status_code == 409 and refused.json()["code"] == "CONFIRMATION_REQUIRED"
+E   assert (200 == 409)
+E    +  where 200 = <Response [200 OK]>.status_code
+_ test_actual_operations_require_t1_and_stable_replay_has_one_receipt[build.sample.allocate] _
+tests/builds/test_build_execution.py:507: in test_actual_operations_require_t1_and_stable_replay_has_one_receipt
+    assert refused.status_code == 409 and refused.json()["code"] == "CONFIRMATION_REQUIRED"
+E   assert (200 == 409)
+E    +  where 200 = <Response [200 OK]>.status_code
+_____ test_plan_requires_confirmation_and_duplicate_is_one_atomic_receipt ______
+tests/builds/test_builds.py:139: in test_plan_requires_confirmation_and_duplicate_is_one_atomic_receipt
+    assert post(setup, command).json()["code"] == "CONFIRMATION_REQUIRED"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'code'
+=========================== short test summary info ============================
+FAILED tests/builds/test_build_execution.py::test_actual_operations_require_t1_and_stable_replay_has_one_receipt[build.configuration.actual.record]
+FAILED tests/builds/test_build_execution.py::test_actual_operations_require_t1_and_stable_replay_has_one_receipt[build.output.record]
+FAILED tests/builds/test_build_execution.py::test_actual_operations_require_t1_and_stable_replay_has_one_receipt[build.sample.allocate]
+FAILED tests/builds/test_builds.py::test_plan_requires_confirmation_and_duplicate_is_one_atomic_receipt
+======================= 4 failed, 36 warnings in 55.90s ========================

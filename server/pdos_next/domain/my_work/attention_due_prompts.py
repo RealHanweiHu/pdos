@@ -125,4 +125,6 @@ def queries(ctx, queue=None):
     """Deterministic due prompts for the actor holding the fact, in `decide`."""
     if queue is not None and queue != QUEUE:
         return ()
-    return (_task_prompts(ctx),)
+    from pdos_next.domain.delivery.certificates.attention import due
+
+    return (_task_prompts(ctx), due(ctx))

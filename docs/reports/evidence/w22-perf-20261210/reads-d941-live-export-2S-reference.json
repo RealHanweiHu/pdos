@@ -1,0 +1,42 @@
+{
+ "rounds": {
+  "export": [
+   {
+    "ms": 3349.71,
+    "sql": 158,
+    "status": 200,
+    "counts": {},
+    "bytes": 12071,
+    "sha256": "0f807420bab89002a8bd7d10b9c828c82f34a8eb996a5a8076e846858dc23be5",
+    "sql_shapes": {
+     "SELECT agent_run_events.run_id,|agent_run_events": 19,
+     "SELECT principals.name,|principals": 18,
+     "SELECT agent_tool_calls.run_id,|agent_tool_calls": 16,
+     "SELECT agent_runs.versions|agent_runs": 16,
+     "SELECT agent_sessions.category_id,|agent_sessions": 16,
+     "SELECT agent_run_inputs.id|agent_run_inputs": 16,
+     "SELECT categories.key,|categories": 15,
+     "SELECT set_config('pdos.tenant_id',|": 7,
+     "SELECT transaction_timestamp()|": 6,
+     "SET TRANSACTION|": 5,
+     "SELECT categories.id|categories": 4,
+     "SELECT request_keys.key|request_keys": 3,
+     "SELECT agent_runs.category_id,|agent_runs,proposals,agent_run_events": 3,
+     "SELECT principals.name,|principals,grants": 3,
+     "SELECT login_sessions.token_hash,|login_sessions": 1,
+     "SELECT DISTINCT|agent_runs,proposals": 1,
+     "SELECT categories.name,|categories": 1,
+     "SELECT DISTINCT|inbox_states": 1,
+     "SELECT agent_runs.category_id,|agent_runs,proposals": 1,
+     "WITH attention_project_heads|projects,grants,proposals,proposal_submissions,proposal_decisions,jsonb_array_elements,quality_failure_maps,verification_current_runs,verification_run_versions,work_task_currents,work_task_versions,project_status_updates,public,project_tasks,project_": 1,
+     "WITH attention_project_heads|projects,work_task_currents,work_task_versions,grants,external_wait_currents,external_wait_versions,verification_formal_requests,verification_current_formal_requests,LATERAL,verification_run_versions,verification_current_runs,categories,products,atte": 1,
+     "WITH attention_project_heads|projects,work_task_currents,work_task_versions,grants,categories,products,attention_project_heads,principals": 1,
+     "WITH attention_project_heads|projects,external_wait_currents,external_wait_versions,external_handoff_authorizations,external_handoff_currents,external_delivery_intents,external_receipts,supply_commitment_currents,supply_commitment_versions,categories,products,attention_project_h": 1,
+     "SELECT work_task_versions.id|work_task_currents,work_task_versions,products,categories,projects": 1,
+     "INSERT INTO|": 1
+    }
+   }
+  ]
+ },
+ "uptime": "22:02  up 22:09, 1 user, load averages: 16.25 21.76 27.79"
+}

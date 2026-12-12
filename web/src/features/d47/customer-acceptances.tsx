@@ -11,7 +11,8 @@ import { acceptanceStateNames, exactSource, isoFromLocal, scopeNames, scopeState
 import { useNamedAction } from "./use-named-action";
 
 type Scope = { scope: string; state: string; conditions: string[]; expires_at: string | null };
-type Acceptance = { id: string; revision: number; state: string; customer: { label: string; goodjob_id: string | null }; scopes: Scope[]; recorded_at: string };
+type SampleSend = { id: string; revision: number; authorized_at: string; customer_number: string };
+type Acceptance = { id: string; revision: number; state: string; customer: { label: string; goodjob_id: string | null }; scopes: Scope[]; recorded_at: string; send_ref?: { id: string; revision: number } | null };
 type Source = { id: string; title: string; content: string; revision: number };
 type Props = { api: ProjectApi; product: { id: string; revision: number }; build: { id: string; revision: number }; sources: Source[]; originals: { artifact_id: string | null }[] };
 type Row = { state: string; conditions: string; expires: string };
@@ -23,8 +24,9 @@ export function CustomerAcceptances({ api, product, build, sources, originals }:
   const [items, setItems] = useState<Acceptance[] | null>(null), [editing, setEditing] = useState<Acceptance | null>(null);
   const [label, setLabel] = useState(""), [goodjob, setGoodjob] = useState(""), [sheet, setSheet] = useState(""), [line, setLine] = useState("1"), [reason, setReason] = useState("");
   const [rows, setRows] = useState<Record<string, Row>>(() => Object.fromEntries(SCOPES.map(key => [key, { state: "not_applicable", conditions: "", expires: "" }])));
+  const [sends, setSends] = useState<SampleSend[]>([]), [sendId, setSendId] = useState("");
   const alive = useRef(true);
-  const refresh = useCallback(async () => { const value = await api<{ items: Acceptance[] }>(`v1/products/${product.id}/builds/${build.id}/customer-acceptances`); if (alive.current) setItems(value.items); }, [api, product.id, build.id]);
+  const refresh = useCallback(async () => { const value = await api<{ items: Acceptance[]; sample_sends: SampleSend[] }>(`v1/products/${product.id}/builds/${build.id}/customer-acceptances`); if (alive.current) { setItems(value.items); setSends(value.sample_sends ?? []); } }, [api, product.id, build.id]);
   useEffect(() => { alive.current = true; void Promise.resolve().then(() => alive.current ? refresh() : undefined).catch(failure => setError((failure as Error).message)); return () => { alive.current = false; }; }, [refresh, setError]);
   const sheets = sources.filter(source => originals.some(row => row.artifact_id === source.id));
   function save() {
@@ -34,7 +36,8 @@ export function CustomerAcceptances({ api, product, build, sources, originals }:
       const signed = await exactSource(source, Number(line) || 1);
       const scopes = SCOPES.map(key => ({ scope: key, state: rows[key].state, conditions: splitLines(rows[key].conditions), expires_at: isoFromLocal(rows[key].expires) }));
       const target = editing ? { acceptance: { id: editing.id, revision: editing.revision } } : { build_id: build.id, expected_build_revision: build.revision };
-      return makeCommand(product, "customer.acceptance.record", { ...target, customer: { label: label.trim(), goodjob_id: goodjob.trim() || null }, scopes, signed_sheet: signed, reason: reason.trim() || "按客户签样单登记" }, [{ artifact_id: source.id, expected_revision: source.revision }]);
+      const send = sends.find(row => row.id === sendId);
+      return makeCommand(product, "customer.acceptance.record", { ...target, send_ref: send ? { id: send.id, revision: send.revision } : sendId && editing?.send_ref?.id === sendId ? editing.send_ref : null, customer: { label: label.trim(), goodjob_id: goodjob.trim() || null }, scopes, signed_sheet: signed, reason: reason.trim() || "按客户签样单登记" }, [{ artifact_id: source.id, expected_revision: source.revision }]);
     }, "T2");
   }
   return <section className="min-w-0 space-y-3 rounded-lg border border-border p-3" aria-label="客户承认">
@@ -45,12 +48,15 @@ export function CustomerAcceptances({ api, product, build, sources, originals }:
     {items === null ? <p className="subtle text-sm">正在加载…</p> : items.length === 0 ? <p className="subtle text-sm">本轮还没有客户承认。</p> : <ul className="space-y-2">{items.map(item => <li key={item.id} className="border-t border-border pt-2 text-sm">
       <p className="font-medium">{item.customer.label} · {acceptanceStateNames[item.state]} · {timeText(item.recorded_at)}</p>
       <ul className="mt-1 flex flex-wrap gap-2">{item.scopes.map(scope => <li key={scope.scope} className="rounded-full border border-border px-2 py-0.5 text-xs">{scopeNames[scope.scope]}：{scopeStateNames[scope.state]}{scope.conditions.length ? `（${scope.conditions.join("；")}）` : ""}{scope.expires_at ? ` 至 ${timeText(scope.expires_at)}` : ""}</li>)}</ul>
-      <Button size="sm" variant="ghost" className="mt-1" onClick={() => { setEditing(item); setLabel(item.customer.label); setGoodjob(item.customer.goodjob_id ?? ""); setRows(Object.fromEntries(item.scopes.map(s => [s.scope, { state: s.state, conditions: s.conditions.join("\n"), expires: "" }]))); }}>更新</Button>
+      <Button size="sm" variant="ghost" className="mt-1" onClick={() => { setEditing(item); setSendId(item.send_ref?.id ?? ""); setLabel(item.customer.label); setGoodjob(item.customer.goodjob_id ?? ""); setRows(Object.fromEntries(item.scopes.map(s => [s.scope, { state: s.state, conditions: s.conditions.join("\n"), expires: "" }]))); }}>更新</Button>
     </li>)}</ul>}
     <details className="space-y-2" open={!!editing}><summary className="cursor-pointer text-sm font-medium">{editing ? `更新：${editing.customer.label}` : "登记客户承认"}</summary>
       <div className="grid gap-2 sm:grid-cols-2">
         <label className="block text-xs">客户（外部名称）<input value={label} onChange={e => setLabel(e.target.value)}/></label>
         <label className="block text-xs">GoodJob 客户编号（可选）<input value={goodjob} onChange={e => setGoodjob(e.target.value)}/></label>
+        <label className="block text-xs">关联样品外发<select value={sendId} onChange={event => { const id = event.target.value; setSendId(id); if (id) setGoodjob(sends.find(send => send.id === id)?.customer_number ?? ""); }}>
+          <option value="">无关联外发</option>{editing?.send_ref && !sends.some(send => send.id === editing.send_ref?.id) && <option value={editing.send_ref.id}>原关联外发（当前不可读）</option>}{sends.map(send => <option key={send.id} value={send.id}>客户 {send.customer_number} · {timeText(send.authorized_at)}</option>)}
+        </select></label>
         <label className="block text-xs">签样单原件<select value={sheet} onChange={e => setSheet(e.target.value)}><option value="">选择已上传的原件</option>{sheets.map(s => <option key={s.id} value={s.id}>{s.title}</option>)}</select></label>
         <label className="block text-xs">引用原文第几行<input value={line} inputMode="numeric" onChange={e => setLine(e.target.value)}/></label>
       </div>

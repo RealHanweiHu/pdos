@@ -45,7 +45,8 @@ export const professionalViews = {
     title: "试制与验证",
     description: "从试制轮次到实物、交接与验证，逐项记录实际进展。",
     panels: [
-      ["summary", "试制轮次"], ["tooling", "开模进度"],
+      ["summary", "试制轮次"], ["tooling", "开模进度"], ["tool-trials", "试模记录"],
+      ["customer-acceptances", "客户承认"],
       ["launch", "开测"], ["results", "结果与处置"],
     ],
     morePanels: [
@@ -65,8 +66,8 @@ export const professionalViews = {
   review: {
     title: "评审与交付",
     description: "核对版本、用途、例外与专业结论，完成办理。",
-    panels: [["packages", "发布与交付包"], ["external", "外部移交"]],
-    morePanels: [["exceptions", "例外与决定"]],
+    panels: [["packages", "发布与交付包"], ["external", "外部移交"], ["customer-acceptances", "客户承认"]],
+    morePanels: [["exceptions", "例外与决定"], ["certificates", "市场证书"]],
   },
   feedback: {
     title: "现场反馈",

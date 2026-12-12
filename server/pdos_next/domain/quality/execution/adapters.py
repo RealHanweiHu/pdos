@@ -52,6 +52,7 @@ class TransactionCommands:
                 invocation.operation
                 not in {
                     "quality.issue.merge",
+                    "quality.issue.recheck",
                     "quality.issue.triage",
                     "quality.issue.containment.record",
                 }

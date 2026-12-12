@@ -1,7 +1,6 @@
 from decimal import Decimal
 from uuid import UUID
 
-from pdos_next.core.models import Base, Row
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
@@ -14,6 +13,8 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
+
+from pdos_next.core.models import Base, Row
 
 
 def scope_constraints():
@@ -86,6 +87,41 @@ class BomRevision(_Revision, Base):
             name="ck_bom_revisions_import_basis",
         ),
     )
+
+
+class _ConfigurationCurrent:
+    """Maintained by the immutable version table's insert trigger."""
+
+    id: Mapped[UUID] = mapped_column(primary_key=True)  # series_id
+    tenant_id: Mapped[UUID]
+    product_id: Mapped[UUID]
+    version_id: Mapped[UUID]
+    revision: Mapped[int]
+
+
+def current_constraints(table):
+    return (
+        UniqueConstraint("version_id"),
+        ForeignKeyConstraint(
+            ["tenant_id", "product_id", "version_id", "revision"],
+            [f"{table}.{name}" for name in ("tenant_id", "product_id", "id", "revision")],
+        ),
+    )
+
+
+class BomCurrent(_ConfigurationCurrent, Base):
+    __tablename__ = "bom_revision_currents"
+    __table_args__ = current_constraints("bom_revisions")
+
+
+class EngineeringCurrent(_ConfigurationCurrent, Base):
+    __tablename__ = "engineering_configuration_currents"
+    __table_args__ = current_constraints("engineering_configurations")
+
+
+class ProcessCurrent(_ConfigurationCurrent, Base):
+    __tablename__ = "process_revision_currents"
+    __table_args__ = current_constraints("process_revisions")
 
 
 class BomLine(Row, Base):

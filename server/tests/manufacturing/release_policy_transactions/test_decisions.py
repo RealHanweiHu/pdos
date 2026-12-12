@@ -404,3 +404,54 @@ def test_controlled_policy_and_independent_named_decisions(publication_case, mon
         from manufacturing.release_exception_transactions.harness import run as run_exception_chain
 
         run_exception_chain(work, second, package_payload, policy, prior, monkeypatch)
+
+
+def test_withdraw_decision_and_retire_package(publication_case, monkeypatch):
+    work, setup = publication_case, publication_case.setup
+    test_controlled_policy_and_independent_named_decisions(work, monkeypatch)
+    with upstream.session(work) as s:
+        identity = s.scalar(
+            select(ReleasePackage.id).filter_by(project_id=work.project_id, revision=2)
+        )
+    second = retained = fixed(work, str(identity))
+    for kind, entry, action, state in (
+        (
+            "release_decision",
+            next(d for d in retained["decisions"] if d["discipline"] == "manufacturing"),
+            "withdraw",
+            "withdrawn",
+        ),
+        ("release_package", second, "retire", "retired"),
+    ):
+        target = {"id": entry["id"], "revision": entry["revision"]}
+        request = cmd(
+            setup,
+            "release.lifecycle.record",
+            {
+                "project_id": str(work.project_id),
+                "kind": kind,
+                **target,
+                "action": action,
+                "reason": "该固定版本已停止使用",
+            },
+        )
+        if kind == "release_decision":
+            denied = post(setup, request, preview=True)
+            assert denied.status_code == 403, denied.text
+            authorize(work, setup.human, "manufacturing", ["release.manufacturing.approve"])
+        review = post(setup, request, preview=True)
+        assert review.status_code == 200, review.text
+        assert review.json()["named_decision"] and review.json()["expires_at"] is None
+        request = review.json()["command"]
+        saved = post(setup, request)
+        assert saved.status_code == 200, saved.text
+        assert post(setup, request).json() == saved.json()
+        detail = fixed(work, second["id"])
+        item = (
+            detail
+            if kind == "release_package"
+            else next(d for d in detail["decisions"] if d["id"] == target["id"])
+        )
+        assert item["applicability"] == state
+        assert item["disposition"]["receipt_id"] == saved.json()["id"]
+        assert detail["package"] == second["package"]

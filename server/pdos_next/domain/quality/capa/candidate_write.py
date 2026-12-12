@@ -10,7 +10,7 @@ from copy import deepcopy
 from datetime import UTC, datetime
 from uuid import uuid4
 
-from pdos_next.core.service import Context, digest
+from pdos_next.core.service import Context, digest, payload_matches_command
 
 from . import anchor
 from . import candidate_commands as commands
@@ -87,7 +87,7 @@ def _binding(s, ctx, command, product, payload, phase, module):
     )
     checked = commands._payload(payload)
     _require(
-        commands._payload(command.payload) == checked
+        payload_matches_command(command, checked, commands._payload)  # W22 D948
         and callable(getattr(module, "semantic", None))
         and module.semantic(checked) == commands.semantic(checked),
         "CANDIDATE_ACTUAL_SEMANTIC_REQUIRED",

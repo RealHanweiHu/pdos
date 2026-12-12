@@ -20,6 +20,9 @@ from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Outbox, now
 from pdos_next.domain.quality.capa.fact_storage_models import ObservationCurrent
 from pdos_next.domain.quality.capa_effectiveness import service as effectiveness
+from pdos_next.domain.quality.capa_effectiveness.schemas import Evidence
+from pdos_next.errors import DomainError
+from pdos_next.schemas.quality_issues.contracts import Issue
 from quality.followup_transactions.fixtures import (
     accepted_work,
     complete_command,
@@ -220,7 +223,8 @@ def test_ineffective_returns_to_actioning_and_a_new_root_cause_round_runs(
 
     from quality.followup_transactions.fixtures import quality_command
 
-    work.capa_id = uuid4()
+    # Intentionally reuse the logical id to exercise separation by signed root.
+    work.capa_id = UUID(previous.issue_snapshot["capa"]["id"])
     drafted = post(
         work.quality,
         quality_command(
@@ -261,3 +265,14 @@ def test_ineffective_returns_to_actioning_and_a_new_root_cause_round_runs(
         fixed_issue(work).issue_snapshot["root_cause"] is not None
         and second["operation"] == "quality.issue.root_cause.decide"
     )
+
+    current = fixed_issue(work)
+    with tenant_session(
+        work.setup.engine, work.setup.tenant, actor_id=work.quality.human,
+        category_id=work.setup.category,
+    ) as session, pytest.raises(DomainError, match="不属于本 CAPA") as denied:
+        effectiveness.evidence(
+            session, work.quality.ctx, current, Issue.model_validate(current.issue_snapshot),
+            [Evidence.model_validate(evidence)], now(),
+        )
+    assert denied.value.code == "FORBIDDEN_SCOPE"

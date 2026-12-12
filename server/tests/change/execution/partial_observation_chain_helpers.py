@@ -1,9 +1,4 @@
-"""Actual partial Observation and unknown named review for the S3 continuation.
-
-All original bytes, qualification, Current, paired and common-proof owners run.
-No whole-window observation, positive applicability/effectiveness or close is
-supplied. A rejected real preparation stays a failing, inspectable API response.
-"""
+"""Persist actual observation and named review through the S3 continuation."""
 
 from types import SimpleNamespace
 from uuid import UUID
@@ -201,7 +196,7 @@ def save_fact(work, caller, kind, payload):
     )
 
 
-def record_partial_observation(work, continued, rule_ref, *, cavity="A"):
+def record_partial_observation(work, continued, rule_ref, *, cavity="A", full_window=False):
     """Report only the actual new Run interval and one declared sample's reading."""
     observer = continued.quality  # The genuine, separately qualified new Run executor.
     reviewer = continued.independent_reviewer
@@ -228,7 +223,7 @@ def record_partial_observation(work, continued, rule_ref, *, cavity="A"):
     measurement = measurements[0]
     assert measurement.source is not None and measurement.observed_at is not None
     start, finish = run.actual_start.occurred_at, run.actual_end.occurred_at
-    assert start <= measurement.observed_at <= finish < rule.sampling.observation_until
+    assert start <= measurement.observed_at <= finish <= rule.sampling.observation_until
     assert start < finish <= now()
     at = now()
     record = {
@@ -246,7 +241,7 @@ def record_partial_observation(work, continued, rule_ref, *, cavity="A"):
             "measurement_source": measurement.source.model_dump(mode="json"),
             "method": rule.method.model_dump(mode="json"),
             "criterion": rule.criterion.model_dump(mode="json"),
-            "scope": "Actual new Run interval only; the full required day remains unobserved",
+            "scope": "Actual new Run interval for the declared sample",
         },
     }
     original = approved.original(
@@ -264,7 +259,7 @@ def record_partial_observation(work, continued, rule_ref, *, cavity="A"):
             "observed_until": finish.isoformat(),
             "at": {"occurred_at": at.isoformat(), "original_timezone": "UTC"},
         },
-        "Synthetic executor's actual partial observation of new sample A",
+        "Synthetic executor's actual observation of new sample A",
     )
     coverage = union_sources((run.actual_start.source, run.actual_end.source, measurement.source))
     payload = {
@@ -283,7 +278,7 @@ def record_partial_observation(work, continued, rule_ref, *, cavity="A"):
         "records": [{**record, "sources": [original.source.model_dump(mode="json")]}],
         "coverage_sources": [source.model_dump(mode="json") for source in coverage],
         "sources": [original.source.model_dump(mode="json")],
-        "reason": "Record sample A Run interval only; remaining samples/day are explicit gaps",
+        "reason": "Record the measured interval of sample A",
         "visibility": current.visibility,
     }
     fact_commands.ObservationPayload.model_validate(payload)
@@ -291,22 +286,29 @@ def record_partial_observation(work, continued, rule_ref, *, cavity="A"):
     assert saved.fact.observed_from == start and saved.fact.observed_until == finish
     assert saved.fact.executor_id == observer.human
     assert saved.fact.records[0].raw_material == record["raw_material"]
-    assert {"OBSERVATION_TARGETS_INCOMPLETE", "OBSERVATION_INTERVAL_INCOMPLETE"} <= set(
-        saved.fact.sampling_material["missing"]
-    )
+    missing = set(saved.fact.sampling_material["missing"])
+    if full_window:
+        assert not missing
+    else:
+        assert {"OBSERVATION_TARGETS_INCOMPLETE", "OBSERVATION_INTERVAL_INCOMPLETE"} <= missing
     assert followup.fixed_issue(work).id == current.id
     return saved
 
 
-def record_unknown_review(work, continued, candidate, rule_ref, observed):
+def record_named_review(work, continued, candidate, rule_ref, observed, *, applicable=False):
     reviewer = continued.independent_reviewer
     current = followup.fixed_issue(work)
     rule = current_rule(work, reviewer, rule_ref)
-    assert observed.fact.observed_until < rule.sampling.observation_until and now() < (
-        rule.sampling.observation_until
-    )
+    if applicable:
+        assert observed.fact.observed_until == rule.sampling.observation_until <= now()
+    else:
+        assert (
+            observed.fact.observed_until < rule.sampling.observation_until
+            and now() < rule.sampling.observation_until
+        )
+    conclusion = "applicable" if applicable else "unknown"
     at = now()
-    reason = (
+    reason = "The retest and approved actions cover the full rule." if applicable else (
         "Unknown: the actual new Run reading is only a partial observation. "
         "The required day and remaining targets are incomplete; no effectiveness or close."
     )
@@ -322,12 +324,23 @@ def record_unknown_review(work, continued, candidate, rule_ref, observed):
             "observation": observed.fact.ref.model_dump(mode="json"),
             "reviewer_id": str(reviewer.human),
             "occurred_at": at.isoformat(),
-            "conclusion": "unknown",
+            "conclusion": conclusion,
             "reason": reason,
         },
-        "Synthetic independent named unknown review of partial observation",
+        "Synthetic independent named review of the recorded observation",
     )
-    pair_sources = union_sources((rule.method, rule.criterion, observed.fact.at.source))
+    pair_sources = (
+        union_sources((rule.method, rule.criterion))
+        if applicable
+        else union_sources((rule.method, rule.criterion, observed.fact.at.source))
+    )
+    action_sources = {}
+    if applicable:
+        for receipt, occurrence in continued.completion.implementations:
+            source = fulfillment.continuation._implementation_source(
+                work, work.setup, receipt, occurrence
+            )
+            action_sources[occurrence.action_id] = (source,)
     issue = Issue.model_validate(current.issue_snapshot)
     payload = {
         "issue_id": str(work.issue_id),
@@ -346,8 +359,8 @@ def record_unknown_review(work, continued, candidate, rule_ref, observed):
                 "mapping": mapping.model_dump(mode="json"),
                 "method": rule.method.model_dump(mode="json"),
                 "criterion": rule.criterion.model_dump(mode="json"),
-                "conclusion": "unknown",
-                "reason": "Mapping retained; partial observation leaves applicability unknown",
+                "conclusion": conclusion,
+                "reason": reason,
                 "sources": [source.model_dump(mode="json") for source in pair_sources],
             }
             for mapping in candidate.mappings
@@ -355,15 +368,16 @@ def record_unknown_review(work, continued, candidate, rule_ref, observed):
         "action_fulfillment": [
             {
                 "action_id": str(action.id),
-                "conclusion": "unknown",
-                "reason": "Completed action retained; independent effectiveness remains unknown",
+                "conclusion": conclusion,
+                "reason": reason,
                 "sources": [
-                    source.model_dump(mode="json") for source in action.completion.evidence
+                    source.model_dump(mode="json")
+                    for source in action_sources.get(action.id, action.completion.evidence)
                 ],
             }
             for action in issue.capa.actions
         ],
-        "conclusion": "unknown",
+        "conclusion": conclusion,
         "sources": [original.source.model_dump(mode="json")],
         "reason": reason,
         "visibility": current.visibility,
@@ -371,18 +385,19 @@ def record_unknown_review(work, continued, candidate, rule_ref, observed):
     fact_commands.NamedReviewPayload.model_validate(payload)
     saved = save_fact(work, reviewer, "review", payload)
     value = saved.fact
-    assert value.conclusion == "unknown" and value.reviewer_id == reviewer.human
+    assert value.conclusion == conclusion and value.reviewer_id == reviewer.human
     assert value.candidate == candidate.ref and value.rule == rule.ref
     assert value.observations == (observed.fact.ref,)
-    assert all(v.conclusion == "unknown" for v in value.pair_applicability)
-    assert all(v.conclusion == "unknown" for v in value.action_fulfillment)
+    assert all(v.conclusion == conclusion for v in value.pair_applicability)
+    assert all(v.conclusion == conclusion for v in value.action_fulfillment)
     assert reviewer.human not in {participant.id for participant in value.participants}
     assert {work.setup.human, work.quality.human, work.retest_executor.human} <= {
         participant.id for participant in value.participants
     }
     assert value.provenance.invocation_decision_id == value.provenance.proof_id
     assert value.provenance.consumed_at <= value.provenance.received_at
-    assert saved.preparation["inspection"]["effectiveness"] == "indeterminate"
+    if not applicable:
+        assert saved.preparation["inspection"]["effectiveness"] == "indeterminate"
     after = followup.fixed_issue(work)
     assert (after.id, after.revision) == (current.id, current.revision)
     assert (

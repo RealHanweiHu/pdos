@@ -55,8 +55,15 @@ test("product candidate and rule inputs preserve the complete original request a
   for (const rule of [false, true]) { const h = harness(), body = command(rule); assert.equal((await h.send(inputs, { method: "POST", body })).status, 200); assert.deepEqual(JSON.parse(h.calls[0].init.body), body); assert.equal(h.calls[0].url, `http://synthetic-api.invalid/${inputs}`); assert.equal(h.calls[0].init.headers.Authorization, "Bearer synthetic-experience-session"); }
   const h = harness(), body = { ...command(), product_id: null }; assert.equal((await h.send(category + "/inputs", { method: "POST", body })).status, 200); assert.deepEqual(JSON.parse(h.calls[0].init.body), body); assert.equal(JSON.parse(h.calls[0].init.body).payload.project_id, null);
 });
-test("category candidate cannot acquire a fabricated product or project and formal publication needs both", async () => {
-  for (const body of [command(), { ...command(), product_id: null, payload: { ...command().payload, project_id: id(4) } }, { ...command(true), product_id: null }, { ...command(true), payload: { ...command(true).payload, project_id: null } }]) { const h = harness(); const path = body.product_id === null ? category + "/inputs" : body.operation === "knowledge.candidate.create" ? category + "/inputs" : inputs; assert.equal((await h.send(path, { method: "POST", body })).status, 422); assert.equal(h.calls.length, 0); }
+test("category drafts reject a fabricated scope and rules require a real product", async () => {
+  for (const body of [command(), { ...command(), product_id: null, payload: { ...command().payload, project_id: id(4) } }, { ...command(true), product_id: null }]) { const h = harness(); const path = body.product_id === null ? category + "/inputs" : body.operation === "knowledge.candidate.create" ? category + "/inputs" : inputs; assert.equal((await h.send(path, { method: "POST", body })).status, 422); assert.equal(h.calls.length, 0); }
+});
+test("model-level publication preserves the product and null project for server-side validation", async () => {
+  const h = harness();
+  const body = command(true);
+  body.payload.project_id = null;
+  assert.equal((await h.send(inputs, { method: "POST", body })).status, 200);
+  assert.equal(h.calls.length, 1);
 });
 test("knowledge inputs reject foreign operations, URL scope changes and fabricated authority fields", async () => {
   const original = command(true);

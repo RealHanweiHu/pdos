@@ -83,3 +83,19 @@ test("manual designators split and expand like the import", () => {
   const old = { ...preparation.blankBomLine(2), name: "Old draft" }; delete old.designators; delete old.alternates;
   assert.deepEqual(JSON.parse(JSON.stringify(preparation.bomLinesPayload([old], [])[0].reference_designators)), []);
 });
+
+test("an engineer can continue a colleague's shared BOM and keeps the shared revision visible", () => {
+  const author = id(1), engineer = id(2);
+  const first = { id: id(3), series_id: id(3), revision: 1, owner_id: author, visibility: "category" };
+  const current = { id: id(4), series_id: first.id, revision: 2, owner_id: engineer, visibility: "category" };
+  const versions = [current, first];
+  for (const selected of versions) {
+    assert.equal(preparation.canMakeRevisionPrivate(versions, selected.id, engineer), false);
+    assert.equal(preparation.canMakeRevisionPrivate(versions, selected.id, author), true);
+  }
+  const draft = { name: "结构件清单", reason: "更新结构件用量", visibility: "category", previousId: current.id };
+  const payload = preparation.revisionPayload(draft, current, [{ artifact_id: id(5), expected_revision: 1, line: 1, quote: "结构件" }]);
+  assert.equal(payload.previous_id, current.id);
+  assert.equal(payload.expected_previous_revision, 2);
+  assert.equal(payload.visibility, "category");
+});

@@ -15,7 +15,9 @@ from pdos_next.errors import DomainError
 from . import policy
 from .evidence import merge_reads, source_basis, union_sources
 
-OPERATIONS = frozenset({"quality.issue.triage", "quality.issue.containment.record"})
+OPERATIONS = frozenset(
+    {"quality.issue.recheck", "quality.issue.triage", "quality.issue.containment.record"}
+)
 
 
 def _professional_seal(s, authority):
@@ -59,17 +61,28 @@ def load(s, ctx, command, product, payload, *, require_reads=True):
     owner._human(s, ctx, product.id, write=True, lock=write)
     row = owner._row(s, ctx, product.id, payload.issue_id, payload.expected_issue_revision)
     issue = owner._snapshot(row)
+    if command.operation == "quality.issue.recheck" and issue.status not in {
+        "open",
+        "triaged",
+        "actioning",
+    }:
+        raise DomainError("INVALID_STATE", "仅在处理中复核来源，已合并或进入验证的问题保留原记录。")
     pointer = owner._current(s, ctx, product.id, issue.id, lock=write)
     if pointer is None or (pointer.issue_version_id, pointer.issue_revision) != (
         row.id,
         row.revision,
     ):
         raise DomainError("VERSION_CONFLICT", "问题当前版本已改变。")
+    from pdos_next.domain.projects.lifecycle import professional_scope
+
+    authority_project = professional_scope(
+        s, ctx, issue.scope.project_id, "quality_issue", issue.id
+    )
     authority = professional.assess(
         s,
         ctx,
         product.id,
-        issue.scope.project_id,
+        authority_project,
         command.operation,
         row.purpose,
         now(),
@@ -78,7 +91,7 @@ def load(s, ctx, command, product, payload, *, require_reads=True):
     if authority.get("authorized") is not True or authority.get("qualified") is not True:
         raise DomainError("QUALIFICATION_REQUIRED", "当前具名专业职责与资格不足。", 403)
     professional_seal = _professional_seal(s, authority)
-    published = policy.assess(s, ctx, product.id, issue.scope.project_id, row.purpose)
+    published = policy.assess(s, ctx, product.id, authority_project, row.purpose)
     policy_seal = owner._policy_issuer_seal(s, SimpleNamespace(scope=issue.scope, policy=published))
     values = tuple(
         direct_issue_failure(s, ctx, product.id, issue, f, purpose=row.purpose)
@@ -103,7 +116,9 @@ def load(s, ctx, command, product, payload, *, require_reads=True):
     # Existing immutable judgments keep their original direct source-safety basis.
     saved = {entry["id"]: entry for entry in row.source_basis.get("artifact_sources", [])}
     historical = {str(r.id) for r in issue_refs(issue)}
-    if any(entry["id"] in historical and saved.get(entry["id"]) != entry for entry in actual):
+    if command.operation != "quality.issue.recheck" and any(
+        entry["id"] in historical and saved.get(entry["id"]) != entry for entry in actual
+    ):
         raise DomainError("SOURCE_STALE", "问题的直接来源版本或安全水位已变化。")
     if require_reads and merge_reads(command.source_read_set) != reads:
         raise DomainError("MISSING_REQUIRED_EVIDENCE", "命令须包含本次直接品质来源读集。")

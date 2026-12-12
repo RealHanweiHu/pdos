@@ -94,7 +94,7 @@ function environment(t, search, overrides = {}, initialProps = {}) {
     assert.equal(body.length, 0, "Shell load is GET only");
     if (route === "v1/session") return structuredClone(state.who);
     if (route === "v1/categories") { if (state.categoryError) throw state.categoryError; return structuredClone(state.categories); }
-    if (route === "v1/personal/projects?page_size=6&view=navigation") return { items: [], next_cursor: null };
+    if (route === "v1/personal/projects?page_size=6&view=navigation" || route === "v1/personal/projects?page_size=100") return { items: [], next_cursor: null, unavailable_count: 0, as_of: "2026-12-10T00:00:00Z" };
     // Interface settings (D40); reminders off keeps the shell to its own reads here.
     if (route === "v1/personal/preferences") return { revision: 0, preferences: { default_home: "work", pending_reminders: false } };
     assert.fail(`Shell must not choose/read a first model or execute a child request: ${route}`);
@@ -269,4 +269,25 @@ test("P260: with only readable categories the 产品 entry and list still appear
   const env = environment(t, "?area=category", { categories: [category(2)] }); await env.flush();
   assert.ok(elements(env.tree(), node => node.props?.["aria-label"] === "产品").length > 0);
   assert.equal(env.nodes("CategoryArea").length, 1);
+});
+test("D903: cold-open of ?area=projects fetches full page_size=100 once instead of page_size=6&view=navigation", async t => {
+  const projectsEnv = environment(t, "?area=projects"); await projectsEnv.flush();
+  const projectRoutes = projectsEnv.calls.map(c => c.route).filter(r => r.startsWith("v1/personal/projects"));
+  assert.deepEqual(projectRoutes, ["v1/personal/projects?page_size=100"]);
+});
+test("D903: cold-open of ?area=work keeps lightweight page_size=6&view=navigation for sidebar shortcuts", async t => {
+  const workEnv = environment(t, "?area=work"); await workEnv.flush();
+  const workRoutes = workEnv.calls.map(c => c.route).filter(r => r.startsWith("v1/personal/projects"));
+  assert.deepEqual(workRoutes, ["v1/personal/projects?page_size=6&view=navigation"]);
+});
+test("D909: keyboard shortcut listener does not rebind on unrelated shell re-renders", async t => {
+  const env = environment(t, "?area=work"); await env.flush();
+  let keydownAdds = 0;
+  const origAdd = globalThis.window.addEventListener;
+  globalThis.window.addEventListener = function (name, callback) {
+    if (name === "keydown") keydownAdds += 1;
+    return origAdd.call(this, name, callback);
+  };
+  await env.click(node => node.props?.["aria-label"] === "收起侧栏");
+  assert.equal(keydownAdds, 0, "collapsing sidebar must not re-attach keydown listener");
 });

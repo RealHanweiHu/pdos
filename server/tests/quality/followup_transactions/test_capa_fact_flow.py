@@ -330,8 +330,9 @@ def test_actual_candidate_rule_and_observation_keep_complete_sources_current_and
     followup_work,
 ):
     work = followup_work
-    accepted(work.quality, root_command(work))
     accepted(work.quality, complete_command(work, (0, 1)))
+    assert fixed_issue(work).issue_snapshot["root_cause"] is None
+    accepted(work.quality, root_command(work))
     current = fixed_issue(work)
     assert current.status == "awaiting_verification"
     operations = [

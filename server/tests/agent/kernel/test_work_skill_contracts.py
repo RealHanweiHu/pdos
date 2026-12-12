@@ -11,7 +11,7 @@ from pydantic import ValidationError
 
 from pdos_next.agent.domain_bindings.command_usage import registry as usage
 from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
-from pdos_next.agent.domain_bindings.tools import default_registry
+from pdos_next.agent.domain_bindings.tools import HUMAN_ONLY, default_registry
 from pdos_next.agent.kernel.disclosure import disclosed_names
 from pdos_next.agent.kernel.graph import AgentKernel
 from pdos_next.agent.kernel.types import RunScope
@@ -19,10 +19,12 @@ from pdos_next.core.contracts import PAYLOADS
 from pdos_next.domain.quality.execution.evidence import POSITION
 from pdos_next.errors import DomainError
 
-# P253 step 3: the retired internal-commitment commands stay human-only, outside the skill.
+# The retired commitment commands and named human-only actions stay outside the skill.
 WORK = {
     name for name in PAYLOADS
-    if name.startswith("work.") and name not in {"work.commitment.accept", "work.commitment.review"}
+    if name.startswith("work.")
+    and name not in HUMAN_ONLY
+    and name not in {"work.commitment.accept", "work.commitment.review"}
 }
 
 
@@ -134,7 +136,7 @@ def test_work_group_loading_is_monotonic_and_takes_effect_on_next_model_call(loa
     }
     visible = [{item["name"] for item in tools} for _, tools in host.prefixes]
     assert visible[0] == visible[1] == current
-    # D853 removed the internal commitment commands (23 → 22); P264 the forecast refresh (→ 21).
+    # P278 reserves stage condition closure and waiver for the named owner.
     assert len(loaded.group_by_tool) == 21 and set(loaded.group_by_tool.values()) == set(groups)
     for index, group in enumerate(groups, start=2):
         current.update(name for name, owner in loaded.group_by_tool.items() if owner == group)
@@ -152,7 +154,10 @@ def test_work_group_loading_is_monotonic_and_takes_effect_on_next_model_call(loa
 def test_change_completion_skill_retains_named_prepare_only_boundary():
     skill = SkillCatalog().configuration("change_control")
     registry = default_registry()
-    assert skill.version == "0.1.3-draft"
+    assert skill.version == "0.1.6-draft"
+    for name in ("change.order.void", "change.order.rescope"):
+        assert name in HUMAN_ONLY and name not in skill.operations
+        assert name not in {spec.name for spec in registry.specs(include_human_only=False)}
     assert registry.get("change.effectivity.record").tier == "T1"
     assert usage()["change.effectivity.record"].written
     for name in ("change.verification.record", "change.close"):

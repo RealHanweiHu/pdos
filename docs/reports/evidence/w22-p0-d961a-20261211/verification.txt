@@ -1,0 +1,85 @@
+Migration round trip (final guard)
+upgrade head: passed
+downgrade base: passed
+upgrade head: passed
+
+Final revision
+s0_1011 (head)
+
+Baseline s0_1010 / HTTP
+FAILED tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[request-change.request.withdraw-withdrawn]
+FAILED tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[unknown-change.order.reassess-draft]
+FAILED tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[expired-change.order.void-voided]
+FAILED tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[failed-change.verification.retry-verifying]
+FAILED tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[narrow-change.order.rescope-verifying]
+FAILED tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[expired_effective-change.order.renew-draft]
+FAILED tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[effective-change.order.void-None]
+7 failed, 63 warnings in 35.46s
+
+Final s0_1011 / HTTP, DB guard and required gates
+tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[request-change.request.withdraw-withdrawn] PASSED [  0%]
+tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[unknown-change.order.reassess-draft] PASSED [  0%]
+tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[expired-change.order.void-voided] PASSED [  0%]
+tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[failed-change.verification.retry-verifying] PASSED [  0%]
+tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[narrow-change.order.rescope-verifying] PASSED [  0%]
+tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[expired_effective-change.order.renew-draft] PASSED [  0%]
+tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[effective-change.order.void-None] PASSED [  0%]
+tests/change/execution/test_lifecycle_recovery_pg.py::test_receipt_and_pointer_roll_back_if_disposition_loses_source_basis PASSED [  0%]
+tests/core/test_trusted_source_work.py::test_migration_matches_orm_and_test_guard PASSED [  1%]
+tests/core/test_storage_schema_drift_pg.py::test_storage_schema_copies_match_the_live_functions_or_are_listed PASSED [  1%]
+tests/core/test_layer_imports.py::test_reverse_imports_of_the_agent_layer_do_not_grow[core] PASSED [  1%]
+tests/core/test_layer_imports.py::test_reverse_imports_of_the_agent_layer_do_not_grow[domain] PASSED [  1%]
+
+Native order / policy expiry only
+Native stored order, no plan or approval deadline: draft RENEWAL_NOT_DUE
+
+Baseline failures reproduced on s0_1010
+FAILED tests/agent/kernel/test_h2_dry_run_verifier.py::test_d712_t1_ratchet_reaches_19_with_zero_uncovered_t1_commands
+FAILED tests/change/execution/test_combined_registries.py::test_actual_models_have_complete_lifecycle_and_exact_fk_parent_keys
+FAILED tests/change/execution/test_default_action_fulfillment_wiring.py::test_default_startup_does_not_install_professional_or_synthetic_qualification
+============================== 3 failed in 2.52s ===============================
+
+Contracts
+Exported 159 implemented payload schemas and actual OpenAPI routes.
+v1.1 catalog/source coverage passed: 87 operations, 110 events, 70 acceptance IDs.
+This is design coverage only; no runtime, model or manufacturing qualification inferred.
+
+Ruff
+All checks passed!
+
+UI component tests
+ℹ tests 14
+ℹ pass 14
+ℹ fail 0
+
+PostgreSQL role privileges
+change_request_versions pdos_agent insert/update/delete: False
+change_request_currents pdos_agent insert/update/delete: False
+change_order_records pdos_agent insert/update/delete: False
+Lifecycle transition EXECUTE (pdos_agent, pdos_next_app): (False, True)
+
+Final keyword regression and required gates
+FAILED tests/agent/kernel/test_h2_dry_run_verifier.py::test_d712_t1_ratchet_reaches_19_with_zero_uncovered_t1_commands
+FAILED tests/change/execution/test_combined_registries.py::test_actual_models_have_complete_lifecycle_and_exact_fk_parent_keys
+FAILED tests/change/execution/test_default_action_fulfillment_wiring.py::test_default_startup_does_not_install_professional_or_synthetic_qualification
+FAILED tests/change/execution/test_native_field_completion_chain.py::test_native_field_adoption_independent_verification_and_named_close[setup0]
+ERROR tests/agent/enterprise_search/test_similar_history_completion_pg.py::test_native_title_suggestions_for_both_forms_are_readonly_and_have_no_draft_identity[setup0]
+ERROR tests/change/execution/test_field_approved_continuation_chain.py::test_native_field_to_named_approvals_actual_outputs_and_new_run
+ERROR tests/quality/field_feedback_pg/test_field_chain.py::test_unknown_field_to_real_change_impact_and_retained_response
+ERROR tests/verification/launch/test_multi_run_quality_chain.py::test_batched_run_failure_issue_followup_and_paired_outputs_keep_exact_run_identity
+= 4 failed, 873 passed, 1 skipped, 2 deselected, 351 warnings, 4 errors in 6106.14s (1:41:46) =
+
+Worker PG filesystem after four DiskFull setup errors
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda1        59G   56G     0 100% /var/lib/postgresql/data
+
+Policy-only probe against an actual native order record (read-only)
+WITH sampled AS (SELECT jsonb_set(v.request_snapshot,'{orders,-1,plan,expires_at}',
+         'null'::jsonb) AS prior,(o.policy_snapshot->>'valid_until')::timestamptz AS deadline
+         FROM change_order_records o JOIN change_request_versions v ON v.id=o.change_version_id
+         WHERE o.id=:record)
+      SELECT change_lifecycle_transition(prior,'change.order.renew','{}'::jsonb,deadline,deadline)
+             ->>'status',
+             change_lifecycle_transition(prior,'change.order.renew','{}'::jsonb,deadline,NULL)
+             ->>'error'
+      FROM sampled

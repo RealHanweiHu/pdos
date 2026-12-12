@@ -13,6 +13,7 @@ from uuid import UUID, uuid4
 from projects.test_project_first_plan import accepted
 from sqlalchemy import func, select
 
+from pdos_next.core import clock
 from pdos_next.core import service as common
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Audit, Confirmation, Outbox, Receipt, RequestKey
@@ -75,6 +76,18 @@ def _assert_unchanged(work, baseline, before, original):
     assert _proof(work, original).consumed is False
 
 
+def _check_proof_at(patch, instant):
+    # P241 T1 proofs last 24h. Move the real deadline comparison alone so
+    # this test's separate one-hour category grant stays valid for the request.
+    original = clock.proof_deadline_current
+
+    def compare(tier, expires_at, at):
+        return original(tier, expires_at, instant)
+
+    patch.setattr(clock, "proof_deadline_current", compare)
+    patch.setattr(host, "proof_deadline_current", compare)
+
+
 def _assert_plain_rejection(response, code):
     assert response.status_code == 409, response.text
     value = response.json()
@@ -97,8 +110,7 @@ def test_expired_followup_proof_has_bound_no_saved_repreview_and_saved_replay(
     # Do not UPDATE expires_at (the database forbids changing proof material),
     # mock the source/SQL clock, or waive any professional/lifecycle check.
     with monkeypatch.context() as expiry:
-        expiry.setattr(common, "now", lambda: deadline)
-        expiry.setattr(host, "now", lambda: deadline)
+        _check_proof_at(expiry, deadline)
         expired = post(work.quality, original)
         assert expired.status_code == 409, expired.text
         value = expired.json()
@@ -172,8 +184,7 @@ def test_expired_followup_proof_has_bound_no_saved_repreview_and_saved_replay(
     # inspecting even a consumed/expired proof; no new consumption or renewal.
     after_expiry = fresh_proof.expires_at + timedelta(microseconds=1)
     with monkeypatch.context() as expiry:
-        expiry.setattr(common, "now", lambda: after_expiry)
-        expiry.setattr(host, "now", lambda: after_expiry)
+        _check_proof_at(expiry, after_expiry)
         replay = post(work.quality, renewed)
         assert replay.status_code == 200, replay.text
         assert replay.json() == receipt

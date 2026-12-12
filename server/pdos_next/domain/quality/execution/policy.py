@@ -1,4 +1,4 @@
-"""Explicit host-only synthetic risk publications. Production publication unconnected."""
+"""Evaluate project risk publications or the named category policy default."""
 
 import json
 from datetime import UTC, datetime
@@ -284,7 +284,9 @@ def assess(s, ctx, pid, project_id, purpose):
         scope_id=pid,
     )
     if not pointers:
-        raise DomainError("INTEGRATION_REQUIRED", "当前完整风险政策发布接口待接入。", 503)
+        from pdos_next.domain.categories.policy_defaults import quality
+
+        return quality(s, ctx, pid, project_id, purpose)
     rows = (
         batch_read(s, QualityPolicyFact, (v.fact_id for v in pointers))
         if isinstance(s, Session)

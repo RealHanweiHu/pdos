@@ -23,7 +23,7 @@ export type EffectivityScope = {
   conditions: readonly string[]; sources: readonly Source[];
 };
 export type ControlledIntent = {
-  id: string; kind: "new_configuration" | "new_build" | "new_run" | "erp_mes_effectivity";
+  id: string; kind: "new_definition_revision" | "new_configuration" | "new_build" | "new_run" | "erp_mes_effectivity";
   description: string; fixedRefs: readonly Ref[]; scopeIds: readonly string[];
   /** A requested creation/transfer never implies actual object creation or external effect. */
   actualRef: Ref | null;
@@ -35,9 +35,9 @@ export type CommandSource = Pick<Source, "id" | "revision" | "kind" | "position"
 export type CommandPlan = {
   id: string; expires_at: string | null; dispositions: readonly Disposition[];
   items: readonly {
-    id: string; discipline: "engineering" | "manufacturing" | "customer" | "regulatory";
+    id: string; discipline: "engineering" | "manufacturing" | "quality" | "customer" | "regulatory";
     selection: { objects: readonly Ref[]; units: readonly string[]; conditions: readonly string[]; sources: readonly CommandSource[] };
-    intent: { id: string; kind: "new_engineering_configuration" | "new_manufacturing_configuration" | "new_build" | "new_test_run" | "erp_mes_effectivity"; basis: readonly Ref[]; description: string };
+    intent: { id: string; kind: "new_definition_revision" | "new_engineering_configuration" | "new_manufacturing_configuration" | "new_build" | "new_test_run" | "erp_mes_effectivity"; basis: readonly Ref[]; description: string };
     verification_requirement: string;
   }[];
 };

@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from uuid import uuid4
 
-from sqlalchemy import select
+from sqlalchemy import false, select
 
 from pdos_next.core.models import now
 from pdos_next.core.service import digest
@@ -110,6 +110,16 @@ def action_executors(issue):
     return {str(action.executor_id) for action in issue.capa.actions}
 
 
+def _root_facts(model, scope, issue):
+    # A new investigation round can reuse the logical CAPA id. Only facts
+    # anchored to this round's signed root cause can support its decision.
+    root = issue.root_cause
+    return select(model).filter_by(**scope).where(
+        model.anchor_snapshot[("origin", "issue", "root_cause")] == root.model_dump(mode="json")
+        if root is not None else false()
+    )
+
+
 def evidence(s, ctx, row, issue, refs, at):
     """Existing named reviews and current observations of this exact CAPA."""
     from pdos_next.domain.quality.capa.fact_storage_models import (
@@ -129,7 +139,7 @@ def evidence(s, ctx, row, issue, refs, at):
     for ref in refs:
         if ref.kind == "review":
             fact = s.scalar(
-                select(NamedReviewRecord).filter_by(**scope, id=ref.id, revision=ref.revision)
+                _root_facts(NamedReviewRecord, scope, issue).filter_by(id=ref.id, revision=ref.revision)
             )
             require(fact is not None, "具名复核不属于本 CAPA 或不可读。", "FORBIDDEN_SCOPE", 403)
             out.append(
@@ -138,13 +148,13 @@ def evidence(s, ctx, row, issue, refs, at):
                     "id": str(fact.id),
                     "revision": fact.revision,
                     "actor_id": str(fact.reviewer_id),
-                    "conclusion": (fact.fact_body or {}).get("conclusion"),
+                    "conclusion": fact.fact_body["body"]["conclusion"],
                     "current": fact.valid_until is None or fact.valid_until > at,
                 }
             )
         else:
             fact = s.scalar(
-                select(ObservationFact).filter_by(**scope, id=ref.id, revision=ref.revision)
+                _root_facts(ObservationFact, scope, issue).filter_by(id=ref.id, revision=ref.revision)
             )
             require(fact is not None, "观察记录不属于本 CAPA 或不可读。", "FORBIDDEN_SCOPE", 403)
             pointer = s.scalar(
@@ -181,7 +191,7 @@ def validate(s, ctx, command, product, payload):
         and issue.root_cause is not None
         and issue.merged_into is None
         and all(action.completion is not None for action in issue.capa.actions),
-        "只有措施全部完成、待验证的问题才能判定有效性。",
+        "请先完成全部措施并签发根因，再对待验证的问题判定有效性。",
         "VALIDATION_FAILED",
     )
     executors = action_executors(issue)
@@ -417,19 +427,17 @@ def waiting(s, ctx, product_id, project_id):
             "capa_id": issue.capa.id,
         }
         reviews = s.scalars(
-            select(NamedReviewRecord)
-            .filter_by(**scope)
+            _root_facts(NamedReviewRecord, scope, issue)
             .order_by(NamedReviewRecord.created_at.desc())
             .limit(20)
         ).all()
         observations = s.scalars(
-            select(ObservationFact)
+            _root_facts(ObservationFact, scope, issue)
             .join(
                 ObservationCurrent,
                 (ObservationCurrent.tenant_id == ObservationFact.tenant_id)
                 & (ObservationCurrent.fact_id == ObservationFact.id),
             )
-            .where(*(getattr(ObservationFact, key) == value for key, value in scope.items()))
             .limit(20)
         ).all()
         out.append(
@@ -445,7 +453,7 @@ def waiting(s, ctx, product_id, project_id):
                         "id": str(r.id),
                         "revision": r.revision,
                         "reviewer_id": str(r.reviewer_id),
-                        "conclusion": (r.fact_body or {}).get("conclusion"),
+                        "conclusion": r.fact_body["body"]["conclusion"],
                         "current": r.valid_until is None or r.valid_until > at,
                     }
                     for r in reviews

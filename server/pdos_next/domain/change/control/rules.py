@@ -70,6 +70,15 @@ EFFECTS = {
 }
 
 
+def valid_approval_actors(approvals, requester_id):
+    self_approvals = [approval for approval in approvals if approval.actor_id == requester_id]
+    return (
+        len(self_approvals) <= 1
+        and all(a.self_approved and a.reason and a.reason.strip() for a in self_approvals)
+        and all(not a.self_approved for a in approvals if a.actor_id != requester_id)
+    )
+
+
 def digest(value) -> str:
     if hasattr(value, "model_dump"):
         value = value.model_dump(mode="json")
@@ -226,7 +235,19 @@ def compute_impact(graph: GraphSnapshot, request_revision, hypotheses=()):
     )
 
 
+def active_units(order, item):
+    """Original signed scope less the units removed by a confirmed disposition."""
+    return set(item.selection.units).difference(order.excluded_units.get(item.id, ()))
+
+
+def active_items(order):
+    return tuple(item for item in order.plan.items if active_units(order, item))
+
+
 def effectivity_status(order, item):
+    units = active_units(order, item)
+    if not units:
+        return "excluded"
     receipts = [r for r in order.effectivity if r.item_id == item.id]
     reconciled = {r.reconciles_id for r in receipts if r.reconciles_id is not None}
     active = [r for r in receipts if r.id not in reconciled]
@@ -240,7 +261,7 @@ def effectivity_status(order, item):
         r.stage == "effective" and r.outcome == "unknown" and not r.covered_units for r in active
     ):
         return "unknown"
-    if effective == set(item.selection.units):
+    if effective == units:
         return "effective"
     if effective:
         return "partial"
@@ -252,4 +273,5 @@ def effectivity_status(order, item):
 
 
 def fully_effective(order):
-    return all(effectivity_status(order, item) == "effective" for item in order.plan.items)
+    items = active_items(order)
+    return bool(items) and all(effectivity_status(order, item) == "effective" for item in items)

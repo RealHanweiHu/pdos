@@ -138,10 +138,19 @@ def validate(s, ctx, command, product, payload):
                 results, result_artifacts, hidden = provenance.results(
                     s, ctx, payload.result_receipts
                 )
+                from pdos_next.domain.projects.lifecycle import home
+                from pdos_next.domain.projects.models import Project
+
+                scope = s.get(Project, project_id) if project_id else None
+                allowed_projects = {str(project_id)} if project_id else set()
+                if scope is None or scope.status == "closed":
+                    sustaining = home(s, ctx, product.id)
+                    if sustaining:
+                        allowed_projects.add(str(sustaining.id))
                 require(
                     all(
                         item["product_id"] == str(product.id)
-                        and item["project_id"] == str(project_id)
+                        and item["project_id"] in allowed_projects
                         for item in results
                     ),
                     "后续结果须属于已定位的同一实际项目。",

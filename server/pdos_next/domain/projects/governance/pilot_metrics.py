@@ -37,7 +37,9 @@ def read(s, ctx, project, identity, revision):
         )
     if not safe:
         raise DomainError("FORBIDDEN_SCOPE", "试产指标的固定依据须覆盖项目受众。", 403)
-    _, view = native_service.get_pilot(s, ctx, project.product_id, row.pilot_id)
+    from pdos_next.domain.builds.configurations.evidence import configuration
+
+    root, view = native_service.get_pilot(s, ctx, project.product_id, row.pilot_id)
     current = view["current"]
     selected = next((value for value in view["observations"] if value["id"] == str(row.id)), None)
     if (
@@ -51,15 +53,32 @@ def read(s, ctx, project, identity, revision):
                                          "record": selected["record"]})
     projection = pilot_result_rules.project(batch, checked_at=now())
     return {
-        "kind": "pilot_result", "id": str(row.id), "revision": revision,
-        "run_id": str(row.pilot_id), "run_revision": revision,
-        "basis_sha256": digest(selected["fixed_scope"]), "rules_version": RULE_VERSION,
+        "kind": "pilot_result",
+        "id": str(row.id),
+        "revision": revision,
+        "build_id": str(root.build_id),
+        "build_revision": root.build_revision,
+        "tested_configurations": [
+            configuration(
+                s, ctx, project.product_id, root.engineering_configuration_id, root.process_id
+            )
+        ],
+        "run_id": str(row.pilot_id),
+        "run_revision": revision,
+        "basis_sha256": digest(selected["fixed_scope"]),
+        "rules_version": RULE_VERSION,
         "final": projection.metrics.first_pass_yield.partition_complete,
         "result": projection.metrics.first_pass_yield.state,
         "batch": batch.model_dump(mode="json"),
-        "required_source_read_set": list({ref["artifact_id"]: ref for ref in
-                                         [*view["pilot"]["required_source_read_set"],
-                                          *selected["required_source_read_set"]]}.values()),
+        "required_source_read_set": list(
+            {
+                ref["artifact_id"]: ref
+                for ref in [
+                    *view["pilot"]["required_source_read_set"],
+                    *selected["required_source_read_set"],
+                ]
+            }.values()
+        ),
     }
 
 

@@ -1,0 +1,28 @@
+Marked isolated pdos_test at s0_0990.
+Read guard, counted with SQLAlchemy before_cursor_execute on the guarded application engine:
+                      one pair     three distinct pairs
+Reference                   42           62     expected flat-count assertion failed
+D945                        39           39     equal
+
+Primary invocation: pytest -q --disable-warnings -ra over the following paths:
+tests/agent/enterprise_search/test_work_followup.py
+tests/agent/kernel/test_candidate_package_pg.py
+tests/agent/kernel/test_project_work_task_context_pg.py
+tests/agent/kernel/test_run_revert_coverage.py
+tests/agent/kernel/test_universal_run_revert_pg.py
+tests/agent/memory/test_memory_m3_pg.py
+tests/automations/pg/test_service_relative_pg.py
+tests/knowledge
+tests/my_work/test_pending_run_reads.py
+tests/my_work/test_question_page_review.py
+tests/projects/cockpit_pg/test_project_status_pg.py
+tests/projects/work/test_owner.py
+tests/projects/work_pg/test_figure_scenes_pg.py
+tests/projects/work_pg/test_revision.py
+tests/projects/work_pg/test_task_progress_pg.py
+tests/projects/work_pg/test_task_schedule_pg.py
+
+237 passed, 536 warnings in 2171.57s (0:36:11)
+
+Final targeted check using the final source files (two new cases plus tests/ui/test_knowledge_library_projection_pg.py):
+3 passed, 43 warnings in 132.46s (0:02:12)

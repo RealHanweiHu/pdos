@@ -7,7 +7,7 @@ export const fieldOperations = ["field.feedback.create", "field.feedback.locate"
 export type FieldOperation = typeof fieldOperations[number];
 export const fieldOperationNames: Record<FieldOperation, string> = { "field.feedback.create": "登记反馈", "field.feedback.locate": "定位实际配置", "field.feedback.action.record": "登记处置", "field.feedback.followup.link": "关联后续结果", "change.request.create": "保存变更草稿", "change.impact.compute": "分析工程与制造影响" };
 export const fieldTier = (op: FieldOperation) => ["field.feedback.locate", "field.feedback.action.record", "field.feedback.followup.link"].includes(op) ? "T1" : "T0";
-export type FieldKind = "observation" | "opinion" | "change_request" | "conditional_acceptance" | "formal_acceptance_claim";
+export type FieldKind = "observation" | "complaint" | "opinion" | "change_request" | "conditional_acceptance" | "formal_acceptance_claim";
 export type FieldReported = { product_label: string | null; batch_label: string | null; configuration_label: string | null };
 export type FieldLocation = { state: "known"; product_id: string; project_id: string | null; engineering_configuration: WorkRef; manufacturing_configuration: WorkRef | null; batch: WorkRef | null; sources: WorkSource[] };
 export type FieldResponse = { id: string; revision: number; feedback: WorkRef; feedback_version_id: string; response_kind: "containment" | "improvement" | "followup"; description: string; occurred_at: string; result_receipts: { receipt_id: string }[]; receipt_id: string; visibility: "private" | "category"; created_at: string };
@@ -40,7 +40,7 @@ const nullableRef = (v: unknown) => v === null || exactRef(v);
 const nullableId = (v: unknown) => v === null || workUuid(v);
 const visibility = (v: unknown) => v === "private" || v === "category";
 const unique = (v: string[]) => new Set(v).size === v.length;
-const kinds: FieldKind[] = ["observation", "opinion", "change_request", "conditional_acceptance", "formal_acceptance_claim"];
+const kinds: FieldKind[] = ["observation", "complaint", "opinion", "change_request", "conditional_acceptance", "formal_acceptance_claim"];
 function sources(v: unknown): v is WorkSource[] { try { return parseWorkSources(JSON.stringify(v)).every(row => exact(row, ["id", "revision", "kind", "position"]) && /^line:[1-9]\d*;quote_sha256:[a-f0-9]{64}$/.test(row.position)); } catch { return false; } }
 function reads(v: unknown): v is WorkRead[] { return Array.isArray(v) && v.length > 0 && v.every(row => workRecord(row) && workUuid(row.artifact_id) && revision(row.expected_revision)) && unique(v.map(row => row.artifact_id)); }
 function fieldReads(...groups: WorkRead[][]): WorkRead[] { const found = new Map<string, WorkRead>(); for (const row of groups.flat()) { if (!workUuid(row.artifact_id) || !revision(row.expected_revision)) throw new Error("来源信息不完整，请刷新后重试。"); const prior = found.get(row.artifact_id); if (prior && prior.expected_revision !== row.expected_revision) throw new Error("同一文件不能同时引用两个版本。"); found.set(row.artifact_id, { artifact_id: row.artifact_id, expected_revision: row.expected_revision }); } return [...found.values()].sort((a, b) => a.artifact_id.localeCompare(b.artifact_id)); }

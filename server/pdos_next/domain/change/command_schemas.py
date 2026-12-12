@@ -10,7 +10,7 @@ from pdos_next.schemas.change_control.contracts import (
     OrderApprove,
     OrderPrepare,
 )
-from pdos_next.schemas.verification.contracts import DTO, SourceRef
+from pdos_next.schemas.verification.contracts import DTO, Key, SourceRef, Text
 
 
 class Target(DTO):
@@ -35,6 +35,33 @@ class Target(DTO):
 
         walk(value)
         return value
+
+
+class DispositionPayload(Target):
+    reason: Text
+    confirmation_token: str | None = Field(default=None, min_length=16, max_length=512)
+
+
+class SignedDispositionPayload(Target):
+    reason: Text
+    approval_token: str | None = Field(default=None, min_length=16, max_length=512)
+
+
+class RescopePayload(SignedDispositionPayload):
+    item_id: UUID
+    exclude_units: tuple[Key, ...] = Field(min_length=1)
+
+
+SIGNED_DISPOSITIONS = frozenset({"change.order.void", "change.order.rescope"})
+
+LIFECYCLE_PAYLOADS = {
+    "change.request.withdraw": DispositionPayload,
+    "change.order.void": SignedDispositionPayload,
+    "change.order.reassess": DispositionPayload,
+    "change.verification.retry": DispositionPayload,
+    "change.order.rescope": RescopePayload,
+    "change.order.renew": DispositionPayload,
+}
 
 
 class OrderPreparePayload(Target, OrderPrepare):

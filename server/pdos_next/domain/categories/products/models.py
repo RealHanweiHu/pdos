@@ -1,7 +1,6 @@
 from decimal import Decimal
 from uuid import UUID
 
-from pdos_next.core.models import Base, Row
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
@@ -17,12 +16,15 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
+from pdos_next.core.models import Base, Row
+
 
 class DefinitionRevision(Row, Base):
     __tablename__ = "definition_revisions"
     product_id: Mapped[UUID]
     variant_id: Mapped[UUID | None] = mapped_column()
     owner_id: Mapped[UUID]
+    change_request_id: Mapped[UUID | None]
     parent_definition_id: Mapped[UUID | None]
     title: Mapped[str] = mapped_column(Text)
     purpose: Mapped[str] = mapped_column(Text)
@@ -44,6 +46,15 @@ class DefinitionRevision(Row, Base):
     derived_from_definition_id: Mapped[UUID | None]
     derived_from_definition_revision: Mapped[int | None]
     __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "product_id", "change_request_id"],
+            [
+                "change_request_currents.tenant_id",
+                "change_request_currents.product_id",
+                "change_request_currents.change_id",
+            ],
+            name="definition_change_request_fk",
+        ),
         ForeignKeyConstraint(
             ["tenant_id", "product_id", "variant_id"],
             ["product_variants.tenant_id", "product_variants.product_id", "product_variants.id"],

@@ -183,14 +183,25 @@ def test_d725_open_quality_hold_stops_exempt_writes(monkeypatch):
 def test_only_listed_operations_and_only_the_main_run_qualify():
     scope = _scope()
     session, _ = _world(scope)
-    for operation in ("proposal.create", "work.status_update.create", "scope_note.save",
-                      "work.baseline.approve"):
+    for operation in (
+        "proposal.create",
+        "work.status_update.create",
+        "scope_note.save",
+        "work.baseline.approve",
+        "quality.issue.create",
+        "quality.capa.draft",
+        "change.request.create",
+        "product.definition.draft",
+        "verification.request.create",
+        "verification.schedule.propose",
+        "work.plan.propose",
+    ):
         assert operation not in private_drafts.RULES
         assert (
             private_drafts.exempt(session, scope, SKILL, operation, model_version=MODEL) is False
         )
     # Product-bound entries need the run's own product binding.
-    for operation in ("work.task.create", "work.plan.propose", "work.external_wait.record"):
+    for operation in ("work.task.create", "work.external_wait.record", "supply.commitment.record"):
         assert (
             private_drafts.exempt(session, scope, SKILL, operation, model_version=MODEL) is False
         )

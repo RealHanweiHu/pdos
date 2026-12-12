@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowsClockwise, CheckCircle, FileArrowUp, Info, WarningCircle, XCircle } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
-import type { BomConfiguration, PreparationApi } from "@/lib/build-preparation-view";
+import { canMakeRevisionPrivate, type BomConfiguration, type PreparationApi } from "@/lib/build-preparation-view";
 import { utcText } from "@/lib/project-plan-view";
 import {
   actionTitles, changeTitles, fieldTitles, importCommand, importRequest, isDiff, isReview, isRuleCard, pendingRows, quantityText, ruleItemText, ruleStatusTitles, valueText,
@@ -85,7 +85,7 @@ type Preview = { command: { payload: Record<string, unknown> } & Record<string, 
 const isCurrent = (bom: BomConfiguration, boms: BomConfiguration[]) => !bom.series_id || !boms.some(other => other.series_id === bom.series_id && other.revision > bom.revision);
 
 /** Import an XLSX/CSV original as one new BOM version: convert by code, decide rows, confirm once (P79 D98). */
-export function BomImport({ api, product, boms, disabled, onSaved }: { api: PreparationApi; product: { id: string; revision: number }; boms: BomConfiguration[]; disabled?: boolean; onSaved: (bomId: string) => void | Promise<void> }) {
+export function BomImport({ api, product, boms, principalId, disabled, onSaved }: { principalId: string; api: PreparationApi; product: { id: string; revision: number }; boms: BomConfiguration[]; disabled?: boolean; onSaved: (bomId: string) => void | Promise<void> }) {
   const [originals, setOriginals] = useState<(Original & { revision: number })[]>([]), [loaded, setLoaded] = useState(false);
   const [originalId, setOriginalId] = useState(""), [previousId, setPreviousId] = useState(""), [visibility, setVisibility] = useState("private");
   const [name, setName] = useState(""), [reason, setReason] = useState(""), [sheet, setSheet] = useState<string | null>(null), [headerRow, setHeaderRow] = useState<number | null>(null);
@@ -167,8 +167,11 @@ export function BomImport({ api, product, boms, disabled, onSaved }: { api: Prep
       {notice && <p role="status" className="rounded-lg border border-border p-2 text-sm">{notice}</p>}
       <div className="grid min-w-0 gap-x-3 sm:grid-cols-2">
         <label>原件<select value={originalId} onChange={event => reset({ originalId: event.target.value })}><option value="">{loaded ? originals.length ? "选择已解析的原件" : "暂无已解析的 XLSX / CSV" : "正在读取原件…"}</option>{originals.map(item => <option key={item.id} value={item.id}>{item.title} · {item.filename}</option>)}</select></label>
-        <label>基于上一版<select value={previousId} onChange={event => reset({ previousId: event.target.value })}><option value="">新建首版</option>{boms.map(bom => <option key={bom.id} value={bom.id} disabled={!isCurrent(bom, boms) || bom.source_status === "needs_recheck"}>{bom.name} · v{bom.revision}{isCurrent(bom, boms) ? "" : " · 历史版"}</option>)}</select></label>
-        <label>可见范围<select value={visibility} onChange={event => reset({ visibility: event.target.value })}><option value="private">仅自己</option><option value="category">品类成员</option></select></label>
+        <label>基于上一版<select value={previousId} onChange={event => {
+          const id = event.target.value;
+          reset({ previousId: id, visibility: canMakeRevisionPrivate(boms, id, principalId) ? visibility : "category" });
+        }}><option value="">新建首版</option>{boms.map(bom => <option key={bom.id} value={bom.id} disabled={!isCurrent(bom, boms) || bom.source_status === "needs_recheck"}>{bom.name} · v{bom.revision}{isCurrent(bom, boms) ? "" : " · 历史版"}</option>)}</select></label>
+        <label>可见范围<select value={visibility} onChange={event => reset({ visibility: event.target.value })}><option value="private" disabled={!canMakeRevisionPrivate(boms, previousId, principalId)}>仅自己</option><option value="category">品类成员</option></select></label>
         <label>BOM 名称<input maxLength={200} value={name} onChange={event => setName(event.target.value)}/></label>
       </div>
       <label>导入原因<textarea maxLength={2000} value={reason} onChange={event => setReason(event.target.value)} placeholder="例如：按供应商回传的 BOM v3 建立 EVT 版本"/></label>

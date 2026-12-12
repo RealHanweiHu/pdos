@@ -226,12 +226,11 @@ def category_role_capacity(s, ctx, *, weeks: int = 4) -> dict:
 
     # P258 / D859 part 1: the load is the open tasks' own roles and computed dates (the plan
     # items became tasks; a finished or cancelled task no longer loads its role).
-    from pdos_next.domain.projects.work.forecast import current_forecast
+    from pdos_next.domain.projects.work.forecast import current_forecasts
 
     task_items = []
-    for proj in visible_projects.values():
-        computed = current_forecast(s, ctx, proj)["tasks"]
-        for task_id, value in computed.items():
+    for proj, computed in current_forecasts(s, ctx, visible_projects.values()):
+        for task_id, value in computed["tasks"].items():
             window = value["forecast"]
             if not value.get("role") or value["finished"]:
                 continue

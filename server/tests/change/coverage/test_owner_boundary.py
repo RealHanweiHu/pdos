@@ -26,6 +26,7 @@ from pdos_next.core.models import (
     RequestKey,
 )
 from pdos_next.domain.builds.professional_authority import service as professional
+from pdos_next.domain.builds.professional_authority.models import ProfessionalGrant
 from pdos_next.domain.change import controlled_owner as controlled
 from pdos_next.domain.change import coverage_binding as binding
 from pdos_next.domain.change.control.rules import digest
@@ -325,6 +326,8 @@ def condition(expression, row):
 
 @pytest.fixture
 def env(monkeypatch):
+    # This fixture supplies imported authority only. The PG grant suite covers native versions.
+    monkeypatch.setattr(professional.grant_facts, "rows", lambda *args, **kwargs: [])
     monkeypatch.setattr(owner, "category_for_product", lambda _pid: CategoryUUID(int=1000000))
     at = datetime.now(UTC)
     engine = create_engine("postgresql+psycopg://unused/unused")  # No connect, ever.
@@ -488,6 +491,9 @@ def env(monkeypatch):
     def execute(query):
         # Substitute only the temporal watermark's projected scalar reads.
         entities = {column["entity"] for column in query.column_descriptions}
+        if entities == {ProfessionalGrant}:
+            # This project has imported authority only, with no category grant versions.
+            return SimpleNamespace(mappings=lambda: Scalars([]))
         assert entities == {Grant}
         return [
             SimpleNamespace(

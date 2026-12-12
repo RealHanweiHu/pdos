@@ -149,7 +149,7 @@ def transition(
                 }
             )
             require(
-                payload.action == "merge"
+                payload.action in {"merge", "replace_sources"}
                 or any(
                     getattr(payload, key) is not None
                     and getattr(payload, key) != getattr(current, key)

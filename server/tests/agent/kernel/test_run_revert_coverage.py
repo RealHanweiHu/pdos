@@ -18,11 +18,38 @@ from pdos_next.domain.projects.npi.automatic import OPERATIONS as NPI_PLAN_OPERA
 # are category-scoped; ``scope_note.retire`` with ``run_id`` withdraws that run's).
 BY_RUN_ELSEWHERE = {"scope_note.observation.record": "scope_note.retire"}
 
-# D916 -> P270 -> P271: zero remaining undo gaps. All exempt additive/draft T0 operations
-# are covered by DIRECT_OPERATIONS, NPI_PLAN_OPERATIONS, BY_RUN_ELSEWHERE, or the universal
-# ``run_reverted_records`` registry (s0_0989); deterministic ``*.compute`` operations are
-# derived and recomputable.
-KNOWN_GAPS: frozenset[str] = frozenset()
+# D916 -> P270 (compute ops are derived) -> P271 -> P276 / D934 -> D935:
+# P271 covered 14 ops with a side-table tombstone that most readers ignored. D935 wired a
+# real whole-run undo for ``work.external_wait.record`` (deletes ExternalWaitCurrent under a
+# deferred DB trigger) and removed 7 human-only phantom exemptions (``quality.issue.create``,
+# ``quality.capa.draft``, ``change.request.create``, ``product.definition.draft``,
+# ``verification.request.create``, ``verification.schedule.propose``, ``work.plan.propose``)
+# from ``private_drafts.RULES``. These 6 real AI-executable operations remain open gaps until
+# each gets its own reverse changing the subject's own state.
+KNOWN_GAPS: frozenset[str] = frozenset(
+    {
+        "field.feedback.create",
+        "knowledge.candidate.create",
+        "proposal.item.patch",
+        "release.package.assemble",
+        "research.snapshot.register",
+        "supply.commitment.record",
+    }
+)
+
+# P276 / D935: human-only operations that cannot execute inside an agent run today must not
+# reappear as phantom exemptions in ``private_drafts.RULES``.
+HUMAN_ONLY_NOT_EXEMPT: frozenset[str] = frozenset(
+    {
+        "quality.issue.create",
+        "quality.capa.draft",
+        "change.request.create",
+        "product.definition.draft",
+        "verification.request.create",
+        "verification.schedule.propose",
+        "work.plan.propose",
+    }
+)
 
 COVERED = (
     DIRECT_OPERATIONS
@@ -43,3 +70,16 @@ def test_known_gaps_only_shrink():
     exempt = frozenset(RULES) | TEAM_REVERSIBLE_T0_OPERATIONS
     # A gap that is now covered, or no longer exempt, must leave the list.
     assert KNOWN_GAPS <= exempt - COVERED, sorted(KNOWN_GAPS - (exempt - COVERED))
+
+
+def test_no_tombstone_only_undo():
+    # P276 / D934 (agy amendment): a revert that only writes ``run_reverted_records`` leaves
+    # the record active for every reader that does not join that table. Never again.
+    assert UNIVERSAL_REVERT_OPERATIONS == frozenset()
+
+
+def test_human_only_operations_are_not_exempt():
+    # P276 / D935: human-only operations cannot run in an agent run and must not hold
+    # phantom entries in ``private_drafts.RULES`` or ``KNOWN_GAPS``.
+    assert not (HUMAN_ONLY_NOT_EXEMPT & frozenset(RULES))
+    assert not (HUMAN_ONLY_NOT_EXEMPT & KNOWN_GAPS)

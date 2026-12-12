@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from pdos_next.core.clock import deadline_current, earliest_deadline
+from pdos_next.core.service import payload_matches_command
 
 _TOKEN = object()
 _ATTRIBUTE = "_pdos_change_publication_finalization"
@@ -74,6 +75,9 @@ class _Publication:
     marker: object = None
     consumer_runtime: object = None
     used: bool = False
+    # W22 D948: the validated execution payload; a P241 one-step save mints its token there
+    # while the command as received (and its digest) stays tokenless.
+    payload: object = None
 
 
 def _attach(
@@ -94,6 +98,7 @@ def _attach(
     proof=None,
     binding=None,
     marker=None,
+    payload=None,
 ):
     from pdos_next.domain.change.coverage import owner
     from pdos_next.domain.change.execution.models import ChangeRequestVersion
@@ -165,6 +170,7 @@ def _attach(
         getattr(s.get_bind(), "_pdos_change_order_consumer", None)
         if runtime_kind == "formal"
         else None,
+        payload=payload,
     )
     if runtime_kind == "formal":
         from pdos_next.domain.change import order_integration as integration
@@ -174,7 +180,8 @@ def _attach(
             and type(state.consumer_runtime) is integration.Runtime
             and state.consumer_runtime.module is module
             and state.consumer_runtime.consumption is consumer
-            and all(value is not None for value in (proof, binding, marker))
+            and all(value is not None for value in (proof, binding, marker, payload))
+            and payload_matches_command(command, payload)
         )
     setattr(subject, _ATTRIBUTE, state)
 
@@ -200,7 +207,9 @@ def attach_impact(s, ctx, command, subject, bound):
     )
 
 
-def attach_formal(s, ctx, command, subject, phase, *, consumer, module, proof, binding, marker):
+def attach_formal(
+    s, ctx, command, subject, phase, *, consumer, module, proof, binding, marker, payload
+):
     _attach(
         s,
         ctx,
@@ -218,6 +227,7 @@ def attach_formal(s, ctx, command, subject, phase, *, consumer, module, proof, b
         proof=proof,
         binding=binding,
         marker=marker,
+        payload=payload,
     )
 
 
@@ -298,8 +308,13 @@ def finalize(s, ctx, command, subject):
                 is state.consumer_runtime
                 and integration._runtime(s) is state.consumer_runtime
             )
-            # Existing concrete host check has no IO and consumes no second proof.
-            payload = integration.owner.PAYLOADS[command.operation].model_validate(command.payload)
+            # Existing concrete host check has no IO and consumes no second proof. The executed
+            # payload kept at attach time carries a token a P241 one-step save minted (W22 D948).
+            payload = state.payload
+            _require(
+                type(payload) is integration.owner.PAYLOADS[command.operation]
+                and payload_matches_command(command, payload)
+            )
             state.consumer.require_live(
                 s,
                 ctx,

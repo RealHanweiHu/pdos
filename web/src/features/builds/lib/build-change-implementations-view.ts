@@ -1,3 +1,4 @@
+import type { DefinitionList } from "@/lib/product-view";
 import type { Ref } from "@/features/quality/change-control/contracts";
 import { readApprovalScope, type ApprovalScope } from "./build-change-approvals-view";
 import type { OrderItem, OrderReadSource, OrderSource } from "./build-change-orders-view";
@@ -36,11 +37,25 @@ export function implementationPlanReady(scope: ImplementationScope, orderId: str
   return !!order && order.id === orderId && ["approved", "implementing"].includes(scope.context.change.status) && ["engineering", "manufacturing"].every(role => order.required_disciplines.includes(role as "engineering" | "manufacturing")) && order.required_disciplines.every(role => order.approvals.some(decision => decision.discipline === role && decision.content_digest === order.content_digest && (decision.expires_at === null || Date.parse(decision.expires_at) > now))) && (order.plan.expires_at === null || Date.parse(order.plan.expires_at) > now);
 }
 export function implementationItem(scope: ImplementationScope, orderId: string, itemId: string): OrderItem | null { return scope.orders.find(order => order.id === orderId)?.plan.items.find(item => item.id === itemId) ?? null; }
-export const supportedImplementationItem = (item: OrderItem | null | undefined): boolean => !!item && ["new_engineering_configuration", "new_manufacturing_configuration"].includes(item.intent.kind);
+export const supportedImplementationItem = (item: OrderItem | null | undefined): boolean => !!item && ["new_definition_revision", "new_engineering_configuration", "new_manufacturing_configuration"].includes(item.intent.kind);
 export function fieldImplementationSelection(scope: ImplementationScope, itemId: string): OrderSelection | null { return scope.context.selections.find(row => row.basis_kind === "field_intent" && row.item.id === itemId) ?? null; }
 export async function readFieldImplementationOutputs(api: import("@/lib/workspace-api").WorkspaceTransport, productId: string, scope: ImplementationScope, orderId: string, itemId: string, principalId: string): Promise<FieldOutputOption[]> {
   const item = implementationItem(scope, orderId, itemId), order = scope.orders.find(row => row.id === orderId);
   if (!item || !order || !supportedImplementationItem(item)) throw new Error("请选择已批准的计划项。");
+  if (item.intent.kind === "new_definition_revision") {
+    const value = await api<DefinitionList>(`v1/products/${productId}/definitions`);
+    return value.items.flatMap(row => {
+      const published = row.change_publication;
+      if (!published || row.status !== "published" || row.source_status !== "current" || published.publisher_id !== principalId
+        || published.order_id !== order.id || published.change_request_id !== scope.context.change.change_id
+        || published.project_id !== scope.context.change.project_id || !item.intent.basis.some(ref => ref.kind === "spec"
+          && ref.key == null && ref.id === published.definition.id && ref.revision === published.definition.revision)) return [];
+      return [{ ref: { kind: "spec", id: row.id, revision: row.revision, key: null }, name: row.title,
+        previous_id: published.definition.id, expected_previous_revision: published.definition.revision,
+        owner_id: published.publisher_id, visibility: row.visibility, created_at: published.published_at,
+        required_source_read_set: row.sources.map(({ artifact_id, expected_revision }) => ({ artifact_id, expected_revision })) }];
+    });
+  }
   const value = await api<unknown>(`v1/products/${productId}/configurations`);
   if (!qualityRecord(value) || !Array.isArray(value.engineering) || !Array.isArray(value.processes)) throw new Error("没能读取新配置列表，请重试。");
   const kind = item.intent.kind === "new_engineering_configuration" ? "engineering_configuration" : "manufacturing_configuration", rows = kind === "engineering_configuration" ? value.engineering : value.processes, approvedAt = Math.max(...order.approvals.map(row => Date.parse(row.at)));
@@ -57,7 +72,7 @@ export function fieldOccurrenceRequest(scope: ImplementationScope, orderId: stri
   if (!item || !selected || !order || !implementationPlanReady(scope, orderId, now) || !orderSelectionUsable(selected, now) || selected.executor_id !== principalId || selected.intent_id !== item.intent.id || !qualitySame(selected.item, item) || !selected.feedback || !uuid(selected.feedback.id) || !qualityRevision(selected.feedback.revision) || !uuid(selected.feedback_version_id) || typeof selected.feedback_sha256 !== "string" || !/^[0-9a-f]{64}$/.test(selected.feedback_sha256) || typeof selected.material_sha256 !== "string" || !/^[0-9a-f]{64}$/.test(selected.material_sha256) || !qualityRecord(actualScope) || !["tenant_id", "product_id", "project_id"].every(key => uuid(actualScope[key]))) throw new Error("没能读取本计划项，且只能由计划项执行人登记。");
   if (!uuid(draft.implementationId) || !qualityTime(draft.occurredAt) || Date.parse(draft.occurredAt) > now || !draft.note.trim() || draft.note.trim().length > 4000 || !validQualitySource(draft.source) || !nativeImplementationSources(scope.sources).some(row => row.id === draft.source?.id && row.revision === draft.source.revision && row.status === "active") || !["succeeded", "failed", "unknown"].includes(draft.outcome)) throw new Error("请填写实施结果、发生时间（含时区）、原时区、说明，并选择证据资料。");
   const outputs = draft.outputKeys.map(key => options.find(option => refKey(option.ref) === key));
-  if (new Set(draft.outputKeys).size !== draft.outputKeys.length || outputs.some(option => !option || Date.parse(option.created_at) > Date.parse(draft.occurredAt)) || draft.outcome === "succeeded" && outputs.length === 0) throw new Error("实施成功时，须选择你在批准后、发生时间前建立的新配置；失败或未知可不选。");
+  if (new Set(draft.outputKeys).size !== draft.outputKeys.length || outputs.some(option => !option || Date.parse(option.created_at) > Date.parse(draft.occurredAt)) || draft.outcome === "succeeded" && outputs.length === 0) throw new Error("实施成功时，须选择你在批准后、发生时间前签署或建立的实际产出；失败或未知可不选。");
   if (scope.context.change.visibility === "category" && (scope.sources.find(row => row.id === draft.source?.id && row.revision === draft.source.revision)?.visibility === "private" || outputs.some(option => option!.visibility === "private"))) throw new Error("这项变更的可见范围比所选原文/输出更大，请改选可以共享的来源。");
   if (draft.reconcilesId && !order.implementations.some(value => validImplementationFact(value) && value.id === draft.reconcilesId && value.item_id === itemId && value.outcome === "unknown")) throw new Error("只能关联本计划项中结果未知的记录。");
   const assessments = scope.context.change.request.assessments, assessment = Array.isArray(assessments) ? assessments.find(row => qualityRecord(row) && row.id === order.assessment_id) : null, graph = qualityRecord(assessment) && qualityRecord(assessment.graph) ? assessment.graph : null;
@@ -88,8 +103,8 @@ export function normalizeImplementationCapture(value: unknown, request: Implemen
   const item = implementationItem(scope, request.order_id, request.item_id), order = scope.orders.find(row => row.id === request.order_id), assessments = scope.context.change.request.assessments;
   const assessment = Array.isArray(assessments) ? assessments.find(row => qualityRecord(row) && row.id === order?.assessment_id) : null;
   if (!basicCapture(value) || value.change_id !== request.change_id || value.change_revision !== request.expected_change_revision || value.order_id !== request.order_id || value.item_id !== request.item_id || !item || value.fact.intent_id !== item.intent.id || value.fact.executor_id !== principalId || !qualityRecord(assessment) || !qualityRecord(assessment.graph) || value.fact.nature !== assessment.graph.nature || !value.required_source_read_set.some(row => row.artifact_id === request.source.id && row.expected_revision === request.source.revision)) throw new Error("读取到的实施情况与所选内容不一致，请点“重新读取”。");
-  const expected = item.intent.kind === "new_engineering_configuration" ? "engineering_configuration" : item.intent.kind === "new_manufacturing_configuration" ? "manufacturing_configuration" : null;
-  if (value.fact.outputs.some(ref => ref.kind !== expected || ref.key != null || item.intent.basis.some(previous => previous.id === ref.id)) || (value.fact.outcome === "succeeded" && !value.fact.outputs.length)) throw new Error("资料中没有与计划匹配的新配置。");
+  const expected = item.intent.kind === "new_definition_revision" ? "spec" : item.intent.kind === "new_engineering_configuration" ? "engineering_configuration" : item.intent.kind === "new_manufacturing_configuration" ? "manufacturing_configuration" : null;
+  if (value.fact.outputs.some(ref => ref.kind !== expected || ref.key != null || item.intent.basis.some(previous => previous.id === ref.id)) || (value.fact.outcome === "succeeded" && !value.fact.outputs.length)) throw new Error("资料中没有与计划匹配的新版本。");
   return value;
 }
 export function makeImplementationCommand(product: { id: string; revision: number }, scope: ImplementationScope, draft: ImplementationDraft, principalId: string, id: string, key: string, now = Date.now()): ImplementationCommand {

@@ -158,7 +158,7 @@ BEGIN
   OR NOT EXISTS(SELECT 1 FROM jsonb_array_elements(auth->'fact_refs')) THEN
   RAISE EXCEPTION 'Release policy requires actual publisher authority' USING ERRCODE='23514'; END IF;
  FOR ref IN SELECT value FROM jsonb_array_elements(auth->'fact_refs') LOOP
-  IF NOT EXISTS(SELECT 1 FROM public.professional_authority_facts f JOIN public.professional_authority_current p
+  IF NOT EXISTS(SELECT 1 FROM public.professional_scope_facts f JOIN public.professional_scope_current p
     ON p.tenant_id=f.tenant_id AND p.category_id=f.category_id AND p.product_id=f.product_id AND p.project_id=f.project_id
     AND p.subject_id=f.subject_id AND p.kind=f.kind AND p.series_id=f.series_id AND p.fact_id=f.id AND p.fact_revision=f.revision
    WHERE f.tenant_id=t AND f.category_id=v.category_id AND f.product_id=v.product_id AND f.project_id=v.project_id
@@ -176,7 +176,7 @@ BEGIN
     SELECT kind FROM unnest(ARRAY['duty','qualification']) kind WHERE NOT EXISTS(
      SELECT 1 FROM jsonb_array_elements(auth->'fact_refs') f WHERE f->>'kind'=kind AND f->>'role'=role_name
       AND f->>'state'='active' AND (f->'operations') @> '["release.policy.import"]'::jsonb
-      AND (f->'purposes') @> jsonb_build_array(v.purpose)
+      AND public.professional_purpose_matches(v.purpose,f->'purposes',f->>'issuer_key',f->>'id')
       AND (f->>'valid_from')::timestamptz<=v.created_at AND v.created_at<(f->>'valid_until')::timestamptz))) THEN
   RAISE EXCEPTION 'Release policy needs an actual applicable duty and qualification' USING ERRCODE='23514'; END IF;
 END

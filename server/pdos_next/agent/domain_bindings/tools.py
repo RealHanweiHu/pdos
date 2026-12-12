@@ -61,6 +61,8 @@ READS = frozenset(
         "project.status.read",
         "project.team.read",
         "project.tooling_progress.read",
+        "project.changes.read",
+        "project.cost.read",
         "supply.commitment.read",
         "work.external_wait.read",
         "work.plan.read",
@@ -108,6 +110,25 @@ SKILL_GATED_READS = COMPUTE | frozenset(
 # HTTP, contracts, audit, and historical replay, but are never exposed to 小Pai.
 HUMAN_ONLY = frozenset(
     {
+        "change.order.void",
+        "change.order.rescope",
+        "quality.capa.action.reassign",
+        "quality.issue.close_no_action",
+        "release.lifecycle.record",
+        "project.owner.transfer",
+        "project.close",
+        "project.sustaining.open",
+        "quality.issue.from_feedback",
+        "work.outcome.bind",
+        "work.stage.risk.cosign",
+        "work.stage.condition.resolve",
+        "category.policy_defaults.update",
+        "certificate.record",
+        "professional.grant.record",
+        "build.end",
+        "build.deviation.accept",
+        "test.run.void",
+        "professional.grant.revoke",
         "ai.automation.activate",
         "ai.automation.draft.save",
         "ai.automation.pause",
@@ -135,6 +156,7 @@ HUMAN_ONLY = frozenset(
         "mcp.tool.grant",
         "model.configuration.save",
         "provider.agreement.register",
+        "quality.issue.recheck",
     }
 )
 # These contracts are implemented by M3. Their execution port remains absent until the

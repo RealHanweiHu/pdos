@@ -1,0 +1,126 @@
+s0_1004, live require_change_order_atom trigger
+({'self_approved': True, 'reason': 'Only engineer on this project'}, False, True) IntegrityError (psycopg.errors.CheckViolation) approval material mismatch
+({'self_approved': True}, False, False) passed
+({'self_approved': True, 'reason': ' \t\n'}, False, False) passed
+({'self_approved': True, 'reason': 42}, False, False) passed
+({'reason': 'Missing marker'}, False, False) passed
+({'self_approved': 'true', 'reason': 'Wrong marker type'}, False, False) passed
+({'self_approved': True, 'reason': 'Already signed another discipline'}, True, False) passed
+
+First application chain after updating the approval trigger and the two Python owners
+2026-12-11 14:08:59.802 UTC [120] ERROR:  prepared implementation capture mismatch
+2026-12-11 14:08:59.802 UTC [120] CONTEXT:  PL/pgSQL function protect_change_implementation_capture() line 54 at RAISE
+
+pg_get_functiondef MD5, base
+require_change_order_atom() 6616c99f1a249516bc19592fd27c0c26
+protect_change_implementation_capture() 48aa7cf86f7af3b97cac2377da01132a
+
+pg_get_functiondef MD5, new
+require_change_order_atom() d1363471f2696300554b4da0a537b36e
+protect_change_implementation_capture() c58fb14b99d49c81d77b973cbcfe9fc5
+
+pg_get_functiondef MD5, downgrade
+require_change_order_atom() 6616c99f1a249516bc19592fd27c0c26
+protect_change_implementation_capture() 48aa7cf86f7af3b97cac2377da01132a
+
+Closed change, final database read
+change status: closed
+engineering requester_is_signer= True self_approved= True reason= I am the only project engineer qualified to approve this field change
+manufacturing requester_is_signer= False self_approved= False reason= None
+implementations 2
+effectivity 2
+verifications 1
+closure recorded: True
+named proof: engineering True T2
+named proof: manufacturing True T2
+project owner notifications: 1
+
+Same human owns project and category, final database read
+change status: implementing
+engineering requester_is_signer= False self_approved= False reason= None
+manufacturing requester_is_signer= True self_approved= True reason= Only qualified manufacturing approver in this project
+implementations 2
+effectivity 0
+verifications 0
+closure recorded: False
+named proof: engineering True T2
+named proof: manufacturing True T2
+project owner notifications: 0
+
+pdos_agent has no INSERT/UPDATE/DELETE privilege on the change records
+change_request_versions pdos_agent_business_write= False
+change_order_records pdos_agent_business_write= False
+change_approval_records pdos_agent_business_write= False
+change_implementation_captures pdos_agent_business_write= False
+change_implementation_records pdos_agent_business_write= False
+change_completion_records pdos_agent_business_write= False
+
+pytest regression
+tests/change/execution/test_self_approval_authority_pg.py::test_self_approval_follows_current_membership_and_exact_discipline PASSED [ 76%]
+tests/change/execution/test_self_approval_authority_pg.py::test_self_approval_notification_owner_fallbacks_use_existing_visibility PASSED [ 76%]
+tests/change/execution/test_self_approval_guard_pg.py::test_self_approval_guard[snapshot0-False-True] PASSED [ 77%]
+tests/change/execution/test_self_approval_guard_pg.py::test_self_approval_guard[snapshot1-False-False] PASSED [ 77%]
+tests/change/execution/test_self_approval_guard_pg.py::test_self_approval_guard[snapshot2-False-False] PASSED [ 77%]
+tests/change/execution/test_self_approval_guard_pg.py::test_self_approval_guard[snapshot3-False-False] PASSED [ 77%]
+tests/change/execution/test_self_approval_guard_pg.py::test_self_approval_guard[snapshot4-False-False] PASSED [ 77%]
+tests/change/execution/test_self_approval_guard_pg.py::test_self_approval_guard[snapshot5-False-False] PASSED [ 78%]
+tests/change/execution/test_self_approval_guard_pg.py::test_self_approval_guard[snapshot6-True-False] PASSED [ 78%]
+tests/core/test_trusted_source_work.py::test_migration_matches_orm_and_test_guard PASSED [ 99%]
+tests/core/test_storage_schema_drift_pg.py::test_storage_schema_copies_match_the_live_functions_or_are_listed PASSED [ 99%]
+====================== 463 passed, 29 warnings in 35.73s =======================
+
+pytest lifecycle-final
+06:16:09 command change.order.approve 200
+06:17:43 command change.order.approve 200
+06:18:53 command change.implementation.record 200
+06:20:06 command change.implementation.record 200
+06:22:36 command change.effectivity.record 200
+06:22:38 command change.effectivity.record 200
+06:24:03 command change.effectivity.record 200
+06:24:05 command change.effectivity.record 200
+06:26:14 command change.verification.record 200
+06:26:16 command change.verification.record 200
+06:27:57 command change.close 200
+06:27:59 command change.close 200
+06:28:02 command change.effectivity.record 200
+06:28:02 command change.effectivity.record 200
+06:28:02 command change.verification.record 200
+06:28:02 command change.close 200
+================== 1 passed, 26 warnings in 980.47s (0:16:20) ==================
+
+pytest sole-owner
+================== 1 passed, 22 warnings in 521.14s (0:08:41) ==================
+
+pytest independent
+================== 1 passed, 20 warnings in 565.98s (0:09:25) ==================
+
+pytest graph
+======================= 3 passed, 22 warnings in 57.19s ========================
+
+pytest order-preparation-before-digest-check
+================== 1 passed, 13 warnings in 171.47s (0:02:51) ==================
+
+pytest order-preparation
+================== 1 passed, 13 warnings in 332.43s (0:05:32) ==================
+
+pytest final-checks
+tests/core/test_trusted_source_work.py::test_migration_matches_orm_and_test_guard PASSED [ 48%]
+tests/core/test_storage_schema_drift_pg.py::test_storage_schema_copies_match_the_live_functions_or_are_listed PASSED [ 49%]
+tests/core/test_layer_imports.py::test_reverse_imports_of_the_agent_layer_do_not_grow[core] PASSED [ 49%]
+tests/core/test_layer_imports.py::test_reverse_imports_of_the_agent_layer_do_not_grow[domain] PASSED [ 50%]
+tests/change/execution/test_change_order.py::test_pre_p277_approval_snapshot_keeps_its_signed_digest PASSED [ 94%]
+tests/change/execution/test_change_order.py::test_current_membership_does_not_change_the_signed_order_policy PASSED [ 94%]
+================= 250 passed, 38 warnings in 62.95s (0:01:02) ==================
+
+Backend keyword regression and guard totals
+667 distinct passed tests, 721 passed invocations across the batches above.
+
+web-tests
+ℹ tests 20
+ℹ pass 20
+ℹ fail 0
+
+web-notify
+ℹ tests 28
+ℹ pass 28
+ℹ fail 0

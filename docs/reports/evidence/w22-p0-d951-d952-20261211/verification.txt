@@ -1,0 +1,32 @@
+Isolated worktree PG16, pdos_test, s0_1002
+tests/projects/npi/test_definition_freeze_link_pg.py::test_revision_two_freeze_and_build[sole-writer] PASSED
+tests/projects/npi/test_definition_freeze_link_pg.py::test_revision_two_freeze_and_build[independent] PASSED
+tests/projects/npi/test_definition_freeze_pg.py::test_owner_freezes_reviewed_g0_snapshot_after_stale_review_and_atomic_retry PASSED
+tests/core/test_trusted_source_work.py::test_migration_matches_orm_and_test_guard PASSED
+tests/core/test_storage_schema_drift_pg.py::test_storage_schema_copies_match_the_live_functions_or_are_listed PASSED
+tests/core/test_layer_imports.py::test_reverse_imports_of_the_agent_layer_do_not_grow[core] PASSED
+tests/core/test_layer_imports.py::test_reverse_imports_of_the_agent_layer_do_not_grow[domain] PASSED
+✔ failed stage confirmation network releases modal and retains exact request for retry (11.432667ms)
+✔ failed stage confirmation 409 releases modal and retains exact request for retry (2.525583ms)
+✔ stage storage failure prevents every network command (3.746459ms)
+✔ stage review binds the selected fixed metric projections and their source versions (5.608875ms)
+✔ D682 gate preflight summarizes missing exit checks/metrics and hands structured prompt to Pai (0.489917ms)
+✔ D820 decision card passes with prefilled conditions, the plan baseline and the current basis (21.940667ms)
+✔ D823 review pack is assembled for the owner and submits in one step with its bound package (2.604833ms)
+✔ the project owner's freeze view identifies the self-review and its signed reason (18.658375ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 715.155334
+Generating route types...
+✓ Types generated successfully
+tsc --noEmit: passed
+ESLint (changed TSX and MJS): passed
+All checks passed!
+v1.1 catalog/source coverage passed: 87 operations, 105 events, 70 acceptance IDs.
+This is design coverage only; no runtime, model or manufacturing qualification inferred.
+pdos_test s0_1002

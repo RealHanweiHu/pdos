@@ -118,6 +118,7 @@ def synthetic_parent(
     work,
     *,
     revision=1,
+    parent_id=None,
     status="published",
     private=False,
     product_id=None,
@@ -160,6 +161,7 @@ def synthetic_parent(
             )
         row = DefinitionRevision(
             id=identity,
+            parent_definition_id=parent_id,
             tenant_id=work.tenant,
             category_id=work.category,
             product_id=product_id,
@@ -177,8 +179,27 @@ def synthetic_parent(
             exclusions=[],
             change_reason="Synthetic published-baseline fixture; no real publication qualification",
         )
+        # Later versions imported from before D957 had no CR. Limit the owner-only
+        # historical load to this one row, then restore normal drafting immediately.
+        legacy_revision = revision > 1 and session.scalar(
+            text(
+                "SELECT EXISTS(SELECT FROM pg_trigger "
+                "WHERE tgrelid='definition_revisions'::regclass "
+                "AND tgname='frozen_definition_draft' AND NOT tgisinternal)"
+            )
+        )
+        if legacy_revision:
+            session.execute(
+                text("ALTER TABLE definition_revisions DISABLE TRIGGER frozen_definition_draft")
+            )
         session.add(row)
         session.flush()
+        if legacy_revision:
+            session.execute(text("SET CONSTRAINTS ALL IMMEDIATE"))
+            session.execute(
+                text("ALTER TABLE definition_revisions ENABLE TRIGGER frozen_definition_draft")
+            )
+            session.execute(text("SET CONSTRAINTS ALL DEFERRED"))
         # A legacy sealed draft is inserted complete and empty. Its child
         # rows cannot be appended after sealing, even by the fixture owner.
         specs = (

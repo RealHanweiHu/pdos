@@ -104,7 +104,8 @@ def test_empty_task_sources_require_the_actual_existing_native_basis(monkeypatch
         service.owner,
         "project",
         lambda *a, **kw: SimpleNamespace(
-            id=project_id, owner_id=actor, revision=1, name="Project", visibility="private"
+            id=project_id, owner_id=actor, revision=1, name="Project", visibility="private",
+            status="active",
         ),
     )
     monkeypatch.setattr(service.owner, "task", lambda *a, **kw: (row, task, object()))

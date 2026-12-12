@@ -7,7 +7,6 @@ separate named T2 records for one exact package; neither record rewrites it.
 from datetime import datetime
 from uuid import UUID
 
-from pdos_next.core.models import Base, Row
 from sqlalchemy import (
     CheckConstraint,
     DateTime,
@@ -19,6 +18,8 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
+
+from pdos_next.core.models import Base, Row
 
 from .constants import ASSEMBLE, ENGINEERING_APPROVE, MANUFACTURING_APPROVE
 
@@ -198,5 +199,44 @@ class ReleaseDecision(_Recorded, Base):
         CheckConstraint(
             "token_sha256 ~ '^[a-f0-9]{64}$' AND material_sha256 ~ '^[a-f0-9]{64}$' "
             "AND read_set_sha256 ~ '^[a-f0-9]{64}$'"
+        ),
+    )
+
+
+class ReleaseDisposition(Row, Base):
+    """One terminal decision per immutable target. Historical versions stay readable."""
+
+    __tablename__ = "release_dispositions"
+    product_id: Mapped[UUID]
+    project_id: Mapped[UUID]
+    target_kind: Mapped[str] = mapped_column(String(32))
+    target_id: Mapped[UUID]
+    target_revision: Mapped[int]
+    owner_id: Mapped[UUID]
+    visibility: Mapped[str] = mapped_column(String(16))
+    actor_id: Mapped[UUID]
+    reason: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(16))
+    receipt_id: Mapped[UUID]
+    revision = 1
+    __table_args__ = (
+        *_scope(),
+        UniqueConstraint("tenant_id", "product_id", "target_kind", "target_id"),
+        UniqueConstraint("tenant_id", "receipt_id"),
+        _fk(
+            ("tenant_id", "receipt_id"),
+            "action_receipts",
+            ("tenant_id", "id"),
+            deferrable=True,
+            initially="DEFERRED",
+        ),
+        _fk(("tenant_id", "actor_id"), "principals", ("tenant_id", "id")),
+        CheckConstraint(
+            "target_kind IN ('release_package','release_decision',"
+            "'manufacturing_baseline','manufacturing_publication')"
+        ),
+        CheckConstraint(
+            "target_revision > 0 AND status IN ('withdrawn','retired') "
+            "AND length(btrim(reason)) > 0"
         ),
     )

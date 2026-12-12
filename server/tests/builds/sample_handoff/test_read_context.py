@@ -41,7 +41,8 @@ def setup(monkeypatch):
     monkeypatch.setattr(service, "now", lambda: clock[0])
     calls = []
 
-    def projection(*args):
+    def projection(*args, retained_authority):
+        assert retained_authority is True
         calls.append(args)
         return {
             "execution_status": "executing",
@@ -79,7 +80,8 @@ def test_one_get_uses_one_snapshot_despite_nested_time_fields(monkeypatch):
 def test_nested_material_deadlines_do_not_trigger_a_second_projection(monkeypatch):
     session, ctx, product, build, start, clock, calls = setup(monkeypatch)
 
-    def slow_projection(*args):
+    def slow_projection(*args, retained_authority):
+        assert retained_authority is True
         calls.append(args)
         clock[0] = AT + timedelta(seconds=2)
         return {
@@ -149,7 +151,8 @@ def test_read_context_cannot_cross_session_transaction_identity_product_or_mutat
 def test_failure_reuse_is_fail_closed_and_runtime_change_rechecks(monkeypatch):
     session, ctx, product, build, start, _, calls = setup(monkeypatch)
 
-    def failure(*args):
+    def failure(*args, retained_authority):
+        assert retained_authority is True
         calls.append(args)
         raise DomainError("SOURCE_UNAVAILABLE", "Synthetic unavailable proof", 403)
 

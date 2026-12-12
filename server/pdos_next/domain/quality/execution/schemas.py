@@ -17,6 +17,7 @@ from pdos_next.schemas.quality_issues.contracts import (
     Issue,
     IssueCreate,
     IssueMerge,
+    IssueRecheck,
     IssueTriage,
     Risk,
 )
@@ -38,6 +39,10 @@ class IssueTarget(DTO):
 
 
 class IssueMergePayload(IssueTarget, IssueMerge):
+    confirmation_token: Token | None = None
+
+
+class IssueRecheckPayload(IssueTarget, IssueRecheck):
     confirmation_token: Token | None = None
 
 

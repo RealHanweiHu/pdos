@@ -150,7 +150,9 @@ def test_dto_and_storage_declaration_accept_the_exact_knowledge_role(kind):
         if isinstance(constraint, CheckConstraint) and "role IN" in str(constraint.sqltext)
     ]
     assert len(role_checks) == 1
-    assert "role IN ('engineering','quality','manufacturing','knowledge')" in role_checks[0]
+    # D964 adds the regulatory and customer disciplines next to knowledge.
+    roles = "role IN ('engineering','quality','manufacturing','knowledge','regulatory','customer')"
+    assert roles in role_checks[0]
     declaration = str(CreateTable(ProfessionalFact.__table__).compile(dialect=dialect()))
     assert role_checks[0] in declaration
 

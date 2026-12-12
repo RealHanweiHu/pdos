@@ -9,6 +9,7 @@ from sqlalchemy import func, select, text
 
 from pdos_next.core.database import tenant_session
 from pdos_next.core.service import Context, require_access
+from pdos_next.domain.categories import policy_defaults
 
 from .category_metadata import CategoryMetadata
 from .market_import import MarketImportPreviewInput
@@ -24,6 +25,19 @@ def register_routes(app, engine, auth_dependency):
             requester_id=ctx.requester_id,
             category_id=ctx.category_id,
             read_snapshot=True,
+        )
+
+    @app.get("/v1/categories/{category_id}/policy-defaults")
+    def category_policy_defaults(ctx: Context = auth_dependency):
+        with scope(ctx) as session:
+            return policy_defaults.read(session, ctx)
+
+    @app.post("/v1/categories/{category_id}/policy-defaults")
+    def category_policy_update(data: policy_defaults.Edit, ctx: Context = auth_dependency):
+        from pdos_next.core.database import category_transaction
+
+        return category_transaction(
+            engine, ctx, lambda session: policy_defaults.update(session, ctx, data)
         )
 
     @app.get("/v1/categories/{category_id}/metadata")
@@ -409,7 +423,12 @@ def register_routes(app, engine, auth_dependency):
             # so the page can list only eligible question owners. Read-only.
             audience = func.m3_audience_member(row.tenant_id, row.category_id, row.id, Principal.id)
             query = (
-                select(Principal, Grant, audience)
+                select(
+                    Principal,
+                    Grant,
+                    audience,
+                    func.g0_administrator_eligible(row.tenant_id, row.category_id, Principal.id),
+                )
                 .join(
                     Grant,
                     (Grant.tenant_id == Principal.tenant_id) & (Grant.principal_id == Principal.id),
@@ -427,12 +446,12 @@ def register_routes(app, engine, auth_dependency):
                         "id": str(person.id),
                         "name": person.name,
                         "can_write": grant.can_write,
-                        "reviewer_eligible": grant.product_manager
+                        "reviewer_eligible": (grant.product_manager or administrator)
                         and (person.id != row.owner_id or owner_self_approve),
                         "solo_self_review": False,
                         "can_read_proposal": bool(readable),
                     }
-                    for person, grant, readable in s.execute(query)
+                    for person, grant, readable, administrator in s.execute(query)
                 ]
             }
 

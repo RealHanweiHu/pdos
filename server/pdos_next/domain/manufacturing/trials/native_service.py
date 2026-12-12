@@ -24,7 +24,13 @@ from pdos_next.core.models import (
     now,
 )
 from pdos_next.core.request_proof import snapshot_get, snapshot_rows, snapshot_scalar
-from pdos_next.core.service import Context, digest, material_digest, require_access
+from pdos_next.core.service import (
+    Context,
+    digest,
+    material_digest,
+    payload_matches_command,
+    require_access,
+)
 from pdos_next.domain.builds.configurations import service as configurations
 from pdos_next.domain.builds.professional_authority.signature_watermarks import signature_current
 from pdos_next.domain.change.execution import service as evidence
@@ -154,7 +160,7 @@ def _command(s, ctx, command, product, payload):
         isinstance(command, Command)
         and command.operation in PAYLOADS
         and type(payload) is PAYLOADS[command.operation]
-        and PAYLOADS[command.operation].model_validate(command.payload) == payload
+        and payload_matches_command(command, payload, PAYLOADS[command.operation].model_validate)
         and command.category_id == ctx.category_id,
         "COMMAND_PAYLOAD_MISMATCH",
         "Pilot操作、范围或完整输入不能替换。",

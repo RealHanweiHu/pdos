@@ -11,6 +11,7 @@ from migrations import schema_s0_0780 as correction
 from migrations.versions import s0_0779_release_packages as migration
 from migrations.versions import s0_0780_release_read_set_grouping as repaired_migration
 from pdos_next.domain.manufacturing.release import storage_schema
+from tests.professional_scope_sql import projected_statements
 
 
 def test_single_monotonic_successor_keeps_actual_predecessor_definitions():
@@ -39,7 +40,9 @@ def test_frozen_storage_matches_reviewed_generator_without_runtime_import_on_mig
         )
         for statement in storage_schema.upgrade_sql()
     )
-    assert tuple(frozen.SCHEMA_SQL[: len(generated)]) == generated
+    assert projected_statements(
+        frozen.SCHEMA_SQL[: len(generated)], "assert_release_decision(uuid,uuid)"
+    ) == generated
     assert tuple(frozen.SCHEMA_SQL[len(generated) :]) == tuple(frozen.RELEASE_FUNCTIONS.values())
     down = storage_schema.downgrade_sql()
     assert frozen.DOWNGRADE_SQL[:2] == down[:2]

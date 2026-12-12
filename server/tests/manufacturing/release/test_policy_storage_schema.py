@@ -6,6 +6,7 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
+from migrations.versions.s0_1005_professional_grants import VIEWS as PROFESSIONAL_VIEWS
 from pdos_next.core import models
 from pdos_next.domain.manufacturing.release import policy_storage_schema as storage
 from pdos_next.domain.manufacturing.release.policy_models import EVENT, OPERATION, SUBJECT
@@ -35,7 +36,8 @@ def test_every_guard_relation_and_typed_row_field_has_an_actual_metadata_owner()
     for sql in storage.upgrade_sql():
         for match in relations.finditer(sql):
             if not sql[match.end() :].lstrip().startswith("("):
-                assert match.group(1) in tables, match.group(1)
+                name = match.group(1)
+                assert name in tables or f"CREATE VIEW {name} " in PROFESSIONAL_VIEWS, name
     for sql, bindings in (
         (storage.MEMBERS, {"v": tables["release_policy_facts"], "r": tables["action_receipts"]}),
         (

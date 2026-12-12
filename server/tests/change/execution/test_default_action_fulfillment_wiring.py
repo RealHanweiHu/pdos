@@ -25,6 +25,7 @@ from pdos_next.domain.quality.capa.applicability_owner import (
 from pdos_next.domain.quality.capa.candidate_commands import semantic_owner
 from pdos_next.domain.quality.capa.fact_owner import ActualFactOwner
 from pdos_next.domain.quality.capa.named_review_owner import ActualNamedReviewOwner
+from pdos_next.domain.quality.capa.named_rule import NamedRulePublisher
 from pdos_next.domain.quality.paired_output_bridge import LivePairedOwner
 
 
@@ -83,7 +84,9 @@ def test_actual_default_factory_installs_engine_bound_formal_fulfillment_owner(e
 def test_default_startup_does_not_install_professional_or_synthetic_qualification(engines):
     engine, auth_engine = engines
     create_app(engine=engine, auth_engine=auth_engine, workflow_enabled=False)
-    assert runtime_owner(engine).publisher is None
+    # D950b: the only default publisher is a quality professional's own named confirmation
+    # (no agent call); no professional or synthetic issuer is installed.
+    assert type(runtime_owner(engine).publisher) is NamedRulePublisher
     assert getattr(engine, "_pdos_professional_synthetic", False) is False
     for registry in (
         "_pdos_professional_issuers",

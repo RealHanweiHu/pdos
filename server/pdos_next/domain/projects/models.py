@@ -10,6 +10,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
@@ -75,6 +76,13 @@ class Project(Row, Base):
         ),
         UniqueConstraint("tenant_id", "product_id", "id"),
         Index("ix_projects_tenant_created_id", "tenant_id", "created_at", "id"),
+        Index(
+            "project_sustaining_per_model",
+            "tenant_id",
+            "product_id",
+            unique=True,
+            postgresql_where=text("trigger_type = 'sustaining'"),
+        ),
         product_fk(),
         ForeignKeyConstraint(["tenant_id", "owner_id"], ["principals.tenant_id", "principals.id"]),
         ForeignKeyConstraint(
@@ -88,7 +96,9 @@ class Project(Row, Base):
             name="fk_project_current_plan",
             use_alter=True,
         ),
-        CheckConstraint("visibility IN ('private','category','audience') AND status = 'active'"),
+        CheckConstraint(
+            "visibility IN ('private','category','audience') AND status IN ('active','closed')"
+        ),
         CheckConstraint("revision > 0"),
     )
 

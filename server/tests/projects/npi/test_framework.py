@@ -732,7 +732,13 @@ def test_p227_project_stage_path_names_tooling_and_trial_with_their_outcomes():
         "tooling_release", "mold_design_review", "mold_t0_samples",
     }
     assert "mold_t1_samples" in {o["key"] for o in by_key["tool_trial"]["outcomes"]}
-    # Stages the gate table does not name take the engineering rule; the known ones keep theirs.
-    assert by_key["tooling"]["rules"] == by_key["tool_trial"]["rules"] == ["engineering"]
+    # P277 B-22: tooling, tool_trial, and certification are gated by the approved plan baseline
+    # plus their own stage outcomes rather than requiring a formal engineering release package.
+    assert (
+        by_key["tooling"]["rules"]
+        == by_key["tool_trial"]["rules"]
+        == by_key["certification"]["rules"]
+        == ["baseline"]
+    )
     assert by_key["pvt"]["rules"] == ["engineering", "manufacturing", "delivery"]
     assert by_key["tool_trial"]["task_key"] == "gate-tool_trial"

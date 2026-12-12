@@ -15,7 +15,7 @@ from sqlalchemy import inspect, select
 
 from pdos_next.core.contracts import Command, SourceRead
 from pdos_next.core.database import require_context
-from pdos_next.core.models import Product, now
+from pdos_next.core.models import Principal, Product, now
 from pdos_next.core.request_proof import snapshot_get, snapshot_scalar
 from pdos_next.core.service import command_digest, digest, require_access
 from pdos_next.domain.builds.professional_authority import service as professional
@@ -218,10 +218,14 @@ def _load(s, ctx, command, product, payload, *, require_reads=True):
     _command(s, ctx, command, product, payload)
     runtime = _runtime(s)
     previous, package, pointer, authority = None, None, None, {}
+    from .lifecycle import require_active
+
     if command.operation == ASSEMBLE:
         declaration = payload
         if payload.previous is not None:
-            previous, _ = _row(s, ctx, product.id, payload.previous.id, payload.previous.revision)
+            previous, prior_plan = _row(
+                s, ctx, product.id, payload.previous.id, payload.previous.revision
+            )
             _require(
                 previous.project_id == payload.project_id
                 and previous.owner_id == ctx.requester_id
@@ -230,6 +234,7 @@ def _load(s, ctx, command, product, payload, *, require_reads=True):
                 "FORBIDDEN_SCOPE",
                 403,
             )
+            require_active(s, ctx, product.id, "release_package", previous.id)
             pointer = _pointer(s, ctx, product.id, previous.series_id, lock=True)
             _require(
                 pointer is not None
@@ -238,8 +243,23 @@ def _load(s, ctx, command, product, payload, *, require_reads=True):
                 "须基于当前固定包显式续版。",
                 "VERSION_CONFLICT",
             )
+        if payload.verification_carryovers or (
+            previous and payload.subject_config != prior_plan.declaration.subject_config
+        ):
+            person = s.get(Principal, ctx.actor_id)
+            _require(
+                person
+                and person.kind == "human"
+                and ctx.actor_id == ctx.requester_id
+                and ctx.agent_run_id is None
+                and ctx.run_id is None,
+                "配置重新绑定与测试沿用须由具名本人办理。",
+                "NAMED_DECISION_REQUIRED",
+                403,
+            )
     else:
         package, saved = _row(s, ctx, product.id, payload.package.id, payload.package.revision)
+        require_active(s, ctx, product.id, "release_package", package.id)
         declaration = saved.declaration
         pointer = _pointer(s, ctx, product.id, package.series_id, lock=True)
         _require(
@@ -670,7 +690,25 @@ def _header(row, pointer, status):
 def get_package(s, ctx, pid, identity):
     row, plan = _row(s, ctx, pid, identity)
     current = _pointer(s, ctx, pid, row.series_id)
+    basis = row.source_basis["material_owner"]
+    configuration = basis.get("configuration")
+    if configuration is None:
+        # Pre-s0_1009 receipts already sealed the engineering row, including its BOM.
+        subject = plan.declaration.subject_config
+        engineering = subject.engineering_configuration.model_dump(mode="json")
+        for mark in basis.get("watermarks", ()):
+            if mark["table"] == "engineering_configurations":
+                saved = next((r for r in mark["rows"] if r["id"] == engineering["id"]), None)
+                if saved and saved["revision"] == engineering["revision"]:
+                    process = subject.manufacturing_configuration.model_dump(mode="json")
+                    configuration = {
+                        "bom": {"id": saved["bom_id"], "revision": saved["bom_revision"]},
+                        "engineering_configuration": engineering,
+                        "manufacturing_configuration": process,
+                    }
+                break
     status = "current"
+    configuration_recheck = False
     try:
         if not _current_material(
             s, ctx, pid, ReleaseMaterial.model_validate(row.material_snapshot), row.source_basis
@@ -687,6 +725,12 @@ def get_package(s, ctx, pid, identity):
         }:
             raise
         status = "needs_recheck"
+        configuration_recheck = bool(error.detail.get("configuration_recheck"))
+    from .lifecycle import disposition, view
+
+    terminal = disposition(s, ctx, pid, "release_package", row.id)
+    if terminal is not None:
+        status = terminal.status
     decisions = []
     for decision in s.scalars(
         select(Decision)
@@ -700,6 +744,7 @@ def get_package(s, ctx, pid, identity):
         applicable = status == "current" and signature_current(
             s, ctx, pid, row.project_id, decision.authority_snapshot
         )
+        ended = disposition(s, ctx, pid, "release_decision", decision.id)
         decisions.append(
             {
                 "id": str(decision.id),
@@ -709,12 +754,23 @@ def get_package(s, ctx, pid, identity):
                 "decision": deepcopy(decision.body),
                 "authority": deepcopy(decision.authority_snapshot),
                 "receipt_id": str(decision.receipt_id),
-                "applicability": "current" if applicable else "needs_recheck",
+                "applicability": ended.status
+                if ended
+                else ("current" if applicable else "needs_recheck"),
+                **({"disposition": view(ended)} if ended else {}),
             }
         )
     return row, {
         **_header(row, current, status),
+        **({"disposition": view(terminal)} if terminal else {}),
         "package": plan.model_dump(mode="json"),
+        "configuration": configuration,
+        **({"configuration_recheck": True} if configuration_recheck else {}),
+        "verification_carryovers": [
+            {**value, "actor_id": str(row.actor_id), "receipt_id": str(row.receipt_id)}
+            for value in basis.get("tested_configurations", ())
+            if value["reason"]
+        ],
         "assessments": _assessments(plan),
         "decisions": decisions,
     }
@@ -757,8 +813,35 @@ def list_packages(s, ctx, pid, *, project_id, history_cursor=None):
             )
         )
     }
+    from .lifecycle import view
+    from .models import ReleaseDisposition
+
+    ended = (
+        {
+            entry.target_id: entry
+            for entry in s.scalars(
+                select(ReleaseDisposition).where(
+                    ReleaseDisposition.tenant_id == ctx.tenant_id,
+                    ReleaseDisposition.product_id == pid,
+                    ReleaseDisposition.project_id == project_id,
+                    ReleaseDisposition.target_kind == "release_package",
+                    ReleaseDisposition.target_id.in_([row.id for row in rows[:20]]),
+                )
+            )
+        }
+        if rows
+        else {}
+    )
     return {
-        "items": [_header(row, pointers.get(row.series_id), "not_checked") for row in rows[:20]],
+        "items": [
+            _header(
+                row,
+                pointers.get(row.series_id),
+                ended[row.id].status if row.id in ended else "not_checked",
+            )
+            | ({"disposition": view(ended[row.id])} if row.id in ended else {})
+            for row in rows[:20]
+        ],
         "next_cursor": str(rows[19].id) if len(rows) > 20 else None,
     }
 

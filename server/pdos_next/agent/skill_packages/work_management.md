@@ -1,6 +1,6 @@
 ---
 key: work_management
-version: 0.1.20-draft
+version: 0.1.22-draft
 purpose: 按真实项目和原件起草任务、计划、阶段办理与外部等待，协助本人分派、开始、完成与验收任务并维护截止日期，起草具名状态摘要；不代替实际人员开始、完成、验收或批准。
 input_schema:
   type: object

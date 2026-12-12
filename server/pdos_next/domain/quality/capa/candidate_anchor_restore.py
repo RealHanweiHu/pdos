@@ -17,7 +17,7 @@ from types import ModuleType
 from uuid import UUID
 from weakref import WeakKeyDictionary, ref
 
-from pdos_next.core.service import Context, digest, material_digest
+from pdos_next.core.service import Context, digest, material_digest, payload_matches_command
 
 from . import anchor
 from . import anchor_owner
@@ -336,7 +336,10 @@ class CandidateAnchorRestoreHost:
             403,
         )
         payload = commands._payload(payload)
-        _require(commands._payload(command.payload) == payload, "FACT_COMMAND_PAYLOAD_MISMATCH")
+        _require(  # W22 D948: P241 one-step saves mint the token into ``payload`` only.
+            payload_matches_command(command, payload, commands._payload),
+            "FACT_COMMAND_PAYLOAD_MISMATCH",
+        )
         _require(isinstance(payload.confirmation_token, str), "FACT_PUBLIC_PROOF_TOKEN_REQUIRED")
         uow, caller = guards._uow(s), digest(vars(ctx))
         stamp = _runtime(s)

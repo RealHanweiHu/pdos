@@ -106,7 +106,8 @@ function parsePayload(raw: unknown, operation: WorkOperation, scope: WorkScope, 
   else {
     if (!ref(v.task)) throw new Error("请选择实际任务的当前版本。");
     if (operation === "work.task.revise") {
-      if (!["edit", "cancel", "merge", "split"].includes(String(v.action))) throw new Error("请选择修改或取消。");
+      if (!["edit", "cancel", "merge", "split", "replace_sources"].includes(String(v.action))) throw new Error("请选择修改或取消。");
+      if (v.action === "replace_sources" && (!Array.isArray(v.sources) || !v.sources.length)) throw new Error("请选择替代已撤回原件的来源。");
       if (v.action === "merge" && (!Array.isArray(v.merge_from) || !v.merge_from.length || v.merge_from.length>20 || !v.merge_from.every(ref) || !unique(v.merge_from.map(row=>row.id)) || v.merge_from.some(row=>row.id === (v.task as WorkRef).id) || !outcomes(v.outcomes))) throw new Error("请指定合并来源任务及双方完整成果。");
       if(v.outcome_links!=null && (!Array.isArray(v.outcome_links) || v.outcome_links.some(link=>!workRecord(link) || !ref(link.task) || !text(link.source_key) || !text(link.target_key) || v.action!=="merge")))throw new Error("合并成果映射须固定来源任务和成果键。");
       if (v.action === "split" && (!Array.isArray(v.split_into) || v.split_into.length<2 || v.split_into.length>20 || !v.split_into.every(ref) || !unique(v.split_into.map(row=>row.id)) || v.split_into.some(row=>row.id === (v.task as WorkRef).id))) throw new Error("请选择至少两个不同的实际接续任务。");

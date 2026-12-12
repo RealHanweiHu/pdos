@@ -10,7 +10,7 @@ from typing import get_args
 from pydantic import ValidationError
 
 from pdos_next.errors import DomainError
-from pdos_next.schemas.verification.contracts import RunState, Scope, SourceRef
+from pdos_next.schemas.verification.contracts import RunState, Scope, SourceRef, TimeFact
 
 from .policy_schemas import PolicyFact, PolicyMaterial
 from .schemas import ObjectRef, PolicyBasis, ReleaseCheck, ReleaseScope, SubjectConfiguration
@@ -134,23 +134,33 @@ def _predicate(expression, facts):
             default="manufacturing_publication",
             allowed={"manufacturing_publication"},
         )
-    elif op == "test_run_status":
+    elif op in ("test_run_status", "test_run_result"):
+        field = "status" if op == "test_run_status" else "result"
+        allowed = _RUN_STATES if field == "status" else {"pass", "fail"}
         values = _selected(
-            expression, facts, default="test_run", allowed={"test_run"}, extra=("status",)
+            expression, facts, default="test_run", allowed={"test_run"}, extra=(field,)
         )
-        wanted = expression.get("status")
-        if not isinstance(wanted, str) or wanted not in _RUN_STATES or not _current(values or ()):
+        wanted = expression.get(field)
+        if not isinstance(wanted, str) or wanted not in allowed or not _current(values or ()):
             return None
-        states = []
+        observed = []
         for value in values:
             snapshot = value.value.get("snapshot", value.value)
-            status = snapshot.get("status") if isinstance(snapshot, dict) else None
-            if not isinstance(status, str) or status not in _RUN_STATES:
+            # The owner seals the run snapshot together with its execution plan hash.
+            if isinstance(snapshot, dict) and "snapshot" in snapshot:
+                snapshot = snapshot["snapshot"]
+            if not isinstance(snapshot, dict):
                 return None
-            states.append(status)
-        # This checks lifecycle only. result/computed_results are never inferred
-        # from reviewed/disposed, nor is 'pass' accepted as a lifecycle state.
-        return all(value == wanted for value in states)
+            actual = snapshot.get(field)
+            if not isinstance(actual, str) or actual not in allowed:
+                return None
+            if field == "result":
+                try:
+                    TimeFact.model_validate(snapshot.get("final_result"))
+                except ValidationError:
+                    return None
+            observed.append(actual)
+        return all(actual == wanted for actual in observed)
     else:
         return None
     return True if values is not None and _current(values) else None

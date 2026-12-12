@@ -307,7 +307,7 @@ BEGIN
   OR NOT EXISTS(SELECT 1 FROM jsonb_array_elements(v.authority_snapshot->'fact_refs')) THEN
   RAISE EXCEPTION 'Native Pilot actual professional authority missing' USING ERRCODE='23514'; END IF;
  FOR ref IN SELECT value FROM jsonb_array_elements(v.authority_snapshot->'fact_refs') LOOP
-  IF NOT EXISTS(SELECT 1 FROM public.professional_authority_facts f JOIN public.professional_authority_current cur
+  IF NOT EXISTS(SELECT 1 FROM public.professional_scope_facts f JOIN public.professional_scope_current cur
    ON cur.tenant_id=f.tenant_id AND cur.category_id=f.category_id AND cur.product_id=f.product_id
     AND cur.project_id=f.project_id AND cur.subject_id=f.subject_id AND cur.kind=f.kind AND cur.series_id=f.series_id
     AND cur.fact_id=f.id AND cur.fact_revision=f.revision

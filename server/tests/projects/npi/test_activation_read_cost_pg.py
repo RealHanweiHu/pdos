@@ -139,7 +139,7 @@ def test_repeated_definition_edges_reuse_the_actual_validated_tree(setup, monkey
     from pdos_next.core.service import Context
     from pdos_next.domain.categories.preproject import baseline
     from pdos_next.domain.categories.preproject.schemas import Reference
-    from pdos_next.domain.projects.npi.planning import current_definition
+    from pdos_next.domain.projects.service import _project
 
     project, _, _ = planning(setup, initial=False)
     ctx = Context(setup.tenant, setup.human, setup.human, category_id=setup.category)
@@ -147,7 +147,7 @@ def test_repeated_definition_edges_reuse_the_actual_validated_tree(setup, monkey
         setup.engine, setup.tenant, actor_id=setup.human, category_id=setup.category,
         read_snapshot=True,
     ) as session:
-        _, view = current_definition(session, ctx, setup.product, None)
+        _, _, view = _project(session, ctx, setup.product, UUID(str(project.project_id)))
         original = baseline.definition_view
         reads = []
 

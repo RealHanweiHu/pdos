@@ -46,6 +46,7 @@ class ActualMethodPreparePayload(HandoffBase):
 
 
 class OfferPayload(HandoffBase):
+    accept_reduced_scope: bool = Field(default=False, exclude_if=lambda v: not v)
     samples: tuple[SampleRef, ...] = Field(min_length=1)
     coverage: tuple[Coverage, ...] = Field(min_length=1)
     at: EventTime

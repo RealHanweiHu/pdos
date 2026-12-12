@@ -6,8 +6,9 @@ from uuid import uuid4
 from sqlalchemy import func, select
 
 from pdos_next.core.database import category_for_product
-from pdos_next.core.models import Artifact, Grant, Principal, now
+from pdos_next.core.models import Artifact, Grant, Principal, Receipt, now
 from pdos_next.core.request_proof import batch_read
+from pdos_next.domain.change.definition_revision import draft_request
 from pdos_next.errors import DomainError
 from pdos_next.schemas.products.definitions import DefinitionDraftPayload
 
@@ -111,6 +112,13 @@ def validate(s, ctx: "Context", command: "Command", product, payload: Definition
             )
         ):
             source_for(s, ctx, product.id, reference.artifact_id, reference.source_revision)
+        # Variant derivation also validates its source definition here. It creates a
+        # separate series, while a definition draft continues the parent's series.
+        if command.operation == "product.definition.draft":
+            return draft_request(s, parent, payload.change_request_id)
+    if payload.change_request_id:
+        raise DomainError("VALIDATION_FAILED", "变更请求须关联冻结规格的固定父版。", 422)
+    return None
 
 
 def apply_draft(s, ctx, command, product, payload: DefinitionDraftPayload):
@@ -118,7 +126,7 @@ def apply_draft(s, ctx, command, product, payload: DefinitionDraftPayload):
         from . import definition_inherit
 
         return definition_inherit.apply_draft(s, ctx, command, product, payload)
-    validate(s, ctx, command, product, payload)
+    change_id = validate(s, ctx, command, product, payload)
     latest = s.scalar(
         select(DefinitionRevision)
         .where(
@@ -149,7 +157,10 @@ def apply_draft(s, ctx, command, product, payload: DefinitionDraftPayload):
         product,
         owner_id=ctx.requester_id,
         revision=revision,
-        fields=payload.model_dump(exclude={"mode", "sources", "specs", "expected_parent_revision"}),
+        fields={
+            **payload.model_dump(exclude={"mode", "sources", "specs", "expected_parent_revision"}),
+            "change_request_id": change_id,
+        },
         specs=[spec.model_dump(exclude={"sources"}) for spec in payload.specs],
         sources=[
             {
@@ -279,7 +290,54 @@ def difference(previous: dict, current: dict) -> list[dict]:
     return result
 
 
-def definition_view(s, ctx, row) -> dict:
+def _current_specs(tenant_id, definition_ids):
+    # Materialize the authorized Current set once, retaining RLS on both tables.
+    current = (
+        select(DefinitionSpecCurrent.current_row_id)
+        .where(
+            DefinitionSpecCurrent.tenant_id == tenant_id,
+            DefinitionSpecCurrent.definition_id.in_(definition_ids),
+            DefinitionSpecCurrent.removed.is_(False),
+        )
+        .cte("current_definition_specs")
+        .prefix_with("MATERIALIZED")
+    )
+    return (
+        select(DefinitionSpecRow)
+        .join(current, current.c.current_row_id == DefinitionSpecRow.id)
+        .where(
+            DefinitionSpecRow.tenant_id == tenant_id,
+            DefinitionSpecRow.definition_id.in_(definition_ids),
+        )
+        .order_by(DefinitionSpecRow.key)
+    )
+
+
+def _definition_sources(tenant_id, definition_ids):
+    return (
+        select(DefinitionSource)
+        .where(DefinitionSource.tenant_id == tenant_id,
+               DefinitionSource.definition_id.in_(definition_ids))
+        .order_by(DefinitionSource.artifact_id, DefinitionSource.line)
+    )
+
+
+def definition_parts(s, ctx, definition_ids):
+    """Fetch exactly the source and current-spec rows used by definition_view for a group."""
+    from pdos_next.originals.security import preload_read_sources
+
+    parts = {identity: ([], []) for identity in definition_ids}
+    if parts:
+        refs = s.scalars(_definition_sources(ctx.tenant_id, definition_ids)).all()
+        for ref in refs:
+            parts[ref.definition_id][0].append(ref)
+        for spec in s.scalars(_current_specs(ctx.tenant_id, definition_ids)):
+            parts[spec.definition_id][1].append(spec)
+        preload_read_sources(s, ctx, [], extra_ids=[ref.artifact_id for ref in refs])
+    return parts
+
+
+def definition_view(s, ctx, row, *, parts=None) -> dict:
     from uuid import UUID
 
     from sqlalchemy import inspect
@@ -335,15 +393,8 @@ def definition_view(s, ctx, row) -> dict:
         if row is None:
             raise DomainError("SOURCE_UNAVAILABLE", "固定定义不在当前可读范围。", 403)
 
-    refs = snapshot_rows(
-        s,
-        (DefinitionSource, row.product_id, row.id),
-        select(DefinitionSource)
-        .where(
-            DefinitionSource.tenant_id == ctx.tenant_id,
-            DefinitionSource.definition_id == row.id,
-        )
-        .order_by(DefinitionSource.artifact_id, DefinitionSource.line),
+    refs = parts[0] if parts is not None else snapshot_rows(
+        s, (DefinitionSource, row.product_id, row.id), _definition_sources(ctx.tenant_id, [row.id]),
         scope_id=row.product_id,
     )
     sources = []
@@ -387,31 +438,12 @@ def definition_view(s, ctx, row) -> dict:
         raise DomainError(
             "SOURCE_UNAVAILABLE", "此定义引用权限已变化，重新核对前不展示派生内容。", 403
         )
-    # Materialize the authorized Current set once. A nested-loop plan otherwise
-    # repeats its recursive source RLS for every specification in this definition.
-    current_specs = (
-        select(DefinitionSpecCurrent.current_row_id)
-        .where(
-            DefinitionSpecCurrent.tenant_id == ctx.tenant_id,
-            DefinitionSpecCurrent.definition_id == row.id,
-            DefinitionSpecCurrent.removed.is_(False),
-        )
-        .cte("current_definition_specs")
-        .prefix_with("MATERIALIZED")
-    )
     specs, item_versions = [], []
-    for spec in snapshot_rows(
-        s,
-        (DefinitionSpecRow, row.product_id, row.id),
-        select(DefinitionSpecRow)
-        .join(current_specs, current_specs.c.current_row_id == DefinitionSpecRow.id)
-        .where(
-            DefinitionSpecRow.tenant_id == ctx.tenant_id,
-            DefinitionSpecRow.definition_id == row.id,
-        )
-        .order_by(DefinitionSpecRow.key),
+    spec_rows = parts[1] if parts is not None else snapshot_rows(
+        s, (DefinitionSpecRow, row.product_id, row.id), _current_specs(ctx.tenant_id, [row.id]),
         scope_id=row.product_id,
-    ):
+    )
+    for spec in spec_rows:
         data = {
             column.name: getattr(spec, column.name)
             for column in spec.__table__.columns
@@ -525,6 +557,31 @@ def list_definitions(s, ctx, product_id):
             if error.code != "SOURCE_UNAVAILABLE":
                 raise
             unavailable_count += 1
+    # Only signed successor publications can be selected as ECN implementation outputs.
+    receipt_ids = [
+        row.publication_receipt_id
+        for row in visible
+        if row.change_request_id and row.publication_receipt_id
+    ]
+    if receipt_ids:
+        by_receipt = {item["publication_receipt_id"]: item for item in items}
+        for receipt in s.scalars(
+            select(Receipt).where(
+                Receipt.tenant_id == ctx.tenant_id,
+                Receipt.product_id == product_id,
+                Receipt.operation == "product.definition.publish",
+                Receipt.id.in_(receipt_ids),
+            )
+        ):
+            item = by_receipt.get(str(receipt.id))
+            change = receipt.result.get("change_control")
+            if item and change:
+                item["change_publication"] = {
+                    **change,
+                    "project_id": receipt.result["project_id"],
+                    "publisher_id": str(receipt.actor_id),
+                    "published_at": receipt.created_at.isoformat(),
+                }
     by_id = {item["id"]: item for item in items}
     missing_parent_ids = {
         UUID(item["parent_definition_id"])

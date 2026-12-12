@@ -14,7 +14,7 @@ from uuid import UUID, uuid4
 
 import pytest
 from builds.start.test_transactions import import_authority
-from projects.test_project_first_plan import accepted, post
+from projects.test_project_first_plan import accepted, cmd, post
 from sqlalchemy import func, select
 
 from pdos_next.core.models import Audit, Confirmation, Outbox, Receipt, RequestKey, now
@@ -22,6 +22,7 @@ from pdos_next.domain.change.build_adoption import DEVELOPMENT_BUILD_ADOPTION_CO
 from pdos_next.domain.change.control.rules import digest
 from pdos_next.domain.change.coverage import trust
 from pdos_next.domain.change.order_store import ChangeCompletionRecord
+from pdos_next.domain.my_work.notifications.models import Notification
 from pdos_next.domain.quality.execution.models import QualityIssueVersion
 from pdos_next.schemas.change_control.contracts import (
     Disposition,
@@ -325,8 +326,11 @@ def complete_native_change(work, change_id, items, continued, tested):
 
 @pytest.mark.parametrize("setup", [{"test_authorization_hours": 4}], indirect=True)
 def test_native_field_adoption_independent_verification_and_named_close(quality_work, monkeypatch):
-    work = quality_work
-    helper.declare_people(work)
+    run_native_field_completion(quality_work, monkeypatch)
+
+
+def run_native_field_completion(work, monkeypatch, *, before_approved=None):
+    helper.declare_people(work, sole_engineer=True)
     people.continuation_people(work)
     completion_people(work)
     milestone(work, "upstream_ready")
@@ -454,29 +458,54 @@ def test_native_field_adoption_independent_verification_and_named_close(quality_
         assert not review["unknown"]
         accepted(work.quality, command)
         milestone(work, "order_prepared", change_id=change_id, feedback=feedback)
-        for discipline, caller in (("engineering", work.engineer), ("manufacturing", work.setup)):
+        reason = "I am the only project engineer qualified to approve this field change"
+        for discipline, caller in (("engineering", work.quality), ("manufacturing", work.setup)):
             current, _ = change.current(work, change_id)
-            command, _ = helper.inputs(
-                work,
-                caller,
-                "change.order.approve",
-                {
-                    "change_id": change_id,
-                    "expected_change_revision": current["revision"],
-                    "visibility": "category",
-                    "discipline": discipline,
-                    "text": "Named professional approval of the fixed actual Field plan",
-                    "expires_at": None,
-                    "sources": [
-                        policy.source.model_dump(mode="json"),
-                        disposition.source.model_dump(mode="json"),
-                    ],
-                },
+            payload = {
+                "change_id": change_id,
+                "expected_change_revision": current["revision"],
+                "visibility": "category",
+                "discipline": discipline,
+                "text": "Named professional approval of the fixed actual Field plan",
+                "expires_at": None,
+                "sources": [
+                    policy.source.model_dump(mode="json"),
+                    disposition.source.model_dump(mode="json"),
+                ],
+            }
+            # The requester is qualified in both disciplines. Each denial is a real,
+            # authenticated server preview before the independent manufacturing signoff.
+            attempt = dict(payload) if discipline == "engineering" else dict(payload, reason=reason)
+            denied = work.quality.client.post(
+                endpoint(work) + "/inputs", headers=work.quality.headers,
+                json=cmd(work.quality, "change.order.approve", attempt),
             )
+            if discipline == "engineering":
+                assert denied.status_code == 422, denied.text
+                assert denied.json()["detail"]["reason"] == "SELF_APPROVAL_REASON_REQUIRED"
+                payload["reason"] = reason
+            else:
+                assert denied.status_code == 403, denied.text
+                assert "另一专业" in denied.json()["message"]
+            command, _ = helper.inputs(work, caller, "change.order.approve", payload)
             receipt, _ = accepted(caller, command)
-            upstream.actual_group(
+            atom = upstream.actual_group(
                 work, receipt, caller, "change.order.approve", "change.approved", tier="T2"
             )
+            if discipline == "engineering":
+                assert atom["approval_snapshot"]["self_approved"] is True
+                assert atom["approval_snapshot"]["reason"] == reason
+                with helper.session(work, work.setup) as session:
+                    notice = session.scalars(select(Notification).where(
+                        Notification.recipient_id == work.setup.human,
+                        Notification.project_id == UUID(work.config["project"]),
+                        Notification.reason == "change.self_approved",
+                    )).one()
+                    assert notice.latest["change_id"] == change_id
+            else:
+                assert "self_approved" not in atom["approval_snapshot"]
+        if before_approved is not None:
+            before_approved(work, change_id, disposition.source, items)
         current, _ = change.current(work, change_id)
         assert current["status"] == "approved"
         milestone(work, "dual_approved", change_id=change_id, feedback=feedback)
@@ -519,5 +548,6 @@ def test_native_field_adoption_independent_verification_and_named_close(quality_
             complete_native_change(work, change_id, items, continued, tested)
             with helper.session(work) as session:
                 assert session.scalar(select(func.count()).select_from(QualityIssueVersion)) == 0
+            return change_id
     finally:
         trust.disable(work.setup.engine, scope=scope)

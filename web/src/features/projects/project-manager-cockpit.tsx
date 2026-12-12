@@ -25,10 +25,12 @@ export function ProjectManagerCockpit({ api, principalId, onOpenProject }: Props
   const [brief, setBrief] = useState(false);
   useEffect(() => {
     let active = true;
-    void readProjectCockpit(api).then(data => { if (active) setReading({ key, api, data, error: "" }); })
+    void readProjectCockpit(api, reload === 0 ? {
+      onStale: data => { if (active) setReading(old => old?.key === key && old.api === api ? old : { key, api, data, error: "" }); },
+    } : undefined).then(data => { if (active) setReading({ key, api, data, error: "" }); })
       .catch(failure => { if (active) setReading({ key, api, data: null, error: (failure as Error).message }); });
     return () => { active = false; };
-  }, [api, key]);
+  }, [api, key, reload]);
   // D405: views live in the person's preferences and follow them across devices. Views kept
   // only in this browser before are moved there once; the browser copy stays as a fallback.
   const [synced, setSynced] = useState<{ owner: string; views: SavedView[] | null } | null>(null);

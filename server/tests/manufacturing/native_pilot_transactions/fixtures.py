@@ -202,8 +202,10 @@ def new_physical_build(work):
             setup,
             config,
             expected_project_revision=revisions[0],
-            name="Synthetic native Pilot continuation",
-            type="pilot",
+            # This build supplies the physical lot. The pilot is registered separately
+            # through npi.pilot.create against the published manufacturing baseline.
+            name="Synthetic prototype lot for pilot preparation",
+            type="prototype",
             purpose=work.purpose,
             planned_quantity="2",
             unit="ea",

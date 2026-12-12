@@ -41,11 +41,11 @@ type Proposal = {
   document_identity: ProposalViewDocument;
   display_document: { title: string; brief: string; items: Item[]; entry_kind: "customer_request" | "new_product" | "derivative"; target_kind: "new_product" | "new_variant"; baseline_product_id?: string | null; baseline_definition_revision?: number | null };
   maturity: { missing_submission_inputs?: string[]; spec_count: number; option_count: number; required_dispositions: Disposition[]; target_price_choices?: TargetPriceChoice[]; freeze_blockers: Item[] };
-  submission: { id: string; reviewer_id: string; missing_inputs_reason?: string | null; no_alternative_reason?: string | null; frozen_document: { items: Item[] } | null } | null;
+  submission: { id: string; reviewer_id: string; can_decide?: boolean; missing_inputs_reason?: string | null; no_alternative_reason?: string | null; frozen_document: { items: Item[] } | null } | null;
   decision: G0Decision | null;
 };
 type Command = { command_id: string; idempotency_key: string; category_id: string; product_id: null; operation: string; expected_revision: number; source_read_set: unknown[]; payload: Record<string, unknown> };
-type Prepared = { command: Command; review: { effect?: string; target_kind?: string; identity_name?: string; variant_kind?: string; dispositions?: { note: string; audience_added: boolean }[]; project_owner_audience_added?: boolean; project_team?: { id: string; name: string }[] } };
+type Prepared = { command: Command; review: { effect?: string; on_behalf_of?: string; target_kind?: string; identity_name?: string; variant_kind?: string; dispositions?: { note: string; audience_added: boolean }[]; project_owner_audience_added?: boolean; project_team?: { id: string; name: string }[] } };
 type Assignment = { kind: string; owner_id: string; due_date: string };
 
 const statuses: Record<string, string> = { draft: "草稿", returned: "退回修改", in_review: "评审中", approved: "已立项", rejected: "不立项", withdrawn: "已撤回" };
@@ -174,7 +174,7 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
         || typeof value.display_document.title !== "string" || typeof value.display_document.brief !== "string"
         || !["customer_request", "new_product", "derivative"].includes(value.display_document.entry_kind)
         || !["new_product", "new_variant"].includes(value.display_document.target_kind)
-        || (value.status === "in_review" && value.submission?.reviewer_id === session.principal_id
+        || (value.status === "in_review" && (value.submission?.reviewer_id === session.principal_id || value.submission?.can_decide)
           && (!value.submission.frozen_document || identity.document_mode !== "frozen"))) {
         throw new Error("当前接口未提供可读的立项书文档身份，请重新读取。");
       }
@@ -398,7 +398,7 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
   const targetChoices = proposal?.maturity.target_price_choices ?? [];
   const ownerCanSelfApprove = Boolean(owner && people.some(person => person.id === me && person.reviewer_eligible));
   const editable = documentReady && !patchRequest && people.some(person => person.id === me && person.can_write) && ["draft", "returned"].includes(proposal?.status ?? "");
-  const deciding = proposal?.status === "in_review" && proposal.submission?.reviewer_id === me;
+  const deciding = proposal?.status === "in_review" && (proposal.submission?.can_decide ?? proposal.submission?.reviewer_id === me);
   const missingInputs = proposal?.maturity.missing_submission_inputs ?? [];
   const frozenAvailable = !!proposal?.submission?.frozen_document;
   const docItems = proposal?.display_document.items ?? [];
@@ -467,6 +467,7 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
   const confirmBody = prepared && <>
       <Dialog.Title className="text-lg font-semibold">{prepared.command.operation === "proposal.g0.decide" ? "确认立项评审决定" : prepared.command.operation === "proposal.question.create" ? (prepared.command.payload.supersedes_item_id ? "确认问题的责任安排" : "确认新增问题") : proposal?.status === "in_review" ? "确认更换评审人" : "确认提交立项评审"}</Dialog.Title><Dialog.Description className="my-4">{prepared.review.effect ?? (prepared.command.operation === "proposal.question.create" ? "确认后登记问题、负责人与期限。" : proposal?.status === "in_review" ? "同一份提交内容改交新的评审人；原评审人的待办随之失效，不能再作决定。" : "提交副本将锁定，评审人获得此立项书读取权限。")}</Dialog.Description>
       {error && <p role="alert" className="mb-4 text-sm text-destructive">{error}</p>}
+      {prepared.review.on_behalf_of && <p className="mb-4 text-sm">你将具名代{people.find(person => person.id === prepared.review.on_behalf_of)?.name ?? "指定评审人"}办理本次评审。</p>}
       {prepared.command.operation === "proposal.g0.submit" && <p className="mb-4 text-sm">评审人：{people.find(person => person.id === prepared.command.payload.reviewer_id)?.name}</p>}
       {prepared.command.operation === "proposal.question.create" && <div className="space-y-2 mb-4 text-sm"><p>{String(prepared.command.payload.question)}</p><p>负责人：{people.find(person => person.id === prepared.command.payload.owner_id)?.name} · 期限：{String(prepared.command.payload.due_date)}</p><p>{prepared.command.payload.supersedes_item_id ? "确认后重新标记为待答复，原问题与答复保留在版本记录中。" : "确认后新增为待答复问题，负责人可读此立项书。"}</p></div>}
       {prepared.command.operation === "proposal.g0.decide" && <><p className="mb-4 text-sm">决定：{statuses[String(prepared.command.payload.outcome)]} · {String(prepared.command.payload.rationale)}</p>
@@ -681,7 +682,7 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
             <Button disabled={busy || !!prepared || !reviewer}>提交立项评审</Button>
             {ownerCanSelfApprove && <Button type="button" variant="outline" disabled={busy} onClick={() => { setError(""); setG0Mode("self"); }}>改为自己直接通过</Button>}
           </div> : <div className="space-y-2">
-            <p className="text-sm text-muted-foreground" role="status">当前品类还没有具备产品管理权限的成员。请品类负责人在成员设置中授予产品管理权限后即可直接批准立项。</p>
+            <p className="text-sm text-muted-foreground" role="status">当前品类还没有可选评审人。请在成员设置中添加租户管理员，或向成员授予产品管理权限。</p>
             <div className="flex flex-wrap gap-2">
               <Button type="button" asChild><a href={inviteHref}>去邀请同事</a></Button>
               <Button type="button" variant="outline" asChild><a href={`/?area=category&category=${categoryId}`}>去品类页管理成员</a></Button>

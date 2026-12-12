@@ -1,7 +1,8 @@
+from sqlalchemy import select, text
+
 from pdos_next.core.clock import now
 from pdos_next.core.models import Grant, Principal
 from pdos_next.errors import DomainError
-from sqlalchemy import select, text
 
 
 def fail(code, reason, message, status=409, **detail):
@@ -50,12 +51,19 @@ def member(s, ctx, person_id, *, reviewer=False, lock=True):
         or not result[0].active
         or result[0].kind != "human"
         or (result[1].expires_at is not None and result[1].expires_at <= now())
-        or (reviewer and not result[1].product_manager)
+        or (
+            reviewer
+            and not result[1].product_manager
+            and not s.scalar(
+                text("SELECT g0_administrator_eligible(:t,:c,:p)"),
+                {"t": ctx.tenant_id, "c": ctx.category_id, "p": person_id},
+            )
+        )
     ):
         fail(
             "FORBIDDEN_SCOPE" if reviewer else "VALIDATION_FAILED",
             "reviewer_not_eligible" if reviewer else "assignee_not_member",
-            "评审人须有当前品类的产品经理能力。" if reviewer else "负责人须是品类有效成员。",
+            "评审人须是本品类产品经理或租户管理员。" if reviewer else "负责人须是品类有效成员。",
             403,
         )
     return result[1]

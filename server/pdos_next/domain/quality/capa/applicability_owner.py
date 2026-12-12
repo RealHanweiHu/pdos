@@ -54,6 +54,7 @@ from pdos_next.domain.verification.handoff.models import (
 )
 from pdos_next.domain.verification.handoff.schemas import ActualMethodPreparePayload
 from pdos_next.domain.builds.sample_handoff import service as physical
+from pdos_next.domain.builds.professional_authority import grant_facts
 from pdos_next.domain.builds.professional_authority.models import ProfessionalFact
 from pdos_next.domain.builds.professional_authority.service import authority_time_current
 from pdos_next.schemas.verification.contracts import VerificationRequest
@@ -86,7 +87,14 @@ def _source_keys(values):
 def _professional_current(s, ctx, pid, snapshot):
     """Check exact selected facts and their actual operation, without a capture TTL."""
     require(snapshot.get("fact_refs"))
-    for ref in snapshot["fact_refs"]:
+    for ref in grant_facts.snapshot_currents(
+        s,
+        ctx,
+        pid,
+        UUID(snapshot["scope"]["project_id"]),
+        UUID(snapshot["subject_id"]),
+        snapshot["fact_refs"],
+    ):
         guards._one(
             s,
             ProfessionalFact,
@@ -199,7 +207,9 @@ class ActualActionFulfillmentOwner:
             require(
                 raw["issue_snapshot"] == origin.issue.model_dump(mode="json")
                 and raw["snapshot_sha256"] == origin.ref.snapshot_sha256
-                and raw["operation"] == "quality.capa.actions.complete",
+                and raw["operation"] == origin.operation
+                and raw["operation"]
+                in {anchor_storage.OPERATION, anchor_storage.followup.ROOT_CAUSE},
                 "ACTION_ORIGIN_MISMATCH",
                 409,
             )
@@ -222,6 +232,36 @@ class ActualActionFulfillmentOwner:
                 "ACTION_COMPLETION_MISMATCH",
                 409,
             )
+            origin_version = raw
+            # A late root-cause decision retains the actions verbatim. Read the
+            # actual version that recorded this completion and its observation.
+            while not any(
+                v.get("id") == str(action.id) for v in raw["input_snapshot"].get("completions", [])
+            ):
+                require(
+                    raw["previous_revision"] and raw["previous_revision"] == raw["revision"] - 1,
+                    "ACTION_COMPLETION_OBSERVATION_MISSING",
+                )
+                raw = reader.one(
+                    QualityIssueVersion.__table__,
+                    id=raw["previous_issue_version_id"],
+                    revision=raw["previous_revision"],
+                    issue_id=origin.issue_id,
+                )
+                require(
+                    (raw["issue_snapshot"].get("capa") or {}).get("id")
+                    == str(origin.issue.capa.id),
+                    "ACTION_COMPLETION_MISMATCH",
+                    409,
+                )
+            require(
+                raw["operation"] == anchor_storage.OPERATION
+                and raw["writer_id"] == action.executor_id,
+                "ACTION_COMPLETION_MISMATCH",
+                409,
+            )
+            if raw["id"] != origin.ref.id:
+                reader.group(raw, "quality_issue", raw["writer_id"], EVENTS[raw["operation"]])
             records = raw["source_basis"].get("completion_observations", [])
             matches = [
                 v
@@ -263,13 +303,15 @@ class ActualActionFulfillmentOwner:
             reads, bounds, missing = list(event_reads), [rule.valid_until], set()
             material = {
                 "action_runtime": stamp,
-                "raw_origin": raw,
+                "raw_origin": origin_version,
                 "current": current,
                 "completion": completion,
                 "observation": matches[0],
                 "completion_source_basis": event_basis,
                 "group": reader.rows,
             }
+            if raw["id"] != origin.ref.id:
+                material["completion_version"] = raw
             kind = "unknown"
             assessments = raw["source_basis"].get("completion_assessments", [])
             selected = [v for v in assessments if v.get("action_id") == str(action.id)]
@@ -782,7 +824,7 @@ class ActualApplicabilityOwner:
             EVENTS["verification.actual_method.prepare"],
         )
         receipt = next(
-            v["value"] for v in reversed(reader.rows) if v["table"] == Receipt.__tablename__
+            v["value"] for v in reversed(reader.rows) if v.get("table") == Receipt.__tablename__
         )
         require(
             receipt["result"].get("status") == batch["status"], "ACTUAL_METHOD_BATCH_MISMATCH", 409

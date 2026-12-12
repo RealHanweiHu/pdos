@@ -1,0 +1,7 @@
+"""Private worktree-local state, including the independent test database marker."""
+import os
+from pathlib import Path
+
+root = Path.cwd().resolve()
+scratch = Path(os.environ.get("W22_SCRATCH", root / ".local/w22-perf")).resolve()
+assert scratch.is_relative_to(root / ".local") and scratch != root / ".local"

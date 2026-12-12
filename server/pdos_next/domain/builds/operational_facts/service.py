@@ -1173,6 +1173,38 @@ def _load_bundle(
         raise DomainError("DEMAND_SNAPSHOT_INCOMPLETE", "固定需求及来源全集未完整绑定。")
     pointer = _pointer(s, ctx, pid, bid, lock=write)
     if pointer is None:
+        # No ERP/MES allocation is claimed. A configured integration with missing
+        # facts still reports UNKNOWN, as does a missing fixed BOM demand above.
+        from pdos_next.domain.categories.policy_defaults import for_project
+
+        integrated = any(
+            issuer.tenant_id == ctx.tenant_id
+            and issuer.product_id == pid
+            and issuer.project_id in (None, build.project_id)
+            for issuer in getattr(s.get_bind(), "_pdos_operational_issuers", {}).values()
+        )
+        # A prior import, including one hidden by its audience, still identifies
+        # an integrated project after its issuer disconnects or the host restarts.
+        if not integrated and for_project(s, ctx, pid, build.project_id, scope.purpose, "build"):
+            checks.append(
+                _check(
+                    "resources",
+                    "external_allocation_not_used",
+                    "READY",
+                    "本轮无外部物料或资源台账，开工由工程和制造具名批准。",
+                )
+            )
+            return OperationalBundle(
+                **basic,
+                binding=bound,
+                checks=tuple(checks),
+                state="READY",
+                nature="real",
+                facts_revision=digest({**fingerprint, "allocation": "unmanaged"}),
+                required_source_read_set=tuple(
+                    SourceRead.model_validate(v) for v in reads.values()
+                ),
+            )
         checks.append(
             _check(
                 "authority",
@@ -1403,6 +1435,13 @@ def reserve(
         raise DomainError("OPERATIONAL_FACTS_CHANGED", "当前物理事实或共享占用已变化。")
     if bundle.state != "READY":
         raise DomainError("BUILD_OPERATIONAL_NOT_READY", "物料和资源尚未完整就绪。")
+    if any(check.code == "external_allocation_not_used" for check in bundle.checks):
+        return ReservationResult(
+            owner_execution_id=owner_execution_id,
+            material_holds=(),
+            resource_reservations=(),
+            facts_revision=expected_facts_revision,
+        )
     fact = s.get(BuildOperationalFact, bundle.fact_refs[0].id)
     data = FactInput.model_validate(fact.data)
     assets = _locked_assets(s, ctx, _assets(data, ctx.tenant_id))

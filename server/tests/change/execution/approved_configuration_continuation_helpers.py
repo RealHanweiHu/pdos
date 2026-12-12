@@ -130,9 +130,8 @@ def _implementation_source(work, executor, receipt, occurrence):
 def complete_implemented_actions(work, basis, implementations, *, executor):
     """One real T1 batch for (implementation receipt, Occurrence) pairs.
 
-    If a first named root cause is needed it must be recorded with the genuine T2
-    command before this call: the kernel will not add it after all actions finish.
-    No previous investigation completion or classification is reused here.
+    The executor records the approved implementations. A separate human T2
+    command supplies the root cause before or after the final completion.
     """
     executor = _caller(work, executor)
     acting = SimpleNamespace(**{**vars(work), "quality": executor})
@@ -290,7 +289,7 @@ def _new_operational_facts(work, cleanup):
     work.operational_receipt = operational.imported(work)
 
 
-def create_new_build(work, engineering, manufacturing, *, cleanup):
+def create_new_build(work, engineering, manufacturing, *, cleanup, execution_window=None):
     """Create/start a new Build using the saved revisions and the old Build link."""
     continuation = SimpleNamespace(**vars(work))
     # A separate native observation source keeps the S2 helper's exact reference
@@ -344,6 +343,12 @@ def create_new_build(work, engineering, manufacturing, *, cleanup):
     saved = next(row for row in builds(work.setup)["items"] if row["id"] == continuation.build_id)
     continuation.config["result"] = saved["readiness"]["result"]
     continuation.at = now()
+    authorization_end = getattr(work.setup, "test_authorization_until", None)
+    end = (
+        authorization_end - timedelta(minutes=1)
+        if authorization_end and execution_window is None
+        else continuation.at + (execution_window or timedelta(minutes=20))
+    )
     continuation.scope = OperationalScope(
         purpose=work.binding.purpose,
         quantity=saved["planned_quantity"],
@@ -351,11 +356,7 @@ def create_new_build(work, engineering, manufacturing, *, cleanup):
         site=work.scope.site,
         window={
             "start": continuation.at - timedelta(minutes=1),
-            "finish": (
-                work.setup.test_authorization_until - timedelta(minutes=1)
-                if getattr(work.setup, "test_authorization_until", None)
-                else continuation.at + timedelta(minutes=20)
-            ),
+            "finish": end,
             "original_timezone": "UTC",
         },
     )
@@ -606,6 +607,9 @@ def _prepare_new_run(work, monkeypatch, cleanup, *, test_person_resource):
     conditions = {row["conditions"] for row in request["request_snapshot"]["items"]}
     assert conditions == {"23 C, dry"}
     at, run_id = now(), uuid4()
+    resource_until = getattr(work.setup, "test_authorization_until", None) or at + timedelta(
+        minutes=20
+    )
     monkeypatch.setattr(clock, "_clock", ContextVar("continuation_plan_clock", default=lambda: at))
     reference = deepcopy(work.actual_source)
     binding = TestPlanBinding.model_validate(
@@ -669,7 +673,7 @@ def _prepare_new_run(work, monkeypatch, cleanup, *, test_person_resource):
                     "operation_id": "test.run.start",
                     "status": "accepted",
                     "valid_from": at - timedelta(minutes=1),
-                    "valid_until": at + timedelta(minutes=20),
+                    "valid_until": resource_until,
                     "actor_id": work.quality.human,
                     "named_decision_id": decision_id,
                     "sources": sources,
@@ -736,7 +740,7 @@ def _prepare_new_run(work, monkeypatch, cleanup, *, test_person_resource):
             "binding": binding,
             "external_id": f"SYN-CONTINUATION-{run_id}",
             "valid_from": at - timedelta(minutes=1),
-            "valid_until": at + timedelta(minutes=20),
+            "valid_until": resource_until,
             "resources": resource_inputs,
             "required_uses": [
                 {"resource": row["resource"], "units": "1"} for row in resource_inputs
@@ -874,6 +878,9 @@ def continue_after_implementations(
     test_person_resource,
     independent_reviewer,
     raw_value,
+    after_completion=None,
+    cavities=("A", "B"),
+    execution_window=None,
 ):
     """Root integration entry; ``cleanup`` is its enclosing live ExitStack.
 
@@ -897,8 +904,11 @@ def continue_after_implementations(
         ),
     } <= actual_outputs, "The new Build must use the actual approved implementation outputs"
     completed = complete_implemented_actions(work, basis, implementations, executor=executor)
-    continuation = create_new_build(work, engineering, manufacturing, cleanup=cleanup)
-    create_actual_samples(continuation)
+    expected_current = after_completion(completed) if after_completion else completed.issue
+    continuation = create_new_build(
+        work, engineering, manufacturing, cleanup=cleanup, execution_window=execution_window
+    )
+    create_actual_samples(continuation, cavities=cavities)
     create_new_request(continuation, method_dossier=work.source)
     continued = record_new_run_results(
         continuation,
@@ -914,7 +924,7 @@ def continue_after_implementations(
         work, continued, (occurrence.action_id for _, occurrence in implementations)
     )
     unchanged = quality.issue_current(work, work.issue_id)
-    assert unchanged["id"] == str(completed.issue.id)
+    assert unchanged["id"] == str(expected_current.id)
     assert unchanged["issue"]["capa"]["effectiveness"] is None
     assert unchanged["issue"]["closure"] is None
     return continued

@@ -6,8 +6,10 @@ snapshots are deliberately not traversed. Fixed past results need not be the
 latest domain version to remain true; applicability is a separate named action.
 """
 
+from collections import defaultdict
 from collections.abc import Mapping
 from dataclasses import dataclass
+from itertools import batched
 from uuid import UUID
 
 from pydantic import ValidationError
@@ -17,6 +19,7 @@ from pdos_next.core import (
     models as registered_models,  # noqa: F401 -- registry before domain models
 )
 from pdos_next.core.models import Artifact, Audit, Outbox, Receipt, UploadedOriginal
+from pdos_next.core.request_proof import request_proof
 from pdos_next.core.service import EVENTS, digest, require_access
 from pdos_next.domain.builds.execution.models import ActualConfiguration, BuildLot
 from pdos_next.domain.builds.models import Build
@@ -122,35 +125,89 @@ def _uuid(value):
         raise DomainError("VALIDATION_FAILED", "来源须使用实际 UUID 引用。", 422) from None
 
 
-def _artifact(s, ctx, identity):
-    row = (
-        s.execute(
-            select(
-                Artifact.id,
-                Artifact.product_id,
-                Artifact.original_id,
-                Artifact.revision,
-                Artifact.visibility,
-            ).where(
-                Artifact.tenant_id == ctx.tenant_id,
-                Artifact.category_id == ctx.category_id,
-                Artifact.id == _uuid(identity),
-            )
+def _artifact_query(ctx):
+    return select(
+        Artifact.id,
+        Artifact.product_id,
+        Artifact.original_id,
+        Artifact.revision,
+        Artifact.visibility,
+    ).where(Artifact.tenant_id == ctx.tenant_id, Artifact.category_id == ctx.category_id)
+
+
+def preload_page_artifacts(s, ctx, rules):
+    """Read actual artifact/original scopes once per bounded group in this GET snapshot."""
+    ids = set()
+    for rule in rules:
+        basis = rule.source_basis
+        if isinstance(basis, Mapping) and isinstance(basis.get("artifacts"), list):
+            for ref in basis["artifacts"]:
+                if isinstance(ref, Mapping):
+                    try:
+                        ids.add(_uuid(ref.get("id")))
+                    except DomainError:
+                        pass  # sources_current reports the malformed reference on its own rule.
+    result = dict.fromkeys(ids)
+    query = (
+        _artifact_query(ctx)
+        .add_columns(UploadedOriginal.visibility.label("original_visibility"))
+        .outerjoin(
+            UploadedOriginal,
+            and_(
+                UploadedOriginal.tenant_id == Artifact.tenant_id,
+                UploadedOriginal.category_id == Artifact.category_id,
+                UploadedOriginal.product_id.is_not_distinct_from(Artifact.product_id),
+                UploadedOriginal.id == Artifact.original_id,
+            ),
         )
-        .mappings()
-        .one_or_none()
+    )
+    for batch in batched(sorted(ids), 100):
+        by_product = defaultdict(list)
+        for row in s.execute(query.where(Artifact.id.in_(batch))).mappings():
+            result[row["id"]] = row
+            by_product[row["product_id"]].append(
+                {"artifact_id": str(row["id"]), "expected_revision": row["revision"]}
+            )
+        for pid, reads in by_product.items():
+            # Warm the source owner's existing raw-row and registration batches. Each rule
+            # still checks its own claimed version, current authority and captured basis.
+            try:
+                require_access(s, ctx, pid)
+                evidence.source_basis(s, ctx, pid, reads)
+            except DomainError:
+                pass  # One unavailable source must not change another rule's usability.
+    # Remember raw rows and RLS misses only for this page in this transaction.
+    # References outside the batch still use the ordinary single read.
+    request_proof(s).scalar_rows[("knowledge-artifact-page", ctx)] = result
+
+
+def _artifact(s, ctx, identity):
+    identity = _uuid(identity)
+    page = (
+        request_proof(s).scalar_rows.get(("knowledge-artifact-page", ctx), {})
+        if s.info.get("read_snapshot")
+        else {}
+    )
+    row = (
+        s.execute(_artifact_query(ctx).where(Artifact.id == identity)).mappings().one_or_none()
+        if identity not in page
+        else page.get(identity)
     )
     _require(row is not None, "知识内容来源不在当前实际受众内。", "SOURCE_UNAVAILABLE", 403)
     # The publication target cannot substitute for this source's real product.
     product = require_access(s, ctx, row["product_id"])
     private = row["visibility"] != "category" or product.visibility != "category"
     if row["original_id"] is not None:
-        original = s.scalar(
-            select(UploadedOriginal.visibility).where(
-                UploadedOriginal.tenant_id == ctx.tenant_id,
-                UploadedOriginal.category_id == ctx.category_id,
-                UploadedOriginal.product_id.is_not_distinct_from(row["product_id"]),
-                UploadedOriginal.id == row["original_id"],
+        original = (
+            row["original_visibility"]
+            if identity in page
+            else s.scalar(
+                select(UploadedOriginal.visibility).where(
+                    UploadedOriginal.tenant_id == ctx.tenant_id,
+                    UploadedOriginal.category_id == ctx.category_id,
+                    UploadedOriginal.product_id.is_not_distinct_from(row["product_id"]),
+                    UploadedOriginal.id == row["original_id"],
+                )
             )
         )
         _require(

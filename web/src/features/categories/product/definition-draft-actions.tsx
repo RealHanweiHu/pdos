@@ -11,13 +11,13 @@ export type EditableDefinition = Omit<DefinitionRevision, "specs" | "status"> & 
   specs: StoredItem[]; item_versions: ItemWatermark[];
 };
 type Props = { definition: EditableDefinition; product: { id: string; revision: number }; principalId: string; sources: DefinitionSource[];
-  api: DefinitionApi; onSaved: () => void | Promise<void>; isLatest?: boolean; onAccessDenied?: () => void };
+  api: DefinitionApi; onSaved: () => void | Promise<void>; isLatest?: boolean; afterFreeze?: boolean; onAccessDenied?: () => void };
 type Operation = { op: "upsert"; item_id?: string; base_version?: number; content: ItemContent; source_refs: ItemReference[] }
   | { op: "remove"; item_id: string; base_version: number };
 type Command = { command_id: string; idempotency_key: string; category_id: string; product_id: string; expected_revision: number;
   source_read_set: { artifact_id: string; expected_revision: number }[];
   operation: "product.definition.draft" | "product.definition.item.patch";
-  payload: { mode: "inherit_parent"; parent_definition_id: string; expected_parent_revision: number; change_reason: string }
+  payload: { mode: "inherit_parent"; parent_definition_id: string; expected_parent_revision: number; change_request_id?: string; change_reason: string }
     | { definition_id: string; ops: Operation[]; confirmation_token?: string } };
 type Receipt = { id: string; category_id: string; product_id: string; operation: string; subject_type: string;
   subject_id: string; subject_revision: number; writer_id: string; requester_id: string; agent_run_id?: string | null;
@@ -34,6 +34,8 @@ const staleReasons = new Set(["definition_item_moved", "definition_item_removed"
 const editRejections = new Set(["definition_locked", "definition_item_key_immutable", "definition_item_key_taken",
   "parameter_key_mismatch", "parameter_unit_mismatch", "parameter_type_mismatch", "assignee_not_member", "quote_not_in_source", "human_source_invalid"]);
 function rejected(failure: Failure) {
+  if (failure.status === 403 && failure.detail?.reason === "definition_change_request_unavailable") return true;
+  if (failure.status === 422 && failure.detail?.reason === "definition_change_request_required") return true;
   if (failure.status === 422 && failure.code === "VALIDATION_FAILED" && failure.detail?.reason === "INVALID_PAYLOAD") return true;
   return failure.status === 409 && ((failure.code === "VERSION_CONFLICT" && staleReasons.has(failure.detail?.reason ?? ""))
     || (failure.code === "VALIDATION_FAILED" && editRejections.has(failure.detail?.reason ?? "")));
@@ -74,6 +76,7 @@ function DraftActions(props: Props) {
   const [definition, setDefinition] = useState<EditableDefinition | null>(props.definition);
   const [latest, setLatest] = useState(props.isLatest ?? false);
   const [productRevision, setProductRevision] = useState(product.revision);
+  const [changeRequest, setChangeRequest] = useState("");
   const [journal, setJournal] = useState<Journal | null>(null);
   const [ready, setReady] = useState(false), [busy, setBusy] = useState(false);
   const [error, setError] = useState(""), [notice, setNotice] = useState(""), [reason, setReason] = useState("");
@@ -113,7 +116,7 @@ function DraftActions(props: Props) {
   }
   function fail(failure: unknown) {
     const value = failure as Failure;
-    if (value.status === 401 || value.status === 403) clearPrivate();
+    if (value.status === 401 || value.status === 403 && !rejected(value)) clearPrivate();
     setError(value.message || "当前结果不可用，请刷新后核对。");
   }
   function remember(entry: Journal) {
@@ -162,7 +165,7 @@ function DraftActions(props: Props) {
       const value = failure as Failure;
       if (!committed && (rejected(value) || value.status === 401 || value.status === 403)) {
         const entry: Journal = { state: rejected(value) ? "rejected" : "unknown", command: request,
-          reason: value.detail?.reason, hidden: value.status === 401 || value.status === 403 };
+          reason: value.detail?.reason, hidden: value.status === 401 || value.status === 403 && !rejected(value) };
         try { window.sessionStorage.setItem(storageKey, JSON.stringify(entry)); } catch { /* Preserve the original request. */ }
         if (alive.current && epoch === generation.current) setJournal(entry);
       }
@@ -174,7 +177,9 @@ function DraftActions(props: Props) {
   function continueDraft() {
     if (disabled || !definition || !latest) return;
     if (reason.trim().length < 3) { setError("请填写至少三个字的续版原因。"); return; }
-    void submit(command({ mode: "inherit_parent", parent_definition_id: definition.id, expected_parent_revision: definition.revision, change_reason: reason.trim() }, "product.definition.draft"));
+    const cr = changeRequest.trim();
+    if ((definition.status === "published" || cr) && !uuid.test(cr)) { setError("请填写本项目已登记的变更请求编号。"); return; }
+    void submit(command({ mode: "inherit_parent", ...(cr ? { change_request_id: cr } : {}), parent_definition_id: definition.id, expected_parent_revision: definition.revision, change_reason: reason.trim() }, "product.definition.draft"));
   }
   function editItem(row?: StoredItem) {
     if (disabled || !patchable) return;
@@ -238,7 +243,7 @@ function DraftActions(props: Props) {
     {!definition ? <p className="text-sm text-muted-foreground">当前定义内容已隐藏。恢复权限后可明确重新读取；上次未完成的保存会保留。</p> : <>
       <p className="text-sm">固定定义 v{definition.revision} · {definition.status === "published" ? "已发布" : definition.sealed ? "立项定版" : "草稿"}。续版保留完整内容与原来源，新版为独立草稿。</p>
       {!latest && <p className="text-sm text-muted-foreground">请在当前最新的同类定义版本办理续版或条目修订。</p>}
-      <fieldset disabled={disabled || !latest} className="min-w-0 space-y-3"><label>续版原因<textarea aria-label="续版原因" value={reason} maxLength={2000} onChange={event => setReason(event.target.value)}/></label><Button type="button" disabled={disabled || !latest} onClick={continueDraft}>保留完整内容，创建新草稿</Button></fieldset>
+      <fieldset disabled={disabled || !latest} className="min-w-0 space-y-3">{(definition.status === "published" || props.afterFreeze) && <label>变更请求编号<input aria-label="变更请求编号" value={changeRequest} placeholder={definition.status === "published" ? "本项目已登记的变更请求编号" : "留空沿用草稿关联的变更请求"} onChange={event => setChangeRequest(event.target.value)}/></label>}<label>续版原因<textarea aria-label="续版原因" value={reason} maxLength={2000} onChange={event => setReason(event.target.value)}/></label><Button type="button" disabled={disabled || !latest} onClick={continueDraft}>保留完整内容，创建新草稿</Button></fieldset>
       {patchable && <section className="space-y-3"><div className="flex flex-wrap items-center justify-between gap-3"><h4 className="font-medium">当前条目</h4><Button disabled={disabled} variant="outline" onClick={() => editItem()}>新增规格条目</Button></div>
         {definition.specs.map(row => <div key={row.key} className="rounded-lg border border-border p-3"><p className="break-words">{row.parameter} · {itemSummary(projectItem(row))}</p><div className="mt-2 flex flex-wrap gap-2"><Button disabled={disabled} size="sm" variant="outline" onClick={() => editItem(row)}>修订{row.parameter}</Button><Button disabled={disabled} size="sm" variant="ghost" onClick={() => void prepareRemoval(row)}>移除{row.parameter}</Button></div></div>)}
       </section>}

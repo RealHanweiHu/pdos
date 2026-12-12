@@ -458,6 +458,25 @@ class OwnerReader:
                 EngineeringConfiguration, EngineeringConfiguration.definition_id == ref.id
             ):
                 add("engineering_configuration", row.id, row.revision, "工程版固定定义")
+            if ref.key is None and v.get("status") == "published":
+                from pdos_next.core.models import Receipt
+                from pdos_next.domain.categories.products.models import DefinitionRevision
+
+                publication = select(Receipt.id).where(
+                    Receipt.tenant_id == self.ctx.tenant_id,
+                    Receipt.product_id == self.pid,
+                    Receipt.operation == "product.definition.publish",
+                    Receipt.result["project_id"].as_string() == str(self.scope.project_id),
+                    Receipt.result["change_control"]["definition"].contains(
+                        {"id": str(ref.id), "revision": ref.revision}
+                    ),
+                )
+                for row in self._query(
+                    DefinitionRevision,
+                    DefinitionRevision.status == "published",
+                    DefinitionRevision.publication_receipt_id.in_(publication),
+                ):
+                    add("spec", row.id, row.revision, "变更单具名发布的规格修订")
         elif ref.kind == "bom":
             for line in v["lines"]:
                 if ref.key is None or ref.key == line["key"]:

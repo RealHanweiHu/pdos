@@ -288,14 +288,22 @@ def test_capture_normalized_retry_keeps_fixed_inputs_and_never_applies_cost(setu
 def test_common_t1_and_canonical_t0_reuse_fixed_basis_and_keep_unknown_total(setup, cost_work):
     capture = captured(setup, cost_work, capture_input(cost_work))
     command = inputs_command(setup, capture)
-    assert post(setup, command).json()["code"] == "CONFIRMATION_REQUIRED"
-    receipt, prepared = accepted(setup, command)
+    direct = post(setup, command)
+    assert direct.status_code == 200, direct.text
+    receipt = direct.json()
     assert receipt["subject_type"] == "cost_inputs" and receipt["subject_revision"] == 1
-    assert post(setup, prepared).json()["id"] == receipt["id"]
-    duplicate = {**prepared, "command_id": str(uuid4()), "idempotency_key": str(uuid4())}
+    assert post(setup, command).json()["id"] == receipt["id"]
+    duplicate = {**command, "command_id": str(uuid4()), "idempotency_key": str(uuid4())}
     assert post(setup, duplicate).json()["id"] == receipt["id"]
     assert count(setup, Confirmation, operation=INPUTS) == 1
-    assert confirmation_consumed(setup, prepared) is True
+    with Session(setup.admin) as session:
+        assert session.scalars(
+            select(Confirmation.consumed).where(
+                Confirmation.tenant_id == setup.tenant,
+                Confirmation.actor_id == setup.human,
+                Confirmation.operation == INPUTS,
+            )
+        ).one() is True
     compute = estimate_command(setup, cost_work, receipt, capture)
     assert post(setup, compute, True).status_code == 403
     before = count(setup, Confirmation)

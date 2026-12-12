@@ -1,0 +1,45 @@
+{
+  "clock": "2026-12-11T05:35:14.866745+00:00",
+  "reads": {
+    "project_full": {
+      "equal": true,
+      "bytes": 55711,
+      "sha256": {
+        "reference": "748dfe2c6c5b42db16cef4e056d9e0a2f8b8df6242200403791900ba2ad2b6e6",
+        "candidate": "748dfe2c6c5b42db16cef4e056d9e0a2f8b8df6242200403791900ba2ad2b6e6"
+      }
+    },
+    "cockpit": {
+      "equal": true,
+      "bytes": 35848,
+      "sha256": {
+        "reference": "ee5f6a6e66b394ad4b6a271aacb2cb4197c69802f02c50e0a3ec06324dfe5356",
+        "candidate": "ee5f6a6e66b394ad4b6a271aacb2cb4197c69802f02c50e0a3ec06324dfe5356"
+      }
+    },
+    "weekly_brief": {
+      "equal": true,
+      "bytes": 27280,
+      "sha256": {
+        "reference": "0518cefea4f474c52bbc6cd883b2cc92965b0f4fee213186658151b2e15ab327",
+        "candidate": "0518cefea4f474c52bbc6cd883b2cc92965b0f4fee213186658151b2e15ab327"
+      }
+    },
+    "workspace_inspect": {
+      "equal": true,
+      "bytes": 12023,
+      "sha256": {
+        "reference": "8e8b71ad645c7e7f52a759feb9ba1a153c5906e7086b79e065916d686698bcfa",
+        "candidate": "8e8b71ad645c7e7f52a759feb9ba1a153c5906e7086b79e065916d686698bcfa"
+      }
+    },
+    "governance_summary": {
+      "equal": true,
+      "bytes": 26190,
+      "sha256": {
+        "reference": "d06b307d61dae2c943ba0f257155712611322d963860e25048d7b3246786e877",
+        "candidate": "d06b307d61dae2c943ba0f257155712611322d963860e25048d7b3246786e877"
+      }
+    }
+  }
+}

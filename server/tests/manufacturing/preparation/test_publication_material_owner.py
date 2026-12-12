@@ -89,6 +89,9 @@ class SelectSession(Session):
             rows = rows[: statement._limit_clause.value]
         if self.hook:
             self.hook(model)
+        expression = statement.column_descriptions[0]["expr"]
+        if expression is not model:
+            return [getattr(row, expression.key) for row in rows]
         return rows
 
     def scalar(self, statement, *args, **kwargs):

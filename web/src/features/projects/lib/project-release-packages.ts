@@ -21,7 +21,7 @@ function header(value: unknown, scope: ProjectReleaseScope): value is ReleaseHea
     && (current.version.id === value.id) === (current.version.revision === value.revision);
 }
 function isSeriesCurrent(value: ReleaseHeader): boolean {
-  return value.current.version.id === value.id && value.current.version.revision === value.revision;
+  return value.applicability !== "retired" && value.applicability !== "withdrawn" && value.current.version.id === value.id && value.current.version.revision === value.revision;
 }
 function bothAssessments(value: unknown): ReleaseAssessment[] | null {
   const rows = releaseAssessments(value);

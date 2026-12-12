@@ -94,27 +94,21 @@ DERIVED_COMPUTE_OPERATIONS = frozenset(
 )
 
 
-# operation -> rule(session, scope, *, lock) -> bool (P165 + P241).
+# operation -> rule(session, scope, *, lock) -> bool (P165 + P241; P276/D935 pruned
+# human-only phantom exemptions that cannot execute inside an agent run).
 RULES = {
     "proposal.item.patch": _own_draft_proposal,
     "product.definition.item.patch": _product_bound,
-    "product.definition.draft": _product_bound,
     "evidence.claim.record": _category_bound,
     "evidence.link.create": _category_bound,
     "research.snapshot.register": _category_bound,
     "category.knowledge.add": _category_bound,
     "scope_note.observation.record": _category_bound,
-    "quality.capa.draft": _product_bound,
-    "quality.issue.create": _product_bound,
-    "work.plan.propose": _product_bound,
     "work.task.create": _product_bound,
     "work.external_wait.record": _product_bound,
     "supply.commitment.record": _product_bound,
     "field.feedback.create": _category_bound,
     "knowledge.candidate.create": _category_bound,
-    "change.request.create": _product_bound,
-    "verification.request.create": _product_bound,
-    "verification.schedule.propose": _product_bound,
     "release.package.assemble": _product_bound,
     "build.readiness.compute": _product_bound,
     "change.impact.compute": _product_bound,

@@ -78,6 +78,9 @@ export function personalAttentionHref(value: PersonalAttentionItem) {
   // P254: a category without a process template opens that category's template settings.
   if (value.target === "category") return `/?${new URLSearchParams({ area: "settings", settings: "frameworks", category: value.category.id })}`;
   if (!value.project) return null;
+  if (value.kind === "certificate_expiry") {
+    return `/?${new URLSearchParams({ area: "cockpit", category: value.category.id, project: value.project.id, projectView: "review", panel: "certificates" })}`;
+  }
   // A task item opens that task's detail, not just the project; an external wait opens
   // 计划 → 外部等待.
   const linkedTaskId = typeof value.details.task_id === "string" && uuid(value.details.task_id) ? value.details.task_id : null;

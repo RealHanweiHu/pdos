@@ -2,7 +2,6 @@
 
 from uuid import UUID
 
-from pdos_next.core.models import Base, Row
 from sqlalchemy import (
     CheckConstraint,
     ForeignKeyConstraint,
@@ -13,6 +12,8 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
+
+from pdos_next.core.models import Base, Row
 
 
 def request_fk(*, project=False):
@@ -159,12 +160,14 @@ class FormalVerificationRequest(Row, Base):
         ),
         CheckConstraint(
             "(status<>'scheduled' OR operation IN ('verification.schedule.promise',"
-            "'verification.handoff.accept','verification.handoff.return')) AND "
+            "'verification.handoff.offer','verification.handoff.accept',"
+            "'verification.handoff.return')) AND "
             "(status<>'executing' OR operation IN ('verification.schedule.promise',"
-            "'verification.handoff.accept','verification.handoff.return',"
+            "'verification.handoff.offer','verification.handoff.accept','verification.handoff.return',"
             "'test.run.start','test.results.import',"
             "'test.run.review','test.disposition.decide')) AND "
-            "(status<>'reported' OR operation IN ('test.results.import','test.run.review',"
+            "(status<>'reported' OR operation IN ('test.run.start','test.results.import',"
+            "'test.run.review',"
             "'test.disposition.decide')) AND "
             "(status<>'disposed' OR operation='test.disposition.decide')"
         ),

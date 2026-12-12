@@ -10,6 +10,7 @@ import type { OriginalSecurity } from "@/lib/original-security";
 import { Button } from "@/components/ui/button";
 import { ListSkeleton } from "@/components/ui/list-states";
 import { browserApi } from "@/lib/browser-api";
+import { startVisibilityPoll } from "@/lib/visibility-poll";
 import { categoryTransport } from "@/lib/category-transport";
 import { createWorkspaceApi } from "@/lib/workspace-api";
 import { WorkspaceExperience, WorkspacePanel } from "@/features/shell/workspace-experience";
@@ -47,6 +48,7 @@ const BuildQualityLoop = dynamic(() => import("@/features/builds/build-quality-l
 const BuildQualityFollowup = dynamic(() => import("@/features/builds/build-quality-followup").then(m => m.BuildQualityFollowup), { loading: panelLoading });
 const BuildChangeOrders = dynamic(() => import("@/features/builds/build-change-orders").then(m => m.BuildChangeOrders), { loading: panelLoading });
 const BuildStart = dynamic(() => import("@/features/builds/build-start").then(m => m.BuildStart), { loading: panelLoading });
+const BuildSampleRecords = dynamic(() => import("@/features/builds/build-sample-records").then(m => m.BuildSampleRecords), { loading: panelLoading });
 const BuildSupply = dynamic(() => import("@/features/builds/build-supply").then(m => m.BuildSupply), { loading: panelLoading });
 const BuildCost = dynamic(() => import("@/features/builds/build-cost").then(m => m.BuildCost), { loading: panelLoading });
 const BuildVerification = dynamic(() => import("@/features/builds/build-verification").then(m => m.BuildVerification), { loading: panelLoading });
@@ -74,7 +76,7 @@ Object.assign(operationNames, { "work.task.create": "任务已建立", "work.tas
 Object.assign(operationNames, { "quality.issue.create": "问题已建立", "quality.issue.merge": "问题已合并", "quality.issue.triage": "问题分诊已保存", "quality.issue.containment.record": "遏制措施已保存", "quality.capa.draft": "CAPA 草稿已保存", "change.request.create": "变更草稿已建立", "change.impact.compute": "变更影响已分析", "quality.policy.import": "风险规则（合成）已导入" });
 
 
-export function Workspace({ categoryId, projectId = "", fixedProductId, embeddedPanel, onSaved, onPaiContext, onAskPai }: { categoryId: string; projectId?: string; fixedProductId?: string; embeddedPanel?: string; onSaved?: () => void; onPaiContext?: (context: PaiContext | null) => void; onAskPai?: (prompt?: string) => void }) {
+export function Workspace({ categoryId, projectId = "", fixedProductId, embeddedPanel, active: panelActive = true, onSaved, onPaiContext, onAskPai }: { categoryId: string; projectId?: string; fixedProductId?: string; embeddedPanel?: string; active?: boolean; onSaved?: () => void; onPaiContext?: (context: PaiContext | null) => void; onAskPai?: (prompt?: string) => void }) {
   const transport = useMemo(() => categoryTransport(categoryId, browserApi), [categoryId]);
   const [products, setProducts] = useState<Product[]>([]);
   const [productId, setProductId] = useState("");
@@ -144,11 +146,26 @@ export function Workspace({ categoryId, projectId = "", fixedProductId, embedded
     }).catch((e) => { if (active) setError(e.message); });
     return () => { active = false; };
   }, [productId, api]);
+  const panelVisible = panelActive && (embeddedPanel === undefined || embeddedPanel !== "");
+  const wasPanelVisible = useRef(panelVisible);
   useEffect(() => {
-    if (!data || data.product.id !== productId || (!data.originals.some((item) => item.security?.state === "scanning" || (item.status === "uploaded" && ["not_scanned", "clean"].includes(item.security?.state ?? ""))) && !data.works.some((item) => ["accepted", "running"].includes(item.status)))) return;
-    const timer = setInterval(() => { void refresh().catch(() => undefined); }, 2500);
-    return () => clearInterval(timer);
-  }, [data, productId, refresh]);
+    const needsPoll = Boolean(
+      data && data.product.id === productId
+      && (data.originals.some((item) => item.security?.state === "scanning" || (item.status === "uploaded" && ["not_scanned", "clean"].includes(item.security?.state ?? "")))
+        || data.works.some((item) => ["accepted", "running"].includes(item.status))),
+    );
+    const becameVisible = panelVisible && !wasPanelVisible.current;
+    wasPanelVisible.current = panelVisible;
+    if (!needsPoll || !panelVisible) return;
+    let reading = false;
+    const poll = () => {
+      if (reading) return;
+      reading = true;
+      void refresh().catch(() => undefined).finally(() => { reading = false; });
+    };
+    if (becameVisible && globalThis.document?.visibilityState !== "hidden") poll();
+    return startVisibilityPoll(poll, 2500);
+  }, [data, productId, panelVisible, refresh]);
   useEffect(() => {
     if (!storageKey) return;
     let active = true;
@@ -242,7 +259,8 @@ export function Workspace({ categoryId, projectId = "", fixedProductId, embedded
           <WorkspacePanel name="external">{session && <ExternalHandoffs categoryId={categoryId} projectId={projectId} product={data.product} principalId={session.principal_id} api={api} onSaved={refreshAfterSave} />}</WorkspacePanel>
           <WorkspacePanel key={`start:${session?.principal_id}:${productId}`} name="start">{session && <BuildStart projectId={projectId} key={`build-start:${session.principal_id}:${productId}`} product={data.product} principalId={session.principal_id} api={api} onSaved={refreshAfterSave} />}</WorkspacePanel>
           <WorkspacePanel key={`execution:${session?.principal_id}:${productId}`} name="execution">{session && <BuildExecution projectId={projectId} key={`execution:${session.principal_id}:${productId}`} product={data.product} principalId={session.principal_id} api={api} onSaved={refreshAfterSave} />}</WorkspacePanel>
-          <WorkspacePanel key={`supply:${session?.principal_id}:${productId}`} name="supply">{session && <BuildSupply projectId={projectId} key={`supply:${session.principal_id}:${productId}`} product={data.product} principalId={session.principal_id} api={api} onSaved={refreshAfterSave} sheetSources={data.sources} originals={data.originals} onAskPai={onAskPai}/>}</WorkspacePanel>
+          {(["tool-trials", "customer-acceptances"] as const).map(panel => <WorkspacePanel key={panel} name={panel}>{session && projectId && <BuildSampleRecords key={`${session.principal_id}:${productId}:${projectId}`} projectId={projectId} panel={panel} product={data.product} api={api} sources={data.sources} originals={data.originals}/>}</WorkspacePanel>)}
+          <WorkspacePanel key={`supply:${session?.principal_id}:${productId}`} name="supply">{session && <BuildSupply projectId={projectId} key={`supply:${session.principal_id}:${productId}`} product={data.product} principalId={session.principal_id} api={api} onSaved={refreshAfterSave} onAskPai={onAskPai}/>}</WorkspacePanel>
           <WorkspacePanel key={`cost:${session?.principal_id}:${productId}`} name="cost">{session && <BuildCost projectId={projectId} key={`cost:${session.principal_id}:${productId}`} product={data.product} principalId={session.principal_id} api={api} onSaved={refreshAfterSave} />}</WorkspacePanel>
           <WorkspacePanel key={`verification:${session?.principal_id}:${productId}`} name="verification">{session && <BuildVerification projectId={projectId} key={`verification:${session.principal_id}:${productId}`} product={data.product} principalId={session.principal_id} api={api} onSaved={refreshAfterSave} />}</WorkspacePanel>
           <WorkspacePanel key={`professional:${session?.principal_id}:${productId}`} name="professional">{session && <VerificationProfessional projectId={projectId} key={`professional:${session.principal_id}:${productId}`} product={data.product} principalId={session.principal_id} api={api} onSaved={refreshAfterSave} />}</WorkspacePanel>

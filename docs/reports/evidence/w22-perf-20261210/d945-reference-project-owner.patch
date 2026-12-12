@@ -1,0 +1,43 @@
+--- a/server/pdos_next/domain/projects/work/owner.py
++++ b/server/pdos_next/domain/projects/work/owner.py
+@@ -110,9 +110,30 @@
+ 
+ def current_task_query(tenant_id, project_id, *, states=(), lock=False):
+     """Resolve this project's current set once, retaining both ordinary RLS checks."""
++    return _current_tasks_query(
++        tenant_id,
++        WorkTaskCurrent.project_id == project_id,
++        WorkTaskVersion.project_id == project_id,
++        states=states,
++        lock=lock,
++    )
++
++
++def current_tasks_query(tenant_id, project_ids):
++    """The same current-version pairing over an already visible group of projects."""
++    return _current_tasks_query(
++        tenant_id,
++        WorkTaskCurrent.project_id.in_(project_ids),
++        WorkTaskVersion.project_id.in_(project_ids),
++        states=(),
++        lock=False,
++    )
++
++
++def _current_tasks_query(tenant_id, current_scope, version_scope, *, states, lock):
+     current = select(WorkTaskCurrent.version_id).where(
+         WorkTaskCurrent.tenant_id == tenant_id,
+-        WorkTaskCurrent.project_id == project_id,
++        current_scope,
+     )
+     if states:
+         current = current.where(WorkTaskCurrent.state.in_(states))
+@@ -121,7 +142,7 @@
+     current = current.cte("project_work_current").prefix_with("MATERIALIZED")
+     return select(WorkTaskVersion).join(
+         current, current.c.version_id == WorkTaskVersion.id,
+-    ).where(WorkTaskVersion.tenant_id == tenant_id, WorkTaskVersion.project_id == project_id)
++    ).where(WorkTaskVersion.tenant_id == tenant_id, version_scope)
+ 
+ 
+ def task(s, ctx, pid, task_id, *, revision=None, lock=False, fixed=False):

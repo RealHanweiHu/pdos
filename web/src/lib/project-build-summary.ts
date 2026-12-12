@@ -6,7 +6,7 @@ export type ProjectBuildSourceStatus = "current" | "needs_recheck";
 export type ProjectBuildRecord = Build & { project_revision: number; source_status: ProjectBuildSourceStatus };
 export type ProjectBuildList = { items: ProjectBuildRecord[]; unavailableCount: number; hasMore: boolean };
 export type ProjectBuildResult = "pending" | "pass" | "fail" | "indeterminate" | "invalid";
-export type ProjectBuildRunStatus = "planned" | "running" | "results_pending" | "reviewed" | "disposed";
+export type ProjectBuildRunStatus = "planned" | "running" | "results_pending" | "reviewed" | "disposed" | "voided";
 export type ProjectBuildPair = { sample_id: string; item_id: string };
 export type ProjectBuildClock = Record<string, unknown> & { occurred_at: string; original_timezone: string; effective_at: string | null; received_at: string };
 export type ProjectBuildMeasurement = Record<string, unknown> & { id: string; coverage: ProjectBuildPair; raw_value: string | null; unit: string | null; observed_at: string | null; observed_timezone: string | null };
@@ -36,7 +36,7 @@ const nullableText = (value: unknown) => value === null || typeof value === "str
 const hash = (value: unknown): value is string => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
 const sourceStatus = (value: unknown): value is ProjectBuildSourceStatus => value === "current" || value === "needs_recheck";
 const result = (value: unknown): value is ProjectBuildResult => typeof value === "string" && ["pending", "pass", "fail", "indeterminate", "invalid"].includes(value);
-const runStatus = (value: unknown): value is ProjectBuildRunStatus => typeof value === "string" && ["planned", "running", "results_pending", "reviewed", "disposed"].includes(value);
+const runStatus = (value: unknown): value is ProjectBuildRunStatus => typeof value === "string" && ["planned", "running", "results_pending", "reviewed", "disposed", "voided"].includes(value);
 const iso = (value: unknown): value is string => typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) && Number.isFinite(Date.parse(value));
 const nullableIso = (value: unknown) => value === null || iso(value);
 const strings = (value: unknown): value is string[] => Array.isArray(value) && value.every(item => typeof item === "string");
@@ -55,7 +55,7 @@ function fixedConfiguration(value: unknown): boolean {
 function buildRecord(value: unknown, scope: ProjectBuildScope): value is ProjectBuildRecord {
   return record(value) && uuid(value.id) && revision(value.revision) && value.project_id === scope.projectId
     && revision(value.project_revision) && text(value.project_name) && text(value.name) && typeof value.purpose === "string"
-    && value.status === "planned" && ["prototype", "tool_trial", "pilot"].includes(String(value.type))
+    && ["planned", "completed", "cancelled"].includes(String(value.status)) && ["prototype", "tool_trial", "pilot"].includes(String(value.type))
     && sourceStatus(value.source_status) && typeof value.planned_quantity === "string" && /^\d+(?:\.\d+)?$/.test(value.planned_quantity) && /[1-9]/.test(value.planned_quantity)
     && text(value.unit) && nullableIso(value.planned_start) && nullableIso(value.planned_end) && iso(value.created_at)
     && (value.previous_build_id === null || uuid(value.previous_build_id)) && uuid(value.owner_id)
@@ -118,7 +118,7 @@ function runSnapshot(value: unknown, row: Record<string, unknown>, scope: Projec
     const returned = pairs(item.returned_coverage), pending = pairs(item.pending_coverage), returnedKeys = new Set(returned.map(pairKey));
     if ([...returned, ...pending].some(pair => !known.has(pairKey(pair))) || pending.some(pair => returnedKeys.has(pairKey(pair)))) invalid();
   }
-  if ((row.status === "planned") !== (value.actual_start === null)) invalid();
+  if (row.status === "voided" ? row.result !== "invalid" : (row.status === "planned") !== (value.actual_start === null)) invalid();
   const final = ["results_pending", "reviewed", "disposed"].includes(String(row.status));
   if (final !== (value.final_result !== null) || final !== (value.actual_end !== null)) invalid();
   return value as ProjectBuildRunSnapshot;

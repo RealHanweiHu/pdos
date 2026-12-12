@@ -706,6 +706,37 @@ def apply(s, ctx: Context, product_id, project_id, data: SetTeam):
     return view(s, ctx, product_id, project_id)
 
 
+def include_handover_members(s, ctx, project, successor, request_key):
+    """Carry both owners as members through the existing team and upstream audience flow."""
+    people = {project.owner_id, successor}
+    present = set(
+        s.scalars(
+            select(ProjectMember.principal_id).where(
+                ProjectMember.tenant_id == ctx.tenant_id,
+                ProjectMember.project_id == project.id,
+                ProjectMember.left_at.is_(None),
+                ProjectMember.principal_id.in_(people),
+            )
+        )
+    )
+    if missing := people - present:
+        apply(
+            s,
+            ctx,
+            project.product_id,
+            project.id,
+            SetTeam(
+                expected_revision=_revision(s, ctx, project.id),
+                request_key=request_key,
+                changes=[MemberChange(action="add", principal_id=p) for p in sorted(missing)],
+            ),
+        )
+    if project.visibility == "private" and any(
+        state == "blocked" for _, _, _, state in _upstream(s, ctx, project, successor)
+    ):
+        fail("FORBIDDEN_SCOPE", "owner_upstream", "接手人须能查阅该项目的型号及固定定义。", 403)
+
+
 def register_g0(s, ctx, project, people, decision):
     """P55: whoever G0 adds to the project audience joins the team, roles empty."""
     people = sorted(set(people), key=str)

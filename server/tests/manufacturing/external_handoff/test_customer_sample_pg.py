@@ -3,6 +3,8 @@
 from uuid import uuid4
 
 from builds.start.test_transactions import approved, import_authority, view
+from delivery.test_customer_acceptance_pg import record as acceptance_command
+from originals.test_original_security import parsed, security_work, uploaded  # noqa: F401
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from verification.handoff.fixtures import (
@@ -22,11 +24,14 @@ from manufacturing.external_handoff_transactions.harness import (
 )
 from pdos_next.core.models import now
 from pdos_next.domain.manufacturing.external_handoff.schemas import ReceiptOriginal
+from tests.d47_support import confirmed as confirm_command
+from tests.d47_support import get
+from tests.d47_support import preview as acceptance_preview
 
 OP = "customer.sample.send"
 
 
-def test_sample_authorization_and_manual_unknown_reconciliation(handoff_work):  # noqa: F811
+def test_sample_authorization_and_manual_unknown_reconciliation(handoff_work, security_work):  # noqa: F811
     w = handoff_work
     setup = w.setup
     project = w.config["project"]
@@ -46,6 +51,7 @@ def test_sample_authorization_and_manual_unknown_reconciliation(handoff_work):  
         project_id=project,
         sample_allocation=facts["allocation"],
         goodjob_customer_number="SYN-27",
+        visibility="category",
         subject_config=facts["configuration"],
         release_scope=scope,
         destination={"system": "customer", "recipient_id": "A"},
@@ -94,6 +100,31 @@ def test_sample_authorization_and_manual_unknown_reconciliation(handoff_work):  
         assert [r["id"] for r in page.json()["items"]] == expected
     assert handoff["package"] is None and handoff["network_send"] is False
     assert handoff["intent"]["packet"]["sample_allocation"] == facts["allocation"]
+    sheet = parsed(security_work, uploaded(security_work, visibility="category"))
+    send_ref = {"id": handoff["id"], "revision": 1}
+    material = {"build_id": w.build_id, "sheet": str(sheet)}
+    for customer, reference, expected_error in (
+        ("SYN-27", {**send_ref, "revision": 2}, "SOURCE_UNAVAILABLE"),
+        ("OTHER", send_ref, "VALIDATION_FAILED"),
+    ):
+        invalid = acceptance_command(
+            setup,
+            material,
+            customer={"label": "客户甲", "goodjob_id": customer},
+            send_ref=reference,
+        )
+        assert acceptance_preview(setup, invalid).json()["code"] == expected_error
+    acceptance, _ = confirm_command(
+        setup,
+        acceptance_command(
+            setup,
+            material,
+            customer={"label": "客户 A", "goodjob_id": "SYN-27"},
+            send_ref=send_ref,
+        ),
+    )
+    listed = get(setup, f"builds/{w.build_id}/customer-acceptances").json()["items"]
+    assert acceptance["id"] and listed[0]["send_ref"] == send_ref
     prior = None
     for outcome in ("unknown", "succeeded"):
         original = dict(

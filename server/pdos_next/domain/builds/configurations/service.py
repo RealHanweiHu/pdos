@@ -8,6 +8,7 @@ from sqlalchemy import select
 
 from pdos_next.core.models import Artifact, Principal
 from pdos_next.core.request_proof import batch_read
+from pdos_next.domain.projects.team import daily_work
 from pdos_next.errors import DomainError
 
 from .models import BomLine, BomRevision, EngineeringConfiguration, PartIdentity, ProcessRevision
@@ -342,8 +343,12 @@ def _inputs(s, ctx, product_id, payload):
     read_groups = [refs]
     if payload.previous_id:
         previous = _row(s, ctx, product_id, model, payload.previous_id)
-        if previous.owner_id != ctx.requester_id:
-            raise DomainError("FORBIDDEN_SCOPE", "配置修订由该草稿负责人办理。", 403)
+        first = previous if previous.id == previous.series_id else s.get(model, previous.series_id)
+        if not first or first.owner_id != ctx.requester_id:
+            if payload.visibility != "category":
+                raise DomainError("FORBIDDEN_SCOPE", "成员续版须保留共享范围。", 403)
+            if not daily_work.allowed(s, ctx, product_id, None, daily_work.ENGINEERING):
+                raise DomainError("FORBIDDEN_SCOPE", "配置续版须由负责人或项目工程成员办理。", 403)
         _version(previous, payload.expected_previous_revision)
         _no_wider(previous, payload.visibility)
         read_groups.append(previous.required_source_read_set)

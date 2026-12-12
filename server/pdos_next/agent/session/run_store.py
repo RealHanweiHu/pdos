@@ -9,7 +9,7 @@ from pdos_next.core.service import digest, require_access
 from pdos_next.errors import DomainError
 
 from .call_ledger import CallLedger
-from .models import AgentEvent, AgentRun, AgentSession, AgentToolCall
+from .models import AgentEvent, AgentInput, AgentRun, AgentSession, AgentToolCall
 from .session_bindings import current_proposal_id
 
 
@@ -463,8 +463,13 @@ def answer_wait(session, run):
     ))
 
 
+
+
+# W22 D941 helpers moved to core so domain readers need not import this module.
+from pdos_next.core.run_waits import current_wait_answered, wait_events  # noqa: E402,F401
+
+
 def pending_question(session, run):
-    from .models import AgentInput
 
     event = answer_wait(session, run)
     if not event or event.body["type"] != "needs_input":
@@ -484,7 +489,6 @@ def submit_answers(session, ctx, run_id, *, answers, idempotency_key, question_s
     """Return the immutable input and whether this transaction created it."""
     from pdos_next.core.database import require_context
 
-    from .models import AgentInput
 
     require_context(session, ctx)
     if answers.get("type") == "category_adoption" or idempotency_key.startswith(

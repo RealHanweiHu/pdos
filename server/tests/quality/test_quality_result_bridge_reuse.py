@@ -166,6 +166,7 @@ def archive(monkeypatch):
         caller="consumer-1",
         expired=False,
         source_current=True,
+        pair_current=True,
         basis={},
         after_bytes=None,
         retained_calls=[],
@@ -184,7 +185,11 @@ def archive(monkeypatch):
     )
 
     def scalar(query):
-        model = query.column_descriptions[0]["entity"]
+        model = query.column_descriptions[0].get("entity")
+        if model is None:
+            # D961b: a new delivery must still name its pair's current measurement.
+            assert "verification_current_pair_results" in str(query)
+            return state.pair_current
         params = query.compile().params
         state.scalar_calls.append((model, dict(params)))
         if model is Outbox:
@@ -367,7 +372,7 @@ def hold_command_gate(archive, monkeypatch, *, product_id=None, category_only=Fa
         return SimpleNamespace(all=lambda: [(principal, grant)])
 
     def scalar(query):
-        model = query.column_descriptions[0]["entity"]
+        model = query.column_descriptions[0].get("entity")
         if model in {Product, Category}:
             row = product if model is Product else category
             assert query.compile().params["id_1"] == row.id
@@ -775,7 +780,8 @@ def test_read_batch_keeps_distinct_archived_versions_even_with_same_logical_run_
     real_scalar = archive.session.scalar
 
     def scalar(query):
-        model, identity = query.column_descriptions[0]["entity"], query.compile().params.get("id_1")
+        model = query.column_descriptions[0].get("entity")
+        identity = query.compile().params.get("id_1")
         if model is Outbox and identity == later_event.id:
             return later_event
         if model is Receipt and identity == later_receipt.id:

@@ -28,7 +28,7 @@ from tests.projects.npi.test_pump_project_pg import framework_command
 from tests.projects.test_project_first_plan import accepted, cmd
 
 
-def planning(setup, *, initial=True):
+def publish_framework(setup):
     with Session(setup.admin) as s, s.begin():
         if not s.scalar(
             select(TenantAdministrator.id).where(
@@ -66,6 +66,10 @@ def planning(setup, *, initial=True):
             },
         ),
     )
+
+
+def planning(setup, *, initial=True):
+    publish_framework(setup)
     project = create_g0_project(setup)
     root = f"/v1/categories/{setup.category}/products/{setup.product}/projects/{project.project_id}"
     team = setup.client.get(root + "/team", headers=setup.headers).json()

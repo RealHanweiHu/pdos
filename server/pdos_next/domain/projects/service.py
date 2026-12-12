@@ -9,6 +9,7 @@ from pdos_next.domain.categories.products.definitions import definition_view
 from pdos_next.domain.categories.products.models import DefinitionRevision
 from pdos_next.domain.projects.planning.calendar import ScheduleError
 from pdos_next.domain.projects.planning.scheduling import schedule
+from pdos_next.domain.projects.team import daily_work
 from pdos_next.errors import DomainError
 
 from .models import (
@@ -25,17 +26,21 @@ from .schemas import PlanApplyPayload, PlanProposePayload
 category_lifecycle_fence = True
 
 
-def _definition(s, ctx, product_id, definition_id, revision=None):
+def _definition(s, ctx, product_id, definition_id, revision=None, *, parts=None):
     row = snapshot_get(s, DefinitionRevision, definition_id, scope_id=product_id)
     if not row or row.product_id != product_id or row.tenant_id != ctx.tenant_id:
         raise DomainError("SOURCE_UNAVAILABLE", "型号定义不在当前授权范围。", 403)
-    value = definition_view(s, ctx, row)
+    value = (
+        definition_view(s, ctx, row) if parts is None else definition_view(s, ctx, row, parts=parts)
+    )
     if revision is not None and revision != row.revision:
         raise DomainError("VERSION_CONFLICT", "固定型号定义版本不匹配。")
     return row, value
 
 
-def _project(s, ctx, product_id, project_id, *, write=False):
+def project_link(
+    s, ctx, product_id, project_id, *, write=False, daily_roles=(), administrator=False
+):
     if write:
         s.scalar(select(Product).where(Product.id == product_id).with_for_update())
     query = select(Project).where(
@@ -46,14 +51,36 @@ def _project(s, ctx, product_id, project_id, *, write=False):
     row = snapshot_scalar(
         s, (Project, product_id, project_id), query, lock=write, scope_id=product_id
     )
-    if not row or (write and row.owner_id != ctx.requester_id):
-        raise DomainError("FORBIDDEN_SCOPE", "当前项目不可用，计划由项目负责人建立。", 403)
+    if not row or (
+        write
+        and row.owner_id != ctx.requester_id
+        and not administrator
+        and not (daily_roles and daily_work.allowed(s, ctx, product_id, project_id, daily_roles))
+    ):
+        raise DomainError("FORBIDDEN_SCOPE", "项目不可见或当前职责不能办理此操作。", 403)
+    if write and row.status == "closed":
+        raise DomainError("INVALID_STATE", "项目已关闭，不能继续修改计划。")
     link = snapshot_scalar(
         s,
         (ProjectProductLink, product_id, row.id),
         select(ProjectProductLink).where(ProjectProductLink.project_id == row.id),
         scope_id=product_id,
     )
+    return row, link
+
+
+def _project(s, ctx, product_id, project_id, *, write=False, daily_roles=(), administrator=False):
+    row, link = project_link(
+        s,
+        ctx,
+        product_id,
+        project_id,
+        write=write,
+        daily_roles=daily_roles,
+        administrator=administrator,
+    )
+    if link is None:
+        raise DomainError("SOURCE_UNAVAILABLE", "该项目没有立项定义。", 409)
     _, definition = _definition(s, ctx, product_id, link.definition_id, link.definition_revision)
     return row, link, definition
 
@@ -392,7 +419,8 @@ def create_project(
         or submission.proposal_id != proposal.id
         or proposal.current_submission_id != submission.id
         or submission.owner_id != decision.owner_id
-        or submission.reviewer_id != decision.decided_by
+        or str(submission.reviewer_id)
+        != decision.signer_grant_snapshot.get("on_behalf_of", str(decision.decided_by))
         or decision.review_digest != submission.document_digest
         or project_id != decision.created_project_id
         or definition_id != decision.created_definition_id
@@ -843,7 +871,9 @@ def list_projects(s, ctx, product_id, *, project_id=None):
     from pdos_next.core.service import require_access
 
     require_access(s, ctx, product_id)
-    query = select(Project).where(Project.product_id == product_id)
+    query = select(Project).where(
+        Project.product_id == product_id, Project.trigger_type.is_distinct_from("sustaining")
+    )
     if project_id is not None:
         query = query.where(Project.id == project_id)
     rows = s.scalars(query.order_by(Project.created_at.desc()).limit(101)).all()
@@ -851,6 +881,7 @@ def list_projects(s, ctx, product_id, *, project_id=None):
         raise DomainError("NOT_FOUND", "当前项目不可读，请核对范围和权限。", 404)
     page_rows = rows[:100]
     page_project_ids = [row.id for row in page_rows]
+    held = daily_work.by_project(s, ctx, page_project_ids, product_id)
     plan_ids = [row.current_plan_id for row in page_rows if row.current_plan_id]
     plans_by_id = (
         {
@@ -929,6 +960,8 @@ def list_projects(s, ctx, product_id, *, project_id=None):
                 "revision": row.revision,
                 "status": row.status,
                 "governance": governance_summary(s, ctx, row),
+                "can_create_build": row.owner_id == ctx.requester_id
+                or bool(held.get(row.id, set()) & daily_work.BUILD),
                 "definition": {
                     key: definition[key]
                     for key in ("id", "title", "revision", "status", "source_status")

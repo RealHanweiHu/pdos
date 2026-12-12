@@ -22,6 +22,7 @@ from pdos_next.core.database import require_context
 from pdos_next.core.models import Artifact, Product, now
 from pdos_next.core.request_proof import snapshot_get, snapshot_mappings, snapshot_rows
 from pdos_next.core.service import digest, require_access
+from pdos_next.domain.builds.configurations import evidence as configurations
 from pdos_next.domain.builds.configurations.models import (
     BomRevision,
     EngineeringConfiguration,
@@ -361,6 +362,10 @@ class ActualReleaseMaterialOwner:
             "CONFIGURATION_MISMATCH",
         )
         row(BomRevision, eng.bom_id, eng.bom_revision)
+        target = configurations.pins(eng, process)
+        configurations.require_current(s, ctx, pid, target)
+        tested = []
+        carryovers = {(v.id, v.revision): v.reason for v in payload.verification_carryovers}
         definition_sources = snapshot_rows(
             s,
             (DefinitionSource, pid, defined.id),
@@ -515,8 +520,9 @@ class ActualReleaseMaterialOwner:
             ("change", ChangeRequestVersion, "change_id"),
         ):
             values = selected(model, kinds.get(kind, ()), key)
+            current_test_versions = set()
             if values:
-                pointer(
+                heads = pointer(
                     {
                         "test_run": VerificationRunCurrent,
                         "issue": QualityIssueCurrent,
@@ -525,8 +531,15 @@ class ActualReleaseMaterialOwner:
                     key,
                     [value[0] for value in values],
                 )
+                if kind == "test_run":
+                    current_test_versions = {
+                        (head["run_id"], head["run_version_id"], head["run_revision"])
+                        for head in heads
+                        if head["product_id"] == str(pid)
+                    }
             for value in kinds.get(kind, ()):
                 actual = values[value.id, value.revision]
+                version = (str(value.id), str(actual.id), value.revision)
                 if kind == "test_run":
                     snapshot = TestRun.model_validate(actual.run_snapshot)
                     _require(
@@ -544,6 +557,26 @@ class ActualReleaseMaterialOwner:
                         "测试固定版本及范围摘要不一致。",
                         "INTEGRITY_MISMATCH",
                     )
+                    observed = configurations.tested_configurations(s, ctx, pid, snapshot)
+                    mismatch = any(fixed != target for fixed in observed)
+                    reason = carryovers.get((value.id, value.revision))
+                    _require(
+                        not mismatch or reason,
+                        "测试实装配置与放行配置不同，请逐项说明沿用理由。",
+                        "CONFIGURATION_MISMATCH",
+                    )
+                    _require(
+                        mismatch or not reason, "同配置测试无需沿用理由。", "VALIDATION_FAILED", 422
+                    )
+                    tested.append(
+                        {
+                            "id": str(value.id),
+                            "revision": value.revision,
+                            "tested": observed,
+                            "target": target,
+                            "reason": reason,
+                        }
+                    )
                     builds.add(actual.build_id)
                 else:
                     snapshot = (
@@ -556,6 +589,7 @@ class ActualReleaseMaterialOwner:
                         "snapshot": snapshot.model_dump(mode="json"),
                         **({"plan_sha256": actual.plan_sha256} if kind == "test_run" else {}),
                     },
+                    current=version in current_test_versions,
                 )
         for value in kinds.get("pilot_run", ()):
             actual = pilots._root(s, ctx, pid, value.id)
@@ -788,6 +822,8 @@ class ActualReleaseMaterialOwner:
         basis = to_jsonable_python(
             {
                 "watermarks": direct._merge_marks(marks),
+                "configuration": target,
+                "tested_configurations": tested,
                 "artifacts": artifacts,
                 "verified_sources": sorted(verified),
                 "signatures": signatures,
@@ -879,6 +915,52 @@ class ActualReleaseMaterialOwner:
             type(source_basis) is dict and bool(source_basis.get("watermarks")),
             "缺实际直接材料水位。",
         )
+        for obj in material.objects:
+            if obj.ref.kind == "manufacturing_publication":
+                from .lifecycle import disposition
+
+                published = s.get(publications.Publication, obj.ref.id)
+                _require(
+                    published is not None
+                    and not disposition(s, ctx, pid, "manufacturing_publication", obj.ref.id)
+                    and not disposition(
+                        s, ctx, pid, "manufacturing_baseline", published.baseline_id
+                    ),
+                    "制造发布或其基线已撤回或退役。",
+                    "RECHECK_REQUIRED",
+                )
+        subject = material.subject_config
+        target = configurations.configuration(
+            s,
+            ctx,
+            pid,
+            subject.engineering_configuration.id,
+            subject.manufacturing_configuration.id,
+        )
+        configurations.require_current(s, ctx, pid, target)
+        if "configuration" not in source_basis:
+            # Older receipts have no configuration comparison. Check their historical test
+            # snapshots without changing their digest or attributing a carry-over retroactively.
+            for obj in material.objects:
+                if obj.ref.kind == "test_run":
+                    row = s.scalar(
+                        select(VerificationRunVersion).where(
+                            VerificationRunVersion.tenant_id == ctx.tenant_id,
+                            VerificationRunVersion.product_id == pid,
+                            VerificationRunVersion.project_id == material.scope.project_id,
+                            VerificationRunVersion.run_id == obj.ref.id,
+                            VerificationRunVersion.revision == obj.ref.revision,
+                        )
+                    )
+                    _require(row is not None, "原测试固定版本需复核。", "RECHECK_REQUIRED")
+                    tested = configurations.tested_configurations(
+                        s, ctx, pid, TestRun.model_validate(row.run_snapshot)
+                    )
+                    if any(pin != target for pin in tested):
+                        raise DomainError(
+                            "RECHECK_REQUIRED", "原测试实装配置需复核。",
+                            detail={"configuration_recheck": True},
+                        )
         known = [
             mark
             for mark in source_basis["watermarks"]

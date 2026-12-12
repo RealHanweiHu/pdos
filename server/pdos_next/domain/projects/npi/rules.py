@@ -215,6 +215,8 @@ class Source(StrictModel):
         "framework_outcome",
         "definition",
         "category_knowledge",
+        "design_rule",
+        "field_quality_issue",
         "parameter",
         "test_template",
         "g0_open_item",

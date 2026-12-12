@@ -1,0 +1,6 @@
+pdos_test s0_1019
+pdos_agent quality_issue_versions write False
+pdos_agent release_dispositions write False
+pdos_agent release_decisions write False
+pdos_agent manufacturing_baseline_publications write False
+pdos_agent project_governance_events write False

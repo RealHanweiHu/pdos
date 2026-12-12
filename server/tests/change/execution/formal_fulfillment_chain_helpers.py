@@ -138,13 +138,19 @@ def record_current_candidate(work, continued):
     return receipt
 
 
-def publish_current_rule(work, continued):
-    """Publish declared future sampling, preserving the actual one-day requirement."""
+def publish_current_rule(work, continued, *, run_window=False):
+    """Publish a sampling rule covering the declared CAPA observation period."""
     reviewer = continued.independent_reviewer
     current = followup.fixed_issue(work)
     issue = Issue.model_validate(current.issue_snapshot)
     latest_completion = max(a.completion.at.occurred_at for a in issue.capa.actions)
-    assert latest_completion < issue.capa.requirement.observation_until
+    start = continued.final.run.actual_start.occurred_at if run_window else latest_completion
+    end = (
+        continued.final.run.actual_end.occurred_at
+        if run_window
+        else issue.capa.requirement.observation_until
+    )
+    assert latest_completion <= start < end and end >= issue.capa.requirement.observation_until
     request = VerificationRequest.model_validate(continued.final.request.request_snapshot)
     samples = request.samples
     selected = approved.original(
@@ -201,8 +207,8 @@ def publish_current_rule(work, continued):
             "minimum_records": 1,
             "sampling_method": method.model_dump(mode="json"),
             "acceptance": criterion.model_dump(mode="json"),
-            "observation_from": latest_completion.isoformat(),
-            "observation_until": issue.capa.requirement.observation_until.isoformat(),
+            "observation_from": start.isoformat(),
+            "observation_until": end.isoformat(),
             "require_named_review": True,
             "require_run_review": False,
             "require_disposition": False,
@@ -218,7 +224,10 @@ def publish_current_rule(work, continued):
             "test_executor_id": str(work.retest_executor.human),
         },
         "valid_from": (at - timedelta(seconds=1)).isoformat(),
-        "valid_until": (issue.capa.requirement.observation_until + timedelta(hours=1)).isoformat(),
+        "valid_until": (
+            work.setup.test_authorization_until if run_window
+            else issue.capa.requirement.observation_until + timedelta(hours=1)
+        ).isoformat(),
         "reason": "Controlled synthetic rule; future observation and efficacy remain pending",
         "visibility": current.visibility,
         "sources": [selected.source.model_dump(mode="json")],
@@ -286,8 +295,9 @@ def publish_current_rule(work, continued):
             revision=row.revision,
         )
         rule = assemble_fact(row.fact_body, atom.atom, expected_payload_sha256=row.payload_sha256)
-    assert rule.sampling.observation_until == issue.capa.requirement.observation_until
-    assert rule.sampling.observation_until > now()
+    assert rule.sampling.observation_until == end
+    if not run_window:
+        assert end > now()
     return rule.ref
 
 

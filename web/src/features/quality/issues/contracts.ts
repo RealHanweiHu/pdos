@@ -28,7 +28,7 @@ export type FailureRef = {
   synthetic: boolean;
 };
 export type NamedConclusion = { text: string; actorId: string; actorLabel: string; decidedAt: string; sources: SourceRef[] };
-export type IssueStatus = "open" | "triaged" | "actioning" | "awaiting_verification" | "closed";
+export type IssueStatus = "open" | "triaged" | "actioning" | "awaiting_verification" | "closed" | "merged";
 export type Issue = VersionRef & {
   title: string; status: IssueStatus; audience: string[]; failures: FailureRef[];
   mergedInto: VersionRef | null;

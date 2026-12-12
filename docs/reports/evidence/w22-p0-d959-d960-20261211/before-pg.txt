@@ -1,0 +1,6 @@
+E       AssertionError: assert ['READY', 'READY'] == ['UNKNOWN', 'UNKNOWN']
+E       assert False
+FAILED tests/projects/test_gate_evidence_risk_pg.py::test_candidates_and_explicit_stage_binding
+FAILED tests/projects/test_gate_evidence_risk_pg.py::test_decider_receives_own_condition
+E       assert 200 == 409
+FAILED tests/manufacturing/release_transactions/test_transactions.py::test_blocked_stage_needs_per_item_named_acceptance[launch_work0]

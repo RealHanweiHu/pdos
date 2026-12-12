@@ -1,0 +1,88 @@
+集成基线上的四类缺失动态
+E       AssertionError: assert {'change.orde...cation.retry'} == set()
+E         'change.order.renew'
+E         'change.order.void'
+E         'change.order.rescope'
+E         'change.request.withdraw'
+E         'change.verification.retry'
+E         'change.order.reassess'
+E       AssertionError: assert {'build.end',...icate.record'} == set()
+E         'build.end'
+E         'certificate.record'
+E       AssertionError: assert {'project.clo...ner.transfer'} == set()
+E         'project.close'
+E         'project.owner.transfer'
+FAILED tests/projects/activity_pg/test_activity.py::test_p0_change_recovery_keeps_each_private_receipt_in_its_project
+FAILED tests/projects/activity_pg/test_activity.py::test_p0_build_end_and_certificate_keep_private_subjects_hidden
+FAILED tests/projects/activity_pg/test_activity.py::test_p0_project_handover_survives_close_and_sustaining_has_its_own_history
+3 failed, 3 deselected, 35 warnings in 43.80s
+
+集成基线上的代批动态
+E       assert not {'work.stage.decide'}
+E       assert not {'work.baseline.approve'}
+FAILED tests/projects/test_daily_roles_pg.py::test_administrator_decides_stage_on_behalf
+FAILED tests/projects/test_daily_roles_pg.py::test_administrator_approves_plan_baseline_on_behalf
+FAILED tests/projects/test_daily_roles_pg.py::test_administrator_approves_g0_for_named_reviewer
+3 failed, 4 deselected, 29 warnings in 49.25s
+
+第一轮定向 PostgreSQL 验证
+38 passed, 1 deselected, 124 warnings in 324.71s (0:05:24)
+
+关键词回归与必跑检查
+tests/core/test_trusted_source_work.py::test_migration_matches_orm_and_test_guard PASSED [  0%]
+tests/core/test_storage_schema_drift_pg.py::test_storage_schema_copies_match_the_live_functions_or_are_listed PASSED [  0%]
+tests/core/test_layer_imports.py::test_reverse_imports_of_the_agent_layer_do_not_grow[core] PASSED [  0%]
+tests/core/test_layer_imports.py::test_reverse_imports_of_the_agent_layer_do_not_grow[domain] PASSED [  0%]
+tests/projects/activity_pg/test_activity.py::test_actual_work_and_plan_feed_retains_both_people_and_exact_cursor_scope PASSED [  6%]
+tests/projects/activity_pg/test_activity.py::test_actual_build_config_output_and_sample_facts_are_not_child_duplicates PASSED [  6%]
+tests/projects/activity_pg/test_activity.py::test_actual_named_publication_and_both_release_decisions_remain_historical_activity PASSED [  6%]
+tests/projects/activity_pg/test_activity.py::test_p0_change_recovery_keeps_each_private_receipt_in_its_project PASSED [  6%]
+tests/projects/activity_pg/test_activity.py::test_p0_build_end_and_certificate_keep_private_subjects_hidden PASSED [  6%]
+tests/projects/activity_pg/test_activity.py::test_p0_project_handover_survives_close_and_sustaining_has_its_own_history PASSED [  7%]
+tests/projects/test_daily_roles_pg.py::test_administrator_decides_stage_on_behalf PASSED [  7%]
+tests/projects/test_daily_roles_pg.py::test_administrator_approves_plan_baseline_on_behalf PASSED [  7%]
+tests/projects/test_daily_roles_pg.py::test_administrator_approves_g0_for_named_reviewer PASSED [  8%]
+ERROR tests/manufacturing/release_transactions/test_transactions.py::test_fixed_package_revision_recovery_unknown_decision_and_rollback[launch_work0]
+ERROR tests/manufacturing/release_transactions/test_transactions.py::test_blocked_stage_needs_per_item_named_acceptance[launch_work0]
+========== 519 passed, 2086 warnings, 2 errors in 5241.36s (1:27:21) ===========
+
+最终候选补充回归
+tests/projects/activity_pg/test_activity.py::test_p0_change_recovery_keeps_each_private_receipt_in_its_project PASSED [  1%]
+tests/projects/activity_pg/test_activity.py::test_p0_build_end_and_certificate_keep_private_subjects_hidden PASSED [  1%]
+tests/projects/activity_pg/test_activity.py::test_p0_project_handover_survives_close_and_sustaining_has_its_own_history PASSED [  2%]
+tests/projects/activity_pg/test_activity.py::test_p0_private_release_withdrawal_is_hidden_in_a_shared_project PASSED [  2%]
+tests/projects/activity_pg/test_activity.py::test_p0_project_membership_does_not_expose_a_private_handover_receipt PASSED [  2%]
+tests/manufacturing/preparation/test_lifecycle_pg.py::test_baseline_lifecycle[successor] PASSED [ 12%]
+tests/manufacturing/preparation/test_lifecycle_pg.py::test_baseline_lifecycle[manufacturing_baseline] PASSED [ 13%]
+tests/manufacturing/preparation/test_lifecycle_pg.py::test_baseline_lifecycle[manufacturing_publication] PASSED [ 13%]
+ERROR tests/manufacturing/release_transactions/test_transactions.py::test_fixed_package_revision_recovery_unknown_decision_and_rollback[launch_work0]
+ERROR tests/manufacturing/release_transactions/test_transactions.py::test_blocked_stage_needs_per_item_named_acceptance[launch_work0]
+=========== 279 passed, 1054 warnings, 2 errors in 840.41s (0:14:00) ===========
+
+未加 D971 的独立 W22 集成基线复核
+tests/manufacturing/native_pilot_transactions/fixtures.py:580: in native_case
+tests/manufacturing/native_pilot_transactions/fixtures.py:199: in new_physical_build
+E   AssertionError: {"code":"MISSING_REQUIRED_EVIDENCE","message":"量产试运行请通过 npi.pilot.create 选择制造基线；内部试制请选择原型或试模。","detail":{"reason":"PILOT_BASELINE_REQUIRED"}}
+tests/manufacturing/native_pilot_transactions/fixtures.py:580: in native_case
+tests/manufacturing/native_pilot_transactions/fixtures.py:199: in new_physical_build
+E   AssertionError: {"code":"MISSING_REQUIRED_EVIDENCE","message":"量产试运行请通过 npi.pilot.create 选择制造基线；内部试制请选择原型或试模。","detail":{"reason":"PILOT_BASELINE_REQUIRED"}}
+ERROR tests/manufacturing/release_transactions/test_transactions.py::test_fixed_package_revision_recovery_unknown_decision_and_rollback[launch_work0]
+ERROR tests/manufacturing/release_transactions/test_transactions.py::test_blocked_stage_needs_per_item_named_acceptance[launch_work0]
+================== 18 warnings, 2 errors in 111.54s (0:01:51) ==================
+
+真实 PostgreSQL 迁移往返
+upgrade head: passed
+downgrade base: passed
+upgrade head: passed
+
+前端 web
+ℹ tests 39
+ℹ pass 39
+ℹ fail 0
+ℹ skipped 0
+
+前端 web-consumers
+ℹ tests 16
+ℹ pass 16
+ℹ fail 0
+ℹ skipped 0

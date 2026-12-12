@@ -1,0 +1,19 @@
+{
+  "kind": "http",
+  "results": {
+    "knowledge": {
+      "db_queries": {
+        "n": 1,
+        "p50": 531,
+        "p95": 531,
+        "max": 531
+      },
+      "wall_ms": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      }
+    }
+  }
+}

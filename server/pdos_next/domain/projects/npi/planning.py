@@ -16,9 +16,8 @@ from pdos_next.domain.categories.preproject.category_models import (
 )
 from pdos_next.domain.categories.preproject.models import ProjectOpenItem, ProposalDecision
 from pdos_next.domain.categories.preproject.schemas import Reference
-from pdos_next.domain.categories.products.definitions import definition_view
-from pdos_next.domain.categories.products.models import DefinitionRevision
 from pdos_next.domain.projects.planning.engine.dto import WorkInterval
+from pdos_next.domain.projects.service import _definition
 from pdos_next.domain.projects.team import roles
 from pdos_next.domain.projects.team.models import MemberRole, ProjectMember
 from pdos_next.domain.work_calendar import rules as calendar_rules
@@ -40,23 +39,6 @@ from .rules import (
 )
 from .spine import compile_standard_plan
 from .waivers import current as current_waivers
-
-
-def current_definition(s, ctx, product_id, variant_id):
-    row = s.scalar(
-        select(DefinitionRevision)
-        .where(
-            DefinitionRevision.tenant_id == ctx.tenant_id,
-            DefinitionRevision.category_id == ctx.category_id,
-            DefinitionRevision.product_id == product_id,
-            DefinitionRevision.variant_id == variant_id,
-        )
-        .order_by(DefinitionRevision.revision.desc())
-        .limit(1)
-    )
-    if row is None:
-        raise DomainError("SOURCE_UNAVAILABLE", "当前型号定义不可读。", 403)
-    return row, definition_view(s, ctx, row)
 
 
 def material(s, ctx, project, definition, *, framework_id=None):
@@ -208,6 +190,12 @@ def _sources(s, ctx, project, definition, framework, outcomes):
             },
         )
     )
+    from pdos_next.core.models import Product
+    from pdos_next.domain.knowledge.views import model_experience
+
+    product = s.get(Product, project.product_id)
+    for entry in model_experience(s, ctx, [product.id, product.parent_product_id]):
+        pairs.append((reference(entry["kind"], entry["id"], entry["revision"]), entry))
     for row in s.scalars(
         select(KnowledgeEntry)
         .join(
@@ -408,7 +396,9 @@ def read(s, ctx, project, link):
                 ),
             )
             if link is not None:
-                _, definition = current_definition(s, ctx, project.product_id, link.variant_id)
+                _, definition = _definition(
+                    s, ctx, project.product_id, link.definition_id, link.definition_revision
+                )
                 _, historical = _historical_durations(s, ctx)
                 decision = s.get(ProposalDecision, project.g0_decision_id)
                 result.update(
@@ -425,7 +415,9 @@ def read(s, ctx, project, link):
                     execution_recipients=execution_recipients(s, ctx, project),
                 )
         return result | {"state": "framework_unavailable"}
-    _, definition = current_definition(s, ctx, project.product_id, link.variant_id)
+    _, definition = _definition(
+        s, ctx, project.product_id, link.definition_id, link.definition_revision
+    )
     row, path, risk, stages, outcomes, metrics = material(s, ctx, project, definition)
     fw = Framework.model_validate(row.document)
     latest = effective(s, ctx, row.project_type)
@@ -502,7 +494,9 @@ def validate_plan(s, ctx, project, link, plan_basis, schedule, reads, *, allow_u
             "to": {"id": str(latest.id), "revision": latest.revision},
             "differences": difference(pinned.document, latest.document),
         }
-    _, definition = current_definition(s, ctx, project.product_id, link.variant_id)
+    _, definition = _definition(
+        s, ctx, project.product_id, link.definition_id, link.definition_revision
+    )
     row, path, risk, stages, outcomes, metrics = material(
         s, ctx, project, definition, framework_id=plan_basis.framework_id
     )

@@ -24,6 +24,8 @@ from pdos_next.schemas.change_control.contracts import (
 from .ports import Invocation, Mutation, Ports, Preview
 from .rules import (
     EFFECTS,
+    active_items,
+    active_units,
     compute_impact,
     digest,
     fully_effective,
@@ -88,13 +90,10 @@ class ChangeControlHandler:
     def _authorize(self, authority, operation):
         if authority.cancelled:
             raise DomainError("RUN_CANCELLED", "当前运行已取消。")
-        if not authority.authorized or not set(authority.roles) & {
-            "engineering",
-            "manufacturing",
-            "quality",
-            "customer",
-            "regulatory",
-        }:
+        roles = {"engineering", "manufacturing", "quality"}
+        if operation == "change.order.approve":
+            roles.update(("customer", "regulatory"))
+        if not authority.authorized or not roles.intersection(authority.roles):
             raise DomainError("FORBIDDEN_OPERATION", "当前范围或专业职责未授权。", 403)
         if not authority.qualified:
             raise DomainError("QUALIFICATION_REQUIRED", "现行能力或专业资格未满足。", 403)
@@ -282,6 +281,7 @@ class ChangeControlHandler:
                 "ORIGINAL_REWRITE_FORBIDDEN", "实施须产生新对象，禁止覆盖原配置/Run。"
             )
         expected_kind = {
+            "new_definition_revision": "spec",
             "new_engineering_configuration": "engineering_configuration",
             "new_manufacturing_configuration": "manufacturing_configuration",
             "new_build": "build",
@@ -300,7 +300,9 @@ class ChangeControlHandler:
         if effectivity:
             if fact.conditions_digest != digest(item.selection):
                 raise DomainError("CONDITION_MISMATCH", "生效回执不符合批准范围/条件。")
-            if not set(fact.covered_units) <= set(item.selection.units):
+            if (not fact.covered_units and item.id in order.excluded_units) or not set(
+                fact.covered_units
+            ) <= active_units(order, item):
                 raise DomainError("EFFECTIVITY_SCOPE_MISMATCH", "回执超出批准生效范围。")
             if fact.stage == "effective" and fact.outcome == "succeeded" and not fact.covered_units:
                 raise DomainError("ACTUAL_SCOPE_REQUIRED", "实际生效必须有明确对象/批次/序号。")
@@ -317,7 +319,7 @@ class ChangeControlHandler:
         if (
             fact.id != fact_id
             or fact.content_digest != order.content_digest
-            or (set(fact.item_ids) != {i.id for i in order.plan.items})
+            or (set(fact.item_ids) != {i.id for i in active_items(order)})
             or len(set(fact.item_ids)) != len(fact.item_ids)
         ):
             raise DomainError(
@@ -345,7 +347,8 @@ class ChangeControlHandler:
         if not effective_times or fact.observed_from < max(effective_times):
             raise DomainError("VERIFICATION_TOO_EARLY", "独立复核不能早于全部实际生效。")
         outputs = {
-            r.identity for f in order.implementations for r in f.outputs if f.outcome == "succeeded"
+            r.identity for f in order.implementations for r in f.outputs
+            if f.outcome == "succeeded" and f.item_id in fact.item_ids
         }
         outputs |= {
             r.identity
@@ -538,10 +541,25 @@ class ChangeControlHandler:
                 payload.discipline not in authority.roles
             ):
                 raise DomainError("FORBIDDEN_DISCIPLINE", "只能办理获授权的本专业决定。", 403)
-            # P272: SMB teams often have the ECN proposer hold the required discipline;
-            # allow self-approval under the same CORE T2 named confirmation and audit trail.
             if any(a.discipline == payload.discipline for a in order.approvals):
                 raise DomainError("APPROVAL_ALREADY_RECORDED", "本专业已批准，修订须新内容/决定。")
+            self_approved = authority.actor_id == request.requester_id
+            if self_approved:
+                if not (payload.reason and payload.reason.strip()):
+                    raise DomainError(
+                        "SELF_APPROVAL_REASON_REQUIRED", "请填写本专业自批的理由。", 422
+                    )
+                if any(a.actor_id == request.requester_id for a in order.approvals):
+                    raise DomainError(
+                        "SELF_APPROVAL_FORBIDDEN", "另一专业须由其他具名人员批准。", 403
+                    )
+                policy = self._port("policies").assess(uow, authority, request)
+                if policy.sole_approver_discipline != payload.discipline:
+                    raise DomainError(
+                        "SELF_APPROVAL_FORBIDDEN",
+                        "项目中有其他具备本专业资格的成员，请由其批准。",
+                        403,
+                    )
             if not deadline_current(payload.expires_at, authority.now) or (
                 payload.expires_at is not None
                 and order.plan.expires_at is not None
@@ -550,6 +568,9 @@ class ChangeControlHandler:
                 raise DomainError("APPROVAL_EXPIRY_INVALID", "批准有效期必须在固定计划范围内。")
             sources = tuple(dict.fromkeys((*request.sources, order.policy)))
             approval = Approval(
+                review_decision=payload.review_decision,
+                self_approved=self_approved,
+                reason=payload.reason.strip() if self_approved else None,
                 actor_id=authority.actor_id,
                 at=authority.now,
                 text=payload.text,
@@ -571,6 +592,8 @@ class ChangeControlHandler:
             self._state(request, {"approved", "implementing"})
             order = self._order(request)
             item = self._item(order, payload.item_id)
+            if not active_units(order, item):
+                raise DomainError("INVALID_EFFECTIVITY_SCOPE", "此实施项已从生效范围移除。")
             fact = self._port("facts").implementation(uow, authority, payload.fact_id, order, item)
             fact = self._fact(uow, authority, fact, payload.fact_id, item, order, request)
             if fact.reconciles_id is not None:

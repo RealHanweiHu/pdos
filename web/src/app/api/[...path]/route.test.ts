@@ -404,7 +404,7 @@ test("inputs和captures不接受任何query，列表与写入口的HTTP方法不
 });
 
 const operations = [
-  "quality.issue.create", "quality.issue.merge", "quality.issue.triage", "quality.issue.containment.record",
+  "quality.issue.create", "quality.issue.merge", "quality.issue.recheck", "quality.issue.triage", "quality.issue.containment.record",
   "quality.capa.draft", "change.request.create", "change.impact.compute",
 ];
 for (const operation of operations) {
@@ -1238,4 +1238,15 @@ test("概念阶段问题和成本只按当前品类、型号与项目读写", as
     assert.notEqual((await isolated.send(scope, options)).response.status, 200);
     assert.equal(isolated.calls.length, 0);
   }
+});
+
+test("专业授权清单按品类读取，写入只走命令入口", async () => {
+  const h = harness();
+  const path = "v1/professional-grants";
+  assert.equal((await h.send(path)).response.status, 200);
+  assert.equal(h.calls[0].url, `http://synthetic-api.invalid/v1/categories/${category}/professional-grants`);
+  assert.equal((await h.send(path, { method: "POST", body: "{}" })).response.status, 405);
+  assert.equal((await h.send(path, { query: `category_id=${product}` })).response.status, 422);
+  assert.equal((await h.send(path, { unscoped: true })).response.status, 404);
+  assert.equal(h.calls.length, 1);
 });

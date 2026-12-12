@@ -17,7 +17,13 @@ from sqlalchemy import event, exists, inspect, select
 
 from pdos_next.core.contracts import Command, SourceRead
 from pdos_next.core.models import Audit, Confirmation, Outbox, Product, Receipt, RequestKey, now
-from pdos_next.core.service import Context, digest, material_digest, require_access
+from pdos_next.core.service import (
+    Context,
+    digest,
+    material_digest,
+    payload_matches_command,
+    require_access,
+)
 from pdos_next.domain.builds.configurations import service as configurations
 from pdos_next.domain.builds.configurations.models import EngineeringConfiguration, ProcessRevision
 from pdos_next.domain.builds.professional_authority import service as professional
@@ -97,7 +103,8 @@ def _command(ctx, command, payload):
     require(
         command.operation in PAYLOADS
         and type(payload) is PAYLOADS[command.operation]
-        and type(payload).model_validate(command.payload) == payload,
+        # W22 D948: P241's one-step human save mints the token into ``payload`` only.
+        and payload_matches_command(command, payload),
         "COMMAND_PAYLOAD_MISMATCH",
         "操作与实际完整载荷不能替换。",
         422,
@@ -373,7 +380,10 @@ def _retained_group(s, ctx, pid, row):
 
 
 def _request_digest(command, payload):
-    # Exact current common.execute request identity, not digest(Command).
+    # Exact current common.execute request identity, not digest(Command): ``execute`` hashes
+    # the command as received, so the payload is read from it, not from ``payload``, which may
+    # carry a confirmation token minted in the same transaction (P241, W22 D948).
+    received = type(payload).model_validate(command.payload)
     return digest(
         {
             "operation": command.operation,
@@ -381,7 +391,7 @@ def _request_digest(command, payload):
             "product_id": command.product_id,
             "expected_revision": command.expected_revision,
             "source_read_set": [v.model_dump(mode="json") for v in command.source_read_set],
-            "payload": payload.model_dump(mode="json"),
+            "payload": received.model_dump(mode="json"),
         }
     )
 
@@ -525,6 +535,12 @@ def _get_preparation(s, ctx, pid, ref):
         "qualification": "unknown",
         "negative_enumeration_complete": False,
     }
+    if row.kind == "manufacturing_baseline":
+        from pdos_next.domain.manufacturing.release.lifecycle import disposition, view
+
+        ended = disposition(s, ctx, pid, row.kind, row.id)
+        if ended:
+            result.update(source_status=ended.status, is_current=False, disposition=view(ended))
     return row, result
 
 
@@ -663,7 +679,18 @@ def _load_fixed(s, ctx, command, product, payload, *, require_reads=True):
             "续版不能改变原owner、受众、用途或制造工序系列。",
             403,
         )
-        require(previous_view["source_status"] == "current", "RECHECK_REQUIRED", "旧版依据需重核。")
+        # A baseline successor supplies and validates its own documents. Its
+        # predecessor identifies the series even when a document has advanced.
+        require(
+            previous_view["source_status"] == "current"
+            or (
+                isinstance(payload, BaselinePayload)
+                and previous_view["is_current"]
+                and previous_view["source_status"] == "needs_recheck"
+            ),
+            "RECHECK_REQUIRED",
+            "旧版依据需重核。",
+        )
     documents = {}
     groups = [
         process.required_source_read_set,

@@ -577,6 +577,27 @@
       "auxiliary": true
     },
     {
+      "type": "stage.outcome_bound",
+      "operation": "work.outcome.bind",
+      "stage": "S1",
+      "schema_version": 1,
+      "auxiliary": true
+    },
+    {
+      "type": "stage.risk_cosigned",
+      "operation": "work.stage.risk.cosign",
+      "stage": "S1",
+      "schema_version": 1,
+      "auxiliary": true
+    },
+    {
+      "type": "stage.condition_resolved",
+      "operation": "work.stage.condition.resolve",
+      "stage": "S1",
+      "schema_version": 1,
+      "auxiliary": true
+    },
+    {
       "type": "stage.milestone_bound",
       "operation": "work.stage.milestone.bind",
       "stage": "S1",
@@ -678,6 +699,62 @@
       "type": "task.change_decided",
       "operation": "work.task.change.decide",
       "stage": "S5",
+      "schema_version": 1,
+      "auxiliary": true
+    },
+    {
+      "type": "professional.grant_recorded",
+      "operation": "professional.grant.record",
+      "stage": "S5",
+      "schema_version": 1,
+      "auxiliary": true
+    },
+    {
+      "type": "professional.grant_revoked",
+      "operation": "professional.grant.revoke",
+      "stage": "S5",
+      "schema_version": 1,
+      "auxiliary": true
+    },
+    {
+      "type": "project.sustaining_opened",
+      "operation": "project.sustaining.open",
+      "stage": "S5",
+      "schema_version": 1,
+      "auxiliary": true
+    },
+    {
+      "type": "project.owner_transferred",
+      "operation": "project.owner.transfer",
+      "stage": "S5",
+      "schema_version": 1,
+      "auxiliary": true
+    },
+    {
+      "type": "project.closed",
+      "operation": "project.close",
+      "stage": "S5",
+      "schema_version": 1,
+      "auxiliary": true
+    },
+    {
+      "type": "build.ended",
+      "operation": "build.end",
+      "stage": "S2",
+      "schema_version": 1,
+      "auxiliary": true
+    },
+    {
+      "type": "build.deviation_accepted",
+      "operation": "build.deviation.accept",
+      "stage": "S2",
+      "schema_version": 1,
+      "auxiliary": true
+    },
+    {
+      "type": "test.run_voided",
+      "operation": "test.run.void",
+      "stage": "S2",
       "schema_version": 1,
       "auxiliary": true
     }

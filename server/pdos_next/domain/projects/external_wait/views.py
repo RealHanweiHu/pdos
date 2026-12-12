@@ -120,6 +120,9 @@ def workspace(s, ctx, pid, project_id):
     from pdos_next.core.run_revert import reverted_receipt_ids
 
     reverted = reverted_receipt_ids(s, ctx.tenant_id, operations=("work.external_wait.record",))
+    from pdos_next.domain.projects.lifecycle import closed_item_dispositions
+
+    dispositions = closed_item_dispositions(s, ctx, project, "wait")
     waits = []
     for pointer in pointers:
         row = versions_by_id.get(pointer.version_id)
@@ -143,6 +146,9 @@ def workspace(s, ctx, pid, project_id):
                 }:
                     raise
                 unavailable = True
+        decision = dispositions.get(str(row.wait_id))
+        if decision and decision["action"] == "cancel":
+            snapshot = snapshot.model_copy(update={"state": "closed"})
         history = history_by_wait.get(row.wait_id, ())
         clock = rules.clock(
             snapshot,
@@ -154,6 +160,7 @@ def workspace(s, ctx, pid, project_id):
         waits.append(
             {
                 **snapshot.model_dump(mode="json"),
+                **({"project_close": decision} if decision else {}),
                 "id": str(row.wait_id),
                 "version_id": str(row.id),
                 "history": [

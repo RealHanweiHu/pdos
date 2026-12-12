@@ -39,7 +39,8 @@ def case(monkeypatch):
     ctx = common.Context(tenant, actor, actor, category_id=category)
     product = SimpleNamespace(id=pid, revision=1)
     project = SimpleNamespace(
-        id=project_id, revision=1, name="Synthetic project", owner_id=actor, visibility="category"
+        id=project_id, revision=1, name="Synthetic project", owner_id=actor, visibility="category",
+        status="active",
     )
     source = {
         "id": str(source_id),
@@ -88,7 +89,7 @@ def case(monkeypatch):
 
     monkeypatch.setattr(service.owner, "project", actual_project)
     monkeypatch.setattr(service.owner, "task", actual_task)
-    monkeypatch.setattr(service.owner, "sources_current", lambda *args: True)
+    monkeypatch.setattr(service.owner, "sources_current", lambda *args, **kwargs: True)
     monkeypatch.setattr(service.owner, "handover_lane", lambda *a, **kw: None)
     monkeypatch.setattr(service.owner, "after_fact", lambda *a, **kw: None)
     monkeypatch.setattr(service, "human", lambda *args: None)
@@ -225,7 +226,7 @@ def test_finalize_propagates_late_source_failure_before_clearing_original_phase(
         _work_phase=value, receipt_id=receipt.id, body=body, body_sha256=common.digest(body)
     )
 
-    def stale(*args):
+    def stale(*args, **kwargs):
         raise DomainError("SOURCE_UNAVAILABLE", "Explicit late source withdrawal")
 
     monkeypatch.setattr(service.owner, "sources_current", stale)

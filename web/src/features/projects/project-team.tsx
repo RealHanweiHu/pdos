@@ -3,6 +3,7 @@
 import { avatarStyle } from "@/components/ui/list-rows";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowClockwise, MagnifyingGlass, PencilSimple, UserPlus } from "@phosphor-icons/react";
+import { ProjectCloseReview } from "./project-close-review";
 import { Button } from "@/components/ui/button";
 import { DetailSheet } from "@/components/ui/detail-sheet";
 import type { browserApi } from "@/lib/browser-api";
@@ -94,6 +95,7 @@ function Team({ api, categoryId, productId, projectId, principalId }: Props) {
       <Button size="icon-xs" variant="ghost" aria-label="刷新团队" disabled={disabled} onClick={() => { setNotice(""); void load(); }}><ArrowClockwise/></Button>
       {view.can_manage && <Button size="xs" variant="outline" disabled={disabled} aria-expanded={picking} onClick={() => { setPicking(!picking); setChecked([]); setSearch(""); }}><UserPlus/>添加成员</Button>}
     </div>}/>
+    <ProjectCloseReview api={scoped} categoryId={categoryId} productId={productId} team={view} canManage={view.project.owner_id === principalId} onSaved={load}/>
     {visibility && <p className={t.footnote}>{visibility}</p>}
     {error && <p className={`${s.notice} ${t.warn}`} role="alert">{error}</p>}
     {notice && <p className={s.notice} role="status">{notice}</p>}

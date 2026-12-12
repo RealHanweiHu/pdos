@@ -34,12 +34,10 @@ PURPOSE = "Synthetic authority verification only"
 SOURCE_TEXT = "Synthetic named duty and personnel qualification; no production authority"
 
 
-@pytest.fixture
-def authority_work(setup):
+def authority_scope(setup):
     scope = create_g0_project(
         setup, visibility="category", name="Synthetic authority scope", purpose=PURPOSE
     )
-    project = {"subject_id": str(scope.project_id)}
     source = post(
         setup,
         cmd(
@@ -56,21 +54,26 @@ def authority_work(setup):
     assert source.status_code == 200, source.text
     source_id = source.json()["subject_id"]
     reference = {"artifact_id": source_id, "expected_revision": 1, "line": 1, "quote": SOURCE_TEXT}
+    return {
+        "project": str(scope.project_id),
+        "source": source_id,
+        "reference": reference,
+        "at": now(),
+    }
+
+
+@pytest.fixture
+def authority_work(setup):
+    scope = authority_scope(setup)
     issuer = authority.configure_local_synthetic(
         setup.engine,
         tenant_id=setup.tenant,
         product_id=setup.product,
-        project_id=UUID(project["subject_id"]),
+        project_id=UUID(scope["project"]),
         key=f"synthetic:{setup.tenant}",
         enabled=True,
     )
-    yield {
-        "project": project["subject_id"],
-        "source": source_id,
-        "reference": reference,
-        "issuer": issuer,
-        "at": now(),
-    }
+    yield {**scope, "issuer": issuer}
     authority.disable_issuer(setup.engine, issuer.key)
     setup.engine._pdos_professional_synthetic = False
 
@@ -232,6 +235,19 @@ def test_trusted_issuer_scope_cannot_be_rebound_by_payload(setup, authority_work
 def test_model_policy_assertions_are_not_importable_facts(setup, authority_work, changes):
     with pytest.raises(ValidationError):
         imported(setup, authority_work, fact_payload(setup, authority_work, **changes))
+    assert count(setup, ProfessionalFact) == 0
+
+
+@pytest.mark.parametrize("purposes", [["*"], [PURPOSE, "*"]])
+def test_import_rejects_wildcard_purposes(setup, purposes):
+    data = fact_payload(setup, authority_scope(setup), purposes=purposes)
+    with tenant_session(
+        setup.engine, setup.tenant, actor_id=setup.human, category_id=setup.category
+    ) as s:
+        with pytest.raises(ValidationError, match="purposes"):
+            import_professional_fact(
+                s, setup.ctx, None, data, request_key=str(uuid4()), command_id=uuid4()
+            )
     assert count(setup, ProfessionalFact) == 0
 
 

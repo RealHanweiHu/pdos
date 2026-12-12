@@ -100,6 +100,9 @@ class ActualPublicationMaterialOwner:
             product, ("id", "tenant_id", "category_id", "revision", "visibility")
         )
         baseline_row, raw = service.get_preparation(s, ctx, pid, payload.baseline)
+        from pdos_next.domain.manufacturing.release.lifecycle import require_active
+
+        require_active(s, ctx, pid, "manufacturing_baseline", baseline_row.id)
         baseline = PreparationView.model_validate(raw)
         require(
             baseline.kind == "manufacturing_baseline"

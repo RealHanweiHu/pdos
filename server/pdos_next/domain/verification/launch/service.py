@@ -30,6 +30,7 @@ from pdos_next.domain.builds.configurations.service import _merge_reads
 from pdos_next.domain.builds.professional_authority.service import authority_time_current
 from pdos_next.domain.builds.test_resources.schemas import TestPairBinding, TestPlanBinding
 from pdos_next.domain.manufacturing.supply_execution.service import _human, _read_evidence, _sources
+from pdos_next.domain.verification.coverage import require_idle_pairs
 from pdos_next.domain.verification.handlers import semantic_digest
 from pdos_next.domain.verification.handoff import service as physical
 from pdos_next.domain.verification.ports import Invocation
@@ -255,9 +256,21 @@ def _snapshot(row):
             row.build_revision,
             row.status,
         )
-        or run.status not in {"planned", "running", "results_pending", "reviewed", "disposed"}
+        or run.status
+        not in {"planned", "running", "results_pending", "reviewed", "disposed", "voided"}
     ):
         raise DomainError("INTEGRITY_MISMATCH", "Run固定计划、快照或未提交结果边界无法核对。")
+    if run.status == "voided":
+        if (
+            row.operation != "test.run.void"
+            or run.result != "invalid"
+            or run.final_result
+            or run.disposition
+            or run.professional_conclusion
+            or not row.reason.strip()
+        ):
+            raise DomainError("INTEGRITY_MISMATCH", "测试作废凭据与快照不一致。")
+        return run, plan
     expected = _execution(plan)
     if (run.status == "planned" and (run.actual_start or run.execution)) or (
         run.status != "planned" and (run.actual_start is None or run.execution != expected)
@@ -973,11 +986,30 @@ def _new_write(s, ctx, command, product, payload, bound):
             )
         )
         if (
-            current.status not in {"accepted", "scheduled", "executing"}
+            current.status not in {"accepted", "scheduled", "executing", "reported"}
             or identity is not None
             or current_run is not None
         ):
             raise DomainError("INVALID_STATE", "已接收范围可计划新的Run；不能覆盖已有Run身份。")
+        # The locked request serializes competing plans for a sample/item pair.
+        requested = pairs(payload.coverage)
+        if payload.replaces_voided_run_id:
+            _, replaced = _current(s, ctx, product.id, payload.replaces_voided_run_id, lock=write)
+            if (
+                replaced is None
+                or replaced.request_id != payload.request_id
+                or replaced.status != "voided"
+                or pairs(_snapshot(replaced)[0].coverage) != requested
+            ):
+                raise DomainError("INVALID_RESCHEDULE", "重排须绑定同请求同范围已作废的运行。")
+        require_idle_pairs(
+            (
+                _snapshot(other)[0]
+                for _, other in _currents_for_request(s, ctx, product.id, payload.request_id)
+                if other.status in {"planned", "running"}
+            ),
+            payload.coverage,
+        )
         if bound.plan.window.start < now():
             raise DomainError(
                 "INVALID_EVENT_TIME", "新Run必须完整计划未来窗口，不补造过去计划。", 422
@@ -992,7 +1024,7 @@ def _new_write(s, ctx, command, product, payload, bound):
         if current_run.status != "planned":
             raise DomainError("INVALID_STATE", "仅尚未开测的固定Run可开始。")
         # P269: Start runs against the fixed planned window; no separate promise first.
-        if current.status not in {"accepted", "scheduled", "executing"}:
+        if current.status not in {"accepted", "scheduled", "executing", "reported"}:
             raise DomainError("INVALID_STATE", "实际开测须在已接收范围内。")
         if not bound.plan.window.start <= now() < bound.plan.window.finish:
             raise DomainError("INVALID_EVENT_TIME", "当前时间须在固定执行窗口内。", 422)
@@ -1157,7 +1189,7 @@ def _record(s, ctx, command, product, payload, bound, pointers, mutation):
     p = bound.physical
     if (
         mutation.request is None
-        or mutation.request.status not in {"accepted", "scheduled", "executing"}
+        or mutation.request.status not in {"accepted", "scheduled", "executing", "reported"}
         or any(
             getattr(mutation.request.timeline, key) != getattr(p.base.timeline, key)
             for key in ("preliminary_result", "final_result", "disposed")
@@ -1221,6 +1253,8 @@ def _record(s, ctx, command, product, payload, bound, pointers, mutation):
             resource_facts_revision=bound.resources.facts_revision,
             reservation=bound.reservation.model_dump(mode="json") if bound.reservation else None,
         )
+        if isinstance(payload, PlanPayload) and payload.replaces_voided_run_id is not None:
+            raw["replaces_voided_run_id"] = str(payload.replaces_voided_run_id)
         if getattr(bound, "direct_contract", False):
             raw.update(
                 execution_proof_contract=_DIRECT_START_CONTRACT,
@@ -1371,6 +1405,11 @@ def _run_view(row, run, *, current=False, prospective=False, resource_report=Non
         "id": None if prospective else str(row.id),
         "run_id": str(run.id),
         "revision": run.revision,
+        **(
+            {"void_reason": row.reason, "void_actor_id": str(row.writer_id)}
+            if run.status == "voided" and not prospective
+            else {}
+        ),
         "request_id": str(run.request_id),
         "request_revision": run.request_revision,
         "build": run.build.model_dump(mode="json"),
@@ -1577,7 +1616,7 @@ def preview_view(s, ctx, command, product, payload):
             reason=payload.reason,
             created_at=None,
             sha256=None,
-            zero_occupancy=mutation.request.status != "executing",
+            zero_occupancy=mutation.request.timeline.actual_start is None,
         )
     after_run = before_run
     if mutation.run:
@@ -1771,6 +1810,7 @@ def list_launch(s, ctx, product_id, *, build_id=None):
                     "accepted",
                     "scheduled",
                     "executing",
+                    "reported",
                 }:
                     view["authority"]["run_plan"] = front._assess(
                         s, ctx, product_id, row.project_id, OPERATIONS["run_plan"], request.purpose
@@ -1884,6 +1924,7 @@ def list_launch(s, ctx, product_id, *, build_id=None):
                         "accepted",
                         "scheduled",
                         "executing",
+                        "reported",
                     }
                     if not eligible or source_status != "current":
                         continue
@@ -1916,6 +1957,21 @@ def list_launch(s, ctx, product_id, *, build_id=None):
         except DomainError as error:
             if error.status != 403:
                 result["unavailable_count"] += 1
+    replacements = {
+        str(row.id): row.input_snapshot["replaces_voided_run_id"]
+        for row in run_rows
+        if row.input_snapshot.get("replaces_voided_run_id")
+    }
+    if replacements:
+        visible_voids = {
+            view["run_id"]
+            for view in result["runs"]
+            if view["is_current"] and view["status"] == "voided"
+        }
+        for view in result["runs"]:
+            predecessor = replacements.get(view["id"])
+            if predecessor in visible_voids:
+                view["replaces_voided_run_id"] = predecessor
     result["reference_samples"] = list(samples.values())
     for fact in resource_views:
         executor = UUID(fact["binding"]["executor_id"])
@@ -1946,7 +2002,7 @@ class _DirectStartPhase:
     review: dict
 
 
-def _direct_authority_stamp(s, assessment):
+def _direct_authority_stamp(s, ctx, assessment):
     """Only current executor issuer entries; old signers and other scopes are absent."""
     engine = s.get_bind()
     registry = getattr(engine, "_pdos_professional_issuers", {})
@@ -1955,7 +2011,15 @@ def _direct_authority_stamp(s, assessment):
 
     values = []
     scope = assessment["scope"]
-    for ref in assessment["fact_refs"]:
+    for ref in professional.grant_facts.snapshot_currents(
+        s,
+        ctx,
+        UUID(scope["product_id"]),
+        UUID(scope["project_id"]),
+        ctx.requester_id,
+        assessment["fact_refs"],
+        write=not s.info.get("read_snapshot"),
+    ):
         issuer = registry.get(ref["issuer_key"])
         try:
             professional._issuer(
@@ -1997,7 +2061,7 @@ def _direct_close(s, ctx, bound):
     ):
         raise DomainError("FORBIDDEN_SCOPE", "当前执行者授权已失效。", 403)
     if (
-        bound.direct_authority_stamp != _direct_authority_stamp(s, bound.physical.authority)
+        bound.direct_authority_stamp != _direct_authority_stamp(s, ctx, bound.physical.authority)
         or not authority_time_current(bound.physical.authority, clock)
         or not bound.plan.window.start <= clock < bound.plan.window.finish
     ):
@@ -2272,7 +2336,7 @@ def _load_start_direct(
         or binding.executor_id != ctx.requester_id
     ):
         raise DomainError("QUALIFICATION_REQUIRED", "当前执行者未满足本次具名开测资格。", 403)
-    authority_stamp = _direct_authority_stamp(s, authority)
+    authority_stamp = _direct_authority_stamp(s, ctx, authority)
     # No external Source/Original IO follows the direct Current/capacity reads.
     build = front._build(s, ctx, product.id, request.build.id)
     samples, methods, current = _direct_start_summaries(

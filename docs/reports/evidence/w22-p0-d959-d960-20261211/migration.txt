@@ -1,0 +1,16 @@
+before
+('pdos_test', 's0_1007')
+guard_project_governance_append a36502ba867a413074f26c659eb102f0
+notification_emit 4b4c9ceba26425f8598877d06e239e1f
+upgrade
+('pdos_test', 's0_1010')
+guard_project_governance_append 17a12381200e135e84216053de64f72c
+notification_emit 223a13bff7d46961fecdd2790ea780ae
+downgrade
+('pdos_test', 's0_1007')
+guard_project_governance_append a36502ba867a413074f26c659eb102f0
+notification_emit 4b4c9ceba26425f8598877d06e239e1f
+upgrade
+('pdos_test', 's0_1010')
+guard_project_governance_append 17a12381200e135e84216053de64f72c
+notification_emit 223a13bff7d46961fecdd2790ea780ae

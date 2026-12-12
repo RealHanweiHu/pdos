@@ -178,7 +178,12 @@ def test_g0_freezes_all_background_and_item_references_before_material_updates(w
     assert read(work, proposal_id, work.peer).json()["submission"] == frozen
     approved, _ = save(work, decide_request(work, proposal_id), actor=work.peer)
     assert approved["result"]["status"] == "approved"
-    assert read(work, proposal_id, work.peer).json()["submission"] == frozen
+    # The frozen content never moves; only the reader's own right to decide ends (D963).
+    assert frozen["can_decide"] is True
+    assert read(work, proposal_id, work.peer).json()["submission"] == {
+        **frozen,
+        "can_decide": False,
+    }
 
 
 @pytest.mark.parametrize("invalid", ["other_category", "missing_version", "wrong_unit"])

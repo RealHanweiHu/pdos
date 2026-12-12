@@ -41,6 +41,8 @@ INSPECT_KINDS: dict[str, str] = {
     # Project-bound reads (scope_requires = ("category_id", "product_id", "project_id"))
     "project_status": "project.status.read",
     "project_tooling_progress": "project.tooling_progress.read",
+    "project_changes": "project.changes.read",
+    "project_cost": "project.cost.read",
     "project_team": "project.team.read",
     "work_plan": "work.plan.read",
     "work_specification": "work.specification.read",
@@ -121,6 +123,8 @@ INSPECT_PARAM_HINTS: dict[str, str] = {
     "project_status": "{}（只问阶段、健康度、延期、概念成本差额、未关问题或逾期任务时，仅调此项）",
     "project_team": "{}",
     "project_tooling_progress": "{}（开模进度：发包、T0、T1、修模次数、到样日与模具厂在途）",
+    "project_changes": "{status?}",
+    "project_cost": "{}",
     "work_plan": "{plan_id?,task_key?}",
     "work_specification": "{}",
     "work_task": "{task_id?,state?}",

@@ -21,8 +21,79 @@ from .models import CURRENT, OPERATION, SUBJECT, WAIT, ExternalWaitCurrent, Exte
 TABLES = (ExternalWaitVersion.__table__, ExternalWaitCurrent.__table__)
 CURRENT_GUARD = work_storage.current_guard(
     CURRENT, WAIT, "previous_id", "previous_revision", ("version_id", "revision", "state")
+).replace(
+    " END IF;\n RAISE EXCEPTION 'external_wait_currents requires one exact Current CAS' USING ERRCODE='23514';",
+    " ELSIF TG_OP='DELETE' AND public.scope_actor()=public.scope_requester()\n"
+    "  AND public.category_access(OLD.tenant_id,OLD.category_id,true)\n"
+    "  AND EXISTS(SELECT 1 FROM public.principals h WHERE h.tenant_id=OLD.tenant_id\n"
+    "   AND h.id=public.scope_requester() AND h.kind='human' AND h.active) THEN RETURN OLD;\n"
+    " END IF;\n"
+    " RAISE EXCEPTION 'external_wait_currents requires one exact Current CAS' USING ERRCODE='23514';",
 )
 CURRENT_ATOM = work_storage.current_atom(CURRENT, WAIT)
+WITHDRAW_ATOM = r"""
+DECLARE
+ r public.action_receipts;
+ ar public.agent_runs;
+ c public.confirmations;
+ v_count integer;
+ own_count integer;
+ max_rev integer;
+ latest_id uuid;
+BEGIN
+ IF EXISTS(SELECT 1 FROM public.external_wait_currents cur
+   WHERE cur.tenant_id=OLD.tenant_id AND cur.product_id=OLD.product_id AND cur.wait_id=OLD.wait_id) THEN
+  RAISE EXCEPTION 'External wait withdrawal must remove its Current pointer' USING ERRCODE='23514';
+ END IF;
+ SELECT * INTO r FROM public.action_receipts
+  WHERE tenant_id=OLD.tenant_id AND category_id=OLD.category_id AND product_id=OLD.product_id
+   AND operation='ai.run.revert' AND subject_type='agent_run'
+   AND actor_id=public.scope_requester() AND requester_id=public.scope_requester()
+   AND run_id IS NULL AND agent_run_id IS NULL
+   AND xmin::text::bigint=txid_current()%4294967296
+  ORDER BY created_at DESC LIMIT 1;
+ IF r.id IS NULL OR r.confirmation_id IS NULL THEN
+  RAISE EXCEPTION 'External wait Current delete requires a same-transaction ai.run.revert receipt' USING ERRCODE='23514';
+ END IF;
+ SELECT * INTO c FROM public.confirmations
+  WHERE tenant_id=OLD.tenant_id AND id=r.confirmation_id;
+ IF c.id IS NULL OR c.consumed IS DISTINCT FROM true
+  OR c.operation<>'ai.run.revert' OR c.subject_type<>'agent_run'
+  OR c.subject_id<>r.subject_id OR c.actor_id<>r.requester_id THEN
+  RAISE EXCEPTION 'External wait withdrawal requires its consumed ai.run.revert confirmation' USING ERRCODE='23514';
+ END IF;
+ SELECT * INTO ar FROM public.agent_runs
+  WHERE tenant_id=OLD.tenant_id AND id=r.subject_id;
+ IF ar.id IS NULL OR ar.category_id IS DISTINCT FROM OLD.category_id
+  OR ar.product_id IS DISTINCT FROM OLD.product_id
+  OR ar.requester_id IS DISTINCT FROM r.requester_id
+  OR ar.revert_receipt_id IS DISTINCT FROM r.id
+  OR ar.reverted_at IS NULL THEN
+  RAISE EXCEPTION 'External wait withdrawal must bind its reverted run' USING ERRCODE='23514';
+ END IF;
+ SELECT count(*), max(v.revision) INTO v_count, max_rev
+  FROM public.external_wait_versions v
+  WHERE v.tenant_id=OLD.tenant_id AND v.product_id=OLD.product_id AND v.wait_id=OLD.wait_id;
+ SELECT v.id INTO latest_id FROM public.external_wait_versions v
+  WHERE v.tenant_id=OLD.tenant_id AND v.product_id=OLD.product_id
+   AND v.wait_id=OLD.wait_id AND v.revision=max_rev;
+ SELECT count(*) INTO own_count
+  FROM public.external_wait_versions v
+  JOIN public.action_receipts vr ON vr.tenant_id=v.tenant_id AND vr.id=v.receipt_id
+  WHERE v.tenant_id=OLD.tenant_id AND v.product_id=OLD.product_id AND v.wait_id=OLD.wait_id
+   AND vr.operation='work.external_wait.record' AND vr.subject_type='external_wait'
+   AND vr.subject_id=v.id AND vr.agent_run_id=ar.id
+   AND vr.actor_id=ar.writer_id AND vr.requester_id=ar.requester_id
+   AND v.actor_id=ar.writer_id AND v.requester_id=ar.requester_id;
+ IF v_count<1 OR own_count<>v_count OR max_rev<>OLD.revision OR latest_id IS DISTINCT FROM OLD.version_id
+  OR NOT EXISTS(SELECT 1 FROM public.external_wait_versions v
+   WHERE v.tenant_id=OLD.tenant_id AND v.product_id=OLD.product_id
+    AND v.wait_id=OLD.wait_id AND v.revision=1 AND v.action='create') THEN
+  RAISE EXCEPTION 'External wait withdrawal only permits runs that created the wait with no later receipts' USING ERRCODE='23514';
+ END IF;
+ RETURN NULL;
+END
+"""
 MEMBERS_SIGNATURE = "assert_work_management_members(uuid,uuid,text)"
 WRITE_SIGNATURE = "assert_work_management_write(uuid,uuid,text)"
 COMMON_SIGNATURES = (
@@ -154,7 +225,8 @@ def policy_sql():
             statements.extend(
                 (
                     f'CREATE POLICY external_wait_advance ON public."{name}" FOR UPDATE TO pdos_next_app USING({write} AND {read}) WITH CHECK({write} AND {read})',
-                    f'GRANT UPDATE(version_id,revision,state) ON public."{name}" TO pdos_next_app',
+                    f'CREATE POLICY external_wait_withdraw ON public."{name}" FOR DELETE TO pdos_next_app USING({write} AND {read})',
+                    f'GRANT UPDATE(version_id,revision,state),DELETE ON public."{name}" TO pdos_next_app',
                 )
             )
     return tuple(statements)
@@ -380,6 +452,7 @@ def functions():
         ),
         ("protect_external_wait_current", "", CURRENT_GUARD, "trigger"),
         ("require_external_wait_current", "", CURRENT_ATOM, "trigger"),
+        ("require_external_wait_withdraw", "", WITHDRAW_ATOM, "trigger"),
     )
 
 
@@ -404,6 +477,8 @@ def trigger_sql():
         "FOR EACH ROW EXECUTE FUNCTION public.protect_external_wait_current()",
         f"CREATE CONSTRAINT TRIGGER external_wait_current_atom AFTER INSERT OR UPDATE ON public.{CURRENT} "
         "DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.require_external_wait_current()",
+        f"CREATE CONSTRAINT TRIGGER external_wait_current_withdraw_atom AFTER DELETE ON public.{CURRENT} "
+        "DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.require_external_wait_withdraw()",
     )
 
 

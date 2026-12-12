@@ -6,9 +6,9 @@ from uuid import NAMESPACE_URL, UUID, uuid5
 
 from pydantic import Field
 
-from pdos_next.agent.session.models import AgentRun
 from pdos_next.agent.domain_bindings.requested_skills import RequestedSkill, validate
 from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
+from pdos_next.agent.session.models import AgentRun
 from pdos_next.core.contracts import SourceRead
 from pdos_next.core.schema_base import StrictModel
 from pdos_next.errors import DomainError
@@ -107,7 +107,9 @@ def context_value(action):
         "draft_rules": [
             "使用本次固定request_id和Build版本，仅新建准备，expected_request_revision为0。",
             "按本次讨论起草复验目标，保留所选历史来源。",
-            "执行资料先用assistant.materials.read实际读取，再给出固定原文行引用。",
+            # W22 D949: name the disclosed facade; since P219/D792 the model never sees
+            # assistant.materials.read itself.
+            "执行资料先用workspace.inspect（kind=assistant_materials）实际读取，再给出固定原文行引用。",
             "方法和验收依据无明确来源时保留待确认；真正缺少的数量等内容向本人询问。",
             "仅准备verification.preparation.record候选，由本人预览确认。",
         ],

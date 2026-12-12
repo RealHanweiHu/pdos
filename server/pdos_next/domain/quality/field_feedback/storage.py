@@ -6,9 +6,10 @@ source does not prevent recording a newly evidenced containment fact.
 
 # ruff: noqa: E501 -- complete PostgreSQL predicates remain readable.
 
-from pdos_next.core import models as registered_models  # noqa: F401 -- parent metadata
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.schema import CreateIndex, CreateTable
+
+from pdos_next.core import models as registered_models  # noqa: F401 -- parent metadata
 
 from .models import (
     CURRENT,
@@ -289,7 +290,7 @@ BEGIN
    AND engineering.revision::text=location->'engineering_configuration'->>'revision'
    AND coalesce((v.reads) @> (engineering.required_source_read_set),false)
    AND (v.visibility='private' OR engineering.visibility='category')
-   AND (v.project_id IS NULL OR EXISTS(SELECT 1 FROM public.project_product_links link WHERE link.tenant_id=t AND link.category_id=v.category_id
+   AND (v.project_id IS NULL OR EXISTS(SELECT FROM public.projects h WHERE h.tenant_id=t AND h.category_id=v.category_id AND h.product_id=v.product_id AND h.id=v.project_id AND h.trigger_type='sustaining') OR EXISTS(SELECT 1 FROM public.project_product_links link WHERE link.tenant_id=t AND link.category_id=v.category_id
     AND link.product_id=v.product_id AND link.project_id=v.project_id AND link.definition_id=engineering.definition_id AND link.definition_revision=engineering.definition_revision))) THEN
    RAISE EXCEPTION 'Field location requires an actual engineering configuration in the selected project' USING ERRCODE='23514'; END IF;
   IF coalesce(location->'manufacturing_configuration','null'::jsonb)<>'null'::jsonb AND NOT EXISTS(SELECT 1 FROM public.process_revisions manufacturing
@@ -339,10 +340,13 @@ BEGIN
   OR NOT coalesce((v.source_basis->'artifacts') @> (parent.source_basis->'artifacts'),false) THEN
   RAISE EXCEPTION 'Field response binds exact current parent and new actual facts without advancing its report' USING ERRCODE='23514'; END IF;
  IF v.operation='field.feedback.followup.link' THEN
-  IF v.project_id IS NULL OR jsonb_array_length(payload->'result_receipts')=0
+  IF v.product_id IS NULL OR jsonb_array_length(payload->'result_receipts')=0
    OR jsonb_array_length(v.source_basis->'result_receipts')<>jsonb_array_length(payload->'result_receipts')
    OR EXISTS(SELECT 1 FROM jsonb_array_elements(v.source_basis->'result_receipts') AS fixed_result(value) WHERE fixed_result.value->>'product_id' IS DISTINCT FROM v.product_id::text
-    OR fixed_result.value->>'project_id' IS DISTINCT FROM v.project_id::text OR NOT EXISTS(SELECT 1 FROM jsonb_array_elements(payload->'result_receipts') requested WHERE requested->'receipt_id'=fixed_result.value->'receipt_id')) THEN
+    OR (fixed_result.value->>'project_id' IS DISTINCT FROM v.project_id::text AND NOT EXISTS(
+ SELECT FROM public.projects h WHERE h.tenant_id=t AND h.category_id=v.category_id AND h.product_id=v.product_id
+ AND h.id::text=fixed_result.value->>'project_id' AND h.trigger_type='sustaining'
+ AND (v.project_id IS NULL OR EXISTS(SELECT FROM public.projects origin WHERE origin.id=v.project_id AND origin.status='closed')))) OR NOT EXISTS(SELECT 1 FROM jsonb_array_elements(payload->'result_receipts') requested WHERE requested->'receipt_id'=fixed_result.value->'receipt_id')) THEN
    RAISE EXCEPTION 'Field follow-up references only finite fixed native results in its actual project' USING ERRCODE='23514'; END IF;
   FOR selected_result IN SELECT value FROM jsonb_array_elements(v.source_basis->'result_receipts') LOOP
    SELECT * INTO STRICT native_receipt FROM public.action_receipts r WHERE r.tenant_id=t AND r.category_id=v.category_id
@@ -352,7 +356,7 @@ BEGIN
     AND r.visibility=selected_result->>'receipt_visibility';
    IF (v.visibility='category' AND (native_receipt.visibility<>'category' OR selected_result->>'visibility'<>'category'
      OR NOT EXISTS(SELECT 1 FROM public.products p WHERE p.tenant_id=t AND p.id=v.product_id AND p.visibility='category')
-     OR NOT EXISTS(SELECT 1 FROM public.projects p WHERE p.tenant_id=t AND p.id=v.project_id AND p.visibility='category')))
+     OR NOT EXISTS(SELECT 1 FROM public.projects p WHERE p.tenant_id=t AND p.id::text=selected_result->>'project_id' AND p.visibility='category')))
     OR NOT EXISTS(SELECT 1 FROM public.audit_entries a WHERE a.tenant_id=t AND a.category_id=v.category_id AND a.receipt_id=native_receipt.id
      AND a.actor_id=native_receipt.actor_id AND a.operation=native_receipt.operation)
     OR NOT EXISTS(SELECT 1 FROM public.outbox_events e WHERE e.tenant_id=t AND e.category_id=v.category_id AND e.receipt_id=native_receipt.id

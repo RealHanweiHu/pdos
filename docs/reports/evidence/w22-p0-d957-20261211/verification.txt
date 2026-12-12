@@ -1,0 +1,52 @@
+s0_1007 pre-change public route assertions
+FAILED tests/projects/npi/test_frozen_definition_changes_pg.py::test_frozen_parent_requires_registered_change[inherit]
+FAILED tests/projects/npi/test_frozen_definition_changes_pg.py::test_frozen_parent_requires_registered_change[full]
+FAILED tests/projects/npi/test_frozen_definition_changes_pg.py::test_legacy_newer_draft_is_not_gate_basis
+FAILED tests/projects/npi/test_frozen_definition_changes_pg.py::test_legacy_freeze_requires_ecn_at_publication
+4 failed, 42 warnings in 38.62s
+
+Final migration and publish_named_definition() pg_get_functiondef MD5
+('s0_1007', '1e73a3f46d24843b6bc0fffb50c47268')
+('s0_1008', 'c6e487f71efa1db6fca30bec30fe8017')
+('s0_1007', '1e73a3f46d24843b6bc0fffb50c47268')
+('s0_1008', 'c6e487f71efa1db6fca30bec30fe8017')
+
+Commands from the final ECN publication and implementation test
+HTTP 200 product.definition.publish
+HTTP 200 change.request.create
+HTTP 200 product.definition.draft
+HTTP 200 product.definition.draft
+HTTP 200 change.order.prepare
+HTTP 200 change.order.approve
+HTTP 200 change.order.approve
+HTTP 200 product.definition.publish
+HTTP 200 change.implementation.record
+HTTP 200 change.implementation.record
+================== 1 passed, 20 warnings in 697.88s (0:11:37) ==================
+
+pytest summaries by run
+regression ========== 9 failed, 528 passed, 1355 warnings in 1767.93s (0:29:27) ===========
+preparation ================== 1 passed, 13 warnings in 267.95s (0:04:27) ==================
+existing-chain ================== 1 passed, 20 warnings in 908.39s (0:15:08) ==================
+recheck =========== 17 failed, 225 passed, 213 warnings in 325.57s (0:05:25) ===========
+baseline-regression ======================= 17 failed, 9 warnings in 13.50s ========================
+
+Final remaining failures, reproduced on s0_1007
+FAILED tests/builds/test_configurations.py::test_t1_review_rejects_unconfirmed_or_changed_quantity
+FAILED tests/categories/preproject/test_m3_lifecycle_catalog.py::test_frozen_catalog_matches_actual_columns_without_consuming_transport
+FAILED tests/categories/preproject/test_m3_lifecycle_catalog.py::test_pg_actual_coverage_and_private_helpers_have_no_runtime_execute
+FAILED tests/categories/preproject/test_m3_lifecycle_concurrency.py::test_pg_product_evidence_and_category_patch_share_category_first_fence
+FAILED tests/change/coverage/test_scoped_applicability.py::test_retained_epoch_exception_does_not_relax_original_proof[closure]
+FAILED tests/change/coverage/test_scoped_applicability.py::test_retained_epoch_exception_does_not_relax_original_proof[coverage]
+FAILED tests/change/coverage/test_scoped_applicability.py::test_retained_epoch_exception_does_not_relax_original_proof[graph]
+FAILED tests/change/coverage/test_scoped_applicability.py::test_retained_epoch_exception_does_not_relax_original_proof[issuer]
+FAILED tests/change/coverage/test_scoped_applicability.py::test_retained_epoch_exception_does_not_relax_original_proof[material]
+FAILED tests/change/coverage/test_scoped_applicability.py::test_retained_epoch_exception_does_not_relax_original_proof[source]
+FAILED tests/change/coverage/test_scoped_applicability.py::test_retained_proof_rechecks_current_publisher_after_original_io
+FAILED tests/change/coverage/test_scoped_applicability.py::test_retained_proof_survives_new_epoch_but_is_not_current_coverage
+FAILED tests/change/coverage/test_scoped_applicability.py::test_retained_read_still_fences_clock_changes_during_source_io
+FAILED tests/change/coverage/test_scoped_applicability.py::test_v1_original_and_empty_graph_keep_exact_canonical_shape
+FAILED tests/change/coverage/test_scoped_applicability.py::test_v2_actual_original_projects_exact_facet_state_and_source
+FAILED tests/change/execution/test_combined_registries.py::test_actual_models_have_complete_lifecycle_and_exact_fk_parent_keys
+FAILED tests/manufacturing/preparation/test_public_protocol.py::test_full_lifecycle_catalog_matches_actual_isolated_model_namespace
+

@@ -328,7 +328,7 @@ def test_t2_rejects_ai_and_nonquality(kind, roles, expected):
     assert not written
 
 
-def test_partial_and_all_completion_follow_old_kernel_states_without_effectiveness():
+def test_partial_then_final_completion_allows_one_late_root_without_effectiveness():
     before = issue()
     payload = ActionsCompletePayload(
         issue_id=before.id, expected_issue_revision=before.revision, completions=(completion(),)
@@ -349,10 +349,19 @@ def test_partial_and_all_completion_follow_old_kernel_states_without_effectivene
     complete = written[0].changes[0]
     assert complete.status == "awaiting_verification"
     assert complete.capa.effectiveness is None and complete.closure is None
-    # Kernel intentionally disallows a later first root cause after all completion.
     late = root_payload().model_copy(update={"expected_issue_revision": complete.revision})
     h, inv, data, written = adapters(complete, late, operation=service.ROOT_CAUSE, proof_id=uuid4())
+    h.execute(inv, data)
+    decided = written[0].changes[0]
+    assert decided.root_cause.text == late.text and decided.root_cause.actor_id == uid("executor")
+    assert decided.status == "awaiting_verification" and decided.capa == complete.capa
+    assert decided.closure is None
+    duplicate = late.model_copy(update={"expected_issue_revision": decided.revision})
+    h, inv, data, written = adapters(
+        decided, duplicate, operation=service.ROOT_CAUSE, proof_id=uuid4()
+    )
     code("INVALID_STATE", lambda: h.execute(inv, data))
+    assert written == []
 
 
 def test_preview_clock_only_normalizes_new_server_times_and_preserves_observed_microseconds():

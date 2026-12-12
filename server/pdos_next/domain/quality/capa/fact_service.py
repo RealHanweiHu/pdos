@@ -5,7 +5,7 @@ separate host-only entry; they never enter this public command registry.
 """
 
 # ruff: noqa: I001
-from pdos_next.core.service import Context, confirmation_for, digest
+from pdos_next.core.service import confirmation_for, Context, digest, payload_matches_command
 
 import sys
 from copy import deepcopy
@@ -84,7 +84,8 @@ def _payload(ctx, command, payload):
     )
     kind = "observation" if command.operation == commands.OBSERVATION_OPERATION else "review"
     value = commands.payload_for(kind, payload)
-    _require(value == commands.payload_for(kind, command.payload))
+    # W22 D948: P241 one-step saves mint the token into ``payload`` only.
+    _require(payload_matches_command(command, value, lambda v: commands.payload_for(kind, v)))
     return value
 
 

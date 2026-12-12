@@ -35,9 +35,10 @@ def after_fact(s, ctx, operation, subject):
 
 
 def project(s, ctx, pid, identity, *, lock=False):
-    from pdos_next.core.request_proof import request_proof
+    from pdos_next.core.request_proof import request_proof, scope_is_held
 
     require_access(s, ctx, pid, write=lock, lock=lock)
+    held = None
     batch = s.info.get("npi_activation_definitions")
     if (
         batch is not None
@@ -48,14 +49,16 @@ def project(s, ctx, pid, identity, *, lock=False):
         and s.get_nested_transaction() is None
     ):
         held = batch.get("project")
-        if (
-            held is not None
-            and held.id == identity
-            and held.product_id == pid
-            and held.category_id == ctx.category_id
-            and held.tenant_id == ctx.tenant_id
-        ):
-            return held
+    elif not lock and s.info.get("read_snapshot") and scope_is_held(s, pid):
+        held = request_proof(s).read_rows.get((Project, identity))
+    if (
+        held is not None
+        and held.id == identity
+        and held.product_id == pid
+        and held.category_id == ctx.category_id
+        and held.tenant_id == ctx.tenant_id
+    ):
+        return held
     query = select(Project).where(
         Project.tenant_id == ctx.tenant_id,
         Project.category_id == ctx.category_id,
@@ -110,9 +113,30 @@ def retained_batch(s, ctx, pid, rows):
 
 def current_task_query(tenant_id, project_id, *, states=(), lock=False):
     """Resolve this project's current set once, retaining both ordinary RLS checks."""
+    return _current_tasks_query(
+        tenant_id,
+        WorkTaskCurrent.project_id == project_id,
+        WorkTaskVersion.project_id == project_id,
+        states=states,
+        lock=lock,
+    )
+
+
+def current_tasks_query(tenant_id, project_ids):
+    """The same current-version pairing over an already visible group of projects."""
+    return _current_tasks_query(
+        tenant_id,
+        WorkTaskCurrent.project_id.in_(project_ids),
+        WorkTaskVersion.project_id.in_(project_ids),
+        states=(),
+        lock=False,
+    )
+
+
+def _current_tasks_query(tenant_id, current_scope, version_scope, *, states, lock):
     current = select(WorkTaskCurrent.version_id).where(
         WorkTaskCurrent.tenant_id == tenant_id,
-        WorkTaskCurrent.project_id == project_id,
+        current_scope,
     )
     if states:
         current = current.where(WorkTaskCurrent.state.in_(states))
@@ -121,7 +145,7 @@ def current_task_query(tenant_id, project_id, *, states=(), lock=False):
     current = current.cte("project_work_current").prefix_with("MATERIALIZED")
     return select(WorkTaskVersion).join(
         current, current.c.version_id == WorkTaskVersion.id,
-    ).where(WorkTaskVersion.tenant_id == tenant_id, WorkTaskVersion.project_id == project_id)
+    ).where(WorkTaskVersion.tenant_id == tenant_id, version_scope)
 
 
 def task(s, ctx, pid, task_id, *, revision=None, lock=False, fixed=False):
@@ -237,7 +261,7 @@ def _security_unchanged(s, ctx, state, fixed_epoch):
     )
 
 
-def sources_current(s, ctx, pid, basis):
+def sources_current(s, ctx, pid, basis, *, withdrawn=None, replacement_prompt=False):
     """Recheck retained direct metadata, never reload historical source bodies."""
     for expected in basis.get("merge_sources", ()):
         from .merge import proof
@@ -251,7 +275,12 @@ def sources_current(s, ctx, pid, basis):
             fixed=True,
         )
         require(proof(row) == expected, "合并来源的固定事实无法核对。", "SOURCE_STALE")
-        sources_current(s, ctx, pid, expected["source_basis"])
+        # Merge keeps each fixed source task as provenance. Its artifact pins are
+        # checked once against the merged task's current, replaceable basis.
+        native = {
+            key: value for key, value in expected["source_basis"].items() if key != "artifacts"
+        }
+        sources_current(s, ctx, pid, native)
     if basis.get("g0_open_item") is not None:
         from .g0_sources import sources_current as g0_current
 
@@ -278,6 +307,22 @@ def sources_current(s, ctx, pid, basis):
             )
         ).first()
         require(actual is not None, "固定原件不在当前受众内。", "SOURCE_UNAVAILABLE", 403)
+        if actual.status == "withdrawn":
+            if withdrawn is not None:
+                withdrawn.add(expected["id"])
+                continue
+            if replacement_prompt:
+                from pdos_next.errors import DomainError
+
+                raise DomainError(
+                    "TASK_SOURCE_REPLACEMENT_REQUIRED",
+                    "任务原件已撤回。请先用当前原件更换任务来源，再开始或提交。",
+                    detail={
+                        "operation": "work.task.revise",
+                        "action": "replace_sources",
+                        "artifact_id": expected["id"],
+                    },
+                )
         require(actual.status == "active", "固定原件已撤回。", "SOURCE_UNAVAILABLE")
         require(
             (actual.revision, actual.content_hash, str(actual.owner_id), actual.visibility)

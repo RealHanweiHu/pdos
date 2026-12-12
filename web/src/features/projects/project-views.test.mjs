@@ -105,7 +105,7 @@ test("the approved three views use one authorized read set and open the correct 
   button("查看「合成项目 one」的计划").props.onClick(); assert.deepEqual(opened.pop(), ["plan", "cat", "one"]);
   button("合成项目 two").props.onClick(); assert.deepEqual(opened.pop(), ["project", "cat", "two"]);
   assert.equal(elements(tree, e => e.props?.draggable).length, 0);
-  assert.deepEqual(calls.map(call => call.path), ["v1/personal/projects?page_size=100&view=navigation", "v1/personal/projects?page_size=100"]);
+  assert.deepEqual(calls.map(call => call.path), ["v1/personal/projects?page_size=100"]);
 });
 test("the timeline keeps the three times apart and never draws a reversed or missing date", () => {
   const dates = { 基线: { label: "10月20日" }, 预测: { label: "10月24日 — 10月28日" }, 实际: { label: "未知" } };
@@ -129,17 +129,18 @@ test("the timeline keeps the three times apart and never draws a reversed or mis
   const empty = driver(ProjectDirectoryView, { initialView: "时间轴", onOpenProject() {}, onOpenPlan() {}, entries: [{ ...base, id: "c", name: "丙", health: null, dates }] });
   assert.match(markup(empty.render()), /还没有带日期的里程碑/);
 });
-test("project names can open while stage details are still loading", async () => {
+test("project names can open while stage details are still loading using one full read", async () => {
   let finish;
-  const opened = [];
+  const calls = [], opened = [];
   const page = { items: entries, next_cursor: null, unavailable_count: 0 };
   const component = driver(ProjectList, {
-    principalId: "me", onOpenProject: (...ids) => opened.push(ids),
-    api: path => path.endsWith("view=navigation") ? Promise.resolve(page) : new Promise(resolve => { finish = resolve; }),
+    principalId: "me", hintProjects: entries, onOpenProject: (...ids) => opened.push(ids),
+    api: path => { calls.push(path); return new Promise(resolve => { finish = resolve; }); },
   });
   component.render(); component.mount(); await tick();
   const tree = component.render();
   assert.match(markup(tree), /正在读取项目阶段和计划/);
+  assert.deepEqual(calls, ["v1/personal/projects?page_size=100"]);
   elements(tree, e => e.type === "button" && e.props.className === "workspace-row" && markup(e).includes(entries[0].project.name))[0].props.onClick();
   assert.deepEqual(opened, [[entries[0].category.id, entries[0].project.id]]);
   finish(page); await tick();
@@ -299,18 +300,18 @@ test("P258 / D858: 任务 holds the plan — task list, external waits and the p
   assert.equal(elements(tree, e => e.type?.name === "ConnectedProjectPlanning").length, 1);
   assert.equal(elements(tree, e => e.type?.name === "ProjectWork" && e.props.view === "tasks").length, 1);
 });
-test("P274: 专业子页签收敛至 15 项（试制与验证 4 项），低频面板通过“更多办理”与深链可达", () => {
+test("试制与验证直接办理试模和客户承认，低频面板通过更多办理与深链可达", () => {
   const totalPrimary = Object.values(professionalViews).reduce((sum, v) => sum + v.panels.length, 0);
-  assert.equal(totalPrimary, 15);
-  assert.equal(professionalViews.builds.panels.length, 4);
+  assert.equal(totalPrimary, 18);
+  assert.equal(professionalViews.builds.panels.length, 6);
   assert.equal(moreViewPanels("builds").length, 6);
-  assert.equal(viewPanels("builds").length, 10);
+  assert.equal(viewPanels("builds").length, 12);
   assert.equal(moreViewPanels("issues").length, 0);
   const scope = { api: async () => {}, categoryId: "cat", productId: "model", projectId: "one", principalId: "me", readVersion: 1 };
   const builds = driver(ProjectProfessional, { ...scope, view: "builds" });
   let tree = builds.render();
   const primaryButtons = elements(tree, e => e.type === "button" && "aria-pressed" in e.props);
-  assert.deepEqual(primaryButtons.map(b => b.props.children), ["试制轮次", "开模进度", "开测", "结果与处置"]);
+  assert.deepEqual(primaryButtons.map(b => b.props.children), ["试制轮次", "开模进度", "试模记录", "客户承认", "开测", "结果与处置"]);
   const moreMenu = elements(tree, e => e.type === "details")[0];
   assert.ok(moreMenu);
   const pilotBtn = elements(moreMenu, e => e.type === "button" && e.props.children === "试产")[0];
@@ -320,4 +321,177 @@ test("P274: 专业子页签收敛至 15 项（试制与验证 4 项），低频�
   assert.ok(elements(tree, e => e.type?.name === "ProjectPilots")[0]);
   const activeSummary = elements(tree, e => e.type === "summary" && e.props["data-active"] === "true")[0];
   assert.ok(activeSummary);
+});
+test("D966: an empty complete catalog read evicts old projects so opening the URL does not show stale project details", async () => {
+  const projectA = entry("delisted-proj", "me");
+  projectA.project.name = "已移除合成项目";
+  projectA.project.scope = "旧范围说明";
+  projectA.project.owner_name = "旧负责人";
+  projectA.project.definition = { id: "def-1", title: "旧固定定义", revision: 1 };
+  let catalogItems = [projectA];
+  const pendingDetails = [];
+  const api = path => {
+    if (path.startsWith("v1/personal/projects?page_size=100")) {
+      return Promise.resolve({ items: catalogItems, next_cursor: null, unavailable_count: 0, as_of: "2026-12-10T00:00:00Z" });
+    }
+    if (path === `v1/personal/projects/${projectA.project.id}`) {
+      return new Promise((resolve, reject) => pendingDetails.push({ resolve, reject }));
+    }
+    return new Promise(() => {});
+  };
+
+  // 1. ProjectList loads a complete catalog containing projectA.
+  const list1 = driver(ProjectList, { principalId: "me", onOpenProject() {}, api });
+  list1.render(); list1.mount(); await tick();
+  assert.match(markup(list1.render()), /已移除合成项目/);
+
+  // 2. Next complete catalog read succeeds with an empty list.
+  catalogItems = [];
+  const list2 = driver(ProjectList, { principalId: "me", onOpenProject() {}, api });
+  list2.render(); list2.mount(); await tick();
+  assert.doesNotMatch(markup(list2.render()), /已移除合成项目/);
+
+  // 3. Opening the old project URL while the single-project read is still pending must NOT show old project details.
+  const cockpit = driver(ProjectCockpit, {
+    api,
+    session: { name: "本人", principal_id: "me" },
+    location: { area: "cockpit", categoryId: projectA.category.id, projectId: projectA.project.id },
+    onOpenProject() {}, onOpenOverview() {}, onOpenWorkbench() {},
+  });
+  const firstHtml = markup(cockpit.render());
+  assert.match(firstHtml, /正在读取项目经营总览/);
+  assert.doesNotMatch(firstHtml, /已移除合成项目|旧范围说明|旧负责人|旧固定定义/);
+});
+test("D966: single-project refusal/empty evicts cached entry and click transition is limited to one navigation", async () => {
+  const projectA = entry("clicked-proj", "me");
+  projectA.project.name = "点击过渡项目";
+  const pendingDetails = [];
+  const api = path => {
+    if (path.startsWith("v1/personal/projects?page_size=100")) {
+      return Promise.resolve({ items: [projectA], next_cursor: null, unavailable_count: 0, as_of: "2026-12-10T00:00:00Z" });
+    }
+    if (path === `v1/personal/projects/${projectA.project.id}`) {
+      return new Promise((resolve, reject) => pendingDetails.push({ resolve, reject }));
+    }
+    return new Promise(() => {});
+  };
+
+  // Click from ProjectList opens ProjectCockpit #1 immediately from transition entry.
+  const opened = [];
+  const list = driver(ProjectList, { principalId: "me", onOpenProject: (...args) => opened.push(args), api });
+  list.render(); list.mount(); await tick();
+  list.render().props.onOpenProject(projectA.project.id);
+  assert.deepEqual(opened, [[projectA.category.id, projectA.project.id]]);
+
+  // First navigation uses the transition entry on frame 1, then single-project read returns empty -> evicted.
+  const cockpit1 = driver(ProjectCockpit, {
+    api,
+    session: { name: "本人", principal_id: "me" },
+    location: { area: "cockpit", categoryId: projectA.category.id, projectId: projectA.project.id },
+    onOpenProject() {}, onOpenOverview() {}, onOpenWorkbench() {},
+  });
+  assert.equal(cockpit1.render().type, ProjectWorkspace);
+  cockpit1.mount();
+  pendingDetails.shift().resolve({ items: [], next_cursor: null, unavailable_count: 0, as_of: "2026-12-10T01:00:00Z" });
+  await tick();
+  assert.match(markup(cockpit1.render()), /此项目当前不可见或已移除/);
+
+  // Re-opening the same URL must NOT reuse the evicted entry.
+  const cockpit2 = driver(ProjectCockpit, {
+    api,
+    session: { name: "本人", principal_id: "me" },
+    location: { area: "cockpit", categoryId: projectA.category.id, projectId: projectA.project.id },
+    onOpenProject() {}, onOpenOverview() {}, onOpenWorkbench() {},
+  });
+  assert.match(markup(cockpit2.render()), /正在读取项目经营总览/);
+
+  // Click again -> first navigation resolves with fresh data -> second direct URL navigation must NOT reuse consumed transition entry.
+  list.render().props.onOpenProject(projectA.project.id);
+  const cockpit3 = driver(ProjectCockpit, {
+    api,
+    session: { name: "本人", principal_id: "me" },
+    location: { area: "cockpit", categoryId: projectA.category.id, projectId: projectA.project.id },
+    onOpenProject() {}, onOpenOverview() {}, onOpenWorkbench() {},
+  });
+  assert.equal(cockpit3.render().type, ProjectWorkspace);
+  const cleanups = cockpit3.mount();
+  pendingDetails.shift().resolve({ items: [projectA], next_cursor: null, unavailable_count: 0, as_of: "2026-12-10T02:00:00Z" });
+  await tick();
+  assert.equal(cockpit3.render().type, ProjectWorkspace);
+  cleanups.forEach(fn => fn?.());
+
+  const cockpit4 = driver(ProjectCockpit, {
+    api,
+    session: { name: "本人", principal_id: "me" },
+    location: { area: "cockpit", categoryId: projectA.category.id, projectId: projectA.project.id },
+    onOpenProject() {}, onOpenOverview() {}, onOpenWorkbench() {},
+  });
+  assert.match(markup(cockpit4.render()), /正在读取项目经营总览/);
+
+  // Click again -> single-project read refused with 403 -> evicted on subsequent open.
+  list.render().props.onOpenProject(projectA.project.id);
+  const cockpit5 = driver(ProjectCockpit, {
+    api,
+    session: { name: "本人", principal_id: "me" },
+    location: { area: "cockpit", categoryId: projectA.category.id, projectId: projectA.project.id },
+    onOpenProject() {}, onOpenOverview() {}, onOpenWorkbench() {},
+  });
+  assert.equal(cockpit5.render().type, ProjectWorkspace);
+  cockpit5.mount();
+  pendingDetails.shift().reject(Object.assign(new Error("无权限读取此项目"), { status: 403 }));
+  await tick();
+  assert.match(markup(cockpit5.render()), /无权限读取此项目/);
+
+  const cockpit6 = driver(ProjectCockpit, {
+    api,
+    session: { name: "本人", principal_id: "me" },
+    location: { area: "cockpit", categoryId: projectA.category.id, projectId: projectA.project.id },
+    onOpenProject() {}, onOpenOverview() {}, onOpenWorkbench() {},
+  });
+  assert.match(markup(cockpit6.render()), /正在读取项目经营总览/);
+});
+
+test("a non-owner engineer can start a build from the project workspace", () => {
+  const selected = entry("shared", "owner");
+  selected.project.can_create_build = true;
+  const workspace = driver(ProjectWorkspace, {
+    entry: selected, api: async () => {}, session: { principal_id: "engineer", name: "工程师" },
+    today: "2026-12-11", readVersion: 1, initialView: "builds", onBack() {}, onOpenWorkbench() {},
+  });
+  const panel = elements(workspace.render(), element => element.type === ProjectProfessional)[0];
+  assert.equal(panel.props.canCreateBuild, true);
+  const professional = driver(ProjectProfessional, panel.props);
+  const summary = elements(professional.render(), element => element.type?.name === "ProjectBuildSummary")[0];
+  assert.equal(typeof summary.props.onCreate, "function");
+});
+
+test("a closed project's certificate can be continued in the model's active sustaining project", async () => {
+  const { ProjectCertificates } = load(path.join(directory, "project-certificates.tsx"));
+  const cert = { id: "series", revision: 2, project_id: "closed", market: "EU", scheme: "CE",
+    state: "applied", effective_state: "applied", issuing_body: "Lab", configurations: [], reports: [] };
+  const requests = [];
+  const api = async (path, body) => {
+    if (path.endsWith("/certificates")) return { items: [cert], active_projects: [{ id: "home", name: "型号持续工程" }] };
+    if (path.endsWith("/workspace")) return { product: { id: "model", revision: 1 }, sources: [] };
+    if (path.endsWith("/configurations")) return { engineering: [] };
+    requests.push(body);
+    return {};
+  };
+  for (const projectId of ["closed", "home"]) {
+    const view = driver(ProjectCertificates, { api, productId: "model", projectId, onSaved() {} });
+    view.render(); view.mount(); await tick();
+    const before = view.render();
+    assert.equal(markup(before).includes("登记证书"), projectId === "home");
+    elements(before, e => e.props?.variant === "outline")[0].props.onClick();
+    const [editor] = elements(view.render(), e => e.type?.name === "CertificateForm");
+    const form = driver(editor.type, editor.props);
+    const [picker] = elements(form.render(), e => e.type === "select" && e.props.required);
+    assert.equal(picker.props.value, projectId === "home" ? "home" : "");
+    const options = elements(picker, e => e.type === "option").map(o => o.props.value);
+    assert.deepEqual(options, ["", "home"]);
+    picker.props.onChange({ target: { value: "home" } });
+    await elements(form.render(), e => e.type === "form")[0].props.onSubmit({ preventDefault() {} });
+    assert.deepEqual(requests.at(-1).payload.certificate, { id: cert.id, revision: cert.revision });
+    assert.equal(requests.at(-1).payload.project_id, "home");
+  }
 });

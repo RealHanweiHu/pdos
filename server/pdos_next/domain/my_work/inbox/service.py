@@ -15,6 +15,7 @@ from pdos_next.core.schema_base import StrictModel
 from pdos_next.core.service import digest
 from pdos_next.domain.categories.preproject.access import human, member
 from pdos_next.domain.my_work.views import _page
+from pdos_next.domain.projects.external_wait.owner import lock_identity as lock_wait_identity
 from pdos_next.domain.projects.work.models import ProjectStatusUpdate
 from pdos_next.errors import DomainError
 
@@ -324,6 +325,8 @@ def save_state(s, ctx, data):
             )
         )
     elif data.kind == "reminder":
+        # The view resolves the reminder kind and token. Read it after any withdrawal commits.
+        lock_wait_identity(s, ctx.tenant_id, data.target_id)
         current_token = s.scalar(
             text(
                 "SELECT reading_token FROM public.personal_inbox_reminders "

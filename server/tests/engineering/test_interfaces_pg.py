@@ -199,8 +199,10 @@ def test_create_confirm_revise_and_supersede(setup, work):
 
 def test_refusals_without_role_change_confirmation_or_member(setup, work):
     work.setup_human = setup.human
-    unconfirmed = post(setup, create(setup, work))
-    assert unconfirmed.status_code == 409 and unconfirmed.json()["code"] == "CONFIRMATION_REQUIRED"
+    direct = post(setup, create(setup, work))
+    assert direct.status_code == 200, direct.text
+    receipt = direct.json()
+    assert receipt["operation"] == OPERATION and receipt["subject_type"] == "engineering_interface"
     not_engineer = preview(setup, create(setup, work), work.mechanical.headers)
     assert (
         not_engineer.status_code == 403 and not_engineer.json()["code"] == "QUALIFICATION_REQUIRED"
@@ -213,7 +215,6 @@ def test_refusals_without_role_change_confirmation_or_member(setup, work):
         setup, create(setup, work, affected=[{"kind": "bom", "id": str(uuid4()), "revision": 1}])
     )
     assert missing.status_code == 403
-    receipt, _ = confirmed(setup, create(setup, work))
     stale = preview(
         setup,
         follow(setup, receipt, {"action": "confirm", "discipline": "mechanical"}, 2),

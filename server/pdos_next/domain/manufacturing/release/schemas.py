@@ -9,10 +9,11 @@ from decimal import Decimal
 from typing import Annotated, Literal
 from uuid import UUID
 
+from pydantic import AwareDatetime, ConfigDict, Field, JsonValue, model_validator
+
 from pdos_next.core.contracts import SourceRead
 from pdos_next.schemas.verification.contracts import DTO as VerificationDTO
 from pdos_next.schemas.verification.contracts import Scope, SourceRef
-from pydantic import AwareDatetime, ConfigDict, Field, JsonValue, model_validator
 
 from .constants import ASSEMBLE, ENGINEERING_APPROVE, MANUFACTURING_APPROVE
 from .constants import SCHEMA_VERSION as SCHEMA_VERSION
@@ -95,6 +96,10 @@ class ReleaseScope(DTO):
         return self
 
 
+class VerificationCarryover(VersionRef):
+    reason: Annotated[str, Field(min_length=1, max_length=2000, pattern=r"\S")]
+
+
 class PackageAssemblePayload(DTO):
     project_id: UUID
     subject_config: SubjectConfiguration
@@ -102,6 +107,10 @@ class PackageAssemblePayload(DTO):
     purpose: Text
     manufacturing_publication: VersionRef | None = None
     verifications: tuple[VersionRef, ...] = ()
+    verification_carryovers: tuple[VerificationCarryover, ...] = Field(
+        default=(),
+        exclude_if=lambda value: not value,
+    )
     pilots: tuple[VersionRef, ...] = ()
     residuals: tuple[ObjectRef, ...] = ()
     exceptions: tuple[VersionRef, ...] = ()
@@ -121,6 +130,10 @@ class PackageAssemblePayload(DTO):
             keys = [(getattr(v, "kind", field), v.id) for v in values]
             if len(set(keys)) != len(keys):
                 raise ValueError("同类固定对象不能重复")
+        tests = {(v.id, v.revision) for v in self.verifications}
+        carried = {(v.id, v.revision) for v in self.verification_carryovers}
+        if not carried <= tests or len(carried) != len(self.verification_carryovers):
+            raise ValueError("每条沿用理由须对应所选测试的一个固定版本")
         if self.purpose != self.purpose.strip():
             raise ValueError("用途须保留明确的原始字符串")
         return self

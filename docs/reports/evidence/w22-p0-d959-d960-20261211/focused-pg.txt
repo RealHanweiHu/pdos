@@ -1,0 +1,13 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.10, pytest-9.1.1, pluggy-1.6.0 -- /Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/bin/python
+rootdir: /Users/huhanwei/orca/workspaces/ai-native-R&D-platform/w22-p0b-gates/server
+configfile: pyproject.toml
+plugins: langsmith-0.14.3, anyio-4.15.1
+collecting ... collected 4 items
+
+tests/projects/test_gate_evidence_risk_pg.py::test_candidates_and_explicit_stage_binding PASSED [ 25%]
+tests/projects/test_gate_evidence_risk_pg.py::test_decider_receives_own_condition PASSED [ 50%]
+tests/manufacturing/release_transactions/test_transactions.py::test_blocked_stage_needs_per_item_named_acceptance[launch_work0] PASSED [ 75%]
+tests/projects/test_stage_condition_gate_p0_pg.py::test_d954_redline_condition_cannot_be_waived_or_closed_unsatisfied PASSED [100%]
+
+================== 4 passed, 43 warnings in 290.70s (0:04:50) ==================

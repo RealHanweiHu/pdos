@@ -16,19 +16,19 @@ from sqlalchemy.orm import Session
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Replayer, Worker
 
-from pdos_next.agent.session.activities import KernelActivities, configure_agent_kernel
 from pdos_next.agent.domain_bindings.host import BoundHost, KernelAdapters
+from pdos_next.agent.kernel.types import ModelTurn, ToolCall
+from pdos_next.agent.session.activities import KernelActivities, configure_agent_kernel
 from pdos_next.agent.session.models import AgentRun
 from pdos_next.agent.session.run_store import record_answers
 from pdos_next.agent.session.temporal_port import workflow_id
-from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.core.database import tenant_session
 from pdos_next.core.dispatch.outbox import acknowledge, claim_events
 from pdos_next.core.models import Grant
 from pdos_next.core.service import Context
+from pdos_next.workflows.subtask_graph import SubtaskGraphWork
 from pdos_next.workflows.transport import TemporalSender
 from pdos_next.workflows.worker import graph_plugin
-from pdos_next.workflows.subtask_graph import SubtaskGraphWork
 from pdos_next.workflows.xiaopai_graph import XiaopaiGraphWork
 from tests.agent.kernel.test_category_candidate_transactions import adopted, personal_fixture
 from tests.agent.kernel.xiaopai_graph_plugin_harness import BINARY, payloads, question, scheduled
@@ -110,11 +110,17 @@ def test_adoption_signal_resumes_the_waiting_graph_once(setup, tmp_path, monkeyp
             plugin, run_activities = graph_plugin(setup.engine, technical_engine=setup.dispatch)
             legacy = KernelActivities(setup.engine, technical_engine=setup.dispatch)
             with ThreadPoolExecutor(max_workers=4) as executor:
-                async with Worker(
-                    environment.client, task_queue=queue, workflows=[XiaopaiGraphWork, SubtaskGraphWork],
-                    activities=[*run_activities, legacy.reconcile], plugins=[plugin],
-                    activity_executor=executor,
-                ), asyncio.timeout(90):
+                async with (
+                    Worker(
+                        environment.client,
+                        task_queue=queue,
+                        workflows=[XiaopaiGraphWork, SubtaskGraphWork],
+                        activities=[*run_activities, legacy.reconcile],
+                        plugins=[plugin],
+                        activity_executor=executor,
+                    ),
+                    asyncio.timeout(90),
+                ):
                     handle = await environment.client.start_workflow(
                         XiaopaiGraphWork.run, reference,
                         id=workflow_id(setup.tenant, f.run.id), task_queue=queue,
@@ -139,15 +145,18 @@ def test_adoption_signal_resumes_the_waiting_graph_once(setup, tmp_path, monkeyp
                     # The person confirms the creation: a real receipt and Outbox event.
                     receipt, _ = await asyncio.to_thread(adopted, setup, f)
                     events = await asyncio.to_thread(claim_events, setup.dispatch, setup.tenant)
-                    assert len(events) == 1 and events[0].event_type == "category.created"
+                    (created,) = [
+                        event for event in events if event.event_type == "category.created"
+                    ]
+                    assert created.subject_id == receipt["subject_id"]
                     sender = TemporalSender(
                         environment.client, queue, dispatch_engine=setup.dispatch,
                     )
                     # The transactional Outbox may deliver more than once.
-                    assert (await sender(events[0])).endswith(str(f.run.id))
-                    assert (await sender(events[0])).endswith(str(f.run.id))
+                    assert (await sender(created)).endswith(str(f.run.id))
+                    assert (await sender(created)).endswith(str(f.run.id))
                     await asyncio.to_thread(
-                        acknowledge, setup.dispatch, events[0], workflow_id=handle.id,
+                        acknowledge, setup.dispatch, created, workflow_id=handle.id,
                     )
                     result = await handle.result()
                     history = await handle.fetch_history()

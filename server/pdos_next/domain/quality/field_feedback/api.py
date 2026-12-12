@@ -47,4 +47,8 @@ def register_routes(app, engine, auth_dependency):
 
         _query(request, set())
         with session(ctx) as s:
+            if data.operation == "quality.issue.from_feedback":
+                from . import complaint
+
+                return complaint.inputs(s, ctx, product_id, data)
             return inputs(s, ctx, product_id, data)

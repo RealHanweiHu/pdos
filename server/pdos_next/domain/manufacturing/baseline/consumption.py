@@ -13,7 +13,7 @@ from datetime import UTC, datetime
 from types import MappingProxyType
 from uuid import UUID
 
-from pdos_next.core.service import Context, digest, material_digest
+from pdos_next.core.service import Context, digest, material_digest, payload_matches_command
 from pdos_next.core.clock import proof_deadline_current
 from pdos_next.domain.quality.capa import fact_atom_storage as storage
 from pdos_next.domain.quality.capa.facts import canonical_reads, json_value
@@ -83,9 +83,8 @@ def _proof_digest(proof):
 def _material(ctx, command, payload, module):
     _require(isinstance(ctx, Context) and isinstance(command, Command))
     _require(ctx.actor_id == ctx.requester_id and ctx.run_id is None)
-    _require(
-        type(payload).model_validate(command.payload) == payload, "FACT_COMMAND_PAYLOAD_MISMATCH"
-    )
+    # W22 D948: P241's one-step human save mints the token into ``payload`` only.
+    _require(payload_matches_command(command, payload), "FACT_COMMAND_PAYLOAD_MISMATCH")
     semantic = module.semantic(payload)
     _require(isinstance(semantic, dict), "FACT_DOMAIN_SEMANTIC_REQUIRED")
     # Exactly the common execute formula for these domain operations. Domain

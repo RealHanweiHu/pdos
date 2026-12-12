@@ -11,7 +11,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from uuid import uuid4
 
-from sqlalchemy import select
+from sqlalchemy import String, cast, or_, select
 
 from pdos_next.core.models import Artifact, now
 from pdos_next.domain.named_records import service as records
@@ -57,6 +57,45 @@ def overall(scopes):
     return "accepted"
 
 
+def sample_sends(ctx, build):
+    """Visible, immutable send authorizations whose allocated sample belongs to this Build."""
+    from pdos_next.domain.builds.execution.models import SampleAllocation
+    from pdos_next.domain.manufacturing.external_handoff.constants import SAMPLE_SEND
+    from pdos_next.domain.manufacturing.external_handoff.models import (
+        ExternalDeliveryIntent as Intent,
+    )
+    from pdos_next.domain.manufacturing.external_handoff.models import (
+        ExternalHandoffAuthorization as Send,
+    )
+
+    return (
+        select(
+            Send.id,
+            Send.revision,
+            Send.created_at,
+            Intent.body["goodjob_customer_number"].astext.label("customer_number"),
+        )
+        .join(Intent, Intent.handoff_id == Send.id)
+        .join(
+            SampleAllocation,
+            Intent.body["sample_allocation"]["id"].astext == cast(SampleAllocation.id, String),
+        )
+        .where(
+            Send.operation == SAMPLE_SEND,
+            Send.tenant_id == ctx.tenant_id,
+            Send.category_id == ctx.category_id,
+            Send.product_id == build.product_id,
+            Send.project_id == build.project_id,
+            SampleAllocation.build_id == build.id,
+            or_(
+                Send.visibility == "category",
+                (Send.owner_id == build.owner_id) & (build.visibility == "private"),
+            ),
+        )
+        .order_by(Send.created_at.desc(), Send.id)
+    )
+
+
 def validate(s, ctx, command, product, payload):
     from pdos_next.core.source_current import direct_source_basis
     from pdos_next.domain.builds.service import _build
@@ -97,12 +136,21 @@ def validate(s, ctx, command, product, payload):
         )
         body = deepcopy(previous.body)
         body["revision"] = previous.revision + 1
-    require(
-        payload.send_ref is None,
-        "客户样品外发尚未接入，暂不能关联外发记录；线下交付的样品不填外发。",
-        "INTEGRATION_REQUIRED",
-        503,
-    )
+    customer = payload.customer.model_dump(mode="json")
+    if payload.send_ref:
+        sends = sample_sends(ctx, build).subquery()
+        send = s.execute(
+            select(sends).where(
+                sends.c.id == payload.send_ref.id, sends.c.revision == payload.send_ref.revision
+            )
+        ).first()
+        require(send is not None, "找不到本轮可关联的客户样品外发版本。", "SOURCE_UNAVAILABLE", 403)
+        require(
+            not payload.customer.goodjob_id or payload.customer.goodjob_id == send.customer_number,
+            "签样单客户编号与样品外发记录不一致。",
+            "VALIDATION_FAILED",
+        )
+        customer["goodjob_id"] = send.customer_number
     sheet = s.get(Artifact, payload.signed_sheet.id)
     require(
         sheet is not None and sheet.original_id is not None,
@@ -131,11 +179,11 @@ def validate(s, ctx, command, product, payload):
             )
     body.update(
         state=overall(scopes),
-        customer=payload.customer.model_dump(mode="json"),
+        customer=customer,
         scopes=scopes,
         signed_sheet=payload.signed_sheet.model_dump(mode="json"),
         source_basis=basis,
-        send_ref=None,
+        send_ref=payload.send_ref.model_dump(mode="json") if payload.send_ref else None,
         reason=payload.reason,
         action="create" if previous is None else "revise",
     )
@@ -213,6 +261,7 @@ def _view(row, history=()):
         "customer": row.body["customer"],
         "scopes": row.body["scopes"],
         "signed_sheet": row.body["signed_sheet"],
+        "send_ref": row.body.get("send_ref"),
         "reason": row.body.get("reason"),
         "actor_id": str(row.actor_id),
         "recorded_at": row.created_at.isoformat(),
@@ -244,6 +293,15 @@ def list_acceptances(s, ctx, product_id, build_id):
     build = _build(s, ctx, product_id, build_id)
     return {
         "build_id": str(build.id),
+        "sample_sends": [
+            {
+                "id": str(send.id),
+                "revision": send.revision,
+                "authorized_at": send.created_at.isoformat(),
+                "customer_number": send.customer_number,
+            }
+            for send in s.execute(sample_sends(ctx, build))
+        ],
         "items": [
             _view(
                 row, records.history(s, ctx, product_id, row.record_id, CustomerAcceptanceVersion)

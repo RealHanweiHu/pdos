@@ -58,11 +58,21 @@ def register_routes(app, engine, auth_dependency):
                 )
                 reference = {"id": str(row.id), "revision": row.revision}
                 release_evidence(s, ctx, product_id, project_id, reference)
-            return gate(
+            body = effective_state(s, project, events(s, ctx, project_id))
+            result = gate(
                 s,
                 ctx,
                 product_id,
                 project,
-                effective_state(s, project, events(s, ctx, project_id)),
+                body,
                 reference=reference,
             )
+            if body["position"] < len(body["stages"]):
+                stage = body["stages"][body["position"]]
+                if stage.get("metrics"):
+                    from .metrics import choices
+
+                    result["metric_inputs"] = choices(
+                        s, ctx, project, stage=stage, release=result["release"]
+                    )
+            return result

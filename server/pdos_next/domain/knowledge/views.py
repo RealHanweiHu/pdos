@@ -1,8 +1,11 @@
 """Readable current knowledge, fixed version history and explicit new-use status."""
 
+from uuid import UUID
+
 from sqlalchemy import or_, select
 
-from pdos_next.core.models import Principal, now
+from pdos_next.core.models import Category, Principal, Receipt, now
+from pdos_next.core.request_proof import batch_read
 from pdos_next.core.service import require_access
 from pdos_next.domain.builds.configurations.models import EngineeringConfiguration, ProcessRevision
 from pdos_next.domain.builds.professional_authority import service as authority
@@ -45,7 +48,12 @@ def _usability(s, ctx, row, at):
     except DomainError as failure:
         reasons.append(failure.code)
     checked = authority.recheck_snapshot(
-        s, ctx, row.product_id, row.project_id, row.source_basis["professional"], at
+        s,
+        ctx,
+        row.product_id,
+        UUID(row.source_basis["professional"]["scope"]["project_id"]),
+        row.source_basis["professional"],
+        at,
     )
     if not checked["current"]:
         reasons.extend(checked["reason_codes"])
@@ -147,6 +155,16 @@ def workspace(s, ctx, pid, project_id=None):
             if key == "candidate_id"
             else frozenset()
         )
+        if versions_by_id and s.info.get("read_snapshot"):
+            # The pointer query caps each page at 100. Keep only raw, ordinary RLS rows.
+            rows = versions_by_id.values()
+            batch_read(s, Category, [ctx.category_id])
+            batch_read(s, Receipt, [row.receipt_id for row in rows])
+            if key == "rule_id":
+                projects = {row.project_id for row in rows if row.project_id}
+                batch_read(s, Project, projects)
+                owner.preload_target_links(s, ctx, pid, projects)
+                provenance.preload_page_artifacts(s, ctx, rows)
         for pointer in pointers:
             row = owner.retained(s, ctx, versions_by_id.get(pointer.version_id))
             if row.receipt_id in reverted:
@@ -179,7 +197,7 @@ def workspace(s, ctx, pid, project_id=None):
                     s,
                     ctx,
                     row.product_id,
-                    row.project_id,
+                    UUID(row.source_basis["professional"]["scope"]["project_id"]),
                     RULE_OP,
                     row.body["applicability"]["purpose"],
                     at,
@@ -225,3 +243,80 @@ def workspace(s, ctx, pid, project_id=None):
         "rules": published,
         "as_of": at.isoformat(),
     }
+
+
+def model_experience(s, ctx, product_ids):
+    """Shared, currently usable model rules and open field issues for proposal/plan readers."""
+    from pdos_next.core.models import Product
+    from pdos_next.domain.quality.execution.models import QualityIssueCurrent, QualityIssueVersion
+
+    visible = select(Product.id).where(
+        Product.tenant_id == ctx.tenant_id,
+        Product.category_id == ctx.category_id,
+        Product.id.in_(product_ids),
+        Product.visibility == "category",
+    )
+    result = []
+    at = now()
+    rows = s.scalars(
+        select(DesignRuleVersion)
+        .join(DesignRuleCurrent, DesignRuleCurrent.version_id == DesignRuleVersion.id)
+        .where(
+            DesignRuleVersion.tenant_id == ctx.tenant_id,
+            DesignRuleVersion.product_id.in_(visible),
+            DesignRuleVersion.project_id.is_(None),
+            DesignRuleVersion.visibility == "category",
+        )
+        .order_by(DesignRuleVersion.id)
+    )
+    for row in rows:
+        if _usability(s, ctx, row, at)["state"] == "current":
+            result.append(
+                {
+                    "kind": "design_rule",
+                    "id": str(row.rule_id),
+                    "revision": row.revision,
+                    "product_id": str(row.product_id),
+                    "title": row.body["title"],
+                    "rule_text": row.body["rule_text"],
+                    "applicability": row.body["applicability"],
+                }
+            )
+    issues = s.execute(
+        select(QualityIssueVersion, Project)
+        .join(Project, Project.id == QualityIssueVersion.project_id)
+        .join(QualityIssueCurrent, QualityIssueCurrent.issue_version_id == QualityIssueVersion.id)
+        .where(
+            QualityIssueVersion.tenant_id == ctx.tenant_id,
+            QualityIssueVersion.product_id.in_(visible),
+            QualityIssueVersion.visibility == "category",
+            Project.visibility == "category",
+            QualityIssueVersion.status != "closed",
+            QualityIssueVersion.issue_snapshot.has_key("field_feedback"),
+        )
+        .order_by(QualityIssueVersion.id)
+    )
+    from pdos_next.domain.projects.lifecycle import close_receipt
+
+    for row, project in issues:
+        if project.status == "closed":
+            receipt = close_receipt(s, ctx, project)
+            if not receipt or not any(
+                d["kind"] == "quality_issue"
+                and d["id"] == str(row.issue_id)
+                and d["action"] != "cancel"
+                for d in receipt.result["dispositions"]
+            ):
+                continue
+        if not row.issue_snapshot.get("merged_into"):
+            result.append(
+                {
+                    "kind": "field_quality_issue",
+                    "id": str(row.issue_id),
+                    "revision": row.revision,
+                    "product_id": str(row.product_id),
+                    "title": row.issue_snapshot["title"],
+                    "status": row.status,
+                }
+            )
+    return result

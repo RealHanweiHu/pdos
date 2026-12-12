@@ -51,11 +51,11 @@ const gate={stage_id:null,state:"UNKNOWN",checks:[],maturity:{engineering:{state
 const data={project_id:fields.projectId,product_revision:1,project_revision:1,revision:0,template:null,stages:[],current_stage:null,completed:false,gate,next_gate:null,health:{label:"待核对",reason:"尚未采用"},timeline:{task_key:null,baseline:null,forecast:null,commitments:[],actual:null},can_manage:true,templates:[{id:"standard@1",name:"完整开发",stages:[]}],plan:null,history:[],release_packages:[],release_packages_cursor:null};
 function elements(tree,predicate){if(!tree||typeof tree!=="object")return [];if(Array.isArray(tree))return tree.flatMap(v=>elements(v,predicate));return [...(predicate(tree)?[tree]:[]),...elements(tree.props?.children,predicate)];}
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
-async function mounted(api,callback,broken=false){
+async function mounted(api,callback,broken=false,component=ProjectGovernance){
  const original=globalThis.localStorage;const entries=new Map();
  globalThis.localStorage={getItem:k=>entries.get(k)??null,setItem:(k,v)=>{if(broken)throw Error("quota");entries.set(k,v);}};
  const state={index:0,values:[],effects:[]};
- const render=()=>{hooks=state;state.index=0;state.effects=[];try{return ProjectGovernance({...fields,api});}finally{hooks=null;}};
+ const render=()=>{hooks=state;state.index=0;state.effects=[];try{return component({...fields,api});}finally{hooks=null;}};
  try{render();state.effects.forEach(f=>f());await tick();await callback(render,entries);}finally{globalThis.localStorage=original;}
 }
 for(const status of [undefined,409])test(`failed stage confirmation ${status??"network"} releases modal and retains exact request for retry`,async()=>{
@@ -194,5 +194,157 @@ test("D823 review pack is assembled for the owner and submits in one step with i
   assert.deepEqual(writes[0].payload.release_package,{id:"pkg-1",revision:4});
   assert.equal(writes[0].payload.stage_id,stage.id);
   assert.match(writes[0].payload.reason,/按系统备好的概念评审包提交/);
+ });
+});
+
+test("the project owner's freeze view identifies the self-review and its signed reason", async () => {
+  const { SpecificationFreeze } = load(path.join(directory, "specification-freeze.tsx"));
+  const form = SpecificationFreeze({ ...fields, readVersion: 1, onSaved() {} }).type;
+  const reason = "已对照台架记录核对压力";
+  const specification = {
+    project_id: fields.projectId, definition: { id: fields.productId, title: "压力规格", revision: 2 },
+    definition_digest: "a".repeat(64), workflow_state: "in_review", review_policy_configured: true,
+    can_review_roles: [], self_review_roles: [], can_publish: true, blockers: [],
+    checks: [{ role_key: "mechanical", role_name: "结构", state: "accepted", candidates: ["engineer"],
+      review: { self_reviewed: true, actor_id: "engineer", declaration: { reason, decision: "accepted" } } }],
+  };
+  await mounted(async () => specification, async render => {
+    const markup = dependency("react-dom/server").renderToStaticMarkup(render());
+    assert.match(markup, /结构 · 通过 · 作者自审/);
+    assert.ok(markup.includes("自审理由：" + reason));
+  }, false, form);
+});
+
+test("one click binds the suggested record and revision to this outcome", async () => {
+  const ref = {id:"99999999-9999-4999-8999-999999999999",revision:3};
+  const check = {key:"dvt_samples",label:"DVT 样机",state:"UNKNOWN",detail:"尚缺依据",bindable:true,suggestion:{...ref,name:"样机 B"}};
+  const stage = {id:"stage-dvt",key:"dvt",name:"DVT",rules:[],status:"current"};
+  const actual = {...structuredClone(data),template:{id:"framework",name:"完整开发"},current_stage:stage,stages:[stage],bindings:{},plan_tasks:[],gate:{...gate,stage_id:stage.id,checks:[check]}};
+  const writes = [];
+  const api = async (path,body) => {
+    if (!body) return actual;
+    writes.push({path,body});
+    return {id:"receipt-1",subject_type:"project_governance"};
+  };
+  await mounted(api, async render => {
+    const checks = elements(render(), e=>e.type?.name==="Checks" && e.props.onBind)[0];
+    const binding = elements(checks.type(checks.props), e=>e.type?.name==="EvidenceBinding")[0];
+    await mounted(api, async renderBinding => {
+      const confirm = elements(renderBinding(), e=>e.props?.children==="确认此依据")[0];
+      await confirm.props.onClick();
+      await tick();
+    }, false, () => binding.type(binding.props));
+    assert.equal(writes.length,1);
+    assert.ok(writes[0].path.endsWith("/commands"));
+    assert.equal(writes[0].body.operation,"work.outcome.bind");
+    assert.equal(writes[0].body.payload.outcome_key,check.key);
+    assert.equal(writes[0].body.payload.stage_id,stage.id);
+    assert.deepEqual(writes[0].body.payload.evidence,ref);
+  });
+});
+
+test("an administrator confirms a stage decision on behalf and can approve the baseline", async () => {
+  const reason = "负责人请假，由管理员核对后代审";
+  const owner = "55555555-5555-4555-8555-555555555555";
+  const writes = [];
+  await mounted(async (route, body) => {
+    if (!body) return { ...data, can_manage: false, can_approve: true,
+      gate: { ...gate, review_current: true }, review: { id: "review", revision: 2 },
+      decision: { conditions: [] }, plan: { id: "plan", revision: 1 }, template: { id: "full", name: "完整开发" } };
+    writes.push(body);
+    if (route.endsWith("preview")) return {
+      command: { ...body, payload: { ...body.payload, approval_token: "named" } },
+      review: { operation: body.operation, outcome: "approved", reason, on_behalf_of: owner },
+    };
+    return { id: "receipt", subject_type: "project_governance", result: { on_behalf_of: owner, reason } };
+  }, async render => {
+    const decision = () => elements(render(), element => element.type?.name === "StageDecision")[0];
+    assert.ok(decision());
+    assert.equal(elements(render(), element => element.props?.children === "批准为基线").length, 1);
+    assert.equal(elements(render(), element => element.props?.children === "采用模板").length, 0);
+    decision().props.onReason(reason);
+    decision().props.onDecide("approved");
+    await tick();
+    assert.equal(writes[0].operation, "work.stage.decide");
+    assert.equal(writes[0].payload.reason, reason);
+    assert.equal(writes[0].payload.on_behalf_of, undefined);
+    assert.ok(elements(render(), element => element.props?.children === "你将具名代项目负责人作出此决定。").length);
+    elements(render(), element => element.props?.children === "批准，进入下一阶段")[0].props.onClick();
+    await tick();
+    assert.equal(writes[1].payload.approval_token, "named");
+    assert.equal(writes[1].payload.reason, reason);
+  });
+});
+
+test("customer acceptance submits the selected sample send and its revision for named confirmation", async () => {
+  const { CustomerAcceptances } = load(path.join(directory, "../d47/customer-acceptances.tsx"));
+  const product = { id: fields.productId, revision: 1 }, build = { id: fields.projectId, revision: 1 };
+  const send = { id: fields.principalId, revision: 2, authorized_at: "2026-12-11T10:00:00Z", customer_number: "C-21" };
+  const source = { id: fields.categoryId, title: "签样单", content: "外观通过", revision: 1 };
+  const writes = [];
+  let signalPreview;
+  const previewed = new Promise(resolve => { signalPreview = resolve; });
+  const api = async (route, body) => {
+    if (!body) return { items: [], sample_sends: [send] };
+    writes.push(body);
+    signalPreview();
+    if (route.endsWith("/preview")) return { command: { ...body, payload: { ...body.payload, approval_token: "reviewed" }},
+      review: {}, write_tier: "T2", named_decision: true };
+    return { id: fields.productId, subject_id: fields.projectId, subject_type: "customer_acceptance", operation: body.operation, subject_revision: 1 };
+  };
+  const form = () => CustomerAcceptances({ api, product, build, sources: [source], originals: [{ artifact_id: source.id }] });
+  await mounted(api, async render => {
+    function choose(label, type, value) {
+      const field = elements(render(), element => element.type === "label" && element.props.children[0] === label)[0];
+      elements(field, element => element.type === type)[0].props.onChange({ target: { value } });
+    }
+    choose("客户（外部名称）", "input", "客户甲");
+    choose("关联样品外发", "select", send.id);
+    choose("签样单原件", "select", source.id);
+    elements(render(), element => element.props?.children === "登记")[0].props.onClick();
+    await previewed;
+    await tick();
+    const review = elements(render(), element => element.type?.name === "NamedCommandReview")[0];
+    assert.deepEqual(review.props.prepared.command.payload.send_ref, { id: send.id, revision: 2 });
+    assert.equal(writes[0].payload.customer.goodjob_id, send.customer_number);
+    review.props.onConfirm();
+    await tick();
+    assert.deepEqual(writes[1], review.props.prepared.command);
+  }, false, form);
+});
+
+test("selecting a colleague's BOM in the import form retains category visibility", async () => {
+  const { BomImport } = load(path.join(directory, "../builds/bom-review.tsx"));
+  const bom = { id: fields.projectId, series_id: fields.projectId, revision: 1, name: "共享结构件清单", owner_id: fields.categoryId, visibility: "category" };
+  const form = ({ api }) => BomImport({ api, boms: [bom], principalId: fields.principalId, product: { id: fields.productId, revision: 1 }, onSaved: () => {} });
+  await mounted(async () => ({}), async render => {
+    const select = name => {
+      const label = elements(render(), element => element.type === "label" && element.props.children[0] === name)[0];
+      return elements(label, element => element.type === "select")[0];
+    };
+    select("基于上一版").props.onChange({ target: { value: bom.id } });
+    assert.equal(select("可见范围").props.value, "category");
+    assert.equal(elements(select("可见范围"), item => item.props.value === "private")[0].props.disabled, true);
+  }, false, form);
+});
+
+test("P278 peer signs several checks of one review with a single command", async () => {
+ const review = {id:"review-1", revision:4, stage_id:"s1"};
+ const actual = {...structuredClone(data), can_manage:false, revision:7, review,
+   risks_to_cosign:[{key:"a",label:"红线甲"},{key:"b",label:"受阻放行"}]};
+ const writes = [];
+ await mounted(async (path, body) => {
+   if (!body) return actual;
+   writes.push({path,body});
+   return {id:"receipt",subject_type:"project_governance"};
+ }, async render => {
+   const form = elements(render(), e => e.type?.name === "StageRiskCosign")[0];
+   form.props.onSign(["a","b"], "已逐项核对");
+   await tick();
+   assert.equal(writes.length, 1);
+   assert.equal(writes[0].path.endsWith("/preview"), false);
+   assert.equal(writes[0].body.operation, "work.stage.risk.cosign");
+   assert.deepEqual(writes[0].body.payload.check_keys, ["a","b"]);
+   assert.deepEqual(writes[0].body.payload.review, {id:review.id,revision:review.revision});
  });
 });

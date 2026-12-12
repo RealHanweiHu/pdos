@@ -1,8 +1,8 @@
-"""Actual domain facts feed one immutable common receipt each; root alone runs PG.
+"""Actual domain facts feed one immutable common receipt each.
 
 Reuse the existing guarded G0/work, Build execution and named release chains.
-No activity, business fact, Current, receipt, qualification or audience is forged.
-The only administrative mutation is the final explicit Grant-expiry negative case.
+The change recovery fixture imports the historical initial state. All activity
+receipts and outbox events under test come from the normal command host.
 """
 
 # ruff: noqa: F811 -- imported pytest fixtures register their real dependency tree.
@@ -118,7 +118,7 @@ def read_activity(work, *, actor=None, project_id=None, product_id=None, **param
         response = work.setup.client.get(
             f"/v1/categories/{work.setup.category}/products/{product_id}/project-work/activity",
             params={"project_id": str(project_id), **params},
-            headers=flow.headers(work, actor),
+            headers=flow.headers(work, actor) if actor else work.setup.headers,
         )
     finally:
         event.remove(work.setup.engine, "before_cursor_execute", capture)
@@ -506,3 +506,128 @@ def test_actual_named_publication_and_both_release_decisions_remain_historical_a
     for package in packages:
         detail = release_chain.fixed(work, package.id)
         assert detail["applicability"] == "needs_recheck"
+
+
+def assert_activity_receipts(setup, project_id, receipts, *, hidden_from=None):
+    """Match real command receipts under both the subject reader and a restricted reader."""
+    work = SimpleNamespace(setup=setup, project_id=project_id)
+    visible = _all_pages(work, page_size=100)
+    missing = {r["operation"] for r in receipts if r["id"] not in visible}
+    assert not missing, missing
+    if hidden_from is None:
+        read_activity(work, actor=setup.other_human, expected=403)
+    else:
+        restricted = _all_pages(work, actor=hidden_from, page_size=100)
+        assert all(r["id"] not in restricted for r in receipts)
+    items = [visible[r["id"]] for r in receipts]
+    for item in items:
+        _assert_actual_group(work, item)
+    return items
+
+
+def test_p0_change_recovery_keeps_each_private_receipt_in_its_project(setup, definition):
+    from change.execution.test_lifecycle_recovery_pg import historical
+
+    saved = []
+    for case, operation in (
+        ("request", "change.request.withdraw"),
+        ("unknown", "change.order.reassess"),
+        ("expired", "change.order.void"),
+        ("failed", "change.verification.retry"),
+        ("narrow", "change.order.rescope"),
+        ("expired_effective", "change.order.renew"),
+    ):
+        request, item = historical(setup, definition[0], case)
+        payload = {
+            "change_id": str(request.id),
+            "expected_change_revision": 1,
+            "reason": "重新核对处置依据",
+        }
+        if case == "narrow":
+            payload.update(item_id=str(item.id), exclude_units=["batch:B"])
+        receipt, _ = accepted(setup, cmd(setup, operation, payload))
+        saved.append(receipt)
+    items = assert_activity_receipts(setup, setup.g0.project_id, saved, hidden_from=setup.peer)
+    assert all(item["subject"]["title"] == "Legacy ECN" for item in items)
+
+
+def test_p0_build_end_and_certificate_keep_private_subjects_hidden(setup, planned):
+    project_id = planned["project"]
+    ended, _ = accepted(setup, cmd(setup, "build.end", {
+        "build_id": planned["build"]["subject_id"], "expected_build_revision": 1,
+        "status": "cancelled", "reason": "取消本轮试制",
+    }))
+    certificate, _ = accepted(setup, cmd(setup, "certificate.record", {
+        "project_id": project_id, "market": "欧盟", "scheme": "CE", "state": "applied",
+        "issuing_body": "合成认证机构", "reports": [],
+        "configurations": [{"id": planned["engineering"]["subject_id"], "revision": 1}],
+    }))
+    build_item, cert_item = assert_activity_receipts(
+        setup, project_id, [ended, certificate], hidden_from=setup.peer
+    )
+    assert build_item["summary"] == "取消了本轮试制"
+    assert build_item["subject"]["title"] == planned["before"]["name"]
+    assert "CE" in cert_item["subject"]["title"]
+
+
+def test_p0_project_handover_survives_close_and_sustaining_has_its_own_history(setup):
+    from projects.test_lifecycle_d962_pg import lifecycle
+    from tests.d47_support import confirmed, headers_for
+
+    origin = create_g0_project(setup, visibility="category")
+    work = SimpleNamespace(setup=setup, project_id=origin.project_id)
+    opened, _ = accepted(setup, lifecycle(setup, "project.sustaining.open"))
+    transferred, _ = accepted(setup, lifecycle(
+        setup, "project.owner.transfer", project_id=origin.project_id,
+        expected_project_revision=1, new_owner_id=str(setup.peer),
+    ))
+    closed, _ = confirmed(setup, lifecycle(
+        setup, "project.close", project_id=origin.project_id,
+        expected_project_revision=2, dispositions=[],
+    ), headers_for(setup, setup.peer))
+    home = SimpleNamespace(setup=setup, project_id=opened["subject_id"])
+    project_items = _all_pages(work, page_size=100)
+    home_items = _all_pages(home, page_size=100)
+    for scope in (work, home):
+        read_activity(scope, actor=setup.other_human, expected=403)
+    assert {r["operation"] for r in (transferred, closed) if r["id"] not in project_items} == set()
+    for receipt in (transferred, closed):
+        _assert_actual_group(work, project_items[receipt["id"]])
+        assert receipt["id"] not in home_items
+    _assert_actual_group(home, home_items[opened["id"]])
+    assert opened["id"] not in project_items
+
+
+def test_p0_private_release_withdrawal_is_hidden_in_a_shared_project(publication_case):
+    from manufacturing.preparation.publication_pg_helpers import import_authority
+    from manufacturing.preparation_transactions import fixtures as preparation
+    from manufacturing.preparation_transactions.test_transactions import save
+
+    work = publication_case
+    setup = work.setup
+    import_authority(work, setup.human)
+    kind = "manufacturing_baseline"
+    body = preparation.payload(work, kind)
+    assert body["visibility"] == "private"
+    _, _, target = save(work, preparation.inputs(work, kind, body))
+    receipt, _ = accepted(setup, cmd(setup, "release.lifecycle.record", {
+        "project_id": str(work.project_id), "kind": kind,
+        "id": target["id"], "revision": target["revision"],
+        "action": "withdraw", "reason": "撤回此版制造准备基线",
+    }))
+    (item,) = assert_activity_receipts(setup, work.project_id, [receipt], hidden_from=setup.peer)
+    assert item["summary"] == "撤回了制造准备基线"
+
+
+def test_p0_project_membership_does_not_expose_a_private_handover_receipt(setup):
+    from projects.test_lifecycle_d962_pg import lifecycle
+    from tests.d47_support import person
+
+    origin = create_g0_project(setup, visibility="private")
+    successor = person(setup, "Named successor")
+    receipt, _ = accepted(setup, lifecycle(
+        setup, "project.owner.transfer", project_id=origin.project_id,
+        expected_project_revision=1, new_owner_id=str(successor.id),
+    ))
+    # The original G0 reviewer can still read the project after the transfer.
+    assert_activity_receipts(setup, origin.project_id, [receipt], hidden_from=setup.peer)

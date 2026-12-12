@@ -1,0 +1,47 @@
+"""Require a continuous, sampled five-minute quiet period; reject gaps including host sleep."""
+import collections
+import os
+import subprocess
+import threading
+import time
+
+
+class QuietWindow:
+    def __init__(self):
+        self.samples = collections.deque(maxlen=64)
+        self.condition = threading.Condition()
+        self.stop = threading.Event()
+        self.thread = threading.Thread(target=self._monitor, daemon=True)
+
+    def __enter__(self):
+        self.thread.start()
+        return self
+
+    def __exit__(self, *_args):
+        self.stop.set()
+        self.thread.join()
+
+    def _monitor(self):
+        while not self.stop.is_set():
+            point = (time.time(), os.getloadavg()[0])
+            with self.condition:
+                if self.samples and point[0] - self.samples[-1][0] > 20:
+                    self.samples.clear()
+                self.samples.append(point)
+                self.condition.notify_all()
+            self.stop.wait(10)
+
+    def wait(self):
+        with self.condition:
+            while True:
+                points = list(self.samples)
+                if points:
+                    now = time.time()
+                    older = [p for p in points if p[0] <= now - 300]
+                    last = [p for p in points if p[0] > now - 300]
+                    if older and last and now - last[-1][0] <= 15:
+                        window = [older[-1], *last]
+                        if all(v < 12 for _, v in window) and os.getloadavg()[0] < 12:
+                            return {"samples": window, "uptime": subprocess.check_output(
+                                ["uptime"], text=True).strip()}
+                self.condition.wait(timeout=10)

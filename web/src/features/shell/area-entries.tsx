@@ -3,6 +3,9 @@
 import dynamic from "next/dynamic";
 import { ListSkeleton } from "@/components/ui/list-states";
 import type { GlobalArea } from "@/lib/global-navigation";
+import { prefetchAreaData, type AreaPrefetchContext } from "@/features/shell/lib/area-prefetch";
+
+export type { AreaPrefetchContext };
 
 // Each global area is its own download, so opening PDOS fetches the shell and the area in view
 // instead of every page in one file (a single 3.5 MB chunk before 2026-11-29). A failed download
@@ -26,11 +29,19 @@ const loaders: Record<GlobalArea, () => Promise<unknown>> = {
 };
 const prefetched = new Set<GlobalArea>();
 
-/** Warm a dynamic area chunk on link hover/focus so clicking switches with zero JS download wait. */
-export function prefetchArea(area: GlobalArea): void {
-  if (prefetched.has(area)) return;
-  prefetched.add(area);
-  void loaders[area]().catch(() => { prefetched.delete(area); });
+/**
+ * Warm a dynamic area chunk on hover/focus or route resolution. When `context.warmData` is true
+ * (cold-open and navigation), also starts the area's primary GET reads in parallel so the mounted
+ * component reuses the in-flight/cached request instead of waiting for chunk download + mount.
+ */
+export function prefetchArea(area: GlobalArea, context: AreaPrefetchContext = {}): void {
+  if (!prefetched.has(area)) {
+    prefetched.add(area);
+    void loaders[area]().catch(() => { prefetched.delete(area); });
+  }
+  if (context.warmData) {
+    prefetchAreaData(area, context);
+  }
 }
 
 const paiLoading = () => <aside className="workspace-pai-rail p-4" aria-label="正在载入小Pai"><ListSkeleton label="正在打开小Pai…" rows={4}/></aside>;

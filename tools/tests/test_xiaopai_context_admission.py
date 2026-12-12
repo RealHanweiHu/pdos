@@ -73,21 +73,25 @@ def test_production_prefix_rejects_old_profiles_and_admits_large_lower_bounds(ba
         "work.specification.read",
         "work.task.read",
         "work.plan.read",
-        "work.commitment.read",
         "work.external_wait.read",
         "project.team.read",
         # D687 (2026-11-23, a6073652): progress intake reads supply commitments.
         "supply.commitment.read",
     } <= names
+    assert "work.commitment.read" not in names  # P253: external waits carry promises.
     assert "work.reference.checklist.read" not in names
     assert not any(name.startswith("calc.") for name in names)
     assert all(registry.get(name).kind != "write" for name in names)
-    assert value["production_fixed_prefix"]["tool_count"] == len(names) == 39
+    active = baseline.AgentKernel(None, registry).prompt
+    active_tools = baseline.disclosure(
+        registry, "main", (), facade_primitives=active.capabilities.facade_primitives,
+    )
+    active_names = {tool["name"] for tool in active_tools}
+    assert {"workspace.inspect", "workspace.search", "result.read", "skill.load"} <= active_names
+    assert value["production_fixed_prefix"]["tool_count"] == len(active_names) <= 10
     assert value["provider_calls"] == value["database_operations"] == 0
-    # P202 + P204 (2.0.1-p0-draft activated via P195 A/B) + P1-4 (2 category-bound sandbox
-    # analysis reads): the fixed prefix stays below 16,384 tokens, so F8192 still overflows
-    # while F16384/F48000/F64000 admit the lower bound.
-    assert 8192 < value["production_fixed_prefix"]["fixed_admission_tokens"] < 16384
+    # P219 / P266 cap the active prompt's fixed prefix at 9,100 tokens.
+    assert 8192 < value["production_fixed_prefix"]["fixed_admission_tokens"] <= 9100
     for case in value["cases"]:
         probe = case["profiles"]["8192"]
         assert probe["status"] == "CONTEXT_INCOMPLETE"

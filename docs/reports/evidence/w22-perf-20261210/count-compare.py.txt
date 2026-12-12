@@ -1,0 +1,23 @@
+"""Run the repository comparator on statement counts only, discarding unqualified timings."""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+here = Path(__file__).resolve().parent
+root = Path.cwd()
+sys.path.insert(0, str(root / "tools"))
+from perf_baseline import _stats
+
+for size in sys.argv[1:]:
+    files = []
+    for arm in ("reference", "candidate"):
+        sample = json.loads((here / f"reads-bytes-{size}-{arm}.json").read_text())["rounds"]
+        rows = {read: {"db_queries": _stats([s["sql"] for s in data]), "wall_ms": _stats([])}
+                for read, data in sample.items()}
+        p = here / f"count-{size}-{arm}.json"
+        p.write_text(json.dumps({"kind": "http", "results": rows}, indent=2) + "\n")
+        files.append(str(p))
+    with (here / f"compare-statements-{size}.txt").open("w") as out:
+        subprocess.run([sys.executable, str(root / "tools/perf_baseline.py"), "compare", *files],
+                       stdout=out, check=True)

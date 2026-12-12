@@ -162,7 +162,8 @@ def test_d792_facade_primitives_shrink_fixed_admission_below_9000_and_keep_legac
     base_names = {item["name"] for item in base_tools}
     assert "workspace.inspect" not in base_names and "workspace.search" not in base_names
     # 39 baseline + 3 D790 sandbox + 1 P226 project.status.read - 1 D853 work.commitment.read
-    assert len(base_tools) == 43  # D806 added project.tooling_progress.read
+    # D806 added project.tooling_progress.read, D814 project.changes.read and project.cost.read
+    assert len(base_tools) == 45
     base_measure = measure(
         route, base_kernel.system, base_tools, empty, base_kernel.output_schema("main")
     )

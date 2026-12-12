@@ -1,0 +1,22 @@
+{
+  "utc": "2026-12-11T02:59:40.468Z",
+  "restored_utc": "2026-12-11T02:59:44.136Z",
+  "event": "PostgreSQL server process PID 169 was terminated by signal 9; cgroup oom_kill=1",
+  "database": "pdos_test",
+  "port": 59597,
+  "failed_cells": [
+    {
+      "arm": "B",
+      "workers": 2,
+      "endpoint": "reminder",
+      "concurrency": 4,
+      "peak_sessions": 19,
+      "peak_nonidle": 13,
+      "failures": [
+        500,
+        500,
+        500
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+"""Private benchmark server. The inherited control socket changes only BOARD_WORKERS."""
+import os
+import socket
+import sys
+import threading
+from pathlib import Path
+
+import uvicorn
+import pdos_next
+from pdos_next.api import create_app
+from pdos_next.core.database import configured_engines, engine_for
+from pdos_next.core.safety import verify_test_target
+from pdos_next.domain.my_work import boards
+
+assert Path(pdos_next.__file__).resolve().is_relative_to(Path(sys.argv[3]).resolve())
+guard = engine_for(os.environ["TEST_DATABASE_URL"])
+verify_test_target(guard)
+guard.dispose()
+listener = socket.socket(fileno=int(sys.argv[1]))
+control = socket.socket(fileno=int(sys.argv[2])).makefile("rwb", buffering=0)
+engine, auth = configured_engines()
+server = uvicorn.Server(uvicorn.Config(create_app(engine, auth, workflow_enabled=False),
+                                       log_level="error", access_log=False))
+
+
+def adjust():
+    for msg in control:
+        if msg == b"stop\n":
+            break
+        if msg == b"reset\n":
+            engine.dispose()
+            auth.dispose()
+            control.write(b"ok\n")
+            continue
+        value = int(msg)
+        assert value in {1, 2, 3, 5}
+        if hasattr(boards, "BOARD_WORKERS"):
+            boards.BOARD_WORKERS = value
+        control.write(b"ok\n")
+    server.should_exit = True
+
+
+threading.Thread(target=adjust, daemon=True).start()
+server.run(sockets=[listener])

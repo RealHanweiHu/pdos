@@ -11,6 +11,7 @@ import pytest
 from sqlalchemy import CheckConstraint, ForeignKeyConstraint, UniqueConstraint, text
 from sqlalchemy.engine import Engine
 
+from migrations.versions.s0_1005_professional_grants import VIEWS as PROFESSIONAL_VIEWS
 from pdos_next.core import models
 from pdos_next.domain.manufacturing.baseline import publication_storage_schema as storage
 
@@ -93,7 +94,9 @@ def test_fixed_scope_t2_nullable_deadline_and_unknown_release_are_physical():
 def test_every_qualified_sql_relation_names_an_actual_current_table():
     # Catches typos in guards that PostgreSQL's CREATE FUNCTION defers until use.
     # Function names are excluded by requiring relation-introducing SQL keywords.
-    tables = set(models.Base.metadata.tables)
+    tables = set(models.Base.metadata.tables) | set(
+        re.findall(r"CREATE VIEW (\w+) ", PROFESSIONAL_VIEWS)
+    )
     relation = re.compile(r"\b(?:FROM|JOIN|UPDATE|INTO|ON|TABLE)\s+public\.([a-z_]+)\b", re.I)
     for sql in storage.install_sql():
         names = {
@@ -165,6 +168,7 @@ def test_original_key_is_raw_utf8_hash_and_saved_group_stays_historical():
     assert "c.snapshot IS DISTINCT FROM v.input_snapshot->'review'" in members
     assert "c.expires_at IS NULL OR r.created_at<c.expires_at" in members
     assert "professional_authority_current" not in members
+    assert "professional_scope_current" not in members
     assert "manufacturing_publication_currents" not in members
     assert "scope_actor" not in members and "clock_timestamp" not in members
 

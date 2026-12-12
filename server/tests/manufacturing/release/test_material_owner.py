@@ -26,6 +26,12 @@ from manufacturing.trials.test_native_statistics_owner import fixed_line
 from manufacturing.trials.test_native_statistics_owner import work as statistics_work  # noqa: F401
 from pdos_next.core.models import Artifact
 from pdos_next.core.service import Context, digest
+from pdos_next.domain.builds.configurations.models import (
+    BomCurrent,
+    BomRevision,
+    EngineeringCurrent,
+    ProcessCurrent,
+)
 from pdos_next.domain.categories.products.models import DefinitionSource
 from pdos_next.domain.change.execution.models import ChangeCurrent, ChangeRequestVersion
 from pdos_next.domain.manufacturing.release import material_owner as owner
@@ -45,6 +51,20 @@ from pdos_next.schemas.verification.contracts import TestRun as Run
 @pytest.fixture
 def work(request, monkeypatch):
     physical = request.getfixturevalue("statistics_work")
+    for model, row in (
+        (BomCurrent, physical.s.get(BomRevision, physical.engineering.bom_id)),
+        (EngineeringCurrent, physical.engineering),
+        (ProcessCurrent, physical.process),
+    ):
+        physical.s.add_row(
+            model(
+                id=row.series_id,
+                tenant_id=row.tenant_id,
+                product_id=row.product_id,
+                version_id=row.id,
+                revision=row.revision,
+            )
+        )
     execute = physical.s.execute
 
     def quote_watermarks(statement, *args, **kwargs):
@@ -184,6 +204,7 @@ def test_opaque_binding_and_real_direct_watermark_changes_are_rejected(work, fau
         expected = "SOURCE_UNAVAILABLE"
     else:
         work.process.revision += 1
+        expected = "RECHECK_REQUIRED"
     reject(lambda: work.release_owner.current(work.s, work.ctx, work.pid, result), expected)
 
 
@@ -254,6 +275,11 @@ def _run(work):
     raw["build"].update(
         id=str(work.build.id), product_id=str(work.pid), project_id=str(work.project.id)
     )
+    for sample in raw["samples"]:
+        sample["build_id"] = str(work.build.id)
+        sample["actual_configuration"] = {
+            "id": str(work.actual.id), "revision": work.actual.revision,
+        }
     run = Run.model_validate(raw)
     row = work.s.add_row(
         VerificationRunVersion(

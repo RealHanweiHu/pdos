@@ -8,7 +8,7 @@ import styles from "./tooling-progress.module.css";
 
 type Props = { api: ToolingApi; path: string; readVersion: number; tasksHref: string; waitsHref: string; buildsHref: string };
 
-/** 开模进度（D806 B3，P232）：只读。每个数字都来自已登记的任务、试模记录或外部等待。 */
+/** 开模进度（D806 B3，P232）。每个数字都来自已登记的任务、试模记录或外部等待。 */
 export function ToolingProgress({ api, path, readVersion, tasksHref, waitsHref, buildsHref }: Props) {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{ data?: Reading; error?: string; key: string } | null>(null);
@@ -48,7 +48,7 @@ export function ToolingProgressView({ data, onReload, tasksHref, waitsHref, buil
     </section>
 
     <section className={styles.section} aria-label="模具与试模">
-      <header><h4>模具与试模 · {data.molds.length} 副</h4><a href={buildsHref}>到试制轮次里登记试模</a></header>
+      <header><h4>模具与试模 · {data.molds.length} 副</h4><a href={buildsHref}>登记试模</a></header>
       {data.molds.length ? data.molds.map(mold => <article className={styles.mold} key={mold.id}>
         <h5>{mold.part ?? "未填件号"} · 模具版本 {mold.version ?? "未填"}</h5>
         <p>供方编号 {mold.supplier_ref ?? "未填"} · {mold.cavities ?? "?"} 穴 · 已试模 {mold.rounds.length} 轮 · 修模 {mold.rework_count} 次{mold.version_changes ? ` · 模具版本改过 ${mold.version_changes} 次` : ""}</p>
@@ -72,7 +72,7 @@ export function ToolingProgressView({ data, onReload, tasksHref, waitsHref, buil
         : <p className={styles.empty}>还没有向模具厂发出的等待。发包、催样、修模回样都可以记成一条外部等待：写明对象、对方承诺的日期和下次跟进时间，这里会显示预计到样日。</p>}
       {data.other_open_waits > 0 && <p className={styles.empty}>另有 {data.other_open_waits} 条与模具无关的外部等待没有列在这里。</p>}
     </section>
-    <p className={styles.foot}>本页只读。发包、T0、T1 优先取已发生的事实（向模具厂发出、试模记录、任务验收），没有时显示计划日期；没有记录的不估算。外部等待按它关联的节点、试制轮次，或标题与对象里的“模具、开模、试模、修模、T0、T1”归入。</p>
+    <p className={styles.foot}>发包、T0、T1 优先取已发生的事实（向模具厂发出、试模记录、任务验收），没有时显示计划日期；没有记录的不估算。外部等待按它关联的节点、试制轮次，或标题与对象里的“模具、开模、试模、修模、T0、T1”归入。</p>
   </section>;
 }
 

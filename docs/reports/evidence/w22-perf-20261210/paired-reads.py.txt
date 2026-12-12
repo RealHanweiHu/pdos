@@ -1,0 +1,57 @@
+"""Alternate clean-reference and candidate processes, using the same fixture and live clocks."""
+import argparse
+import json
+import os
+import subprocess
+import sys
+import runpy
+import time
+from pathlib import Path
+
+root = Path.cwd()
+here = Path(__file__).resolve().parent
+scratch = runpy.run_path(str(Path(__file__).with_name("workdir.py.txt")))["scratch"]
+parser = argparse.ArgumentParser()
+parser.add_argument("size", choices=["S", "2S"])
+parser.add_argument("reads", nargs="+")
+parser.add_argument("--snapshot")
+parser.add_argument("--rounds", type=int, default=5)
+args = parser.parse_args()
+arms = {"reference": scratch/"reference", "candidate": Path(os.environ.get("W22_CANDIDATE_CODE", root))}
+out = {arm: {} for arm in arms}
+rounds = []
+QuietWindow = runpy.run_path(str(here / "quiet-window.py.txt"))["QuietWindow"]
+with QuietWindow() as quiet, (here/f"paired-quiet-{args.size}.jsonl").open("x") as audit:
+    for r in range(args.rounds):
+        for arm in (list(arms) if r % 2 == 0 else list(reversed(arms))):
+            label = f"pair-{args.size}-{arm}"
+            target = here / f"reads-{label}.json"
+            cli = [sys.executable, str(here/"scale-reads.py.txt"), "--label", label,
+                   "--repeat", "1", "--only", *args.reads]
+            if args.snapshot:
+                cli += ["--snapshot", args.snapshot]
+            while True:
+                admission = quiet.wait()
+                last = time.time()
+                peak, gap = os.getloadavg()[0], 0
+                with subprocess.Popen(cli, env=dict(os.environ, W22_BENCH_CODE=str(arms[arm]),
+                                      PDOS_SLOW_REQUEST_MS="90000")) as process:
+                    while process.poll() is None:
+                        now = time.time()
+                        peak = max(peak, os.getloadavg()[0])
+                        gap, last = max(gap, now-last), now
+                        time.sleep(1)
+                    if process.returncode:
+                        raise SystemExit(process.returncode)
+                row = json.loads(target.read_text())["rounds"]
+                meta = {"round": r+1, "arm": arm, "admission": admission, "peak_load1": peak,
+                        "valid_load": max(peak, os.getloadavg()[0]) < 12 and gap < 20}
+                audit.write(json.dumps(dict(meta, reads=row)) + "\n")
+                audit.flush()
+                if meta["valid_load"]:
+                    break
+            for name, sample in row.items():
+                out[arm].setdefault(name, []).extend(sample)
+            rounds.append(meta)
+            target.write_text(json.dumps(dict(rounds=out[arm], order=rounds),
+                                         indent=1, ensure_ascii=False) + "\n")

@@ -6,7 +6,7 @@ from uuid import uuid4
 from pydantic import BaseModel, Field, ValidationError
 
 from pdos_next.agent.domain_bindings import generic_candidates
-from pdos_next.agent.domain_bindings.tools import PREPARE_ONLY
+from pdos_next.agent.domain_bindings.tools import HUMAN_ONLY, PREPARE_ONLY
 from pdos_next.agent.kernel.tool_failures import annotate
 from pdos_next.core.contracts import PAYLOADS, Command
 from pdos_next.errors import DomainError
@@ -27,12 +27,11 @@ def test_d712_t1_ratchet_reaches_19_with_zero_uncovered_t1_commands():
     remaining_t1 = sorted(
         op
         for op in PAYLOADS
-        if op not in PREPARE_ONLY
+        if op not in PREPARE_ONLY and op not in HUMAN_ONLY
         and not op.startswith(ADMIN_PREFIXES)
         and tier_of(op) == "T1"
         and op not in DEDICATED_CANDIDATES
         and op not in generic_candidates.OPERATIONS
-        and op not in generic_candidates.RETIRED
     )
     assert remaining_t1 == []
 

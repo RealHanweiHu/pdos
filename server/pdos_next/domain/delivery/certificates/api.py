@@ -1,0 +1,20 @@
+from uuid import UUID
+
+from pdos_next.core.database import tenant_session
+from pdos_next.core.service import Context, require_access
+
+from .service import listing
+
+
+def register_routes(app, engine, auth_dependency):
+    @app.get("/v1/categories/{category_id}/products/{product_id}/certificates")
+    def certificates(product_id: UUID, ctx: Context = auth_dependency):
+        with tenant_session(
+            engine,
+            ctx.tenant_id,
+            actor_id=ctx.actor_id,
+            requester_id=ctx.requester_id,
+            category_id=ctx.category_id,
+        ) as s:
+            require_access(s, ctx, product_id)
+            return listing(s, ctx, product_id)

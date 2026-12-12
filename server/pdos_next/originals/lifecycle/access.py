@@ -46,6 +46,10 @@ from pdos_next.originals.upload_lifecycle import exact_reference
 NON_CONSUMING = frozenset(
     {
         "definition_spec_current",
+        "professional_grant_current",
+        "bom_revision_currents",
+        "engineering_configuration_currents",
+        "process_revision_currents",
         "categories",
         "object_audiences",
         "principals",

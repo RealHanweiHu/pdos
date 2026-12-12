@@ -33,6 +33,7 @@ class Chain:
     lifecycle: bool = True  # attach the generic original-lifecycle triggers
     # Replaces the receipt-subject clause when rows share another subject's receipt.
     subject_sql: str = ""
+    current_scope_updates: tuple[str, ...] = ()
 
     @property
     def tables(self):
@@ -81,7 +82,7 @@ def functions(chain):
                 chain.v,
                 "previous_id",
                 "previous_revision",
-                ("version_id", "revision", "state"),
+                ("version_id", "revision", "state", *chain.current_scope_updates),
             ),
         ),
         (f"require_{chain.prefix}_current()", work_storage.current_atom(chain.c, chain.v)),
@@ -92,8 +93,12 @@ def functions(chain):
 def function_sql(chain):
     tag = f"${chain.prefix}$"
     return tuple(
-        f"CREATE FUNCTION public.{signature} RETURNS trigger LANGUAGE plpgsql {OWNER} AS {tag}{body}{tag}"
+        statement
         for signature, body in functions(chain)
+        for statement in (
+            f"CREATE FUNCTION public.{signature} RETURNS trigger LANGUAGE plpgsql {OWNER} AS {tag}{body}{tag}",
+            f"REVOKE ALL ON FUNCTION public.{signature} FROM PUBLIC,pdos_agent",
+        )
     )
 
 
@@ -126,10 +131,11 @@ def policy_sql(chain):
             )
         )
         if name == chain.c:
+            columns = ",".join(("version_id", "revision", "state", *chain.current_scope_updates))
             statements.extend(
                 (
                     f'CREATE POLICY {chain.prefix}_advance ON public."{name}" FOR UPDATE TO pdos_next_app USING({write} AND {read}) WITH CHECK({write} AND {read})',
-                    f'GRANT UPDATE(version_id,revision,state) ON public."{name}" TO pdos_next_app',
+                    f'GRANT UPDATE({columns}) ON public."{name}" TO pdos_next_app',
                 )
             )
     return tuple(statements)

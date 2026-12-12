@@ -14,7 +14,7 @@ import type { QualityHold } from "@/features/settings/lib/skill-quality";
 import { SimilarHistoryPaiContext, similarHistoryMaterial } from "@/features/xiaopai/similar-history/similar-history-pai";
 import { projectView } from "@/lib/project-workspace-navigation";
 import { CategoryArea, Inbox, KnowledgeIndex, MyWork, PaiRail, PlatformSettings, prefetchArea, ProjectCockpit, ProjectList, ProjectSets } from "@/features/shell/area-entries";
-import { rememberProjectProduct } from "@/lib/portfolio-reads";
+import { rememberPortfolioProject, rememberProjectProduct, replacePortfolioProjects, type PortfolioProject, type ProjectIndexEntry } from "@/lib/portfolio-reads";
 import type { PaiContext } from "@/features/xiaopai/pai-rail";
 import { ObjectSearch } from "@/features/shell/object-search";
 import { bareEntry, countText, defaultHomeArea, homeWaitMs, preferenceRole, readPendingCount, shellPreferences, type ShellPreferences } from "@/features/shell/lib/shell-preferences";
@@ -30,7 +30,7 @@ type PaiEntry = {
   context?: PaiContext;
   run?: { runId: string; categoryId: string };
 };
-type NavigationProject = { category: { id: string }; product?: { id: string }; project: { id: string; name: string; status: string } };
+type NavigationProject = { category: { id: string; name?: string }; product?: { id: string; name?: string }; project: { id: string; name: string; status: string; owner_id?: string } };
 type NavigationProjectPage = { items: NavigationProject[]; next_cursor: string | null };
 
 /** The width below which the 小Pai rail is a full-screen layer (same breakpoint as the stylesheet). */
@@ -91,13 +91,35 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
   const load = useCallback(async () => {
     const generation = ++loadGeneration.current;
     const read = async () => {
-      // Fire session, categories, navigation projects and preferences in parallel to eliminate
-      // the sequential session -> preferences -> homeReady waterfall on initial page load.
+      const initialSearch = typeof window === "undefined" ? "" : normalizeGlobalSearch(window.location.search).search;
+      const initialLocation = runPageId
+        ? { area: "pai" as const, categoryId: runPage?.categoryId ?? "", projectId: "" }
+        : documentCategoryId
+          ? { area: "category" as const, categoryId: documentCategoryId, projectId: "" }
+          : resolveGlobalLocation(initialSearch);
+      // D903: on 项目列表 (non-cockpit tab) and 项目集, request the full 100-item page once so
+      // both the sidebar's 6 navigation shortcuts and the page's readPortfolio() reuse one request.
+      const needsFullProjects = !documentMode && !runPageId && (
+        (initialLocation.area === "projects" && new URLSearchParams(initialSearch).get("tab") !== "cockpit")
+        || initialLocation.area === "programs"
+      );
+      // Fire session, categories, navigation projects, preferences and the active area's chunk +
+      // primary read in parallel to eliminate the cold-open waterfall.
       const sessionReq = browserApi<Session>("v1/session");
       const categoriesReq = browserApi<Category[]>("v1/categories");
-      const projectsReq = browserApi<NavigationProjectPage>("v1/personal/projects?page_size=6&view=navigation");
+      const projectsReq = browserApi<NavigationProjectPage>(
+        needsFullProjects ? "v1/personal/projects?page_size=100" : "v1/personal/projects?page_size=6&view=navigation",
+      );
       // Warm preferences in the browser read cache concurrently; consumed by the preferences effect below.
       void browserApi<unknown>("v1/personal/preferences").catch(() => undefined);
+      if (!documentMode && !runPageId && typeof prefetchArea === "function") {
+        prefetchArea(initialLocation.area, {
+          search: initialSearch,
+          categoryId: initialLocation.categoryId,
+          projectId: initialLocation.projectId,
+          warmData: true,
+        });
+      }
       // Avoid unhandled rejections if session fails with 401 before the sibling reads settle.
       void categoriesReq.catch(() => undefined);
       void projectsReq.catch(() => undefined);
@@ -109,6 +131,14 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
         setCategoryReader(who.principal_id);
         setCategories(list);
         setCategoriesError("");
+        if (!documentMode && !runPageId && initialLocation.area === "knowledge" && typeof prefetchArea === "function") {
+          prefetchArea("knowledge", {
+            search: initialSearch,
+            categoryId: initialLocation.categoryId,
+            categoryIds: list.map(item => item.id),
+            warmData: true,
+          });
+        }
       }, error => {
         if (generation !== loadGeneration.current) return;
         setCategoryReader(who.principal_id);
@@ -120,11 +150,24 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
       setAuth("ready");
       await projectsReq.then(page => {
         if (generation !== loadGeneration.current) return;
-        for (const item of page.items) {
-          if (item.product?.id) rememberProjectProduct(item.project.id, item.product.id);
+        if (needsFullProjects && page.next_cursor === null) {
+          replacePortfolioProjects(browserApi, who.principal_id, page.items as unknown as PortfolioProject[]);
+        } else {
+          for (const item of page.items) {
+            if (item.product?.id) rememberProjectProduct(item.project.id, item.product.id);
+            if (needsFullProjects) rememberPortfolioProject(browserApi, who.principal_id, item as unknown as PortfolioProject);
+          }
         }
-        setNavigationProjects(page.items);
+        setNavigationProjects(page.items.slice(0, 6));
         setProjectsError("");
+        if (!documentMode && !runPageId && initialLocation.area === "cockpit" && initialLocation.projectId && typeof prefetchArea === "function") {
+          prefetchArea("cockpit", {
+            search: initialSearch,
+            categoryId: initialLocation.categoryId,
+            projectId: initialLocation.projectId,
+            warmData: true,
+          });
+        }
       }, error => {
         if (generation !== loadGeneration.current) return;
         setNavigationProjects([]);
@@ -143,7 +186,7 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
       if ((failure as { status?: number }).status !== 401) setEntryError((failure as Error).message);
       setAuth("signed_out");
     }
-  }, [localSession, localPreview]);
+  }, [localSession, localPreview, documentMode, documentCategoryId, runPageId, runPage?.categoryId]);
   async function signOut() {
     clearBrowserReadCache();
     try { await browserApi("auth/sign-out", {}); } catch { /* the cookie is cleared by the next sign-in either way */ }
@@ -178,6 +221,17 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
     return () => window.removeEventListener("popstate", read);
   }, [documentCategoryId, runPageId]);
 
+  const setRailOpen = useCallback((open: boolean) => {
+    setPaiOpen(open);
+    try { if (session) localStorage.setItem(`pdos-next:pai-rail:${session.principal_id}`, open ? "open" : "closed"); } catch { /* optional */ }
+  }, [session]);
+  const openPai = useCallback((options: Pick<PaiEntry, "context" | "run"> = {}) => {
+    if (!session) return;
+    const key = options.context?.material?.request?.id ?? crypto.randomUUID();
+    setPaiEntry({ ...options, key, principalId: session.principal_id });
+    setRailOpen(true);
+  }, [session, setRailOpen]);
+
   useEffect(() => {
     if (typeof window === "undefined") return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -196,7 +250,7 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  });
+  }, [location.area, documentMode, paiOpen, openPai, setRailOpen]);
 
   useEffect(() => {
     if (typeof navigator === "undefined") return;
@@ -237,6 +291,7 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
       const home = defaultHomeArea(window.location.search, preferences);
       if (home) {
         const href = globalHref({ area: home, categoryId: "", projectId: "" });
+        if (typeof prefetchArea === "function") prefetchArea(home, { search: href, warmData: true });
         window.history.replaceState(null, "", href);
         setLocation(resolveGlobalLocation(href));
       }
@@ -295,8 +350,18 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
   function pushAndApply(href: string) {
     if (documentMode || runPageId) { window.location.assign(pageHref(href)); return; }
     if (href === categoryGuideHref) { setPaiEntry(null); setGuideVisit(value => value + 1); }
+    const destination = resolveGlobalLocation(href);
+    if (typeof prefetchArea === "function") {
+      prefetchArea(destination.area, {
+        search: href,
+        categoryId: destination.categoryId,
+        projectId: destination.projectId,
+        categoryIds: destination.area === "knowledge" ? categories.map(item => item.id) : undefined,
+        warmData: true,
+      });
+    }
     window.history.pushState(null, "", href);
-    setLocation(resolveGlobalLocation(href));
+    setLocation(destination);
     // 内嵌工作台与全局外壳共用 popstate 感知 URL 变化；pushState 自身不触发。
     window.dispatchEvent(new PopStateEvent("popstate"));
     requestAnimationFrame(() => window.scrollTo({ top: 0 }));
@@ -304,6 +369,7 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
   function navigate(area: GlobalArea, extras: { categoryId?: string; projectId?: string; productId?: string } = {}) {
     if (area === "pai") setPaiEntry(null);
     if (extras.projectId && extras.productId) {
+      rememberProjectProduct(extras.projectId, extras.productId);
       setOpenedProduct({ projectId: extras.projectId, productId: extras.productId });
     }
     const keepCategory = area === "category" || area === "cockpit" || area === "settings";
@@ -337,16 +403,6 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
   function toggleSidebar() {
     const next = !collapsed; setCollapsed(next);
     try { if (session) localStorage.setItem(`pdos-next:sidebar:${session.principal_id}`, next ? "collapsed" : "expanded"); } catch { /* optional */ }
-  }
-  function setRailOpen(open: boolean) {
-    setPaiOpen(open);
-    try { if (session) localStorage.setItem(`pdos-next:pai-rail:${session.principal_id}`, open ? "open" : "closed"); } catch { /* optional */ }
-  }
-  function openPai(options: Pick<PaiEntry, "context" | "run"> = {}) {
-    if (!session) return;
-    const key = options.context?.material?.request?.id ?? crypto.randomUUID();
-    setPaiEntry({ ...options, key, principalId: session.principal_id });
-    setRailOpen(true);
   }
   function togglePai() {
     if (paiOpen) setRailOpen(false); else openPai();
@@ -456,7 +512,7 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
   else if (location.area === "work") content = <MyWork api={browserApi} session={session!} categories={categories} onOpenRun={openRun} onOpenProject={(categoryId, projectId) => navigate("cockpit", { categoryId, projectId })} onAskPai={context => openPai({ context })} />;
   else if (location.area === "inbox") content = <Inbox api={browserApi} principalId={session!.principal_id} onOpenRun={openRun} onOpenProject={(categoryId, projectId) => navigate("cockpit", { categoryId, projectId })} onOpenTarget={pushAndApply}/>;
   else if (location.area === "pai") content = null;
-  else if (location.area === "projects") content = <ProjectList api={browserApi} principalId={session!.principal_id} onOpenProject={(categoryId, projectId) => navigate("cockpit", { categoryId, projectId })} onOpenPlan={(categoryId, projectId) => pushAndApply(`${globalHref({ area: "cockpit", categoryId, projectId })}&projectView=plan`)} onStartProposal={managedCategories.length ? () => openProductManagement("proposals") : undefined} />;
+  else if (location.area === "projects") content = <ProjectList api={browserApi} principalId={session!.principal_id} hintProjects={navigationProjects.filter((item): item is ProjectIndexEntry => Boolean(item.category.name && item.product?.id && item.product?.name && item.project.owner_id))} onOpenProject={(categoryId, projectId) => navigate("cockpit", { categoryId, projectId })} onOpenPlan={(categoryId, projectId) => pushAndApply(`${globalHref({ area: "cockpit", categoryId, projectId })}&projectView=plan`)} onStartProposal={managedCategories.length ? () => openProductManagement("proposals") : undefined} />;
   else if (location.area === "cockpit") content = <ProjectCockpit key={`${session?.principal_id}:${location.categoryId}:${location.projectId}`} initialView={projectView(search.get("projectView"))} hintProductId={openedProduct?.projectId === location.projectId ? openedProduct.productId : activeProject?.product?.id} api={browserApi} session={session!} location={location} onOpenProject={(categoryId, projectId) => navigate("cockpit", { categoryId, projectId })} onOpenOverview={() => navigate("projects")} onOpenWorkbench={openWorkbench} onOpenRun={openRun} onAskPai={context => openPai({ context })} />;
   else if (location.area === "programs") content = <ProjectSets api={browserApi} principalId={session!.principal_id} onOpenProject={(categoryId, projectId) => navigate("cockpit", { categoryId, projectId })}/>;
   else if ((location.area === "category" || location.area === "knowledge") && categoriesError) content = <section className="workspace-empty"><p role="alert">品类范围与产品管理权限暂未读取完成：{categoriesError}</p><Button variant="outline" onClick={() => void load()}><ArrowClockwise/>重新读取</Button></section>;

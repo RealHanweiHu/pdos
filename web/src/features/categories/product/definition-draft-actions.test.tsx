@@ -162,9 +162,10 @@ test("sealed typed-only G0/published continuation sends only fixed-parent fields
   for (const status of ["draft", "published"]) await t.test(status, async t => {
     const env = environment(t, { definition: definition({ sealed: true, status }) }); await env.flush();
     assert.equal(button(env, "修订压力"), undefined);
+    if (status === "published") await input(env, "变更请求编号", id(90));
     await input(env, "续版原因", "  保留全部内容继续工作  "); await click(env, "保留完整内容，创建新草稿");
     const call = env.calls[0];
-    assert.deepEqual(call.body.payload, { mode: "inherit_parent", parent_definition_id: definitionId, expected_parent_revision: 3, change_reason: "保留全部内容继续工作" });
+    assert.deepEqual(call.body.payload, { mode: "inherit_parent", parent_definition_id: definitionId, expected_parent_revision: 3, ...(status === "published" ? { change_request_id: id(90) } : {}), change_reason: "保留全部内容继续工作" });
     assert.deepEqual(call.body.source_read_set, []); assert.equal(call.body.category_id, category); assert.equal(call.body.expected_revision, 9);
     call.resolve(receipt(call)); await env.flush(); assert.equal(env.saved(), 1); assert.match(env.html(), /已取得保存记录/);
   });
@@ -210,9 +211,9 @@ test("unmount and refresh recover unknown exact command without automatic submis
   const env = environment(t), call = await edited(env), original = structuredClone(call.body);
   call.reject(new Error("transport unknown")); await env.flush(); env.remount(); await env.flush();
   assert.equal(env.calls.length, 1); assert.match(env.html(), /原操作结果仍待核对/);
-  await click(env, "按原请求核对结果"); assert.deepEqual(env.calls[1].body, original);
+  await click(env, "核对上次保存的结果"); assert.deepEqual(env.calls[1].body, original);
   env.calls[1].resolve(receipt(env.calls[1])); await env.flush(); env.remount(); await env.flush();
-  assert.equal(env.calls.length, 2); assert.match(env.html(), /已取得保存记录/); assert.equal(button(env, "按原请求核对结果"), undefined);
+  assert.equal(env.calls.length, 2); assert.match(env.html(), /已取得保存记录/); assert.equal(button(env, "核对上次保存的结果"), undefined);
 });
 test("precise version refusal survives remount and requires explicit reread before a new request", async t => {
   const env = environment(t), call = await edited(env);
@@ -235,13 +236,13 @@ test("401/403 clear private presentation and retain the exact request across ref
   for (const status of [401, 403]) await t.test(String(status), async t => {
     const env = environment(t), call = await edited(env); call.reject(failure(status, "FORBIDDEN_SCOPE", "revoked")); await env.flush();
     assert.equal(env.denied(), 1); assert.doesNotMatch(env.html(), /私有原文|压力|标准工况/); env.remount(); await env.flush();
-    assert.doesNotMatch(env.html(), /私有原文|压力|标准工况/); await click(env, "按原请求核对结果"); assert.deepEqual(env.calls[1].body, call.body);
+    assert.doesNotMatch(env.html(), /私有原文|压力|标准工况/); await click(env, "核对上次保存的结果"); assert.deepEqual(env.calls[1].body, call.body);
   });
 });
 test("unknown 409 and 5xx never release the original request", async t => {
   for (const status of [409, 503]) await t.test(String(status), async t => {
     const env = environment(t), call = await edited(env); call.reject(failure(status, "VERSION_CONFLICT", "unrecognized")); await env.flush();
-    assert.equal(button(env, "重新读取后准备新操作"), undefined); assert.ok(button(env, "按原请求核对结果"));
+    assert.equal(button(env, "重新读取后准备新操作"), undefined); assert.ok(button(env, "核对上次保存的结果"));
   });
 });
 test("receipt success notifies owner immediately and survives failed refresh", async t => {
@@ -270,7 +271,7 @@ test("a new unknown request clears the previous success and preserves exact manu
   const journal = JSON.parse([...env.storage.values()][0]);
   assert.equal(journal.state, "unknown"); assert.deepEqual(journal.command, original);
   env.remount(refreshed); await env.flush(); assert.equal(env.calls.length, 2);
-  await click(env, "按原请求核对结果"); assert.deepEqual(env.calls[2].body, original);
+  await click(env, "核对上次保存的结果"); assert.deepEqual(env.calls[2].body, original);
   env.calls[2].resolve(receipt(env.calls[2], { id: id(103) })); await env.flush();
   assert.equal(env.saved(), 2); assert.match(env.html(), /保存已成功，原版本与来源保留/);
   assert.doesNotMatch(env.html(), /原操作结果仍待核对/);
@@ -287,7 +288,7 @@ test("storage failure prevents a new write and mismatched receipts preserve reco
   await click(env, "修订压力"); await submitForm(env); assert.equal(env.calls.length, 0);
   env.sessionStorage.setItem = (key, value) => env.storage.set(key, value);
   await submitForm(env); env.calls[0].resolve(receipt(env.calls[0], { product_id: id(999) })); await env.flush();
-  assert.equal(env.saved(), 0); assert.ok(button(env, "按原请求核对结果"));
+  assert.equal(env.saved(), 0); assert.ok(button(env, "核对上次保存的结果"));
 });
 test("projection never fills unknown with zero and reference extras never become policy", () => {
   const value = editorTools.projectItem({ key: "x", parameter: "合成", availability: "unknown", origin: "ai_draft", tenant_id: id(99) });

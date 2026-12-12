@@ -111,7 +111,7 @@ def multi_work(ready_work, monkeypatch, tmp_path):
         fixture.close()
 
 
-def prepare_run(work, coverage, monkeypatch):
+def prepare_run(work, coverage, monkeypatch, *, duration=timedelta(minutes=12)):
     """Import a distinct exact subset binding, without replacing a production DTO."""
     from pdos_next.core import clock
 
@@ -151,7 +151,7 @@ def prepare_run(work, coverage, monkeypatch):
             "executor_id": work.quality.human,
             "window": {
                 "start": at + timedelta(seconds=1),
-                "finish": at + timedelta(minutes=12),
+                "finish": at + duration,
                 "original_timezone": "UTC",
             },
             "environment": "Synthetic finite lab",
@@ -404,7 +404,7 @@ def counts(work):
         }
 
 
-def report(work):
+def report(work, *, raw_value="10.0000"):
     fixed = results.current_rows(work)
     work.report_rows = []
     for pair in fixed.run.coverage:
@@ -419,7 +419,7 @@ def report(work):
                 "actual_configuration": sample.actual_configuration.model_dump(mode="json"),
                 "cavity": sample.cavity,
                 "item_id": item.id,
-                "raw_value": "10.0000",
+                "raw_value": raw_value,
                 "unit": item.unit,
                 "conditions": fixed.run.execution.conditions,
                 "environment": fixed.run.execution.environment,
@@ -432,7 +432,7 @@ def report(work):
             }
         )
     work.report_artifact = results.upload_report(work, work.report_rows)
-    return results.capture(work, (0,))[0]
+    return results.capture(work, tuple(range(len(work.report_rows))))[0]
 
 
 def test_batched_acceptance_two_runs_keep_independent_starts_and_aggregate_only_at_end(

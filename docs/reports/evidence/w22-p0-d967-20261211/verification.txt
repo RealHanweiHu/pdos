@@ -1,0 +1,496 @@
+Baseline pytest (s0_1014), including both commit orders and mixed evidence
+==========================================================================
+============================= test session starts ==============================
+platform darwin -- Python 3.12.10, pytest-9.1.1, pluggy-1.6.0 -- /Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/bin/python
+rootdir: /Users/huhanwei/orca/workspaces/ai-native-R&D-platform/w22-d967/server
+configfile: pyproject.toml
+plugins: langsmith-0.14.3, anyio-4.15.1
+collecting ... collected 12 items / 7 deselected / 5 selected
+
+tests/agent/kernel/test_external_wait_run_revert_pg.py::test_external_wait_versions_and_mixed_evidence_revert_together[False-True] PASSED [ 20%]
+tests/agent/kernel/test_external_wait_run_revert_pg.py::test_external_wait_versions_and_mixed_evidence_revert_together[True-False] FAILED [ 40%]
+tests/agent/kernel/test_external_wait_run_revert_pg.py::test_external_wait_versions_and_mixed_evidence_revert_together[True-True] FAILED [ 60%]
+tests/agent/kernel/test_external_wait_run_revert_pg.py::test_reminder_and_wait_undo_serialize_both_commit_orders[reminder] FAILED [ 80%]
+tests/agent/kernel/test_external_wait_run_revert_pg.py::test_reminder_and_wait_undo_serialize_both_commit_orders[undo] FAILED [100%]
+
+=================================== FAILURES ===================================
+__ test_external_wait_versions_and_mixed_evidence_revert_together[True-False] __
+tests/agent/kernel/test_external_wait_run_revert_pg.py:663: in test_external_wait_versions_and_mixed_evidence_revert_together
+    assert done.status_code == 200, done.text
+E   AssertionError: {"code":"VALIDATION_FAILED","message":"请求条件发生冲突，未提交此操作。","detail":{"reason":"CONSTRAINT_VALIDATION_FAILED"}}
+E   assert 422 == 200
+E    +  where 422 = <Response [422 Unprocessable Content]>.status_code
+------------------------------ Captured log setup ------------------------------
+------------------------------ Captured log call -------------------------------
+__ test_external_wait_versions_and_mixed_evidence_revert_together[True-True] ___
+tests/agent/kernel/test_external_wait_run_revert_pg.py:663: in test_external_wait_versions_and_mixed_evidence_revert_together
+    assert done.status_code == 200, done.text
+E   AssertionError: {"code":"VALIDATION_FAILED","message":"请求条件发生冲突，未提交此操作。","detail":{"reason":"CONSTRAINT_VALIDATION_FAILED"}}
+E   assert 422 == 200
+E    +  where 422 = <Response [422 Unprocessable Content]>.status_code
+------------------------------ Captured log setup ------------------------------
+------------------------------ Captured log call -------------------------------
+______ test_reminder_and_wait_undo_serialize_both_commit_orders[reminder] ______
+tests/agent/kernel/test_external_wait_run_revert_pg.py:781: in test_reminder_and_wait_undo_serialize_both_commit_orders
+    assert (outcome, reverted) == ("UNDO_BLOCKED_BY_DEPENDENCY", False)
+E   AssertionError: assert ('committed', True) == ('UNDO_BLOCKED_BY_DEPENDENCY', False)
+E     
+E     At index 0 diff: 'committed' != 'UNDO_BLOCKED_BY_DEPENDENCY'
+E     
+E     Full diff:
+E       (
+E     -     'UNDO_BLOCKED_BY_DEPENDENCY',
+E     -     False,
+E     +     'committed',
+E     +     True,
+E       )
+------------------------------ Captured log setup ------------------------------
+------------------------------ Captured log call -------------------------------
+________ test_reminder_and_wait_undo_serialize_both_commit_orders[undo] ________
+tests/agent/kernel/test_external_wait_run_revert_pg.py:784: in test_reminder_and_wait_undo_serialize_both_commit_orders
+    assert (outcome, reverted) == ("VERSION_CONFLICT", True)
+E   AssertionError: assert ('committed', True) == ('VERSION_CONFLICT', True)
+E     
+E     At index 0 diff: 'committed' != 'VERSION_CONFLICT'
+E     
+E     Full diff:
+E       (
+E     -     'VERSION_CONFLICT',
+E     +     'committed',
+E           True,
+E       )
+------------------------------ Captured log setup ------------------------------
+------------------------------ Captured log call -------------------------------
+=========================== short test summary info ============================
+FAILED tests/agent/kernel/test_external_wait_run_revert_pg.py::test_external_wait_versions_and_mixed_evidence_revert_together[True-False] - AssertionError: {"code":"VALIDATION_FAILED","message":"请求条件发生冲突，未提交此操作。","detail":{"reason":"CONSTRAINT_VALIDATION_FAILED"}}
+assert 422 == 200
+ +  where 422 = <Response [422 Unprocessable Content]>.status_code
+FAILED tests/agent/kernel/test_external_wait_run_revert_pg.py::test_external_wait_versions_and_mixed_evidence_revert_together[True-True] - AssertionError: {"code":"VALIDATION_FAILED","message":"请求条件发生冲突，未提交此操作。","detail":{"reason":"CONSTRAINT_VALIDATION_FAILED"}}
+assert 422 == 200
+ +  where 422 = <Response [422 Unprocessable Content]>.status_code
+FAILED tests/agent/kernel/test_external_wait_run_revert_pg.py::test_reminder_and_wait_undo_serialize_both_commit_orders[reminder] - AssertionError: assert ('committed', True) == ('UNDO_BLOCKED_BY_DEPENDENCY', False)
+  
+  At index 0 diff: 'committed' != 'UNDO_BLOCKED_BY_DEPENDENCY'
+  
+  Full diff:
+    (
+  -     'UNDO_BLOCKED_BY_DEPENDENCY',
+  -     False,
+  +     'committed',
+  +     True,
+    )
+FAILED tests/agent/kernel/test_external_wait_run_revert_pg.py::test_reminder_and_wait_undo_serialize_both_commit_orders[undo] - AssertionError: assert ('committed', True) == ('VERSION_CONFLICT', True)
+  
+  At index 0 diff: 'committed' != 'VERSION_CONFLICT'
+  
+  Full diff:
+    (
+  -     'VERSION_CONFLICT',
+  +     'committed',
+        True,
+    )
+====== 4 failed, 1 passed, 7 deselected, 52 warnings in 288.67s (0:04:48) ======
+
+Baseline committed read reminders with no wait current (count)
+==============================================================
+2
+
+Migration up/down/up, byte comparison SHA-256 and ACL flags
+===========================================================
+s0_1017 (head)
+1bb6cb5a712686cf3459af8f016204e45ef2d61a04f4897d0360ddee697e3536  .local/w22-d967/functions-1014.sql
+1bb6cb5a712686cf3459af8f016204e45ef2d61a04f4897d0360ddee697e3536  .local/w22-d967/functions-restored.sql
+s0_1017 (head)
+pdos_test s0_1017 False False
+
+pdos_agent has any INSERT, UPDATE, DELETE or TRUNCATE on each affected table
+============================================================================
+action_receipts False
+claims False
+external_wait_currents False
+external_wait_versions False
+inbox_states False
+
+Candidate focused pytest (s0_1017)
+==================================
+============================= test session starts ==============================
+platform darwin -- Python 3.12.10, pytest-9.1.1, pluggy-1.6.0 -- /Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/bin/python
+rootdir: /Users/huhanwei/orca/workspaces/ai-native-R&D-platform/w22-d967/server
+configfile: pyproject.toml
+plugins: langsmith-0.14.3, anyio-4.15.1
+collecting ... collected 17 items
+
+tests/agent/kernel/test_external_wait_run_revert_pg.py::test_external_wait_run_revert_removes_wait_from_every_reader_and_figures_agree PASSED [  5%]
+tests/agent/kernel/test_external_wait_run_revert_pg.py::test_external_wait_later_human_receipt_blocks_run_revert PASSED [ 11%]
+tests/agent/kernel/test_external_wait_run_revert_pg.py::test_external_wait_run_modifying_preexisting_wait_is_refused PASSED [ 17%]
+tests/agent/kernel/test_external_wait_run_revert_pg.py::test_external_wait_referenced_by_another_wait_blocks_run_revert PASSED [ 23%]
+tests/agent/kernel/test_external_wait_run_revert_pg.py::test_external_wait_referenced_by_work_task_json_blocks_run_revert PASSED [ 29%]
+tests/agent/kernel/test_external_wait_run_revert_pg.py::test_external_wait_referenced_by_inbox_reminder_state_blocks_run_revert PASSED [ 35%]
+tests/agent/kernel/test_external_wait_run_revert_pg.py::test_external_wait_direct_sql_delete_without_revert_receipt_is_rejected_by_db PASSED [ 41%]
+tests/agent/kernel/test_external_wait_run_revert_pg.py::test_external_wait_versions_and_mixed_evidence_revert_together[False-True] PASSED [ 47%]
+tests/agent/kernel/test_external_wait_run_revert_pg.py::test_external_wait_versions_and_mixed_evidence_revert_together[True-False] PASSED [ 52%]
+tests/agent/kernel/test_external_wait_run_revert_pg.py::test_external_wait_versions_and_mixed_evidence_revert_together[True-True] PASSED [ 58%]
+tests/agent/kernel/test_external_wait_run_revert_pg.py::test_reminder_and_wait_undo_serialize_both_commit_orders[reminder] PASSED [ 64%]
+tests/agent/kernel/test_external_wait_run_revert_pg.py::test_reminder_and_wait_undo_serialize_both_commit_orders[undo] PASSED [ 70%]
+tests/agent/kernel/test_external_wait_run_revert_pg.py::test_incomplete_wait_manifest_rolls_back_both_waits_and_allows_retry PASSED [ 76%]
+tests/core/test_trusted_source_work.py::test_migration_matches_orm_and_test_guard PASSED [ 82%]
+tests/core/test_storage_schema_drift_pg.py::test_storage_schema_copies_match_the_live_functions_or_are_listed PASSED [ 88%]
+tests/core/test_layer_imports.py::test_reverse_imports_of_the_agent_layer_do_not_grow[core] PASSED [ 94%]
+tests/core/test_layer_imports.py::test_reverse_imports_of_the_agent_layer_do_not_grow[domain] PASSED [100%]
+
+================= 17 passed, 141 warnings in 599.04s (0:09:59) =================
+
+Candidate additional keyword pytest (s0_1017)
+=============================================
+============================= test session starts ==============================
+platform darwin -- Python 3.12.10, pytest-9.1.1, pluggy-1.6.0 -- /Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/bin/python
+rootdir: /Users/huhanwei/orca/workspaces/ai-native-R&D-platform/w22-d967/server
+configfile: pyproject.toml
+plugins: langsmith-0.14.3, anyio-4.15.1
+collecting ... collected 329 items / 1 deselected / 328 selected
+
+tests/agent/kernel/test_candidate_package_pg.py::test_run_decisions_group_pending_candidates_and_questions_for_the_requester_only PASSED [  0%]
+tests/agent/kernel/test_candidate_package_pg.py::test_package_saves_each_item_alone_and_lists_partial_failures PASSED [  0%]
+tests/agent/kernel/test_candidate_package_pg.py::test_package_refuses_named_foreign_changed_and_unconfirmed_items_without_writing PASSED [  0%]
+tests/agent/kernel/test_candidate_package_pg.py::test_set_aside_and_aged_packages_stop_counting_but_stay_confirmable PASSED [  1%]
+tests/agent/kernel/test_candidate_package_pg.py::test_fold_keeps_the_newest_package_per_proposal_and_never_folds_a_question PASSED [  1%]
+tests/agent/kernel/test_claim_candidate_transactions.py::test_claim_candidate_cannot_be_changed_or_confirmed_after_cancel PASSED [  1%]
+tests/agent/kernel/test_claim_candidate_transactions.py::test_claim_candidate_t1_preserves_writer_and_all_or_none_run_revert PASSED [  2%]
+tests/agent/kernel/test_claim_candidate_transactions.py::test_claim_adoption_terminal_failure_keeps_proof_and_no_partial_result PASSED [  2%]
+tests/agent/kernel/test_graph.py::test_progressive_load_preserves_prefix_and_unqualified_t0_becomes_candidate PASSED [  2%]
+tests/agent/kernel/test_graph.py::test_raw_read_and_model_authority_are_rejected_before_host_callback PASSED [  3%]
+tests/agent/kernel/test_graph.py::test_t2_has_no_executing_operation_and_only_prepares PASSED [  3%]
+tests/agent/kernel/test_graph.py::test_t2_preparation_without_a_skill_that_lists_it_is_refused PASSED [  3%]
+tests/agent/kernel/test_graph.py::test_whole_run_revert_target_is_t1_preparation_and_never_execution_identity PASSED [  3%]
+tests/agent/kernel/test_graph.py::test_private_context_cannot_promote_shared_knowledge PASSED [  4%]
+tests/agent/kernel/test_graph.py::test_interrupt_resumes_same_thread_without_repeating_model_or_actions PASSED [  4%]
+tests/agent/kernel/test_graph.py::test_malformed_question_enters_bounded_repair_instead_of_crashing[True] PASSED [  4%]
+tests/agent/kernel/test_graph.py::test_malformed_question_enters_bounded_repair_instead_of_crashing[False] PASSED [  5%]
+tests/agent/kernel/test_graph.py::test_graph_resume_answer_cannot_replace_actual_category_run_or_identity PASSED [  5%]
+tests/agent/kernel/test_graph.py::test_budget_forced_partial_keeps_actual_tool_results PASSED [  5%]
+tests/agent/kernel/test_graph.py::test_cancel_never_calls_model PASSED   [  6%]
+tests/agent/kernel/test_graph.py::test_durable_wallet_limit_returns_partial_without_retrying_model PASSED [  6%]
+tests/agent/kernel/test_graph.py::test_interleaved_runs_in_same_session_cannot_resume_each_others_checkpoint PASSED [  6%]
+tests/agent/kernel/test_graph.py::test_revoked_history_stops_with_partial_before_model_egress PASSED [  7%]
+tests/agent/kernel/test_graph.py::test_required_work_state_over_budget_stops_partial_without_model PASSED [  7%]
+tests/agent/kernel/test_graph.py::test_skill_load_hands_back_the_row_schemas_extraction_needs[rfq_extraction-declared0] PASSED [  7%]
+tests/agent/kernel/test_graph.py::test_skill_load_hands_back_the_row_schemas_extraction_needs[proposal_drafting-None] PASSED [  7%]
+tests/agent/kernel/test_graph.py::test_preloaded_rfq_declares_the_required_schema_before_the_first_model_call PASSED [  8%]
+tests/agent/kernel/test_graph.py::test_wrong_skill_name_type_is_returned_as_a_repairable_tool_error[name0] PASSED [  8%]
+tests/agent/kernel/test_graph.py::test_wrong_skill_name_type_is_returned_as_a_repairable_tool_error[name1] PASSED [  8%]
+tests/agent/kernel/test_graph.py::test_a_call_whose_arguments_did_not_parse_runs_nothing_and_asks_for_a_resend PASSED [  9%]
+tests/agent/kernel/test_h1_ref_projections.py::test_d785_registry_unifies_all_ref_first_projections_and_tool_schemas PASSED [  9%]
+tests/agent/kernel/test_h1_ref_projections.py::test_d785_rfq_link_and_question_projections_verify_pinned_rows_and_produce_canonical_dtos PASSED [  9%]
+tests/agent/kernel/test_h1_ref_projections.py::test_d785_rfq_extraction_write_payload_tokens_drop_at_least_30_percent PASSED [ 10%]
+tests/agent/kernel/test_instructed_direct_p271.py::test_conversation_direct_set_is_exactly_the_closed_list PASSED [ 10%]
+tests/agent/kernel/test_instructed_direct_p271.py::test_every_listed_operation_is_reachable_and_says_how_to_undo_it PASSED [ 10%]
+tests/agent/kernel/test_instructed_direct_p271.py::test_conversation_closed_list_keeps_everything_without_a_reverse_as_a_card PASSED [ 10%]
+tests/agent/kernel/test_instructed_direct_p271.py::test_change_dispositions_are_confirmable_cards_only PASSED [ 11%]
+tests/agent/kernel/test_instructed_direct_p271.py::test_unattended_rule_scope_is_the_p267_closed_list PASSED [ 11%]
+tests/agent/kernel/test_instructed_direct_p271.py::test_p271_tiered_taint_blocks_external_always_and_allows_explicit_later_turn_after_internal PASSED [ 11%]
+tests/agent/kernel/test_instructed_direct_p271.py::test_p271_undo_hint_always_returns_text PASSED [ 12%]
+tests/agent/kernel/test_private_drafts.py::test_own_private_never_submitted_draft_is_exempt_and_locked_at_execution PASSED [ 12%]
+tests/agent/kernel/test_private_drafts.py::test_someone_elses_or_non_draft_proposal_is_not_exempt[proposal0] PASSED [ 12%]
+tests/agent/kernel/test_private_drafts.py::test_someone_elses_or_non_draft_proposal_is_not_exempt[proposal1] PASSED [ 13%]
+tests/agent/kernel/test_private_drafts.py::test_someone_elses_or_non_draft_proposal_is_not_exempt[proposal2] PASSED [ 13%]
+tests/agent/kernel/test_private_drafts.py::test_someone_elses_or_non_draft_proposal_is_not_exempt[proposal3] PASSED [ 13%]
+tests/agent/kernel/test_private_drafts.py::test_someone_elses_or_non_draft_proposal_is_not_exempt[proposal4] PASSED [ 14%]
+tests/agent/kernel/test_private_drafts.py::test_p241_owners_shared_draft_is_exempt[proposal0] PASSED [ 14%]
+tests/agent/kernel/test_private_drafts.py::test_p241_owners_shared_draft_is_exempt[proposal1] PASSED [ 14%]
+tests/agent/kernel/test_private_drafts.py::test_p241_owners_shared_draft_is_exempt[proposal2] PASSED [ 14%]
+tests/agent/kernel/test_private_drafts.py::test_p241_a_proposal_returned_to_draft_is_exempt_again PASSED [ 15%]
+tests/agent/kernel/test_private_drafts.py::test_administrator_switches_still_stop_it[enablement0] PASSED [ 15%]
+tests/agent/kernel/test_private_drafts.py::test_administrator_switches_still_stop_it[enablement1] PASSED [ 15%]
+tests/agent/kernel/test_private_drafts.py::test_administrator_switches_still_stop_it[enablement2] PASSED [ 16%]
+tests/agent/kernel/test_private_drafts.py::test_missing_enablement_row_proposal_or_version_fail_closed PASSED [ 16%]
+tests/agent/kernel/test_private_drafts.py::test_d725_withdrawal_and_modification_thresholds_gate_exempt_writes[runs_window_not_full_na] PASSED [ 16%]
+tests/agent/kernel/test_private_drafts.py::test_d725_withdrawal_and_modification_thresholds_gate_exempt_writes[withdrawal_at_five_percent_ok] PASSED [ 17%]
+tests/agent/kernel/test_private_drafts.py::test_d725_withdrawal_and_modification_thresholds_gate_exempt_writes[withdrawal_over_five_percent_steps_back] PASSED [ 17%]
+tests/agent/kernel/test_private_drafts.py::test_d725_withdrawal_and_modification_thresholds_gate_exempt_writes[writes_window_not_full_na] PASSED [ 17%]
+tests/agent/kernel/test_private_drafts.py::test_d725_withdrawal_and_modification_thresholds_gate_exempt_writes[modification_at_thirty_percent_ok] PASSED [ 17%]
+tests/agent/kernel/test_private_drafts.py::test_d725_withdrawal_and_modification_thresholds_gate_exempt_writes[p241_modification_over_thirty_percent_no_longer_steps_back] PASSED [ 18%]
+tests/agent/kernel/test_private_drafts.py::test_d725_withdrawal_and_modification_thresholds_gate_exempt_writes[unreadable_counts_fail_closed] PASSED [ 18%]
+tests/agent/kernel/test_private_drafts.py::test_d725_open_quality_hold_stops_exempt_writes PASSED [ 18%]
+tests/agent/kernel/test_private_drafts.py::test_only_listed_operations_and_only_the_main_run_qualify PASSED [ 19%]
+tests/agent/kernel/test_private_drafts.py::test_every_exempt_operation_is_a_registered_t0_write PASSED [ 19%]
+tests/agent/kernel/test_progress_intake.py::test_progress_fact_row_is_registered_and_closed PASSED [ 19%]
+tests/agent/kernel/test_progress_intake.py::test_skill_declares_its_rows_groups_and_only_registered_tiers PASSED [ 20%]
+tests/agent/kernel/test_progress_intake.py::test_skill_binds_the_project_context_and_nothing_else_may_extract_in_a_project PASSED [ 20%]
+tests/agent/kernel/test_progress_intake.py::test_line_citation_is_sealed_only_from_an_extracted_row PASSED [ 20%]
+tests/agent/kernel/test_progress_intake.py::test_citations_outside_this_extraction_are_refused[source0] PASSED [ 21%]
+tests/agent/kernel/test_progress_intake.py::test_citations_outside_this_extraction_are_refused[source1] PASSED [ 21%]
+tests/agent/kernel/test_progress_intake.py::test_citations_outside_this_extraction_are_refused[source2] PASSED [ 21%]
+tests/agent/kernel/test_progress_intake.py::test_citations_outside_this_extraction_are_refused[source3] PASSED [ 21%]
+tests/agent/kernel/test_progress_intake.py::test_cited_line_must_support_the_commands_own_words PASSED [ 22%]
+tests/agent/kernel/test_progress_intake.py::test_two_facts_on_one_line_about_one_commitment_go_in_one_citation PASSED [ 22%]
+tests/agent/kernel/test_progress_intake.py::test_a_planned_line_never_becomes_an_actual_start PASSED [ 22%]
+tests/agent/kernel/test_progress_intake.py::test_a_command_without_any_source_is_refused PASSED [ 23%]
+tests/agent/kernel/test_progress_intake.py::test_observation_evidence_keeps_the_extracted_quote PASSED [ 23%]
+tests/agent/kernel/test_progress_intake.py::test_debug_cases_cite_single_lines_and_route_only_to_intake_commands PASSED [ 23%]
+tests/agent/kernel/test_progress_intake.py::test_file_cases_parse_and_each_quote_sits_in_exactly_one_parsed_location PASSED [ 24%]
+tests/agent/kernel/test_progress_intake.py::test_a_pdf_row_cited_by_parsed_line_is_shown_by_its_page PASSED [ 24%]
+tests/agent/kernel/test_progress_intake.py::test_a_cell_citation_seals_the_parsed_line_that_holds_the_cell PASSED [ 24%]
+tests/agent/kernel/test_progress_intake.py::test_a_page_row_is_cited_by_its_page_or_a_line_inside_it PASSED [ 25%]
+tests/agent/kernel/test_progress_intake.py::test_a_candidate_is_keyed_by_the_object_revision_it_changes PASSED [ 25%]
+tests/agent/kernel/test_progress_intake.py::test_the_rerun_starts_a_discussion_excerpt_the_way_the_thread_entry_does PASSED [ 25%]
+tests/agent/kernel/test_progress_intake_pg.py::test_routed_fact_is_a_candidate_until_the_person_confirms_it PASSED [ 25%]
+tests/agent/kernel/test_progress_intake_pg.py::test_citation_outside_the_extraction_and_cancelled_runs_are_refused PASSED [ 26%]
+tests/agent/kernel/test_progress_intake_pg.py::test_project_run_extracts_only_with_a_project_skill PASSED [ 26%]
+tests/agent/kernel/test_progress_intake_pg.py::test_a_candidate_the_person_could_not_confirm_goes_back_to_the_model PASSED [ 26%]
+tests/agent/kernel/test_progress_intake_pg.py::test_one_run_prepares_one_card_per_object_revision PASSED [ 27%]
+tests/agent/kernel/test_progress_intake_speed.py::test_intake_extract_and_project_reads_share_one_batch_before_candidate[True-False] PASSED [ 27%]
+tests/agent/kernel/test_progress_intake_speed.py::test_intake_extract_and_project_reads_share_one_batch_before_candidate[True-True] PASSED [ 27%]
+tests/agent/kernel/test_progress_intake_speed.py::test_intake_extract_and_project_reads_share_one_batch_before_candidate[False-False] PASSED [ 28%]
+tests/agent/kernel/test_progress_intake_speed.py::test_supply_create_projects_only_a_single_literal_quantity[12 \u5957-expected0] PASSED [ 28%]
+tests/agent/kernel/test_progress_intake_speed.py::test_supply_create_projects_only_a_single_literal_quantity[2.50 kg-expected1] PASSED [ 28%]
+tests/agent/kernel/test_progress_intake_speed.py::test_supply_create_projects_only_a_single_literal_quantity[\u5148 12 \u5957\u3001\u4f59 5 \u5957-expected2] PASSED [ 28%]
+tests/agent/kernel/test_progress_intake_speed.py::test_supply_create_projects_only_a_single_literal_quantity[None-expected3] PASSED [ 29%]
+tests/agent/kernel/test_progress_intake_speed.py::test_wait_details_preserve_unchanged_schedule_fields PASSED [ 29%]
+tests/agent/kernel/test_progress_intake_speed.py::test_round_four_single_row_argument_sizes PASSED [ 29%]
+tests/agent/kernel/test_progress_intake_speed.py::test_native_tool_discloses_short_and_legacy_shapes[supply.commitment.record] PASSED [ 30%]
+tests/agent/kernel/test_progress_intake_speed.py::test_native_tool_discloses_short_and_legacy_shapes[work.external_wait.record] PASSED [ 30%]
+tests/agent/kernel/test_progress_intake_speed.py::test_native_tool_discloses_short_and_legacy_shapes[work.task.start] PASSED [ 30%]
+tests/agent/kernel/test_progress_intake_speed.py::test_native_tool_discloses_short_and_legacy_shapes[work.task.submit] PASSED [ 31%]
+tests/agent/kernel/test_progress_intake_speed.py::test_server_finish_matches_the_two_standard_intake_actions PASSED [ 31%]
+tests/agent/kernel/test_progress_intake_speed.py::test_summary_requires_all_bound_artifacts_and_unique_rows PASSED [ 31%]
+tests/agent/kernel/test_revert.py::test_prepare_returns_every_actual_receipt_including_nonledger_receipts PASSED [ 32%]
+tests/agent/kernel/test_revert.py::test_missing_run_bound_receipt_refuses_whole_revert_and_does_not_stamp PASSED [ 32%]
+tests/agent/kernel/test_revert.py::test_hidden_or_wrong_writer_receipt_is_never_silently_omitted[requester_id] PASSED [ 32%]
+tests/agent/kernel/test_revert.py::test_hidden_or_wrong_writer_receipt_is_never_silently_omitted[actor_id] PASSED [ 32%]
+tests/agent/kernel/test_revert.py::test_product_bound_run_cannot_revert_a_different_scope_receipt PASSED [ 33%]
+tests/agent/kernel/test_revert.py::test_revert_retains_completed_result_and_blocks_all_future_execution PASSED [ 33%]
+tests/agent/kernel/test_revert.py::test_revert_unknown_send_releases_existing_slots_and_keeps_fee_reservation PASSED [ 33%]
+tests/agent/kernel/test_revert.py::test_revert_requires_current_human_scope_and_actual_matching_receipt PASSED [ 34%]
+tests/agent/kernel/test_revert.py::test_revert_uow_rolls_back_technical_stamp_if_public_owner_transaction_fails PASSED [ 34%]
+tests/agent/kernel/test_revert.py::test_direct_sql_cannot_forge_stamp_or_mutate_completed_or_reverted_run PASSED [ 34%]
+tests/agent/kernel/test_revert.py::test_reverted_run_read_events_and_stream_show_technical_receipt_without_restarting PASSED [ 35%]
+tests/agent/kernel/test_run_revert_coverage.py::test_every_exempt_write_has_a_whole_run_undo_or_is_a_known_gap PASSED [ 35%]
+tests/agent/kernel/test_run_revert_coverage.py::test_known_gaps_only_shrink PASSED [ 35%]
+tests/agent/kernel/test_run_revert_coverage.py::test_no_tombstone_only_undo PASSED [ 35%]
+tests/agent/kernel/test_run_revert_coverage.py::test_human_only_operations_are_not_exempt PASSED [ 36%]
+tests/agent/kernel/test_skill_quality_pg.py::test_counts_follow_withdrawals_and_later_human_changes_only PASSED [ 36%]
+tests/agent/kernel/test_skill_quality_pg.py::test_withdrawal_threshold_gates_every_t0_skill[five_percent_is_not_over] PASSED [ 36%]
+tests/agent/kernel/test_skill_quality_pg.py::test_withdrawal_threshold_gates_every_t0_skill[over_five_percent] PASSED [ 37%]
+tests/agent/kernel/test_skill_quality_pg.py::test_withdrawal_threshold_gates_every_t0_skill[window_not_full_is_na] PASSED [ 37%]
+tests/agent/kernel/test_skill_quality_pg.py::test_downgrade_stays_until_a_new_named_qualification_starts_a_new_window PASSED [ 37%]
+tests/agent/kernel/test_skill_quality_pg.py::test_value_view_is_admin_only_and_lists_basis_runs PASSED [ 38%]
+tests/agent/kernel/test_skill_quality_pg.py::test_definer_functions_refuse_other_tenants_and_non_administrators PASSED [ 38%]
+tests/agent/kernel/test_universal_run_revert_pg.py::test_run_holding_a_draft_without_its_own_reverse_is_refused_honestly[supply.commitment.record-supply_commitment] PASSED [ 38%]
+tests/agent/kernel/test_universal_run_revert_pg.py::test_run_holding_a_draft_without_its_own_reverse_is_refused_honestly[release.package.assemble-release_package] PASSED [ 39%]
+tests/automations/pg/test_personal_summary_pg.py::test_actual_no_model_activity_reads_owner_private_source_and_keeps_repeat_result PASSED [ 39%]
+tests/automations/pg/test_personal_summary_pg.py::test_actual_owner_revocation_hides_persisted_summary PASSED [ 39%]
+tests/automations/pg/test_personal_summary_pg.py::test_actual_cancelled_summary_run_cannot_append_result PASSED [ 39%]
+tests/builds/professional_authority/test_grants_pg.py::test_administrator_records_and_revokes_under_core_t2[explicit] PASSED [ 40%]
+tests/builds/professional_authority/test_grants_pg.py::test_administrator_records_and_revokes_under_core_t2[wildcard] PASSED [ 40%]
+tests/builds/professional_authority/test_grants_pg.py::test_database_capture_checks_grant_version_for_wildcard PASSED [ 40%]
+tests/builds/professional_authority/test_grants_pg.py::test_sole_manager_can_self_grant_and_later_administrator_can_revoke PASSED [ 41%]
+tests/builds/professional_authority/test_grants_pg.py::test_self_grant_requires_reason_in_python_and_postgres PASSED [ 41%]
+tests/builds/professional_authority/test_grants_pg.py::test_mixed_grant_purposes_rejected_in_preview PASSED [ 41%]
+tests/builds/professional_authority/test_grants_pg.py::test_grant_refusals_and_table_privileges PASSED [ 42%]
+tests/builds/professional_authority/test_grants_pg.py::test_engineer_authorizes_formal_verification_for_fixed_prototype PASSED [ 42%]
+tests/categories/preproject/test_derivation_transactions.py::test_derivative_create_inherits_fixed_full_specs_without_parent_confirmation[False] PASSED [ 42%]
+tests/categories/preproject/test_derivation_transactions.py::test_derivative_create_inherits_fixed_full_specs_without_parent_confirmation[True] PASSED [ 42%]
+tests/categories/preproject/test_derivation_transactions.py::test_explicit_child_spec_overrides_only_its_fixed_parent_key PASSED [ 43%]
+tests/categories/preproject/test_derivation_transactions.py::test_unpublished_draft_or_sealed_definition_is_not_a_published_parent[draft] PASSED [ 43%]
+tests/categories/preproject/test_derivation_transactions.py::test_unpublished_draft_or_sealed_definition_is_not_a_published_parent[sealed_draft] PASSED [ 43%]
+tests/categories/preproject/test_derivation_transactions.py::test_real_sealed_g0_first_definition_does_not_become_published_baseline PASSED [ 44%]
+tests/categories/preproject/test_derivation_transactions.py::test_explicit_parent_version_mismatch_and_cross_category_parent_are_rejected PASSED [ 44%]
+tests/categories/preproject/test_derivation_transactions.py::test_derivative_g0_creates_one_atomic_identity_and_fixed_canonical_definition[new_product] PASSED [ 44%]
+tests/categories/preproject/test_derivation_transactions.py::test_derivative_g0_creates_one_atomic_identity_and_fixed_canonical_definition[new_variant] PASSED [ 45%]
+tests/categories/preproject/test_derivation_transactions.py::test_application_role_cannot_mint_publication_receipt PASSED [ 45%]
+tests/categories/preproject/test_derivation_transactions.py::test_application_role_cannot_attach_a_synthetic_receipt_and_publish_draft PASSED [ 45%]
+tests/categories/preproject/test_derivation_transactions.py::test_readonly_pm_has_no_general_product_creation_right PASSED [ 46%]
+tests/categories/preproject/test_derivation_transactions.py::test_revoked_pm_capability_after_preview_blocks_derivative_approval PASSED [ 46%]
+tests/categories/preproject/test_derivation_transactions.py::test_private_new_variant_preserves_parent_product_audience_and_commercial_values PASSED [ 46%]
+tests/categories/preproject/test_derivation_transactions.py::test_variant_g0_output_failure_rolls_back_every_identity_and_preserves_approval[missing_variant_revision] PASSED [ 46%]
+tests/categories/preproject/test_derivation_transactions.py::test_variant_g0_output_failure_rolls_back_every_identity_and_preserves_approval[wrong_project_variant] PASSED [ 47%]
+tests/categories/preproject/test_derivation_transactions.py::test_published_parent_revalidates_native_artifact_before_derivative_create[version-SOURCE_STALE] PASSED [ 47%]
+tests/categories/preproject/test_derivation_transactions.py::test_published_parent_revalidates_native_artifact_before_derivative_create[withdrawn-SOURCE_UNAVAILABLE] PASSED [ 47%]
+tests/categories/preproject/test_derivation_transactions.py::test_published_parent_revalidates_spec_claim_after_real_withdrawal PASSED [ 48%]
+tests/categories/preproject/test_derivation_transactions.py::test_parent_claim_withdrawn_after_g0_preview_blocks_old_approval_without_side_effects PASSED [ 48%]
+tests/categories/preproject/test_derivation_transactions.py::test_derivative_g0_consumes_parent_claim_closure_once_and_blocks_prepared_withdrawal[new_product] PASSED [ 48%]
+tests/categories/preproject/test_derivation_transactions.py::test_derivative_g0_consumes_parent_claim_closure_once_and_blocks_prepared_withdrawal[new_variant] PASSED [ 49%]
+tests/categories/preproject/test_derivation_transactions.py::test_readonly_pm_get_baseline_checks_claim_sources_and_selects_exact_version PASSED [ 49%]
+tests/categories/preproject/test_derivation_transactions.py::test_source_audience_revoke_hides_baseline_and_blocks_already_prepared_g0 PASSED [ 49%]
+tests/categories/preproject/test_derivation_transactions.py::test_private_publication_requires_readable_receipt_without_leaking_its_digest PASSED [ 50%]
+tests/categories/preproject/test_derivation_transactions.py::test_public_definition_typed_private_root_cannot_launder_derivation_or_read_body[artifact] PASSED [ 50%]
+tests/categories/preproject/test_derivation_transactions.py::test_public_definition_typed_private_root_cannot_launder_derivation_or_read_body[claim] PASSED [ 50%]
+tests/categories/preproject/test_derivation_transactions.py::test_typed_private_source_revocation_hides_all_definition_reads_and_blocks_old_g0 PASSED [ 50%]
+tests/categories/preproject/test_evidence_commands_pg.py::test_claim_link_projection_counter_and_target_version_are_independent PASSED [ 51%]
+tests/categories/preproject/test_evidence_commands_pg.py::test_claim_withdraw_confirmation_replay_and_source_projection PASSED [ 51%]
+tests/categories/preproject/test_evidence_commands_pg.py::test_claim_withdraw_failure_rolls_back_status_link_projections_and_confirmation PASSED [ 51%]
+tests/categories/preproject/test_evidence_commands_pg.py::test_private_context_public_source_claim_shares_only_after_named_confirmation PASSED [ 52%]
+tests/categories/preproject/test_evidence_commands_pg.py::test_withdrawn_claim_keeps_old_named_reader_but_not_future_shared_readers PASSED [ 52%]
+tests/categories/preproject/test_evidence_commands_pg.py::test_share_rejects_identity_hits_and_private_source_roots[False] PASSED [ 52%]
+tests/categories/preproject/test_evidence_commands_pg.py::test_share_rejects_identity_hits_and_private_source_roots[True] PASSED [ 53%]
+tests/categories/preproject/test_evidence_commands_pg.py::test_share_rechecks_saved_watermark_and_revision[watermark] PASSED [ 53%]
+tests/categories/preproject/test_evidence_commands_pg.py::test_share_rechecks_saved_watermark_and_revision[revision] PASSED [ 53%]
+tests/categories/preproject/test_evidence_commands_pg.py::test_g0_frozen_link_is_independent_and_signed_claim_consumption_blocks_withdraw PASSED [ 53%]
+tests/categories/preproject/test_evidence_commands_pg.py::test_submitted_claim_withdrawal_blocks_approval_with_exact_stale_reason PASSED [ 54%]
+tests/categories/preproject/test_evidence_commands_pg.py::test_withdraw_repairs_hidden_private_proposal_without_disclosing_it PASSED [ 54%]
+tests/categories/preproject/test_evidence_commands_pg.py::test_claim_http_and_application_role_are_tenant_and_category_isolated PASSED [ 54%]
+tests/categories/preproject/test_evidence_commands_pg.py::test_share_scans_legacy_claim_statement_even_when_content_text_is_clean PASSED [ 55%]
+tests/categories/preproject/test_evidence_commands_pg.py::test_share_retains_original_filename_identity_after_source_counter_is_empty[removed_item_reference] PASSED [ 55%]
+tests/categories/preproject/test_evidence_commands_pg.py::test_share_retains_original_filename_identity_after_source_counter_is_empty[private_run_read_set] PASSED [ 55%]
+tests/categories/preproject/test_evidence_revert_pg.py::test_t0_claim_and_link_whole_run_revert_is_one_named_confirmation_and_replay PASSED [ 56%]
+tests/categories/preproject/test_evidence_revert_pg.py::test_whole_run_revert_blocks_changed_or_frozen_target_without_partial_undo[human_edit] PASSED [ 56%]
+tests/categories/preproject/test_evidence_revert_pg.py::test_whole_run_revert_blocks_changed_or_frozen_target_without_partial_undo[submitted] PASSED [ 56%]
+tests/categories/preproject/test_evidence_revert_pg.py::test_whole_run_revert_blocks_changed_or_frozen_target_without_partial_undo[signed] PASSED [ 57%]
+tests/categories/preproject/test_evidence_revert_pg.py::test_whole_run_revert_tail_failure_rolls_back_claim_link_counter_and_proof PASSED [ 57%]
+tests/categories/preproject/test_g0_downstream_sources_pg.py::test_withdrawn_g0_source_blocks_new_consumers_but_keeps_actual_history_readable[claim-only] PASSED [ 57%]
+tests/categories/preproject/test_g0_downstream_sources_pg.py::test_withdrawn_g0_source_blocks_new_consumers_but_keeps_actual_history_readable[nested-knowledge-claim] PASSED [ 57%]
+tests/categories/preproject/test_proposal_share_recovery_pg.py::test_version_rejection_can_repreview_original_key_and_commit_once PASSED [ 58%]
+tests/categories/preproject/test_proposal_share_recovery_pg.py::test_consumption_after_withdraw_preview_is_definitive_without_side_effect PASSED [ 58%]
+tests/categories/preproject/test_proposal_share_recovery_pg.py::test_human_identity_hit_withdraw_then_share_keeps_item_value_and_future_scope PASSED [ 58%]
+tests/categories/products/test_definition_item_revert_mixed_pg.py::test_mixed_claim_item_link_run_reverts_once_with_actual_receipts PASSED [ 59%]
+tests/categories/products/test_definition_item_revert_mixed_pg.py::test_mixed_revert_finish_failure_rolls_back_and_original_confirmation_retries PASSED [ 59%]
+tests/categories/products/test_definition_item_revert_mixed_pg.py::test_mixed_run_fixed_definition_dependency_blocks_all_effects PASSED [ 59%]
+tests/categories/products/test_definition_item_revert_pg.py::test_t0_preserves_human_value_and_forbids_ai_confirmed PASSED [ 60%]
+tests/categories/products/test_definition_item_revert_pg.py::test_t1_actual_candidate_keeps_ai_writer_and_cancellation_blocks_reuse PASSED [ 60%]
+tests/categories/products/test_definition_item_revert_pg.py::test_revert_compensates_entire_same_run_chain_and_preserves_history PASSED [ 60%]
+tests/categories/products/test_definition_item_revert_pg.py::test_revert_restores_value_before_this_run_not_previous_run PASSED [ 60%]
+tests/categories/products/test_definition_item_revert_pg.py::test_revert_keeps_human_changed_item_and_reverts_unmodified_sibling PASSED [ 61%]
+tests/categories/products/test_definition_item_revert_pg.py::test_revert_receipt_failure_is_atomic_and_confirmation_reusable PASSED [ 61%]
+tests/categories/products/test_definition_item_revert_pg.py::test_revert_cannot_change_fixed_definition_consumed_by_private_proposal PASSED [ 61%]
+tests/categories/products/test_definition_item_revert_pg.py::test_actual_t0_remove_keeps_sparse_request_and_reverts_whole_chain PASSED [ 62%]
+tests/categories/products/test_definition_item_sql_guards_pg.py::test_app_current_has_no_direct_mutation_privilege[INSERT] PASSED [ 62%]
+tests/categories/products/test_definition_item_sql_guards_pg.py::test_app_current_has_no_direct_mutation_privilege[UPDATE] PASSED [ 62%]
+tests/categories/products/test_definition_item_sql_guards_pg.py::test_app_current_has_no_direct_mutation_privilege[DELETE] PASSED [ 63%]
+tests/categories/products/test_definition_item_sql_guards_pg.py::test_agent_has_zero_direct_business_dml[INSERT-definition_specs] PASSED [ 63%]
+tests/categories/products/test_definition_item_sql_guards_pg.py::test_agent_has_zero_direct_business_dml[INSERT-definition_spec_current] PASSED [ 63%]
+tests/categories/products/test_definition_item_sql_guards_pg.py::test_agent_has_zero_direct_business_dml[UPDATE-definition_specs] PASSED [ 64%]
+tests/categories/products/test_definition_item_sql_guards_pg.py::test_agent_has_zero_direct_business_dml[UPDATE-definition_spec_current] PASSED [ 64%]
+tests/categories/products/test_definition_item_sql_guards_pg.py::test_agent_has_zero_direct_business_dml[DELETE-definition_specs] PASSED [ 64%]
+tests/categories/products/test_definition_item_sql_guards_pg.py::test_agent_has_zero_direct_business_dml[DELETE-definition_spec_current] PASSED [ 64%]
+tests/categories/products/test_definition_item_sql_guards_pg.py::test_app_append_cannot_reuse_real_old_receipt_or_forge_row[copied_receipt] PASSED [ 65%]
+tests/categories/products/test_definition_item_sql_guards_pg.py::test_app_append_cannot_reuse_real_old_receipt_or_forge_row[false_writer] PASSED [ 65%]
+tests/categories/products/test_definition_item_sql_guards_pg.py::test_app_append_cannot_reuse_real_old_receipt_or_forge_row[version_gap] PASSED [ 65%]
+tests/categories/products/test_definition_item_sql_guards_pg.py::test_app_append_cannot_reuse_real_old_receipt_or_forge_row[tombstone_body] PASSED [ 66%]
+tests/categories/products/test_definition_item_sql_guards_pg.py::test_receipt_update_allowance_never_unlocks_committed_body[native] PASSED [ 66%]
+tests/categories/products/test_definition_item_sql_guards_pg.py::test_receipt_update_allowance_never_unlocks_committed_body[patch] PASSED [ 66%]
+tests/categories/products/test_definition_item_sql_guards_pg.py::test_actual_remove_command_cannot_change_tombstone_body_and_rolls_back_receipt PASSED [ 67%]
+tests/categories/products/test_definition_item_sql_guards_pg.py::test_actual_patch_receipt_cannot_authorize_false_human_writer PASSED [ 67%]
+tests/categories/products/test_definition_item_sql_guards_pg.py::test_downgrade_history_preflight_rejects_before_schema_or_fact_loss PASSED [ 67%]
+tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[request-change.request.withdraw-withdrawn] PASSED [ 67%]
+tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[unknown-change.order.reassess-draft] PASSED [ 68%]
+tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[expired-change.order.void-voided] PASSED [ 68%]
+tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[failed-change.verification.retry-verifying] PASSED [ 68%]
+tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[narrow-change.order.rescope-verifying] PASSED [ 69%]
+tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[expired_effective-change.order.renew-draft] PASSED [ 69%]
+tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[effective-change.order.void-None] PASSED [ 69%]
+tests/change/execution/test_lifecycle_recovery_pg.py::test_receipt_and_pointer_roll_back_if_disposition_loses_source_basis PASSED [ 70%]
+tests/core/test_command_proof.py::test_held_membership_proof_still_checks_actual_temporary_deadline[True] PASSED [ 70%]
+tests/core/test_command_proof.py::test_held_membership_proof_still_checks_actual_temporary_deadline[False] PASSED [ 70%]
+tests/core/test_command_proof.py::test_exact_replay_uses_read_authority_after_source_withdrawal_and_write_revocation PASSED [ 71%]
+tests/core/test_command_proof.py::test_expired_confirmation_replay_returns_original_but_new_intent_rejects PASSED [ 71%]
+tests/core/test_command_proof.py::test_direct_sources_are_read_once_even_when_handler_reuses_them PASSED [ 71%]
+tests/core/test_command_proof.py::test_idempotency_alias_keeps_locked_source_proof_in_the_same_transaction PASSED [ 71%]
+tests/core/test_command_proof.py::test_receipt_audit_outbox_key_rollback_is_atomic PASSED [ 72%]
+tests/core/test_command_proof.py::test_transaction_retry_rebuilds_proof_and_commits_only_once PASSED [ 72%]
+tests/core/test_command_proof.py::test_public_error_category_has_specific_reason_without_identity_leak PASSED [ 72%]
+tests/core/test_command_proof.py::test_read_snapshot_is_repeatable_readonly_and_memo_ends_with_transaction PASSED [ 73%]
+tests/core/test_command_proof.py::test_locked_scope_reads_upgrade_once_and_flush_discards_cached_scalars PASSED [ 73%]
+tests/core/test_command_proof.py::test_lock_upgrade_reads_committed_peer_change_into_held_orm_identity[batch] PASSED [ 73%]
+tests/core/test_command_proof.py::test_lock_upgrade_reads_committed_peer_change_into_held_orm_identity[scoped] PASSED [ 74%]
+tests/core/test_command_proof.py::test_savepoint_rollback_cannot_reuse_authority_after_its_lock_is_released PASSED [ 74%]
+tests/core/test_command_proof.py::test_direct_dml_invalidates_source_and_authority_proofs_in_same_uow[source] PASSED [ 74%]
+tests/core/test_command_proof.py::test_direct_dml_invalidates_source_and_authority_proofs_in_same_uow[authority] PASSED [ 75%]
+tests/core/test_p241_reduced_approvals.py::test_p241_t2_partition_and_effective_tier PASSED [ 75%]
+tests/core/test_p241_reduced_approvals.py::test_p241_command_tools_exposes_simplified_t2_as_t1 PASSED [ 75%]
+tests/core/test_p241_reduced_approvals.py::test_p241_direct_human_auto_confirm_skips_core_t2_and_runs_t1_and_simplified_t2 PASSED [ 75%]
+tests/core/test_p241_reduced_approvals.py::test_p241_exempt_t0_draft_scope_and_withdrawal_only_gate PASSED [ 76%]
+tests/core/test_p241_reduced_approvals.py::test_p241_qualify_skill_allows_optional_cases_and_prompt_digest PASSED [ 76%]
+tests/core/test_p241_reduced_approvals.py::test_p241_mcp_read_admitted_without_per_tool_grant PASSED [ 76%]
+tests/core/test_p241_reduced_approvals.py::test_p241_automation_guard_allows_t0_writes_and_blocks_t1_and_external PASSED [ 77%]
+tests/core/test_p241_reduced_approvals.py::test_p241_dingtalk_direct_allows_t0_and_group_stays_read_only PASSED [ 77%]
+tests/core/test_trusted_source_work.py::test_source_original_scope_and_same_transaction_receipts PASSED [ 77%]
+tests/core/test_trusted_source_work.py::test_key_conflict_and_cross_key_semantic_dedup PASSED [ 78%]
+tests/core/test_trusted_source_work.py::test_concurrent_intents_create_once PASSED [ 78%]
+tests/core/test_trusted_source_work.py::test_client_cannot_supply_trusted_identity[tenant] PASSED [ 78%]
+tests/core/test_trusted_source_work.py::test_client_cannot_supply_trusted_identity[tenant_id] PASSED [ 78%]
+tests/core/test_trusted_source_work.py::test_client_cannot_supply_trusted_identity[actor] PASSED [ 79%]
+tests/core/test_trusted_source_work.py::test_client_cannot_supply_trusted_identity[requester] PASSED [ 79%]
+tests/core/test_trusted_source_work.py::test_client_cannot_supply_trusted_identity[run] PASSED [ 79%]
+tests/core/test_trusted_source_work.py::test_client_cannot_supply_trusted_identity[grant] PASSED [ 80%]
+tests/core/test_trusted_source_work.py::test_client_cannot_supply_trusted_identity[cancel_epoch] PASSED [ 80%]
+tests/core/test_trusted_source_work.py::test_private_source_does_not_leak_or_expand_audience PASSED [ 80%]
+tests/core/test_trusted_source_work.py::test_cross_tenant_and_revoked_scope_are_denied PASSED [ 81%]
+tests/core/test_trusted_source_work.py::test_exact_source_locator_required[change0-VALIDATION_FAILED] PASSED [ 81%]
+tests/core/test_trusted_source_work.py::test_exact_source_locator_required[change1-VALIDATION_FAILED] PASSED [ 81%]
+tests/core/test_trusted_source_work.py::test_version_and_source_withdrawal_guard PASSED [ 82%]
+tests/core/test_trusted_source_work.py::test_failed_outbox_rolls_back_business_and_receipt PASSED [ 82%]
+tests/core/test_trusted_source_work.py::test_revert_preview_confirmation_and_history PASSED [ 82%]
+tests/core/test_trusted_source_work.py::test_claim_history_rejects_manual_edit_and_consumption_blocks_revert[manual_edit] PASSED [ 82%]
+tests/core/test_trusted_source_work.py::test_claim_history_rejects_manual_edit_and_consumption_blocks_revert[downstream] PASSED [ 83%]
+tests/core/test_trusted_source_work.py::test_rls_pool_reset_privileges_and_original_immutability PASSED [ 83%]
+tests/my_work/inbox/test_deadlines.py::test_follow_up_is_for_responsible_person_and_stops_on_reply PASSED [ 83%]
+tests/my_work/inbox/test_inbox.py::test_conversation_messages_paging_exact_retry_and_private_states PASSED [ 84%]
+tests/my_work/inbox/test_inbox.py::test_revoke_tenant_audience_and_agent_boundaries PASSED [ 84%]
+tests/my_work/inbox/test_inbox.py::test_database_append_only_and_no_agent_grants PASSED [ 84%]
+tests/my_work/inbox/test_project_sets.py::test_shared_edit_retry_conflict_and_tenant_boundary PASSED [ 85%]
+tests/my_work/inbox/test_project_sets.py::test_move_retry_transfer_atomicity_and_revoked_scope PASSED [ 85%]
+tests/my_work/inbox/test_project_sets.py::test_project_follow_is_private_and_uses_actual_project_update PASSED [ 85%]
+tests/my_work/inbox/test_project_sets.py::test_database_no_agent_access_and_history_immutable PASSED [ 85%]
+tests/originals/test_source_withdraw_pg.py::test_category_owner_withdraws_a_shared_source_and_dependents_need_recheck PASSED [ 86%]
+tests/originals/test_source_withdraw_pg.py::test_unused_private_source_keeps_the_one_confirmation_path PASSED [ 86%]
+tests/originals/test_source_withdraw_pg.py::test_only_the_source_or_category_owner_may_decide PASSED [ 86%]
+tests/originals/test_source_withdraw_pg.py::test_the_owner_withdraws_in_one_step_without_a_preview PASSED [ 87%]
+tests/originals/test_source_withdraw_pg.py::test_ai_cannot_withdraw_and_search_purges_on_the_event PASSED [ 87%]
+tests/originals/test_source_withdraw_pg.py::test_one_confirmation_refuses_a_signed_or_foreign_original PASSED [ 87%]
+tests/projects/external_wait/test_common_group.py::test_common_group_uses_actual_receipt_correlation[human] PASSED [ 88%]
+tests/projects/external_wait/test_common_group.py::test_common_group_uses_actual_receipt_correlation[legacy_run] PASSED [ 88%]
+tests/projects/external_wait/test_common_group.py::test_common_group_uses_actual_receipt_correlation[agent_run] PASSED [ 88%]
+tests/projects/external_wait/test_storage.py::test_actual_metadata_compiles_and_all_fk_targets_are_unique PASSED [ 89%]
+tests/projects/external_wait/test_storage.py::test_stable_wait_identity_and_exact_single_step_predecessor_are_separate PASSED [ 89%]
+tests/projects/external_wait/test_storage.py::test_only_registered_t0_operation_uses_nonempty_real_original_reads PASSED [ 89%]
+tests/projects/external_wait/test_storage.py::test_project_audience_rls_and_write_roles_are_not_expanded PASSED [ 89%]
+tests/projects/external_wait/test_storage.py::test_current_requires_same_transaction_version_and_exact_cas PASSED [ 90%]
+tests/projects/external_wait/test_storage.py::test_common_extension_reuses_original_artifact_and_g0_guards_unchanged PASSED [ 90%]
+tests/projects/external_wait/test_storage.py::test_common_members_use_real_wait_state_fixed_refs_and_registered_event PASSED [ 90%]
+tests/projects/external_wait/test_storage.py::test_shared_immutability_scope_adds_wait_without_changing_confirmation_policy PASSED [ 91%]
+tests/projects/external_wait/test_storage.py::test_common_patch_requires_known_actual_predecessors_and_is_not_repeatable PASSED [ 91%]
+tests/projects/external_wait/test_storage.py::test_waiting_action_is_bound_to_current_prior_and_only_explicit_fields_can_change PASSED [ 91%]
+tests/projects/external_wait/test_storage.py::test_recorded_delivery_needs_real_human_not_an_artifact_or_reported_claim PASSED [ 92%]
+tests/projects/external_wait/test_storage.py::test_transfer_request_retains_responsibility_until_exact_target_person_accepts PASSED [ 92%]
+tests/projects/external_wait/test_storage.py::test_calendar_uses_fixed_native_json_and_actual_current_resource_without_repinning_old_clock PASSED [ 92%]
+tests/projects/external_wait/test_storage.py::test_new_sql_columns_exist_in_actual_registered_tables PASSED [ 92%]
+tests/projects/external_wait/test_storage.py::test_complete_declarations_keep_history_and_have_no_installer_or_extra_common_triggers PASSED [ 93%]
+tests/projects/external_wait_pg/test_resource_calendar.py::test_actual_resource_calendar_keeps_fixed_clock_and_blocks_after_resource_withdrawal PASSED [ 93%]
+tests/projects/external_wait_pg/test_tooling_progress.py::test_mold_waits_are_grouped_by_what_they_say_and_feed_the_headline PASSED [ 93%]
+tests/projects/external_wait_pg/test_workflow.py::test_actual_delivery_transfer_history_and_exact_replay_are_one_t0_loop PASSED [ 94%]
+tests/projects/external_wait_pg/test_workflow.py::test_adopt_actual_project_plan_calendar_without_inventing_native_records PASSED [ 94%]
+tests/projects/npi/test_candidate_origin_pg.py::test_adopted_candidate_is_ai_authored_and_human_edits_remain_protected[False] PASSED [ 94%]
+tests/projects/npi/test_candidate_origin_pg.py::test_adopted_candidate_is_ai_authored_and_human_edits_remain_protected[True] PASSED [ 95%]
+tests/projects/npi/test_candidate_origin_pg.py::test_changed_candidate_cannot_forge_registered_authorship PASSED [ 95%]
+tests/projects/npi/test_withdrawal_pg.py::test_generated_plan_task_and_stage_withdrawal_retains_actual_history[False-False-False] PASSED [ 95%]
+tests/projects/npi/test_withdrawal_pg.py::test_generated_plan_task_and_stage_withdrawal_retains_actual_history[True-False-False] PASSED [ 96%]
+tests/projects/npi/test_withdrawal_pg.py::test_generated_plan_task_and_stage_withdrawal_retains_actual_history[False-True-False] PASSED [ 96%]
+tests/projects/npi/test_withdrawal_pg.py::test_generated_plan_task_and_stage_withdrawal_retains_actual_history[True-False-True] PASSED [ 96%]
+tests/projects/risk/test_storage.py::test_schema_keeps_native_risk_identity_and_all_fk_targets_exist PASSED [ 96%]
+tests/projects/risk/test_storage.py::test_no_empty_source_shortcut_and_exact_t1_human_identity PASSED [ 97%]
+tests/projects/risk/test_storage.py::test_chain_and_current_bind_scope_native_decision_and_exact_one_step PASSED [ 97%]
+tests/projects/risk/test_storage.py::test_rls_keeps_project_audience_and_human_command_write_boundary PASSED [ 97%]
+tests/projects/risk/test_storage.py::test_common_patch_preserves_artifact_checks_and_original_task_g0_guard PASSED [ 98%]
+tests/projects/risk/test_storage.py::test_common_members_and_confirmation_guard_add_actual_t1_fact PASSED [ 98%]
+tests/projects/risk/test_storage.py::test_unknown_or_reapplied_capture_is_refused PASSED [ 98%]
+tests/projects/risk/test_storage.py::test_native_atom_uses_actual_named_g0_responsibility_without_private_proposal_reads PASSED [ 99%]
+tests/projects/risk/test_storage.py::test_internal_result_has_no_task_or_release_side_effect_and_binds_full_review PASSED [ 99%]
+tests/projects/risk/test_storage.py::test_atom_uses_columns_that_exist_on_registered_tables PASSED [ 99%]
+tests/projects/risk/test_storage.py::test_complete_declarations_are_reversible_only_before_any_proof_history PASSED [100%]
+
+======== 328 passed, 1 deselected, 1190 warnings in 1606.63s (0:26:46) =========
+
+Ruff from server/
+=================
+All checks passed!
+
+Contract validation
+===================
+v1.1 catalog/source coverage passed: 87 operations, 113 events, 70 acceptance IDs.
+This is design coverage only; no runtime, model or manufacturing qualification inferred.
+
+Disposal of the task container and its attached volumes
+=======================================================
+Removing verified task container pdos-next-test-20261002-b12e11b7 and its 1 attached volume(s).
+Verified this container and its attached volumes are absent.
+

@@ -102,11 +102,11 @@ class VerificationRunVersion(Row, Base):
         CheckConstraint("build_revision > 0 AND request_revision > 0 AND revision > 0"),
         CheckConstraint(
             "visibility IN ('private','category','audience') AND "
-            "status IN ('planned','running','results_pending','reviewed','disposed')"
+            "status IN ('planned','running','results_pending','reviewed','disposed','voided')"
         ),
         CheckConstraint(
             "operation IN ('test.run.plan','test.run.start','test.results.import',"
-            "'test.run.review','test.disposition.decide')"
+            "'test.run.review','test.disposition.decide','test.run.void')"
         ),
         CheckConstraint(
             "(revision = 1 AND status = 'planned' AND previous_run_version_id IS NULL "
@@ -114,7 +114,10 @@ class VerificationRunVersion(Row, Base):
             "AND previous_run_version_id IS NOT NULL AND previous_revision = 1) OR "
             "(revision >= 3 AND previous_run_version_id IS NOT NULL "
             "AND previous_revision = revision - 1 "
-            "AND operation IN ('test.results.import','test.run.review','test.disposition.decide'))"
+            "AND operation IN ('test.results.import','test.run.review',"
+            "'test.disposition.decide')) OR "
+            "(revision >= 2 AND status='voided' AND operation='test.run.void' AND "
+            "previous_run_version_id IS NOT NULL AND previous_revision=revision-1)"
         ),
     )
 

@@ -17,6 +17,7 @@ from pdos_next.domain.verification.launch.models import (
     VerificationRunCurrent,
     VerificationRunVersion,
 )
+from pdos_next.domain.verification.results.current_pairs import current_pairs
 
 KIND = "test_failure_untracked"
 
@@ -42,6 +43,15 @@ def queries(ctx, queue=None):
         .select_from(results)
         .where(
             results.c.value["result"].astext == "fail",
+            exists(
+                select(1)
+                .where(
+                    current_pairs.c.run_version_id == run.id,
+                    cast(current_pairs.c.measurement_id, String)
+                    == results.c.value["measurement_id"].astext,
+                )
+                .correlate(run, results)
+            ),
             ~exists(
                 select(literal(1)).where(
                     mapped.tenant_id == run.tenant_id,

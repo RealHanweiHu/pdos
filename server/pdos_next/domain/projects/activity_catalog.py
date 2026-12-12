@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any
 
-from sqlalchemy import SQLColumnExpression, and_, case, exists, literal, or_, select
+from sqlalchemy import SQLColumnExpression, and_, case, exists, func, literal, or_, select
 
 from pdos_next.core import models as registered_models  # noqa: F401
 from pdos_next.domain.builds.configurations.models import (
@@ -19,7 +19,7 @@ from pdos_next.domain.builds.configurations.models import (
     ProcessRevision,
 )
 from pdos_next.domain.builds.execution.models import ActualConfiguration, BuildLot, SampleAllocation
-from pdos_next.domain.builds.models import Build, BuildReadiness
+from pdos_next.domain.builds.models import Build, BuildLifecycleDecision, BuildReadiness
 from pdos_next.domain.builds.operational_facts.models import BuildOperationalFact
 from pdos_next.domain.builds.professional_authority.models import ProfessionalFact
 from pdos_next.domain.builds.sample_handoff.models import SampleReadinessFact
@@ -30,6 +30,7 @@ from pdos_next.domain.categories.products.freeze_models import DefinitionSignoff
 from pdos_next.domain.change.controlled_store import ChangePolicyFact, ChangeSelectionFact
 from pdos_next.domain.change.coverage.models import ChangeCoverageFact
 from pdos_next.domain.change.execution.models import ChangeRequestVersion
+from pdos_next.domain.delivery.certificates.models import CertificateVersion
 from pdos_next.domain.manufacturing.baseline.models import PreparationVersion
 from pdos_next.domain.manufacturing.baseline.publication_models import (
     ManufacturingBaselinePublication,
@@ -40,7 +41,11 @@ from pdos_next.domain.manufacturing.external_handoff.models import (
     ExternalReceipt,
 )
 from pdos_next.domain.manufacturing.release.exceptions.models import ReleaseExceptionDecision
-from pdos_next.domain.manufacturing.release.models import ReleaseDecision, ReleasePackage
+from pdos_next.domain.manufacturing.release.models import (
+    ReleaseDecision,
+    ReleaseDisposition,
+    ReleasePackage,
+)
 from pdos_next.domain.manufacturing.release.policy_models import ReleasePolicyFact
 from pdos_next.domain.manufacturing.supply_commitments.models import SupplyCommitmentVersion
 from pdos_next.domain.manufacturing.supply_execution.models import KitProjection, SupplySnapshot
@@ -49,7 +54,8 @@ from pdos_next.domain.manufacturing.trials.native_models import (
     NativePilotRun,
 )
 from pdos_next.domain.projects.external_wait.models import ExternalWaitVersion
-from pdos_next.domain.projects.models import PlanProposal, PlanRevision
+from pdos_next.domain.projects.governance.models import GovernanceEvent
+from pdos_next.domain.projects.models import PlanProposal, PlanRevision, Project
 from pdos_next.domain.projects.work.change_models import WorkChange
 from pdos_next.domain.projects.work.models import (
     ProjectStatusUpdate,
@@ -88,6 +94,7 @@ class ActivitySource:
     subject_id: SQLExpr | None = None
     subject_revision: SQLExpr | None = None
     columns: dict[str, SQLExpr] = field(default_factory=dict)
+    on_behalf_of: SQLExpr | None = None
 
     def __post_init__(self):
         object.__setattr__(self, "columns", MappingProxyType(dict(self.columns)))
@@ -244,6 +251,40 @@ SOURCES = (
         subject_id=ProposalDecision.proposal_id,
         subject_revision=literal(None),
         columns={"title": ProposalDecision.creation["project_name"].astext},
+        on_behalf_of=ProposalDecision.signer_grant_snapshot["on_behalf_of"].astext,
+    ),
+    ActivitySource(
+        Project,
+        "project",
+        ("project.close", "project.owner.transfer", "project.sustaining.open"),
+        "plan",
+        "项目记录",
+        project_predicate=lambda source, tenant, product, project: source.model.id == project,
+        columns={"title": Project.name},
+    ),
+    ActivitySource(
+        GovernanceEvent,
+        "project_governance",
+        (
+            "work.outcome.bind", "work.stage.condition.resolve", "work.stage.risk.cosign",
+            "work.baseline.approve", "work.stage.decide",
+        ),
+        "plan",
+        "阶段与计划决定",
+        columns={
+            "summary": case(
+                (GovernanceEvent.review["condition_resolution"]["action"].astext == "close",
+                 "关闭了阶段遗留条件"),
+                (GovernanceEvent.review["condition_resolution"]["action"].astext == "waive",
+                 "豁免了阶段遗留条件"),
+            ),
+            "title": func.coalesce(
+                GovernanceEvent.review["condition_resolution"]["label"].astext,
+                GovernanceEvent.review["stage_name"].astext,
+                GovernanceEvent.review["name"].astext,
+            ),
+        },
+        on_behalf_of=GovernanceEvent.review["on_behalf_of"].astext,
     ),
     ActivitySource(PlanProposal, "plan_proposal", ("work.plan.propose",), "plan", "计划候选"),
     ActivitySource(PlanRevision, "plan_revision", ("work.plan.apply",), "plan", "应用的计划"),
@@ -295,6 +336,25 @@ SOURCES = (
         "start",
         "专业开工决定",
         columns={"sources": BuildAuthorizationDecision.sources},
+    ),
+    ActivitySource(
+        BuildLifecycleDecision,
+        "build_lifecycle_decision",
+        ("build.end", "build.deviation.accept"),
+        "execution",
+        "试制执行决定",
+        columns={
+            "title": select(Build.name).where(
+                Build.tenant_id == BuildLifecycleDecision.tenant_id,
+                Build.product_id == BuildLifecycleDecision.product_id,
+                Build.project_id == BuildLifecycleDecision.project_id,
+                Build.id == BuildLifecycleDecision.build_id,
+            ).scalar_subquery(),
+            "summary": case(
+                (BuildLifecycleDecision.status == "completed", "完成了本轮试制"),
+                (BuildLifecycleDecision.status == "cancelled", "取消了本轮试制"),
+            ),
+        },
     ),
     ActivitySource(
         BuildStart,
@@ -444,6 +504,7 @@ SOURCES = (
         (
             "test.run.plan",
             "test.run.start",
+            "test.run.void",
         ),
         "launch",
         "测试计划与开测记录",
@@ -482,12 +543,16 @@ SOURCES = (
         "quality_issue",
         (
             "quality.issue.create",
+            "quality.issue.from_feedback",
             "quality.issue.merge",
             "quality.issue.triage",
             "quality.issue.containment.record",
             "quality.capa.draft",
             "quality.issue.root_cause.decide",
             "quality.capa.actions.complete",
+            "quality.capa.action.reassign",
+            "quality.issue.close_no_action",
+            "quality.issue.recheck",
         ),
         "quality",
         "问题及整改记录",
@@ -564,6 +629,12 @@ SOURCES = (
             "change.effectivity.record",
             "change.verification.record",
             "change.close",
+            "change.request.withdraw",
+            "change.order.void",
+            "change.order.reassess",
+            "change.order.renew",
+            "change.order.rescope",
+            "change.verification.retry",
         ),
         "quality",
         "变更记录",
@@ -653,6 +724,41 @@ SOURCES = (
         columns={"sources": ReleasePackage.sources},
     ),
     ActivitySource(
+        ReleaseDisposition,
+        "release_disposition",
+        ("release.lifecycle.record",),
+        "packages",
+        "撤回或退役记录",
+        subject_revision=literal(ReleaseDisposition.revision),
+        columns={
+            "summary": case(
+                {"withdrawn": "撤回了", "retired": "退役了"}, value=ReleaseDisposition.status,
+            ) + case(
+                {
+                    "release_package": "发布包",
+                    "release_decision": "放行决定",
+                    "manufacturing_baseline": "制造准备基线",
+                    "manufacturing_publication": "制造发布记录",
+                },
+                value=ReleaseDisposition.target_kind,
+            ),
+        },
+    ),
+    ActivitySource(
+        CertificateVersion,
+        "product_certificate",
+        ("certificate.record",),
+        "packages",
+        "市场证书",
+        columns={
+            "title": func.concat_ws(
+                " · ", CertificateVersion.market, CertificateVersion.scheme,
+                CertificateVersion.body["certificate_number"].astext,
+            ),
+            "sources": CertificateVersion.sources,
+        },
+    ),
+    ActivitySource(
         ReleaseDecision,
         "release_decision",
         ("release.engineering.approve", "release.manufacturing.approve"),
@@ -717,6 +823,10 @@ SOURCES = (
         ),
         "plan",
         "项目行动记录",
+        on_behalf_of=case((
+            WorkTaskVersion.operation == "work.task.review",
+            WorkTaskVersion.body["review"]["on_behalf_of"].astext,
+        )),
         columns={
             "title": WorkTaskVersion.body["title"].astext,
             "sources": WorkTaskVersion.sources,
@@ -765,6 +875,28 @@ OPERATION_LABELS = MappingProxyType(
         "work.external_wait.record": "登记了外部等待",
         "supply.commitment.record": "登记了供应商承诺",
         "proposal.g0.decide": "批准立项",
+        "project.close": "关闭了项目",
+        "project.owner.transfer": "移交了项目负责人职责",
+        "project.sustaining.open": "开启了售后持续工程",
+        "work.outcome.bind": "为阶段成果指定了证据",
+        "work.stage.condition.resolve": "处理了阶段遗留条件",
+        "work.stage.risk.cosign": "会签了阶段风险",
+        "work.baseline.approve": "批准了计划基线",
+        "work.stage.decide": "作出了阶段决定",
+        "change.request.withdraw": "撤回了变更请求",
+        "change.order.void": "作废了变更单",
+        "change.order.reassess": "将变更单退回重评",
+        "change.order.renew": "重新送审了变更单",
+        "change.order.rescope": "缩小了变更单的生效范围",
+        "change.verification.retry": "重新发起了变更验证",
+        "quality.capa.action.reassign": "改派了整改措施负责人",
+        "quality.issue.close_no_action": "按无需措施关闭了问题",
+        "quality.issue.recheck": "重新核对了质量问题",
+        "build.deviation.accept": "接受了试制实际配置偏差",
+        "build.end": "结束了本轮试制",
+        "test.run.void": "作废了本次测试",
+        "certificate.record": "登记了市场证书",
+        "release.lifecycle.record": "办理了撤回或退役",
         "work.plan.propose": "起草了计划",
         "work.plan.apply": "采用了计划",
         "engineering.bom.revise": "关联了 BOM 版本",
@@ -800,6 +932,7 @@ OPERATION_LABELS = MappingProxyType(
         "test.disposition.decide": "决定了测试处置",
         "test.resources.import": "导入了测试资源",
         "quality.issue.create": "新建了问题",
+        "quality.issue.from_feedback": "从现场反馈新建了问题",
         "quality.issue.merge": "合并了问题",
         "quality.issue.triage": "分诊了问题",
         "quality.issue.containment.record": "记录了遏制措施",

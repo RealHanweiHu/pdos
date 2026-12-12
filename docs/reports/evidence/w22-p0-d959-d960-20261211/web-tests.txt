@@ -1,0 +1,17 @@
+✔ failed stage confirmation network releases modal and retains exact request for retry (13.338917ms)
+✔ failed stage confirmation 409 releases modal and retains exact request for retry (4.648083ms)
+✔ stage storage failure prevents every network command (5.449084ms)
+✔ stage review binds the selected fixed metric projections and their source versions (6.549792ms)
+✔ D682 gate preflight summarizes missing exit checks/metrics and hands structured prompt to Pai (0.557291ms)
+✔ D820 decision card passes with prefilled conditions, the plan baseline and the current basis (24.559583ms)
+✔ D823 review pack is assembled for the owner and submits in one step with its bound package (6.754625ms)
+✔ the project owner's freeze view identifies the self-review and its signed reason (29.875667ms)
+✔ one click binds the suggested record and revision to this outcome (3.217375ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 918.268625

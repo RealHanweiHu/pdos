@@ -1,0 +1,109 @@
+D972 local verification
+PostgreSQL 16 · pdos_test · 127.0.0.1:64175
+
+Baseline s0_1020: focused test failures
+FAILED tests/projects/test_second_review_guards_pg.py::test_administrator_write_policies_bind_the_current_category
+FAILED tests/projects/test_second_review_guards_pg.py::test_lifecycle_receipts_require_human_confirmation[require_build_lifecycle_receipt()]
+FAILED tests/projects/test_second_review_guards_pg.py::test_lifecycle_receipts_require_human_confirmation[require_test_launch_atom()]
+FAILED tests/projects/test_second_review_guards_pg.py::test_deputy_receipt_matches_named_review_for_both_operations
+FAILED tests/projects/test_second_review_guards_pg.py::test_core_change_dispositions_require_timeless_confirmation
+FAILED tests/projects/test_second_review_guards_pg.py::test_certificate_trigger_acl
+FAILED tests/projects/test_second_review_guards_pg.py::test_daily_roles_end_with_project
+FAILED tests/projects/test_second_review_guards_pg.py::test_certificate_series_continues_on_active_sustaining_project
+FAILED tests/projects/test_second_review_guards_pg.py::test_owner_can_cosign_after_deputy_signed_then_deputy_decides
+FAILED tests/builds/professional_authority/test_grants_pg.py::test_administrator_records_and_revokes_under_core_t2[wildcard]
+FAILED tests/change/execution/test_lifecycle_recovery_pg.py::test_publication_blocks_disposition_of_same_request[True]
+11 failed, 57 warnings in 55.35s
+E   AssertionError: assert {UUID('26795b...'mechanical'}} == {}
+FAILED tests/projects/test_second_review_guards_pg.py::test_daily_roles_end_with_project
+1 failed, 10 warnings in 13.38s
+FAILED tests/projects/test_second_review_guards_pg.py::test_deviation_receipt_follows_shared_build
+1 failed, 9 warnings in 15.36s
+
+The role case in before.log stopped on a fixture serialization error; before-role.log is the corrected baseline result.
+
+Final s0_1021 targeted results
+12 passed, 68 warnings in 65.17s (0:01:05)
+
+s0_1020 -> s0_1021 -> s0_1020 -> s0_1021
+856 function definitions, 1219 policy records
+Before:   299f2274040cc02eb2c214a57fea7235c11c8d2ff99e2488498799d5ce3f0d68
+Restored: 299f2274040cc02eb2c214a57fea7235c11c8d2ff99e2488498799d5ce3f0d68
+
+Web module
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1749.60025
+TypeScript and ESLint exit 0
+
+All checks passed!
+v1.1 catalog/source coverage passed: 87 operations, 116 events, 70 acceptance IDs.
+This is design coverage only; no runtime, model or manufacturing qualification inferred.
+
+Keyword regression and required core checks
+460 passed, 1641 warnings, 2 errors in 4450.54s (1:14:10)
+  1 PASSED  tests/core/test_trusted_source_work.py
+  1 PASSED  tests/core/test_storage_schema_drift_pg.py
+  2 PASSED  tests/core/test_layer_imports.py
+ 19 PASSED  tests/agent/kernel/test_disclosure.py
+ 22 PASSED  tests/agent/kernel/test_graph.py
+  4 PASSED  tests/agent/kernel/test_h1_exposure_and_rubrics.py
+  7 PASSED  tests/agent/kernel/test_instructed_direct_p271.py
+ 17 PASSED  tests/agent/kernel/test_instructed_direct_pg.py
+ 24 PASSED  tests/agent/kernel/test_private_drafts.py
+ 21 PASSED  tests/agent/kernel/test_prompt_cache_policy.py
+ 26 PASSED  tests/agent/kernel/test_work_skill_contracts.py
+  5 PASSED  tests/automations/pg/test_personal_summary_gates_pg.py
+  3 PASSED  tests/automations/pg/test_rule_writes_pg.py
+ 27 PASSED  tests/builds/professional_authority/test_assessment.py
+  8 PASSED  tests/builds/professional_authority/test_grants_pg.py
+ 29 PASSED  tests/builds/professional_authority/test_transactions.py
+  2 PASSED  tests/builds/professional_authority_batch_transactions/test_current_fact_batch.py
+  9 PASSED  tests/builds/sample_handoff/test_transactions.py
+ 51 PASSED  tests/builds/start/test_rules.py
+  4 PASSED  tests/builds/test_build_lifecycle_pg.py
+  1 PASSED  tests/change/execution/test_certified_order_pg.py
+  1 PASSED  tests/change/execution/test_definition_revision_order_pg.py
+ 14 PASSED  tests/change/execution/test_lifecycle_recovery_pg.py
+  1 PASSED  tests/change/execution/test_order_preparation_chain.py
+  4 PASSED  tests/core/test_category_xiaopai_grant_pg.py
+  5 PASSED  tests/delivery/test_product_certificates_pg.py
+ 15 PASSED  tests/manufacturing/external_handoff/test_material_owner.py
+  2 ERROR   tests/manufacturing/release_transactions/test_transactions.py
+  4 PASSED  tests/projects/npi/test_automatic_temporal_pg.py
+  2 PASSED  tests/projects/npi/test_pump_project_pg.py
+  7 PASSED  tests/projects/test_daily_roles_pg.py
+  4 PASSED  tests/projects/test_gate_evidence_risk_pg.py
+ 23 PASSED  tests/projects/test_project_first_plan.py
+  6 PASSED  tests/projects/test_project_governance.py
+ 10 PASSED  tests/projects/test_second_review_guards_pg.py
+  6 PASSED  tests/projects/test_stage_condition_gate_p0_pg.py
+  3 PASSED  tests/projects/test_stage_conditions.py
+  1 PASSED  tests/projects/test_stage_review_pack.py
+  2 PASSED  tests/projects/work_pg/test_figure_scenes_pg.py
+  3 PASSED  tests/projects/work_pg/test_workflow.py
+ 28 PASSED  tests/quality/capa/test_shared_link_authority.py
+ 13 PASSED  tests/quality/capa_verification/test_fixed_request_owner.py
+ 14 PASSED  tests/verification/launch/test_read_projection_reuse.py
+ 11 PASSED  tests/verification/test_run_lifecycle_pg.py
+Ten-minute diagnostic stack emitted during:
+tests/change/execution/test_certified_order_pg.py::test_certified_order_requires_a_reasoned_named_decision[setup0]
+
+Final focused run and saved-sample end-to-end
+11 passed, 49 warnings in 55.03s
+
+Indirect keyword dependency from resource_dependency/harness.py
+107 passed in 0.71s
+
+Initial release fixture errors at native_pilot_transactions/fixtures.py::new_physical_build:
+build.create(type=pilot) -> HTTP 409 PILOT_BASELINE_REQUIRED.
+
+Release fixture corrected to supply the lot via an internal prototype. Same database rerun:
+tests/manufacturing/release_transactions/test_transactions.py::test_fixed_package_revision_recovery_unknown_decision_and_rollback[launch_work0] PASSED [ 50%]
+tests/manufacturing/release_transactions/test_transactions.py::test_blocked_stage_needs_per_item_named_acceptance[launch_work0] PASSED [100%]
+================== 2 passed, 32 warnings in 185.45s (0:03:05) ==================

@@ -1,0 +1,8 @@
+measure                                    base p50    new p50   change
+cockpit.db_queries                              298         68     -77%  faster
+governance_summary.db_queries                   248         18     -93%  faster
+project_full.db_queries                         272         42     -85%  faster
+weekly_brief.db_queries                         302         72     -76%  faster
+workspace_inspect.db_queries                    286         56     -80%  faster
+
+No measure slower than the tolerance.

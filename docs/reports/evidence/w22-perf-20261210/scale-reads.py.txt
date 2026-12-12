@@ -1,0 +1,202 @@
+"""Measure the actual HTTP reads and the non-HTTP projection/tool entry points."""
+import argparse
+import collections
+import contextlib
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import runpy
+import time
+from pathlib import Path
+from uuid import UUID
+
+from fastapi.testclient import TestClient
+from sqlalchemy import event, select, text
+from sqlalchemy.engine import Engine
+
+ROOT = Path.cwd()
+HERE = Path(__file__).resolve().parent
+SCRATCH = runpy.run_path(str(Path(__file__).with_name("workdir.py.txt")))["scratch"]
+code = Path(os.environ.get("W22_BENCH_CODE", ROOT)).resolve()
+sys.path[:0] = [str(code / "server"), str(code / "packages/pdos-agent-runtime/src"), str(ROOT / "tools")]
+import pdos_next
+assert Path(pdos_next.__file__).resolve().is_relative_to(code / "server")
+import local_environment as local
+import perf_baseline as perf
+from pdos_next.agent.domain_bindings.personal_work_reads import PersonalWorkReads
+from pdos_next.agent.domain_bindings.primitive_facades import unwrap_facade_request
+from pdos_next.agent.session.run_store import KernelStore, create_run
+from pdos_next.api import create_app
+from pdos_next.core.database import configured_engines, tenant_session
+from pdos_next.core.service import Context
+from pdos_next.domain.projects.governance.projection import summaries_batch
+from pdos_next.domain.projects.models import Project
+from pdos_next.domain.projects.work_summaries import latest
+from pdos_next.ops import request_context
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--label", required=True)
+    parser.add_argument("--no-warmup", action="store_true", help="Single-query-count mode under load")
+    parser.add_argument("--repeat", type=int, default=3)
+    parser.add_argument("--capture-to", type=Path, help="Private directory for full response-byte comparisons")
+    parser.add_argument("--only", nargs="+")
+    parser.add_argument("--snapshot", help="Import an exported snapshot into read-only RR transactions")
+    parser.add_argument("--pinned-clock", help="Only for the independent byte comparison")
+    args = parser.parse_args()
+    local.STATE = SCRATCH / "runtime.json"
+    state = local.verified(local.read_state())
+    acct = json.loads((SCRATCH / "account.json").read_text())
+    assert acct["marker"] == state["marker"]
+    engine, auth = configured_engines()
+    ctx = Context(UUID(acct["tenant"]), UUID(acct["person"]), UUID(acct["person"]))
+    store = KernelStore(engine)
+    # Reuse a separate internal-scope tool run; no provider or workflow is invoked.
+    with tenant_session(engine, ctx.tenant_id, actor_id=ctx.actor_id,
+                        requester_id=ctx.requester_id) as setup_session:
+        inspect_id = create_run(setup_session, ctx, goal="Read my synthetic project directory",
+            writer_id=UUID(acct["agent"]), intent_key="w22-scale-inspect",
+            data_categories=("internal",)).id
+    scope = store.scope(tenant_id=ctx.tenant_id, requester_id=ctx.requester_id,
+                        writer_id=UUID(acct["agent"]), category_id=None, run_id=inspect_id)
+    project = f"/v1/categories/{acct['category']}/products/{acct['product']}/projects/{acct['project']}"
+    routes = dict(boards="/v1/personal/boards", reminder="/v1/personal/boards?only=reminder",
+        decisions="/v1/personal/run-decisions", overview=project + "/overview",
+        cockpit="/v1/personal/project-cockpit", weekly_brief="/v1/personal/project-cockpit/weekly",
+        product_projects=project.rsplit("/", 1)[0], governance_detail=project + "/governance",
+        project_index="/v1/personal/projects?page_size=100&view=navigation",
+        project_full="/v1/personal/projects?page_size=100&view=full",
+        knowledge=project.split("/projects/")[0]+"/experience", export="/v1/personal/exports/my-work")
+    headers = {"Authorization": "Bearer " + acct["token"]}
+    statement_counts = collections.Counter()
+
+    def shape(conn, cursor, statement, params, context, executemany):
+        tables = re.findall(r"\b(?:FROM|JOIN)\s+([a-z][a-z0-9_]+)", statement, re.I)
+        key = " ".join(statement.split()[:2]) + "|" + ",".join(dict.fromkeys(tables))[:250]
+        statement_counts[key] += 1
+
+    clock_scope = contextlib.ExitStack()
+    if args.snapshot or args.pinned_clock:
+        # Reference/optimized comparisons only. Normal load measurements use live clocks.
+        if args.snapshot:
+            assert re.fullmatch(r"[0-9A-Fa-f-]+", args.snapshot)
+        if args.pinned_clock:
+            from datetime import datetime
+            from pdos_next.core.clock import using_clock
+            fixed = datetime.fromisoformat(args.pinned_clock)
+            args.pinned_clock = fixed.isoformat()
+            from unittest.mock import patch
+            from pdos_next.domain.projects.work import forecast
+            class ObservationTime(datetime):
+                @classmethod
+                def now(cls, tz=None):
+                    return fixed.astimezone(tz) if tz else fixed.astimezone().replace(tzinfo=None)
+            clock_scope.enter_context(using_clock(lambda: fixed))
+            clock_scope.enter_context(patch.object(forecast, "datetime", ObservationTime))
+            if "export" in (args.only or ()):
+                # Compare the actual XLSX body with identical generation inputs.
+                import zipfile
+                from datetime import timezone
+                from types import SimpleNamespace
+                from uuid import NAMESPACE_URL, uuid5
+                from openpyxl.writer import excel
+                from pdos_next.domain.exports import service as exports
+                stamp = fixed.utctimetuple()[:6]
+                zip_init = zipfile.ZipInfo.__init__
+                def fixed_zip_time(info, filename="NoName", date_time=None):
+                    zip_init(info, filename, stamp)
+                clock_scope.enter_context(patch.object(zipfile.ZipInfo, "__init__", fixed_zip_time))
+                clock_scope.enter_context(patch.object(excel, "datetime",
+                    SimpleNamespace(datetime=ObservationTime, timezone=timezone)))
+                clock_scope.enter_context(patch.object(exports, "uuid4",
+                    lambda: uuid5(NAMESPACE_URL, "w22-d941-export:" + fixed.isoformat())))
+                original_session = exports.tenant_session
+                @contextlib.contextmanager
+                def export_session(bind, tenant, **kwargs):
+                    if kwargs.get("read_snapshot"):
+                        with original_session(bind, tenant, **kwargs) as session:
+                            yield session
+                    else:
+                        # The actual audit flush runs under RLS. Roll back the enclosing
+                        # test transaction so the paired arm can reuse the exact export ID.
+                        with bind.connect() as connection:
+                            outer = connection.begin()
+                            try:
+                                with original_session(connection, tenant, **kwargs) as session:
+                                    yield session
+                            finally:
+                                outer.rollback()
+                clock_scope.enter_context(patch.object(exports, "tenant_session", export_session))
+        @event.listens_for(engine, "before_cursor_execute", retval=True)
+        def pin(conn, cursor, sql, params, context, many):
+            if args.snapshot and sql == "SET TRANSACTION READ ONLY":
+                cursor.execute("SET TRANSACTION SNAPSHOT '" + args.snapshot + "'")
+            if args.pinned_clock:
+                sql = sql.replace("transaction_timestamp()", "'" + args.pinned_clock + "'::timestamptz")
+            return sql, params
+
+    event.listen(Engine, "before_cursor_execute", shape)
+    measured = {}
+    with clock_scope, TestClient(create_app(engine, auth, workflow_enabled=False)) as client:
+        def sample(name):
+            statement_counts.clear()
+            t = time.perf_counter()
+            if name in routes:
+                resp = client.get(routes[name], headers=headers)
+                status = resp.status_code
+                assert status == 200, (name, status)
+                elapsed = (time.perf_counter() - t) * 1000
+                count = next(int(n) for k, _, n in perf.TIMING.findall(resp.headers["Server-Timing"]) if n)
+                body = resp.content
+                counts = {}
+                if name != "export" and status == 200:
+                    value = resp.json()
+                    counts = ({k: len(v) for k, v in value.items() if isinstance(v, list)}
+                              if isinstance(value, dict) else {"entries": len(value)})
+            else:
+                status = 200
+                req, token = request_context.begin([])
+                try:
+                    if name in {"workspace_inspect", "workspace_all"}:
+                        tool, inner = unwrap_facade_request("workspace.inspect",
+                            {"kind": "my_work", "params": {"queue": "projects" if name == "workspace_inspect" else "all"}})
+                        value = PersonalWorkReads(store, None).call(scope, inner, name=tool)
+                        assert value.get("projects", {}).get("items"), name
+                    else:
+                        with tenant_session(engine, ctx.tenant_id, actor_id=ctx.actor_id,
+                                requester_id=ctx.requester_id, read_snapshot=True) as session:
+                            visible = list(session.scalars(select(Project).where(
+                                Project.tenant_id == ctx.tenant_id).order_by(Project.id)))
+                            func = summaries_batch if name == "governance_summary" else latest
+                            value = func(session, ctx, visible)
+                    elapsed = (time.perf_counter()-t)*1000
+                    count = req["db_n"]
+                finally:
+                    request_context.end(token)
+                counts = {"entries": len(value.get("projects", {}).get("items", []))
+                          if name in {"workspace_inspect", "workspace_all"} else len(value)}
+                body = json.dumps({str(k): v for k, v in value.items()}, default=str,
+                                  ensure_ascii=False).encode()
+            if args.capture_to:
+                assert args.capture_to.resolve().is_relative_to(SCRATCH.resolve())
+                args.capture_to.mkdir(mode=0o700, parents=True, exist_ok=True)
+                (args.capture_to / (name + ".bin")).write_bytes(body)
+            return dict(ms=round(elapsed, 2), sql=count, status=status, counts=counts, bytes=len(body),
+                        sha256=hashlib.sha256(body).hexdigest(),
+                        sql_shapes=dict(statement_counts.most_common()))
+        for name in args.only or [*routes, "governance_summary", "weekly_latest", "workspace_inspect", "workspace_all"]:
+            if not args.capture_to and not args.no_warmup:
+                sample(name)
+            measured[name] = [sample(name) for _ in range(args.repeat)]
+            print(name, measured[name][0]["sql"], measured[name][0]["ms"], flush=True)
+            path = HERE / f"reads-{args.label}.json"
+            path.write_text(json.dumps(dict(rounds=measured, uptime=subprocess.check_output(
+                ["uptime"], text=True).strip()), ensure_ascii=False, indent=1)+"\n")
+
+
+if __name__ == "__main__":
+    main()

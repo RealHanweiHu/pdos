@@ -158,7 +158,7 @@ export function followupFailureRecovery(committed: boolean, status?: number): { 
   const clearPrivate = status === 401 || status === 403;
   return { clearPrivate, mode: committed ? "saved_read_failed" : clearPrivate ? "scope_rejected" : "original_request" };
 }
-export const followupStates: Record<string, string> = { actioning: "措施办理中", awaiting_verification: "等待独立验证，尚未决定有效性", open: "待分诊", triaged: "已分诊", closed: "保留已关闭历史", current: "当前来源已核对", needs_recheck: "来源或专业依据需重新核对", not_evaluated_historical: "历史版本，当前资格没有重新评估", indeterminate: "不确定，保留复验缺项", unknown: "未知，不能当作已证实", pass: "固定范围数值通过", fail: "规则判定未通过", invalid: "已知无效", draft: "研究草稿，未批准发布", planned: "计划已保存，实际事件未补造", observed: "已有实物观察事实", performed: "已有实际执行事实", real: "真实事实", synthetic: "本地合成演练", server_on_save: "仅在保存时由服务器记录", INTEGRATION_REQUIRED: "所需可信证据接口尚未接入" };
+export const followupStates: Record<string, string> = { merged: "已合并", actioning: "措施办理中", awaiting_verification: "等待独立验证，尚未决定有效性", open: "待分诊", triaged: "已分诊", closed: "保留已关闭历史", current: "当前来源已核对", needs_recheck: "来源或专业依据需重新核对", not_evaluated_historical: "历史版本，当前资格没有重新评估", indeterminate: "不确定，保留复验缺项", unknown: "未知，不能当作已证实", pass: "固定范围数值通过", fail: "规则判定未通过", invalid: "已知无效", draft: "研究草稿，未批准发布", planned: "计划已保存，实际事件未补造", observed: "已有实物观察事实", performed: "已有实际执行事实", real: "真实事实", synthetic: "本地合成演练", server_on_save: "仅在保存时由服务器记录", INTEGRATION_REQUIRED: "所需可信证据接口尚未接入" };
 
 export type FollowupIssue = { id: string; issue_id: string; revision: number; purpose: string; is_current: boolean; source_status: string; issue: Record<string, unknown> & { title: string; status: string }; required_source_read_set: FollowupRead[]; authority?: unknown; policy?: unknown; [key: string]: unknown };
 export type FollowupAction = { action_id: string; executor_id: string; label: string; completion: unknown; can_prepare_completion: boolean; can_complete: boolean; completion_verified?: null; reason_codes: string[] };
@@ -186,7 +186,7 @@ export function canFollowup(data: FollowupData | null, operation: string): boole
   return !!data && followupOperations.includes(operation as FollowupOperation) && data.issue.id === data.current.version_id && data.issue.revision === data.current.revision && data.issue.is_current === true && data.issue.source_status === "current" && !data.issue.issue.merged_into && data.issue.issue.needs_recheck !== true && data.operations[operation]?.allowed === true;
 }
 export function rootCausePayload(data: FollowupData, work: FollowupWork): Record<string, unknown> {
-  if (!canFollowup(data, "quality.issue.root_cause.decide") || data.issue.issue.status !== "actioning" || data.issue.issue.root_cause != null) throw new Error("当前状态下不能办理，或你没有判定根因的权限；已有的结论不能覆盖。");
+  if (!canFollowup(data, "quality.issue.root_cause.decide") || !["actioning", "awaiting_verification"].includes(data.issue.issue.status) || data.issue.issue.root_cause != null) throw new Error("当前状态下不能办理，或你没有判定根因的权限；已有的结论不能覆盖。");
   followupSourceReads(work.rootSources);
   const sources = [...new Map(work.rootSources.map(ref => [followupSourceKey(ref), ref])).values()].sort((a, b) => a.kind.localeCompare(b.kind) || a.id.localeCompare(b.id) || a.revision - b.revision || a.position.localeCompare(b.position));
   return { issue_id: data.issue.issue_id, expected_issue_revision: data.issue.revision, text: followupText(work.rootText), sources };

@@ -1,6 +1,7 @@
 """Synthetic command consumers; actual locks/proofs/rollback remain host acceptance."""
 
 import pytest
+
 from pdos_next.core.error_catalog import REASONS
 from pdos_next.domain.verification.handlers import OPERATIONS, VerificationHandler, semantic_digest
 from pdos_next.domain.verification.ports import Invocation, Ports, SampleAvailability
@@ -66,6 +67,8 @@ def perform(host, operation, subject, revision, payload, *, command="command", t
 
 
 def offered(host, *, partial=False, items=None, documents=None):
+    # This scenario begins before planning. The standalone Run fixture is for Run-only previews.
+    host.commands.run_records.pop(uid("run"), None)
     refs = (sample(), sample("sample-b", "B"))
     current = request(
         status="offered",

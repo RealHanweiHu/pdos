@@ -38,6 +38,7 @@ class CreatePayload(Evidence):
     channel: Literal["field", "customer"]
     feedback_kind: Literal[
         "observation",
+        "complaint",
         "opinion",
         "change_request",
         "conditional_acceptance",

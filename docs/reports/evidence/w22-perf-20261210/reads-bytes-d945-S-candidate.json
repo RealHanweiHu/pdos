@@ -1,0 +1,51 @@
+{
+ "rounds": {
+  "knowledge": [
+   {
+    "ms": 2739.81,
+    "sql": 40,
+    "status": 200,
+    "counts": {
+     "projects": 1,
+     "configurations": 2,
+     "candidates": 100,
+     "rules": 100
+    },
+    "bytes": 299654,
+    "sha256": "2b2b9c0db216664d173c6c0ffba8524d21f41d3251f0af2da68496eaa4d94861",
+    "sql_shapes": {
+     "SELECT action_receipts.category_id,|action_receipts": 3,
+     "SELECT artifact_versions.product_id,|artifact_versions": 3,
+     "SELECT set_config('pdos.tenant_id',|": 2,
+     "SELECT knowledge_answer_reviews.category_id,|knowledge_answer_reviews": 2,
+     "SELECT knowledge_candidate_versions.candidate_id,|knowledge_candidate_versions": 2,
+     "SELECT principals.name,|principals": 2,
+     "SELECT knowledge_rule_versions.rule_id,|knowledge_rule_versions": 2,
+     "SELECT projects.product_id,|projects": 2,
+     "SELECT engineering_configurations.definition_id,|engineering_configurations": 2,
+     "SELECT login_sessions.token_hash,|login_sessions": 1,
+     "SELECT principals.active,|categories,principals": 1,
+     "SET TRANSACTION|": 1,
+     "SELECT products.name,|products": 1,
+     "SELECT principals.name,|principals,grants": 1,
+     "SELECT knowledge_candidate_currents.candidate_id,|knowledge_candidate_currents": 1,
+     "SELECT run_reverted_records.original_receipt_id|run_reverted_records": 1,
+     "SELECT categories.key,|categories": 1,
+     "SELECT knowledge_rule_currents.rule_id,|knowledge_rule_currents": 1,
+     "SELECT project_product_links.project_id,|project_product_links": 1,
+     "SELECT artifact_versions.id,|artifact_versions,uploaded_originals": 1,
+     "SELECT action_receipts.category_id,|action_receipts,NULL": 1,
+     "SELECT professional_authority_current.product_id,|professional_authority_current": 1,
+     "SELECT definition_revisions.product_id,|definition_revisions": 1,
+     "SELECT definition_sources.product_id,|definition_sources": 1,
+     "WITH current_definition_specs|definition_spec_current,definition_specs,current_definition_specs": 1,
+     "SELECT bom_revisions.import_basis,|bom_revisions": 1,
+     "SELECT bom_lines.product_id,|bom_lines": 1,
+     "SELECT parts.internal_number,|parts": 1,
+     "SELECT process_revisions.engineering_configuration_id,|process_revisions": 1
+    }
+   }
+  ]
+ },
+ "uptime": "22:58  up 23:04, 2 users, load averages: 71.31 93.42 89.08"
+}
