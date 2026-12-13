@@ -167,7 +167,7 @@ test("sealed typed-only G0/published continuation sends only fixed-parent fields
       const read = env.calls.find(item => item.path === `v1/products/${product}/change-execution`);
       assert.ok(read, "published continuation must read the change requests");
       read.resolve({ changes: [] }); await env.flush();
-      assert.match(env.html(), /本项目还没有变更请求/);
+      assert.match(env.html(), /不挂变更请求/);
       await input(env, "变更请求", id(90));
     }
     await input(env, "续版原因", "  保留全部内容继续工作  "); await click(env, "保留完整内容，创建新草稿");

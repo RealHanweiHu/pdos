@@ -193,7 +193,7 @@ function DraftActions(props: Props) {
     if (disabled || !definition || !latest) return;
     if (reason.trim().length < 3) { setError("请填写至少三个字的续版原因。"); return; }
     const cr = changeRequest.trim();
-    if ((definition.status === "published" || cr) && !uuid.test(cr)) { setError("请选择本项目已登记的变更请求。"); return; }
+    if (cr && !uuid.test(cr)) { setError("请选择本项目已登记的变更请求。"); return; }
     void submit(command({ mode: "inherit_parent", ...(cr ? { change_request_id: cr } : {}), parent_definition_id: definition.id, expected_parent_revision: definition.revision, change_reason: reason.trim() }, "product.definition.draft"));
   }
   function editItem(row?: StoredItem) {
@@ -259,11 +259,11 @@ function DraftActions(props: Props) {
       <p className="text-sm">固定定义 v{definition.revision} · {definition.status === "published" ? "已发布" : definition.sealed ? "立项定版" : "草稿"}。续版保留完整内容与原来源，新版为独立草稿。</p>
       {!latest && <p className="text-sm text-muted-foreground">请在当前最新的同类定义版本办理续版或条目修订。</p>}
       <fieldset disabled={disabled || !latest} className="min-w-0 space-y-3">{(definition.status === "published" || props.afterFreeze) && <div className="space-y-1"><label>变更请求<select aria-label="变更请求" value={changeRequest} onChange={event => setChangeRequest(event.target.value)}>
-        <option value="">{definition.status === "published" ? (changeOptions === null ? "正在读取变更请求…" : changeOptions.length ? "选择本项目已登记的变更请求" : "本项目还没有变更请求") : "沿用草稿关联的变更请求"}</option>
+        <option value="">{definition.status === "published" ? (changeOptions === null ? "正在读取变更请求…" : "不挂变更请求（还没有工程配置用过这条定义时适用）") : "沿用草稿关联的变更请求（草稿没挂时就不挂）"}</option>
         {(changeOptions ?? []).map(row => <option key={row.change_id} value={row.change_id}>{String(row.request.title ?? "未命名变更")}</option>)}
       </select></label>
       {changeOptionsError && <p role="alert" className="text-xs text-destructive">{changeOptionsError}</p>}
-      {definition.status === "published" && changeOptions !== null && !changeOptions.length && !changeOptionsError && <p className="text-xs text-muted-foreground">冻结后的规格要挂一份变更请求才能续版。目前变更请求从质量问题、纠正措施或已定位的现场反馈发起（在“问题与变更”里办理）；开工前的设计变更入口还在建设中。</p>}
+      {definition.status === "published" && changeOptions !== null && !changeOptionsError && <p className="text-xs text-muted-foreground">还没有工程配置用过这条定义时，可以直接续版，冻结时照常做规格核对。一旦有配置用过，续版就要挂本项目的变更请求，并在冻结前批准变更单{changeOptions.length ? "" : "；变更请求从质量问题、纠正措施或已定位的现场反馈发起（在“问题与变更”里办理）"}。</p>}
     </div>}<label>续版原因<textarea aria-label="续版原因" value={reason} maxLength={2000} onChange={event => setReason(event.target.value)}/></label><Button type="button" disabled={disabled || !latest} onClick={continueDraft}>保留完整内容，创建新草稿</Button></fieldset>
       {patchable && <section className="space-y-3"><div className="flex flex-wrap items-center justify-between gap-3"><h4 className="font-medium">当前条目</h4><Button disabled={disabled} variant="outline" onClick={() => editItem()}>新增规格条目</Button></div>
         {definition.specs.map(row => <div key={row.key} className="rounded-lg border border-border p-3"><p className="break-words">{row.parameter} · {itemSummary(projectItem(row))}</p><div className="mt-2 flex flex-wrap gap-2"><Button disabled={disabled} size="sm" variant="outline" onClick={() => editItem(row)}>修订{row.parameter}</Button><Button disabled={disabled} size="sm" variant="ghost" onClick={() => void prepareRemoval(row)}>移除{row.parameter}</Button></div></div>)}

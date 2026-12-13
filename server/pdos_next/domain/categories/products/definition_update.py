@@ -59,7 +59,12 @@ def validate(s, ctx, command, product, payload):
             "派生型号的定义按派生与重新基准办理，不在此修改整体字段。",
         )
     if parent.status == "published" or parent.publication_receipt_id is not None:
-        fail("VALIDATION_FAILED", "definition_frozen", "规格已冻结，冻结后的修改须走变更单。")
+        fail(
+            "VALIDATION_FAILED",
+            "definition_frozen",
+            "规格已冻结，请先续版出新草稿再修改；"
+            "已有工程配置用过时，续版须挂变更请求，冻结前须批准变更单。",
+        )
     after = payload.header()
     changes = [
         {"path": name, "before": deepcopy(getattr(parent, name)), "after": deepcopy(after[name])}

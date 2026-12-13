@@ -48,7 +48,12 @@ def review(setup, project, definition, revision):
 
 
 @pytest.mark.parametrize("manual", [False, True], ids=["inherit", "full"])
-def test_frozen_parent_requires_registered_change(setup, review_framework, manual):  # noqa: F811
+def test_frozen_parent_before_any_configuration_is_revised_without_change(
+    setup, review_framework, manual  # noqa: F811
+):
+    """P280 / D987: no engineering configuration used the line yet, so a frozen
+    specification is drafted and frozen again through the ordinary named review.
+    ``test_definition_revision_order_pg`` keeps the D957 rule once one exists."""
     project = create_g0_project(setup, visibility="category")
     assign_reviewer(setup, project.project_id)
     # Before a first freeze, the sealed G0 seed can still be freely continued.
@@ -66,9 +71,24 @@ def test_frozen_parent_requires_registered_change(setup, review_framework, manua
         )
     else:
         command = inherit(setup, frozen, 2)
+    # A change request that does not exist is still refused when one is given.
+    wrong = {**command, "payload": {**command["payload"], "change_request_id": str(uuid4())}}
+    assert post(setup, wrong).status_code in {403, 422}
     response = post(setup, command)
-    assert response.status_code == 422, response.text
-    assert response.json()["code"] == "MISSING_REQUIRED_EVIDENCE"
-    command["payload"]["change_request_id"] = str(uuid4())
-    response = post(setup, command)
-    assert response.status_code == 403, response.text
+    assert response.status_code == 200, response.text
+    revised = response.json()["subject_id"]
+    if not manual:
+        # Freezing it again needs only the named review, no change order.
+        accepted(setup, review(setup, project.project_id, revised, 3))
+        # D952 still moves the project link to the newly frozen version.
+        from uuid import UUID
+
+        from sqlalchemy import select
+        from sqlalchemy.orm import Session
+
+        from pdos_next.domain.projects.models import ProjectProductLink
+
+        with Session(setup.admin) as s:
+            link = s.scalars(select(ProjectProductLink).where(
+                ProjectProductLink.project_id == UUID(str(project.project_id)))).one()
+            assert (str(link.definition_id), link.definition_revision) == (revised, 3)

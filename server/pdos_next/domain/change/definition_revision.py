@@ -21,6 +21,21 @@ def frozen_basis(s, tenant_id, product_id, variant_id, revision):
     )
 
 
+def change_controlled(s, tenant_id, product_id, variant_id):
+    """P280 / D987: change control starts once an engineering configuration used this line.
+
+    Counted by the database as definer, so a configuration the drafter cannot read
+    still counts. Before that, a frozen specification is revised by an ordinary named
+    review and freeze, without a change request or change order.
+    """
+    return bool(
+        s.scalar(
+            text("SELECT definition_change_controlled(:tenant,:product,:variant)"),
+            dict(tenant=tenant_id, product=product_id, variant=variant_id),
+        )
+    )
+
+
 def draft_request(s, parent, requested_id):
     base = (
         parent
@@ -39,11 +54,15 @@ def draft_request(s, parent, requested_id):
             )
         return None
     change_id = requested_id or (parent.change_request_id if parent.id != base.id else None)
+    if change_id is None and not change_controlled(
+        s, parent.tenant_id, parent.product_id, parent.variant_id
+    ):
+        return None
     if change_id is None:
         fail(
             "MISSING_REQUIRED_EVIDENCE",
             "definition_change_request_required",
-            "请先登记本项目的变更请求，再据此起草冻结规格的修订。",
+            "这条型号线已有工程配置（含尚未共享的私有配置）用过定义，请先登记本项目的变更请求，再据此起草冻结规格的修订。",
             422,
         )
     project_id = s.scalar(
@@ -65,6 +84,10 @@ def publication_change(s, row, link):
         return None
     base = frozen_basis(s, row.tenant_id, row.product_id, row.variant_id, row.revision)
     if base is None:
+        return None
+    if row.change_request_id is None and not change_controlled(
+        s, row.tenant_id, row.product_id, row.variant_id
+    ):
         return None
     order_id = None
     if row.change_request_id:
