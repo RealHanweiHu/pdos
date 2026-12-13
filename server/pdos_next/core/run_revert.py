@@ -28,6 +28,7 @@ DIRECT_OPERATIONS = frozenset(
         "product.definition.item.patch",
         "category.knowledge.add",
         "work.external_wait.record",
+        "proposal.item.patch",
     }
 )
 
@@ -80,6 +81,7 @@ class RevertPlan:
     knowledge_plan: object | None = None
     external_wait_plan: object | None = None
     universal_receipts: tuple = ()
+    proposal_plan: object | None = None
 
 
 @command_inputs_once
@@ -135,6 +137,13 @@ def prepared(s, ctx, command, scope, payload):
         if any(r.operation == external_wait_revert.OPERATION for r in receipts)
         else None
     )
+    from pdos_next.domain.categories.preproject import proposal_revert
+
+    proposal_plan = (
+        proposal_revert.prepare(s, ctx, run, receipts)
+        if any(r.operation == proposal_revert.OPERATION for r in receipts)
+        else None
+    )
     subjects = []
     universal_receipts = []
     own_receipt_ids = {r.id for r in receipts}
@@ -144,6 +153,7 @@ def prepared(s, ctx, command, scope, payload):
             "product.definition.item.patch",
             knowledge_revert.OPERATION,
             external_wait_revert.OPERATION,
+            proposal_revert.OPERATION,
         }:
             continue
         if receipt.operation in UNIVERSAL_REVERT_OPERATIONS:
@@ -210,12 +220,19 @@ def prepared(s, ctx, command, scope, payload):
 
                 item = s.get(ProposalItem, subject.target_id)
                 owner = proposal(s, ctx, item.proposal_id, lock=True) if item else None
+                # D982: the same run may have changed or removed the linked item; its
+                # undo restores the item, so the link only needs a base or run version.
+                compensated = proposal_plan is not None and proposal_plan.covers_link(
+                    subject.target_id, subject.target_version
+                )
                 if (
                     not owner
                     or owner.owner_id != ctx.requester_id
                     or owner.status not in {"draft", "returned"}
-                    or item.removed
-                    or item.current_version != subject.target_version
+                    or (
+                        not compensated
+                        and (item.removed or item.current_version != subject.target_version)
+                    )
                 ):
                     raise DomainError(
                         "UNDO_BLOCKED_BY_DEPENDENCY", "关联条目已有人工修改或已提交。"
@@ -297,6 +314,7 @@ def prepared(s, ctx, command, scope, payload):
                     {"type": "external_wait", "id": str(undo.current.wait_id)}
                     for undo in (external_wait_plan.waits if external_wait_plan else ())
                 ]
+                + (proposal_revert.targets(proposal_plan) if proposal_plan else [])
             ),
             "receipts": [row.id for row in legacy_receipts],
         },
@@ -311,6 +329,7 @@ def prepared(s, ctx, command, scope, payload):
         knowledge_plan=knowledge_plan,
         external_wait_plan=external_wait_plan,
         universal_receipts=tuple(universal_receipts),
+        proposal_plan=proposal_plan,
     )
 
 
@@ -397,6 +416,12 @@ def apply(s, ctx, command, scope, payload):
             continue
         subject.status = "reverted" if isinstance(subject, Claim) else "withdrawn"
         subject.revision += 1
+    proposal_changes = None
+    if plan.proposal_plan:
+        # After the run's links are reverted: the source recount sees only what stays.
+        from pdos_next.domain.categories.preproject import proposal_revert
+
+        proposal_changes = proposal_revert.apply(s, ctx, plan.proposal_plan, receipt_id)
     if payload.run_id:
         # The technical owner is stamped only after this Human receipt is flushed.
         subject = SimpleNamespace(
@@ -416,6 +441,7 @@ def apply(s, ctx, command, scope, payload):
                     if external_wait_changes
                     else {}
                 ),
+                **({"proposal_item_changes": proposal_changes} if proposal_changes else {}),
                 **(
                     {
                         "reverted_records": [

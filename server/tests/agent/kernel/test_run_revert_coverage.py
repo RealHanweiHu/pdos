@@ -24,13 +24,13 @@ BY_RUN_ELSEWHERE = {"scope_note.observation.record": "scope_note.retire"}
 # deferred DB trigger) and removed 7 human-only phantom exemptions (``quality.issue.create``,
 # ``quality.capa.draft``, ``change.request.create``, ``product.definition.draft``,
 # ``verification.request.create``, ``verification.schedule.propose``, ``work.plan.propose``)
-# from ``private_drafts.RULES``. These 6 real AI-executable operations remain open gaps until
+# from ``private_drafts.RULES``. D982 covered ``proposal.item.patch`` (append-only
+# compensation, ``s0_1022``). These 5 real AI-executable operations remain open gaps until
 # each gets its own reverse changing the subject's own state.
 KNOWN_GAPS: frozenset[str] = frozenset(
     {
         "field.feedback.create",
         "knowledge.candidate.create",
-        "proposal.item.patch",
         "release.package.assemble",
         "research.snapshot.register",
         "supply.commitment.record",
