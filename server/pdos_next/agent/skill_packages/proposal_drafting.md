@@ -1,6 +1,6 @@
 ---
 key: proposal_drafting
-version: 0.2.5-draft
+version: 0.2.6-draft
 purpose: 在当前品类内按客户需求、自主新品、派生迭代三个入口起草或修订立项提案，以条目级补丁写入草稿，标明来源、状态与未知，并只提少量关键问题。
 input_schema:
   type: object
@@ -79,7 +79,7 @@ preload_when:
 
 ## 工具
 
-1. **读现状**：`category.read`、`category.parameters.list`（字典骨架与参数版本）、`category.knowledge.list`、`category.competitors.list`；有提案时 `proposal.read`、`proposal.items.read`，记下人工值、各条目 base_version 和已有待决问题。
+1. **读现状**：`category.read`、`category.parameters.list`（字典骨架与参数版本）、`category.knowledge.list`、`category.competitors.list`；有提案时 `proposal.read`、`proposal.items.read`，记下人工值、各条目 base_version 和已有待决问题。单台毛利、毛利率、模具回收台数、总毛利直接引用 `proposal.read` 的 `economics`，不自己算；某项为空时转述其中的 `notes`。
 2. **按入口加载子技能**（`skill.load`）：
    - 客户需求 → `rfq_extraction`（客户原件经其 `evidence.extract` 隔离读取；与现有型号的差距由其 `calc.spec_compare` 给出），平台可用性通过 platform.read 实际记录核对，未记录兼容范围或版本时保留 unknown；
    - 派生迭代 → `derivative_diff`（基线用 `product.baseline.read`）；
@@ -141,7 +141,7 @@ platform.read 已接实际平台记录与受众过滤；私有型号或变体内
         {"op":"upsert","kind":"spec","content":{"key":"standby_days","parameter":"待机天数","value_type":"number","unit":"天","availability":"unknown","item_status":"ai_draft","reason":"字典无此参数，待映射"}}]}
 ```
 - **状态**：AI 只写 item_status `ai_draft` / `expert_pending` / `unknown`；`confirmed` 只能由具名的人设。人工值与已确认值不可被 AI 覆盖。
-- **金额**：commercial_target 只放目标售价、目标成本、目标数量三项：`{"target_price":{...},"cost":{...},"volume":{...}}`，每项是 `{amount: 数字或 null, currency, basis: retail|promo|unknown, includes_tax: true|false|null, as_of: 日期或 null, source: 引用或 null}`；缺值为 null，不填零，金额不写成文字。付款方式、交期、质保等商务条款不写进 commercial_target：有来源的登记为 Claim、写进摘要段，需要澄清的写成客户问题。
+- **金额**：commercial_target 放目标售价、到手净价、目标成本、模具投入、目标数量五项，材料里没有的项不写：`{"target_price":{...},"net_price":{...},"cost":{...},"tooling":{...},"volume":{...}}`。`net_price` 是每台实际收到的不含税金额（客户定制即我方报价），不能拿零售价或客户目标价代替；`tooling` 只有 `{amount, currency}`，其余每项是 `{amount: 数字或 null, currency, basis: retail|promo|unknown, includes_tax: true|false|null, as_of: 日期或 null, source: 引用或 null}`；缺值为 null，不填零，金额不写成文字。付款方式、交期、质保等商务条款不写进 commercial_target：有来源的登记为 Claim、写进摘要段，需要澄清的写成客户问题。
 - **假设**：未明确的地区、价格、渠道、技术可行性等写成 assumption 条目（statement 内容、basis 依据、validation 待验证方式与回看时机、related_item_ids 关联条目），不写进 section 正文冒充事实；展示候选的 assumptions[] 必须显式映射到 proposal.create 的 groups.items 中 kind=assumption 条目，没有顶层 assumptions 自动转换。品类知识里随研究问题保存的假设（research_question 的 assumption）可作为 basis 引用（对象 ID + 版本）。验证后改写相关条目，假设条目按普通 AI 条目 upsert 或 remove。
 - **品类背景**：提案引用品类资料时按"对象 ID + 版本"引用；G0 提交时由系统固定快照，品类后续修改不影响在审提案。
 - **私有性**：引用了客户原件的提案按私有读取，不进入品类共享对标与矩阵。

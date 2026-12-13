@@ -132,5 +132,10 @@ def test_cockpit_weekly_and_xiaopai_report_the_same_delayed_projects(setup, defi
         "page.cockpit_board": read("/v1/personal/project-cockpit"),
         "page.weekly": read("/v1/personal/project-cockpit/weekly"),
         "xiaopai.personal_projects": port.call(scope, {"queue": "projects"}),
+        "xiaopai.weekly": (week := port.call(scope, {"queue": "weekly"})),
     })
     assert read_by["portfolio.delayed"]["page.cockpit_board"] == 1
+    assert read_by["weekly.new_projects"]["xiaopai.weekly"] == 1
+    # The manager sees which project is late, and a resumed run reads the same result back.
+    assert [row["id"] for row in week["weekly"]["delayed"]] == [str(project)]
+    assert port.restore(scope, {"queue": "weekly"}, week) == week

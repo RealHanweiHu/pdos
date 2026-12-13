@@ -24,6 +24,14 @@ SCENE_TESTS = {
         "projects/work_pg/test_figure_scenes_pg.py",
         "test_cockpit_weekly_and_xiaopai_report_the_same_delayed_projects",
     ),
+    "tooling": (
+        "manufacturing/test_tooling_progress_agent_pg.py",
+        "test_a_bound_run_reads_the_page_and_an_unbound_read_leaves_private_rows_out",
+    ),
+    "proposal": (
+        "agent/kernel/test_proposal_context_pg.py",
+        "test_proposal_page_and_xiaopai_report_the_same_economics",
+    ),
 }
 
 

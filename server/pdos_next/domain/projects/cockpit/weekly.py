@@ -331,6 +331,8 @@ def brief(s, ctx, timezone=None):
         "version": VERSION,
         "as_of": board["as_of"],
         "since": since.isoformat(),
+        # The cockpit page's own counts, so whoever reads the week reads the same board.
+        "cockpit": board["summary"],
         **compose(
             board, since=since.isoformat(), opened=by_text(opened), closed=by_text(closed),
             gates=by_text(gates), zone=_zone(timezone),

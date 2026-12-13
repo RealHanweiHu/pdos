@@ -8,6 +8,7 @@ from pdos_next.core.service import digest
 
 from . import views
 from .access import fail
+from .economics import economics
 
 VERSION = "m3.proposal-views/v1"
 VIEW_NAMES = {"positioning", "spec-benchmark", "feature-config", "definition-maturity"}
@@ -58,6 +59,7 @@ def read_document(s, ctx, proposal_id):
         "display_document": document,
         "document_identity": identity,
         "maturity": views.maturity(document),
+        "economics": economics(document),
     }
 
 

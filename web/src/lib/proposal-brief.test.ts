@@ -1,37 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { economics, framing, proposalBrief, weeksUntil } from "./proposal-brief";
+import { framing, moneyText, proposalBrief, weeksUntil } from "./proposal-brief";
 
 const target = (content: Record<string, unknown>) => ({ kind: "commercial_target", content, source_refs: [] });
 
-test("零售价不能直接和出厂成本相减：没有净价就不算毛利并说明原因", () => {
-  const result = economics({ target_price: { amount: "199", currency: "CNY" }, cost: { amount: "85", currency: "CNY" } });
-  assert.equal(result.unitMargin, null);
-  assert.match(result.notes[0], /目标零售价含渠道分成和税/);
-});
-
-test("净价、成本、模具和销量齐全时算单台毛利、毛利率、回收台数和总毛利", () => {
-  const result = economics({
-    net_price: { amount: "130", currency: "CNY" }, cost: { amount: "85", currency: "CNY" },
-    tooling: { amount: "450000", currency: "CNY" }, volume: { amount: "20000" },
-  });
-  assert.deepEqual(result.unitMargin, { amount: 45, currency: "CNY" });
-  assert.equal(Math.round((result.marginRate ?? 0) * 1000), 346);
-  assert.equal(result.paybackUnits, 10000);
-  assert.deepEqual(result.totalMargin, { amount: 900000, currency: "CNY" });
-  assert.deepEqual(result.notes, []);
-});
-
-test("币种不同不计算，净价不高于成本时提示亏本", () => {
-  assert.match(economics({ net_price: { amount: "20", currency: "USD" }, cost: { amount: "85", currency: "CNY" } }).notes[0], /币种不同/);
-  const loss = economics({ net_price: { amount: "80", currency: "CNY" }, cost: { amount: "85", currency: "CNY" }, tooling: { amount: "1000", currency: "CNY" } });
-  assert.equal(loss.paybackUnits, null);
-  assert.match(loss.notes[0], /不赚钱/);
+test("服务器给的金额按两位小数显示，没有就显示横线", () => {
+  assert.equal(moneyText({ amount: "1.2", currency: "CNY" }), "1.2 CNY");
+  assert.equal(moneyText({ amount: "900000", currency: "CNY" }), "900,000 CNY");
+  assert.equal(moneyText(null), "—");
 });
 
 test("客户需求用接单口径的叫法", () => {
   assert.equal(framing("customer_request").question, "接不接这单");
-  assert.match(economics({ target_price: { amount: "30", currency: "USD" } }, "customer_request").notes[0], /客户目标价.*我方报价后/);
   assert.equal(framing("unknown-kind").worthIt, "为什么值得做");
 });
 

@@ -21,11 +21,16 @@ SURFACES = {
     "page.project_work": "项目任务页 GET /v1/categories/{c}/products/{p}/project-work",
     "page.cockpit_board": "经理驾驶舱整页 GET /v1/personal/project-cockpit",
     "page.weekly": "项目周报 GET /v1/personal/project-cockpit/weekly",
+    "page.tooling": "开模进度 GET /v1/categories/{c}/products/{p}/projects/{id}/tooling-progress",
+    "page.proposal": "立项书 GET /v1/categories/{c}/proposals/{id}（立项摘要）",
     # 小Pai tools (the JSON the model reads).
     "xiaopai.project_status": "project.status.read",
     "xiaopai.personal_work": "personal.work.read（不带参数的总览）",
     "xiaopai.work_tasks": "work.task.read（不带筛选，一页读全）",
     "xiaopai.personal_projects": "personal.work.read（queue=projects）",
+    "xiaopai.weekly": "my_work.read（queue=weekly）",
+    "xiaopai.tooling": "project.tooling_progress.read",
+    "xiaopai.proposal": "proposal.read",
 }
 
 SCENES = {
@@ -34,7 +39,11 @@ SCENES = {
     ),
     "my_work": ("page.my_work", "xiaopai.personal_work"),
     "tasks": ("page.project_overview", "page.project_work", "xiaopai.work_tasks"),
-    "portfolio": ("page.cockpit_board", "page.weekly", "xiaopai.personal_projects"),
+    "portfolio": (
+        "page.cockpit_board", "page.weekly", "xiaopai.personal_projects", "xiaopai.weekly",
+    ),
+    "tooling": ("page.tooling", "xiaopai.tooling"),
+    "proposal": ("page.proposal", "xiaopai.proposal"),
 }
 
 
@@ -196,6 +205,7 @@ FIGURES = (
             ("page.cockpit_board", "summary.slipped_nodes"),
             ("page.weekly", "headline.delayed"),
             ("xiaopai.personal_projects", "projects.summary.delayed"),
+            ("xiaopai.weekly", "weekly.headline.delayed"),
         ),
     ),
     Figure(
@@ -203,6 +213,79 @@ FIGURES = (
         "按类型（任务、验收、风险、外部等待……）分的件数。",
         "domain/my_work/boards.read",
         (("page.my_work", "kinds"), ("xiaopai.personal_work", "overview.kinds")),
+    ),
+    *(
+        Figure(
+            f"cockpit.{key}", name, meaning, "domain/projects/cockpit/portfolio.cockpit",
+            (
+                ("page.cockpit_board", f"summary.{path}"),
+                ("xiaopai.weekly", f"weekly.cockpit.{path}"),
+            ),
+        )
+        for key, path, name, meaning in (
+            ("active", "active", "在办项目数", "本人可读、状态为进行中的项目（D981）。"),
+            ("health", "health", "各健康度项目数", "按健康规则分档的项目数（D981）。"),
+            ("stage_decisions", "my_stage_decisions", "待我决定的阶段评审数",
+             "评审待决且本人是负责人的项目数（D981）。"),
+            ("resource_conflicts", "resource_conflicts.count", "资源冲突数",
+             "未来四周内超载或多项目冲突的岗位周次（D981）。"),
+            ("agent_exceptions", "agent_exceptions.count", "自动化例外数",
+             "可读项目里未处理的自动化例外（D401、D981）。"),
+        )
+    ),
+    Figure(
+        "portfolio.updates_missing", "逾期未发周报的项目数",
+        "已过发布宽限期仍未发布项目周报的项目（D981）。",
+        "domain/projects/work/status_cadence.batch_cadence_states",
+        (
+            ("page.cockpit_board", "summary.status_updates_missing.count"),
+            ("page.weekly", "headline.updates_missing"),
+            ("xiaopai.weekly", "weekly.headline.updates_missing"),
+        ),
+    ),
+    *(
+        Figure(
+            f"weekly.{key}", name, meaning, "domain/projects/cockpit/weekly.compose",
+            (("page.weekly", f"headline.{key}"), ("xiaopai.weekly", f"weekly.headline.{key}")),
+        )
+        for key, name, meaning in (
+            ("over_cost", "成本超目标项目数", "概念成本估算高于目标成本的项目（D981）。"),
+            ("issues_opened", "本周新开问题数", "最近七天新登记的问题与质量问题（D981）。"),
+            ("issues_closed", "本周关闭问题数", "最近七天关闭的问题与质量问题（D981）。"),
+            ("issues_open", "未关问题总数", "可读项目当前未关问题合计（D981）。"),
+            ("gates_passed", "本周通过节点数", "最近七天具名通过的阶段评审（D981）。"),
+            ("new_projects", "本周新立项数", "最近七天新建的项目（D981）。"),
+            ("updates_published", "本周已发周报数", "最近七天发布过项目周报的项目（D981）。"),
+        )
+    ),
+    *(
+        Figure(
+            f"tooling.{key}", name, meaning, "domain/projects/tooling_progress.summarize",
+            (("page.tooling", f"summary.{path}"), ("xiaopai.tooling", f"summary.{path}")),
+        )
+        for key, path, name, meaning in (
+            ("award", "award.at", "开模定点时间", "已记录的开模发起时间（D981）。"),
+            ("t0", "t0.at", "T0 时间", "已记录的首次试模时间（D981）。"),
+            ("t1", "t1.at", "T1 时间", "已记录的 T1 试模时间（D981）。"),
+            ("rework", "rework_count", "修模次数", "各套模具修模次数合计（D981）。"),
+            ("rounds", "trial_rounds", "试模轮次", "各套模具已登记的试模轮次合计（D981）。"),
+            ("arrival", "expected_arrival", "预计到货", "未关等待里最早的供方承诺时间（D981）。"),
+            ("arrival_overdue", "arrival_overdue", "到货已逾期", "上述承诺时间已过（D981）。"),
+        )
+    ),
+    *(
+        Figure(
+            f"proposal.{field}", name, meaning,
+            "domain/categories/preproject/economics.economics",
+            (("page.proposal", f"economics.{field}"), ("xiaopai.proposal", f"economics.{field}")),
+        )
+        for field, name, meaning in (
+            ("unit_margin", "单台毛利", "到手净价减单件目标成本；零售价不参与计算（P256、D980）。"),
+            ("margin_percent", "毛利率", "单台毛利除以到手净价，百分数保留一位小数（D980）。"),
+            ("payback_units", "模具回收台数", "模具投入除以单台毛利，不足一台进位（D980）。"),
+            ("total_margin", "预计总毛利", "单台毛利乘预计销量（D980）。"),
+            ("notes", "算不出的原因", "上面哪一项没算、为什么（D980）。"),
+        )
     ),
 )
 

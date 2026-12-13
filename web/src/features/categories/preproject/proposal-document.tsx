@@ -19,7 +19,7 @@ import styles from "./proposal-document.module.css";
 import type { G0Decision } from "@/features/categories/lib/proposal-handoff";
 import type { ProposalShareReceipt } from "@/features/categories/preproject/proposal-share";
 import { AddCommercialGoals, CommercialSummary, EditCommercialGoals, IsoDateInput } from "../proposals/commercial-goals";
-import { framing } from "@/lib/proposal-brief";
+import { framing, type Economics } from "@/lib/proposal-brief";
 import { ProposalBrief } from "./proposal-brief";
 import { isProposalViewResponse, matchesProposalDocument } from "@/features/categories/preproject/proposal-view-contracts";
 import type { ProposalViewDocument, ProposalViewName, ProposalViewResponse } from "@/features/categories/preproject/proposal-view-contracts";
@@ -41,6 +41,7 @@ type Proposal = {
   document_identity: ProposalViewDocument;
   display_document: { title: string; brief: string; items: Item[]; entry_kind: "customer_request" | "new_product" | "derivative"; target_kind: "new_product" | "new_variant"; baseline_product_id?: string | null; baseline_definition_revision?: number | null };
   maturity: { missing_submission_inputs?: string[]; spec_count: number; option_count: number; required_dispositions: Disposition[]; target_price_choices?: TargetPriceChoice[]; freeze_blockers: Item[] };
+  economics: Economics;
   submission: { id: string; reviewer_id: string; can_decide?: boolean; missing_inputs_reason?: string | null; no_alternative_reason?: string | null; frozen_document: { items: Item[] } | null } | null;
   decision: G0Decision | null;
 };
@@ -522,7 +523,7 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
       </div>
       <div className={styles.documentContent}>
         {deciding && <p className="panel text-sm">{frozenAvailable ? "当前评审的是提交时的那一版。未知规格可带入立项，须逐条明确后续处置。" : "提交副本的来源不在当前可读范围，请核对权限后刷新。"}</p>}
-        {documentTab === "narrative" && docItems.length > 0 && <ProposalBrief items={docItems} kind={entryKind} sources={sourceSummary} missing={readiness.filter(check => !check.done).map(check => check.label)}/>}
+        {documentTab === "narrative" && proposal && docItems.length > 0 && <ProposalBrief items={docItems} economics={proposal.economics} kind={entryKind} sources={sourceSummary} missing={readiness.filter(check => !check.done).map(check => check.label)}/>}
         {documentTab === "narrative" && editable && !embedded && !docItems.length && !worthOpen && <section className={styles.starter}>
           <span aria-hidden="true"><Sparkle size={18}/></span>
           {/* PM5: the opening hint follows where the proposal came from. */}

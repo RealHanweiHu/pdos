@@ -11,6 +11,7 @@ from verification.test_verification_execution import verification_work  # noqa: 
 
 from manufacturing.test_tool_trials_pg import manufacturing_work, trial, trials_view  # noqa: F401
 from pdos_next.core.database import tenant_session
+from pdos_next.domain import figures
 from pdos_next.domain.projects import tooling_progress
 from tests.d47_support import confirmed
 from tests.manufacturing.test_tooling_progress_pg import progress
@@ -53,6 +54,8 @@ def test_a_bound_run_reads_the_page_and_an_unbound_read_leaves_private_rows_out(
     assert mold["rework_count"] == 1 and [item["round"] for item in mold["rounds"]] == ["T0", "T1"]
     bound = agent_view(work, include_private=True)
     assert {**bound, "as_of": None} == {**page, "as_of": None}
+    read = figures.agree("tooling", {"page.tooling": page, "xiaopai.tooling": bound})
+    assert read["tooling.rounds"]["xiaopai.tooling"] == 2
     unbound = agent_view(work, include_private=False)
     assert unbound["molds"] == [] and unbound["summary"]["rework_count"] is None
     assert unbound["summary"]["t0"]["at"] is None and unbound["summary"]["t1"]["at"] is None

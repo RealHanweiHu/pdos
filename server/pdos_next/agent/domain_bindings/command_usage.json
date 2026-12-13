@@ -780,7 +780,7 @@
       "source": "DC-11 档位政策"
     },
     "my_work.read": {
-      "when": "提问人询问自己跨项目有哪些未完成任务、待承接/待验收事项、本人或他人的时间承诺、待评审/决策/到期提醒或外部等待时调用；queue 缺省 all 一次返回各分组汇总与前20条，也可按 tasks/receive/verify/commitments/received/decide/external 单组翻页，并在个人运行中按 category_id 或 project_id 收窄",
+      "when": "提问人询问自己跨项目有哪些未完成任务、待承接/待验收事项、本人或他人的时间承诺、待评审/决策/到期提醒或外部等待时调用；queue 缺省 all 一次返回各分组汇总与前20条，也可按 tasks/receive/verify/commitments/received/decide/external 单组翻页，并在个人运行中按 category_id 或 project_id 收窄；问“这周怎么样、几个项目延期或超成本、本周新开多少问题”时用 queue=weekly",
       "produces": null,
       "limit": "只读，恒按服务器绑定的提问人本人身份和当前权限快照查询，不含来源原件正文；个人对话包含本人私密项目与私密提案中的事项，并附“我的工作”页同源的三块数字和本人项目的阶段与健康度，读到私密事项后同一段对话不能再写入或联网检索（P222）；绑定品类或项目的非私密运行不包含私密事项。",
       "tier": "READ",
