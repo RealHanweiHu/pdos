@@ -35,6 +35,7 @@ const WorkCalendarSettings = dynamic(() => import("./work-calendar").then(m => m
 const RoleCatalogSettings = dynamic(() => import("./role-catalog").then(m => m.RoleCatalogSettings), { loading: sectionLoading });
 const NpiFrameworkSettings = dynamic(() => import("./npi-frameworks").then(m => m.NpiFrameworkSettings), { loading: sectionLoading });
 const ProfessionalGrantsSettings = dynamic(() => import("./professional-grants").then(m => m.ProfessionalGrantsSettings), { loading: sectionLoading });
+const CategoryPolicyDefaults = dynamic(() => import("./category-policy-defaults").then(m => m.CategoryPolicyDefaults), { loading: sectionLoading });
 
 // Only these views are actually scoped per category; tenant-wide tabs (skills, budgets,
 // embedding, memory, integrations) reuse the active category transport silently without
@@ -97,7 +98,7 @@ function ScopedSettings({ categoryId, principalId, tab, onOpenRun, modelView, ad
   return <>
     <Retained active={tab === "members"}><Members categoryId={categoryId} administrator={administrator}/></Retained>
     <Retained active={tab === "professional-grants"}><ProfessionalGrantsSettings api={api} categoryId={categoryId} principalId={principalId} administrator={administrator}/></Retained>
-    <Retained active={tab === "frameworks"}><NpiFrameworkSettings api={api} categoryId={categoryId} principalId={principalId}/></Retained>
+    <Retained active={tab === "frameworks"}><div className="space-y-6"><CategoryPolicyDefaults key={`policy:${categoryId}`} api={api} categoryId={categoryId}/><NpiFrameworkSettings api={api} categoryId={categoryId} principalId={principalId}/></div></Retained>
     <Retained active={tab === "pai"}>
       <Retained active={tab === "pai" && modelView === "embedding"}><ConnectedEmbeddingSettings api={api} categoryId={categoryId} principalId={principalId}/></Retained>
       <Retained active={tab === "pai" && modelView === "skills"}><ConnectedAgentSkills api={api} principalId={principalId} categoryId={categoryId}/></Retained>

@@ -386,3 +386,32 @@ def test_named_capa_rule_cannot_create_an_origin_or_accept_an_agent(setup, tmp_p
         with pytest.raises(DomainError) as denied:
             confirm(session, ctx, setup.product, ConfirmRule.model_validate(case))
         assert denied.value.status == 403
+
+
+def test_provisioned_category_starts_with_a_named_default_policy(setup):
+    """D984: a category opened by tools/tenant_provision.py is not left without a policy."""
+    import sys
+    from pathlib import Path
+
+    from pdos_next.core.models import Category, Grant
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tools"))
+    import tenant_provision
+
+    cid = uuid4()
+    with Session(setup.admin) as s, s.begin():
+        s.add(Category(id=cid, tenant_id=setup.tenant, name="轮胎充气泵", purpose="车载打气",
+                       owner_id=setup.human))
+        s.flush()
+        s.add(Grant(tenant_id=setup.tenant, category_id=cid, principal_id=setup.human,
+                    can_write=True, product_manager=True, expires_at=None))
+    url = f"/v1/categories/{cid}/policy-defaults"
+    assert setup.client.get(url, headers=setup.headers).json()["revision"] == 0
+    template = tenant_provision._default_policy(setup.admin, setup.tenant, setup.human, cid)
+    read = setup.client.get(url, headers=setup.headers).json()
+    assert read["revision"] == 1 and read["template"] == template == "portable_inflator"
+    assert read["template_name"] and read["template_name"] != template
+    with Session(setup.admin) as s:
+        receipt = s.scalar(select(Receipt).where(
+            Receipt.category_id == cid, Receipt.operation == "category.policy_defaults.update"))
+        assert receipt.actor_id == setup.human and receipt.result["policy_defaults"]

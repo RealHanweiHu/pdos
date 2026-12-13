@@ -1205,12 +1205,20 @@ def _load_bundle(
                     SourceRead.model_validate(v) for v in reads.values()
                 ),
             )
+        from pdos_next.domain.categories.policy_defaults import current
+
+        # D984: say what is actually missing. Without a category default policy (a
+        # category opened outside the page) the fallback cannot apply at all.
+        no_default = not integrated and current(s, ctx, pid) is None
         checks.append(
             _check(
                 "authority",
-                "operational_facts_missing",
+                "category_policy_missing" if no_default else "operational_facts_missing",
                 "UNKNOWN",
-                "当前未提供可信物料及资源事实。",
+                "本品类还没有登记默认政策，请品类负责人或管理员"
+                "在“设置 → 研发流程模板”登记后重新计算。"
+                if no_default
+                else "当前未提供可信物料及资源事实。",
             )
         )
         fingerprint["missing"] = "operational_facts"

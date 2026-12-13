@@ -103,6 +103,31 @@ def _options(args):
     return args.name, args.admin_login, args.admin_name, args.category, args.purpose
 
 
+def _default_policy(admin, tenant, person, category):
+    """D984: a provisioned category gets the same named first default policy as one made
+    on the page; without it, readiness, change and quality policies cannot resolve."""
+    from pdos_next.core.database import tenant_session
+    from pdos_next.core.service import Context
+    from pdos_next.domain.categories import policy_defaults
+
+    with tenant_session(
+        admin, tenant, actor_id=person, requester_id=person, category_id=category
+    ) as s:
+        row = s.get(Category, category)
+        template, settings = policy_defaults.preset(row)
+        policy_defaults.update(
+            s,
+            Context(tenant, person, person, category_id=category),
+            policy_defaults.Edit(
+                settings=settings,
+                expected_revision=0,
+                reason="开通品类时按推荐模板登记第一版默认政策",
+                idempotency_key=str(uuid4()),
+            ),
+        )
+    return template
+
+
 def create(args):
     from pdos_next.agent.session.models import TenantAdministrator
 
@@ -157,6 +182,7 @@ def create(args):
             )
         )
         url, expires = _link(session, tenant, person, args.base_url)
+    policy = _default_policy(admin, tenant, person, category)
     provisions[name] = {
         "tenant_id": str(tenant),
         "administrator_id": str(person),
@@ -164,6 +190,7 @@ def create(args):
         "administrator_name": display,
         "category_id": str(category),
         "category_name": category_name,
+        "policy_template": policy,
         "link_expires_at": expires.isoformat(),
         "schema_head": head,
         "purpose": "local synthetic sign-in demonstration; no pilot admission or qualification",
@@ -174,6 +201,7 @@ def create(args):
     print(f"  administrator  {person}  ({display}, login {login})")
     print(f"  tenant         {tenant}")
     print(f"  category       {category}  ({category_name}, owner and product manager)")
+    print(f"  policy         default policy v1 from template {policy!r}")
     print(f"  link           72 hours, single use; kept in {args.state}")
 
 
