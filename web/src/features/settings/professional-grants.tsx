@@ -31,6 +31,8 @@ import {
   assessGrantExpiry,
   blankGrantDraft,
   buildGrantRecordCommand,
+  grantFailureMessage,
+  preparedGrantWindow,
   buildGrantRevokeCommand,
   canManageProfessionalGrants,
   countGrantStates,
@@ -145,7 +147,7 @@ function cardTone(highlight: "none" | "expiring_soon" | "expired", revoked: bool
   return "border-border bg-background";
 }
 
-function previewWindowText(validFrom: string | null, validUntil: string | null): string {
+function previewWindowText({ validFrom, validUntil }: { validFrom: string | null; validUntil: string | null }): string {
   const assessment = assessGrantExpiry({ state: "active", valid_from: validFrom, valid_until: validUntil });
   return assessment.windowText;
 }
@@ -360,7 +362,7 @@ export function ProfessionalGrantsSettings({ api, categoryId, principalId, admin
       if (alive.current) setGrantPrepared(prepared);
     } catch (failure) {
       if (alive.current) {
-        setGrantError(failure instanceof Error ? failure.message : "预览签批失败，请核对填写内容后重试。");
+        setGrantError(grantFailureMessage(failure, "预览签批失败，请核对填写内容后重试。"));
       }
     } finally {
       lock.current = false;
@@ -388,7 +390,7 @@ export function ProfessionalGrantsSettings({ api, categoryId, principalId, admin
       await refresh();
     } catch (failure) {
       if (alive.current) {
-        setGrantError(failure instanceof Error ? failure.message : "签字提交失败，请刷新核对后重试。");
+        setGrantError(grantFailureMessage(failure, "签字提交失败，请刷新核对后重试。"));
       }
     } finally {
       lock.current = false;
@@ -422,7 +424,7 @@ export function ProfessionalGrantsSettings({ api, categoryId, principalId, admin
       if (alive.current) setRevokePrepared(prepared);
     } catch (failure) {
       if (alive.current) {
-        setRevokeError(failure instanceof Error ? failure.message : "撤销预览失败，请核对理由后重试。");
+        setRevokeError(grantFailureMessage(failure, "撤销预览失败，请核对理由后重试。"));
       }
     } finally {
       lock.current = false;
@@ -450,7 +452,7 @@ export function ProfessionalGrantsSettings({ api, categoryId, principalId, admin
       await refresh();
     } catch (failure) {
       if (alive.current) {
-        setRevokeError(failure instanceof Error ? failure.message : "撤销提交失败，请刷新核对后重试。");
+        setRevokeError(grantFailureMessage(failure, "撤销提交失败，请刷新核对后重试。"));
       }
     } finally {
       lock.current = false;
@@ -803,7 +805,7 @@ export function ProfessionalGrantsSettings({ api, categoryId, principalId, admin
                     ["适用用途", `${draft.purposes.length} 项`],
                   ]}
                   lines={[
-                    ["有效期", previewWindowText(draft.validFrom, draft.validUntil)],
+                    ["有效期", previewWindowText(preparedGrantWindow(grantPrepared, draft))],
                     ["适用用途", draft.purposes.map(purposeLabel).join("、")],
                     ["授予理由", draft.reason.trim()],
                     ["证据原件", selectedEvidence ? selectedEvidence.title : "未附证据原件"],

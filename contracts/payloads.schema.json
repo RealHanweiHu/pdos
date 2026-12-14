@@ -31468,6 +31468,7 @@
     },
     "professional.grant.record": {
       "additionalProperties": false,
+      "description": "A category grant. Blank dates are resolved once, at preview (D988).\n\nA blank start means \"from now\": the preview fixes the instant and echoes it in the\nprepared command, so the named decision and the stored row carry the same time.\nA blank end means \"no expiry\" and is stored as ``OPEN_ENDED_UNTIL`` because the\nstored column is NOT NULL.",
       "properties": {
         "reason": {
           "maxLength": 2000,
@@ -31531,14 +31532,32 @@
           "type": "array"
         },
         "valid_from": {
-          "format": "date-time",
-          "title": "Valid From",
-          "type": "string"
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Blank: the preview fixes the current time.",
+          "title": "Valid From"
         },
         "valid_until": {
-          "format": "date-time",
-          "title": "Valid Until",
-          "type": "string"
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Blank: no expiry, stored as 9999-12-31T00:00:00Z.",
+          "title": "Valid Until"
         },
         "evidence_ref": {
           "anyOf": [
@@ -31560,9 +31579,7 @@
         "kind",
         "role",
         "operations",
-        "purposes",
-        "valid_from",
-        "valid_until"
+        "purposes"
       ],
       "title": "RecordGrant",
       "type": "object"

@@ -78,7 +78,11 @@ def original(s, ctx, pid, source, cls):
     return value, artifact
 
 
-def _project(s, ctx, scope):
+PROJECT_CLOSED_MESSAGE = "项目已关闭，变更只能查看，不能继续办理。"
+
+
+def _project(s, ctx, scope, *, read=False):
+    """The change's project. A closed project stays readable (history), never writable."""
     row = _one(
         s,
         Project,
@@ -87,11 +91,16 @@ def _project(s, ctx, scope):
         Project.id == scope.project_id,
     )
     require(
-        row.status == "active"
+        row.status in {"active", "closed"}
         and (row.visibility != "private" or row.owner_id == ctx.requester_id),
         "FORBIDDEN_SCOPE",
         403,
     )
+    if row.status == "closed" and not read:
+        # D989: say why plainly instead of the generic controlled-material refusal.
+        raise DomainError(
+            "INVALID_STATE", PROJECT_CLOSED_MESSAGE, detail={"project_status": "closed"}
+        )
     return row, (
         row.id,
         row.tenant_id,

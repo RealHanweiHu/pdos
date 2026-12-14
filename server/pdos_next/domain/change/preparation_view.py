@@ -54,13 +54,13 @@ def _missing(error):
     return {"code": error.code, "detail": error.message}
 
 
-def _current(s, ctx, pid, change_id):
+def _current(s, ctx, pid, change_id, *, read=False):
     change._human(s, ctx, pid)
     _, row = current_fixed(s, ctx, pid, change_id)
     request = snapshot(row)
     scope, purpose = change._scope_seed(s, ctx, pid, (*request.roots, *request.references))
     controlled.require(scope == request.scope, "FORBIDDEN_SCOPE", 403)
-    controlled._project(s, ctx, scope)
+    project, _ = controlled._project(s, ctx, scope, read=read)
     controlled._source_guard(
         s,
         ctx,
@@ -70,6 +70,8 @@ def _current(s, ctx, pid, change_id):
         row.required_source_read_set,
         tuple(SourceRef.model_validate(source) for source in row.sources),
     )
+    if read:
+        return row, request, purpose, project.status == "closed"
     return row, request, purpose
 
 
@@ -289,27 +291,38 @@ def _selection_record(s, ctx, pid, row, request, purpose, fact):
 def order_context(s, ctx, pid, change_id):
     from pdos_next.domain.change.build_adoption import DEVELOPMENT_BUILD_ADOPTION_CONDITION
 
-    row, request, purpose = _current(s, ctx, pid, change_id)
+    row, request, purpose, closed = _current(s, ctx, pid, change_id, read=True)
     objects = _objects(s, ctx, pid, request)
     actions = _actions(s, ctx, pid, row, request, purpose)
-    field_options = field.options(s, ctx, pid, request)
+    # D989: a closed project's change is history. Show what was decided; offer no
+    # new field basis, executor or current policy, and say why in one place.
+    field_options = [] if closed else field.options(s, ctx, pid, request)
     missing, policy = [], None
-    try:
-        from pdos_next.domain.change.regulated_scope import routed_policy
+    if closed:
+        missing.append({"code": "PROJECT_CLOSED", "detail": controlled.PROJECT_CLOSED_MESSAGE})
+    else:
+        try:
+            from pdos_next.domain.change.regulated_scope import routed_policy
 
-        current_policy = controlled.policy_callback(
-            s, ctx, pid, scope=request.scope, purpose=purpose, request=request
-        )
-        actual = routed_policy(s, pid, request, current_policy).model_dump(mode="json")
-        policy = {
-            "current": True,
-            **{
-                key: actual[key]
-                for key in ("required_disciplines", "valid_from", "valid_until", "nature", "source")
-            },
-        }
-    except DomainError as error:
-        missing.append(_missing(error))
+            current_policy = controlled.policy_callback(
+                s, ctx, pid, scope=request.scope, purpose=purpose, request=request
+            )
+            actual = routed_policy(s, pid, request, current_policy).model_dump(mode="json")
+            policy = {
+                "current": True,
+                **{
+                    key: actual[key]
+                    for key in (
+                        "required_disciplines",
+                        "valid_from",
+                        "valid_until",
+                        "nature",
+                        "source",
+                    )
+                },
+            }
+        except DomainError as error:
+            missing.append(_missing(error))
     pointers = list(
         s.scalars(
             select(models.ChangeSelectionCurrent)
@@ -361,6 +374,11 @@ def order_context(s, ctx, pid, change_id):
         "selections": selections,
         "object_options": objects,
         "missing": missing,
+        "read_only": (
+            {"reason": "project_closed", "message": controlled.PROJECT_CLOSED_MESSAGE}
+            if closed
+            else None
+        ),
     }
 
 

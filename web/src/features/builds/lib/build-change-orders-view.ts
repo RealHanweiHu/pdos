@@ -19,7 +19,10 @@ export type OrderReadSource = { id: string; revision: number; kind: string; posi
 export type OrderObject = { ref: Ref; label: string; source: OrderReadSource };
 export type FieldIntentTarget = { kind: "field_intent"; feedback: { id: string; revision: number }; executor_id: string };
 export type FieldBasisOption = { feedback: { id: string; revision: number }; version_id: string; sha256: string; title: string };
-export type OrderContext = { change: OrderChange; policy: { current: true; required_disciplines: string[]; valid_from: string; valid_until: string; nature: string; source: OrderSource } | null; actions: Record<string, unknown>[]; selections: OrderSelection[]; object_options: OrderObject[]; missing: OrderMissing[]; field_basis_options?: FieldBasisOption[]; executor_options?: { id: string; name: string }[]; adoption_condition?: string; old_builds?: { ref: Ref; label: string }[] };
+// D989: a closed project's change is history; the server says so instead of refusing the read.
+export type OrderReadOnly = { reason: "project_closed"; message: string };
+export const PROJECT_CLOSED_MESSAGE = "项目已关闭，变更只能查看，不能继续办理。";
+export type OrderContext = { read_only?: OrderReadOnly | null; change: OrderChange; policy: { current: true; required_disciplines: string[]; valid_from: string; valid_until: string; nature: string; source: OrderSource } | null; actions: Record<string, unknown>[]; selections: OrderSelection[]; object_options: OrderObject[]; missing: OrderMissing[]; field_basis_options?: FieldBasisOption[]; executor_options?: { id: string; name: string }[]; adoption_condition?: string; old_builds?: { ref: Ref; label: string }[] };
 export type OrderCommand = { command_id: string; idempotency_key: string; product_id: string; expected_revision: number; operation: OrderOperation; payload: Record<string, unknown>; source_read_set: SourceRead[]; category_id?: string | null };
 export type OrderCandidate = { command: OrderCommand; material: Record<string, unknown>; required_source_read_set: SourceRead[] };
 export type OrderPending = { stage: "inputs" | "preview" | "execute"; command: OrderCommand };
@@ -65,6 +68,7 @@ export function normalizeOrderContext(value: unknown, changeId: string, projectI
   if (value.field_basis_options !== undefined && (!Array.isArray(value.field_basis_options) || value.field_basis_options.some(row => !qualityRecord(row) || !feedbackRef(row.feedback) || !uuid(row.version_id) || typeof row.sha256 !== "string" || !/^[0-9a-f]{64}$/.test(row.sha256) || typeof row.title !== "string" || !row.title.trim()))) throw new Error("现场反馈的固定来源依据尚未完整返回。");
   if (value.executor_options !== undefined && (!Array.isArray(value.executor_options) || value.executor_options.some(row => !qualityRecord(row) || !uuid(row.id) || typeof row.name !== "string" || !row.name.trim()))) throw new Error("实际执行者选项尚未完整返回。");
   if (value.adoption_condition !== undefined && (typeof value.adoption_condition !== "string" || !value.adoption_condition.trim() || value.adoption_condition.length > 2000)) throw new Error("开发轮次的采用条件没有读全。");
+  if (value.read_only != null && (!qualityRecord(value.read_only) || value.read_only.reason !== "project_closed" || typeof value.read_only.message !== "string" || !value.read_only.message.trim())) throw new Error("变更的只读说明没有读全。");
   if (value.old_builds !== undefined && (!Array.isArray(value.old_builds) || value.old_builds.some(row => !qualityRecord(row) || !validRef(row.ref) || row.ref.kind !== "build" || row.ref.key != null || typeof row.label !== "string" || !row.label.trim()) || new Set(value.old_builds.map(row => orderRefKey(row.ref))).size !== value.old_builds.length)) throw new Error("可选的前一轮轮次没有读全。");
   return value as unknown as OrderContext;
 }
@@ -171,6 +175,7 @@ export function orderPlanReading(plan: CommandPlan, audience: string[]): Effecti
 export function orderError(value: unknown, reading = false): { status?: number; message: string } {
   const status = qualityRecord(value) && typeof value.status === "number" ? value.status : undefined;
   if (reading && qualityRecord(value) && value.code === "SOURCE_UNAVAILABLE") return { status, message: "变更的原件暂不可用（可能仍在安全扫描），请稍后刷新。" };
+  if (qualityRecord(value) && qualityRecord(value.detail) && value.detail.project_status === "closed") return { status, message: PROJECT_CLOSED_MESSAGE };
   return { status, message: reading ? "没能读取变更，请刷新重试。" : status === 401 || status === 403 ? "你没有权限或资料不可用，请刷新后重试。" : "没能确认是否提交成功，请点“重新提交”核对。" };
 }
 export async function readOrderScope(api: OrderApi, productId: string, changeId: string, projectId: string, current: () => boolean, fixedChangeId = ""): Promise<{ changes: OrderChange[]; sources: DefinitionSource[]; context: OrderContext | null; contextUnavailable?: boolean } | null> {
