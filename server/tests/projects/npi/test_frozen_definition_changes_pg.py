@@ -92,3 +92,14 @@ def test_frozen_parent_before_any_configuration_is_revised_without_change(
             link = s.scalars(select(ProjectProductLink).where(
                 ProjectProductLink.project_id == UUID(str(project.project_id)))).one()
             assert (str(link.definition_id), link.definition_revision) == (revised, 3)
+        # The revised row carries no G0 decision of its own; the project stays
+        # openable through its lineage back to the G0 definition (walkthrough N1).
+        for token in (setup.headers, {"Authorization": f"Bearer {setup.tokens[setup.peer]}"}):
+            opened = setup.client.get(
+                f"/v1/personal/projects/{project.project_id}", headers=token
+            )
+            assert opened.status_code == 200, opened.text
+        listed = setup.client.get("/v1/personal/projects", headers=setup.headers)
+        assert listed.status_code == 200, listed.text
+        assert str(project.project_id) in listed.text
+        assert "没有向你开放的原件" not in listed.text

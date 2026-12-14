@@ -91,6 +91,41 @@ def _heads(session, ctx, model, identities, fields):
     }
 
 
+def _g0_lineage(session, ctx, definitions, *, limit=64):
+    """G0 decision of each definition's lineage root.
+
+    A spec revised after G0 (P280 before any configuration, or D957 through
+    a change order) is a new row whose ``parent_definition_id`` leads back to
+    the G0 definition; the project link moves to it. The project keeps its
+    fixed definition through that lineage, never through another product's
+    or variant's definition. Only same-product parents are followed."""
+    rows = dict(definitions)
+    roots = {}
+    for identity, row in definitions.items():
+        current, seen = row, set()
+        while current is not None and current.parent_definition_id and len(seen) < limit:
+            seen.add(current.id)
+            parent_id = current.parent_definition_id
+            if parent_id in seen:
+                current = None
+                break
+            if parent_id not in rows:
+                rows.update(
+                    _heads(
+                        session,
+                        ctx,
+                        DefinitionRevision,
+                        {parent_id},
+                        ("product_id", "g0_decision_id", "parent_definition_id"),
+                    )
+                )
+            parent = rows.get(parent_id)
+            current = parent if parent is not None and parent.product_id == row.product_id else None
+        if current is not None and not current.parent_definition_id:
+            roots[identity] = current.g0_decision_id
+    return roots
+
+
 def _plan_summaries(session, ctx, rows):
     plans = (
         {
@@ -256,8 +291,17 @@ def projects(session, ctx, *, cursor=None, page_size=50, project_id=None, catego
         ctx,
         DefinitionRevision,
         {link.definition_id for link in links},
-        ("category_id", "product_id", "revision", "title", "status", "g0_decision_id"),
+        (
+            "category_id",
+            "product_id",
+            "revision",
+            "title",
+            "status",
+            "g0_decision_id",
+            "parent_definition_id",
+        ),
     )
+    lineage = _g0_lineage(session, ctx, definitions)
     sources = (
         list(
             session.scalars(
@@ -304,7 +348,7 @@ def projects(session, ctx, *, cursor=None, page_size=50, project_id=None, catego
             for link in by_project[row.id]
             if link.definition_id in definitions
             and link.product_id == row.product_id
-            and definitions[link.definition_id].g0_decision_id == row.g0_decision_id
+            and lineage.get(link.definition_id) == row.g0_decision_id
         ]
         if not product or not category or product.category_id != row.category_id or len(fixed) != 1:
             unavailable += 1
