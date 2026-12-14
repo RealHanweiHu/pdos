@@ -47,6 +47,7 @@
 - **现象**：设置 → 专业职责与资格 → 授予。开始/截止日期按提示留空，或点“长期有效”，请求里 `valid_from`/`valid_until` 为 null，服务端返回 422。页面只显示“内容不符合此操作的专用格式”，看不出是哪一项有问题。
 - **代码**：前端 `web/src/features/settings/lib/professional-grants.ts` 的 `buildGrantRecordCommand`，服务端 `server/pdos_next/core/contracts.py` 约第 98 行的 `RecordGrant`。
 - **临时办法**：手动填写开始和截止时间。
+- **修复（12-13，D988）**：留空开始按预览时刻、留空截止按长期有效处理；422 会写明要改哪一项。
 - **截图**：`d950-grant-preview.jpg`、`d950-grant-listed.jpg`
 
 ### C（严重）没有新建变更请求的入口，规格续版要手填 UUID
@@ -67,6 +68,7 @@
 
 ### E（中）已关闭项目的变更单读不出来，提示有误导
 - P1 关闭后，打开它的变更单时，`change-execution/order-context` 返回 403 `FORBIDDEN_SCOPE`（“受控出版、逐项适用、实际CAPA措施或当前来源未满足。”），页面只写“没能读取变更，请刷新重试”。刷新并不能解决问题。
+- **修复（12-13，D989）**：已关闭项目的变更单可以只读查看，页面写明“项目已关闭，变更只能查看，不能继续办理”；写入仍被拒绝，并给出同样的说明。
 
 ## 中低问题与观察
 

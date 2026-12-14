@@ -15,6 +15,9 @@ import {
   canManageProfessionalGrants,
   countGrantStates,
   filterGrants,
+  grantFailureMessage,
+  openEndedUntil,
+  preparedGrantWindow,
   groupOperationsByStage,
   kindLabel,
   normalizeGrantsReading,
@@ -421,4 +424,56 @@ test("grant & revoke command builders and two-step T2 preview/execute flow", asy
   assert.equal(revokeCmd.payload.grant_id, GRANT_ID);
   assert.equal(revokeCmd.payload.expected_revision, 1);
   assert.equal(revokeCmd.payload.reason, "岗位调整，不再负责试制审批");
+});
+
+test("D988: blank dates, open-ended grants and field-named 422s", () => {
+  // The page sends null for 立即生效 / 长期有效; the server fixes them at preview.
+  const draft = blankGrantDraft("engineering");
+  draft.principalId = MEMBER_ID;
+  draft.operations = ["build.engineering.authorize"];
+  draft.reason = "负责本品类试制开工审批";
+  assert.equal(validateGrantDraft(draft), null);
+  const command = buildGrantRecordCommand({ id: CATEGORY_ID, revision: 5 }, draft);
+  assert.equal(command.payload.valid_from, null);
+  assert.equal(command.payload.valid_until, null);
+
+  // The stored "no expiry" instant reads as 长期有效, never as the year 9999.
+  assert.equal(openEndedUntil("9999-12-31T00:00:00Z"), null);
+  assert.equal(openEndedUntil("2027-03-01T00:00:00Z"), "2027-03-01T00:00:00Z");
+  const listed = normalizeGrantsReading({
+    category_revision: 1,
+    can_manage: true,
+    grants: [
+      {
+        id: GRANT_ID, revision: 1, subject_id: MEMBER_ID, subject_name: "李工", role: "engineering", kind: "duty",
+        operations: ["build.engineering.authorize"], purposes: ["*"], valid_from: "2026-12-10T08:00:00Z",
+        valid_until: "9999-12-31T00:00:00Z", state: "active", granted_by_name: "周总", reason: "试制审批",
+      },
+    ],
+  });
+  assert.equal(listed.items[0].valid_until, null);
+  const expiry = assessGrantExpiry(listed.items[0], NOW);
+  assert.equal(expiry.badgeText, "长期有效");
+  assert.doesNotMatch(expiry.windowText, /9999/);
+
+  // The confirmation card shows the start the server fixed.
+  const window = preparedGrantWindow(
+    { command: { ...command, payload: { ...command.payload, valid_from: "2026-12-13T08:00:00Z", valid_until: "9999-12-31T00:00:00Z" } } },
+    draft,
+  );
+  assert.deepEqual(window, { validFrom: "2026-12-13T08:00:00Z", validUntil: null });
+  assert.deepEqual(preparedGrantWindow(null, draft), { validFrom: null, validUntil: null });
+
+  // A 422 names the entries to fix in page words, not field codes.
+  const invalid = Object.assign(new Error("内容不符合此操作的专用格式。"), {
+    code: "VALIDATION_FAILED",
+    detail: { reason: "INVALID_PAYLOAD", fields: ["valid_until"] },
+  });
+  const message = grantFailureMessage(invalid, "预览失败");
+  assert.match(message, /有效截止时间/);
+  assert.doesNotMatch(message, /valid_until|专用格式/);
+  const both = Object.assign(new Error("x"), { detail: { fields: ["valid_from", "reason", "valid_from"] } });
+  assert.equal(grantFailureMessage(both, "预览失败"), "请修改：生效开始时间、授予理由。改好后重新预览。");
+  assert.equal(grantFailureMessage(new Error("仅租户管理员可办理。"), "预览失败"), "仅租户管理员可办理。");
+  assert.equal(grantFailureMessage("boom", "预览失败"), "预览失败");
 });

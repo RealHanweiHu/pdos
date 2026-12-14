@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   blankOrderDisposition, blankOrderDraft, blankOrderLocal, makeOrderPrepare, normalizeOrderCandidate, normalizeOrderChanges, normalizeOrderContext,
-  orderInputs, orderPlanReading, orderPreparePayload, orderRefKey, orderSelectionUsable, readOrderScope, restoreOrders, validOrderPreview, validOrderReceipt,
+  orderError, orderInputs, orderPlanReading, PROJECT_CLOSED_MESSAGE, orderPreparePayload, orderRefKey, orderSelectionUsable, readOrderScope, restoreOrders, validOrderPreview, validOrderReceipt,
   blankFieldPlanDraft, fieldBasisKey, fieldPlanRequest,
   type OrderApi, type OrderCandidate, type OrderCommand, type OrderContext, type OrderDraft, type OrderItem, type OrderPreview,
 } from "./build-change-orders-view";
@@ -166,4 +166,20 @@ test("a blocked source keeps readable changes selectable without granting formal
   const value = await readOrderScope(api as OrderApi, product.id, changeId, project, () => true);
   assert.equal(value?.context, null); assert.equal(value?.contextUnavailable, true); assert.deepEqual(value?.changes, [row]);
   await assert.rejects(readOrderScope((async (route: string) => { if (route.includes("/order-context")) throw {status:403,code:"FORBIDDEN_SCOPE"}; return api(route); }) as OrderApi, product.id, changeId, project, () => true));
+});
+
+test("D989: a closed project's change reads as history and every refusal says the project is closed", async () => {
+  const closed = { ...context(), policy: null, field_basis_options: [], executor_options: [], missing: [{ code: "PROJECT_CLOSED", detail: PROJECT_CLOSED_MESSAGE }], read_only: { reason: "project_closed", message: PROJECT_CLOSED_MESSAGE } };
+  const api = async (route: string) => route.includes("/order-context") ? closed : route.endsWith("/workspace") ? { sources: [] } : { changes: [closed.change] };
+  const value = await readOrderScope(api as OrderApi, product.id, changeId, project, () => true);
+  assert.deepEqual(value?.context?.read_only, { reason: "project_closed", message: PROJECT_CLOSED_MESSAGE });
+  assert.equal(normalizeOrderContext({ ...context(), read_only: null }, changeId, project).read_only, null);
+  assert.equal(normalizeOrderContext(context(), changeId, project).read_only, undefined);
+  for (const read_only of [{ reason: "other", message: "x" }, { reason: "project_closed", message: " " }, "closed"]) assert.throws(() => normalizeOrderContext({ ...closed, read_only }, changeId, project));
+  // A write refused because the project is closed, read or written, never says "refresh and retry".
+  const refused = { status: 409, code: "VALIDATION_FAILED", detail: { reason: "INVALID_STATE", project_status: "closed" } };
+  assert.equal(orderError(refused, true).message, PROJECT_CLOSED_MESSAGE);
+  assert.equal(orderError(refused).message, PROJECT_CLOSED_MESSAGE);
+  assert.doesNotMatch(orderError(refused, true).message, /刷新/);
+  assert.equal(orderError({ status: 403, code: "FORBIDDEN_SCOPE" }, true).message, "没能读取变更，请刷新重试。");
 });
