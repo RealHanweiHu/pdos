@@ -84,7 +84,8 @@ class ProjectionSender:
 
             entry = EnterpriseEmbeddingRebuild.run
             reference = {
-                "rebuild": True, "context": reference,
+                "rebuild": True,
+                "context": reference,
                 "generation": str(UUID(str(request_id))),
             }
         try:
@@ -99,6 +100,52 @@ class ProjectionSender:
         except WorkflowAlreadyStartedError:
             pass
         return identity
+
+
+def _withdrawn_by_undo(session, receipt):
+    """D982: re-project every version of what a whole-run undo withdrew.
+
+    The undo removes the live pointer; the projection then finds no current source and
+    drops its chunks and corpus/term counts and marks the source unavailable. Without this
+    the derived index kept the withdrawn text and skewed ranking until a rebuild, which
+    only walks live sources and so never cleaned it.
+    """
+    from pdos_next.domain.projects.external_wait.models import ExternalWaitVersion
+    from pdos_next.domain.quality.field_feedback.models import FieldFeedbackVersion
+
+    result = receipt.result or {}
+    targets = []
+    for kind, model, column, key, changes in (
+        (
+            "field_feedback",
+            FieldFeedbackVersion,
+            FieldFeedbackVersion.feedback_id,
+            "feedback_id",
+            result.get("field_feedback_changes"),
+        ),
+        (
+            "external_wait",
+            ExternalWaitVersion,
+            ExternalWaitVersion.wait_id,
+            "wait_id",
+            result.get("external_wait_changes"),
+        ),
+    ):
+        identities = [
+            UUID(row[key]) for row in changes or () if isinstance(row, dict) and row.get(key)
+        ]
+        if identities:
+            targets += [
+                (kind, identity)
+                for identity in session.scalars(
+                    select(model.id).where(
+                        model.tenant_id == receipt.tenant_id,
+                        model.category_id == receipt.category_id,
+                        column.in_(identities),
+                    )
+                )
+            ]
+    return targets
 
 
 def process_event(engine, reference):
@@ -141,10 +188,15 @@ def process_event(engine, reference):
         elif event.type == "knowledge.rule_published":
             from pdos_next.domain.knowledge.models import DesignRuleVersion
 
-            rule_ids = select(DesignRuleVersion.rule_id).where(DesignRuleVersion.receipt_id == receipt.id)
-            targets = [("knowledge", identity) for identity in session.scalars(
-                select(DesignRuleVersion.id).where(DesignRuleVersion.rule_id.in_(rule_ids))
-            )]
+            rule_ids = select(DesignRuleVersion.rule_id).where(
+                DesignRuleVersion.receipt_id == receipt.id
+            )
+            targets = [
+                ("knowledge", identity)
+                for identity in session.scalars(
+                    select(DesignRuleVersion.id).where(DesignRuleVersion.rule_id.in_(rule_ids))
+                )
+            ]
         elif event.type.startswith("category.knowledge_") or event.type == "ai.run_reverted":
             lineage = select(KnowledgeEntry.lineage_id).where(
                 KnowledgeEntry.receipt_id == receipt.id
@@ -161,6 +213,8 @@ def process_event(engine, reference):
                     select(KnowledgeEntry.id).where(KnowledgeEntry.lineage_id.in_(lineage)),
                 )
             ]
+            if event.type == "ai.run_reverted":
+                targets += _withdrawn_by_undo(session, receipt)
         else:
             originals = {event.subject_id}
             originals.update(

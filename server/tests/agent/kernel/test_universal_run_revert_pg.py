@@ -65,7 +65,6 @@ def _finish(store, scope):
 @pytest.mark.parametrize(
     ("operation", "subject_type"),
     [
-        ("supply.commitment.record", "supply_commitment"),
         ("release.package.assemble", "release_package"),
     ],
 )

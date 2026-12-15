@@ -95,7 +95,9 @@ DERIVED_COMPUTE_OPERATIONS = frozenset(
 
 
 # operation -> rule(session, scope, *, lock) -> bool (P165 + P241; P276/D935 pruned
-# human-only phantom exemptions that cannot execute inside an agent run).
+# human-only phantom exemptions that cannot execute inside an agent run; D982 also pruned
+# ``knowledge.candidate.create``: no enabled skill discloses it, and P160 makes the owner
+# submit the system's prefill themself).
 RULES = {
     "proposal.item.patch": _own_draft_proposal,
     "product.definition.item.patch": _product_bound,
@@ -108,7 +110,6 @@ RULES = {
     "work.external_wait.record": _product_bound,
     "supply.commitment.record": _product_bound,
     "field.feedback.create": _category_bound,
-    "knowledge.candidate.create": _category_bound,
     "release.package.assemble": _product_bound,
     "build.readiness.compute": _product_bound,
     "change.impact.compute": _product_bound,

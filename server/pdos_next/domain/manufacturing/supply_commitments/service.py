@@ -73,6 +73,7 @@ def _project(s, ctx, product_id, project_id):
 def _demand(s, ctx, product_id, build, at):
     from pdos_next.domain.manufacturing.supply_execution.service import _bound, _rule
 
+    # D995: read in this write transaction; fixed configuration reads admit a bound run.
     return _rule(lambda: _bound(s, ctx, product_id, build, at))
 
 

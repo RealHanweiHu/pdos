@@ -188,6 +188,7 @@ def test_p241_exempt_t0_draft_scope_and_withdrawal_only_gate():
         "verification.request.create",
         "verification.schedule.propose",
         "work.plan.propose",
+        "knowledge.candidate.create",  # D982: phantom; the owner submits it (P160).
     ):
         assert op not in private_drafts.RULES
     for op in CORE_T2_OPERATIONS:

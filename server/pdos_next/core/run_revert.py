@@ -29,6 +29,8 @@ DIRECT_OPERATIONS = frozenset(
         "category.knowledge.add",
         "work.external_wait.record",
         "proposal.item.patch",
+        "supply.commitment.record",
+        "field.feedback.create",
     }
 )
 
@@ -82,6 +84,8 @@ class RevertPlan:
     external_wait_plan: object | None = None
     universal_receipts: tuple = ()
     proposal_plan: object | None = None
+    supply_commitment_plan: object | None = None
+    field_feedback_plan: object | None = None
 
 
 @command_inputs_once
@@ -144,6 +148,25 @@ def prepared(s, ctx, command, scope, payload):
         if any(r.operation == proposal_revert.OPERATION for r in receipts)
         else None
     )
+    from pdos_next.domain.manufacturing.supply_commitments import (
+        revert as supply_commitment_revert,
+    )
+    from pdos_next.domain.manufacturing.supply_commitments.schemas import (
+        OPERATION as SUPPLY_COMMITMENT,
+    )
+
+    supply_commitment_plan = (
+        supply_commitment_revert.prepare(s, ctx, run, receipts)
+        if any(r.operation == SUPPLY_COMMITMENT for r in receipts)
+        else None
+    )
+    from pdos_next.domain.quality.field_feedback import revert as field_feedback_revert
+
+    field_feedback_plan = (
+        field_feedback_revert.prepare(s, ctx, run, receipts)
+        if any(r.operation == field_feedback_revert.OPERATION for r in receipts)
+        else None
+    )
     subjects = []
     universal_receipts = []
     own_receipt_ids = {r.id for r in receipts}
@@ -154,6 +177,8 @@ def prepared(s, ctx, command, scope, payload):
             knowledge_revert.OPERATION,
             external_wait_revert.OPERATION,
             proposal_revert.OPERATION,
+            SUPPLY_COMMITMENT,
+            field_feedback_revert.OPERATION,
         }:
             continue
         if receipt.operation in UNIVERSAL_REVERT_OPERATIONS:
@@ -315,6 +340,16 @@ def prepared(s, ctx, command, scope, payload):
                     for undo in (external_wait_plan.waits if external_wait_plan else ())
                 ]
                 + (proposal_revert.targets(proposal_plan) if proposal_plan else [])
+                + (
+                    supply_commitment_revert.targets(supply_commitment_plan)
+                    if supply_commitment_plan
+                    else []
+                )
+                + (
+                    field_feedback_revert.targets(field_feedback_plan)
+                    if field_feedback_plan
+                    else []
+                )
             ),
             "receipts": [row.id for row in legacy_receipts],
         },
@@ -330,6 +365,8 @@ def prepared(s, ctx, command, scope, payload):
         external_wait_plan=external_wait_plan,
         universal_receipts=tuple(universal_receipts),
         proposal_plan=proposal_plan,
+        supply_commitment_plan=supply_commitment_plan,
+        field_feedback_plan=field_feedback_plan,
     )
 
 
@@ -408,6 +445,20 @@ def apply(s, ctx, command, scope, payload):
         from pdos_next.domain.projects.external_wait import revert as external_wait_revert
 
         external_wait_changes = external_wait_revert.apply(s, ctx, plan.external_wait_plan)
+    supply_commitment_changes = []
+    if plan.supply_commitment_plan:
+        from pdos_next.domain.manufacturing.supply_commitments import (
+            revert as supply_commitment_revert,
+        )
+
+        supply_commitment_changes = supply_commitment_revert.apply(
+            s, ctx, plan.supply_commitment_plan
+        )
+    field_feedback_changes = []
+    if plan.field_feedback_plan:
+        from pdos_next.domain.quality.field_feedback import revert as field_feedback_revert
+
+        field_feedback_changes = field_feedback_revert.apply(s, ctx, plan.field_feedback_plan)
     for subject in plan.subjects:
         if isinstance(subject, DefinitionSpecRow):
             continue
@@ -442,6 +493,16 @@ def apply(s, ctx, command, scope, payload):
                     else {}
                 ),
                 **({"proposal_item_changes": proposal_changes} if proposal_changes else {}),
+                **(
+                    {"supply_commitment_changes": supply_commitment_changes}
+                    if supply_commitment_changes
+                    else {}
+                ),
+                **(
+                    {"field_feedback_changes": field_feedback_changes}
+                    if field_feedback_changes
+                    else {}
+                ),
                 **(
                     {
                         "reverted_records": [

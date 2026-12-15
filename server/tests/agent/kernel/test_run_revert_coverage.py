@@ -25,15 +25,15 @@ BY_RUN_ELSEWHERE = {"scope_note.observation.record": "scope_note.retire"}
 # ``quality.capa.draft``, ``change.request.create``, ``product.definition.draft``,
 # ``verification.request.create``, ``verification.schedule.propose``, ``work.plan.propose``)
 # from ``private_drafts.RULES``. D982 covered ``proposal.item.patch`` (append-only
-# compensation, ``s0_1022``). These 5 real AI-executable operations remain open gaps until
-# each gets its own reverse changing the subject's own state.
+# compensation, ``s0_1022``) and ``supply.commitment.record`` (removes the run-created Current,
+# ``s0_1025``) and ``field.feedback.create`` (same, ``s0_1026``), and dropped
+# ``knowledge.candidate.create`` as a phantom exemption (see HUMAN_ONLY_NOT_EXEMPT). These 2
+# real AI-executable operations remain open gaps until each gets its own reverse changing the
+# subject's own state.
 KNOWN_GAPS: frozenset[str] = frozenset(
     {
-        "field.feedback.create",
-        "knowledge.candidate.create",
         "release.package.assemble",
         "research.snapshot.register",
-        "supply.commitment.record",
     }
 )
 
@@ -48,6 +48,9 @@ HUMAN_ONLY_NOT_EXEMPT: frozenset[str] = frozenset(
         "verification.request.create",
         "verification.schedule.propose",
         "work.plan.propose",
+        # D982: no enabled skill discloses it (``experience_distillation`` is a draft) and
+        # P160 has the owner submit the system's deterministic prefill themself.
+        "knowledge.candidate.create",
     }
 )
 
