@@ -199,7 +199,10 @@ def overdue(at, value):
 
 
 def wait_overdue(clock):
-    return bool(clock and clock.get("escalation") in {"claimed_commitment_due", "check_due"})
+    """An open wait's clock has passed the stated time or the check point (P252, D981)."""
+    from pdos_next.domain.projects.external_wait.rules import OVERDUE_ESCALATIONS
+
+    return bool(clock and clock.get("escalation") in OVERDUE_ESCALATIONS)
 
 
 def issue_key(issue):

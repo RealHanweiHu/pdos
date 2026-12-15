@@ -8,7 +8,10 @@ differently fails there. Adding a figure to a page or a tool without registering
 the six 12-07 divergences through (D876–D881); registering it makes the next one fail a test.
 
 A reading's path is dotted keys into the surface's JSON; a leading ``#`` means "the length of",
-and ``#items[field]`` counts the items whose ``field`` is set (truthy).
+and ``#items[field]`` counts the items whose ``field`` is set (truthy). A leading ``?`` marks a
+section a surface may leave out when it has nothing to say (no stage nodes yet, a section that
+cannot be read): absent there reads as `ABSENT`, so absent on one surface and present on
+another still differs.
 """
 
 from dataclasses import dataclass
@@ -144,6 +147,53 @@ FIGURES = (
         (
             ("page.project_overview", "concept_cost.delta"),
             ("xiaopai.project_status", "concept_cost.delta"),
+        ),
+    ),
+    Figure(
+        "project.due_soon", "七天内到期数",
+        "已派、已承接或进行中且本身截止日期在今起七天内的任务，加上期限在七天内的未关立项待办（D981）。",
+        "domain/projects/cockpit/deadlines.due_soon + rules.due_soon",
+        (
+            ("page.project_overview", "#risks.due_soon"),
+            ("xiaopai.project_status", "due_soon.total"),
+        ),
+    ),
+    Figure(
+        "project.overdue_waits", "外部等待超期数",
+        "未关闭、且对方声明的承诺时间已过或已到内部下次检查点的外部等待；不是违约判定（D981）。",
+        "domain/projects/cockpit/deadlines.overdue_waits + external_wait/rules.OVERDUE_ESCALATIONS",
+        (
+            ("page.project_overview", "#risks.overdue_waits"),
+            ("xiaopai.project_status", "overdue_waits.total"),
+        ),
+    ),
+    Figure(
+        "project.review_metrics", "阶段评审指标",
+        "当前阶段按固定测试或试产结果算出的评审指标：EVT 主要功能通过率、PVT 整机直通率等，"
+        "含通过/不通过/无法判定数、总数、百分比与是否达标（D981）。",
+        "domain/projects/governance/metrics.evaluate（EVT）、governance/pilot_metrics.calculate（PVT）",
+        (
+            ("page.project_overview", "?next_node.exit_outcomes.review_metrics"),
+            ("page.project_cockpit", "?exit_outcomes.review_metrics"),
+            ("xiaopai.project_status", "?next_node.exit_outcomes.review_metrics"),
+        ),
+    ),
+    Figure(
+        "project.next_build", "下一轮试制",
+        "尚未开工的试制轮次里计划开工最早的一个：名称、类型、计划数量与单位、计划起止（D981）。",
+        "domain/projects/cockpit/overview._next_build",
+        (
+            ("page.project_overview", "?next_build.build"),
+            ("xiaopai.project_status", "?next_build.build"),
+        ),
+    ),
+    Figure(
+        "project.builds_unavailable", "暂时读不到的试制轮次数",
+        "本项目里来源暂不可读、没有列出的试制轮次（D981）。",
+        "domain/builds/service.list_builds（unavailable_count）",
+        (
+            ("page.project_overview", "?next_build.unavailable_count"),
+            ("xiaopai.project_status", "?next_build.unavailable_count"),
         ),
     ),
     *(
@@ -290,12 +340,18 @@ FIGURES = (
 )
 
 
+ABSENT = "<absent>"
+
+
 def value_at(payload, path):
-    count = path.startswith("#")
-    path_part, _, field = path.lstrip("#").partition("[")
+    optional = path.startswith("?")
+    count = path.lstrip("?").startswith("#")
+    path_part, _, field = path.lstrip("?#").partition("[")
     value = payload
     for key in path_part.split("."):
         if not isinstance(value, dict) or key not in value:
+            if optional:
+                return ABSENT
             raise KeyError(f"{path}: no {key!r}")
         value = value[key]
     if field:

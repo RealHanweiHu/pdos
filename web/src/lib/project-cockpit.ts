@@ -47,7 +47,7 @@ export type ProjectOverview = {
     risks: { id: string; title: string; responsible: Person | null; due_date: string | null; state: string; severity?: string | null }[];
     issues: { id: string; title: string; status: string; type?: "issue" | "risk" | "quality"; type_label?: string; risk: string | null; risk_label: string; owner: Person | null }[] | Unavailable;
     overdue_waits: { id: string; title: string; target: string; responsible: Person | null; escalation: string; reason: string | null; blocking: boolean }[];
-    due_soon: { kind: "commitment" | "g0_task"; id: string; title: string; responsible: Person | null; due_at: string }[];
+    due_soon: { kind: "task" | "g0_task"; id: string; title: string; responsible: Person | null; due_at: string }[];
     window_days: number;
   };
   team: { available: true; members: { principal_id: string; name: string; is_owner: boolean; roles: string[]; lead_roles: string[]; open_tasks: number }[]; vacant_roles: string[]; roles_without_lead: string[]; load_note: string } | Unavailable;
