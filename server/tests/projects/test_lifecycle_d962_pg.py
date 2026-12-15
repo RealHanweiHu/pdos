@@ -25,6 +25,19 @@ def test_model_sustaining_home_without_g0(setup):
     assert second.status_code == 200, second.text
     assert second.json()["project_id"] == first["subject_id"]
     assert second.json()["items"] == []
+    # Walkthrough N6: the container is not a G0 project. Personal project lists
+    # leave it out rather than report it unreadable, and opening it says where
+    # it lives instead of sending the owner to "whoever proposed it".
+    listed = setup.client.get("/v1/personal/projects", headers=setup.headers)
+    assert listed.status_code == 200, listed.text
+    assert first["subject_id"] not in listed.text
+    assert listed.json()["unavailable_count"] == 0
+    opened = setup.client.get(
+        f"/v1/personal/projects/{first['subject_id']}", headers=setup.headers
+    )
+    assert opened.status_code == 404, opened.text
+    assert "型号持续工程与售后" in opened.json()["message"]
+    assert "提出这次立项的人" not in opened.text
 
 
 @pytest.mark.parametrize(
