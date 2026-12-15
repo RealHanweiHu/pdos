@@ -11,7 +11,7 @@ from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.kernel.context_runtime import retrieval_progress
 from pdos_next.agent.kernel.graph import AgentKernel
 from pdos_next.agent.kernel.prompts import NATIVE_OUTPUT_VERSION, PromptCatalog
-from pdos_next.agent.kernel.types import ModelTurn, ToolCall
+from pdos_next.agent.kernel.types import REPORT_ISSUES, ModelTurn, ToolCall
 from pdos_next.agent.kernel.wire_layout import arrange
 from pdos_next.errors import DomainError
 from pdos_next.providers.agent_client import AgentProviderClient, parse_turn, request_body
@@ -110,7 +110,10 @@ def test_invalid_report_and_mixed_calls_cannot_become_a_plain_answer(target):
     schema = kernel().output_schema("main")
     broken = reporting(target, FINISH_TOOL, {"status": "completed", "summary": "原摘要",
                                               "result": "{}"})
-    assert parse_turn(broken, target, output_schema=schema).structured == {"summary": "原摘要"}
+    assert parse_turn(broken, target, output_schema=schema).structured == {
+        "summary": "原摘要",
+        REPORT_ISSUES: [{"path": "result", "type": "type", "expected": "object"}],
+    }
     if target.protocol == "anthropic-native":
         broken["content"].append(reply(target.protocol, tools=True)["content"][0])
     else:
@@ -142,7 +145,8 @@ def test_native_question_decodes_empty_lists_and_replays_the_original(target):
 
     for malformed in ({"questions": {}}, {"questions": [{**QUESTION, "options": {"bad": 1}}]}):
         invalid = parse_turn(reporting(target, ASK_TOOL, malformed), target, output_schema=schema)
-        assert invalid.structured == {"summary": ""}
+        assert invalid.structured["summary"] == ""
+        assert invalid.structured[REPORT_ISSUES]  # Where it broke, for the bounded repair.
 
 
 @pytest.mark.parametrize("target", [minimax(), route("anthropic-native")])
@@ -282,3 +286,48 @@ def test_grounded_candidate_anchor_is_an_m3_only_paired_wire_example():
     for body in (send(target, False), send(route("anthropic-native"), True),
                  send(route("openai-compatible"), True)):
         assert call["id"] not in json.dumps(body)
+
+
+# D983: the cell shapes MiniMax-M3 wrote in the 2026-12-06 business simulation (runs
+# 4e4b18bc, a5dc9ffc). Each run spent its three repairs on "status missing" and ended
+# partial with the answer marked unverified.
+DOLLAR_TEXT_CELLS = {"format": "cases", "rows": [{"cells": {
+    "text": {"$text": "包装结构图：进行中"}, "status": {"$text": "recorded"}}}]}
+FIELDS_AS_COLUMNS = {"format": "review", "rows": [{"cells": {
+    "text": "底座图纸修改已开工。", "status": "recorded"}}]}
+
+
+@pytest.mark.parametrize("target", [minimax(), route("anthropic-native")])
+@pytest.mark.parametrize(("task_result", "issue"), [
+    (DOLLAR_TEXT_CELLS, {"path": "result.assistant.task_result.rows.0.cells.status",
+                         "type": "additionalProperties", "unexpected": ["$text"]}),
+    (FIELDS_AS_COLUMNS, {"path": "result.assistant.task_result.rows.0.cells.status",
+                         "type": "type", "expected": "object"}),
+])
+def test_invalid_report_names_the_field_it_broke_without_values(target, task_result, issue):
+    schema = kernel().output_schema("main")
+    args = {"status": "completed", "summary": "已生成任务候选。",
+            "result": {"assistant": {"citation_ids": [], "task_result": task_result}}}
+    turn = parse_turn(reporting(target, FINISH_TOOL, args), target, output_schema=schema)
+    assert turn.structured["summary"] == "已生成任务候选。"
+    issues = turn.structured[REPORT_ISSUES]
+    assert any(issue.items() <= found.items() for found in issues), issues
+    assert "包装结构图" not in json.dumps(issues, ensure_ascii=False)
+    assert "底座图纸" not in json.dumps(issues, ensure_ascii=False)
+
+
+def test_repair_message_names_the_broken_field_not_the_dropped_status():
+    target = minimax()
+    host = Host([])
+    engine = kernel(host)
+    args = {"status": "completed", "summary": "已生成任务候选。",
+            "result": {"assistant": {"citation_ids": [], "task_result": DOLLAR_TEXT_CELLS}}}
+    broken = parse_turn(reporting(target, FINISH_TOOL, args), target,
+                        output_schema=engine.output_schema("main"))
+    host.turns = iter([broken, final()])
+    result = pure_graph.execute(engine, scope(), goal="生成任务候选", checkpointer=InMemorySaver())
+    assert result["output"]["status"] == "completed"
+    repair = host.captured_model_messages[1][-1]["content"]
+    assert "字段核对错误" in repair
+    assert "result.assistant.task_result.rows.0.cells.status" in repair
+    assert "$text" in repair and '"path": "status"' not in repair

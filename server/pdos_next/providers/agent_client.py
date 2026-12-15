@@ -20,7 +20,12 @@ from time import monotonic
 import httpx
 
 from pdos_next.agent.kernel.daily_reply import SCHEMA as DAILY_TEXT
-from pdos_next.agent.kernel.types import UNPARSED_ARGUMENTS, ModelTurn, ToolCall
+from pdos_next.agent.kernel.types import (
+    REPORT_ISSUES,
+    UNPARSED_ARGUMENTS,
+    ModelTurn,
+    ToolCall,
+)
 from pdos_next.core.egress_address import PublicHTTPTransport
 from pdos_next.errors import DomainError
 from pdos_next.providers.agent_wire import (
@@ -520,13 +525,18 @@ def parse_turn(body, route, request_id=None, *, output_schema=None, tools=None):
 
                 definition = next(t for t in report_tools(output_schema) if t["name"] == report)
                 native_output = _report_lists(native_output)
-                if Draft202012Validator(definition["parameters"]).is_valid(native_output):
+                validator = Draft202012Validator(definition["parameters"])
+                if validator.is_valid(native_output):
                     structured = ({**native_output, "status": "needs_input",
                                    "summary": native_output.get("summary", "")}
                                   if report == ASK_TOOL else native_output)
                 else:
                     # Route to bounded format repair, retaining only the P122 summary.
-                    structured = {"summary": native_output.get("summary", "")}
+                    # D983: and where the report broke its schema. Without it the repair
+                    # only said `status` was missing (the field this turn dropped), and
+                    # the model moved `status` around until the retries ran out.
+                    structured = {"summary": native_output.get("summary", ""),
+                                  REPORT_ISSUES: _report_issues(validator, native_output)}
             elif not calls and text.lstrip().startswith("{"):
                 # A reporting envelope written as prose is not a daily chat answer.
                 misplaced = _final_object(text)
@@ -592,6 +602,43 @@ def _final_object(content):
     except (ValueError, RecursionError):
         return None
     return value if isinstance(value, dict) else None
+
+
+def _report_issues(validator, report, limit=8):
+    """Where a native report broke its schema: field path, rule and the names involved.
+
+    Values the model wrote are never copied. For each failed top-level rule the most
+    specific failure inside it is kept (``best_match`` descends into ``anyOf``), so an
+    optional object reports the field it broke rather than "not null". Captured
+    2026-12-06 (D983): table cells written as ``{"text": {"$text": ...}}`` or with the
+    cell's own fields used as column keys, and a memory ``trigger`` written as an object.
+    """
+    from jsonschema.exceptions import best_match, relevance
+
+    issues = []
+    for error in sorted(validator.iter_errors(report), key=relevance):
+        leaf = best_match([error])
+        issue = {"path": ".".join(str(part) for part in leaf.absolute_path)[:200],
+                 "type": leaf.validator}
+        instance, rule = leaf.instance, leaf.validator_value
+        if leaf.validator == "type":
+            issue["expected"] = rule
+        elif leaf.validator == "required" and isinstance(instance, dict):
+            issue["missing"] = [name for name in rule if name not in instance][:5]
+        elif leaf.validator == "additionalProperties" and isinstance(instance, dict):
+            allowed = leaf.schema.get("properties", {})
+            issue["unexpected"] = [str(key)[:60] for key in instance if key not in allowed][:5]
+            issue["allowed"] = sorted(allowed)[:12]
+        elif leaf.validator == "enum":
+            issue["allowed"] = list(rule)[:12]
+        elif leaf.validator in {"anyOf", "oneOf"}:
+            issue["expected"] = [branch.get("type", "object") for branch in rule][:4]
+        if issue in issues:
+            continue  # Two required names at one level read as one issue.
+        issues.append(issue)
+        if len(issues) == limit:
+            break
+    return issues
 
 
 def _report_lists(report):
