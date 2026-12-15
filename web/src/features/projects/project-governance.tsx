@@ -4,6 +4,7 @@ import { ArrowClockwise, Check, CaretRight } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { DetailSheet } from "@/components/ui/detail-sheet";
 import { categoryTransport } from "@/lib/category-transport";
+import { refusedOutright } from "@/lib/named-command";
 import { utcText, type ProjectApi } from "@/lib/project-plan-view";
 import { gateStateNames, summarizeGatePreflight, type Governance, type GateFact, type GateCheck, type StageFollowUp } from "@/lib/project-governance";
 import { nativePilotMetricWarnings } from "@/lib/native-pilots";
@@ -126,7 +127,7 @@ export function ProjectGovernance({api,categoryId,productId,projectId,principalI
     if(!receipt.id||receipt.subject_type!=="project_governance")throw new Error("保存结果未确认，请重试。");
     committed=true;if(!alive.current)return;remember(null);setPrepared(null);setNotice(`${actions[value.command.operation]}已完成。`);if(value.command.operation==="work.stage.decide"){setFollowUpDates({});setConditionEdits({});}setAttempt(v=>v+1);onSaved?.();
    }
-  }catch(e){if(!alive.current)return;const failure=e as Error&{status?:number};setError(failure.message);if(value.stage==="execute")setPrepared(null);setRejected(!committed&&[400,401,403,404,409,422].includes(failure.status??0));if(failure.status===403||failure.status===401)setData(null);}
+  }catch(e){if(!alive.current)return;const failure=e as Error&{status?:number};setError(failure.message);if(value.stage==="execute")setPrepared(null);setRejected(!committed&&[400,401,403,404,409,422].includes(failure.status??0));if(!committed&&refusedOutright(failure.status)){setPrepared(null);try{remember(null);}catch{/* The refusal stays visible through the error. */}}if(failure.status===403||failure.status===401)setData(null);}
   finally{lock.current=false;if(alive.current)setBusy(false);}
  }
  function metricSelection(key:string){

@@ -13,6 +13,10 @@ export type CommandReceipt = { id: string; subject_type: string; subject_id: str
 
 const uuid = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f-]{36}$/i.test(value);
 const record = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+// The server refused the command outright: nothing was written, so a stored
+// "unconfirmed" submission must not survive a refresh or ask for a retry
+// (walkthrough N3). 401/403 are handled by each page as a scope loss.
+export const refusedOutright = (status: unknown): boolean => [400, 404, 409, 410, 422].includes(Number(status));
 export const tokenField = (tier: Tier) => tier === "T2" ? "approval_token" : "confirmation_token";
 
 function newId(): string {

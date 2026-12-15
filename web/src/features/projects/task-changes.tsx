@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DetailSheet } from "@/components/ui/detail-sheet";
 import { categoryTransport } from "@/lib/category-transport";
+import { refusedOutright } from "@/lib/named-command";
 import { proofClockCurrent } from "@/lib/proof-clock";
 import { mergeWorkOutcomes, workSame, workUuid, type ProjectWorkApi, type ProjectWorkView, type WorkPayload, type WorkScope, type WorkTaskChange } from "@/lib/project-work";
 import styles from "./project-work.module.css";
@@ -100,6 +101,7 @@ function Changes({api,scope,data,disabled,onSaved}:Props) {
       if(!alive.current)return;
       const problem=failure as Error & {status?:number};setError(problem.message);
       setRejected([400,401,403,404,409,422].includes(problem.status??0));
+      if(refusedOutright(problem.status)){setPrepared(null);try{remember(null);}catch{/* The refusal stays visible through the error. */}}
       if([401,403].includes(problem.status??0)){
         setPrepared(null);
         try{localStorage.removeItem(storageKey);setPending(null);}catch{setError("你已无权查看，本机草稿无法清除。");}

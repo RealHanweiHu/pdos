@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DetailSheet } from "@/components/ui/detail-sheet";
 import { categoryTransport } from "@/lib/category-transport";
+import { refusedOutright } from "@/lib/named-command";
 import type { ProjectApi } from "@/lib/project-plan-view";
 import styles from "./project-governance.module.css";
 
@@ -120,6 +121,10 @@ function FreezeForm({ api, categoryId, productId, projectId, principalId, onSave
       const problem = failure as Error & { status?: number };
       setError(problem.message);
       setRejected([400, 401, 403, 404, 409, 422].includes(problem.status ?? 0));
+      if (refusedOutright(problem.status)) {
+        setPrepared(null);
+        try { remember(null); } catch { /* The refusal stays visible through the error. */ }
+      }
       if (problem.status === 401 || problem.status === 403) {
         setData(null); setPrepared(null);
         try { localStorage.removeItem(storageKey); setPending(null); } catch { /* Keep the failed storage visible through the error. */ }
