@@ -162,6 +162,26 @@ def test_resource_alternatives_detect_hidden_project_without_leaking_name(
     # A foreign candidate cannot be used to read another project's plan.
     denied = setup.client.get(path.replace(candidate, hidden_proposal), headers=setup.headers)
     assert denied.status_code == 403
+    # Walkthrough N5 / M8 (s0_1024): once that project is closed its plan no longer
+    # occupies the shared resource.
+    from sqlalchemy import text
+
+    # Fixture shortcut only: the named close path is covered by test_close_execution_d970_pg.
+    with setup.admin.begin() as connection:
+        connection.execute(text("SET LOCAL session_replication_role = replica"))
+        connection.execute(
+            text("UPDATE projects SET status='closed' WHERE tenant_id=:t AND id=:p"),
+            {"t": setup.tenant, "p": hidden.project_id},
+        )
+    freed = setup.client.get(path, headers=setup.headers)
+    assert freed.status_code == 200, freed.text
+    # The candidate's own two overlapping tasks still compete; the closed plan is gone.
+    assert "受限项目的计划需求" not in freed.text
+    assert not any(
+        window.get("source") == "plan"
+        for item in freed.json()["resources"]["items"]
+        for window in item["conflicts"]
+    )
 
 
 def test_mixed_planned_and_reserved_capacity_is_unknown_without_activity_link():

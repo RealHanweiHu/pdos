@@ -162,11 +162,13 @@ def category_role_capacity(s, ctx, *, weeks: int = 4) -> dict:
         r["key"] for r in roles.current(s, ctx.tenant_id)["roles"] if r["active"]
     }
 
-    # Visible active projects in this category
+    # Visible active projects in this category. A closed project's plan no
+    # longer books anyone's hours (walkthrough N5 / M8).
     all_projects = s.scalars(
         select(Project).where(
             Project.tenant_id == ctx.tenant_id,
             Project.category_id == ctx.category_id,
+            Project.status == "active",
         )
     ).all()
     audience_ids = set(

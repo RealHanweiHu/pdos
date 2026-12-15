@@ -797,8 +797,9 @@ export function ProfessionalGrantsSettings({ api, categoryId, principalId, admin
                 <DecisionSummary
                   label="签批前核对"
                   tone="neutral"
-                  conclusion={`签字确认后，将授予「${selectedMember?.name ?? "所选成员"}」本品类的${roleLabel(draft.role)}${kindLabel(draft.kind)}`}
+                  conclusion={`签字确认后，将授予「${selectedMember?.name ?? "所选成员"}」本品类的${roleLabel(draft.role)}${kindLabel(draft.kind)}${draft.principalId === principalId ? "（本人自授）" : ""}`}
                   facts={[
+                    ...(draft.principalId === principalId ? [["授予对象", "本人自授"] as [string, string]] : []),
                     ["专业方向", roleLabel(draft.role)],
                     ["授予类型", kindLabel(draft.kind)],
                     ["授权操作", `${draft.operations.length} 项`],
@@ -911,6 +912,7 @@ export function ProfessionalGrantsSettings({ api, categoryId, principalId, admin
                       })}
                     </div>
                     <p className="text-xs text-muted-foreground">{PROFESSIONAL_KIND_HINTS[draft.kind]}</p>
+                    <p className="text-xs text-muted-foreground">职责和资格分别授予：多数批准类操作两者都要，同一成员通常需要各授一次。</p>
                   </div>
                 </div>
 

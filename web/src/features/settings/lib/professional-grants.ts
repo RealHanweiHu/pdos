@@ -33,7 +33,7 @@ export type ProfessionalGrantState = (typeof PROFESSIONAL_STATES)[number];
 
 export const PROFESSIONAL_ROLE_LABELS: Readonly<Record<string, string>> = {
   engineering: "工程",
-  quality: "品质",
+  quality: "品质 / 测试",
   manufacturing: "制造",
   knowledge: "知识",
   customer: "客户复签",

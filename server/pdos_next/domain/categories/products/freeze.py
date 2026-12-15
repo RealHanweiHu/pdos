@@ -121,6 +121,23 @@ def material(s, ctx, product_id, project_id, *, lock=False):
                 "candidates": candidates,
             }
         )
+    # Walkthrough N7 / M3: name who reviewed, not their raw identifier.
+    reviewers = {UUID(item["review"]["actor_id"]) for item in checks if item["review"]}
+    if reviewers:
+        from pdos_next.core.models import Principal
+
+        reviewer_names = dict(
+            s.execute(
+                select(Principal.id, Principal.name).where(
+                    Principal.tenant_id == ctx.tenant_id, Principal.id.in_(reviewers)
+                )
+            ).all()
+        )
+        for item in checks:
+            if item["review"]:
+                item["review"]["actor_name"] = reviewer_names.get(
+                    UUID(item["review"]["actor_id"])
+                )
     return (
         project,
         row,
