@@ -10,8 +10,16 @@ from sqlalchemy import func, select
 
 from pdos_next.domain.projects import tracking
 
-from . import rules
-from .overview import _governance, _health, _next_node, _People, _section, _stage
+from . import deadlines, rules
+from .overview import (
+    _governance,
+    _health,
+    _next_build,
+    _next_node,
+    _People,
+    _section,
+    _stage,
+)
 from .progress import progress as task_progress
 
 VERSION = "project-status/v1"
@@ -19,7 +27,10 @@ ISSUE_LIMIT = 20
 # The first real-model ask (2026-11-29) read this, then went on to read commitments,
 # tasks, the plan and the specification for a question this result already answered.
 GUIDANCE = (
-    "阶段、健康度及依据、逾期任务、下一节点与延期天数、任务进度（已完成、按计划应完成、落后几项）、概念成本、未关问题、未关风险都已在本结果内。"
+    "阶段、健康度及依据、逾期任务、下一节点与延期天数、任务进度（已完成、按计划应完成、落后几项）、概念成本、未关问题、未关风险、"
+    "七天内到期（任务与立项待办）、超期外部等待、下一轮试制（名称、数量、计划起止）、"
+    "当前阶段评审指标（如 EVT 主要功能通过率、PVT 整机直通率，在下一节点的出口成果里）"
+    "都已在本结果内。"
     "未关问题只含问题与质量问题，风险另列在未关风险里，与概览页一致。"
     "只问这些时直接据此回答，不必再读计划、任务、规格或产品基线。"
     "值为空或状态为未知，表示尚未登记或无法比较，如实说明，不代表读取失败。"
@@ -85,6 +96,15 @@ def _open_risks(s, ctx, project_id, people):
     }
 
 
+def _listed(items):
+    return {
+        "available": True,
+        "total": len(items),
+        "items": items[:ISSUE_LIMIT],
+        "truncated": len(items) > ISSUE_LIMIT,
+    }
+
+
 def status(s, ctx, product, project, *, include_private=False):
     at = s.scalar(select(func.transaction_timestamp()))
     people = _People(s, ctx)
@@ -123,6 +143,18 @@ def status(s, ctx, product, project, *, include_private=False):
             lambda: _open_issues(s, ctx, project.id, people, include_private=include_private)
         ),
         "open_risks": _section(lambda: _open_risks(s, ctx, project.id, people)),
+        # D981: the overview's 未来 7 天到期 and 超期外部等待, from the same definitions.
+        "due_soon": _section(lambda: _listed(deadlines.due_soon(
+            s, ctx, product.id, project, people, at=at, include_private=include_private
+        ))),
+        "due_soon_window_days": rules.DUE_SOON_DAYS,
+        "next_build": _section(lambda: _next_build(
+            s, ctx, product.id, project.id, include_private=include_private
+        )),
+        "overdue_waits": _section(lambda: _listed(deadlines.overdue_waits(
+            deadlines.read_waits(s, ctx, product.id, project), people,
+            include_private=include_private,
+        ))),
         "same_source_as": "project_overview",
         "guidance": GUIDANCE,
     }

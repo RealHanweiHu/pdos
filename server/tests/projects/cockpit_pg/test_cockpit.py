@@ -269,6 +269,17 @@ def test_npi_exit_outcomes_use_the_same_current_gate_in_overview_and_cockpit(set
     assert output["review_metrics"] == governance["gate"].get("review_metrics", [])
     cockpit = row_for(read_cockpit(setup, setup.human), project.project_id)
     assert cockpit["exit_outcomes"] == output
+    # D981: 小Pai's status read reports the same review metrics as the page and the cockpit.
+    from pdos_next.domain import figures
+    from projects.cockpit_pg.test_project_status_pg import read_status
+
+    status = read_status(setup, setup.product, project.project_id, setup.human,
+                         include_private=True)
+    read = figures.agree("project", {
+        "page.project_overview": view, "page.project_cockpit": cockpit,
+        "xiaopai.project_status": status,
+    })
+    assert read["project.review_metrics"]["xiaopai.project_status"] == output["review_metrics"]
     assert cockpit["health"] == governance["health"]
     assert any(item["type"] == "specification_freeze" for item in view["actions"]["items"])
 

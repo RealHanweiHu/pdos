@@ -7,10 +7,27 @@ from pdos_next.domain import figures
 
 TESTS = Path(__file__).resolve().parents[1]
 # Each scene's parity test: it reads every surface of the scene on real data and calls agree.
+# A scene may list several tests when its figures need different facts built.
 SCENE_TESTS = {
     "project": (
-        "projects/cockpit_pg/test_project_status_pg.py",
-        "test_status_read_matches_the_overview_page_and_cockpit_row",
+        (
+            "projects/cockpit_pg/test_project_status_pg.py",
+            "test_status_read_matches_the_overview_page_and_cockpit_row",
+        ),
+        # D981: 七天内到期 and 外部等待超期 need tasks and waits the first test does not build.
+        (
+            "projects/work_pg/test_figure_scenes_pg.py",
+            "test_overview_cockpit_and_xiaopai_report_the_same_due_soon_and_overdue_waits",
+        ),
+        # D981: trial Builds, and the stage review metrics once a framework is adopted.
+        (
+            "projects/work_pg/test_figure_scenes_pg.py",
+            "test_overview_cockpit_and_xiaopai_report_the_same_next_trial_build",
+        ),
+        (
+            "projects/cockpit_pg/test_cockpit.py",
+            "test_npi_exit_outcomes_use_the_same_current_gate_in_overview_and_cockpit",
+        ),
     ),
     "my_work": (
         "agent/kernel/test_personal_work_reads_pg.py",
@@ -41,6 +58,20 @@ def test_counting_items_with_a_field_set():
     assert figures.value_at(rows, "#tasks[blocked]") == 1
 
 
+def test_an_optional_section_absent_everywhere_agrees_but_absent_on_one_side_differs():
+    assert figures.value_at({}, "?next_build.build") == figures.ABSENT
+    assert figures.value_at({"next_build": {"build": None}}, "?next_build.build") is None
+    try:
+        figures.value_at({}, "next_build.build")
+    except KeyError:
+        pass
+    else:
+        raise AssertionError("a required section that is absent passed")
+    # Reported on the page, left out by 小Pai: the two readings differ, so agree would fail.
+    page = {"next_build": {"build": {"name": "EVT"}}}
+    assert figures.value_at(page, "?next_build.build") != figures.value_at({}, "?next_build.build")
+
+
 def test_every_figure_is_read_by_a_page_and_by_xiaopai_in_one_scene():
     keys = [figure.key for figure in figures.FIGURES]
     assert len(keys) == len(set(keys))
@@ -56,7 +87,11 @@ def test_every_figure_is_read_by_a_page_and_by_xiaopai_in_one_scene():
 
 def test_every_scene_has_a_parity_test_that_calls_agree():
     assert set(SCENE_TESTS) == set(figures.SCENES)
-    for scene, (path, name) in SCENE_TESTS.items():
+    for scene, path, name in (
+        (scene, *test)
+        for scene, tests in SCENE_TESTS.items()
+        for test in (tests if isinstance(tests[0], tuple) else (tests,))
+    ):
         tree = ast.parse((TESTS / path).read_text(encoding="utf-8"))
         [function] = [
             node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == name

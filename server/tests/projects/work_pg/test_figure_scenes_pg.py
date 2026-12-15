@@ -7,15 +7,20 @@ compare every registered figure: the page's JSON and the JSON 小Pai reads.
 """
 
 from datetime import timedelta
+from decimal import Decimal
 from types import SimpleNamespace
 
 from agent.kernel.test_personal_work_reads_pg import _open_run
+from builds.test_builds import build_command, build_configuration
 
 from pdos_next.agent.domain_bindings.project_work_reads import ProjectWorkReads, TaskReadInput
 from pdos_next.core.models import Product, now
 from pdos_next.core.safety import verify_test_target
 from pdos_next.domain import figures
+from pdos_next.domain.projects.cockpit.status import status
 from pdos_next.domain.projects.work import owner
+from projects.cockpit_pg.test_cockpit import read_cockpit, read_overview, row_for
+from projects.cockpit_pg.test_project_status_pg import read_status
 from projects.external_wait_pg.test_workflow import create_record
 from projects.external_wait_pg.test_workflow import execute as record_wait
 from projects.test_project_first_plan import (  # noqa: F401
@@ -70,6 +75,73 @@ def test_task_page_overview_and_xiaopai_report_the_same_task_figures(work):
     assert read["work.overdue"]["xiaopai.work_tasks"] == 1
     assert read["work.blocked"]["page.project_work"] == 1
     assert read["work.tasks"]["xiaopai.work_tasks"] >= 3
+
+
+def _xiaopai_status(work):
+    with flow.scoped(work) as session:
+        project = owner.project(session, work.setup.ctx, work.setup.product, work.project_id)
+        product = session.get(Product, work.setup.product)
+        return status(session, work.setup.ctx, product, project)
+
+
+def test_overview_cockpit_and_xiaopai_report_the_same_due_soon_and_overdue_waits(work):
+    """D981: 七天内到期 and 外部等待超期 come from one definition (cockpit/deadlines.py)."""
+    verify_test_target(work.setup.admin)
+    # Held and due in three days: due soon. Due in twenty days, or not yet held: not.
+    soon = _assign(work, _create(work, now() + timedelta(days=3)), work.setup.human)
+    _assign(work, _create(work, now() + timedelta(days=20)), work.setup.human)
+    _create(work, now() + timedelta(days=2))
+    # The internal check point passed yesterday: overdue. Next week's check: not yet.
+    record_wait(work, {**create_record(), "title": "图纸回复已过检查点",
+                       "next_check_at": (now() - timedelta(days=1)).isoformat()})
+    record_wait(work, {**create_record(), "title": "图纸回复下周检查",
+                       "next_check_at": (now() + timedelta(days=7)).isoformat()})
+
+    page = _overview(work)
+    result = _xiaopai_status(work)
+    read = figures.agree("project", {
+        "page.project_overview": page,
+        "page.project_cockpit": row_for(read_cockpit(work.setup, work.setup.human),
+                                        work.project_id),
+        "xiaopai.project_status": result,
+    })
+    assert read["project.overdue_waits"]["xiaopai.project_status"] == 1
+    assert read["project.due_soon"]["page.project_overview"] >= 1
+    assert [w["title"] for w in result["overdue_waits"]["items"]] == ["图纸回复已过检查点"]
+    assert result["due_soon"]["items"] == page["risks"]["due_soon"]
+    assert soon["id"] in {item["id"] for item in result["due_soon"]["items"]}
+    assert all(item["kind"] != "task" or item["id"] == soon["id"]
+               for item in result["due_soon"]["items"])
+
+
+def test_overview_cockpit_and_xiaopai_report_the_same_next_trial_build(
+    setup, definition, project
+):
+    """D981: the next trial Build and the stage review metrics, page and 小Pai alike."""
+    verify_test_target(setup.admin)
+    # The fixture's sources are private, so are its Builds: 小Pai reads them in a run bound to
+    # this private project context, and an unbound read leaves them out.
+    config = build_configuration(setup, definition, project, visibility="private")
+    later, sooner = (now() + timedelta(days=days) for days in (20, 5))
+    accepted(setup, build_command(setup, config, name="T1 试制", planned_start=later.isoformat()))
+    accepted(setup, build_command(
+        setup, config, name="EVT 首轮试制", planned_quantity="12",
+        planned_start=sooner.isoformat(), planned_end=later.isoformat(),
+    ))
+
+    page = read_overview(setup, setup.product, project, setup.human)
+    result = read_status(setup, setup.product, project, setup.human, include_private=True)
+    read = figures.agree("project", {
+        "page.project_overview": page,
+        "page.project_cockpit": row_for(read_cockpit(setup, setup.human), project),
+        "xiaopai.project_status": result,
+    })
+    build = read["project.next_build"]["xiaopai.project_status"]
+    assert build["name"] == "EVT 首轮试制" and Decimal(build["planned_quantity"]) == 12
+    assert read["project.builds_unavailable"]["page.project_overview"] == 0
+    assert read["project.review_metrics"]["page.project_overview"] is not None
+    unbound = read_status(setup, setup.product, project, setup.human)
+    assert unbound["next_build"]["build"] is None
 
 
 def _late_project(setup, definition, project):

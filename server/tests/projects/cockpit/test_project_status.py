@@ -125,6 +125,24 @@ def reads(monkeypatch):
 
     state.types = []
     monkeypatch.setattr(module.tracking, "open_issue_summaries", summaries)
+    # D981: 七天内到期, 外部等待超期 and the next trial Build have their own PG parity test.
+    state.private = []
+
+    def due_soon(*_, include_private, **__):
+        state.private.append(("due_soon", include_private))
+        return [{"kind": "task", "id": "t9", "title": "样机图纸", "due_at": "2026-12-01"}]
+
+    def next_build(*_, include_private):
+        state.private.append(("next_build", include_private))
+        return {"available": True, "build": None, "not_started": 0, "unavailable_count": 0}
+
+    monkeypatch.setattr(module.deadlines, "due_soon", due_soon)
+    monkeypatch.setattr(module.deadlines, "read_waits", lambda *_: [
+        {"id": "w1", "title": "图纸回复", "target": "供方", "responsible_id": None,
+         "state": "open", "blocking": True, "visibility": "private",
+         "clock": {"escalation": "check_due", "reasons": ["已到内部下次检查点"]}},
+    ])
+    monkeypatch.setattr(module, "_next_build", next_build)
     state.session = session
     return state
 
@@ -148,6 +166,13 @@ def test_status_carries_the_overview_numbers_and_drops_page_affordances(reads):
     assert [item["task_id"] for item in result["overdue_tasks"]["items"]] == ["t1"]
     assert result["overdue_tasks"]["items"][0]["assignee"]["name"] == "张工"
     assert "不必再读" in result["guidance"]
+    assert result["due_soon"]["total"] == 1 and result["due_soon_window_days"] == 7
+    # An unbound read leaves private waits, tasks and Builds out; a bound one carries them.
+    assert result["overdue_waits"]["total"] == 0 and result["next_build"]["build"] is None
+    bound = module.status(reads.session, CTX, PRODUCT, PROJECT, include_private=True)
+    assert [item["id"] for item in bound["overdue_waits"]["items"]] == ["w1"]
+    assert reads.private == [("due_soon", False), ("next_build", False),
+                             ("due_soon", True), ("next_build", True)]
 
 
 def test_private_quality_issues_leave_only_with_private_context(reads):
