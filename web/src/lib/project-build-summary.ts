@@ -25,7 +25,8 @@ export type ProjectBuildRunSummary = {
   currentProjection: null | { id: string; revision: number; basisSha256: string; result: ProjectBuildResult; runVersionId: string; runRevision: number; sourceStatus: ProjectBuildSourceStatus };
   runSnapshot: ProjectBuildRunSnapshot;
 };
-export type ProjectBuildTestSummary = { build: ProjectBuildRecord; runs: ProjectBuildRunSummary[]; unavailableCount: number; hasMore: boolean; unindexedRunCount: number };
+/** D981: testRunCount and each run's coverage are the server's (verification/results/figures); 小Pai's build.read reads the same. */
+export type ProjectBuildTestSummary = { build: ProjectBuildRecord; runs: ProjectBuildRunSummary[]; testRunCount: number; unavailableCount: number; hasMore: boolean; unindexedRunCount: number };
 
 const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
 const uuid = (value: unknown): value is string => typeof value === "string" && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);
@@ -157,6 +158,15 @@ function summary(value: unknown, scope: ProjectBuildScope, build: ProjectBuildRe
     runs.push({ ...raw, run_snapshot: runSnapshot(raw.run_snapshot, raw, scope, build) } as RawRun);
   }
   if (new Set(runs.map(row => row.id)).size !== runs.length || new Set(requests.map(row => row.id)).size !== requests.length) invalid();
+  const figures = value.figures;
+  if (!record(figures) || !count(figures.runs) || !record(figures.by_run)) invalid();
+  const testRunCount = figures.runs as number, byRun = figures.by_run as Record<string, unknown>;
+  const covered = (runId: string) => {
+    const row = byRun[runId];
+    if (!record(row) || ![row.samples, row.items, row.pairs, row.measured, row.unmeasured].every(count)) invalid();
+    return { sampleCount: row.samples as number, itemCount: row.items as number, pairCount: row.pairs as number,
+      measuredPairCount: row.measured as number, missingPairCount: row.unmeasured as number };
+  };
   const currentRuns = currentRows(runs, value.current_by_run, "run_id", "run_version_id"), currentRequests = currentRows(requests, value.current_by_request, "request_id", "request_version_id");
   const items: ProjectBuildRunSummary[] = [];
   for (const run of currentRuns.values()) {
@@ -181,11 +191,10 @@ function summary(value: unknown, scope: ProjectBuildScope, build: ProjectBuildRe
     items.push({ runId: run.run_id, versionId: run.id, revision: run.revision, requestRevision: run.request_revision, status: run.status, result: run.result,
       sourceStatus: run.source_status, createdAt: run.created_at,
       request: { id: request.request_id, versionId: request.id, revision: request.revision, title: request.title, status: request.status, sourceStatus: request.source_status },
-      coverage: { sampleCount: new Set(fixed.coverage.map(pair => pair.sample_id)).size, itemCount: new Set(fixed.coverage.map(pair => pair.item_id)).size,
-        pairCount: fixed.coverage.length, measuredPairCount: fixed.measurements.length, missingPairCount: fixed.coverage.length - fixed.measurements.length },
+      coverage: covered(run.run_id),
       currentProjection: projection, runSnapshot: fixed });
   }
-  return { build, runs: items, unavailableCount: value.unavailable_count, hasMore: value.has_more,
+  return { build, runs: items, testRunCount, unavailableCount: value.unavailable_count, hasMore: value.has_more,
     unindexedRunCount: new Set(runs.filter(row => !currentRuns.has(row.run_id)).map(row => row.run_id)).size };
 }
 

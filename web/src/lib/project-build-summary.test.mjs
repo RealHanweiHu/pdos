@@ -60,7 +60,9 @@ function results() {
   return { requests: [request()], runs: [run()], current_by_request: { [id(30)]: { request_version_id: id(31), revision: 6 } },
     current_by_run: { [id(20)]: { run_version_id: id(23), revision: 3 } },
     projections: [{ id: id(70), revision: 1, run_id: id(20), run_version_id: id(23), run_revision: 3, basis_sha256: basis, result: "indeterminate", source_status: "current" }],
-    unavailable_count: 2, has_more: false };
+    unavailable_count: 2, has_more: false,
+    // D981: the server's count of current runs and each run's coverage (verification/results/figures).
+    figures: { runs: 1, pairs: 2, measured: 1, unmeasured: 1, by_run: { [id(20)]: { samples: 2, items: 1, pairs: 2, measured: 1, unmeasured: 1 } } } };
 }
 function world() {
   const state = { calls: [], builds: { items: [build()], unavailable_count: 1, has_more: false }, results: results(), fail: null };
@@ -111,6 +113,7 @@ test("an explicit Build selection is revalidated before reading only that Build'
   assert.equal(value.runs[0].requestRevision, 3, "Run keeps its fixed request binding independently of the current request");
   assert.equal(value.runs[0].request.revision, 6, "Current request is separate from Run's originating request revision 3");
   assert.deepEqual(plain(value.runs[0].coverage), { sampleCount: 2, itemCount: 1, pairCount: 2, measuredPairCount: 1, missingPairCount: 1 });
+  assert.equal(value.testRunCount, 1, "The run count is the server's, not counted from the list");
   assert.equal(value.runs[0].runSnapshot.measurements[0].raw_value, measurement().raw_value);
   assert.equal(value.runs[0].runSnapshot.measurements[0].observed_at, date);
   assert.equal(value.runs[0].currentProjection.result, "indeterminate");
@@ -177,6 +180,8 @@ test("history without a current index is counted separately and never shown as t
 for (const [name, mutate] of [
   ["current Run index points to missing version", data => { data.current_by_run[id(20)].run_version_id = id(999); }],
   ["current Run index revision differs", data => { data.current_by_run[id(20)].revision = 4; }],
+  ["server run figures missing", data => { delete data.figures; }],
+  ["server coverage missing for a current run", data => { data.figures.by_run = {}; }],
   ["current flag disagrees with index", data => { data.runs[0].is_current = false; }],
   ["current request index version differs", data => { data.current_by_request[id(30)].request_version_id = id(999); }],
   ["current request revision differs", data => { data.current_by_request[id(30)].revision = 7; }],
@@ -240,7 +245,7 @@ test("a permission/source failure propagates and produces no stale or partial su
 });
 
 test("empty complete test read and server partial coverage remain distinguishable", async () => {
-  const state = world(); state.results = { requests: [], runs: [], projections: [], current_by_run: {}, current_by_request: {}, unavailable_count: 0, has_more: false };
+  const state = world(); state.results = { requests: [], runs: [], projections: [], current_by_run: {}, current_by_request: {}, unavailable_count: 0, has_more: false, figures: { runs: 0, pairs: 0, measured: 0, unmeasured: 0, by_run: {} } };
   let value = await readBuildTestSummary(state.api, scope, build());
   assert.equal(value.runs.length, 0); assert.equal(value.unavailableCount, 0); assert.equal(value.unindexedRunCount, 0);
   state.results.unavailable_count = 4; state.results.has_more = true;

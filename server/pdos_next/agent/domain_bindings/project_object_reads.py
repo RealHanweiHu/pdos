@@ -337,12 +337,8 @@ class ProjectObjectReads:
                         for item in value["blockers"]
                     ],
                 }
-            query, selector = _query(
-                scope,
-                payload,
-                name,
-                private=(private and run.private_context) or _private_binding(run),
-            )
+            carry_private = (private and run.private_context) or _private_binding(run)
+            query, selector = _query(scope, payload, name, private=carry_private)
             rows = list(session.scalars(query))
             if selector is not None and not rows:
                 raise DomainError("FORBIDDEN_SCOPE", "对象不在本次运行的可读出站范围。", 403)
@@ -363,6 +359,16 @@ class ProjectObjectReads:
                 )
                 for row, item in zip(rows, items, strict=False):
                     item["merged_into"] = merged.get(row.id)
+            figures = {}
+            if name == "build.read" and payload.build_id is not None:
+                # D981: one Build's lots, samples, test runs and coverage and pilot rates,
+                # from the same counters the build pages show.
+                from pdos_next.domain.builds.figures import build_figures
+
+                figures["figures"] = build_figures(
+                    session, ctx, product.id, project.id, payload.build_id,
+                    include_private=bool(carry_private),
+                )
             self.store.authority(session, scope)
             check_run_binding(session.get(AgentRun, scope.run_id), scope, for_write=False)
             return {
@@ -373,6 +379,7 @@ class ProjectObjectReads:
                 "items": items,
                 "has_more": len(rows) > payload.page_size,
                 "next_cursor": items[-1]["id"] if len(rows) > payload.page_size else None,
+                **figures,
             }
 
     def restore(self, scope, arguments, previous, *, name):

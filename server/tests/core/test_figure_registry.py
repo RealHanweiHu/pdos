@@ -45,6 +45,14 @@ SCENE_TESTS = {
         "manufacturing/test_tooling_progress_agent_pg.py",
         "test_a_bound_run_reads_the_page_and_an_unbound_read_leaves_private_rows_out",
     ),
+    "issues_gate": (
+        "projects/work_pg/test_figure_scenes_pg.py",
+        "test_issue_page_governance_page_and_xiaopai_report_the_same_counts",
+    ),
+    "build": (
+        "ui/test_figure_build_scene_pg.py",
+        "test_build_pages_and_xiaopai_report_the_same_build_figures",
+    ),
     "proposal": (
         "agent/kernel/test_proposal_context_pg.py",
         "test_proposal_page_and_xiaopai_report_the_same_economics",

@@ -1906,4 +1906,9 @@ def list_results(s, ctx, product_id, *, build_id=None, run_id=None):
     ]
     result["report_sources"] = _report_sources(s, ctx, product_id) if result["runs"] else []
     result["next_owners"] = list({v["id"]: v for v in result["next_owners"]}.values())
+    if build_id is not None:
+        # D981: 测试运行数与各运行覆盖, the same count 小Pai's build.read reads.
+        from .figures import build_test_figures
+
+        result["figures"] = build_test_figures(s, ctx, product_id, build_id)
     return result

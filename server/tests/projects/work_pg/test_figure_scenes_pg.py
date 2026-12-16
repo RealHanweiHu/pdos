@@ -144,6 +144,55 @@ def test_overview_cockpit_and_xiaopai_report_the_same_next_trial_build(
     assert unbound["next_build"]["build"] is None
 
 
+def test_issue_page_governance_page_and_xiaopai_report_the_same_counts(setup):
+    """D981: 未关闭 N · 已关闭 M per type, and 出口项 X/Y 就绪 · 指标 X/Y 达标."""
+    from uuid import uuid4
+
+    from tests.projects.npi.test_automatic_pg import planning
+    from tests.projects.test_project_first_plan import cmd
+
+    verify_test_target(setup.admin)
+    created, root, _ = planning(setup)
+    accepted(setup, cmd(setup, "work.stage.adopt", {
+        "project_id": created.project_id, "expected_project_revision": 2,
+        "expected_governance_revision": 0, "template": "framework",
+        "reason": "Synthetic named framework adoption",
+    }))
+
+    def post(body):
+        response = setup.client.post(
+            root + "/tracking", json=body | {"request_key": str(uuid4())}, headers=setup.headers
+        )
+        assert response.status_code == 201, response.text
+        return response.json()
+
+    post({"kind": "issue", "source": "tool_trial", "description": "T1 泵筒合模线需复核"})
+    closed = post({"kind": "issue", "source": "supplier", "description": "来料批次标签错误"})
+    post({"kind": "issue", "type": "risk", "severity": "high", "source": "supplier",
+          "description": "电机供应商交期可能推迟两周"})
+    post({"kind": "close", "issue_id": closed["id"], "resolution": "供方已换标签"})
+
+    def read(path):
+        response = setup.client.get(root + path, headers=setup.headers)
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    tracking, governance = read("/tracking"), read("/governance")
+    status = read_status(setup, setup.product, created.project_id, setup.human)
+    counted = figures.agree("issues_gate", {
+        "page.tracking": tracking, "page.governance": governance,
+        "xiaopai.project_status": status,
+    })
+    assert counted["issues.issue"]["xiaopai.project_status"] == {"open": 1, "closed": 1}
+    assert counted["issues.risk"]["page.tracking"]["open"] >= 1
+    assert counted["issues.all"]["page.tracking"]["closed"] == 1
+    gate = governance["gate"]
+    assert counted["gate.checks_total"]["page.governance"] == len(gate["checks"]) > 0
+    assert counted["gate.metrics_total"]["xiaopai.project_status"] == len(
+        gate.get("review_metrics", [])
+    )
+
+
 def _late_project(setup, definition, project):
     """A project whose next node is forecast after its baseline (the governance test's steps).
 

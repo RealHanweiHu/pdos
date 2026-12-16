@@ -37,7 +37,10 @@ def governance(line):
         "current_stage": {"key": "concept", "name": "概念"},
         "completed": False,
         "health": {"state": "risk", "label": "有风险", "reason": "下一阶段节点预测晚于基线"},
-        "gate": {"state": "UNKNOWN", "checks": []},
+        "gate": {"state": "UNKNOWN", "checks": [], "counts": {
+            "checks_ready": 1, "checks_blocked": 0, "checks_unknown": 2, "checks_total": 3,
+            "metrics_met": 0, "metrics_total": 1,
+        }},
         "commitments": [
             {"id": "c1", "task_id": "t1", "promisor_id": UUID(int=8), "recipient_id": UUID(int=3),
              "promised_at": "2026-11-20T10:00:00+00:00", "fulfilled": False},
@@ -143,6 +146,12 @@ def reads(monkeypatch):
          "clock": {"escalation": "check_due", "reasons": ["已到内部下次检查点"]}},
     ])
     monkeypatch.setattr(module, "_next_build", next_build)
+
+    def issue_counts(*_, include_private):
+        state.private.append(("issue_counts", include_private))
+        return {key: {"open": 1, "closed": 0} for key in ("all", "issue", "risk", "quality")}
+
+    monkeypatch.setattr(module.tracking, "project_issue_counts", issue_counts)
     state.session = session
     return state
 
@@ -171,8 +180,13 @@ def test_status_carries_the_overview_numbers_and_drops_page_affordances(reads):
     assert result["overdue_waits"]["total"] == 0 and result["next_build"]["build"] is None
     bound = module.status(reads.session, CTX, PRODUCT, PROJECT, include_private=True)
     assert [item["id"] for item in bound["overdue_waits"]["items"]] == ["w1"]
-    assert reads.private == [("due_soon", False), ("next_build", False),
-                             ("due_soon", True), ("next_build", True)]
+    assert sorted(reads.private) == sorted(
+        (read, bound) for read in ("due_soon", "next_build", "issue_counts")
+        for bound in (False, True)
+    )
+    # D981: the governance page's and issue page's counts, as the server counted them.
+    assert result["gate_counts"]["checks_ready"] == 1 and result["gate_counts"]["available"]
+    assert result["issue_counts"]["risk"] == {"open": 1, "closed": 0}
 
 
 def test_private_quality_issues_leave_only_with_private_context(reads):
