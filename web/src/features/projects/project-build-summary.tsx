@@ -81,7 +81,7 @@ function SelectedBuild({ api, scope, build, builds, onAccessRejected }: { api: P
       <div className={styles.actions}><a className={styles.link} href={workHref(scope, fixed.id, "builds", "prepare")}>打开试制轮次<ArrowRight size={12}/></a><a className={styles.link} href={workHref(scope, fixed.id, "verification", "results")}>测试结果与处置<ArrowRight size={12}/></a><a className={styles.link} href={workHref(scope, fixed.id, "verification", "handoff")}>交样与接收<ArrowRight size={12}/></a></div>
       <ProjectBuildReadiness scope={scope} build={fixed}/>
       <ProjectBuildOutput api={api} scope={scope} build={fixed} onAccessRejected={onAccessRejected}/>
-      <header className={styles.heading}><h3>测试记录</h3><span>{data.unavailableCount > 0 || data.hasMore || data.unindexedRunCount > 0 ? "部分未显示" : `${data.runs.length} 个测试运行`}</span></header>
+      <header className={styles.heading}><h3>测试记录</h3><span>{`${data.testRunCount} 个测试运行${data.unavailableCount > 0 || data.hasMore || data.unindexedRunCount > 0 ? "（部分未显示）" : ""}`}</span></header>
       {data.unavailableCount > 0 && <p className={styles.notice}>另有 {data.unavailableCount} 条测试记录你无权查看。</p>}{data.hasMore && <p className={styles.notice}>还有更多测试记录未显示。</p>}
       {data.unindexedRunCount > 0 && <p className={styles.notice}>{data.unindexedRunCount} 个历史运行未显示。</p>}
       {data.runs.length > 0 ? <div className={styles.runs}>{data.runs.map(run => <article className={styles.run} key={run.runId}>

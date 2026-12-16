@@ -15,7 +15,9 @@ export type GateCheck = { bindable?:boolean; suggestion?:{id:string; revision:nu
 export type ReviewMetric = {warnings?:string[];stage?:string;key:string;name:string;minimum_percent:number;state:"met"|"unmet"|"unknown";percent?:number|null;total?:number;rule_version?:string;reason?:string;counts?:{pass:number;fail:number;indeterminate:number}};
 export type MetricInput = {kind?:"pilot_result"|"test_result";id:string;revision:number;run_id:string;run_revision:number;result:string;final:boolean;basis_sha256:string;required_source_read_set:{artifact_id:string;expected_revision:number}[]};
 export type MetricBinding = {kind?:"pilot_result"|"test_result";id:string;revision:number};
-export type GateFact = {framework_review?:FrameworkReview;review_metrics?:ReviewMetric[];stage_id:string|null;state:GateState;checks:GateCheck[];maturity:Record<string,GateCheck>;review_current?:boolean;required_source_read_set:{artifact_id:string;expected_revision:number}[]};
+/** D981: 出口项就绪数与指标达标数, counted by the server (governance/service.gate_counts); 小Pai reads the same. */
+export type GateCounts = {checks_ready:number;checks_blocked:number;checks_unknown:number;checks_total:number;metrics_met:number;metrics_total:number};
+export type GateFact = {counts?:GateCounts;framework_review?:FrameworkReview;review_metrics?:ReviewMetric[];stage_id:string|null;state:GateState;checks:GateCheck[];maturity:Record<string,GateCheck>;review_current?:boolean;required_source_read_set:{artifact_id:string;expected_revision:number}[]};
 export type GateTimeline = { task_key: string | null; baseline: TaskForecast | null; forecast: TaskForecast | null; actual:string|null };
 export type GovernanceSummary = { current_stage: StageFact | null; stages: StageFact[]; health:{state:string;label:string;reason:string}; gate_state:GateState; next_gate_name:string|null; timeline:GateTimeline|null; completed:boolean };
 export type OutcomeWaiverBasis = {
@@ -48,11 +50,12 @@ export type GatePreflightSummary = {
 export function summarizeGatePreflight(data: Governance): GatePreflightSummary | null {
   if (!data.current_stage) return null;
   const checks = data.gate.checks ?? [];
-  const readyCount = checks.filter(c => c.state === "READY" || c.state === "READY_WITH_CONDITIONS").length;
+  // D981: the counts are the server's (the same 小Pai reads); only the gap lines are listed here.
+  const counts = data.gate.counts;
+  if (!counts) return null;
   const blockedChecks = checks.filter(c => c.state === "BLOCKED");
   const unknownChecks = checks.filter(c => c.state === "UNKNOWN");
   const metrics = data.gate.review_metrics ?? [];
-  const metricsMet = metrics.filter(m => m.state === "met").length;
   const pendingMetrics = metrics.filter(m => m.state !== "met");
   const freezePoints = data.current_stage.freeze_points ?? [];
   const specUnfrozen = Boolean(data.specification && data.specification.state !== "published");
@@ -76,12 +79,12 @@ export function summarizeGatePreflight(data: Governance): GatePreflightSummary |
     : `当前阶段「${data.current_stage.name}」（stage_id=${data.current_stage.id}, governance_revision=${data.revision}）各项出口条件与评审指标已就绪${freezeSuffix ? `。${freezeSuffix.trim()}` : ""}，请帮我核对证据版本新鲜度并起草 work.stage.review.submit 阶段评审提交说明候选（T1）。`;
   return {
     stageName: data.current_stage.name,
-    totalChecks: checks.length,
-    readyCount,
+    totalChecks: counts.checks_total,
+    readyCount: counts.checks_ready,
     blockedChecks,
     unknownChecks,
-    metricsTotal: metrics.length,
-    metricsMet,
+    metricsTotal: counts.metrics_total,
+    metricsMet: counts.metrics_met,
     pendingMetrics,
     freezePoints,
     specUnfrozen,

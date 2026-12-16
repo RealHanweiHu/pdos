@@ -20,7 +20,9 @@ export type BuildLot = ExecutionBase & { actual_configuration_id: string; actual
 export type SampleFields = { label: string; operation_key: string | null; cavity: string | null; custodian_id: string | null; custodian_label: string | null; location: string | null; destination: string | null; availability: "unknown" | "hold" };
 export type SampleUnit = ExecutionBase & SampleFields & { lot_id: string; actual_configuration_id: string; allocation_id: string; observation_nature: "real" | "synthetic"; reservation: null; consumption: null };
 export type SampleAllocation = ExecutionBase & { lot_id: string; actual_configuration_id: string; unit_count: number; sample_ids: string[] };
-export type ExecutionList = { actual_configurations: ActualConfiguration[]; lots: BuildLot[]; allocations: SampleAllocation[]; samples: SampleUnit[]; unavailable_count: number; has_more: boolean };
+/** D981: lots and samples per Build, counted by the server (builds/execution/figures); 小Pai's build.read reads the same. */
+export type BuildCounts = Record<string, { lots: number; samples: number }>;
+export type ExecutionList = { actual_configurations: ActualConfiguration[]; lots: BuildLot[]; allocations: SampleAllocation[]; samples: SampleUnit[]; unavailable_count: number; has_more: boolean; build_counts?: BuildCounts };
 export type ActualComparison = {
   build: { id: string; revision: number; name: string; project_id: string; unit: string; planned_quantity: string; status: string };
   planned: FixedConfigurations; actual: FixedConfigurations; differences: ConfigurationDifference[];

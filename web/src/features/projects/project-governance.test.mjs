@@ -149,9 +149,12 @@ test("D682 gate preflight summarizes missing exit checks/metrics and hands struc
     {key:"cert",label:"强制认证报告",state:"BLOCKED",detail:"EMC 辐射超标未闭环"},
    ],
    review_metrics:[{key:"fpy",name:"首测直通率",minimum_percent:95,state:"unmet",percent:88.5}],
+   counts:{checks_ready:1,checks_blocked:1,checks_unknown:1,checks_total:3,metrics_met:0,metrics_total:1},
   },
  };
  const preflight=summarizeGatePreflight(sample);
+ // D981: the counts come from the server; a gate read without them shows no preflight.
+ assert.equal(summarizeGatePreflight({...sample,gate:{...sample.gate,counts:undefined}}),null);
  assert.equal(preflight.readyCount,1);
  assert.equal(preflight.totalChecks,3);
  assert.equal(preflight.blockedChecks.length,1);

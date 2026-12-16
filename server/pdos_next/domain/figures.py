@@ -26,6 +26,14 @@ SURFACES = {
     "page.weekly": "项目周报 GET /v1/personal/project-cockpit/weekly",
     "page.tooling": "开模进度 GET /v1/categories/{c}/products/{p}/projects/{id}/tooling-progress",
     "page.proposal": "立项书 GET /v1/categories/{c}/proposals/{id}（立项摘要）",
+    "page.tracking": "问题页 GET /v1/categories/{c}/products/{p}/projects/{id}/tracking",
+    "page.governance": "治理页 GET /v1/categories/{c}/products/{p}/projects/{id}/governance",
+    "page.build_tests": "Build 测试记录 GET /v1/categories/{c}/products/{p}/verification-results"
+    "?build_id=",
+    "page.build_execution": "Build 产出与样件 GET /v1/categories/{c}/products/{p}/build-execution"
+    "（该 Build 一项：build_counts[build_id]）",
+    "page.pilots": "试产 GET /v1/categories/{c}/products/{p}/pilots?project_id="
+    "（该 Build 的试产：figures 里 build_id 相同的行）",
     # 小Pai tools (the JSON the model reads).
     "xiaopai.project_status": "project.status.read",
     "xiaopai.personal_work": "personal.work.read（不带参数的总览）",
@@ -34,6 +42,7 @@ SURFACES = {
     "xiaopai.weekly": "my_work.read（queue=weekly）",
     "xiaopai.tooling": "project.tooling_progress.read",
     "xiaopai.proposal": "proposal.read",
+    "xiaopai.build": "build.read（带 build_id，结果的 figures）",
 }
 
 SCENES = {
@@ -47,6 +56,8 @@ SCENES = {
     ),
     "tooling": ("page.tooling", "xiaopai.tooling"),
     "proposal": ("page.proposal", "xiaopai.proposal"),
+    "issues_gate": ("page.tracking", "page.governance", "xiaopai.project_status"),
+    "build": ("page.build_tests", "page.build_execution", "page.pilots", "xiaopai.build"),
 }
 
 
@@ -321,6 +332,65 @@ FIGURES = (
             ("rounds", "trial_rounds", "试模轮次", "各套模具已登记的试模轮次合计（D981）。"),
             ("arrival", "expected_arrival", "预计到货", "未关等待里最早的供方承诺时间（D981）。"),
             ("arrival_overdue", "arrival_overdue", "到货已逾期", "上述承诺时间已过（D981）。"),
+        )
+    ),
+    *(
+        Figure(
+            f"issues.{kind}", f"{name}未关闭与已关闭数",
+            f"问题页按类型筛选后的“未关闭 N · 已关闭 M”：{meaning}"
+            "不是“未关闭”的都算已关闭（D981）。",
+            "domain/projects/tracking.issue_counts",
+            (
+                ("page.tracking", f"counts.{kind}"),
+                ("xiaopai.project_status", f"issue_counts.{kind}"),
+            ),
+        )
+        for kind, name, meaning in (
+            ("all", "全部", "问题、风险与质量问题合计。"),
+            ("issue", "问题", "已经发生的问题（含立项定下的）。"),
+            ("risk", "风险", "可能发生的风险（含立项定下的）。"),
+            ("quality", "质量问题", "受控流程里的质量问题，已合并的不列。"),
+        )
+    ),
+    *(
+        Figure(
+            f"gate.{key}", name, meaning, "domain/projects/governance/service.gate_counts",
+            (
+                ("page.governance", f"gate.counts.{key}"),
+                ("xiaopai.project_status", f"gate_counts.{key}"),
+            ),
+        )
+        for key, name, meaning in (
+            ("checks_ready", "就绪出口项数", "当前阶段出口项里满足或有条件满足的（D981）。"),
+            ("checks_total", "出口项总数", "当前阶段的全部出口项（D981）。"),
+            ("metrics_met", "达标评审指标数", "当前阶段评审指标里已达标的（D981）。"),
+            ("metrics_total", "评审指标总数", "当前阶段的全部评审指标（D981）。"),
+        )
+    ),
+    *(
+        Figure(
+            f"build.{key}", name, meaning, rule,
+            ((page, page_path), ("xiaopai.build", f"figures.{path}")),
+        )
+        for key, name, meaning, rule, page, page_path, path in (
+            ("lots", "批次数", "该 Build 已登记的产出批次（D981）。",
+             "domain/builds/execution/figures.build_execution_figures",
+             "page.build_execution", "lots", "execution.lots"),
+            ("samples", "样件数", "该 Build 已建立身份的样件（D981）。",
+             "domain/builds/execution/figures.build_execution_figures",
+             "page.build_execution", "samples", "execution.samples"),
+            ("test_runs", "测试运行数", "该 Build 的测试运行，每个运行按当前版本计一次（D981）。",
+             "domain/verification/results/figures.build_test_figures",
+             "page.build_tests", "figures.runs", "tests.runs"),
+            ("test_coverage", "各测试运行覆盖",
+             "每个运行的样件数、测试项数、配对数、已测与未测配对数（D981）。",
+             "domain/verification/results/figures.build_test_figures",
+             "page.build_tests", "figures.by_run", "tests.by_run"),
+            ("pilot_rates", "试产首遍良率与最终合格率",
+             "该 Build 每次试产当前观察记下的首遍良率与最终合格率原值（分子、分母、值、状态），"
+             "不重算（D981）。",
+             "domain/manufacturing/trials/figures.pilot_figures",
+             "page.pilots", "figures", "pilots"),
         )
     ),
     *(
