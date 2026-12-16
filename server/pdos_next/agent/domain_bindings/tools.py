@@ -157,6 +157,14 @@ HUMAN_ONLY = frozenset(
         "model.configuration.save",
         "provider.agreement.register",
         "quality.issue.recheck",
+        # D996: deterministic computations the named person runs on the page; every one
+        # refuses an agent run in its domain (and results/impact reassess the person's
+        # professional authority), so no skill discloses them to 小Pai.
+        "build.readiness.compute",
+        "change.impact.compute",
+        "cost.estimate.compute",
+        "supply.kit.compute",
+        "test.result.compute",
     }
 )
 # These contracts are implemented by M3. Their execution port remains absent until the

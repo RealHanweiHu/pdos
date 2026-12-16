@@ -215,9 +215,9 @@
     "build.readiness.compute": {
       "when": "根据当前 Build 版本与执行范围调用确定性规则计算准备度评估，结论由代码给出、不由模型打分",
       "produces": "readiness.computed",
-      "limit": "确定性引擎。",
+      "limit": "仅由具名本人在 Build 页办理；小Pai 不能调用（确定性引擎给出结论）。",
       "tier": "T0",
-      "source": "v1.1 附录 A"
+      "source": "确认稿 P281"
     },
     "build.sample.allocate": {
       "when": "批次产出样件需要分派去向时，逐件分配样件并记录保管人、位置与用途去向",
@@ -397,9 +397,9 @@
     "change.impact.compute": {
       "when": "变更请求固定快照后，按显式关联计算确定性影响评估；模型待核线索单独列示，不混入显式影响",
       "produces": "change.impact_created",
-      "limit": "需当前资格与授权；可按运行撤回。",
+      "limit": "仅由具有对应专业资格的具名本人在变更页办理；小Pai 不能调用。",
       "tier": "T0",
-      "source": "v1.1 附录 A"
+      "source": "确认稿 P281"
     },
     "change.implementation.record": {
       "when": "已批准变更单进入实施后，按具体变更条目逐项登记真实实施产出事实",
@@ -495,9 +495,9 @@
     "cost.estimate.compute": {
       "when": "按已固定的 Build 与成本输入版本调用确定性引擎计算成本估算",
       "produces": "cost.estimated",
-      "limit": "确定性引擎。",
+      "limit": "仅由具名本人在成本页办理；小Pai 不能调用（确定性引擎）。",
       "tier": "T0",
-      "source": "v1.1 附录 A"
+      "source": "确认稿 P281"
     },
     "cost.inputs.record": {
       "when": "Build 核对成本核算依据时，登记 BOM、工艺、报价、币种、时点、数量与损耗假设等成本输入",
@@ -1258,9 +1258,9 @@
     "supply.kit.compute": {
       "when": "按已固定的 Build 与供应快照版本调用确定性引擎计算齐套结果",
       "produces": "kit.computed",
-      "limit": "确定性引擎。",
+      "limit": "仅由具名本人在供应页办理；小Pai 不能调用（确定性引擎）。",
       "tier": "T0",
-      "source": "v1.1 附录 A"
+      "source": "确认稿 P281"
     },
     "supply.snapshot.record": {
       "when": "Build 评估物料齐套前，按采集来源登记需求、承诺、在途、库存与实际可用供应快照",
@@ -1279,9 +1279,9 @@
     "test.result.compute": {
       "when": "实测读数导入且固定依据摘要后，调用确定性引擎按判据计算通过或失败判定，结论由代码给出",
       "produces": "test.result_computed",
-      "limit": "确定性引擎。",
+      "limit": "仅由具有品质职责与有效专业资格的具名本人在测试页办理；小Pai 不能调用（确定性引擎给出判定）。",
       "tier": "T0",
-      "source": "v1.1 附录 A"
+      "source": "确认稿 P281"
     },
     "test.results.import": {
       "when": "按采集来源导入某测试 Run 的原始实测读数；部分导入须写明未完成项与下一责任人",

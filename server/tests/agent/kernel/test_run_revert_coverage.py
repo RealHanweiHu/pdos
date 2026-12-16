@@ -7,11 +7,14 @@ lists without an undo fails here.
 """
 
 from pdos_next.agent.domain_bindings.private_drafts import (
-    DERIVED_COMPUTE_OPERATIONS,
     RULES,
     TEAM_REVERSIBLE_T0_OPERATIONS,
 )
-from pdos_next.core.run_revert import DIRECT_OPERATIONS, UNIVERSAL_REVERT_OPERATIONS
+from pdos_next.core.run_revert import (
+    DIRECT_OPERATIONS,
+    KEPT_ON_REVERT,
+    UNIVERSAL_REVERT_OPERATIONS,
+)
 from pdos_next.domain.projects.npi.automatic import OPERATIONS as NPI_PLAN_OPERATIONS
 
 # Undone by run through another command, not ``ai.run.revert`` (D502: scope notes
@@ -29,13 +32,10 @@ BY_RUN_ELSEWHERE = {"scope_note.observation.record": "scope_note.retire"}
 # ``s0_1025``) and ``field.feedback.create`` (same, ``s0_1026``), and dropped
 # ``knowledge.candidate.create`` as a phantom exemption (see HUMAN_ONLY_NOT_EXEMPT), and
 # covered ``release.package.assemble`` (removes the run-started series' Current, ``s0_1027``).
-# ``research.snapshot.register`` remains an open gap: snapshots are append-only with no
-# Current, so it needs its own reverse design.
-KNOWN_GAPS: frozenset[str] = frozenset(
-    {
-        "research.snapshot.register",
-    }
-)
+# P282 closed the last gap: a public web snapshot is an immutable public reference (P120), so
+# whole-run undo keeps it, says so in preview and receipt (``KEPT_ON_REVERT``, checked by
+# ``s0_1029``) and reverts everything the run derived from it.
+KNOWN_GAPS: frozenset[str] = frozenset()
 
 # P276 / D935: human-only operations that cannot execute inside an agent run today must not
 # reappear as phantom exemptions in ``private_drafts.RULES``.
@@ -51,6 +51,14 @@ HUMAN_ONLY_NOT_EXEMPT: frozenset[str] = frozenset(
         # D982: no enabled skill discloses it (``experience_distillation`` is a draft) and
         # P160 has the owner submit the system's deterministic prefill themself.
         "knowledge.candidate.create",
+        # D996: P270 listed these as derived computations needing no undo, but none can run
+        # inside an agent run (named person only; results and impact also reassess the
+        # person's professional authority).
+        "build.readiness.compute",
+        "change.impact.compute",
+        "cost.estimate.compute",
+        "supply.kit.compute",
+        "test.result.compute",
     }
 )
 
@@ -58,7 +66,7 @@ COVERED = (
     DIRECT_OPERATIONS
     | UNIVERSAL_REVERT_OPERATIONS
     | NPI_PLAN_OPERATIONS
-    | DERIVED_COMPUTE_OPERATIONS
+    | frozenset(KEPT_ON_REVERT)
     | frozenset(BY_RUN_ELSEWHERE)
 )
 
@@ -86,3 +94,13 @@ def test_human_only_operations_are_not_exempt():
     # phantom entries in ``private_drafts.RULES`` or ``KNOWN_GAPS``.
     assert not (HUMAN_ONLY_NOT_EXEMPT & frozenset(RULES))
     assert not (HUMAN_ONLY_NOT_EXEMPT & KNOWN_GAPS)
+
+
+def test_no_exempt_write_is_left_without_an_undo():
+    assert KNOWN_GAPS == frozenset()
+
+
+def test_kept_on_revert_stays_the_single_public_snapshot_exception():
+    # P282: keeping a result is honest only for an immutable public reference; it must not
+    # grow into a second way around a real reverse (D934).
+    assert KEPT_ON_REVERT == {"research.snapshot.register": "public_web_snapshot"}

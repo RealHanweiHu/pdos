@@ -2,10 +2,24 @@ export type WithdrawalResult = {
   receipt_id?: string;
   npi_changes?: { kind: string; id: string; revision?: number; receipt_id?: string; state: string; restored_plan_id?: string | null }[];
   retained_items?: { receipt_id: string; operation: string; subject_id?: string; reason: string }[];
+  /** P282: public web snapshots a whole-run undo keeps as immutable public references. */
+  kept_public_snapshots?: KeptSnapshot[];
 };
+export type KeptSnapshot = { receipt_id: string; snapshot_id: string; reason_code: string; reason: string };
+
+function KeptSnapshots({ items, preview, receiptId }: { items: KeptSnapshot[]; preview: boolean; receiptId?: string }) {
+  return <section className="space-y-2 rounded-lg border p-3" aria-label={preview ? "将保留的公开网页快照" : "保留的公开网页快照"}>
+    <h3 className="font-medium">{preview ? "将保留的公开网页快照" : "保留的公开网页快照"}</h3>
+    <p>共 {items.length} 份。</p>
+    <p className="subtle">{items[0].reason}</p>
+    {!preview && receiptId && <p className="subtle break-all">撤回记录 {receiptId}</p>}
+  </section>;
+}
 
 export function RunWithdrawalResult({ value, preview = false }: { value?: WithdrawalResult | null; preview?: boolean }) {
-  if (!value?.npi_changes) return null;
+  const keptItems = value?.kept_public_snapshots;
+  if (!value?.npi_changes) return keptItems?.length ? <KeptSnapshots items={keptItems} preview={preview} receiptId={value?.receipt_id} /> : null;
+  const kept = keptItems?.length ? <KeptSnapshots items={keptItems} preview={preview} /> : null;
   const labels: Record<string, string> = { task: "任务已取消", plan: "计划已撤回", stage_setup: "阶段设置已撤回" };
   return <section className="space-y-3 rounded-lg border p-3" aria-label={preview ? "拟保留结果" : "实际撤回结果"}>
     <h3 className="font-medium">{preview ? "将保留的结果" : "实际撤回结果"}</h3>
@@ -21,5 +35,6 @@ export function RunWithdrawalResult({ value, preview = false }: { value?: Withdr
       </li>)}</ul>
     </details>}
     {value.receipt_id && <p className="subtle break-all">撤回记录 {value.receipt_id}</p>}
+    {kept}
   </section>;
 }

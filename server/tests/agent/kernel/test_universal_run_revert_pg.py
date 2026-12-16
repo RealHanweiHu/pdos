@@ -65,7 +65,9 @@ def _finish(store, scope):
 @pytest.mark.parametrize(
     ("operation", "subject_type"),
     [
-        ("research.snapshot.register", "public_web_snapshot"),
+        # No exempt write is left without a reverse (P282); any result the undo does not know
+        # must still be refused honestly rather than tombstoned.
+        ("category.parameter.publish", "category_parameter"),
     ],
 )
 def test_run_holding_a_draft_without_its_own_reverse_is_refused_honestly(

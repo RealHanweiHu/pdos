@@ -53,9 +53,12 @@ def test_d780_human_only_stays_in_domain_catalog_and_out_of_agent_space():
         "quality.issue.from_feedback",
         "build.end", "build.deviation.accept", "test.run.void",
         "certificate.record", "change.order.void", "change.order.rescope",
+        # D996: computed by the named person on the page.
+        "build.readiness.compute", "change.impact.compute", "cost.estimate.compute",
+        "supply.kit.compute", "test.result.compute",
     } <= HUMAN_ONLY
     assert "work.stage.condition.resolve" in HUMAN_ONLY
-    assert len(HUMAN_ONLY) == 47
+    assert len(HUMAN_ONLY) == 52
 
     main_disclosable = {item["name"] for item in registry.definitions("main")}
     all_catalog = {spec.name for spec in registry.specs(include_human_only=True)}
@@ -115,6 +118,24 @@ def test_d780_zero_orphan_skill_gated_tools_and_no_skill_references_human_only()
 
     # No active or draft skill may reference a human_only command.
     assert not (owned_all & HUMAN_ONLY)
+
+
+D996_PAGE_COMPUTES = (
+    "build.readiness.compute",
+    "change.impact.compute",
+    "cost.estimate.compute",
+    "supply.kit.compute",
+    "test.result.compute",
+)
+
+
+def test_d996_no_skill_text_or_rubric_tells_xiaopai_to_run_a_page_compute():
+    # The named person computes these on the page (P281); a skill's purpose, body or rubric
+    # that still names one would send 小Pai after a tool it can never call.
+    for path in sorted(SKILLS_DIR.glob("*.md")):
+        text = path.read_text()
+        named = [op for op in D996_PAGE_COMPUTES if op in text]
+        assert not named, f"{path.name} still names {named}"
 
 
 def test_d780_tool_spec_rejects_contradictory_exposure():

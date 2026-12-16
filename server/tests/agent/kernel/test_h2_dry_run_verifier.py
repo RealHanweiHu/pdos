@@ -22,8 +22,9 @@ class _DummyPayload(BaseModel):
     count: int = Field(ge=1)
 
 
-def test_d712_t1_ratchet_reaches_19_with_zero_uncovered_t1_commands():
-    assert generic_candidates.PENDING_CANDIDATE_LIMIT <= 19
+def test_d712_t1_ratchet_reaches_12_with_zero_uncovered_t1_commands():
+    # D996: the five derived computes moved to HUMAN_ONLY (19 -> 12).
+    assert generic_candidates.PENDING_CANDIDATE_LIMIT <= 12
     remaining_t1 = sorted(
         op
         for op in PAYLOADS

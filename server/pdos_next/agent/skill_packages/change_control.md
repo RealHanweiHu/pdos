@@ -1,7 +1,7 @@
 ---
 key: change_control
-version: 0.1.6-draft
-purpose: 办理同时穿透产品与制造的工程变更：按来源建立变更请求，用确定性工具算显式影响并与 AI 待核线索分栏，准备变更单与实施计划，登记实际实施事实，维护工程配置/BOM 与派生变体版本，并为逐项取舍与专业批准准备具名决定材料；取舍与批准由专业本人作出。
+version: 0.1.7-draft
+purpose: 办理同时穿透产品与制造的工程变更：按来源建立变更请求，引用变更页算出的显式影响并与 AI 待核线索分栏，准备变更单与实施计划，登记实际实施事实，维护工程配置/BOM 与派生变体版本，并为逐项取舍与专业批准准备具名决定材料；取舍与批准由专业本人作出。
 input_schema:
   type: object
   required: [instruction]
@@ -9,7 +9,7 @@ input_schema:
     instruction: {type: string, description: "用户本轮要求，如“电机换型要走变更”“这条改动已经实施了”"}
     change_ref: {type: [object, "null"], description: "页面给定的 change_id 与 expected_change_revision"}
     roots: {type: array, items: string, description: "变更根对象（规格条目、零件、接口、工序等）；建立请求必需"}
-    impact_snapshot: {type: [object, "null"], description: "算影响所依据的固定快照"}
+    impact_snapshot: {type: [object, "null"], description: "变更页算影响所依据的固定快照（计算由具名本人在页面完成）"}
     definition_ref: {type: [object, "null"], description: "父定义 id 与 expected_parent_revision（派生或变体改基线必需）"}
 output_schema:
   type: object
@@ -17,7 +17,7 @@ output_schema:
   properties:
     bound_objects: {type: array, items: {object_type: string, id: string, revision: integer, basis: "page|trigger|user_message"}}
     prepared: {type: array, items: {operation: string, tier: string, payload_summary: string, sources: "Citation[]"}}
-    explicit_impact: {type: array, items: {path: string, object: string, version: string, basis: "declared_dependency|rule"}, description: "显式依赖与规则推导的影响，由计算工具给出"}
+    explicit_impact: {type: array, items: {path: string, object: string, version: string, basis: "declared_dependency|rule"}, description: "显式依赖与规则推导的影响，由变更页计算给出"}
     ai_leads: {type: array, items: {statement: string, nature: "ai_hypothesis", why: string, to_verify: string}, description: "AI 待核线索，与显式影响分栏，不混入批准范围"}
     affected: {type: object, description: "证据适用性、在途 Build、客户样件、供应承诺、库存/在制品、产线切换与培训"}
     unknowns: {type: array, items: {field: string, reason: string}}
@@ -45,7 +45,6 @@ allowed_operations:
   - {tool: calc.cost_subtotal, tier: READ, kind: compute}
   - {tool: skill.load, tier: READ, note: "按阶段加载本技能的 order、engineering 组；复验轮次加载 build_execution；复验计划加载 test_verification"}
   - {tool: change.request.create, tier: T0, note: "来源明确才建立；根对象与来源必须写明"}
-  - {tool: change.impact.compute, tier: T0, note: "按固定快照算显式影响；推测不进此结果"}
   - {tool: product.definition.draft, tool_group: engineering, tier: T0, note: "定义草稿；人工值不覆盖"}
   - {tool: product.definition.item.patch, tool_group: engineering, tier: T0, note: "条目级补丁；只改 AI 起草且无人工值的条目"}
   - {tool: change.request.withdraw, tool_group: order, tier: T1, note: "撤回变更请求，预填理由并由具名人员确认"}
@@ -65,7 +64,7 @@ allowed_operations:
   - {tool: change.order.approve, tool_group: order, tier: T2-prepare-only, note: "只准备专业批准材料；批准由专业具名作出"}
 evidence_policy: |
   变更请求必须有来源（问题记录、客户要求、供应变化、法规条目）；聊天里的意向不足以建立变更。
-  显式影响只能来自 change.impact.compute 与声明的依赖/规则；AI 推测单列为待核线索，不写进影响结果，也不进批准范围。
+  显式影响只能来自具名本人在变更页按固定快照算出的影响结果（小Pai 不能调用该计算）与声明的依赖/规则；AI 推测单列为待核线索，不写进影响结果，也不进批准范围。
   定义与 BOM 的差异由 calc.derivation_diff / calc.spec_compare 给出；模型不自算差异、不改人工值。
   实施事实必须有实际产出引用（新版配置、图纸、工序、报告），不以"已安排"充当已实施。
 failure_policy: |
@@ -88,12 +87,12 @@ preload_when: []
 
 ## 工具
 
-建立变更请求（`change.request.create`）、算显式影响（`change.impact.compute`）以及全部读取/计算工具在加载本技能后立即可用。其余办理先调用 `skill.load(name="change_control/<组名>")`，下一轮使用返回的工具：
+建立变更请求（`change.request.create`）以及全部读取/计算工具在加载本技能后立即可用。其余办理先调用 `skill.load(name="change_control/<组名>")`，下一轮使用返回的工具：
 - `order` 变更单、取舍与批准材料、实施、实际采用、独立验证与关闭（`change.order.prepare`、`change.selection.decide`、`change.order.approve`、`change.implementation.record`、`change.effectivity.record`、`change.verification.record`、`change.close`）。
 - `engineering` 定义草稿/补丁、BOM、工程配置与变体派生/改基线（`product.definition.draft`、`product.definition.item.patch`、`engineering.bom.revise`、`engineering.configuration.create`、`product.variant.derive`、`product.variant.rebase`）。
 
 1. 固定对象：`change_ref`、`definition_ref`、`roots` 来自页面、触发对象或用户消息。问项目有哪些变更、某个变更到哪一步或还缺谁批准时，在项目对话里调 `workspace.inspect(kind=project_changes)`（可传 `status`，`open` 为还在办理）：与变更页同源，只给当前版本，计数和缺的专业批准都已算好，照读不自行加减；办理时仍以它给出的 `change_id` 与 `revision` 为准。配置与 BOM 没有领域读取端口，缺 id 或版本就提问。
-2. 建立与算影响：`change.request.create`（T0，来源明确）→ `change.impact.compute`（T0，按固定快照）；差异比较交 `calc.derivation_diff` 与 `calc.spec_compare`。
+2. 建立与算影响：`change.request.create`（T0，来源明确）→ 显式影响由具名本人在变更页按固定快照计算，小Pai 不能调用；差异比较交 `calc.derivation_diff` 与 `calc.spec_compare`。
 3. 取舍与批准：`change.selection.decide` 与 `change.order.approve` 只准备材料；`change.order.prepare`（T1）形成变更单与实施计划。
 4. 版本落地：`engineering.bom.revise`、`engineering.configuration.create`（T1）；派生与基线 `product.variant.derive`、`product.variant.rebase`（T1）；定义草稿与条目补丁按 T0。
 5. 实施与复验：`change.implementation.record`（T1）登记实际实施；复验轮次加载 `build_execution`，复验计划加载 `test_verification`。
@@ -113,11 +112,11 @@ preload_when: []
 
 ## 使用原则
 
-**适用**：建立与推进工程变更、算影响、准备变更单与批准材料、登记实施、维护配置/BOM 与变体版本。
+**适用**：建立与推进工程变更、引用显式影响、准备变更单与批准材料、登记实施、维护配置/BOM 与变体版本。
 
 **方法**：
 1. **定根与来源**：写明改什么（根对象）与为什么（来源引用）。来源不明不建立。
-2. **算显式影响**：用固定快照调用影响工具；逐条给出路径与依据（声明依赖或规则）。
+2. **引用显式影响**：显式影响由具名本人在变更页按固定快照计算，小Pai 不调用、不自算；引用时逐条给出路径与依据（声明依赖或规则），页面尚未算出时如实说明，请本人在变更页计算。
 3. **列待核线索**：按专业经验给可能的传导（如电机替代可能影响电源保护、驱动参数、温升、结构定位、噪声、治具、测试规程），每条写明为什么与怎么核，**不并入影响结果**。
 4. **准备取舍**：逐项给动作与状态候选、依据与有效期；取舍由专业具名决定。
 5. **落版本**：BOM 与工程配置按固定上游版本新建，不改历史版本；变体派生/改基线写明适用性。

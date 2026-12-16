@@ -1,0 +1,222 @@
+{
+  "generated_at": "2026-12-16T03:41:50.486983+00:00",
+  "model": "MiniMax-M3",
+  "active_prompt": "2.1.3-letters-draft",
+  "total": 2,
+  "passed": 2,
+  "failed": [],
+  "total_tokens": 257072,
+  "scenarios": [
+    {
+      "id": "BIZ-08",
+      "area": "项目执行盘点与新任务候选确认落库 (projects + work_management)",
+      "model": "MiniMax-M3",
+      "passed": true,
+      "failures": [],
+      "workflow_status": "partial",
+      "seconds": 79.17,
+      "clarifications": [],
+      "confirmation": {
+        "confirmed": true,
+        "receipt_id": "825fbc1c-d9b6-44f5-8c1e-679a0cdb445d",
+        "subject_id": "b5a23630-cc14-4bb3-b71f-4a20d0495ab7"
+      },
+      "run_decisions": null,
+      "followup_turns": [],
+      "run_id": "2e0f0c1c-e252-4f0c-948f-1e23e044f051",
+      "state": "partial",
+      "error_code": null,
+      "used_tokens": 148494,
+      "held_tokens": 0,
+      "cost_micro_usd": 26701,
+      "answer": "已读取本项目 3 项在办任务、1 项外部等待（等客户认证资料审核）与 3 条供方承诺检查，并读取绑定的《EVT 治具与气密评审会议纪要》(EVT-MIN-02) 原件；已按纪要原件创建“气密治具气路复查”任务候选，待你确认后分派。纪要未写明执行人与截止日期。\n\n（系统说明：随附的表格没有通过结构核对，已去掉；这段文字未经系统核对。）",
+      "unfinished": [
+        "等待你确认候选任务，并指定执行人与是否设置截止日期",
+        "企业资料的引用或覆盖尚未完整核对。"
+      ],
+      "assistant_sources": 5,
+      "context_proposals": null,
+      "loaded_skills": [
+        {
+          "key": "work_management",
+          "version": "0.1.22-draft"
+        }
+      ],
+      "tools": [
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "assistant.extract",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "assistant.passage.read",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.search",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        }
+      ],
+      "refused": [],
+      "tool_failures": [],
+      "tool_attempts": 6,
+      "candidates": [
+        {
+          "type": "domain_candidate",
+          "kind": "project_task_create",
+          "operation": "work.task.create",
+          "event_id": "3627faa2-3052-571d-9cf8-552ca28b0466"
+        }
+      ],
+      "t0_receipts": [],
+      "dingtalk_withheld_reason": "dependency_unverified",
+      "dingtalk_citations": 0,
+      "main_turns": 6
+    },
+    {
+      "id": "BIZ-09",
+      "area": "项目周报候选生成与“要我决定”联动 (work.status_update.create)",
+      "model": "MiniMax-M3",
+      "passed": true,
+      "failures": [],
+      "workflow_status": "completed",
+      "seconds": 162.52,
+      "clarifications": [],
+      "confirmation": {
+        "confirmed": true,
+        "receipt_id": "dd0df3cc-f907-4c1d-90a4-31c919fdc3b5",
+        "subject_id": "ba588484-cf7d-480a-9c53-c49be75b0d34"
+      },
+      "run_decisions": [
+        "work.status_update.create"
+      ],
+      "followup_turns": [],
+      "run_id": "15175133-4664-4510-a7fa-31209b678808",
+      "state": "completed",
+      "error_code": null,
+      "used_tokens": 108578,
+      "held_tokens": 0,
+      "cost_micro_usd": 27330,
+      "answer": "已读取任务、外部等待、供方承诺与 11 月 26 日晨会原件，并生成了周报候选（待你确认后才会发布）。以下为候选正文：\n\n**本周项目周报候选｜合成充气泵 EVT 项目**\n进展口径：2026-11-26 晨会纪要 + 当前任务/外部等待/供方承诺记录（读取于 12 月 16 日）。\n\n**整体进展**\n1. 结构件出图并行推进：包装结构图由周工进行中；手柄卡扣出图由周工已接受、尚未开始；底座图纸修改按 11 月 26 日 10:00 晨会已开工，但任务记录仍显示待开始；气密治具气路复查已新建，尚未分派执行人。\n2. 供方侧：外壳料供应商确认交期调整到 12 月 2 日 09:00，交货数量仍为 500 套；电池盖 500 套承诺日 11 月 24 日已过，尚无到货进展记录；泵头 200 套承诺日 2027 年 3 月 5 日，未到期。\n3. 外部等待：“等客户认证资料审核”仍为阻塞中的未闭环事项，未记录有效送达与对方回复。\n4. 项目计划尚未建立、任务未关联计划、阶段未采纳，因此本周无可给出的预测交付日期。\n\n**当前待关注**\n1. 底座图纸修改：请确认晨会记录（11 月 26 日 10:00 开工）后，由本人把任务状态更新为进行中。\n2. 外壳料 500 套：确认 12 月 2 日 09:00 新交期后的实际到货，并更新承诺记录。\n3. 电池盖 500 套：已过 11 月 24 日承诺日，需追问最新交期与到货进展。\n4. 气密治具气路复查：指定执行人后启动。\n5. 等客户认证资料审核：推进客户审核并补记送达与回复事实，关闭后再解除阻塞。\n6. 手柄卡扣出图：如需本周交付，请指定截止日期。\n\n两点需你留意：本次绑定的晨会原件日期为 11 月 26 日，本周暂无更新的晨会原件；底座图纸修改的开工记录与任务状态存在差异，状态更新需由你本人办理。确认后我再发布。",
+      "unfinished": [],
+      "assistant_sources": 3,
+      "context_proposals": null,
+      "loaded_skills": [
+        {
+          "key": "work_management",
+          "version": "0.1.22-draft"
+        }
+      ],
+      "tools": [
+        {
+          "tool": "workspace.inspect",
+          "state": "failed",
+          "error_code": "VALIDATION_FAILED"
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "failed",
+          "error_code": "VALIDATION_FAILED"
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "assistant.extract",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "assistant.passage.read",
+          "state": "completed",
+          "error_code": null
+        }
+      ],
+      "refused": [
+        {
+          "tool": "workspace.inspect",
+          "state": "failed",
+          "error_code": "VALIDATION_FAILED",
+          "detail": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "failed",
+          "error_code": "VALIDATION_FAILED",
+          "detail": null
+        }
+      ],
+      "tool_failures": [
+        {
+          "code": "VALIDATION_FAILED",
+          "tool": "workspace.inspect",
+          "fields": [
+            "state:literal_error"
+          ],
+          "origin": "arguments",
+          "target": "work.task.read",
+          "call_id": "chatcmpl-tool-94511f7cb68b246e",
+          "next_step": "fix_arguments"
+        },
+        {
+          "code": "VALIDATION_FAILED",
+          "tool": "workspace.inspect",
+          "fields": [
+            "state:literal_error"
+          ],
+          "origin": "arguments",
+          "target": "work.external_wait.read",
+          "call_id": "chatcmpl-tool-9a0bd6a339d0d08a",
+          "next_step": "fix_arguments"
+        }
+      ],
+      "tool_attempts": 8,
+      "candidates": [
+        {
+          "type": "domain_candidate",
+          "kind": "status_update",
+          "operation": "work.status_update.create",
+          "event_id": "5ced8fe9-380f-5863-b028-9863dcaf54de"
+        }
+      ],
+      "t0_receipts": [],
+      "dingtalk_withheld_reason": "dependency_unverified",
+      "dingtalk_citations": 0,
+      "main_turns": 4
+    }
+  ]
+}

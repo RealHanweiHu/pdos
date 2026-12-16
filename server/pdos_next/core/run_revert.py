@@ -46,6 +46,18 @@ DIRECT_OPERATIONS = frozenset(
 # and the four view filters stay for tombstones already written on local previews.
 UNIVERSAL_REVERT_OPERATIONS: frozenset[str] = frozenset()
 
+# P282 (D982): a public web snapshot is an immutable public reference (P120; even the named
+# ``evidence.source.withdraw`` does not cover it). Whole-run undo keeps it, shows it in the
+# preview and lists it in the receipt's ``kept_public_snapshots`` (checked by
+# ``m3_evidence_run_revert_atom``, ``s0_1029``), and reverts everything the run derived. A run
+# whose only results are kept snapshots has nothing to undo and is refused.
+KEPT_ON_REVERT = {"research.snapshot.register": "public_web_snapshot"}
+# Neutral tense: the same words stand in the preview and in the receipt.
+KEPT_SNAPSHOT_REASON = (
+    "公开网页快照是不可变的公开引用，整次撤回不删除，"
+    "只撤回本次运行产生的可撤回草稿。"
+)
+
 
 def reverted_receipt_ids(s, tenant_id, *, operations=None):
     """Original receipt IDs retracted by ``ai.run.revert`` (P271)."""
@@ -88,6 +100,39 @@ class RevertPlan:
     supply_commitment_plan: object | None = None
     field_feedback_plan: object | None = None
     release_package_plan: object | None = None
+    kept_snapshots: tuple = ()
+
+
+def _kept_snapshot(s, ctx, run, receipt):
+    from pdos_next.core.agent_records import PublicWebSnapshot
+
+    row = s.get(PublicWebSnapshot, receipt.subject_id)
+    if (
+        receipt.subject_type != KEPT_ON_REVERT[receipt.operation]
+        or receipt.subject_revision != 1
+        or row is None
+        or row.tenant_id != ctx.tenant_id
+        or row.category_id != ctx.category_id
+        or row.receipt_id != receipt.id
+        or row.registered_by_run_id != run.id
+        or row.owner_id != run.requester_id
+    ):
+        raise DomainError("UNDO_BLOCKED_BY_DEPENDENCY", "公开网页快照的登记与本次运行不一致。")
+    return {
+        "receipt_id": str(receipt.id),
+        "snapshot_id": str(row.id),
+        "reason_code": "immutable_public_snapshot",
+        "reason": KEPT_SNAPSHOT_REASON,
+    }
+
+
+def only_kept(kept, receipts):
+    """A run whose every result is a kept snapshot has nothing to undo (P282)."""
+    return bool(kept) and len(kept) == len(receipts)
+
+
+def kept_public_snapshots(plan):
+    return list(plan.kept_snapshots)
 
 
 @command_inputs_once
@@ -178,6 +223,7 @@ def prepared(s, ctx, command, scope, payload):
     )
     subjects = []
     universal_receipts = []
+    kept_snapshots = []
     own_receipt_ids = {r.id for r in receipts}
     # Lock the complete target set in a stable order before applying any effect.
     for receipt in sorted(receipts, key=lambda r: (r.subject_type, str(r.subject_id))):
@@ -190,6 +236,9 @@ def prepared(s, ctx, command, scope, payload):
             field_feedback_revert.OPERATION,
             release_revert.OPERATION,
         }:
+            continue
+        if receipt.operation in KEPT_ON_REVERT:
+            kept_snapshots.append(_kept_snapshot(s, ctx, run, receipt))
             continue
         if receipt.operation in UNIVERSAL_REVERT_OPERATIONS:
             if receipt.category_id != ctx.category_id or (
@@ -312,6 +361,12 @@ def prepared(s, ctx, command, scope, payload):
         subjects.append(subject)
     if item_plan:
         subjects.extend(item_plan.original_rows)
+    if only_kept(kept_snapshots, receipts):
+        raise DomainError(
+            "UNDO_BLOCKED_BY_DEPENDENCY",
+            "本次运行只登记了不可撤回的公开网页快照，没有可撤回的草稿结果。",
+        )
+    kept_snapshots.sort(key=lambda item: item["receipt_id"])
     import json
 
     from pdos_next.domain.categories.products.models import DefinitionSpecRow
@@ -379,6 +434,7 @@ def prepared(s, ctx, command, scope, payload):
         supply_commitment_plan=supply_commitment_plan,
         field_feedback_plan=field_feedback_plan,
         release_package_plan=release_package_plan,
+        kept_snapshots=tuple(kept_snapshots),
     )
 
 
@@ -406,10 +462,21 @@ def preview_view(s, ctx, command, scope, payload):
             for r in plan.receipts
         ],
         **({"npi": plan.npi_plan.body} if plan.npi_plan else {}),
+        **(
+            {"kept_public_snapshots": kept_public_snapshots(plan)}
+            if plan.kept_snapshots
+            else {}
+        ),
         "effect": (
             "逐项撤回符合条件的生成计划、任务与阶段设置，所列受保护结果及原始回执保留。"
             if plan.npi_plan
             else "撤回全部尚未被后续工作消费的草稿，原文、运行结果与历史回执保留。"
+            + (
+                f"本次登记的 {len(plan.kept_snapshots)} 份公开网页快照"
+                "是不可变的公开引用，保留不删除。"
+                if plan.kept_snapshots
+                else ""
+            )
         ),
     }
 
@@ -523,6 +590,11 @@ def apply(s, ctx, command, scope, payload):
                 **(
                     {"release_package_changes": release_package_changes}
                     if release_package_changes
+                    else {}
+                ),
+                **(
+                    {"kept_public_snapshots": kept_public_snapshots(plan)}
+                    if plan.kept_snapshots
                     else {}
                 ),
                 **(

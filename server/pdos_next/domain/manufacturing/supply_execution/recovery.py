@@ -114,7 +114,7 @@ def _line_options(line, commitments):
     ]
     own = [item for item in commitments.get(str(material), ()) if item.get("state") == "open"]
     options = []
-    recompute = "按新的供给快照重算齐套（supply.kit.compute），该行已确保缺口为 0"
+    recompute = "在供应页按新的供给快照重算齐套，该行已确保缺口为 0"
     def promised(value):
         return (str(value.get("body", {}).get("promised_at")), str(value.get("commitment_id")))
 
@@ -220,7 +220,7 @@ def _line_options(line, commitments):
                 verification=(
                     "按最晚可得日期起草计划修订（Build 计划开工或相关任务），"
                     "列出受影响的门禁与承诺",
-                    "负责人一次确认后重算准备度（build.readiness.compute）",
+                    "负责人一次确认后在 Build 页重算准备度",
                 ),
                 done_when=(
                     "计划已按新日期确认，"

@@ -144,7 +144,7 @@ function ScopedXiaopai({ api, productId, onComposeChange, initialRunId, category
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState<Pending | null>(null);
-  const [revert, setRevert] = useState<{ command: unknown; expires_at: string; review: { effect: string; receipts: { id: string; operation: string }[]; npi?: { tasks: unknown[]; stage_event_ids: string[]; withdraw_plan_id: string | null; retained: NonNullable<WithdrawalResult["retained_items"]> } } } | null>(null);
+  const [revert, setRevert] = useState<{ command: unknown; expires_at: string; review: { effect: string; receipts: { id: string; operation: string }[]; kept_public_snapshots?: WithdrawalResult["kept_public_snapshots"]; npi?: { tasks: unknown[]; stage_event_ids: string[]; withdraw_plan_id: string | null; retained: NonNullable<WithdrawalResult["retained_items"]> } } } | null>(null);
   const generation = useRef(0);
   const mounted = useRef(true);
   const writeLock = useRef(false);
@@ -493,7 +493,7 @@ function ScopedXiaopai({ api, productId, onComposeChange, initialRunId, category
       {run.result?.result && Object.keys(run.result.result).length > 0 && <details><summary className="cursor-pointer">查看实际结果与记录</summary><pre className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap break-words text-sm">{JSON.stringify(run.result.result, null, 2)}</pre></details>}
       {!run.reverted && <details><summary className="cursor-pointer text-sm">按运行撤回生成结果</summary><p className="subtle my-3">先核对全部结果及后续引用，再一次确认撤回。</p><Button variant="outline" disabled={busy || !!pending} onClick={() => void read(async () => {
         setRevert(await api("v1/commands/preview", { command_id: crypto.randomUUID(), idempotency_key: crypto.randomUUID(), operation: "ai.run.revert", product_id: run.product_id, expected_revision: run.cancel_epoch + 1, source_read_set: [], payload: { run_id: run.run_id } }));
-      })}>预览本次撤回</Button>{revert && <div className="mt-4 space-y-3"><p>{revert.review.effect}</p><p className="subtle">本次包含 {revert.review.receipts.length} 条结果记录。</p>{revert.review.npi && <><p>拟取消 {revert.review.npi.tasks.length} 个任务，撤回 {revert.review.npi.stage_event_ids.length} 项阶段设置{revert.review.npi.withdraw_plan_id ? "和当前生成计划" : ""}。</p><RunWithdrawalResult preview value={{ npi_changes: [], retained_items: revert.review.npi.retained }} /></>}<Button disabled={busy || !!pending || !proofClockCurrent("T1", revert.expires_at)} onClick={() => void send({ path: "v1/commands", body: revert.command })}>确认本次撤回</Button></div>}</details>}
+      })}>预览本次撤回</Button>{revert && <div className="mt-4 space-y-3"><p>{revert.review.effect}</p><p className="subtle">本次包含 {revert.review.receipts.length} 条结果记录。</p>{revert.review.npi && <><p>拟取消 {revert.review.npi.tasks.length} 个任务，撤回 {revert.review.npi.stage_event_ids.length} 项阶段设置{revert.review.npi.withdraw_plan_id ? "和当前生成计划" : ""}。</p><RunWithdrawalResult preview value={{ npi_changes: [], retained_items: revert.review.npi.retained }} /></>}{!revert.review.npi && <RunWithdrawalResult preview value={{ kept_public_snapshots: revert.review.kept_public_snapshots }} />}<Button disabled={busy || !!pending || !proofClockCurrent("T1", revert.expires_at)} onClick={() => void send({ path: "v1/commands", body: revert.command })}>确认本次撤回</Button></div>}</details>}
       </div></PaiRunRecord>
       </PaiMessage>
     </div>}

@@ -22,6 +22,21 @@ from pdos_next.errors import DomainError
 from .snapshot_read_ledger import SnapshotPage, _registration, page_result
 
 
+def servable_snapshots(scope, url):
+    """Category snapshots of ``url`` that ``research.read`` may serve again.
+
+    Only what ``load`` accepts: a private snapshot kept by a whole-run undo (P282) or an
+    unusable one must neither shadow the category's copy nor block a fresh read.
+    """
+    return select(PublicWebSnapshot).where(
+        PublicWebSnapshot.tenant_id == scope.tenant_id,
+        PublicWebSnapshot.category_id == scope.category_id,
+        or_(PublicWebSnapshot.url == url, PublicWebSnapshot.final_url == url),
+        PublicWebSnapshot.visibility == "category",
+        PublicWebSnapshot.status.in_(("ok", "partial")),
+    )
+
+
 class RegisteredSnapshotReads:
     def __init__(self, store):
         self.store = store
@@ -143,15 +158,7 @@ class RegisteredSnapshotReads:
                     observed = url in service._allowlists.get(key, set())
                 if not observed:
                     raise DomainError("FORBIDDEN_SCOPE", "网址须来自本轮搜索或用户消息。")
-                rows = list(
-                    session.scalars(
-                        select(PublicWebSnapshot).where(
-                            PublicWebSnapshot.tenant_id == scope.tenant_id,
-                            PublicWebSnapshot.category_id == scope.category_id,
-                            or_(PublicWebSnapshot.url == url, PublicWebSnapshot.final_url == url),
-                        )
-                    )
-                )
+                rows = list(session.scalars(servable_snapshots(scope, url)))
                 if not rows:
                     return None
                 if len(rows) != 1:

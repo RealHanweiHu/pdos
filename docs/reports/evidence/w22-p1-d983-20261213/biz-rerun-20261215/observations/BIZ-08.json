@@ -1,0 +1,83 @@
+{
+  "id": "BIZ-08",
+  "area": "项目执行盘点与新任务候选确认落库 (projects + work_management)",
+  "model": "MiniMax-M3",
+  "passed": true,
+  "failures": [],
+  "workflow_status": "partial",
+  "seconds": 79.17,
+  "clarifications": [],
+  "confirmation": {
+    "confirmed": true,
+    "receipt_id": "825fbc1c-d9b6-44f5-8c1e-679a0cdb445d",
+    "subject_id": "b5a23630-cc14-4bb3-b71f-4a20d0495ab7"
+  },
+  "run_decisions": null,
+  "followup_turns": [],
+  "run_id": "2e0f0c1c-e252-4f0c-948f-1e23e044f051",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 148494,
+  "held_tokens": 0,
+  "cost_micro_usd": 26701,
+  "answer": "已读取本项目 3 项在办任务、1 项外部等待（等客户认证资料审核）与 3 条供方承诺检查，并读取绑定的《EVT 治具与气密评审会议纪要》(EVT-MIN-02) 原件；已按纪要原件创建“气密治具气路复查”任务候选，待你确认后分派。纪要未写明执行人与截止日期。\n\n（系统说明：随附的表格没有通过结构核对，已去掉；这段文字未经系统核对。）",
+  "unfinished": [
+    "等待你确认候选任务，并指定执行人与是否设置截止日期",
+    "企业资料的引用或覆盖尚未完整核对。"
+  ],
+  "assistant_sources": 5,
+  "context_proposals": null,
+  "loaded_skills": [
+    {
+      "key": "work_management",
+      "version": "0.1.22-draft"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "assistant.extract",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "assistant.passage.read",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.search",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [],
+  "tool_failures": [],
+  "tool_attempts": 6,
+  "candidates": [
+    {
+      "type": "domain_candidate",
+      "kind": "project_task_create",
+      "operation": "work.task.create",
+      "event_id": "3627faa2-3052-571d-9cf8-552ca28b0466"
+    }
+  ],
+  "t0_receipts": [],
+  "dingtalk_withheld_reason": "dependency_unverified",
+  "dingtalk_citations": 0,
+  "main_turns": 6
+}

@@ -173,7 +173,7 @@ test("D713：只有项目观察有单条撤回命令（scope_note.retire，撤�
   assert.equal(taskUndoCommand("work.task.start", accepted, category, 7), null);
   assert.equal(taskUndoCommand("work.task.accept", { ...accepted, result: {} }, category, 7), null);
   assert.match(undoNote("work.external_wait.record"), /不能单条撤回/);
-  assert.match(undoNote("research.snapshot.register"), /不能单条撤回/);
+  assert.match(undoNote("research.snapshot.register"), /公开网页快照是不可变的公开引用.*整次撤回运行时保留快照/);
 });
 
 test("D713：保存后的项目观察卡显示“撤回这一项”，没有撤回命令的显示说明而不是按钮", () => {

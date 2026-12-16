@@ -81,23 +81,15 @@ TEAM_REVERSIBLE_T0_OPERATIONS = frozenset(
     {"work.task.create", "work.task.assign", "work.task.revise"}
 )
 
-# P270: deterministic derived calculations are recomputable snapshots, not side-effecting drafts
-# that require whole-run rollback.
-DERIVED_COMPUTE_OPERATIONS = frozenset(
-    {
-        "build.readiness.compute",
-        "change.impact.compute",
-        "cost.estimate.compute",
-        "supply.kit.compute",
-        "test.result.compute",
-    }
-)
-
-
 # operation -> rule(session, scope, *, lock) -> bool (P165 + P241; P276/D935 pruned
 # human-only phantom exemptions that cannot execute inside an agent run; D982 also pruned
 # ``knowledge.candidate.create``: no enabled skill discloses it, and P160 makes the owner
-# submit the system's prefill themself).
+# submit the system's prefill themself). D996 pruned the five deterministic computations
+# (``build.readiness.compute``, ``change.impact.compute``, ``cost.estimate.compute``,
+# ``supply.kit.compute``, ``test.result.compute``): every one refuses any agent run in its
+# domain (``supply_execution._human`` for four, ``builds.service.validate`` for readiness),
+# supply and cost also refuse the reads of their fixed inputs, and result and impact
+# computations reassess the computing person's professional authority.
 RULES = {
     "proposal.item.patch": _own_draft_proposal,
     "product.definition.item.patch": _product_bound,
@@ -111,11 +103,6 @@ RULES = {
     "supply.commitment.record": _product_bound,
     "field.feedback.create": _category_bound,
     "release.package.assemble": _product_bound,
-    "build.readiness.compute": _product_bound,
-    "change.impact.compute": _product_bound,
-    "cost.estimate.compute": _product_bound,
-    "supply.kit.compute": _product_bound,
-    "test.result.compute": _product_bound,
 }
 
 
