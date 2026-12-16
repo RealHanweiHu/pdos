@@ -2,13 +2,10 @@
 
 # ruff: noqa: F811
 from concurrent.futures import ThreadPoolExecutor
-from copy import deepcopy
 from datetime import timedelta
-from types import SimpleNamespace
 from uuid import UUID, uuid4
 
 import pytest
-from projects.test_project_first_plan import cmd, post
 from sqlalchemy import func, select, text, update
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
@@ -23,7 +20,6 @@ from builds.test_builds import (  # noqa: F401
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Artifact, Audit, Grant, Outbox, Receipt, RequestKey, now
 from pdos_next.core.service import Context
-from pdos_next.domain.builds.models import BuildReadiness
 from pdos_next.domain.builds.operational_facts.models import (
     BuildOperationalCurrent,
     BuildOperationalFact,
@@ -32,7 +28,10 @@ from pdos_next.domain.builds.operational_facts.models import (
     ResourceOccupancy,
 )
 from pdos_next.domain.builds.operational_facts.schemas import FactInput
-from pdos_next.domain.builds.operational_facts.service import disable_issuer, load_bundle, reserve
+from pdos_next.domain.builds.operational_facts.service import disable_issuer
+from pdos_next.domain.builds.operational_facts.service import (
+    load_ledger_bundle as load_bundle,  # P279 / D974: the ledger stays for history
+)
 from pdos_next.errors import DomainError
 
 from .fixtures import (  # noqa: F401
@@ -332,109 +331,6 @@ def test_terminal_outbox_failure_rolls_back_facts_assets_pointer_and_requestkey(
     with pytest.raises(RuntimeError, match="outer UOW"):
         imported(work)
     assert {model: count(work, model) for model in models} == before
-
-
-def test_reserve_cannot_commit_without_exact_same_uow_buildstart_owner(operational_work):
-    work = operational_work
-    imported(work)
-    selected = bundle(work)
-    with pytest.raises(DBAPIError, match="foreign key"):
-        with tenant_session(
-            work.setup.engine,
-            work.setup.tenant,
-            actor_id=work.setup.human,
-            category_id=work.setup.category,
-        ) as s:
-            result = reserve(
-                s,
-                work.setup.ctx,
-                work.setup.product,
-                UUID(work.build_id),
-                work.scope,
-                owner_execution_id=uuid4(),
-                intent_digest="a" * 64,
-                expected_facts_revision=selected.facts_revision,
-                at=now(),
-            )
-            assert len(result.material_holds) == len(result.resource_reservations) == 1
-    assert count(work, MaterialHold) == count(work, ResourceOccupancy) == 0
-    assert bundle(work).facts_revision == selected.facts_revision
-
-
-def test_other_private_build_is_fully_counted_but_hidden_from_public_computation(operational_work):
-    work = operational_work
-    imported(work)
-    created, _ = accepted(
-        work.setup,
-        build_command(
-            work.setup, work.config, name="Synthetic distinct private shared-resource Build"
-        ),
-    )
-    assert created["subject_id"] != work.build_id
-    calculated = post(
-        work.setup,
-        cmd(
-            work.setup,
-            "build.readiness.compute",
-            {
-                "build_id": created["subject_id"],
-                "expected_build_revision": 1,
-            },
-            work.config["source"],
-        ),
-    )
-    assert calculated.status_code == 200, calculated.text
-    with tenant_session(
-        work.setup.engine,
-        work.setup.tenant,
-        actor_id=work.setup.human,
-        category_id=work.setup.category,
-    ) as s:
-        readiness = s.get(BuildReadiness, UUID(calculated.json()["subject_id"]))
-        second_config = {
-            **work.config,
-            "build_id": created["subject_id"],
-            "result": deepcopy(readiness.result),
-        }
-    second = SimpleNamespace(
-        **{**vars(work), "config": second_config, "build_id": second_config["build_id"]}
-    )
-    second.payload = fact_payload(second)
-    imported(second)
-    selected = bundle(work)
-    owner = uuid4()
-    # These are real staged PG rows; deliberate outer rollback avoids inventing
-    # a committed BuildStart merely to test the accounting/read boundary.
-    with pytest.raises(RuntimeError, match="privacy check rollback"):
-        with tenant_session(
-            work.setup.engine,
-            work.setup.tenant,
-            actor_id=work.setup.human,
-            category_id=work.setup.category,
-        ) as s:
-            reserve(
-                s,
-                work.setup.ctx,
-                work.setup.product,
-                UUID(work.build_id),
-                work.scope,
-                owner_execution_id=owner,
-                intent_digest="b" * 64,
-                expected_facts_revision=selected.facts_revision,
-                at=now(),
-            )
-            public = load_bundle(
-                s, work.setup.ctx, work.setup.product, UUID(second.build_id), second.scope, now()
-            )
-            assert public.state == "BLOCKED"
-            held = public.coverage.input_snapshot.reservations
-            assert len(held) == 1 and held[0].quantity == 22
-            assert held[0].build_id == "other-builds" and held[0].bom_item_id is None
-            serialized = str(public.model_dump(mode="json"))
-            assert work.build_id not in serialized and str(owner) not in serialized
-            assert "occupancies" not in public.resources.model_dump(mode="json")
-            raise RuntimeError("Synthetic privacy check rollback")
-    assert count(work, MaterialHold) == count(work, ResourceOccupancy) == 0
 
 
 def test_exact_source_quote_and_final_tables_have_rls_agent_zero_and_immutable_facts(

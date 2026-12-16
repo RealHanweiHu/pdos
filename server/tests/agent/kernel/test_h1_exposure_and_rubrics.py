@@ -56,9 +56,11 @@ def test_d780_human_only_stays_in_domain_catalog_and_out_of_agent_space():
         # D996: computed by the named person on the page.
         "build.readiness.compute", "change.impact.compute", "cost.estimate.compute",
         "supply.kit.compute", "test.result.compute",
+        # D974: the owner confirms kit by name on the start page.
+        "build.kit.confirm",
     } <= HUMAN_ONLY
     assert "work.stage.condition.resolve" in HUMAN_ONLY
-    assert len(HUMAN_ONLY) == 52
+    assert len(HUMAN_ONLY) == 53
 
     main_disclosable = {item["name"] for item in registry.definitions("main")}
     all_catalog = {spec.name for spec in registry.specs(include_human_only=True)}

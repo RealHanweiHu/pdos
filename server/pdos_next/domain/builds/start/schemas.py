@@ -131,7 +131,16 @@ class BuildStartPayload(FrozenDTO):
     # P272: optional artifact event reference; when supplied, exact 5-key JSON line validation runs.
     event_source: DefinitionReference | None = None
     reason: Text
+    # P279 / D974: optionally pin the kit confirmation seen in the preview (both or neither).
+    kit_confirmation_id: UUID | None = None
+    expected_kit_confirmation_revision: Revision | None = None
     confirmation_token: str | None = Field(default=None, min_length=20, max_length=128)
+
+    @model_validator(mode="after")
+    def kit_pair(self):
+        if (self.kit_confirmation_id is None) != (self.expected_kit_confirmation_revision is None):
+            raise ValueError("齐套确认与其版本须同时给出或同时留空")
+        return self
 
     @field_validator("occurred_at")
     @classmethod

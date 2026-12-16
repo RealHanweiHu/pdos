@@ -399,6 +399,10 @@ def create_new_build(work, engineering, manufacturing, *, cleanup, execution_win
         },
         "Synthetic separate Build actual start",
     )
+    # P279 / D974: the owner confirms kit by name before the start.
+    from builds.kit_support import ensure_kit
+
+    ensure_kit(work.setup, continuation.build_id)
     value = cmd(
         work.setup,
         "build.start",

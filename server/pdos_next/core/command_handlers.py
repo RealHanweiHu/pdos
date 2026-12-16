@@ -204,6 +204,7 @@ T1_OPERATIONS = frozenset(
         "build.create",
         "build.end",
         "build.deviation.accept",
+        "build.kit.confirm",
         "test.run.void",
         "build.configuration.actual.record",
         "build.output.record",
@@ -630,6 +631,10 @@ def handler(operation):
         from pdos_next.domain.builds import lifecycle
 
         return lifecycle
+    if operation == "build.kit.confirm":
+        from pdos_next.domain.builds import kit
+
+        return kit
     if operation == "test.run.void":
         from pdos_next.domain.verification.launch import void
 

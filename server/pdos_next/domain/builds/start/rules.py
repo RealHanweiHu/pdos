@@ -13,7 +13,8 @@ NON_WAIVABLE = (
     "named_professional_authority",
     "material_identity_and_quality_release",
     "resource_acceptance_calibration_and_qualification",
-    "complete_atomic_material_and_resource_reservation",
+    # P279 / D974: the pilot reserves no inventory; kit is the owner's named confirmation.
+    "named_kit_confirmation",
 )
 EXPLORATION_BOUNDARY = {
     "allowed": False,
@@ -241,7 +242,7 @@ def validate_start_time(scope, occurred_at, at, decisions):
     if not scope.window_start <= at < scope.window_end:
         raise DomainError(
             "CURRENT_EXECUTION_WINDOW_REQUIRED",
-            "当前开工与原子占用须在固定窗口内；已结束窗口的实绩请另行如实记录。",
+            "当前开工须在固定窗口内；已结束窗口的实绩请另行如实记录。",
             409,
         )
     if occurred_at > at:

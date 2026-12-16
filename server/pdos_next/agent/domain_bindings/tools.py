@@ -127,6 +127,7 @@ HUMAN_ONLY = frozenset(
         "professional.grant.record",
         "build.end",
         "build.deviation.accept",
+        "build.kit.confirm",
         "test.run.void",
         "professional.grant.revoke",
         "ai.automation.activate",

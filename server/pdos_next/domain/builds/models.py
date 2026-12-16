@@ -5,6 +5,7 @@ from uuid import UUID
 from sqlalchemy import (
     CheckConstraint,
     DateTime,
+    ForeignKey,
     ForeignKeyConstraint,
     Index,
     Integer,
@@ -65,6 +66,51 @@ class BuildLifecycleDecision(Row, Base):
         ),
         UniqueConstraint("actual_configuration_id"),
     )
+
+
+class BuildKitConfirmation(Row, Base):
+    """P279 / D974: the owner's named "kit is complete enough" confirmation, versioned per trial.
+
+    The current one is the highest revision; it carries the shortage list and the supplier
+    commitments it relies on. ``build.start`` binds it and reserves no inventory.
+    """
+
+    __tablename__ = "build_kit_confirmations"
+    product_id: Mapped[UUID]
+    project_id: Mapped[UUID]
+    build_id: Mapped[UUID]
+    build_revision: Mapped[int] = mapped_column(Integer)
+    revision: Mapped[int] = mapped_column(Integer)
+    previous_confirmation_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("build_kit_confirmations.id")
+    )
+    actor_id: Mapped[UUID]
+    visibility: Mapped[str] = mapped_column(String(16))
+    shortages: Mapped[list] = mapped_column(JSONB)
+    commitments: Mapped[list] = mapped_column(JSONB)
+    note: Mapped[str | None] = mapped_column(Text)
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "product_id", "project_id", "build_id"],
+            [f"builds.{key}" for key in ("tenant_id", "product_id", "project_id", "id")],
+        ),
+        ForeignKeyConstraint(["tenant_id", "actor_id"], ["principals.tenant_id", "principals.id"]),
+        UniqueConstraint("build_id", "revision"),
+        CheckConstraint(
+            "(revision=1 AND previous_confirmation_id IS NULL) OR "
+            "(revision>1 AND previous_confirmation_id IS NOT NULL)"
+        ),
+        CheckConstraint("jsonb_typeof(shortages)='array' AND jsonb_array_length(shortages)<=200"),
+        CheckConstraint(
+            "jsonb_typeof(commitments)='array' AND jsonb_array_length(commitments)<=100"
+        ),
+        CheckConstraint("note IS NULL OR length(note)<=2000"),
+    )
+
+    @property
+    def status(self):
+        # A confirmation is a named statement, never pending; the receipt states it.
+        return "confirmed"
 
 
 class Build(Row, Base):

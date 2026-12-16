@@ -745,6 +745,13 @@
       "auxiliary": true
     },
     {
+      "type": "build.kit_confirmed",
+      "operation": "build.kit.confirm",
+      "stage": "S2",
+      "schema_version": 1,
+      "auxiliary": true
+    },
+    {
       "type": "build.deviation_accepted",
       "operation": "build.deviation.accept",
       "stage": "S2",

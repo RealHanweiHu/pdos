@@ -60,7 +60,10 @@ EFFECTS = {
     ASSESS: "保存固定用途、数量、场地与窗口的执行准备度评估；不批准、不预约或开工。",
     "build.engineering.authorize": "具名工程批准或撤销固定执行范围；不替代制造批准或实际开工。",
     "build.manufacturing.authorize": "具名制造批准或撤销固定执行范围；不替代工程批准或实际开工。",
-    "build.start": "同一事务核对两项具名批准并占用完整物料与资源，记录有精确事件来源的实际开工。",
+    "build.start": (
+        "同一事务核对两项具名批准与负责人的齐套确认，记录实际开工；"
+        "试点不预占物料与设备资源（P279）。"
+    ),
 }
 
 
@@ -82,6 +85,11 @@ def semantic(payload):
     raw = payload.model_dump(mode="json")
     raw.pop("confirmation_token", None)
     raw.pop("approval_token", None)
+    # P279 / D974: an unpinned start keeps the exact intent it had before the optional
+    # kit pin existed, so starts saved earlier still replay.
+    if raw.get("kit_confirmation_id", "absent") is None:
+        raw.pop("kit_confirmation_id", None)
+        raw.pop("expected_kit_confirmation_revision", None)
     if "sources" in raw:
         raw["sources"].sort(key=lambda ref: json.dumps(ref, sort_keys=True))
     if "professional_assessments" in raw:
@@ -497,7 +505,7 @@ def _match_bundle(assessment, bundle, at):
     if _binding(bundle) != _binding(assessment.result):
         raise DomainError(
             "OPERATIONAL_FACTS_CHANGED",
-            "物料、资源、资格、占用或当前来源已变化，请重新评估与批准。",
+            "物料、资源、资格或当前来源已变化，请重新评估与批准。",
             409,
         )
 
@@ -576,6 +584,42 @@ def _decision_guard(s, ctx, product_id, row, assessment, role, scope, at, *, ret
     validate_professional_review(review_payload, role, scope, at)
 
 
+def _kit_shortages(bundle):
+    """What the refusal lists: the fixed demand lines, not yet checked by anyone."""
+    lines = ((bundle.get("binding") or {}).get("demand") or {}).get("lines") or []
+    return [
+        {
+            "material": line.get("material_id") or line.get("item_id"),
+            "quantity": line.get("required_quantity"),
+            "unit": line.get("unit"),
+            "status": "未核对",
+        }
+        for line in lines[:200]
+    ]
+
+
+def _kit(s, ctx, build, payload, bundle):
+    """P279 / D974: the current named kit confirmation of this trial revision."""
+    from pdos_next.domain.builds import kit as kits
+
+    row = kits.current(s, ctx, build.id, lock=True)
+    if not kits.is_current(s, build, row):
+        raise DomainError(
+            "KIT_CONFIRMATION_REQUIRED",
+            "开工前须由本轮负责人或项目负责人具名确认齐套；最近一次齐套计算见供应页。",
+            409,
+            detail={"shortages": _kit_shortages(bundle)},
+        )
+    if payload.kit_confirmation_id is not None and (
+        payload.kit_confirmation_id != row.id
+        or payload.expected_kit_confirmation_revision != row.revision
+    ):
+        raise DomainError(
+            "KIT_CONFIRMATION_VERSION_CONFLICT", "齐套确认已有新版本，请重新预览开工。", 409
+        )
+    return row
+
+
 @command_inputs_once
 def _start_inputs(s, ctx, command, product, payload, at):
     assessment, build, scope = _assessment(s, ctx, product.id, payload)
@@ -614,7 +658,7 @@ def _start_inputs(s, ctx, command, product, payload, at):
         saved = _row(s, ctx, product.id, BuildStart, saved.id)
         if saved.intent_digest != digest(semantic(payload)):
             raise DomainError(
-                "BUILD_ALREADY_STARTED", "本轮已有实际开工事实，不重复开工或占用。", 409
+                "BUILD_ALREADY_STARTED", "本轮已有实际开工事实，不重复开工。", 409
             )
         _recheck_authority(s, ctx, product.id, build.project_id, saved.authority_snapshot, at)
     bundle = _bundle(s, ctx, product.id, build, scope, at, write=True, saved_start=saved)
@@ -642,7 +686,8 @@ def _start_inputs(s, ctx, command, product, payload, at):
             != payload.event_source.quote.strip()
         ):
             raise DomainError("START_EVENT_MISMATCH", "开工事件依据必须是所指原文完整一行。", 422)
-    return assessment, build, scope, engineering, manufacturing, actor, bundle, reads, saved
+    kit = _kit(s, ctx, build, payload, bundle) if saved is None else None
+    return assessment, build, scope, engineering, manufacturing, actor, bundle, reads, saved, kit
 
 
 @command_inputs_once
@@ -869,6 +914,13 @@ def _resolved(assessment, engineering, manufacturing):
                     "decision_revision": decision.revision,
                 }
             )
+    # P279 / D974 (agy round 3): with the ledger skipped, a local synthetic drill is known
+    # from the fixed approvals themselves; a real tenant's approvals are never synthetic.
+    if any(
+        (decision.authority_snapshot or {}).get("synthetic") is True
+        for decision in (engineering, manufacturing)
+    ):
+        result["nature"] = "synthetic"
     result.update(
         {
             "state": "READY_WITH_CONDITIONS",
@@ -894,9 +946,18 @@ def preview_view(s, ctx, command, product, payload):
         before = _view(s, ctx, product.id, previous) if previous else None
         after = {**_candidate_base(row), "execution_scope": deepcopy(assessment.execution_scope)}
     else:
-        assessment, build, scope, engineering, manufacturing, authority, bundle, reads, saved = (
-            _start_inputs(s, ctx, command, product, payload, at)
-        )
+        (
+            assessment,
+            build,
+            scope,
+            engineering,
+            manufacturing,
+            authority,
+            bundle,
+            reads,
+            saved,
+            kit,
+        ) = _start_inputs(s, ctx, command, product, payload, at)
         before = _view(s, ctx, product.id, saved) if saved else None
         after = {
             "id": str(_identity(command)),
@@ -923,21 +984,20 @@ def preview_view(s, ctx, command, product, payload):
             ),
             "authority_snapshot": authority,
             "fact_binding": _binding(bundle),
-            **({"allocation": "unmanaged"} if not bundle["fact_refs"] else {}),
+            "allocation": "unmanaged",
             "execution_result": _resolved(assessment, engineering, manufacturing),
             "reservations": {
-                "disposition": "atomic_on_save",
-                "material_holds": None,
-                "resource_reservations": None,
+                "allocation": "unmanaged",
+                "material_holds": [],
+                "resource_reservations": [],
+                "kit_confirmation": (
+                    {"id": str(kit.id), "revision": kit.revision} if kit is not None else None
+                ),
             },
             "required_source_read_set": reads,
             "created_at": None,
             "source_status": "current",
-            "server_on_save": [
-                "created_at",
-                "atomic_material_holds",
-                "atomic_resource_reservations",
-            ],
+            "server_on_save": ["created_at"],
             "reason": payload.reason,
         }
     return {
@@ -1005,27 +1065,23 @@ def apply(s, ctx, command, product, payload):
             pointer.decision_id, pointer.decision_revision = row.id, row.revision
         s.flush()
         return row, "build_authorization", row.visibility
-    assessment, build, scope, engineering, manufacturing, authority, bundle, reads, saved = (
-        _start_inputs(s, ctx, command, product, payload, at)
-    )
+    (
+        assessment,
+        build,
+        scope,
+        engineering,
+        manufacturing,
+        authority,
+        bundle,
+        reads,
+        saved,
+        kit,
+    ) = _start_inputs(s, ctx, command, product, payload, at)
     if saved is not None:
         raise DomainError(
             "BUILD_ALREADY_STARTED", "既有开工应由共同回执重放，不生成第二次开工。", 409
         )
-    from pdos_next.domain.builds.operational_facts.service import reserve
-
     identity, intent = _identity(command), digest(semantic(payload))
-    reservations = reserve(
-        s,
-        ctx,
-        product.id,
-        build.id,
-        _port_scope(scope),
-        owner_execution_id=identity,
-        intent_digest=intent,
-        expected_facts_revision=bundle["facts_revision"],
-        at=at,
-    )
     row = BuildStart(
         id=identity,
         tenant_id=ctx.tenant_id,
@@ -1053,9 +1109,15 @@ def apply(s, ctx, command, product, payload):
             payload.event_source.model_dump(mode="json") if payload.event_source is not None else {}
         ),
         authority_snapshot=authority,
+        # P279 / D974: no material or resource is reserved; the start binds the owner's
+        # current named kit confirmation instead (checked again by the database).
         reservations={
-            **_json(reservations),
-            **({"allocation": "unmanaged"} if not bundle["fact_refs"] else {}),
+            "owner_execution_id": str(identity),
+            "material_holds": [],
+            "resource_reservations": [],
+            "facts_revision": bundle["facts_revision"],
+            "allocation": "unmanaged",
+            "kit_confirmation": {"id": str(kit.id), "revision": kit.revision},
             "execution_result": _resolved(assessment, engineering, manufacturing),
         },
         sources=(
@@ -1308,6 +1370,16 @@ def _capabilities(s, ctx, product_id, build, assessment, decisions, saved, *, as
         )
         return caps
     scope = _scope_of(assessment)
+    if saved is None:
+        from pdos_next.domain.builds import kit as kits
+
+        if not kits.is_current(s, build, kits.current(s, ctx, build.id)):
+            blockers.append(
+                {
+                    "code": "KIT_CONFIRMATION_REQUIRED",
+                    "detail": "开工前须由本轮负责人或项目负责人具名确认齐套。",
+                }
+            )
     caps["required_source_read_set"] = deepcopy(assessment.required_source_read_set)
     for operation, key in (
         *[(operation, f"{role}_authorize") for operation, role in ROLES.items()],
@@ -1403,6 +1475,11 @@ def _capabilities(s, ctx, product_id, build, assessment, decisions, saved, *, as
             _require_authority(caps["authority"]["start"], "manufacturing", until=scope.window_end)
             # Preview separately checks the actual event source/time.
             caps["start"] = saved is None
+            if saved is None:
+                from pdos_next.domain.builds import kit as kits
+
+                if not kits.is_current(s, build, kits.current(s, ctx, build.id)):
+                    caps["start"] = False
             if saved:
                 _recheck_authority(
                     s,
@@ -1441,6 +1518,7 @@ def list_execution(s, ctx, product_id):
     result = {
         "assessments": [],
         "current_assessment_by_build": {},
+        "kit_by_build": {},
         "authorizations": [],
         "current_authorization_by_build": {},
         "starts": [],
@@ -1507,6 +1585,19 @@ def list_execution(s, ctx, product_id):
             result["capabilities_by_build"][str(build.id)] = _capabilities(
                 s, ctx, product_id, build, assessment, decisions, saved
             )
+            from pdos_next.domain.builds import kit as kits
+
+            kit = kits.current(s, ctx, build.id)
+            result["kit_by_build"][str(build.id)] = {
+                # P279 / D974: the owner's named kit confirmation; it counts only for this
+                # revision and while its confirmer still owns the trial or the project.
+                "current": kits.view(kit),
+                "current_for_revision": kits.is_current(s, build, kit),
+                "can_confirm": saved is None
+                and build.status == "planned"
+                and result["capabilities_by_build"][str(build.id)].get("readiness_compute", False)
+                and kits.may_confirm(s, ctx, build),
+            }
         except DomainError as error:
             if error.reason not in {"FORBIDDEN_SCOPE", "SOURCE_UNAVAILABLE"}:
                 raise

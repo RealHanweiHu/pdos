@@ -76,8 +76,11 @@ def artifact(setup, content, title="Synthetic event"):
 
 
 def start(work):
+    from builds.kit_support import ensure_kit
+
     engineer, _ = approved(work, "engineering")
     manufacturer, _ = approved(work, "manufacturing")
+    ensure_kit(work.setup, work.build_id)  # P279 / D974: the owner confirms kit by name
     at = now()
     reference = artifact(
         work.setup,

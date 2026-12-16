@@ -49,10 +49,64 @@ def capacity(work, model, kind):
         )
 
 
+def plant_history(work):
+    """A hold and an occupancy as a start before P279 / D974 saved them (owner connection).
+
+    New starts reserve nothing and the app may no longer write either kind; rows saved
+    earlier stay readable and are still released by ``build.end``.
+    """
+    from sqlalchemy.orm import Session
+
+    from pdos_next.domain.builds.operational_facts.models import OperationalAsset
+    from pdos_next.domain.builds.start.models import BuildStart
+
+    with Session(work.setup.admin) as s, s.begin():
+        start = s.scalar(select(BuildStart).where(BuildStart.build_id == UUID(work.build_id)))
+        assets = {
+            asset.kind: asset
+            for asset in s.scalars(
+                select(OperationalAsset).where(OperationalAsset.tenant_id == work.setup.tenant)
+            )
+        }
+        scope = dict(
+            tenant_id=start.tenant_id,
+            category_id=start.category_id,
+            product_id=start.product_id,
+            project_id=start.project_id,
+            build_id=start.build_id,
+            owner_execution_id=start.id,
+            intent_digest="h" * 64,
+        )
+        s.add(
+            MaterialHold(
+                **scope,
+                asset_id=assets["material"].id,
+                bom_item_id="history",
+                quantity=22,
+                unit="ea",
+            )
+        )
+        s.add(
+            ResourceOccupancy(
+                **scope,
+                owner_kind="build",
+                build_start_id=start.id,
+                asset_id=assets["resource"].id,
+                resource_id=assets["resource"].id,
+                resource_revision=assets["resource"].revision,
+                window_start=start.occurred_at,
+                window_finish=start.occurred_at.replace(year=start.occurred_at.year + 1),
+                units=1,
+                reservation={"history": True},
+            )
+        )
+
+
 @pytest.mark.parametrize("status", ["completed", "cancelled"])
 def test_named_end_releases_material_and_resource_holds(ready_work, status):  # noqa: F811
     w = ready_work
     started(w)
+    plant_history(w)  # P279 / D974: only history can hold anything now
     assert capacity(w, MaterialHold, "material") and capacity(w, ResourceOccupancy, "resource")
     receipt, replay = accepted(w.setup, end(w, status))
     assert post(w.setup, replay).json()["id"] == receipt["id"]

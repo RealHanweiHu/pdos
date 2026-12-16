@@ -118,7 +118,11 @@ def test_project_build_and_release_use_category_defaults(setup):
     from pdos_next.core.clock import now
     from pdos_next.core.models import Grant
     from pdos_next.domain.builds.operational_facts.schemas import OperationalScope
-    from pdos_next.domain.builds.operational_facts.service import load_bundle
+
+    # P279 / D974: the policy fallback is a ledger-mode rule; new starts skip the ledger.
+    from pdos_next.domain.builds.operational_facts.service import (
+        load_ledger_bundle as load_bundle,
+    )
 
     setup.category = create_category(setup, process_template="structural_accessory")
     setup.ctx = Context(setup.tenant, setup.human, setup.human, category_id=setup.category)

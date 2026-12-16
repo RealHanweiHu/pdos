@@ -227,6 +227,7 @@ EVENTS = {
     "npi.pilot.result.record": "pilot.results_recorded",
     "build.create": "build.created",
     "build.end": "build.ended",
+    "build.kit.confirm": "build.kit_confirmed",
     "build.deviation.accept": "build.deviation_accepted",
     "test.run.void": "test.run_voided",
     "build.readiness.compute": "readiness.computed",
@@ -1390,6 +1391,7 @@ def execute(s, ctx: Context, command: Command, *, synthetic_mode=False):
         if material_confirmation is not None and command.operation in {
             "build.end",
             "build.deviation.accept",
+            "build.kit.confirm",
             "test.run.void",
             "quality.capa.action.reassign",
             "quality.issue.close_no_action",

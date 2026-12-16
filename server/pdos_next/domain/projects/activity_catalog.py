@@ -19,7 +19,12 @@ from pdos_next.domain.builds.configurations.models import (
     ProcessRevision,
 )
 from pdos_next.domain.builds.execution.models import ActualConfiguration, BuildLot, SampleAllocation
-from pdos_next.domain.builds.models import Build, BuildLifecycleDecision, BuildReadiness
+from pdos_next.domain.builds.models import (
+    Build,
+    BuildKitConfirmation,
+    BuildLifecycleDecision,
+    BuildReadiness,
+)
 from pdos_next.domain.builds.operational_facts.models import BuildOperationalFact
 from pdos_next.domain.builds.professional_authority.models import ProfessionalFact
 from pdos_next.domain.builds.sample_handoff.models import SampleReadinessFact
@@ -336,6 +341,21 @@ SOURCES = (
         "start",
         "专业开工决定",
         columns={"sources": BuildAuthorizationDecision.sources},
+    ),
+    ActivitySource(
+        BuildKitConfirmation,
+        "build_kit_confirmation",
+        ("build.kit.confirm",),
+        "execution",
+        "齐套确认",
+        columns={
+            "title": select(Build.name).where(
+                Build.tenant_id == BuildKitConfirmation.tenant_id,
+                Build.product_id == BuildKitConfirmation.product_id,
+                Build.project_id == BuildKitConfirmation.project_id,
+                Build.id == BuildKitConfirmation.build_id,
+            ).scalar_subquery(),
+        },
     ),
     ActivitySource(
         BuildLifecycleDecision,
@@ -894,6 +914,7 @@ OPERATION_LABELS = MappingProxyType(
         "quality.issue.recheck": "重新核对了质量问题",
         "build.deviation.accept": "接受了试制实际配置偏差",
         "build.end": "结束了本轮试制",
+        "build.kit.confirm": "具名确认了本轮齐套",
         "test.run.void": "作废了本次测试",
         "certificate.record": "登记了市场证书",
         "release.lifecycle.record": "办理了撤回或退役",

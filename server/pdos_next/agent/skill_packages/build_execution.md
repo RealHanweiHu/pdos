@@ -1,6 +1,6 @@
 ---
 key: build_execution
-version: 0.1.8-draft
+version: 0.1.9-draft
 purpose: 在已立项项目内办理制造轮次：按固定计划配置建立 Build、登记实际配置与差异、产出批次与样件去向，记录制造基线/工艺/作业与控制计划，准备工程与制造双专业授权材料，并引用页面算出的齐套与成本；实际数量、参数和时点只按真实记录写入。
 input_schema:
   type: object
@@ -46,7 +46,7 @@ allowed_operations:
   - {tool: skill.load, tier: READ, note: "按阶段加载本技能的 execution、supply_cost、manufacturing、authority 组；试模后交接加载 test_verification；缺陷处置加载 quality_issue"}
   - {tool: supply.commitment.record, tool_group: supply_cost, tier: T0, note: "按原文登记供方承诺（声称）、改期改量或关闭跟进；不计入库存与齐套，须引用原文行"}
   - {tool: build.create, tier: T1, note: "一次确认；固定计划配置、计划数量、验证目标与处置要求"}
-  - {tool: build.start, tool_group: execution, tier: T1, note: "须已有工程与制造两份授权及其版本/摘要"}
+  - {tool: build.start, tool_group: execution, tier: T1, note: "须已有工程与制造两份授权及其版本/摘要，且负责人已在开工页具名确认齐套；不预占库存"}
   - {tool: build.configuration.actual.record, tier: T1, note: "登记实际工程/制造配置与差异，带 observed_at"}
   - {tool: build.output.record, tool_group: execution, tier: T1, note: "按批次登记实际产出数量与观测；混合配置拆批次"}
   - {tool: build.sample.allocate, tool_group: execution, tier: T1, note: "逐件分配，记录保管、位置与去向"}
@@ -99,7 +99,7 @@ preload_when: []
 1. 先固定对象：`build_ref`/`lot_ref`/`sample_refs` 来自页面、触发对象、用户消息或领域读取；`conversation.history` 可取同会话已固定过的版本。可先用 `build.read` → `build.lot.read` → `build.sample.read` 在当前项目分页发现并核对 id 与 revision；固定引用须来自真实返回。
 2. 读依据：`product.baseline.read` 取已发布定义/BOM/模具引用，`evidence.search` 取已登记的试模记录与测量原件。
 3. 算：准备度、齐套、成本由具名本人在页面按固定的输入版本（供应快照、成本输入）计算，小Pai 不能调用这些计算。问现有成本时先调 `workspace.inspect(kind=project_cost)`：每个 Build 的最新估算与成本页同源，金额与币种照引擎原值，估算标为需重算或已过时、范围不完整或有缺价问题时如实说明，需要新数时请本人在成本页重算；准备度或齐套没有现成结果时如实说明，请本人在页面计算。
-4. 登记：建轮次 `build.create` → 双专业授权（只准备）→ `build.start` → 实际配置 `build.configuration.actual.record` → 产出 `build.output.record` → 样件 `build.sample.allocate` / `build.sample.readiness.record`。
+4. 登记：建轮次 `build.create` → 双专业授权（只准备）→ 负责人在开工页具名确认齐套（小Pai 不代办）→ `build.start` → 实际配置 `build.configuration.actual.record` → 产出 `build.output.record` → 样件 `build.sample.allocate` / `build.sample.readiness.record`。
 5. 制造侧版本：`npi.process.revise`、`npi.work_instruction.record`、`npi.control_plan.record`、`npi.manufacturing_baseline.record`；基线发布只准备材料。
 6. 交接与缺陷：实物就绪后加载 `test_verification` 办理交接；出现缺陷加载 `quality_issue`，不在本技能里下判定。
 
@@ -123,7 +123,7 @@ preload_when: []
 1. **固定范围**：确认项目、型号、Build（含版本）与本轮用途；用途决定按哪组规则判准备度。
 2. **核对准备度**：本人在 Build 页算出的准备度给出满足/不满足/未知/冲突/不适用/有效例外，小Pai 不自行计算；硬阻塞未被有效例外覆盖即 BLOCKED，同时仍列出未知。不把高完成度当作可以开工。
 3. **双专业授权**：工程与制造分别作决定。本技能只准备材料（依据、专业评估、接受的控制措施、有效期），具名授权由各专业本人办理。
-4. **开工与实际**：`build.start` 须带两份授权的 id/版本/摘要与真实时点。实际配置与计划不同时，逐项写 differences，不改原计划配置。
+4. **开工与实际**：`build.start` 须带两份授权的 id/版本/摘要与真实时点，并以负责人当前的齐套确认为前提；试点不在系统里核算库存，开工不预占物料与设备。实际配置与计划不同时，逐项写 differences，不改原计划配置。
 5. **产出与样件**：按批次登记实际数量与观测；逐件分配去向，保管/位置/模穴照实写，未知写 unknown。
 6. **移交下一步**：实物就绪、资料齐备、品质接收是三件事，分别记录（见 `test_verification`）。
 

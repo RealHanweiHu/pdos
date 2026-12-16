@@ -1633,6 +1633,13 @@
       "tier": "T1",
       "source": "确认稿 P277"
     },
+    "build.kit.confirm": {
+      "when": "试制开工前，由本轮负责人或项目负责人具名确认齐套，附缺料清单与所依据的供方承诺",
+      "produces": "build.kit_confirmed",
+      "limit": "仅由本轮负责人或在办项目负责人本人在开工页办理；小Pai 不能调用；开工后不能再改。",
+      "tier": "T1",
+      "source": "确认稿 P283"
+    },
     "build.deviation.accept": {
       "when": "接受指定实物配置记录上的偏差",
       "produces": "build.deviation_accepted",

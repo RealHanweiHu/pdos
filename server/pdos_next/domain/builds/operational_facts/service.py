@@ -42,11 +42,9 @@ from pdos_next.schemas.resource_readiness.contracts import (
     QualificationFact,
     ReadinessReport,
     Reservation,
-    ReservationEvent,
     ReservationRequest,
     ResourceContext,
     ResourceSnapshot,
-    ResourceUse,
 )
 from pdos_next.schemas.supply_cost.dto import Scope as DemandScope
 from pdos_next.schemas.verification.contracts import Scope, SourceRef
@@ -65,7 +63,6 @@ from .schemas import (
     OperationalBundle,
     OperationalCheck,
     OperationalScope,
-    ReservationResult,
 )
 
 _TOKEN = object()
@@ -1121,6 +1118,7 @@ def _load_bundle(
     write=False,
     excluded_owner=None,
     own_assets=frozenset(),
+    use_operational_facts=True,
 ):
     at = _aware(at)
     build, engineering, manufacturing, build_reads, _, scope = _scope(
@@ -1171,6 +1169,37 @@ def _load_bundle(
     fingerprint["demand"] = bound.model_dump(mode="json")
     if not bound.source_read_set_complete or not bound.demand.lines:
         raise DomainError("DEMAND_SNAPSHOT_INCOMPLETE", "固定需求及来源全集未完整绑定。")
+    if not use_operational_facts:
+        # P279 / D974: the pilot computes no inventory or equipment occupancy. Any imported
+        # ledger stays readable history; kit is the owner's named confirmation at start.
+        # A local synthetic drill stays synthetic, so its start never mixes with real facts.
+        issuers = [
+            issuer
+            for issuer in getattr(s.get_bind(), "_pdos_operational_issuers", {}).values()
+            if isinstance(issuer, IssuerContext)
+            and issuer._token is _TOKEN
+            and issuer.tenant_id == ctx.tenant_id
+            and issuer.product_id == pid
+            and issuer.project_id in (None, build.project_id)
+        ]
+        drill = bool(issuers) and all(issuer.nature == "synthetic" for issuer in issuers)
+        checks.append(
+            _check(
+                "resources",
+                "external_allocation_not_used",
+                "READY",
+                "试点不在系统里核算库存与设备占用，开工前由负责人具名确认齐套。",
+            )
+        )
+        return OperationalBundle(
+            **basic,
+            binding=bound,
+            checks=tuple(checks),
+            state="READY",
+            nature="synthetic" if drill else "real",
+            facts_revision=digest({**fingerprint, "allocation": "unmanaged"}),
+            required_source_read_set=tuple(SourceRead.model_validate(v) for v in reads.values()),
+        )
     pointer = _pointer(s, ctx, pid, bid, lock=write)
     if pointer is None:
         # No ERP/MES allocation is claimed. A configured integration with missing
@@ -1398,8 +1427,14 @@ def _load_bundle(
 
 
 def load_bundle(s, ctx, product_id, build_id, scope, at, write=False):
-    """Authoritative read under Product → stable global asset locks, no writes."""
-    return _load_bundle(s, ctx, product_id, build_id, scope, at, write=write)
+    """Authoritative read for assessment and start, no writes.
+
+    P279 / D974: assessments and new starts never use the inventory ledger; only the replay
+    of a start saved with real holds (``recheck_reservation``) still reads it.
+    """
+    return _load_bundle(
+        s, ctx, product_id, build_id, scope, at, write=write, use_operational_facts=False
+    )
 
 
 def _allocation(bundle, tenant_id):
@@ -1419,148 +1454,14 @@ def _allocation(bundle, tenant_id):
     return result
 
 
-def reserve(
-    s,
-    ctx,
-    product_id,
-    build_id,
-    scope,
-    *,
-    owner_execution_id,
-    intent_digest,
-    expected_facts_revision,
-    at,
-):
-    """Stage exact local holds in the start UOW; deferred FK enforces its owner."""
-    if (
-        not isinstance(owner_execution_id, UUID)
-        or len(intent_digest) != 64
-        or any(value not in "0123456789abcdef" for value in intent_digest)
-    ):
-        raise DomainError("INVALID_OPERATIONAL_INTENT", "占用须固定服务器开工身份和摘要。", 422)
-    bundle = load_bundle(s, ctx, product_id, build_id, scope, at, write=True)
-    if bundle.facts_revision != expected_facts_revision:
-        raise DomainError("OPERATIONAL_FACTS_CHANGED", "当前物理事实或共享占用已变化。")
-    if bundle.state != "READY":
-        raise DomainError("BUILD_OPERATIONAL_NOT_READY", "物料和资源尚未完整就绪。")
-    if any(check.code == "external_allocation_not_used" for check in bundle.checks):
-        return ReservationResult(
-            owner_execution_id=owner_execution_id,
-            material_holds=(),
-            resource_reservations=(),
-            facts_revision=expected_facts_revision,
-        )
-    fact = s.get(BuildOperationalFact, bundle.fact_refs[0].id)
-    data = FactInput.model_validate(fact.data)
-    assets = _locked_assets(s, ctx, _assets(data, ctx.tenant_id))
-    for model in (MaterialHold, ResourceOccupancy):
-        query = select(model.id).where(model.tenant_id == ctx.tenant_id, model.build_id == build_id)
-        if model is ResourceOccupancy:
-            query = query.where(ResourceOccupancy.owner_kind == "build")
-        if s.scalar(query.limit(1)):
-            raise DomainError("BUILD_ALREADY_RESERVED", "当前Build已存在占用，须重放共同开工回执。")
-    material_ids, resource_ids, touched = [], [], set()
-    material_plan = _allocation(bundle, ctx.tenant_id)
-    for aid, item, quantity, unit in material_plan:
-        if not _persistable(quantity) or unit is None:
-            raise DomainError("MATERIAL_HOLD_PRECISION_UNKNOWN", "物料保留量不能精确落账。")
-        identity = uuid5(owner_execution_id, f"material:{aid}:{item}")
-        s.add(
-            MaterialHold(
-                id=identity,
-                tenant_id=ctx.tenant_id,
-                category_id=fact.category_id,
-                product_id=product_id,
-                project_id=fact.project_id,
-                build_id=build_id,
-                owner_execution_id=owner_execution_id,
-                asset_id=aid,
-                bom_item_id=item,
-                quantity=quantity,
-                unit=unit,
-                intent_digest=intent_digest,
-            )
-        )
-        material_ids.append(identity)
-        touched.add(aid)
-    total = defaultdict(Decimal)
-    refs = {v.resource.id: v.resource for v in data.resources}
-    for requirement in data.requirements:
-        for use in requirement.uses:
-            total[use.resource.id] += use.units
-    request = ReservationRequest(
-        reservation_id=owner_execution_id,
-        owner_run_id=owner_execution_id,
-        intent_key="canonical-build-start",
-        purpose=bundle.scope.purpose,
-        operation_id="build.start",
-        window=bundle.scope.window,
-        uses=tuple(
-            ResourceUse(resource=refs[key], units=total[key])
-            for key in sorted(total, key=lambda k: k.bytes)
-        ),
-    )
-    retained = Reservation(
-        id=owner_execution_id,
-        revision=1,
-        scope=Scope(tenant_id=ctx.tenant_id, product_id=product_id, project_id=fact.project_id),
-        request=request,
-        semantic_digest=intent_digest,
-        state="formal",
-        fixed_resources=bundle.resources.fixed_resources,
-        report=bundle.resources,
-        events=(ReservationEvent(kind="formal", at=at, actor_id=ctx.requester_id),),
-    )
-    proof = {
-        "reservation": retained.model_dump(mode="json"),
-        "scope": bundle.scope.model_dump(mode="json"),
-        "facts_revision": bundle.facts_revision,
-        "fact_id": str(fact.id),
-        "fact_sha256": fact.fact_sha256,
-        "source_read_set": [v.model_dump(mode="json") for v in bundle.required_source_read_set],
-        "material_plan": [
-            {"asset_id": str(aid), "item_id": item, "quantity": str(qty), "unit": unit}
-            for aid, item, qty, unit in material_plan
-        ],
-        "asset_epochs": {str(aid): assets[aid].occupancy_epoch for aid in assets},
-        "decision_watermarks": list(bundle.decision_watermarks),
-    }
-    for aid in sorted(total, key=lambda k: k.bytes):
-        identity = uuid5(owner_execution_id, f"resource:{aid}")
-        s.add(
-            ResourceOccupancy(
-                id=identity,
-                tenant_id=ctx.tenant_id,
-                category_id=fact.category_id,
-                product_id=product_id,
-                project_id=fact.project_id,
-                build_id=build_id,
-                owner_execution_id=owner_execution_id,
-                owner_kind="build",
-                build_start_id=owner_execution_id,
-                test_run_id=None,
-                asset_id=aid,
-                resource_id=aid,
-                resource_revision=refs[aid].revision,
-                window_start=bundle.scope.window.start,
-                window_finish=bundle.scope.window.finish,
-                units=total[aid],
-                intent_digest=intent_digest,
-                reservation=proof,
-            )
-        )
-        resource_ids.append(identity)
-        touched.add(aid)
-    for aid in touched:
-        assets[aid].occupancy_epoch += 1
-    s.flush()
-    return ReservationResult(
-        owner_execution_id=owner_execution_id,
-        material_holds=tuple(material_ids),
-        resource_reservations=tuple(resource_ids),
-        facts_revision=bundle.facts_revision,
-    )
 
+def load_ledger_bundle(s, ctx, product_id, build_id, scope, at, write=False):
+    """The inventory ledger reading, kept for history (P279 / D974).
+
+    New starts reserve nothing and never read the ledger; this is how a start saved
+    with real holds before D974 is replayed and how imported facts stay checkable.
+    """
+    return _load_bundle(s, ctx, product_id, build_id, scope, at, write=write)
 
 def reservation_basis(s, ctx, product_id, build_id, scope, owner_execution_id, intent_digest):
     """Read this owner's stored reservation and exact effects, without reallocating."""
