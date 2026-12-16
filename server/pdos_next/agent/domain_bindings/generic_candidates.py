@@ -156,8 +156,9 @@ NORMALIZED_OPERATIONS: dict[str, str] = {
 
 # Ratchet cap for business T0/T1 write commands that still lack a durable candidate
 # path (D712 / D714 / D787). All 26 remaining T1 operations are now wired, leaving only
-# token-less T0 creates; D996 moved the five derived computes to HUMAN_ONLY (19 -> 12).
-PENDING_CANDIDATE_LIMIT = 12
+# token-less T0 creates; D996 moved the five derived computes to HUMAN_ONLY (19 -> 12) and
+# D998 the seven human-only creates (12 -> 5).
+PENDING_CANDIDATE_LIMIT = 5
 
 
 def _event_id(command_id):

@@ -128,6 +128,15 @@ HUMAN_ONLY = frozenset(
         "build.end",
         "build.deviation.accept",
         "build.kit.confirm",
+        # D998 (P284): human-only in their domains since D935; the named person creates
+        # them on the page, so no skill offers them to 小Pai.
+        "change.request.create",
+        "product.definition.draft",
+        "verification.request.create",
+        "verification.schedule.propose",
+        "quality.issue.create",
+        "quality.capa.draft",
+        "work.plan.propose",
         "test.run.void",
         "professional.grant.revoke",
         "ai.automation.activate",

@@ -1,5 +1,5 @@
 key: field_feedback
-version: 0.1.0-draft
+version: 0.1.1-draft
 purpose: 按客户或现场原件登记现场反馈、定位关联的工程/制造配置与批次、记录围堵或改进响应，并将后续验证/变更回执关联回原反馈；不覆盖原件事实，也不以客户口头意见冒充正式承认。
 verifier_ids:
   - artifact_sources_required
@@ -41,7 +41,7 @@ allowed_operations:
   - {tool: build.read, tier: READ, note: "项目范围内核对 Build 与配置版本"}
   - {tool: build.lot.read, tier: READ, note: "项目范围内核对批次 id 与版本"}
   - {tool: quality.issue.read, tier: READ, note: "项目范围内核对关联品质问题"}
-  - {tool: skill.load, tier: READ, note: "需立项品质问题加载 quality_issue；需工程变更加载 change_control"}
+  - {tool: skill.load, tier: READ, note: "本人在页面由反馈登记品质问题或建立变更请求后，再加载 quality_issue 或 change_control 推进后续办理"}
   - {tool: field.feedback.create, tier: T0, note: "按原件建立现场/客户反馈，默认 private，区分 observation/opinion/change_request/conditional_acceptance/formal_acceptance_claim"}
   - {tool: field.feedback.locate, tier: T1, note: "把反馈显式定位到精确工程配置（及可选制造配置/批次），由本人一次确认"}
   - {tool: field.feedback.action.record, tier: T1, note: "登记围堵（containment）或改进（improvement）动作，带真实发生时间与原件来源"}

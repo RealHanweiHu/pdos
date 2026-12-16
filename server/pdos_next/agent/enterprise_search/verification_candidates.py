@@ -3,8 +3,9 @@
 Integration points are ``resolve_draft`` before a continuation needs input,
 ``record`` after an actual model tool response, and ``read`` before displaying
 or adopting a candidate. This module never executes or previews a command.
-Preparation retains its T1 preview; request creation retains its existing T0
-qualification or ordinary human command path. Events are not business records.
+Preparation retains its T1 preview; the request is created by the person through the
+ordinary human command (P284 / D998: 小Pai never records a request candidate). Events
+recorded before that stay readable. Events are not business records.
 """
 
 from copy import deepcopy
@@ -13,8 +14,6 @@ from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 from pydantic import Field, ValidationError
 from sqlalchemy import func, select
 
-from pdos_next.agent.kernel.bindings import WriteSource, execution_key
-from pdos_next.agent.session.model_binding import ModelBinding
 from pdos_next.agent.domain_bindings.domain_adapter import DomainCommands
 from pdos_next.agent.domain_bindings.execution import (
     check_run_binding,
@@ -22,6 +21,8 @@ from pdos_next.agent.domain_bindings.execution import (
     validate_skill_load,
     verify_source,
 )
+from pdos_next.agent.kernel.bindings import WriteSource, execution_key
+from pdos_next.agent.session.model_binding import ModelBinding
 from pdos_next.agent.session.models import AgentEvent, AgentRun, AgentToolCall
 from pdos_next.core.contracts import PAYLOADS, Command
 from pdos_next.core.database import require_context
@@ -318,9 +319,11 @@ def record(session, ctx, run_id, *, operation, arguments, source, selection, own
     action session owns source audience checks and current Build loading. Root
     integration must call ``read`` again before presenting/adopting the command.
     """
-    from .action_sources import capture, recheck
+    from .action_sources import capture
 
-    if (operation not in {PREPARATION, REQUEST} or not isinstance(source, WriteSource)
+    # P284 / D998: 小Pai records only the preparation candidate; the person creates the
+    # request from it through the ordinary human command (``verification_adoption``).
+    if (operation != PREPARATION or not isinstance(source, WriteSource)
         or source.skill.key != SKILL):
         _reject()
     selected_citations = sorted({str(UUID(str(value))) for value in citation_ids})
@@ -354,34 +357,15 @@ def record(session, ctx, run_id, *, operation, arguments, source, selection, own
     if any(pinned.get(str(ref["artifact_id"])) != ref["expected_revision"] for ref in required):
         raise DomainError("MISSING_REQUIRED_EVIDENCE", "运行须携带所选Build与双配置的固定资料。")
     prep = None
-    if operation == PREPARATION:
-        payload = PreparationRecordPayload.model_validate(command.payload)
-        if (payload.confirmation_token is not None or payload.expected_request_revision != 0
-            or payload.build_id != selected.id
-            or payload.expected_build_revision != selected.revision
-            or parent_event_id or preparation_receipt_id):
-            _reject()
-        references = preparation_service._references(payload)
-        proof = capture(session, ctx, run, selected_citations, product_id=run.product_id,
-                        build_id=selected.id, execution_references=references)
-    else:
-        if not parent_event_id or not preparation_receipt_id or citation_ids:
-            _reject("建立请求须引用本桥已确认的准备候选与实际回执。")
-        parent = read(session, ctx, run.id, parent_event_id)
-        if parent["command"]["operation"] != PREPARATION:
-            _reject()
-        receipt = session.get(Receipt, preparation_receipt_id)
-        if receipt is None or receipt.operation != PREPARATION:
-            _reject()
-        row, _ = preparation_service.get_preparation(
-            session, ctx, run.product_id, receipt.subject_id,
-        )
-        if receipt.requester_id != run.requester_id or row.owner_id != run.requester_id:
-            _reject()
-        prep = preparation_binding(Command.model_validate(parent["command"]), receipt, row)
-        payload = RequestCreatePayload.model_validate(command.payload)
-        _request_binding(payload, row, run, selected)
-        proof = recheck(session, ctx, run, parent["source_proof"], preparation_id=row.id)
+    payload = PreparationRecordPayload.model_validate(command.payload)
+    if (payload.confirmation_token is not None or payload.expected_request_revision != 0
+        or payload.build_id != selected.id
+        or payload.expected_build_revision != selected.revision
+        or parent_event_id or preparation_receipt_id):
+        _reject()
+    references = preparation_service._references(payload)
+    proof = capture(session, ctx, run, selected_citations, product_id=run.product_id,
+                    build_id=selected.id, execution_references=references)
     if any(pinned.get(str(ref["artifact_id"])) != ref["expected_revision"]
            for ref in proof["read_set"]):
         raise DomainError("MISSING_REQUIRED_EVIDENCE", "候选依据须属于运行已绑定的固定资料。")

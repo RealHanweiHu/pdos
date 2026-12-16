@@ -236,26 +236,21 @@ def test_previous_order_never_smuggles_ineligible_or_duplicate_tools():
         ),
         (
             "test_verification",
-            "0.1.5-draft",
+            "0.1.6-draft",
             {"handoff", "execution"},
-            {
-                "verification.preparation.record",
-                "verification.request.create",
-                "verification.schedule.propose",
-            },
+            {"verification.preparation.record"},
         ),
         (
             "change_control",
-            "0.1.7-draft",
+            "0.1.8-draft",
             {"order", "engineering"},
-            {"change.request.create"},
+            set(),
         ),
         (
             "quality_issue",
-            "0.1.4-draft",
+            "0.1.5-draft",
             {"capa"},
             {
-                "quality.issue.create",
                 "quality.issue.triage",
                 "quality.issue.containment.record",
                 "quality.issue.merge",

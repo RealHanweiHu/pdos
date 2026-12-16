@@ -2193,13 +2193,19 @@ P0-B 已交（[报告](../docs/reports/evidence/w22-p0-lifecycle-20261211/README
       - 完整检查门全过：ruff 新增 0，无库 11,997，mjs 2,194，ts 938，新增失败 0。
       - 两批受影响的库内用例（98 个文件，按撤回、快照、业务数字、技能目录、免资格清单等关键词选，排除无关的企业检索恢复类）在 `.local/p1-clean2` 上 491 过、29 跳过、0 失败。
       - 未推送。
-  - D998 ⬜（12-15 agy 复核 D996 时指出；12-15 核实）D935 移出免资格的操作里，有 6 项在技能包里仍标 T0、让小Pai 调用，每次都被领域入口拒绝：
+  - D998 ✅（12-15 agy 复核 D996 时指出；12-16 按“决策权”定：收归本人办理，[确认稿 P284](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p284)；agy 两轮复核：block → approve with changes，均已处理，[证据目录](../docs/reports/evidence/w22-p1-d998-20261216/)；12-16 用户要求提交）D935 移出免资格的操作里，有 6 项在技能包里仍标 T0、让小Pai 调用，每次都被领域入口拒绝：
     - `change.request.create`（`change/execution._human`）、`product.definition.draft`（含继承模式）——`change_control`；
     - `verification.request.create`、`verification.schedule.propose`（`verification/preparation._load` 的 `_human`）——`test_verification`；
     - `quality.issue.create`、`quality.capa.draft`（`quality/execution._human`，要求办理人就是发起人）——`quality_issue`。
-    - `work.plan.propose` 不在其列：小Pai 调用时 NPI 自动检查给出 `CONFIRMATION_REQUIRED`（`allow_prepare_fallback=True`），会转成负责人一次确认的候选，能用。
-    - **为什么没有照 D996 直接收归本人**：`quality.issue.create` 是 `quality_issue` 的主线（评测用例类型“测试失败立项”），`change.request.create` 是 `change_control` 的入口；收归本人等于改写两个技能包的业务叙事和评测集，属于产品方向，不是改错。
-    - **下一步二选一，逐项定**：① 接成一次确认候选：这 6 项是“无确认令牌的 T0 新建”，要补候选合同，候选棘轮里的 `PENDING_CANDIDATE_LIMIT` 正是在追它们；② 收归 `HUMAN_ONLY` 并改写技能包与评测。定之前小Pai 照旧会白调一次。
+    - `work.plan.propose`（`work_management`）同样走不通：它不在 NPI 自动清单里，`CONFIRMATION_REQUIRED` 不会转成候选（12-15 原记“能用”有误，agy 12-16 复核纠正），一并处理。
+    - 12-15 曾因要改写两个技能包的业务叙事与评测集而暂不处理；12-16 按“决策权”定为收归本人。
+    - **12-16 已改**：
+      - 七项（含 `work.plan.propose`）列入 `HUMAN_ONLY`；四个技能包删去它们，正文改为本人在页面登记或起草、小Pai 从已有对象开始办理，并升版（`change_control` 0.1.8-draft、`test_verification` 0.1.6-draft、`quality_issue` 0.1.5-draft、`work_management` 0.1.23-draft）；现场反馈技能指引同步（0.1.1-draft）。
+      - 评测用例类型“测试失败立项”改为“测试失败分诊”，评分标准改为“核对已登记对象、不宣称代建”；候选棘轮 12 → 5；调用须知写明本人办理。
+      - agy 首轮 block 已处理：验证候选桥删去从未调用的请求候选分支（原离线用例会失败）；“测试失败由验证流程自动登记”是错误事实，改为“我的工作”提醒本人逐项登记；技能正文与示例、评分标准、现场反馈技能的残留说法；`work.plan.propose` 的事实纠正；技能文本防线扩到七项并扫子目录。
+      - agy 第二轮 approve with changes：`work_management` 计划组说明删去“计划建议”与“重算预测”；技能文本防线改名为覆盖 D996 与 D998 的页面操作。
+      - **验证**：相关离线用例 99 项、工作技能 25 项、验证候选桥 25 项通过，固定开销仍在上限内；受影响库内用例（41 个文件，`.local/p1-clean2`）181 过、1 跳过、0 失败；完整检查门全过（无库 12,003、mjs 2,194、ts 939，新增失败 0）。未做真实模型评测。
+    - 试点若需要小Pai 代为起草，优先考虑 `quality.capa.draft` 的一次确认候选，另立决定。
   - D983 🟡（12-13 Claude 查明并修了一类，12-15 提交 `75e12df3` 并合入 w22/p1-figures；[证据与原因表](../docs/reports/evidence/w22-p1-d983-20261213/README.md)）接 D735、D741。11-29 之后的真实运行（个人预览 22 次加 1 次未到模型调用、12-06 业务模拟 29 次）中未正常完成 21 次，按原因分：最终回答结构不合格且修复提示指错字段 3；工具参数或领域校验被拒 5（D838–D846、D860 已修）；有回答但覆盖附注标成部分完成 8（多数 11-30 已修）；运行期间项目被人改了 1（`SOURCE_STALE`，按设计）；钉钉读取 `TypeError` 1（D794 已修）；第一次模型调用前核对未过 1（原文已随 Temporal 3 天保留期过期）；取消 1；等用户回答 1。服务商层面 0 次：3 次连接错误都被 D735 的重发接住；没有参数截断。
     - **已修**：原生最终回答不符合参数结构时，`parse_turn` 原来只留摘要，`verify` 便提示“`status` 缺失”，模型三次修复都在挪 `status`。现在记下结构坏在哪里（字段路径、规则、期望类型或多余字段名，不含模型写的值），修复提示直接报这些（`agent_client._report_issues`、`nodes_turn.verify`、`types.REPORT_ISSUES`）。不动冻结前缀，不加模型调用，修复次数上限不变。12-06 的 9 个最终回答离线重放，都能指出真正坏的字段。
     - **测试**：`test_native_reply_channels.py` 新增 5 例、改写 2 例；三处源码反向应用后 10 例失败，恢复后 22 例通过。受影响无库回归 3,255 过、0 失败；完整检查门（无 `--pg`）全过：no-db 11,993、mjs 2,191、ts 932，新增失败 0。
