@@ -826,3 +826,43 @@ def test_incomplete_wait_manifest_rolls_back_both_waits_and_allows_retry(work, m
     assert {
         UUID(row["wait_id"]) for row in retried.json()["result"]["external_wait_changes"]
     } == wait_ids
+
+
+def test_undo_leaves_the_search_index_for_every_wait_version(work):
+    """D982/D997: the undo's own event re-projects each wait version out of the index."""
+    from pdos_next.agent.enterprise_search.events import process_event
+    from pdos_next.agent.enterprise_search.models import SearchChunk, SearchSource
+    from tests.agent.enterprise_search.test_retrieval_pg import event_reference
+
+    setup = work.setup
+    scope, receipts = _agent_wait_run(work, [_wait_args(work, create_record())], commitment=True)
+    versions = [UUID(receipt["subject_id"]) for receipt in receipts]
+    assert len(versions) == 2
+
+    def indexed(version_id):
+        with Session(setup.admin) as session:
+            source = session.scalar(
+                select(SearchSource).where(
+                    SearchSource.tenant_id == setup.tenant, SearchSource.source_id == version_id
+                )
+            )
+            chunks = session.scalars(
+                select(SearchChunk.id).where(
+                    SearchChunk.tenant_id == setup.tenant, SearchChunk.source_id == version_id
+                )
+            ).all()
+            return (source.status if source else None), len(chunks)
+
+    for version_id in versions:
+        process_event(setup.engine, event_reference(setup, version_id))
+    for version_id in versions:
+        status, chunks = indexed(version_id)
+        assert status == "ready" and chunks > 0, (version_id, status, chunks)
+    preview = _revert_preview(work, scope)
+    assert preview.status_code == 200, preview.text
+    done = _revert_execute(work, preview.json()["command"])
+    assert done.status_code == 200, done.text
+    process_event(setup.engine, event_reference(setup, scope.run_id))
+    for version_id in versions:
+        status, chunks = indexed(version_id)
+        assert chunks == 0 and status == "unavailable", (version_id, status, chunks)

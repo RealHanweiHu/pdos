@@ -27,12 +27,12 @@ BY_RUN_ELSEWHERE = {"scope_note.observation.record": "scope_note.retire"}
 # from ``private_drafts.RULES``. D982 covered ``proposal.item.patch`` (append-only
 # compensation, ``s0_1022``) and ``supply.commitment.record`` (removes the run-created Current,
 # ``s0_1025``) and ``field.feedback.create`` (same, ``s0_1026``), and dropped
-# ``knowledge.candidate.create`` as a phantom exemption (see HUMAN_ONLY_NOT_EXEMPT). These 2
-# real AI-executable operations remain open gaps until each gets its own reverse changing the
-# subject's own state.
+# ``knowledge.candidate.create`` as a phantom exemption (see HUMAN_ONLY_NOT_EXEMPT), and
+# covered ``release.package.assemble`` (removes the run-started series' Current, ``s0_1027``).
+# ``research.snapshot.register`` remains an open gap: snapshots are append-only with no
+# Current, so it needs its own reverse design.
 KNOWN_GAPS: frozenset[str] = frozenset(
     {
-        "release.package.assemble",
         "research.snapshot.register",
     }
 )

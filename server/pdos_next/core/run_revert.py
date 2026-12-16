@@ -31,6 +31,7 @@ DIRECT_OPERATIONS = frozenset(
         "proposal.item.patch",
         "supply.commitment.record",
         "field.feedback.create",
+        "release.package.assemble",
     }
 )
 
@@ -86,6 +87,7 @@ class RevertPlan:
     proposal_plan: object | None = None
     supply_commitment_plan: object | None = None
     field_feedback_plan: object | None = None
+    release_package_plan: object | None = None
 
 
 @command_inputs_once
@@ -167,6 +169,13 @@ def prepared(s, ctx, command, scope, payload):
         if any(r.operation == field_feedback_revert.OPERATION for r in receipts)
         else None
     )
+    from pdos_next.domain.manufacturing.release import revert as release_revert
+
+    release_package_plan = (
+        release_revert.prepare(s, ctx, run, receipts)
+        if any(r.operation == release_revert.OPERATION for r in receipts)
+        else None
+    )
     subjects = []
     universal_receipts = []
     own_receipt_ids = {r.id for r in receipts}
@@ -179,6 +188,7 @@ def prepared(s, ctx, command, scope, payload):
             proposal_revert.OPERATION,
             SUPPLY_COMMITMENT,
             field_feedback_revert.OPERATION,
+            release_revert.OPERATION,
         }:
             continue
         if receipt.operation in UNIVERSAL_REVERT_OPERATIONS:
@@ -350,6 +360,7 @@ def prepared(s, ctx, command, scope, payload):
                     if field_feedback_plan
                     else []
                 )
+                + (release_revert.targets(release_package_plan) if release_package_plan else [])
             ),
             "receipts": [row.id for row in legacy_receipts],
         },
@@ -367,6 +378,7 @@ def prepared(s, ctx, command, scope, payload):
         proposal_plan=proposal_plan,
         supply_commitment_plan=supply_commitment_plan,
         field_feedback_plan=field_feedback_plan,
+        release_package_plan=release_package_plan,
     )
 
 
@@ -459,6 +471,11 @@ def apply(s, ctx, command, scope, payload):
         from pdos_next.domain.quality.field_feedback import revert as field_feedback_revert
 
         field_feedback_changes = field_feedback_revert.apply(s, ctx, plan.field_feedback_plan)
+    release_package_changes = []
+    if plan.release_package_plan:
+        from pdos_next.domain.manufacturing.release import revert as release_revert
+
+        release_package_changes = release_revert.apply(s, ctx, plan.release_package_plan)
     for subject in plan.subjects:
         if isinstance(subject, DefinitionSpecRow):
             continue
@@ -501,6 +518,11 @@ def apply(s, ctx, command, scope, payload):
                 **(
                     {"field_feedback_changes": field_feedback_changes}
                     if field_feedback_changes
+                    else {}
+                ),
+                **(
+                    {"release_package_changes": release_package_changes}
+                    if release_package_changes
                     else {}
                 ),
                 **(

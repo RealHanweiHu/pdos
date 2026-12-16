@@ -51,9 +51,16 @@ BEGIN
    AND actor_id=public.scope_requester() AND requester_id=public.scope_requester()
    AND run_id IS NULL AND agent_run_id IS NULL
    AND xmin::text::bigint=txid_current()%4294967296
+   -- D997: the undo must name this very pointer, and an NPI partial withdrawal (which
+   -- keeps foreign results and returns before any manifest check) can never delete one.
+   AND jsonb_typeof(result->'external_wait_changes')='array'
+   AND result->'external_wait_changes' @> jsonb_build_array(jsonb_build_object(
+    'wait_id',OLD.wait_id::text,'removed_revision',OLD.revision,'status','withdrawn'))
+   AND NOT EXISTS(SELECT 1 FROM public.project_planning_withdrawals f
+    WHERE f.tenant_id=action_receipts.tenant_id AND f.receipt_id=action_receipts.id)
   ORDER BY created_at DESC LIMIT 1;
  IF r.id IS NULL OR r.confirmation_id IS NULL THEN
-  RAISE EXCEPTION 'External wait Current delete requires a same-transaction ai.run.revert receipt' USING ERRCODE='23514';
+  RAISE EXCEPTION 'External wait Current delete requires a same-transaction ai.run.revert receipt that lists it' USING ERRCODE='23514';
  END IF;
  SELECT * INTO c FROM public.confirmations
   WHERE tenant_id=OLD.tenant_id AND id=r.confirmation_id;

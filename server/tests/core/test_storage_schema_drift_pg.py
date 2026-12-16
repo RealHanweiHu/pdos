@@ -33,7 +33,13 @@ CREATE = re.compile(
 AUTOMATIONS = "pdos_next.domain.automations.storage_schema"
 WORK = "pdos_next.domain.projects.work.storage_schema"
 WAIT = "pdos_next.domain.projects.external_wait.storage_schema"
+SUPPLY = "pdos_next.domain.manufacturing.supply_commitments.storage_schema"
+RELEASE = "pdos_next.domain.manufacturing.release.storage_schema"
 SUPERSEDED = {
+    # D982 (s0_1025, s0_1027): whole-run undo may delete the pointer. The copies come from the
+    # shared Current-guard template the other ledgers still use, so they stay as they were.
+    SUPPLY: {"protect_supply_commitment_current": "65dfd1a56bafe6d0"},
+    RELEASE: {"protect_release_current": "64bc25258cb4e757"},
     # Automatic triggers (schedule, domain event, relative milestone) and their service grant.
     AUTOMATIONS: {
         "assert_automation_version": "13c47cb2311d9ec9",

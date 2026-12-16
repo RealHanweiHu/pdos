@@ -65,7 +65,7 @@ def _finish(store, scope):
 @pytest.mark.parametrize(
     ("operation", "subject_type"),
     [
-        ("release.package.assemble", "release_package"),
+        ("research.snapshot.register", "public_web_snapshot"),
     ],
 )
 def test_run_holding_a_draft_without_its_own_reverse_is_refused_honestly(

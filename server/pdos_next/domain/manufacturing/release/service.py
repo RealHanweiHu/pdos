@@ -11,7 +11,7 @@ from hashlib import sha256
 from uuid import UUID, uuid4
 
 from pydantic_core import to_jsonable_python
-from sqlalchemy import inspect, select
+from sqlalchemy import func, inspect, select
 
 from pdos_next.core.contracts import Command, SourceRead
 from pdos_next.core.database import require_context
@@ -119,6 +119,14 @@ def _row(s, ctx, pid, identity, revision=None):
         403,
     )
     _require(revision is None or row.revision == revision, "发布包版本不匹配。", "VERSION_CONFLICT")
+    # D982: a series loses its Current only through a whole-run undo; it is history now.
+    # Ask the database, not the pointer: the pointer's RLS follows the latest version.
+    _require(
+        _series_live(s, ctx, pid, row.series_id),
+        "该发布包已随小Pai 运行整次撤回，只保留历史回执。",
+        "FORBIDDEN_SCOPE",
+        403,
+    )
     plan = PackagePlan.model_validate(row.body)
     _require(
         rules.digest(row.body) == row.body_sha256
@@ -133,6 +141,16 @@ def _row(s, ctx, pid, identity, revision=None):
         503,
     )
     return row, plan
+
+
+def _series_live(s, ctx, pid, series_id):
+    return bool(
+        s.scalar(
+            select(
+                func.release_package_series_live(ctx.tenant_id, ctx.category_id, pid, series_id)
+            )
+        )
+    )
 
 
 def _pointer(s, ctx, pid, series_id, *, lock=False):
@@ -794,6 +812,10 @@ def list_packages(s, ctx, pid, *, project_id, history_cursor=None):
         Package.category_id == ctx.category_id,
         Package.product_id == pid,
         Package.project_id == project_id,
+        # D982: a series undone with its run has no Current and is not listed.
+        func.release_package_series_live(
+            Package.tenant_id, Package.category_id, Package.product_id, Package.series_id
+        ),
     )
     if history_cursor is not None:
         try:

@@ -241,6 +241,15 @@ def work(request, monkeypatch):
     monkeypatch.setattr(owner, "signature_current", signature)
     monkeypatch.setattr(owner.releases, "signature_current", signature)
     monkeypatch.setattr(owner, "readable_receipt_request_bound", key_bound)
+    # D982: series liveness is a SECURITY DEFINER query; the offline store answers it from
+    # its own pointer rows (a series has none only after a whole-run undo).
+    monkeypatch.setattr(
+        owner.releases,
+        "_series_live",
+        lambda s, ctx, pid, series_id: any(
+            row.series_id == series_id for row in s.rows[ReleasePackageCurrent]
+        ),
+    )
     payload = schemas.AuthorizePayload(
         project_id=base.project.id,
         package={"id": package.id, "revision": 1},
