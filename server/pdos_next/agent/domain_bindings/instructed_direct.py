@@ -16,8 +16,8 @@ Policy (P271 tiered taint; P276 / D930 fail-closed list):
   eligible. Every other T1 operation in ``generic_candidates.OPERATIONS`` stays a one-click
   confirmation card, so a new generic operation never becomes directly executable by default.
 - Unattended personal automation rules (``automation_manual`` / ``automation_service``, P267):
-  the same closed list (``RULE_DIRECT_OPERATIONS``), admitted on the rule version that is
-  still active.
+  the closed list without issue recording (``RULE_DIRECT_OPERATIONS``, P292), admitted on the
+  rule version that is still active.
 - Tiered indirect-injection taint (D885 + P271):
   - Hard external untrusted content (``research.*``, ``mcp.*``, ``dingtalk.*``) taints the
     ENTIRE conversation (all turns stay confirmation cards).
@@ -40,8 +40,10 @@ from pdos_next.errors import DomainError
 # instruction only when it has a verified reverse command (P250 decision 1, AGENTS.md
 # non-negotiable 1): a memo saved this way is withdrawn with ``scope_note.retire``
 # (withdraw), an accept or start steps back with ``work.task.revise`` (step_back; candidate
-# undo on the page). Assignments and edits (forward re-edit only, no step back), memo
-# withdrawal (terminal) and recorded facts (test results, outputs, acceptance reviews, CAPA
+# undo on the page), and an issue or risk is withdrawn by its reporter with
+# ``work.issue.withdraw`` while nobody has followed it up (P292: it leaves every list and
+# count, because the issue's own fold drops it). Assignments and edits (forward re-edit
+# only, no step back), memo withdrawal (terminal) and recorded facts (test results, outputs, acceptance reviews, CAPA
 # completion, BOM/definition/cost revisions, …) stay one-click cards. Adding an operation
 # needs its reverse command, an ``UNDO_HINTS`` entry, a T1 tool spec and a test
 # (``tests/agent/kernel/test_instructed_direct_p271.py``).
@@ -50,12 +52,16 @@ INSTRUCTED_DIRECT_OPERATIONS = frozenset(
         "scope_note.save",
         "work.task.accept",
         "work.task.start",
+        "work.issue.record",
     }
 )
 
 # P267: an unattended personal rule does the same closed list; task assignment and edits
-# stay cards there until ``ai.run.revert`` covers ``work.task.*``.
-RULE_DIRECT_OPERATIONS = INSTRUCTED_DIRECT_OPERATIONS
+# stay cards there until ``ai.run.revert`` covers ``work.task.*``. P292: issue recording is
+# not done unattended either. A rule runs again and again with no per-object dedupe of what
+# it already wrote, and an issue is visible to the whole project; rule runs keep the card
+# until that dedupe and real withdrawal data exist (agreed with the P290 automation work).
+RULE_DIRECT_OPERATIONS = INSTRUCTED_DIRECT_OPERATIONS - {"work.issue.record"}
 
 # P271: operations allowed on a fresh explicit instruction in later turns after an earlier
 # turn read internal workspace documents or chat history. Since P276 this is the whole
@@ -101,6 +107,10 @@ UNDO_HINTS = {
     "scope_note.save": "要撤回这条备忘，告诉小Pai“撤回刚才的备忘”，或在备忘上停用。",
     "work.task.accept": "已按你的指示承接。要撤回，点这条记录上的“撤回这一项”，任务回到待承接。",
     "work.task.start": "已按你的指示登记开工。要撤回，点这条记录上的“撤回这一项”，回到开工之前。",
+    "work.issue.record": (
+        "已按你的指示登记到项目问题列表。记错了就点这条记录上的“撤回这一项”，"
+        "有人跟进之前都可以撤回，撤回后不计入问题数。"
+    ),
 }
 DEFAULT_UNDO_HINT = "已按你的指示直接保存。如有偏差，可在对应页面修改或告诉小Pai 调整。"
 

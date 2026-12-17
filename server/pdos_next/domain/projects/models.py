@@ -314,9 +314,11 @@ class ProjectTrackingEntry(Row, Base):
         UniqueConstraint("project_id", "actor_id", "request_key"),
         UniqueConstraint("project_id", "cost_revision"),
         CheckConstraint(
-            "kind IN ('issue','close','cost','update','reopen') "
-            "AND (kind IN ('close','update','reopen'))=(num_nonnulls(issue_id,open_item_id)=1) "
+            "kind IN ('issue','close','cost','update','reopen','withdraw') "
+            "AND (kind IN ('close','update','reopen','withdraw'))"
+            "=(num_nonnulls(issue_id,open_item_id)=1) "
             "AND num_nonnulls(issue_id,open_item_id)<=1 "
+            "AND (kind<>'withdraw' OR issue_id IS NOT NULL) "
             "AND (kind='cost')=(cost_revision IS NOT NULL) AND cost_revision>0",
             name="ck_project_tracking_shape",
         ),

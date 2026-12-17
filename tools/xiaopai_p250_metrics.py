@@ -102,6 +102,14 @@ select week, id::text as run_id, conversation, reverted,
             and later.revision > s.revision and later.lifecycle in ('retired', 'withdrawn')
            where s.tenant_id = offered.tenant_id and s.receipt_id = offered.receipt_id
          )
+         -- P292: an issue recorded on instruction and then withdrawn by its reporter.
+         or exists (
+           select 1 from action_receipts r
+           join project_tracking_entries w
+             on w.tenant_id = r.tenant_id and w.issue_id = r.subject_id and w.kind = 'withdraw'
+           where r.tenant_id = offered.tenant_id and r.id = offered.receipt_id
+             and r.operation = 'work.issue.record'
+         )
        ) as stepped_back
 from offered
 union all

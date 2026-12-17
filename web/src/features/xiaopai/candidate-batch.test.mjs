@@ -90,7 +90,7 @@ test("对话候选区：两项以上才出现一次核对入口，只有一项�
 
 const { refreshBatch, lapsedItems, mergeRetry } = load(path.join(directory, "candidate-batch.ts"));
 const { reviewChanges, refreshPreview, confirmationLapsed, previewLapsed } = load(path.join(directory, "preview-refresh.ts"));
-const { undoCommand, undoNote, taskUndoCommand } = load(path.join(directory, "candidate-undo.tsx"));
+const { undoCommand, undoNote, taskUndoCommand, issueUndoCommand, undoAnswer } = load(path.join(directory, "candidate-undo.tsx"));
 const product = id(7);
 function intake(n, operation = "scope_note.observation.record", state = "pending") {
   const event = id(500 + n), sealed = `line:${n};quote_sha256:${"a".repeat(64)}`;
@@ -173,6 +173,15 @@ test("D713：只有项目观察有单条撤回命令（scope_note.retire，撤�
   assert.equal(taskUndoCommand("work.task.start", accepted, category, 7), null);
   assert.equal(taskUndoCommand("work.task.accept", { ...accepted, result: {} }, category, 7), null);
   assert.match(undoNote("work.external_wait.record"), /不能单条撤回/);
+  // P292: an issue the person recorded (on their own instruction too) is withdrawn by its reporter.
+  const issue = { id: id(820), operation: "work.issue.record", subject_type: "project_issue", subject_id: id(821), subject_revision: 1, product_id: product, result: { issue_id: id(821), project_id: id(8) } };
+  const withdraw = issueUndoCommand("work.issue.record", issue, category);
+  assert.equal(withdraw.operation, "work.issue.withdraw"); assert.equal(withdraw.product_id, product);
+  assert.deepEqual(withdraw.payload, { project_id: id(8), issue: { id: id(821), revision: 1 }, reason: "保存后本人就地撤回" });
+  assert.equal(issueUndoCommand("work.issue.record", { ...issue, subject_revision: 2 }, category), null);
+  assert.equal(issueUndoCommand("work.issue.record", { ...issue, subject_type: "scope_note" }, category), null);
+  assert.equal(issueUndoCommand("work.external_wait.record", { ...issue, operation: "work.external_wait.record" }, category), null);
+  assert.match(undoAnswer("work.issue.record"), /有人跟进之前都可以撤回/);
   assert.match(undoNote("research.snapshot.register"), /公开网页快照是不可变的公开引用.*整次撤回运行时保留快照/);
 });
 

@@ -84,6 +84,9 @@ OPERATION_LABELS: dict[str, str] = {
     "work.task.review": "验收任务成果",
     "work.task.assign": "分派任务",
     "work.task.revise": "修订任务",
+    # P292: an issue or risk on the project issue list, and its reporter's own withdrawal.
+    "work.issue.record": "登记项目问题",
+    "work.issue.withdraw": "撤回项目问题",
     "quality.issue.triage": "分拣品质问题",
     # Batch 3 (D787 / D712 ratchet 45 -> 19): remaining 26 T1 commands across families.
     "field.feedback.action.record": "登记现场反馈措施",
@@ -187,6 +190,8 @@ def _title(operation: str, payload: dict, review: dict | None = None) -> str:
             candidates.append(body.get("statement"))
     elif operation == "scope_note.observation.record":
         candidates.append(payload.get("statement"))
+    elif operation == "work.issue.record":
+        candidates.append(payload.get("description"))
     elif operation == "npi.tooltrial.create":
         trial = payload.get("trial")
         if isinstance(trial, dict):

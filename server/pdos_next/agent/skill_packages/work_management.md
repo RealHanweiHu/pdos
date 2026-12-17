@@ -1,7 +1,7 @@
 ---
 key: work_management
-version: 0.1.23-draft
-purpose: 按真实项目和原件起草任务、计划、阶段办理与外部等待，协助本人分派、开始、完成与验收任务并维护截止日期，起草具名状态摘要；不代替实际人员开始、完成、验收或批准。
+version: 0.1.25-draft
+purpose: 按真实项目和原件起草任务、计划、阶段办理与外部等待，登记或撤回项目问题（品质问题用 quality_issue），协助本人分派、开始、完成与验收任务并维护截止日期，起草具名状态摘要；不代替实际人员开始、完成、验收或批准。
 input_schema:
   type: object
   required:
@@ -135,6 +135,14 @@ allowed_operations:
   tool_group: followup
   tier: T0
   note: 按原件登记外部等待的建立、发起、送达、回复、关闭或责任移交事实；未知送达不启动有效等待
+- tool: work.issue.record
+  tool_group: issues
+  tier: T1
+  note: 本人明确要求“记个问题/风险”时登记到项目问题列表（类型、来源、一句话描述，可带严重度、在职成员处理人、期限）；本人在对话中明确要求时直接办理并附撤回（P250、P292），否则出确认卡；正式测试失败项走品质问题
+- tool: work.issue.withdraw
+  tool_group: issues
+  tier: T1
+  note: 登记人本人说刚才那条记错了时，按问题 id 与当前版本预填撤回及原因；只限本人登记、还没有人跟进的，已有跟进的请在问题上关闭
 - tool: work.framework.draft
   tool_group: framework
   tier: T1
@@ -180,6 +188,7 @@ preload_when: []
 - `gates` 阶段评审与决定、条件成果豁免、基线批准、专业核对与冻结规格。
 - `framework` 框架草稿与发布材料。
 - `followup` 外部等待。
+- `issues` 本人要求登记或撤回的项目问题与风险。
 
 1. 固定服务器给定项目；任务与提交都使用当前 id/revision，人员只用明确身份。不从项目 owner 推断成果接收人或专业职责。
 2. `work.task.create`（T0）起草有目标与成果定义的任务。来源可用原件、精确 `g0_open_item={id,decision_id}`，或服务器检查通过的固定 `plan_task`。成果标为已提供时仍须有实际原件。任务引用的计划保持可追溯。
@@ -190,7 +199,7 @@ preload_when: []
 7. `work.status_update.create`（T1）提供 fact_summary、next_steps 和明确 task_refs；不改任务、预测、实际或批准，不自动建新任务。
 8. 计划方案由本人在计划页提出（小Pai 不提出）；`work.plan.apply` 在下文的当前框架、基线前规划情形按 draft 办理（T0），消费本人提出的方案时由负责人一次确认。不捏造计划估时、批准基线或 Forecast；需制造/测试动作时加载 build_execution/test_verification。
 9. `work.external_wait.record`（T0）使用 record.action 区分 create/details/initiate/delivery/commitment/reply/close/reopen/transfer_request/transfer_accept/transfer_cancel；create 之外必须给当前 wait 引用。create 可带 `task={id,revision}` 指明被卡住的本项目任务，blocking=true 时该任务显示“受阻”。发起、有效送达、对方承诺、部分回复与关闭分开，送达未知不宣称等待已有效开始；内部记录不发送消息或客户资料。
-10. 问题与风险（含立项定下的风险）在项目的“问题”列表里由人登记、修改、关闭和重开（P258），没有对应的写入工具；`project.status.read` 读到的未关问题按类型（问题、风险、质量问题）说明，不代为关闭，也不把风险关闭说成专业批准。
+10. 问题与风险（含立项定下的风险）在项目的“问题”列表里（P258）。本人明确要求“记个问题/风险”时用 `issues` 组的 `work.issue.record` 登记；本人说刚记的那条记错了，用 `work.issue.withdraw` 撤回（只限本人登记、还没人跟进的）。修改、关闭、重开仍由人在问题页办理，小Pai 没有这些写入工具；`project.status.read` 读到的未关问题按类型（问题、风险、质量问题）说明，不代为关闭，也不把风险关闭说成专业批准。
 11. 预测不另行重算或保存（P264）：计划开始、计划完成和预测都由任务自己的排期和实际时间在读取时算出，任务页、看板与小Pai 读到的是同一个结果；预测晚于截止日期只说明差异；缺工期时预测保持未知，不由模型补日期。
 12. 问开模到哪一步（发包、T0、T1、修了几次模、哪天到样）或模具厂在途时，调 `workspace.inspect(kind=project_tooling_progress)`，与“试制与验证 → 开模进度”页同源。日期按它标的事实或计划原样说明，“未记录”就说未记录，不自行估算；修模次数按每副模具试模轮次减一。
 

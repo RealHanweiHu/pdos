@@ -17,7 +17,9 @@ def test_conversation_direct_set_is_exactly_the_closed_list():
     # may be done at once; a new generic operation stays a card until it is listed here.
     direct = {op for op in generic_candidates.OPERATIONS if _direct_in_conversation(op)}
     assert direct == set(instructed_direct.INSTRUCTED_DIRECT_OPERATIONS)
-    assert direct == {"scope_note.save", "work.task.accept", "work.task.start"}
+    # P292: an issue or risk joins with its reverse ``work.issue.withdraw`` (the reporter
+    # takes it back while nobody has followed it up; it leaves every list and count).
+    assert direct == {"scope_note.save", "work.task.accept", "work.task.start", "work.issue.record"}
     assert instructed_direct.OPERATIONS == instructed_direct.INSTRUCTED_DIRECT_OPERATIONS
 
 
@@ -34,7 +36,8 @@ def test_every_listed_operation_is_reachable_and_says_how_to_undo_it():
         assert spec.tier == "T1" and not spec.prepare_only, op
         assert op in instructed_direct.UNDO_HINTS, op
     listed = instructed_direct.INSTRUCTED_DIRECT_OPERATIONS
-    assert instructed_direct.RULE_DIRECT_OPERATIONS == listed
+    # P292: rules do the same list except issue recording (no dedupe across rule runs yet).
+    assert instructed_direct.RULE_DIRECT_OPERATIONS == listed - {"work.issue.record"}
 
 
 def test_conversation_closed_list_keeps_everything_without_a_reverse_as_a_card():
@@ -43,8 +46,11 @@ def test_conversation_closed_list_keeps_everything_without_a_reverse_as_a_card()
         ("scope_note.save", {"title": "备忘"}),
         ("work.task.accept", {"reason": "我来接"}),
         ("work.task.start", {"reason": "开工"}),
+        ("work.issue.record", {"description": "样件外壳划伤"}),
     ):
         assert _direct_in_conversation(op, payload), op
+    # The reverse itself is terminal for the issue: it stays a card.
+    assert not _direct_in_conversation("work.issue.withdraw", {"reason": "记错了"})
 
     # No verified reverse command: forward re-edits, terminal withdrawals, recorded facts and
     # decisions (D930), and destructive, heavy-gate and cross-party operations (P271).
@@ -107,6 +113,9 @@ def test_change_dispositions_require_confirmation_or_named_human_approval():
 def test_unattended_rule_scope_is_the_p267_closed_list():
     assert instructed_direct._operation_allowed("scope_note.save", {"payload": {}}, rule=True)
     assert instructed_direct._operation_allowed("work.task.start", {"payload": {}}, rule=True)
+    # P292: a rule run keeps the card for an issue; the requester's own conversation does not.
+    assert not instructed_direct._operation_allowed("work.issue.record", {"payload": {}}, rule=True)
+    assert instructed_direct._operation_allowed("work.issue.record", {"payload": {}}, rule=False)
     # P267: task assignment and edits stay cards until ai.run.revert covers work.task.*.
     assert not instructed_direct._operation_allowed("work.task.assign", {"payload": {}}, rule=True)
     assert not instructed_direct._operation_allowed(

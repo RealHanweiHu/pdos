@@ -1762,6 +1762,36 @@
       "source": "设计确认稿 P87、P121 第 3、4、6 项（用户 2026-11-07、11-12）；记忆层设计 §7.2、§13 M2b；欠债总表 W8 D45"
     },
     {
+      "operation": "work.issue.record",
+      "write_tier": "T1",
+      "executor": "named_human",
+      "event": "issue.recorded",
+      "record": "project_tracking_entries",
+      "purpose": "项目成员本人在项目“问题”列表登记一条问题或风险（来源、描述、严重度、处理人、期限、关联对象），负责人和处理人收到提醒。小Pai 只能预填；发起人本人在对话里明确要求时直接办理并附撤回（P250 明确指令直接办理）。项目、成员身份与提醒对象由服务器绑定。",
+      "canonical_policy_preserved": [
+        "ai.run.revert:T1"
+      ],
+      "payload_schema": "payloads.schema.json",
+      "auxiliary": true,
+      "implementation": "implemented_local_slice",
+      "source": "设计确认稿 P258 第 5 项、P292（2026-12-16 Claude 定）"
+    },
+    {
+      "operation": "work.issue.withdraw",
+      "write_tier": "T1",
+      "executor": "named_human",
+      "event": "issue.withdrawn",
+      "record": "project_tracking_entries",
+      "purpose": "登记人本人撤回自己登记有误、还没有人跟进的问题或风险：从问题列表和各处计数中去掉，登记与撤回原因保留；已有跟进的只能关闭。是 work.issue.record 的反向命令。",
+      "canonical_policy_preserved": [
+        "ai.run.revert:T1"
+      ],
+      "payload_schema": "payloads.schema.json",
+      "auxiliary": true,
+      "implementation": "implemented_local_slice",
+      "source": "设计确认稿 P258 第 5 项、P292（2026-12-16 Claude 定）"
+    },
+    {
       "operation": "scope_note.observation.record",
       "write_tier": "T0",
       "executor": "qualified_authorized_actor",

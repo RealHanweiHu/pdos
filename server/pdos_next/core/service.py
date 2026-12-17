@@ -195,6 +195,8 @@ EVENTS = {
     "product.variant.rebase": "variant.rebased",
     "work.task.create": "task.created",
     "work.external_wait.record": "external_wait.recorded",
+    "work.issue.record": "issue.recorded",
+    "work.issue.withdraw": "issue.withdrawn",
     "supply.commitment.record": "supply.commitment_recorded",
     "work.task.assign": "task.assigned",
     "work.task.accept": "task.accepted",
@@ -1165,6 +1167,14 @@ def execute(s, ctx: Context, command: Command, *, synthetic_mode=False):
             "product": command.product_id,
             "payload": semantic,
             **({"named_actor": ctx.requester_id} if module else {}),
+            # P292: a create whose earlier twin may have been withdrawn is its own intent;
+            # the request key still makes a resend of the same command idempotent.
+            **(
+                {"command": str(command.command_id)}
+                if module is not None
+                and getattr(module, "intent_per_command", lambda _: False)(command.operation)
+                else {}
+            ),
             "source_revision": reads.get(payload.artifact_id)
             if isinstance(payload, ClaimPayload)
             else None,

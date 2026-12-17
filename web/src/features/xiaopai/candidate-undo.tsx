@@ -11,6 +11,9 @@
      step_back: the assignee's own latest step is taken back and the task returns exactly to the
      step before it. Only while that step is still the task's newest version; it reads the
      project's current product revision first, since work commands carry it.
+   - 项目问题/风险 (work.issue.record, P292: also the one undo after 小Pai recorded it on the
+     person's own instruction) → work.issue.withdraw: the reporter takes back an issue nobody
+     has followed up; it leaves the issue list and every count, the entry and reason stay.
    - the rest have no single-item undo. 外部等待/供方承诺 only close or revise (a business
      result, not an undo); task start/submit, sample readiness and 周报 have no inverse; 按运行撤回
      covers a run's own writes, not one confirmed item. Those say so instead of offering a button. */
@@ -30,6 +33,20 @@ const notes: Record<string, string> = {
 };
 
 const UNDOABLE = new Set(["scope_note.observation.record", "scope_note.save"]);
+
+const ISSUE = "work.issue.record";
+
+/** P292: the reporter's withdrawal of an issue they just recorded, or null when it is not one. */
+export function issueUndoCommand(operation: string, receipt: CandidateReceipt, categoryId: string): DomainCommand | null {
+  const projectId = receipt.result?.project_id;
+  if (operation !== ISSUE || receipt.operation !== operation || receipt.subject_type !== "project_issue" || !receipt.subject_id
+    || !receipt.product_id || typeof projectId !== "string" || receipt.subject_revision !== 1) return null;
+  return {
+    command_id: crypto.randomUUID(), idempotency_key: crypto.randomUUID(), category_id: categoryId, product_id: receipt.product_id,
+    operation: "work.issue.withdraw", expected_revision: 1, source_read_set: [],
+    payload: { project_id: projectId, issue: { id: receipt.subject_id, revision: 1 }, reason: UNDO_REASON },
+  };
+}
 
 /** The inverse command for this saved item, or null when the operation has none. */
 export function undoCommand(operation: string, receipt: CandidateReceipt, categoryId: string, productId: string | null): DomainCommand | null {
@@ -73,6 +90,7 @@ export const undoNote = (operation: string) => notes[operation] ?? "这一项不
 export function undoAnswer(operation: string): string {
   if (UNDOABLE.has(operation)) return "可以。保存后旁边有“撤回这一项”，撤回后标为不成立，记录保留。";
   if (TASK_STEPS.has(operation)) return "可以。保存后可撤回这一步，任务回到办理之前；之后有了新的办理就不能再撤回。";
+  if (operation === ISSUE) return "可以。登记后旁边有“撤回这一项”，有人跟进之前都可以撤回，撤回后不计入问题数，记录保留。";
   return undoNote(operation);
 }
 
@@ -84,7 +102,8 @@ const failureText = (failure: unknown) => {
 type Props = { api: WorkspaceTransport; categoryId: string; operation: string; receipt: CandidateReceipt; disabled?: boolean; onUndone?: () => void };
 
 export function CandidateUndo({ api, categoryId, operation, receipt, disabled, onUndone }: Props) {
-  const [command] = useState(() => undoCommand(operation, receipt, categoryId, receipt.product_id ?? null));
+  const [command] = useState(() => undoCommand(operation, receipt, categoryId, receipt.product_id ?? null) ?? issueUndoCommand(operation, receipt, categoryId));
+  const issue = command?.operation === "work.issue.withdraw";
   const taskStep = TASK_STEPS.has(operation) && receipt.operation === operation && receipt.subject_type === "work_task";
   const [done, setDone] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState("");
   const lock = useRef(false);
@@ -100,7 +119,7 @@ export function CandidateUndo({ api, categoryId, operation, receipt, disabled, o
       setDone(true); onUndone?.();
     } catch (failure) { setError(failureText(failure)); } finally { lock.current = false; setBusy(false); }
   };
-  if (done) return <p role="status" className="text-sm" data-candidate-undo="done">{taskStep ? "已撤回这一步：任务回到办理之前的状态，记录和原因保留。" : "已撤回这一项：标为不成立，不再带入小Pai 上下文，记录和原因保留。"}</p>;
+  if (done) return <p role="status" className="text-sm" data-candidate-undo="done">{taskStep ? "已撤回这一步：任务回到办理之前的状态，记录和原因保留。" : issue ? "已撤回这一项：从问题列表和问题数里去掉，登记和原因保留。" : "已撤回这一项：标为不成立，不再带入小Pai 上下文，记录和原因保留。"}</p>;
   return <div className="space-y-2" data-candidate-undo="idle">
     <Button size="sm" variant="ghost" disabled={disabled || busy} onClick={() => void undoNow()}>{busy ? "正在撤回…" : "撤回这一项"}</Button>
     {error && <p role="alert" className="break-words text-sm">{error}</p>}
