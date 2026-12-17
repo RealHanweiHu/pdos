@@ -1,0 +1,143 @@
+{
+  "id": "BIZ-06",
+  "area": "客户 RFQ 原件抽取与提案条目写入 (rfq_extraction)",
+  "model": "qwen3.8-flash",
+  "passed": true,
+  "failures": [],
+  "workflow_status": "completed",
+  "seconds": 135.27,
+  "clarifications": [],
+  "confirmation": null,
+  "run_decisions": null,
+  "followup_turns": [],
+  "run_id": "9894beb4-900d-419e-84ee-46cbfb42b62f",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 204652,
+  "held_tokens": 0,
+  "cost_micro_usd": 11345,
+  "answer": "从 RFQ-2026-09 原件抽取 5 条需求并写入私有提案：2 条规格已映射参数、2 条商务条款、1 条合规待确认。无前后冲突。已登记 5 条证据 Claim，规格写成 2 个 spec 条目（最大压力、充气噪音），商务写成目标价/采购量两条 commercial_target，合规写入认证地区 section。本提案未绑定候选标准型号，故未执行标准品同口径比对；原件 1–4 行已全读，解析器仅声明文本定位，图片/OCR 与语义完整性未确认。客户澄清问题（噪音/压力的工况、方法、判据，认证地区范围，FOB 含税运与渠道口径）已在下方列出，需经 CRM 人工发送，我未发送。",
+  "unfinished": [],
+  "assistant_sources": 5,
+  "context_proposals": null,
+  "loaded_skills": [
+    {
+      "key": "rfq_extraction",
+      "version": "0.4.10-draft"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.extract",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.artifact.read",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.claim.record",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.claim.record",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.claim.record",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.claim.record",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.claim.record",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "proposal.item.patch",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "proposal.item.patch",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [],
+  "tool_failures": [
+    {
+      "code": "VALIDATION_FAILED",
+      "tool": "proposal.item.patch",
+      "fields": [
+        "ops.0:value_error",
+        "ops.1:value_error",
+        "ops.2:value_error"
+      ],
+      "origin": "arguments",
+      "call_id": "call_2e20d037272a49f5bb48e6c4",
+      "next_step": "fix_arguments"
+    },
+    {
+      "code": "FORBIDDEN_SCOPE",
+      "tool": "cd",
+      "call_id": "call_87b2551a52e2418584fa4d9f",
+      "next_step": "change_approach",
+      "reason_key": "tool_not_registered"
+    }
+  ],
+  "tool_attempts": 11,
+  "candidates": [],
+  "t0_receipts": [
+    {
+      "tool": "evidence.claim.record",
+      "receipt_id": "d6f68042-6fd2-4a97-add4-33b355e7b11c"
+    },
+    {
+      "tool": "evidence.claim.record",
+      "receipt_id": "58ad1737-2bca-45a7-8cb4-5cddbf1ec062"
+    },
+    {
+      "tool": "evidence.claim.record",
+      "receipt_id": "a6b06971-6e1b-45ec-b765-a8e48493cb09"
+    },
+    {
+      "tool": "evidence.claim.record",
+      "receipt_id": "d22ef68e-661c-409c-9e04-49fb2bd3b0e4"
+    },
+    {
+      "tool": "evidence.claim.record",
+      "receipt_id": "9c2a3d3f-cd59-42c0-b442-bae4e3578e45"
+    },
+    {
+      "tool": "proposal.item.patch",
+      "receipt_id": "bbe74112-9f96-44d1-8d04-a2af724338d7"
+    },
+    {
+      "tool": "proposal.item.patch",
+      "receipt_id": "390f4d00-fa86-4bfd-9cab-998666f52315"
+    }
+  ],
+  "dingtalk_withheld_reason": "dependency_unverified",
+  "dingtalk_citations": 0,
+  "main_turns": 7
+}

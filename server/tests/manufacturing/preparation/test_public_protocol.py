@@ -357,9 +357,10 @@ def test_unchanged_canonical_specs_retain_baseline_and_s0_changes_are_explicit()
     # Later deliberate revisions are pinned to their exact digest, so any further
     # change still fails here until it is recorded the same way.
     approved_later_revisions = {
-        # D614 (2d1156d4) added reasoning effort to the managed model connection.
+        # D614 (2d1156d4) added reasoning effort to the managed model connection;
+        # P286 (12-17) added ``managed_by`` to the configuration reading.
         "pdos_next/schemas/model_configuration/dto.py": (
-            "735d1a781a55d2c951cfac113d8dc8ed98c3d15f5916c0a895268b5c51379e05"
+            "769c9b8b9e9841974d4cffa5f7d4ebd650a6007ec9fab2d2d0e153cb65afdeb5"
         ),
     }
     assert set(approved_later_revisions) <= set(baseline) - approved_s0_changes

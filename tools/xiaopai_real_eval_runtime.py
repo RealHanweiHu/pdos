@@ -174,7 +174,9 @@ async def serve(args):
     assert state['marker'] == 'c351c0ca-b874-49b9-bf1b-44c3ad150aaf'
     os.environ.update(local.environment(state))
     runtime_config = Path(
-        os.environ.get('PDOS_TENANT_RUNTIME_CONFIG', str(ROOT / '.local/dashscope-qwen38-runtime.json'))
+        os.environ.get(
+            'PDOS_TENANT_RUNTIME_CONFIG', str(ROOT / '.local/dashscope-qwen38-runtime.json')
+        )
     ).resolve()
     os.environ.update(PDOS_TENANT_RUNTIME_CONFIG=str(runtime_config),
                       PDOS_ENVIRONMENT='development')

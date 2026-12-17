@@ -55,7 +55,10 @@ class RuntimeConfiguration:
             fail("MODEL_DISABLED")
         current = current_secret(
             self.secrets, query.tenant_id, head.metadata.protocol, head.metadata)
-        if secret_digest(current) != secret_digest(head.secret):
+        # P286: a platform version pins no secret version; the current key must be available.
+        if not getattr(head, "platform", False) and (
+            secret_digest(current) != secret_digest(head.secret)
+        ):
             fail("MODEL_SECRET_CHANGED")
         if current is None or not current.available:
             fail("MODEL_SECRET_MISSING")
@@ -112,7 +115,9 @@ class RuntimeConfiguration:
             except (ValueError, TypeError, AttributeError):
                 fail("MODEL_SECRET_INVALID")
             # Rotation/revocation during resolution must not leave a usable old binding.
-            latest, _ = self._config(query, expected=head)
+            latest, latest_secret = self._config(query, expected=head)
+            if secret_digest(latest_secret) != secret_digest(secret):
+                fail("MODEL_SECRET_CHANGED")
             self._facts(query, latest, now)
             return Selection("MODEL_AUTHORIZER_CHECK_REQUIRED", "authorizer_check", head, route)
         except DomainError as error:

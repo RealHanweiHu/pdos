@@ -8,7 +8,7 @@ import type { ConfigurationReading, ModelConnection, ModelMetadata, SaveConfigur
 import { ConnectionEditor } from "./connection-editor";
 import { ModelConfigurationSettings } from "./settings";
 
-type Reading = { configuration: ConfigurationReading | null; category_revision?: number; task_models?: Partial<Record<"fast" | "reasoning", string | null>> | null; can_edit: boolean };
+type Reading = { configuration: ConfigurationReading | null; category_revision?: number; task_models?: Partial<Record<"fast" | "reasoning", string | null>> | null; can_edit: boolean; managed_by?: "tenant" | "platform" };
 type Preview = { command: Record<string, unknown>; expires_at: string; review: { next_revision: number; enabled: boolean; credential_status: string; metadata: ModelMetadata } };
 
 export function ConnectedModelSettings({ api, tenantWide = false }: { api: WorkspaceTransport; tenantWide?: boolean }) {
@@ -104,10 +104,17 @@ export function ConnectedModelSettings({ api, tenantWide = false }: { api: Works
   return <div className="space-y-4">
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     {notice && <p role="status" className="text-sm">{notice}</p>}
-    <section className="space-y-3 rounded-lg border border-border bg-card p-4" aria-label="已保存的模型服务商">
+    {!reading && !error && <p role="status" className="text-sm text-muted-foreground">正在读取模型…</p>}
+    {reading?.managed_by === "platform" && <section className="space-y-1 rounded-lg border border-border bg-card p-4" aria-label="平台配置的模型">
+      <h2 className="text-base font-semibold">模型由平台自动配置</h2>
+      <p className="text-sm">小Pai 按任务难度自动选用模型，不需要在这里确认或切换。</p>
+      {reading.configuration && !reading.configuration.enabled && <p role="status" className="text-sm text-destructive">平台已暂停本工作区的小Pai 模型，恢复前小Pai 不会运行。</p>}
+      {reading.configuration && reading.configuration.credential_status !== "bound" && <p role="status" className="text-sm text-destructive">平台模型凭据：{reading.configuration.credential_display}，请联系平台运维。</p>}
+      <p className="text-sm text-muted-foreground">日常与常规任务：{reading.configuration?.metadata.model ?? "未知"}{reading.task_models?.reasoning ? ` · 困难任务：${reading.task_models.reasoning}` : ""}{reading.task_models?.fast ? ` · 快速问答：${reading.task_models.fast}` : ""}</p>
+    </section>}
+    <section hidden={!reading || reading.managed_by === "platform"} className="space-y-3 rounded-lg border border-border bg-card p-4" aria-label="已保存的模型服务商">
       <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-base font-semibold">默认模型</h2><p className="mt-0.5 text-xs text-muted-foreground">日常对话与常规业务任务默认使用此模型，点一下即可切换。</p></div><div className="flex items-center gap-2"><Button size="sm" variant="ghost" disabled={busy} onClick={() => { setError(""); void load().catch(failure => setError((failure as Error).message)); }}>刷新</Button><Button size="sm" variant={connections.length === 0 ? "default" : "outline"} disabled={!reading?.can_edit || busy || !!pending || !!preview || adding} onClick={() => setAdding(true)}>添加服务商</Button></div></div>
       {connectionError && <p role="status" className="text-sm text-muted-foreground">{connectionError}</p>}
-      {!reading && !error && <p role="status" className="text-sm text-muted-foreground">正在读取模型…</p>}
       {reading && !connectionError && connections.length === 0 && <p className="text-sm text-muted-foreground">还没有可选模型。点击「添加服务商」保存第一个模型连接。</p>}
       <ul className="divide-y divide-border">{connections.map((connection, index) => {
         const current = reading?.configuration;
@@ -116,7 +123,7 @@ export function ConnectedModelSettings({ api, tenantWide = false }: { api: Works
       })}</ul>
     </section>
     {adding && <ConnectionEditor api={api} onSaved={() => { setAdding(false); setNotice("服务商已保存，点击「切换使用」即可启用。"); void load().catch(() => setError("已保存，列表读取失败，请刷新核对。")); }} onCancel={() => { setAdding(false); void load().catch(() => {}); }}/>}
-    {reading && <div hidden={adding || !!preview || !!pending}><ModelConfigurationSettings reading={reading.configuration} canEdit={reading.can_edit} taskModels={reading.task_models}
+    {reading && <div hidden={adding || !!preview || !!pending || reading.managed_by === "platform"}><ModelConfigurationSettings reading={reading.configuration} canEdit={reading.can_edit} taskModels={reading.task_models}
       readiness={{ state: "unavailable", code: !reading.configuration ? "MODEL_NOT_CONFIGURED" : !reading.configuration.enabled ? "MODEL_DISABLED" : "RUN_CHECK_REQUIRED" }}
       onPreview={prepare} pending={busy || !!pending || !!preview || adding} /></div>}
     {preview && !pending && <section className="rounded-lg border p-4 space-y-3" aria-label="确认模型设置">

@@ -1,0 +1,44 @@
+{
+  "id": "BIZ-11",
+  "area": "样机构建与供方交期承诺核查 (builds + supply_commitment)",
+  "model": "qwen3.8-flash",
+  "passed": true,
+  "failures": [],
+  "workflow_status": "completed",
+  "seconds": 24.9,
+  "clarifications": [],
+  "confirmation": null,
+  "run_decisions": null,
+  "followup_turns": [],
+  "run_id": "d8760f3d-3771-47f1-9b07-55279f3012d4",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 42069,
+  "held_tokens": 0,
+  "cost_micro_usd": 2422,
+  "answer": "**Build 轮次**：当前项目只有 1 个制造轮次——\"Synthetic first prototype\"，类型样件（prototype），状态为**计划中（planned）**。其 BOM 需求共 8 项物料（电池盖、电机、PCBA 主板、泵头、密封圈、外壳料、气缸管、气嘴铜件，除密封圈需 20 套外其余各 10 套）。\n\n**现有全部供方承诺**（均为 open / 未关闭）：\n\n| 物料 | 承诺数量 | 承诺日期 | 核验时点 |\n|---|---|---|---|\n| 外壳料 | 500 套 | 11 月 25 日 | 已到，需核对实际到货 |\n| 电池盖 | 500 套 | 11 月 24 日 | 已到，需核对实际到货 |\n| 泵头 | 200 套 | 3 月 5 日（2027 年） | 未到 |\n\n补充一点：外壳料这条系统登记日期仍是 11 月 25 日，但晨会有口头\"调整到 12 月 2 日、数量仍 500 套\"，该调整尚未回写到承诺记录。建议向供应商书面确认后更新这条承诺。",
+  "unfinished": [],
+  "assistant_sources": 0,
+  "context_proposals": null,
+  "loaded_skills": [],
+  "tools": [
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [],
+  "tool_failures": [],
+  "tool_attempts": 2,
+  "candidates": [],
+  "t0_receipts": [],
+  "dingtalk_withheld_reason": "dependency_unverified",
+  "dingtalk_citations": 0,
+  "main_turns": 3
+}

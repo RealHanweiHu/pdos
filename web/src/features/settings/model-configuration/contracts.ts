@@ -38,6 +38,8 @@ export interface ConfigurationReading {
   credential_display: "已绑定 ••••" | "未绑定" | "需重新绑定" | "暂不可核对";
   created_at: string;
   requires_requalification: true;
+  /** P286: "platform" means the host file configures this model; nobody saves it here. */
+  managed_by?: "tenant" | "platform";
 }
 export type ReadinessCode =
   | "MODEL_RUNTIME_PORTS_MISSING" | "MODEL_UNAVAILABLE"

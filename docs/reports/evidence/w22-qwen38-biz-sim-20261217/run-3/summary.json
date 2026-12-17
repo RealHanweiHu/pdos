@@ -1,0 +1,183 @@
+{
+  "generated_at": "2026-12-17T06:00:14.591003+00:00",
+  "model": "qwen3.8-flash",
+  "active_prompt": "2.1.3-letters-draft",
+  "total": 3,
+  "passed": 2,
+  "failed": [
+    "BIZ-08"
+  ],
+  "total_tokens": 499748,
+  "scenarios": [
+    {
+      "id": "BIZ-03",
+      "area": "品类规格字典与机会评分计算 (categories + opportunity_scoring)",
+      "model": "qwen3.8-flash",
+      "passed": true,
+      "failures": [],
+      "workflow_status": "completed",
+      "seconds": 45.63,
+      "clarifications": [],
+      "confirmation": null,
+      "run_decisions": null,
+      "followup_turns": [],
+      "run_id": "189691a9-c0d1-42b9-87a6-4765fdaf1321",
+      "state": "completed",
+      "error_code": null,
+      "used_tokens": 53336,
+      "held_tokens": 0,
+      "cost_micro_usd": 3684,
+      "answer": "总分 **4.00**（等权 0.25×4 项，权重合计 1.00，结果完整；分数为计算视图，非立项结论）。\n\n**评分明细**（按你给的值、默认等权算）：\n\n| 维度 | 得分 | 加权 |\n|---|---|---|\n| 痛点强度 | 5 | 1.25 |\n| 市场规模 | 4 | 1.00 |\n| 可实现性 | 4 | 1.00 |\n| 差异化 | 3 | 0.75 |\n\n**现有规格项名称**（汽车充气泵品类，共 4 项）：\n1. 补气时间（s，越低越好）\n2. 整机重量（g，越低越好）\n3. 充气噪音（dB(A)，越低越好）\n4. 最大压力（psi，越高越好）\n\n**边界定义**：车载与户外便携数显电动充气泵，面向轿车、SUV 及球类应急补气。\n\n需要的话，我可以把这套输入与结果作为\"值不值得做\"部分写进当前立项提案草稿。",
+      "unfinished": [],
+      "assistant_sources": 0,
+      "context_proposals": null,
+      "loaded_skills": [
+        {
+          "key": "opportunity_scoring",
+          "version": "0.2.2-draft"
+        }
+      ],
+      "tools": [
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "calc.opportunity_score",
+          "state": "completed",
+          "error_code": null
+        }
+      ],
+      "refused": [],
+      "tool_failures": [],
+      "tool_attempts": 3,
+      "candidates": [],
+      "t0_receipts": [],
+      "dingtalk_withheld_reason": "dependency_unverified",
+      "dingtalk_citations": 0,
+      "main_turns": 4
+    },
+    {
+      "id": "BIZ-08",
+      "area": "项目执行盘点与新任务候选确认落库 (projects + work_management)",
+      "model": "qwen3.8-flash",
+      "passed": false,
+      "failures": [
+        "unexpected_status:timeout/running",
+        "candidate_confirm_failed:None"
+      ],
+      "workflow_status": "timeout",
+      "seconds": 420.4,
+      "clarifications": [],
+      "confirmation": null,
+      "run_decisions": null,
+      "followup_turns": [],
+      "run_id": "a15dc33b-aed0-45f2-911a-e268cb52e212",
+      "state": "running",
+      "error_code": null,
+      "used_tokens": 361272,
+      "held_tokens": 25138,
+      "cost_micro_usd": 63624,
+      "answer": "",
+      "unfinished": [],
+      "assistant_sources": 0,
+      "context_proposals": null,
+      "loaded_skills": [
+        {
+          "key": "work_management",
+          "version": "0.1.23-draft"
+        }
+      ],
+      "tools": [
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "assistant.extract",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "assistant.passage.read",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.search",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "assistant.extract",
+          "state": "started",
+          "error_code": null
+        },
+        {
+          "tool": "assistant.passage.read",
+          "state": "completed",
+          "error_code": null
+        }
+      ],
+      "refused": [],
+      "tool_failures": [],
+      "tool_attempts": 5,
+      "candidates": [],
+      "t0_receipts": [],
+      "dingtalk_withheld_reason": "not_completed",
+      "dingtalk_citations": 0,
+      "main_turns": 8
+    },
+    {
+      "id": "BIZ-12",
+      "area": "测试验证与断网沙箱 CPK 定量计算 (verification + analysis.cpk.compute)",
+      "model": "qwen3.8-flash",
+      "passed": true,
+      "failures": [],
+      "workflow_status": "completed",
+      "seconds": 116.0,
+      "clarifications": [],
+      "confirmation": null,
+      "run_decisions": null,
+      "followup_turns": [],
+      "run_id": "2ee8e8e6-9479-4883-9530-d4636b147e0d",
+      "state": "completed",
+      "error_code": null,
+      "used_tokens": 85140,
+      "held_tokens": 0,
+      "cost_micro_usd": 16598,
+      "answer": "已对绑定的「EVT 首轮气密保压读数」原件跑完计算沙箱，结论如下：\n\n- **样本数量**：6 个读数（单位 PSI）\n- **均值**：150.00 PSI（样本标准差约 0.89 PSI）\n- **CPK ≈ 1.86**，**大于 1.33**，过程能力充足。\n\n补充一点：CPK 与 Cp 同为 1.86，说明这 6 个点基本居中于规格带，且全部落在规格内（无超差）。不过样本仅 6 件，估计稳定性偏弱，结论建议后续加大样本再复核。需要我把读数明细或规格上下限也列出来吗？",
+      "unfinished": [],
+      "assistant_sources": 0,
+      "context_proposals": null,
+      "loaded_skills": [],
+      "tools": [
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        }
+      ],
+      "refused": [],
+      "tool_failures": [],
+      "tool_attempts": 1,
+      "candidates": [],
+      "t0_receipts": [],
+      "dingtalk_withheld_reason": "dependency_unverified",
+      "dingtalk_citations": 0,
+      "main_turns": 3
+    }
+  ]
+}

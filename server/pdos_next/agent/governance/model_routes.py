@@ -111,10 +111,14 @@ class ModelBindings:
                 raise DomainError("VERSION_CONFLICT", "候选模型与登记的评测版本不一致。")
         secret = current_secret(
             self.ports.secrets, scope.tenant_id, version.metadata.protocol, version.metadata)
+        # P286: a platform version pins no secret version; the current key must be available.
         if (
             secret is None
             or not secret.available
-            or secret_digest(secret) != secret_digest(version.secret)
+            or (
+                not getattr(version, "platform", False)
+                and secret_digest(secret) != secret_digest(version.secret)
+            )
         ):
             raise DomainError("SOURCE_UNAVAILABLE", "模型凭据绑定尚未配置或已经变更。")
         try:

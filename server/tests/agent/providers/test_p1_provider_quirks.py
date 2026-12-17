@@ -46,10 +46,11 @@ def test_core_wire_names_no_model_and_no_business_tool():
 
 
 def test_profiles_are_selected_by_route_and_union_their_repairs():
-    assert quirks_for(route("openai-compatible")) == Quirks()
+    assert quirks_for(route("openai-compatible")) == Quirks(
+        argument_rules=(quirks.DECIMAL_TEXT,))
     other = quirks_for(minimax("MiniMax-M3.1-Flash"))
     assert other.keys == ("minimax-functions",) and other.inline_schema_refs
-    assert other.argument_rules == () and not other.protocol_example
+    assert other.argument_rules == (quirks.DECIMAL_TEXT,) and not other.protocol_example
     m3 = quirks_for(minimax())
     assert m3.keys == ("minimax-functions", "minimax-m3")
     assert m3.argument_rules == ALL_RULES and m3.protocol_example
@@ -177,7 +178,7 @@ def test_qwen38_repairs_json_encoded_container_arguments(model_name, mode):
         openai_response_mode=mode,
     )
     selected = quirks_for(qwen)
-    assert selected.argument_rules == (quirks.JSON_CONTAINER,)
+    assert selected.argument_rules == (quirks.JSON_CONTAINER, quirks.DECIMAL_TEXT)
     assert not selected.inline_schema_refs and not selected.protocol_example
     tool = {
         "type": "object",
@@ -202,3 +203,28 @@ def test_qwen38_repairs_json_encoded_container_arguments(model_name, mode):
         "params": {"reference_id": "f472bda2-f790-5b31-81ea-3b490b681df3"},
         "question": "提取测试压力",
     }
+
+
+def test_fractional_numbers_become_decimal_text_where_the_schema_allows_it_on_every_route():
+    """12-17 Qwen BIZ-03: weight 0.25 as a JSON number failed the read proof and the run."""
+    arguments = {"criteria": [{"key": "market_size", "score": 4, "weight": 0.25},
+                              {"key": "feasibility", "score": 3.5, "weight": 1e-05}]}
+    for selected in (route("openai-compatible"), minimax()):
+        repaired = agent_wire.business_arguments(
+            selected, "calc.opportunity_score", arguments, schema("calc.opportunity_score"))
+        assert repaired == {"criteria": [
+            {"key": "market_size", "score": 4, "weight": "0.25"},
+            {"key": "feasibility", "score": "3.5", "weight": "0.00001"}]}
+    number_only = {"type": "object", "properties": {"x": {"type": "number"}}}
+    assert agent_wire.business_arguments(route("openai-compatible"), "t", {"x": 0.5},
+                                         number_only) == {"x": 0.5}
+    # More than 15 significant digits may have lost digits: left for the domain to refuse.
+    long = 0.12345678901234567
+    assert agent_wire.business_arguments(
+        route("openai-compatible"), "calc.opportunity_score",
+        {"criteria": [{"key": "k", "score": long}]}, schema("calc.opportunity_score"),
+    )["criteria"][0]["score"] == long
+    # A ledger recorded before the rule keeps the number and still replays.
+    assert agent_wire.business_arguments(
+        route("openai-compatible"), "calc.opportunity_score", arguments,
+        schema("calc.opportunity_score"), rules=quirks.BEFORE_DECIMAL_RULES) == arguments

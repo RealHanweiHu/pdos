@@ -67,7 +67,10 @@ def metadata(session, dependencies):
     for kind, identities in sorted(grouped.items()):
         table = Base.metadata.tables[TABLES[kind]]
         identity = table.c.parameter_id if kind == "parameter" else table.c.id
-        pairs = [part for col in _columns(kind, table) for part in (literal(col.key), col)]
+        # A column key can be a ``quoted_name`` (builds.status), which ``literal`` leaves
+        # untyped; PostgreSQL then cannot type that parameter inside jsonb_build_object.
+        pairs = [part for col in _columns(kind, table)
+                 for part in (literal(str(col.key), String), col)]
         pointers = {
             "knowledge": ("category_knowledge_current", "lineage_id", "lineage_id",
                           "current_version", "status"),
@@ -82,10 +85,10 @@ def metadata(session, dependencies):
             pointer = Base.metadata.tables[target].alias("history_" + kind + "_pointer")
             condition = (pointer.c.tenant_id == table.c.tenant_id) & (
                 pointer.c[other] == table.c[own])
-            pairs.extend((literal("current_revision"), select(pointer.c[revision])
+            pairs.extend((literal("current_revision", String), select(pointer.c[revision])
                           .where(condition).correlate(table).scalar_subquery()))
             if status:
-                pairs.extend((literal("current_status"), select(pointer.c[status])
+                pairs.extend((literal("current_status", String), select(pointer.c[status])
                               .where(condition).correlate(table).scalar_subquery()))
         queries.append(select(literal(kind).label("kind"), cast(identity, String).label("id"),
                               func.jsonb_build_object(*pairs).label("metadata")).where(

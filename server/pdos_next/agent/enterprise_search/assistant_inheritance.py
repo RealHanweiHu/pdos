@@ -6,8 +6,8 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import defer
 
-from pdos_next.agent.session.conversation import lineage
 from pdos_next.agent.domain_bindings.execution import scope_for_run
+from pdos_next.agent.session.conversation import lineage
 from pdos_next.agent.session.models import AgentRun
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError

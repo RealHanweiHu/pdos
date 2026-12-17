@@ -9,13 +9,20 @@ Argument repair walks the tool's own registered input_schema. It only rewrites a
 value that the declared schema can never accept (an object where only an array
 or a string is allowed, a string where only an object or an array is), so no
 valid argument is ever changed and the domain still validates every result.
+One rule applies on every route, whatever the model: a fractional JSON number where
+the schema admits a decimal string as well becomes that same decimal literal
+(DECIMAL_TEXT). Read proofs accept only integers and decimal strings (12-17 Qwen
+BIZ-03: weight 0.25 failed the whole run), and the domain's decimal type reads both
+forms the same way.
 Where a tool deliberately leaves an object open (``additionalProperties: true``
 whose shape the domain picks by a sibling ``kind``), a profile may declare an
 OpenObjectOverlay naming the array fields of each kind; nothing else is inferred.
 """
 
+import math
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
+from decimal import Decimal
 
 from .client import json_value
 
@@ -27,10 +34,13 @@ EMPTY_OBJECT_NULL = "empty_object_null"  # {} where null but no object is allowe
 EMPTY_OBJECT_ARRAY = "empty_object_array"  # {} where an array but no object/null -> []
 ITEM_ENVELOPE = "item_envelope"  # {"item": x} where only an array is allowed -> list
 JSON_CONTAINER = "json_container"  # JSON text where only an object/array is allowed
+DECIMAL_TEXT = "decimal_text"  # 0.25 where "0.25" is allowed too -> "0.25" (every route)
 ALL_RULES = (EMPTY_TEXT_ARRAY, EMPTY_OBJECT_NULL, EMPTY_OBJECT_ARRAY, ITEM_ENVELOPE,
-             JSON_CONTAINER)
+             JSON_CONTAINER, DECIMAL_TEXT)
 # What ledgers written before the empty-field repair recorded (replay only).
 ENVELOPE_RULES = (ITEM_ENVELOPE,)
+# What ledgers written before DECIMAL_TEXT recorded (replay only).
+BEFORE_DECIMAL_RULES = tuple(rule for rule in ALL_RULES if rule != DECIMAL_TEXT)
 
 
 @dataclass(frozen=True)
@@ -163,6 +173,14 @@ def _admits(admitted, kind):
 
 def _repair(value, admitted, rules):
     """The value a certainly invalid input stands for, or the input unchanged."""
+    if (DECIMAL_TEXT in rules and type(value) is float and admitted is not None
+            and {"number", "string"} <= admitted and math.isfinite(value)):
+        exact = Decimal(repr(value))
+        # The shortest repr is the literal written up to 15 significant digits; a
+        # longer one may already have lost digits and stays a number for the domain
+        # to refuse.
+        if len(exact.as_tuple().digits) <= 15:
+            return format(exact, "f")
     if admitted is None or _admits(admitted, _json_type(value)):
         return value
     if EMPTY_TEXT_ARRAY in rules and value == "" and "array" in admitted:
@@ -343,9 +361,10 @@ def quirks_for(route, profiles: Iterable[QuirkProfile] | None = None) -> Quirks:
     selected = [profile for profile in (PROFILES if profiles is None else profiles)
                 if profile.applies(route)]
     if not selected:
-        return Quirks()
+        return Quirks(argument_rules=(DECIMAL_TEXT,))
     rules = [rule for rule in ALL_RULES
-             if any(rule in profile.argument_rules for profile in selected)]
+             if rule == DECIMAL_TEXT
+             or any(rule in profile.argument_rules for profile in selected)]
     return Quirks(
         keys=tuple(profile.key for profile in selected),
         inline_schema_refs=any(profile.inline_schema_refs for profile in selected),

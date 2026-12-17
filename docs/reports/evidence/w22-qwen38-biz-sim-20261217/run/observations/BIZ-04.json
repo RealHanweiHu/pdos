@@ -1,0 +1,75 @@
+{
+  "id": "BIZ-04",
+  "area": "公开联网市场研究与网页核对 (public_research)",
+  "model": "qwen3.8-flash",
+  "passed": true,
+  "failures": [],
+  "workflow_status": "partial",
+  "seconds": 94.49,
+  "clarifications": [],
+  "confirmation": null,
+  "run_decisions": null,
+  "followup_turns": [],
+  "run_id": "3ce0aef6-c705-4689-ae6f-6d8589dfc8cc",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 81471,
+  "held_tokens": 0,
+  "cost_micro_usd": 5821,
+  "answer": "T2522 两项已核实：最大充气压力 150 PSI、美国零售价 59.99 USD，均出自同一公开规格页，证据状态为\"部分覆盖\"（采集日期与促销口径缺失）。\n\n核对结果：\n\n| 项目 | 数值 | 性质 | 依据口径 |\n|---|---|---|---|\n| 最大充气压力 | 150 PSI | 宣传/标称 | 原文\"Max Pressure: 150 PSI (auto-stop ±1 PSI)\"；自动停机精度 ±1 PSI，未标 bar/kPa，未给初温或起始压力工况 |\n| 售价 | 59.99 USD | 带日期的观察 | 美国地区；页面为规格对比页而非在售清单，采集日期与是否促销均未披露 |\n\n要点说明：\n- 压力为厂商标称值，非独立实测，且没写测试工况，不能直接当作可比口径参数。\n- 价格是某次采集的点观察，不代表型号固有属性，复核需补零售页与采集日期。\n- 来源页面自称\"Official Spec\"，但实际发布者仍是对比页（maker.example 线索源），独立性未核实。\n\n后续可选：在同一来源补一轮零售页/日期核对，或把这两条沉淀为品类竞品/价格带知识条目——需要的话告诉我走哪条。",
+  "unfinished": [
+    "研究仍有未读取来源或失败，请核对研究来源与覆盖。"
+  ],
+  "assistant_sources": 0,
+  "context_proposals": null,
+  "loaded_skills": [
+    {
+      "key": "public_research",
+      "version": "0.2.4-draft"
+    },
+    {
+      "key": "public_research",
+      "version": "0.2.4-draft"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "workspace.search",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "research.fanout",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "research.search",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "research.read",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "research.search",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "research.search",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [],
+  "tool_failures": [],
+  "tool_attempts": 2,
+  "candidates": [],
+  "t0_receipts": [],
+  "dingtalk_withheld_reason": "dependency_unverified",
+  "dingtalk_citations": 0,
+  "main_turns": 4
+}

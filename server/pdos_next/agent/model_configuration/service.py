@@ -6,8 +6,8 @@ This module has no confirmation tokens, receipts, commits, model calls or qualif
 import hashlib
 import json
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
-from typing import Protocol
+from datetime import UTC, datetime, timedelta
+from typing import Literal, Protocol
 from uuid import NAMESPACE_URL, UUID, uuid5
 
 from pydantic import ValidationError
@@ -48,22 +48,31 @@ class ConfigurationVersion:
     revision: int
     metadata: ModelMetadata
     enabled: bool
-    created_by: UUID
+    created_by: UUID | None
     created_at: datetime
     secret: SecretBinding | None = field(repr=False)
+    # P286: "platform" versions come from the host file. Their digest carries the source and
+    # no secret version: the platform owns the key, so a rotation keeps routes and
+    # qualifications, and calls check the current secret instead.
+    source: Literal["tenant", "platform"] = "tenant"
 
     @property
     def binding_digest(self) -> str:
-        return digest(
-            {
-                "tenant": str(self.tenant_id),
-                "id": str(self.id),
-                "revision": self.revision,
-                "metadata": self.metadata.binding_metadata(),
-                "enabled": self.enabled,
-                "secret": secret_digest(self.secret),
-            }
-        )
+        value = {
+            "tenant": str(self.tenant_id),
+            "id": str(self.id),
+            "revision": self.revision,
+            "metadata": self.metadata.binding_metadata(),
+            "enabled": self.enabled,
+            "secret": secret_digest(self.secret),
+        }
+        if self.source == "platform":
+            value["source"] = "platform"
+        return digest(value)
+
+    @property
+    def platform(self) -> bool:
+        return self.source == "platform"
 
     @property
     def provider_version(self) -> str:
@@ -182,6 +191,7 @@ class ConfigurationService:
         self, context: ManagementContext, payload: SaveConfiguration, *, now: datetime
     ) -> SavePlan:
         self._admin(context)
+        refuse_platform_managed(context.tenant_id)
         if not utc(now):
             fail("MODEL_CLOCK_INVALID")
         # Revalidate even when a caller used model_construct; never log ValidationError input.
@@ -256,6 +266,7 @@ class ConfigurationService:
         facts must also remain current to commit (mainline transaction/secret-port contract).
         """
         self._admin(context)
+        refuse_platform_managed(context.tenant_id)
         if (
             context != plan.context
             or plan.version.tenant_id != context.tenant_id
@@ -286,7 +297,8 @@ class ConfigurationService:
         try:
             secret = current_secret(
                 self.secrets, context.tenant_id, head.metadata.protocol, head.metadata)
-            if secret_digest(secret) != secret_digest(head.secret):
+            pinned = not getattr(head, "platform", False)
+            if pinned and secret_digest(secret) != secret_digest(head.secret):
                 state, display = "changed", "需重新绑定"
             elif secret is None or not secret.available:
                 state, display = "missing", "未绑定"
@@ -303,7 +315,44 @@ class ConfigurationService:
             credential_status=state,
             credential_display=display,
             created_at=head.created_at,
+            managed_by="platform" if getattr(head, "platform", False) else "tenant",
         )
+
+
+# P286: platform versions are never stored; nobody created them, and the fixed epoch only
+# fills the dataclass identically on API and Worker.
+PLATFORM_EPOCH = datetime(2026, 12, 17, tzinfo=UTC)
+
+
+def refuse_platform_managed(tenant_id) -> None:
+    """P286: nobody saves a model for a tenant whose host file names a platform baseline."""
+    from .persistence import platform_versions
+
+    if any(baseline for baseline, _ in platform_versions(tenant_id)):
+        raise DomainError(
+            "MODEL_CONFIGURATION_PLATFORM_MANAGED",
+            "本工作区的小Pai模型由平台按任务自动配置，不在这里修改。",
+            403,
+        )
+
+
+def platform_version(entry) -> ConfigurationVersion:
+    """The deterministic configuration version of a host ``PlatformModel`` (P286)."""
+    identity = digest({
+        "tenant": str(entry.tenant_id), "key": entry.key,
+        "metadata": entry.metadata.binding_metadata(),
+    })
+    return ConfigurationVersion(
+        tenant_id=entry.tenant_id,
+        id=uuid5(NAMESPACE_URL, "pdos-next:platform-model:" + identity),
+        revision=1,
+        metadata=entry.metadata,
+        enabled=entry.enabled,
+        created_by=None,
+        created_at=PLATFORM_EPOCH,
+        secret=None,
+        source="platform",
+    )
 
 
 def parse_save_payload(payload: object) -> SaveConfiguration:

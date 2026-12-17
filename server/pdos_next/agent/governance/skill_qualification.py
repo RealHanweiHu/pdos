@@ -149,7 +149,8 @@ def current_model(session, tenant, *, lock=False):
     if lock:
         session.execute(text("SELECT kernel_model_configuration_lock(:tenant)"), {"tenant": tenant})
     head = session.get(ModelConfigurationHead, tenant)
-    return SessionConfigurationStore(session).current(tenant) if head and head.revision else None
+    # P286: a platform baseline counts even while no administrator has saved a version.
+    return SessionConfigurationStore(session).current(tenant) if head is not None else None
 
 
 def current_binding(session, tenant, key, *, lock=False):

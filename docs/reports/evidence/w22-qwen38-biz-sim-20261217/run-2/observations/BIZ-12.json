@@ -1,0 +1,78 @@
+{
+  "id": "BIZ-12",
+  "area": "测试验证与断网沙箱 CPK 定量计算 (verification + analysis.cpk.compute)",
+  "model": "qwen3.8-flash",
+  "passed": false,
+  "failures": [
+    "missing_substring:6",
+    "missing_substring:150"
+  ],
+  "workflow_status": "partial",
+  "seconds": 20.86,
+  "clarifications": [],
+  "confirmation": null,
+  "run_decisions": null,
+  "followup_turns": [],
+  "run_id": "05dce0b3-75ef-4109-88e0-6055b6f5b37f",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 37354,
+  "held_tokens": 0,
+  "cost_micro_usd": 2158,
+  "answer": "已尝试用计算沙箱对绑定原件「EVT 首轮气密保压读数定量数据」计算 CPK，但连续两次返回“数据源暂不可用”，无法得到样本数量、均值及 CPK 与 1.33 的比较结果。建议稍后重试或确认读数已载入沙箱后再跑。",
+  "unfinished": [
+    "CPK 计算沙箱当前不可用（analysis_cpk_compute 连续两次 SOURCE_UNAVAILABLE），未获得样本数量、均值与 CPK 判定"
+  ],
+  "assistant_sources": 0,
+  "context_proposals": null,
+  "loaded_skills": [],
+  "tools": [
+    {
+      "tool": "workspace.inspect",
+      "state": "failed",
+      "error_code": "SOURCE_UNAVAILABLE"
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "failed",
+      "error_code": "SOURCE_UNAVAILABLE"
+    }
+  ],
+  "refused": [
+    {
+      "tool": "workspace.inspect",
+      "state": "failed",
+      "error_code": "SOURCE_UNAVAILABLE",
+      "detail": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "failed",
+      "error_code": "SOURCE_UNAVAILABLE",
+      "detail": null
+    }
+  ],
+  "tool_failures": [
+    {
+      "code": "SOURCE_UNAVAILABLE",
+      "tool": "workspace.inspect",
+      "target": "analysis.cpk.compute",
+      "call_id": "call_a360fbab52eb4089ac22257f",
+      "next_step": "retry_once"
+    },
+    {
+      "code": "SOURCE_UNAVAILABLE",
+      "tool": "workspace.inspect",
+      "target": "analysis.cpk.compute",
+      "call_id": "call_fdcd78aeaf704d55870f201d",
+      "failures": 2,
+      "next_step": "stop"
+    }
+  ],
+  "tool_attempts": 2,
+  "candidates": [],
+  "t0_receipts": [],
+  "dingtalk_withheld_reason": "dependency_unverified",
+  "dingtalk_citations": 0,
+  "main_turns": 3
+}

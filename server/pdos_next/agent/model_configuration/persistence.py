@@ -4,6 +4,7 @@ No create_all, connection, commit or rollback. Head rows must be tenant-provisio
 mainline, so initial revision 0 has a real row to lock for concurrent first saves.
 """
 
+import os
 from uuid import UUID
 
 from pydantic import ValidationError
@@ -90,7 +91,48 @@ def decode(row: ModelConfigurationVersion) -> ConfigurationVersion:
     return version
 
 
+_RUNTIMES: dict = {}
+
+
+def platform_versions(tenant_id):
+    """P286: this tenant's platform models from the host file, as (is_baseline, version).
+
+    No host file configured means none. A configured but unreadable host file fails closed
+    (SOURCE_UNAVAILABLE): falling back to an administrator-saved version would silently
+    move a platform-managed tenant onto an old model.
+    """
+    path = os.environ.get("PDOS_TENANT_RUNTIME_CONFIG")
+    if not path:
+        return []
+    from .host import TenantRuntime
+
+    runtime = _RUNTIMES.get(path)
+    if runtime is None:
+        runtime = _RUNTIMES[path] = TenantRuntime(path)
+    return runtime.configuration().platform_versions(tenant_id)
+
+
+def platform_baseline(tenant_id):
+    return next((version for baseline, version in platform_versions(tenant_id) if baseline),
+                None)
+
+
+def _tenant_visible(session, tenant_id) -> bool:
+    """The caller's RLS scope must see this tenant's head before any platform model is used."""
+    return session.scalar(
+        select(ModelConfigurationHead.tenant_id)
+        .where(ModelConfigurationHead.tenant_id == tenant_id)
+    ) is not None
+
+
 def evaluated_version(session, tenant_id, choice):
+    platform = next((version for _, version in platform_versions(tenant_id)
+                     if version.id == choice.configuration_id), None)
+    if platform is not None:
+        if (not _tenant_visible(session, tenant_id) or not platform.enabled
+                or platform.binding_digest != choice.candidate_digest):
+            return None
+        return platform
     row = session.get(ModelConfigurationVersion, choice.configuration_id)
     if (row is None or not row.enabled or row.tenant_id != tenant_id
             or row.binding_digest != choice.candidate_digest):
@@ -110,6 +152,11 @@ class SessionConfigurationStore:
         )
         if head is None:
             fail("MODEL_CONFIGURATION_STORAGE_NOT_PROVISIONED")
+        # P286: only after the caller's RLS scope sees this tenant does a platform baseline
+        # (from the host file) take precedence over an administrator-saved version.
+        platform = platform_baseline(tenant_id)
+        if platform is not None:
+            return platform
         if head.revision == 0:
             return None
         row = self.session.scalar(

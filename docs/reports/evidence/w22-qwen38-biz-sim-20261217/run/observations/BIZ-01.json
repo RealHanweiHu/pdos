@@ -1,0 +1,63 @@
+{
+  "id": "BIZ-01",
+  "area": "我的工作 (my_work)",
+  "model": "qwen3.8-flash",
+  "passed": true,
+  "failures": [],
+  "workflow_status": "completed",
+  "seconds": 28.37,
+  "clarifications": [],
+  "confirmation": null,
+  "run_decisions": null,
+  "followup_turns": [],
+  "run_id": "12ec50b7-a8e0-4475-b1c8-22323e5aba5a",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 31040,
+  "held_tokens": 0,
+  "cost_micro_usd": 2273,
+  "answer": "你目前有 **6 项**待处理：任务 1 项、要你决定 1 项、等外部回复 4 项（其中 2 项已过期）。\n\n**我的任务**\n- 底座图纸修改（合成充气泵 EVT 项目，待开始）\n\n**要我决定**\n- 启用研发流程模板：汽车充气泵（该品类尚未发布 NPI 流程模板，发布后新项目才能固定流程）\n\n**等外部回复**\n- 等客户认证资料审核（合成充气泵 EVT 项目）\n- 供方承诺：SYN-SUPPLIER（检查日 11月25日，已逾期，需确认最新交期/到货）\n- 供方承诺：SYN-SUPPLIER（检查日 11月26日，已逾期，需确认最新交期/到货）\n- 供方承诺：SYN-SUPPLIER（检查日 2027年3月8日，未到期）\n\n两条逾期的供方承诺建议优先跟进——你回一句最新进展，我可以转成承诺更新候选。需要我针对某一项展开或帮你起草跟进话术吗？",
+  "unfinished": [],
+  "assistant_sources": 0,
+  "context_proposals": null,
+  "loaded_skills": [],
+  "tools": [
+    {
+      "tool": "workspace.inspect",
+      "state": "failed",
+      "error_code": "VALIDATION_FAILED"
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [
+    {
+      "tool": "workspace.inspect",
+      "state": "failed",
+      "error_code": "VALIDATION_FAILED",
+      "detail": null
+    }
+  ],
+  "tool_failures": [
+    {
+      "code": "VALIDATION_FAILED",
+      "tool": "workspace.inspect",
+      "fields": [
+        "queue:literal_error"
+      ],
+      "origin": "arguments",
+      "target": "my_work.read",
+      "call_id": "call_111fca8a36984f28abcd8407",
+      "next_step": "fix_arguments"
+    }
+  ],
+  "tool_attempts": 2,
+  "candidates": [],
+  "t0_receipts": [],
+  "dingtalk_withheld_reason": "dependency_unverified",
+  "dingtalk_citations": 0,
+  "main_turns": 3
+}

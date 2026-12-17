@@ -94,6 +94,9 @@ def prepared(session, ctx, command, scope, payload):
     service = owner(session, ctx)
     context = ManagementContext(ctx.tenant_id, ctx.actor_id)
     service._admin(context)
+    from .service import refuse_platform_managed
+
+    refuse_platform_managed(ctx.tenant_id)
     if ctx.category_id is not None:
         tenant_scope(session, ctx)  # Category commands also serialize on the tenant model head.
     return (
@@ -139,7 +142,11 @@ def reading(session, ctx):
     from .ports import ManagementContext
 
     actual = owner(session, ctx).reading(ManagementContext(ctx.tenant_id, ctx.actor_id))
-    result = {"configuration": actual.model_dump(mode="json") if actual else None, "can_edit": True}
+    platform = bool(actual and actual.managed_by == "platform")
+    result = {"configuration": actual.model_dump(mode="json") if actual else None,
+              "can_edit": not platform}
+    if platform:
+        result["managed_by"] = "platform"
     if ctx.category_id is not None:
         result["category_revision"] = session.get(Category, ctx.category_id).revision
     if actual and actual.enabled:
@@ -154,13 +161,15 @@ def reading(session, ctx):
 def task_models_reading(session, tenant_id, actual, host):
     from pdos_next.agent.governance.task_routing import candidates
 
-    from .persistence import ModelConfigurationVersion, evaluated_version
+    from .persistence import SessionConfigurationStore, evaluated_version
 
     try:
         config = host.configuration()
     except DomainError:
         return None
-    baseline = session.get(ModelConfigurationVersion, actual.version_id)
+    baseline = SessionConfigurationStore(session).current(tenant_id)
+    if baseline is None or baseline.id != actual.version_id:
+        return None
     names = {}
     for candidate in candidates(config.task_models, tenant_id, baseline.binding_digest):
         version = evaluated_version(session, tenant_id, candidate)

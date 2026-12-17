@@ -1,0 +1,92 @@
+{
+  "id": "BIZ-08",
+  "area": "项目执行盘点与新任务候选确认落库 (projects + work_management)",
+  "model": "qwen3.8-flash",
+  "passed": false,
+  "failures": [
+    "unexpected_status:timeout/running",
+    "candidate_confirm_failed:None"
+  ],
+  "workflow_status": "timeout",
+  "seconds": 420.15,
+  "clarifications": [],
+  "confirmation": null,
+  "run_decisions": null,
+  "followup_turns": [],
+  "run_id": "aa1e19df-af94-437e-8a26-13f2cd604a3b",
+  "state": "running",
+  "error_code": null,
+  "used_tokens": 286359,
+  "held_tokens": 101423,
+  "cost_micro_usd": 50041,
+  "answer": "",
+  "unfinished": [],
+  "assistant_sources": 0,
+  "context_proposals": null,
+  "loaded_skills": [
+    {
+      "key": "work_management",
+      "version": "0.1.23-draft"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.extract",
+      "state": "failed",
+      "error_code": "VALIDATION_FAILED"
+    },
+    {
+      "tool": "assistant.extract",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "assistant.passage.read",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "assistant.passage.read",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [
+    {
+      "tool": "evidence.extract",
+      "state": "failed",
+      "error_code": "VALIDATION_FAILED",
+      "detail": null
+    }
+  ],
+  "tool_failures": [
+    {
+      "code": "VALIDATION_FAILED",
+      "tool": "evidence.extract",
+      "fields": [
+        "row_schema.kind:string_pattern_mismatch",
+        "citation_ids:extra_forbidden",
+        "question:extra_forbidden"
+      ],
+      "origin": "arguments",
+      "call_id": "call_ecbaac2d93324777a513dcfb",
+      "next_step": "fix_arguments"
+    }
+  ],
+  "tool_attempts": 4,
+  "candidates": [],
+  "t0_receipts": [],
+  "dingtalk_withheld_reason": "not_completed",
+  "dingtalk_citations": 0,
+  "main_turns": 7
+}

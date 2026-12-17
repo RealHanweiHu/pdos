@@ -15,10 +15,7 @@ from urllib.parse import urlencode
 from pydantic import Field, model_validator
 from sqlalchemy import exists, func, select, text
 
-from pdos_next.agent.model_configuration.persistence import (
-    ModelConfigurationHead,
-    ModelConfigurationVersion,
-)
+from pdos_next.agent.model_configuration.persistence import SessionConfigurationStore
 from pdos_next.agent.session.models import AgentRun, ValidationBudget
 from pdos_next.core.clock import now
 from pdos_next.core.database import require_context
@@ -122,23 +119,18 @@ def _access(session, ctx, person):
 
 def _pai_status(session, ctx, person, *, administrator=False):
     """Read-only model + personal budget check under caller RLS; zero LLM calls (OB-2)."""
-    version = session.scalar(
-        select(ModelConfigurationVersion)
-        .join(ModelConfigurationHead,
-              (ModelConfigurationHead.tenant_id == ModelConfigurationVersion.tenant_id)
-              & (ModelConfigurationHead.revision == ModelConfigurationVersion.revision))
-        .where(ModelConfigurationVersion.tenant_id == ctx.tenant_id)
-    )
+    # P286: the same reader as every run (RLS first, then the platform baseline); an
+    # unreadable host file reads as "not ready", never as an old administrator version.
+    try:
+        version = SessionConfigurationStore(session).current(ctx.tenant_id)
+    except DomainError:
+        version = None
     if version is None or not version.enabled:
         return {
             "ready": False,
             "state": "model_disabled",
             "label": "小Pai 暂未开通",
-            "reason": (
-                "当前工作区还没有启用默认模型，请先在「设置 → 小Pai与模型」配置并启用。"
-                if administrator
-                else "当前工作区还没有启用默认模型，请联系管理员开通；其他工作可以先手动办理。"
-            ),
+            "reason": "平台还没有为本工作区配置小Pai 模型；其他工作可以先手动办理。",
         }
     budget = session.scalar(
         select(ValidationBudget)

@@ -15,6 +15,7 @@ from pdos_next.errors import DomainError
 
 from .client import json_value
 from .quirks import (
+    BEFORE_DECIMAL_RULES,
     ENVELOPE_RULES,
     MINIMAX_CODEC,
     inline_refs,
@@ -232,10 +233,11 @@ def restore_assistant(route, message, *, native=False, tools=()):
             if call == recorded:
                 continue
             schema = schemas.get(call["name"])
-            # Older ledgers recorded only the array envelopes repaired.
+            # Older ledgers recorded only the array envelopes repaired, or no decimal
+            # text (before 12-17).
             if not any({**call, "arguments": business_arguments(
                 route, call["name"], call["arguments"], schema, rules=rules,
-            )} == recorded for rules in (None, ENVELOPE_RULES)):
+            )} == recorded for rules in (None, ENVELOPE_RULES, BEFORE_DECIMAL_RULES)):
                 raise ValueError
         if (
             finish_ids and (normal or len(finish_ids) != 1 or len(wire_message["tool_calls"]) != 1)
