@@ -28,7 +28,8 @@ EVIDENCE = Path(os.environ.get(
 # Which evaluation runtime's API to call; defaults to runtime A.
 RUNTIME = Path(os.environ.get('REAL_EVAL_RUNTIME', EVIDENCE / 'runtime.json'))
 PRIVATE = Path(os.environ.get('REAL_EVAL_PRIVATE', ROOT / '.local/real-eval-20261101'))
-PROVIDER_OUTPUT_LIMIT = 524_288
+DEFAULT_RUNTIME_CONFIG = ROOT / '.local/dashscope-qwen38-runtime.json'
+PROVIDER_OUTPUT_LIMIT = 16_384
 
 
 def context_reserve():
@@ -48,7 +49,7 @@ def checked_environment():
     state = local.verified(local.read_state())
     assert state['marker'] == 'c351c0ca-b874-49b9-bf1b-44c3ad150aaf'
     os.environ.update(local.environment(state))
-    os.environ['PDOS_TENANT_RUNTIME_CONFIG'] = str(ROOT / '.local/comprehensive-minimax-20261023.json')
+    os.environ.setdefault('PDOS_TENANT_RUNTIME_CONFIG', str(DEFAULT_RUNTIME_CONFIG))
     return state
 
 

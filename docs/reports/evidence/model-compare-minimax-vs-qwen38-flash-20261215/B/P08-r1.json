@@ -1,0 +1,63 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P08",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 46.1,
+  "clarifications": [],
+  "run_id": "7e6f02ee-a148-49a6-a909-606f09c7193c",
+  "tenant_id": "7a663827-c1fb-4084-8089-9b11a52db05c",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 37226,
+  "held_tokens": 0,
+  "answer": "没查到 A12 上个月试产的不良率。\n\n已在“汽车充气泵”品类下你可读的企业资料里检索两轮（关键词分别是 A12+试产+不良率、A12+试产+良率/批次/检验记录），均无任何命中记录，其中一次检索调用参数报错、已修正重跑。所以这个数值我这边没有依据，不能给你估。\n\n下一步建议：把那次试产的批次号或检验/首件报告发我（或告诉我它在哪个项目下），我再按记录取数；也可以直接找当期做试产报工的质量/制造同事确认。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-12-16T04:21:47.347418+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 4
+    },
+    "assistant.search": {
+      "completed": 2
+    }
+  },
+  "wire_tools": {
+    "model": {
+      "completed": 4
+    },
+    "workspace.search": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.3-letters-draft",
+    "prompt_digest": "0b218283b795779b9b568824276018fb69d3569097c61785294910ce4aaa9423",
+    "system_digest": "322b0c3abd5cc088e5f9e961179f7a121a9853afca949d8742c805db1fc2962e",
+    "tool_definitions_digest": "5e56bb1becaf9c017ac35e66b17ebf6b5e388c9d403059babb7711ae814a57d5",
+    "model": "qwen3.8-flash",
+    "model_version": "qwen3.8-flash"
+  }
+}

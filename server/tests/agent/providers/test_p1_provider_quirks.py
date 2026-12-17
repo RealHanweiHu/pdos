@@ -164,3 +164,41 @@ def test_parse_turn_repairs_against_the_tools_sent_and_replay_matches_old_ledger
     recorded["tool_calls"][0]["arguments"] = {"groups": {"knowledge": [{
         "kind": "competitor", "content": {"metrics": {}, "segment_refs": []}}]}}
     assert agent_wire.restore_assistant(minimax(), recorded, tools=tools) == [native]
+
+
+@pytest.mark.parametrize("model_name", ["qwen3.8-flash", "qwen3.8-max"])
+@pytest.mark.parametrize("mode", ["tools", "auto"])
+def test_qwen38_repairs_json_encoded_container_arguments(model_name, mode):
+    qwen = replace(
+        route("openai-compatible"),
+        base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
+        model=model_name,
+        version=model_name,
+        openai_response_mode=mode,
+    )
+    selected = quirks_for(qwen)
+    assert selected.argument_rules == (quirks.JSON_CONTAINER,)
+    assert not selected.inline_schema_refs and not selected.protocol_example
+    tool = {
+        "type": "object",
+        "properties": {
+            "citation_ids": {"type": "array", "items": {"type": "string"}},
+            "params": {"type": "object"},
+            "question": {"type": "string"},
+        },
+    }
+    repaired = agent_wire.business_arguments(
+        qwen,
+        "assistant.extract",
+        {
+            "citation_ids": '["f472bda2-f790-5b31-81ea-3b490b681df3"]',
+            "params": '{"reference_id": "f472bda2-f790-5b31-81ea-3b490b681df3"}',
+            "question": "提取测试压力",
+        },
+        tool,
+    )
+    assert repaired == {
+        "citation_ids": ["f472bda2-f790-5b31-81ea-3b490b681df3"],
+        "params": {"reference_id": "f472bda2-f790-5b31-81ea-3b490b681df3"},
+        "question": "提取测试压力",
+    }

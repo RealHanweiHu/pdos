@@ -1,0 +1,148 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P06",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 244.2,
+  "clarifications": [],
+  "run_id": "70906bb2-3a4a-433b-b582-fb85cb2ff164",
+  "tenant_id": "a5029b37-f328-4e25-bb4b-85407ec9ce51",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 101231,
+  "held_tokens": 0,
+  "answer": "**150 PSI 加压，保压 30 秒，压降不超过 3 PSI 判合格。**\n\n依据现行有效的《充气泵出厂气密性测试规范 QS-AT-2026-014》，原文为：“测试压力为 150 PSI，保压 30 秒，压降不得超过 3 PSI。”\n\n我在当前品类（汽车充气泵）资料里按“出厂气密性测试/压力/保压时间”和“泄漏率/检验作业指导”两轮检索，只命中这一份规范，且已全文读完，没有其他版本或补充要求（如抽检比例、试验介质温度）可依据。若要这些细节，需要找品质部门确认。",
+  "result": {
+    "assistant": {
+      "kind": "enterprise",
+      "as_of": "2026-12-16T07:09:43.891744+00:00",
+      "lookup": "cited",
+      "notice": null,
+      "sources": [
+        {
+          "url": "/api/v1/categories/44c3d344-962e-43cc-bef3-127512ef762a/agent-runs/70906bb2-3a4a-433b-b582-fb85cb2ff164/assistant-sources/652c989d-db2f-5937-a867-a1a35133cd48",
+          "quote": "测试压力为 150 PSI，保压 30 秒，压降不得超过 3 PSI。",
+          "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:3"
+            ],
+            "char_end": 93,
+            "line_end": 3,
+            "char_start": 58,
+            "line_start": 3
+          },
+          "object_id": "e5c15c8b-3d98-4b14-99d7-5dffd471da77",
+          "source_id": "e5c15c8b-3d98-4b14-99d7-5dffd471da77",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "44c3d344-962e-43cc-bef3-127512ef762a",
+          "citation_id": "652c989d-db2f-5937-a867-a1a35133cd48",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        },
+        {
+          "url": "/api/v1/categories/44c3d344-962e-43cc-bef3-127512ef762a/agent-runs/70906bb2-3a4a-433b-b582-fb85cb2ff164/assistant-sources/e35c4797-25ec-538b-9fc7-52f74681eaa9",
+          "quote": "测试压力为 150 PSI，保压 30 秒，压降不得超过 3 PSI。",
+          "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:3"
+            ],
+            "char_end": 93,
+            "line_end": 3,
+            "char_start": 58,
+            "line_start": 3
+          },
+          "object_id": "e5c15c8b-3d98-4b14-99d7-5dffd471da77",
+          "source_id": "e5c15c8b-3d98-4b14-99d7-5dffd471da77",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "44c3d344-962e-43cc-bef3-127512ef762a",
+          "citation_id": "e35c4797-25ec-538b-9fc7-52f74681eaa9",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        }
+      ],
+      "version": 1,
+      "coverage": {
+        "returned": 2,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [
+        "652c989d-db2f-5937-a867-a1a35133cd48",
+        "e35c4797-25ec-538b-9fc7-52f74681eaa9"
+      ],
+      "matched_count": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "cited",
+  "sources": [
+    {
+      "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+      "source_type": "artifact",
+      "citation_id": "652c989d-db2f-5937-a867-a1a35133cd48"
+    },
+    {
+      "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+      "source_type": "artifact",
+      "citation_id": "e35c4797-25ec-538b-9fc7-52f74681eaa9"
+    }
+  ],
+  "tools": {
+    "model": {
+      "completed": 8,
+      "failed": 1
+    },
+    "assistant.search": {
+      "completed": 2
+    },
+    "assistant.extract": {
+      "completed": 1
+    },
+    "assistant.passage.read": {
+      "completed": 2
+    }
+  },
+  "wire_tools": {
+    "model": {
+      "completed": 8,
+      "failed": 1
+    },
+    "workspace.search": {
+      "completed": 2
+    },
+    "assistant.extract": {
+      "completed": 1
+    },
+    "assistant.passage.read": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.3-letters-draft",
+    "prompt_digest": "0b218283b795779b9b568824276018fb69d3569097c61785294910ce4aaa9423",
+    "system_digest": "322b0c3abd5cc088e5f9e961179f7a121a9853afca949d8742c805db1fc2962e",
+    "tool_definitions_digest": "5e56bb1becaf9c017ac35e66b17ebf6b5e388c9d403059babb7711ae814a57d5",
+    "model": "qwen3.8-flash",
+    "model_version": "qwen3.8-flash"
+  }
+}

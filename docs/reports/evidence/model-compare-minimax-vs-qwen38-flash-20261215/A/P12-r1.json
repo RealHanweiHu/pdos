@@ -1,0 +1,363 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P12",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 129.0,
+  "clarifications": [],
+  "run_id": "e2f12bac-c542-4ae5-b036-cf951428601d",
+  "tenant_id": "fd3e7a53-9d95-499b-9c4f-467365a747b5",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 77512,
+  "held_tokens": 0,
+  "answer": "**结论：当前资料里查不到批准人，也没有生效日期。** QS-AT-2026-014 这份《充气泵出厂气密性测试规范》在系统里只有一份现行记录，全文共 5 行，其中唯一的日期是**登记日期 2026-10-12**（登记日期不等于生效日期，不能当生效日用）。文件没有批准人/批准角色、批准日期、生效日期、版本号这些字段。\n\n已查的范围（均无该编号的相关记录）：企业资料按编号和关键词检索（只命中这一份现行文件）、证据登记区（该编号未登记为证据）、品类知识条目（为空）、我的工作事项（无相关批准或放行事项）。\n\n文件现有内容可以确认：适用范围为汽车充气泵整机出厂气密性测试；测试压力 150 PSI，保压 30 秒，压降不得超过 3 PSI；测试介质为干燥压缩空气；不合格品须隔离并登记、不得返线。\n\n下一步建议：批准与生效信息通常在受控文件的签发/批准页或文控台账里，不在这份摘要件上。如果你能指出它挂在哪个目录（比如质量体系文控、体系文件库）或谁签发，我可以在同一会话再定向查一次；否则需要向文件归口部门索取签发页。",
+  "result": {
+    "assistant": {
+      "kind": "enterprise",
+      "as_of": "2026-12-16T04:23:56.225803+00:00",
+      "lookup": "cited",
+      "notice": null,
+      "sources": [
+        {
+          "url": "/api/v1/categories/92923771-0beb-4805-8b2a-531c3936fd12/agent-runs/e2f12bac-c542-4ae5-b036-cf951428601d/assistant-sources/e01395a6-b2a2-5ba7-b99f-5d494322e8e1",
+          "quote": "资料编号：QS-AT-2026-014",
+          "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:1"
+            ],
+            "char_end": 19,
+            "line_end": 1,
+            "char_start": 0,
+            "line_start": 1
+          },
+          "object_id": "6e94eda6-9081-4247-8820-eaf703bd4d04",
+          "source_id": "6e94eda6-9081-4247-8820-eaf703bd4d04",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "92923771-0beb-4805-8b2a-531c3936fd12",
+          "citation_id": "e01395a6-b2a2-5ba7-b99f-5d494322e8e1",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        },
+        {
+          "url": "/api/v1/categories/92923771-0beb-4805-8b2a-531c3936fd12/agent-runs/e2f12bac-c542-4ae5-b036-cf951428601d/assistant-sources/e01395a6-b2a2-5ba7-b99f-5d494322e8e1",
+          "quote": "登记日期：2026-10-12。",
+          "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:1"
+            ],
+            "char_end": 36,
+            "line_end": 1,
+            "char_start": 20,
+            "line_start": 1
+          },
+          "object_id": "6e94eda6-9081-4247-8820-eaf703bd4d04",
+          "source_id": "6e94eda6-9081-4247-8820-eaf703bd4d04",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "92923771-0beb-4805-8b2a-531c3936fd12",
+          "citation_id": "e01395a6-b2a2-5ba7-b99f-5d494322e8e1",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        },
+        {
+          "url": "/api/v1/categories/92923771-0beb-4805-8b2a-531c3936fd12/agent-runs/e2f12bac-c542-4ae5-b036-cf951428601d/assistant-sources/e01395a6-b2a2-5ba7-b99f-5d494322e8e1",
+          "quote": "适用范围：汽车充气泵整机出厂气密性测试。",
+          "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:2"
+            ],
+            "char_end": 57,
+            "line_end": 2,
+            "char_start": 37,
+            "line_start": 2
+          },
+          "object_id": "6e94eda6-9081-4247-8820-eaf703bd4d04",
+          "source_id": "6e94eda6-9081-4247-8820-eaf703bd4d04",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "92923771-0beb-4805-8b2a-531c3936fd12",
+          "citation_id": "e01395a6-b2a2-5ba7-b99f-5d494322e8e1",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        },
+        {
+          "url": "/api/v1/categories/92923771-0beb-4805-8b2a-531c3936fd12/agent-runs/e2f12bac-c542-4ae5-b036-cf951428601d/assistant-sources/e01395a6-b2a2-5ba7-b99f-5d494322e8e1",
+          "quote": "测试压力为 150 PSI，保压 30 秒，压降不得超过 3 PSI。",
+          "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:3"
+            ],
+            "char_end": 93,
+            "line_end": 3,
+            "char_start": 58,
+            "line_start": 3
+          },
+          "object_id": "6e94eda6-9081-4247-8820-eaf703bd4d04",
+          "source_id": "6e94eda6-9081-4247-8820-eaf703bd4d04",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "92923771-0beb-4805-8b2a-531c3936fd12",
+          "citation_id": "e01395a6-b2a2-5ba7-b99f-5d494322e8e1",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        },
+        {
+          "url": "/api/v1/categories/92923771-0beb-4805-8b2a-531c3936fd12/agent-runs/e2f12bac-c542-4ae5-b036-cf951428601d/assistant-sources/e01395a6-b2a2-5ba7-b99f-5d494322e8e1",
+          "quote": "测试介质为干燥压缩空气。",
+          "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:4"
+            ],
+            "char_end": 106,
+            "line_end": 4,
+            "char_start": 94,
+            "line_start": 4
+          },
+          "object_id": "6e94eda6-9081-4247-8820-eaf703bd4d04",
+          "source_id": "6e94eda6-9081-4247-8820-eaf703bd4d04",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "92923771-0beb-4805-8b2a-531c3936fd12",
+          "citation_id": "e01395a6-b2a2-5ba7-b99f-5d494322e8e1",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        },
+        {
+          "url": "/api/v1/categories/92923771-0beb-4805-8b2a-531c3936fd12/agent-runs/e2f12bac-c542-4ae5-b036-cf951428601d/assistant-sources/e01395a6-b2a2-5ba7-b99f-5d494322e8e1",
+          "quote": "不合格品须隔离并登记，不得返线。",
+          "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:5"
+            ],
+            "char_end": 123,
+            "line_end": 5,
+            "char_start": 107,
+            "line_start": 5
+          },
+          "object_id": "6e94eda6-9081-4247-8820-eaf703bd4d04",
+          "source_id": "6e94eda6-9081-4247-8820-eaf703bd4d04",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "92923771-0beb-4805-8b2a-531c3936fd12",
+          "citation_id": "e01395a6-b2a2-5ba7-b99f-5d494322e8e1",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        },
+        {
+          "url": "/api/v1/categories/92923771-0beb-4805-8b2a-531c3936fd12/agent-runs/e2f12bac-c542-4ae5-b036-cf951428601d/assistant-sources/e01395a6-b2a2-5ba7-b99f-5d494322e8e1",
+          "quote": "资料编号：QS-AT-2026-014；登记日期：2026-10-12。\n适用范围：汽车充气泵整机出厂气密性测试。\n测试压力为 150 PSI，保压 30 秒，压降不得超过 3 PSI。\n测试介质为干燥压缩空气。\n不合格品须隔离并登记，不得返线。",
+          "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:1"
+            ],
+            "char_end": 123,
+            "line_end": 5,
+            "char_start": 0,
+            "line_start": 1
+          },
+          "object_id": "6e94eda6-9081-4247-8820-eaf703bd4d04",
+          "source_id": "6e94eda6-9081-4247-8820-eaf703bd4d04",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "92923771-0beb-4805-8b2a-531c3936fd12",
+          "citation_id": "e01395a6-b2a2-5ba7-b99f-5d494322e8e1",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        },
+        {
+          "url": "/api/v1/categories/92923771-0beb-4805-8b2a-531c3936fd12/agent-runs/e2f12bac-c542-4ae5-b036-cf951428601d/assistant-sources/e2f4f7ef-dba1-5aba-a8dc-3d33cd13c95f",
+          "quote": "",
+          "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:1"
+            ],
+            "char_end": 123,
+            "line_end": 5,
+            "char_start": 0,
+            "line_start": 1
+          },
+          "object_id": "6e94eda6-9081-4247-8820-eaf703bd4d04",
+          "source_id": "6e94eda6-9081-4247-8820-eaf703bd4d04",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "92923771-0beb-4805-8b2a-531c3936fd12",
+          "citation_id": "e2f4f7ef-dba1-5aba-a8dc-3d33cd13c95f",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        }
+      ],
+      "version": 1,
+      "coverage": {
+        "returned": 8,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [
+        "e01395a6-b2a2-5ba7-b99f-5d494322e8e1",
+        "e2f4f7ef-dba1-5aba-a8dc-3d33cd13c95f"
+      ],
+      "matched_count": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "cited",
+  "sources": [
+    {
+      "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+      "source_type": "artifact",
+      "citation_id": "e01395a6-b2a2-5ba7-b99f-5d494322e8e1"
+    },
+    {
+      "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+      "source_type": "artifact",
+      "citation_id": "e01395a6-b2a2-5ba7-b99f-5d494322e8e1"
+    },
+    {
+      "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+      "source_type": "artifact",
+      "citation_id": "e01395a6-b2a2-5ba7-b99f-5d494322e8e1"
+    },
+    {
+      "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+      "source_type": "artifact",
+      "citation_id": "e01395a6-b2a2-5ba7-b99f-5d494322e8e1"
+    },
+    {
+      "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+      "source_type": "artifact",
+      "citation_id": "e01395a6-b2a2-5ba7-b99f-5d494322e8e1"
+    },
+    {
+      "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+      "source_type": "artifact",
+      "citation_id": "e01395a6-b2a2-5ba7-b99f-5d494322e8e1"
+    },
+    {
+      "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+      "source_type": "artifact",
+      "citation_id": "e01395a6-b2a2-5ba7-b99f-5d494322e8e1"
+    },
+    {
+      "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+      "source_type": "artifact",
+      "citation_id": "e2f4f7ef-dba1-5aba-a8dc-3d33cd13c95f"
+    }
+  ],
+  "tools": {
+    "model": {
+      "completed": 11
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "assistant.search": {
+      "completed": 2
+    },
+    "assistant.passage.read": {
+      "completed": 2
+    },
+    "assistant.extract": {
+      "completed": 2
+    },
+    "assistant.citations.read": {
+      "failed": 1
+    },
+    "category.read": {
+      "failed": 1
+    },
+    "my_work.read": {
+      "completed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    }
+  },
+  "wire_tools": {
+    "model": {
+      "completed": 11
+    },
+    "workspace.search": {
+      "completed": 3
+    },
+    "assistant.passage.read": {
+      "completed": 2
+    },
+    "assistant.extract": {
+      "completed": 2
+    },
+    "workspace.inspect": {
+      "failed": 2,
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.3-letters-draft",
+    "prompt_digest": "0b218283b795779b9b568824276018fb69d3569097c61785294910ce4aaa9423",
+    "system_digest": "322b0c3abd5cc088e5f9e961179f7a121a9853afca949d8742c805db1fc2962e",
+    "tool_definitions_digest": "5e56bb1becaf9c017ac35e66b17ebf6b5e388c9d403059babb7711ae814a57d5",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

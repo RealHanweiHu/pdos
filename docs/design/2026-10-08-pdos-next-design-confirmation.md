@@ -4342,3 +4342,16 @@ P206 将主循环固定在标准档，日常问答和跨资料分析因而争用
 - 不改变：T2 边界、AI 永不执行 T2、`pdos_agent` 零写权限；不删任何表和历史记录。
 - 影响范围：第 1 项涉及试制开工、准备度、齐套与资源占用，由 D974 实施；确认操作的档位与数据库守卫改动按 P276 第 3 项由另一方复核。第 2 项无代码变更。
 - 判据（D974）：真实库上，没有任何库存记录的试制由负责人具名确认齐套后可以开工，且不产生库存占用；未确认时拒绝并列出缺料；历史占用仍可读。改前用例失败、改后通过。
+
+<a id="p285"></a>
+
+### P285 云端与测试默认切换至百炼 `qwen3.8-flash`，困难任务走 `qwen3.8-max`，停用 MiniMax 默认路由（2026-12-15 用户定；修订 P235 试点默认选型）
+
+- 起因：用户明确要求将云端与测试默认模型切至百炼 `qwen3.8-flash`，困难/推理任务走 `qwen3.8-max`，不再走 MiniMax（MiniMax 价格卡亦于 2026-12-18 到期，D939），并对 `MiniMax-M3` 与 `qwen3.8-flash` 做同题实测对比。
+- 决定：
+  1. **三档路由与推理强度口径**：`fast` 与 `standard` 档统一走默认模型 `qwen3.8-flash`（`openai_response_mode: tools`、`openai_output_parameter: max_completion_tokens`、`openai_reasoning_effort: low`，未单独登记 `fast` 候选即自动继承默认模型）；`reasoning`（困难任务：深入查、G0 规划/联网研究、≥3 份来源、分析类目标与独立 Critic）走 `qwen3.8-max`（默认思考强度，不设 `openai_reasoning_effort`）；默认路由与测试配置不再配置或调用 `MiniMax-M3`。
+  2. **Qwen3.8 协议适配（P206 既有机理）**：在 `server/pdos_next/providers/quirks.py` 为 `qwen3.8-flash` / `qwen3.8-max` 登记 `qwen38-functions` 与 `qwen38-native`（仅启用 `JSON_CONTAINER`），修复实测捕获的数组/对象参数序列化为 JSON 字符串导致 `assistant.extract` 校验失败的协议缺陷；不改写有效参数、不改冻结前缀或工具定义摘要。
+  3. **测试配置与脚本切换**：新增仓内模板 `config/dashscope-qwen38-routing.draft.json`；`test_eval_memory_timeline_real_pg.py::configure_model` 为 `qwen3.8-flash` 默认注入 `openai_response_mode="tools"` + `openai_reasoning_effort="low"`（可由 `model_options` 显式覆盖）；更新 `tools/xiaopai_real_eval_runtime.py`、`tools/xiaopai_real_eval_runner.py` 及本机测试/预览宿主配置（`.local/dashscope-qwen38-runtime.json`、`.local/personal-preview/tenant-runtime.json`、`.local/current-preview/tenant-runtime.json`）默认走 `qwen3.8-flash`（`standard`）+ `qwen3.8-max`（`reasoning`），移除 MiniMax。
+  4. **云端切换边界**：云端 ECS（`i-2zegs03qgfe8rtbcw642`，`https://pdos.beepump.net`）须先由租户管理员通过 T1 确认将默认模型切换至 `qwen3.8-flash`（并设推理强度 `low`），再用原子脚本更新 `/etc/pdos/pdos-live/tenant-runtime.json`（仅保留 `reasoning → qwen3.8-max`、同步 `qwen3.8-flash` 连接为 `low` 并移除 MiniMax）；同时须随下次 ECS 发布（D938）带出 `quirks.py` 修复。
+- 不改变：T0/T1/T2 权限与写入分级、预算与价格卡核对、出站记录、`pdos_agent` 零直接写权限、`golden-case` 可信根；历史 MiniMax 兼容代码与既有评测证据原样保留。
+- 证据：[MiniMax-M3 vs Qwen3.8 Flash 对比报告](../reports/evidence/model-compare-minimax-vs-qwen38-flash-20261215/summary.md) · [Qwen3.8 三档路由实测](../reports/evidence/qwen38-routing-eval-20261215/result.json) · [Qwen3.8 Flash 推理强度对照（状态）](../reports/evidence/qwen38-flash-effort-status-20261215/result.md) · [Qwen3.8 Flash 推理强度对照（企业）](../reports/evidence/qwen38-flash-effort-enterprise-20261215/result.md)。

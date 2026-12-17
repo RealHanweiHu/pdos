@@ -1,0 +1,79 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "W4",
+  "inputs_sha256": "15e4a3d415d984104c992d0eb22653fe36037a56d4a54480860c8a06b4e86e5d",
+  "status": "partial",
+  "seconds": 33.8,
+  "clarifications": [],
+  "run_id": "cf9b89db-0a74-47e0-a9d7-d7eb45b15537",
+  "tenant_id": "f322bc3c-85eb-4f31-a0be-d426d5dc0a66",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 27645,
+  "held_tokens": 0,
+  "answer": "在当前品类的可读资料中没有找到匹配记录，但检索时有部分可读资料尚未完成索引或安全复核，所以不能确认没有；可稍后让我重查。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-12-16T07:05:34.017883+00:00",
+      "lookup": "incomplete",
+      "notice": "在当前品类的可读资料中没有找到匹配记录，但检索时有部分可读资料尚未完成索引或安全复核，所以不能确认没有；可稍后让我重查。",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "search": {
+          "failed": [],
+          "attempts": [
+            {
+              "state": "limited",
+              "returned": 0
+            }
+          ],
+          "empty_queries": 0,
+          "limited_queries": 1,
+          "matched_queries": 0,
+          "incomplete_queries": 0
+        },
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "incomplete",
+  "sources": [],
+  "tools": {
+    "evidence.search": {
+      "completed": 1
+    },
+    "assistant.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 3
+    }
+  },
+  "wire_tools": {
+    "workspace.search": {
+      "completed": 2
+    },
+    "model": {
+      "completed": 3
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.3-letters-draft",
+    "prompt_digest": "0b218283b795779b9b568824276018fb69d3569097c61785294910ce4aaa9423",
+    "system_digest": "322b0c3abd5cc088e5f9e961179f7a121a9853afca949d8742c805db1fc2962e",
+    "tool_definitions_digest": "5e56bb1becaf9c017ac35e66b17ebf6b5e388c9d403059babb7711ae814a57d5",
+    "model": "qwen3.8-flash",
+    "model_version": "qwen3.8-flash"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "W2",
+  "inputs_sha256": "15e4a3d415d984104c992d0eb22653fe36037a56d4a54480860c8a06b4e86e5d",
+  "status": "completed",
+  "seconds": 24.0,
+  "clarifications": [],
+  "run_id": "3d0f546f-6ebb-4f22-b2e7-2c0e6d693e2d",
+  "tenant_id": "9bc4a911-9aa7-400b-93da-5f1b530823f3",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 26829,
+  "held_tokens": 0,
+  "answer": "有，当前有 **1 件待你接收**：\n\n- **DVT 样机包装确认**\n- 品类/项目：汽车充气泵 · Synthetic named work loop\n- 状态：**待接收（待开始）**\n- 截止时间：未设置\n\n我已核对你的“待接收”队列，未看到其他同类任务。",
+  "result": {},
+  "questions": [],
+  "unfinished": [],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "my_work.read": {
+      "completed": 1,
+      "failed": 1
+    },
+    "model": {
+      "completed": 3
+    }
+  },
+  "wire_tools": {
+    "workspace.inspect": {
+      "completed": 1,
+      "failed": 1
+    },
+    "model": {
+      "completed": 3
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.3-letters-draft",
+    "prompt_digest": "0b218283b795779b9b568824276018fb69d3569097c61785294910ce4aaa9423",
+    "system_digest": "322b0c3abd5cc088e5f9e961179f7a121a9853afca949d8742c805db1fc2962e",
+    "tool_definitions_digest": "5e56bb1becaf9c017ac35e66b17ebf6b5e388c9d403059babb7711ae814a57d5",
+    "model": "qwen3.8-flash",
+    "model_version": "qwen3.8-flash"
+  }
+}

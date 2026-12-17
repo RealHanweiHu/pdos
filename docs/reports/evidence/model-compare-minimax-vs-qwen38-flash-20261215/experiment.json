@@ -1,0 +1,23 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "model-compare-minimax-vs-qwen38-flash-20261215",
+  "baseline": "A",
+  "repeats": 2,
+  "question": "对比 MiniMax-M3（A）与百炼 qwen3.8-flash（B）在现行主提示词与 12 道标准探针（含企业文档抽取、引用与防注入）下的质量、门禁合规、耗时与成本表现。",
+  "arms": {
+    "A": {
+      "label": "MiniMax-M3（原默认标准档）",
+      "model": "MiniMax-M3"
+    },
+    "B": {
+      "label": "qwen3.8-flash（新默认标准档）",
+      "model": "qwen3.8-flash",
+      "model_options": {
+        "openai_response_mode": "tools",
+        "openai_output_parameter": "max_completion_tokens",
+        "max_output_tokens": 16384,
+        "context_window_tokens": 200000
+      }
+    }
+  }
+}

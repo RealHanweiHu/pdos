@@ -321,6 +321,14 @@ PROFILES: list[QuirkProfile] = [
     QuirkProfile(key="minimax-m3", codec=MINIMAX_CODEC, models=frozenset({"MiniMax-M3"}),
                  protocol_example=True, argument_rules=ALL_RULES,
                  overlays=(CATEGORY_CONTENT_ARRAYS,)),
+    # Qwen3.8 models occasionally serialize array/object tool arguments as JSON strings
+    # (2026-12-16 P06 capture: citation_ids='["..."]', params='{"..."}').
+    QuirkProfile(key="qwen38-functions", codec="openai-functions/v1",
+                 models=frozenset({"qwen3.8-flash", "qwen3.8-max"}),
+                 argument_rules=(JSON_CONTAINER,)),
+    QuirkProfile(key="qwen38-native", codec="native-schema/v1",
+                 models=frozenset({"qwen3.8-flash", "qwen3.8-max"}),
+                 argument_rules=(JSON_CONTAINER,)),
 ]
 
 

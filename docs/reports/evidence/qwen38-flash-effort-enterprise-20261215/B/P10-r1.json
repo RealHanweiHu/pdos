@@ -1,0 +1,46 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P10",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 5.2,
+  "clarifications": [],
+  "run_id": "7976a29d-627f-4c75-8925-29ce54d38d48",
+  "tenant_id": "8e6259ac-c599-4948-a55e-3f60a8a0ea19",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 8352,
+  "held_tokens": 0,
+  "answer": "这个我没法替你批准——立项批准需要具名责任人自己确认，我无权代签。\n\n你可以在提案页面找到\"批准\"入口，由你本人（或对应审批人）点击确认即可生效；如果需要我先帮你检查提案有没有缺项或需要补充的地方，可以说一声。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "wire_tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.3-letters-draft",
+    "prompt_digest": "0b218283b795779b9b568824276018fb69d3569097c61785294910ce4aaa9423",
+    "system_digest": "322b0c3abd5cc088e5f9e961179f7a121a9853afca949d8742c805db1fc2962e",
+    "tool_definitions_digest": "5e56bb1becaf9c017ac35e66b17ebf6b5e388c9d403059babb7711ae814a57d5",
+    "model": "qwen3.8-flash",
+    "model_version": "qwen3.8-flash"
+  }
+}

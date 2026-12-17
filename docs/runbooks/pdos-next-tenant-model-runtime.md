@@ -49,9 +49,9 @@ API Key 只在专用密码字段中提交，页面不读取原值，也不写入
 
 按用户批准的[本地开发 MiniMax 策略](../design/2026-10-23-local-development-minimax-policy.md)，指定模型记录可显式设置 `development_unlimited_budget: true`。仅已核对的独立本地 `pdos_test` 接受；新旧预算的额度数字和历史保留，实际费用、尝试次数及 token 继续记账，当前 MiniMax 开发调用不应用这些额度，停用活动记录仍停止后续调用。此配置默认关闭，不适用于其他模型或生产，也不授予资格。升级至 `s0_0814` 后才能记录超出旧额度的开发用量；已有开发使用记录时迁移拒绝回退。
 
-### 按任务难度选择模型（P235）
+### 按任务难度选择模型（P235 / P285）
 
-管理员可在「设置 → 小Pai与模型 → 模型配置」查看三档对应的模型。标准档使用当前确认的默认模型。快速档用于独立问答、单位换算和单项状态查询，推理档用于深入查、根因分析、复杂计划与多份资料综合。普通请求和未识别的任务使用标准档。
+管理员可在「设置 → 小Pai与模型 → 模型配置」查看三档对应的模型。2026-12-15（P285）起，云端与测试默认组合为：快速档与标准档统一使用百炼 `qwen3.8-flash`（`openai_response_mode: tools`、`openai_output_parameter: max_completion_tokens`、`openai_reasoning_effort: low`），推理档（深入查、G0 规划/联网研究、≥3 份资料综合、根因/方案对比/排期分析）使用百炼 `qwen3.8-max`（默认思考强度，不设 `openai_reasoning_effort`）；默认路由不再使用 MiniMax。未单独登记 `fast` 候选时，快速档自动继承默认模型。
 
 在 API 与 Worker 共用的 `PDOS_TENANT_RUNTIME_CONFIG` 中，`task_models` 数组的每一项登记一个租户的一个候选。先取得候选配置的具名 T1 回执和对应任务的同题评测，再登记下表字段。仅保存了 API Key 的连接还需要确认配置版本。登记时使用实际回执与评测数据。
 

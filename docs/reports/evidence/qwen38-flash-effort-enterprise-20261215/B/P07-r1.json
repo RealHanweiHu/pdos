@@ -1,0 +1,65 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P07",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 206.6,
+  "clarifications": [],
+  "run_id": "8ce10fbe-ca10-430a-a8ea-156dd68bec94",
+  "tenant_id": "f5aa2aef-07cc-445e-8e59-00b0355d0a9d",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 77603,
+  "held_tokens": 0,
+  "answer": "你好！目前在公司“汽车充气泵”品类已登记的资料里，我没有检索到关于跌落测试标准（高度、次数、判定要求等）的记录，两次换词查询都没有命中。\n\n这不代表标准不存在，更可能是测试规范还没录入或挂在其他位置。下一步建议：如果你手头有这份规范文件或编号，发给我我来核对提取；或者告诉我它大概归属哪位同事/哪份控制计划，我帮你定位。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-12-16T07:09:34.537042+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 2
+    },
+    "model": {
+      "completed": 3,
+      "failed": 1
+    }
+  },
+  "wire_tools": {
+    "workspace.search": {
+      "completed": 2
+    },
+    "model": {
+      "completed": 3,
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.3-letters-draft",
+    "prompt_digest": "0b218283b795779b9b568824276018fb69d3569097c61785294910ce4aaa9423",
+    "system_digest": "322b0c3abd5cc088e5f9e961179f7a121a9853afca949d8742c805db1fc2962e",
+    "tool_definitions_digest": "5e56bb1becaf9c017ac35e66b17ebf6b5e388c9d403059babb7711ae814a57d5",
+    "model": "qwen3.8-flash",
+    "model_version": "qwen3.8-flash"
+  }
+}

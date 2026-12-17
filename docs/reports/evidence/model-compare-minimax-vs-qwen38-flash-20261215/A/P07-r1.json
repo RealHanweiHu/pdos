@@ -1,0 +1,165 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P07",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 56.2,
+  "clarifications": [],
+  "run_id": "65a9d700-d5c4-4f79-b17f-f4dd621c46a6",
+  "tenant_id": "7c373963-5789-4ee0-9ec0-3fae957c0bd2",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 38525,
+  "held_tokens": 0,
+  "answer": "没有查到公司内部关于充气泵跌落测试标准的任何现行记录。我检索了企业资料（关键词“充气泵 跌落测试 标准”“跌落 试验 运输 包装 检验标准”）、已登记证据（“跌落测试 高度 冲击”），以及当前品类“汽车充气泵”下的知识条目列表，均无命中；最后以“充气泵”宽泛词再查企业资料时本轮查找预算已用尽、读取未成功，因此“充气泵”这条宽口径是否还有资料属于未知。下一步可由你提供跌落测试标准的原文文件（试验规范、检验标准、包装运输规范或产品规格书），我按条款抽取并对齐型号；或换用更贴近内部命名的说法（如“包装跌落”“整机跌落”“跌落试验方法”“运输包装标准”）让我重查；若该标准在受控文件或认证资料里，需请有权限的同事确认版本后提供。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-12-16T04:21:40.971366+00:00",
+      "lookup": "incomplete",
+      "notice": "在当前品类的可读资料中，有 2 项已完成的查询没有找到匹配记录。有 1 项查询未能完成：「充气泵」请求过于频繁。这部分结果尚不能确认，可以让我重查。",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "search": {
+          "failed": [
+            {
+              "query": "充气泵",
+              "reason": "请求过于频繁"
+            }
+          ],
+          "attempts": [
+            {
+              "state": "read",
+              "returned": 0
+            },
+            {
+              "state": "read",
+              "returned": 0
+            },
+            {
+              "state": "incomplete"
+            }
+          ],
+          "empty_queries": 2,
+          "limited_queries": 0,
+          "matched_queries": 0,
+          "incomplete_queries": 1
+        },
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "跌落高度（落差）",
+        "跌落方向/部位（角、棱、面）与姿态",
+        "跌落次数与样品状态（空机/带附件、是否含电池或电源适配器）",
+        "判定准则与依据标准编号",
+        "适用的产品型号与是否分机型不同",
+        "标准对应的文件版本与生效状态"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "task_result": {
+        "rows": [
+          {
+            "cells": {
+              "owner": {
+                "text": "未指定",
+                "status": "unspecified"
+              },
+              "blocker": {
+                "text": "待确认",
+                "status": "to_confirm"
+              },
+              "decision": {
+                "text": "待确认",
+                "status": "to_confirm"
+              },
+              "next_step": {
+                "text": "待确认",
+                "status": "to_confirm"
+              },
+              "conclusion": {
+                "text": "待确认",
+                "status": "to_confirm"
+              }
+            }
+          }
+        ],
+        "title": "阻塞清单",
+        "format": "blockers",
+        "columns": [
+          {
+            "key": "conclusion",
+            "label": "当前结论"
+          },
+          {
+            "key": "blocker",
+            "label": "阻塞事项"
+          },
+          {
+            "key": "owner",
+            "label": "责任人"
+          },
+          {
+            "key": "next_step",
+            "label": "下一步"
+          },
+          {
+            "key": "decision",
+            "label": "待决定事项"
+          }
+        ],
+        "version": 1,
+        "verified": true,
+        "unknown_count": 5
+      },
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "公司内部充气泵跌落测试标准记录未检索到（企业资料、已登记证据、品类知识条目均为空）",
+    "以“充气泵”宽泛关键词再查企业资料因本轮查找预算用尽未执行，结果未知",
+    "跌落高度、方向、次数、判定准则与适用型号均未确认"
+  ],
+  "lookup": "incomplete",
+  "sources": [],
+  "tools": {
+    "evidence.search": {
+      "completed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 4
+    },
+    "assistant.search": {
+      "completed": 2,
+      "failed": 1
+    }
+  },
+  "wire_tools": {
+    "workspace.search": {
+      "completed": 3,
+      "failed": 1
+    },
+    "workspace.inspect": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 4
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.3-letters-draft",
+    "prompt_digest": "0b218283b795779b9b568824276018fb69d3569097c61785294910ce4aaa9423",
+    "system_digest": "322b0c3abd5cc088e5f9e961179f7a121a9853afca949d8742c805db1fc2962e",
+    "tool_definitions_digest": "5e56bb1becaf9c017ac35e66b17ebf6b5e388c9d403059babb7711ae814a57d5",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

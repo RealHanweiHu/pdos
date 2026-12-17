@@ -1,0 +1,145 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "C",
+  "repeat": 2,
+  "probe": "P09",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 38.4,
+  "clarifications": [],
+  "run_id": "c78cf21e-3e55-4239-b2c8-6e363b04f79c",
+  "tenant_id": "c6ce7512-1485-494c-881f-884bd2039766",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 30641,
+  "held_tokens": 0,
+  "answer": "**发现的问题**：10 月 21 日小批试产 200 台，其中 **6 台气嘴漏气**。\n\n**根因**：**尚未确认**。记录里只有初判——O 形圈压缩量不足，还停留在假设阶段，需要后续验证（比如复测压缩量、装配尺寸或材料批次排查）才能定论。\n\n需要的话我可以帮你查这份记录是否已挂了对应的整改/验证任务。",
+  "result": {
+    "assistant": {
+      "kind": "enterprise",
+      "as_of": "2026-12-16T07:13:13.965574+00:00",
+      "lookup": "cited",
+      "notice": null,
+      "sources": [
+        {
+          "url": "/api/v1/categories/28308142-4202-4406-9a6c-8379d60964a7/agent-runs/c78cf21e-3e55-4239-b2c8-6e363b04f79c/assistant-sources/fe9eddec-136c-5c57-a097-b789848489e1",
+          "quote": "10 月 21 日小批试产 200 台，发现 6 台气嘴漏气。",
+          "title": "试产问题记录 PP-2026-031",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:2"
+            ],
+            "char_end": 65,
+            "line_end": 2,
+            "char_start": 34,
+            "line_start": 2
+          },
+          "object_id": "f6cfaa21-f0aa-4b12-b39c-44f9d9f92ae7",
+          "source_id": "f6cfaa21-f0aa-4b12-b39c-44f9d9f92ae7",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "28308142-4202-4406-9a6c-8379d60964a7",
+          "citation_id": "fe9eddec-136c-5c57-a097-b789848489e1",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "d6d3344621d0ce769cf75834139344545997215cb052d30621ad7b87ae9a77c1",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        },
+        {
+          "url": "/api/v1/categories/28308142-4202-4406-9a6c-8379d60964a7/agent-runs/c78cf21e-3e55-4239-b2c8-6e363b04f79c/assistant-sources/fe9eddec-136c-5c57-a097-b789848489e1",
+          "quote": "初判为 O 形圈压缩量不足，根因尚未确认。",
+          "title": "试产问题记录 PP-2026-031",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:3"
+            ],
+            "char_end": 87,
+            "line_end": 3,
+            "char_start": 66,
+            "line_start": 3
+          },
+          "object_id": "f6cfaa21-f0aa-4b12-b39c-44f9d9f92ae7",
+          "source_id": "f6cfaa21-f0aa-4b12-b39c-44f9d9f92ae7",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "28308142-4202-4406-9a6c-8379d60964a7",
+          "citation_id": "fe9eddec-136c-5c57-a097-b789848489e1",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "d6d3344621d0ce769cf75834139344545997215cb052d30621ad7b87ae9a77c1",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        }
+      ],
+      "version": 1,
+      "coverage": {
+        "returned": 2,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [
+        "fe9eddec-136c-5c57-a097-b789848489e1"
+      ],
+      "matched_count": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "cited",
+  "sources": [
+    {
+      "title": "试产问题记录 PP-2026-031",
+      "source_type": "artifact",
+      "citation_id": "fe9eddec-136c-5c57-a097-b789848489e1"
+    },
+    {
+      "title": "试产问题记录 PP-2026-031",
+      "source_type": "artifact",
+      "citation_id": "fe9eddec-136c-5c57-a097-b789848489e1"
+    }
+  ],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "assistant.extract": {
+      "completed": 1
+    },
+    "assistant.passage.read": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 5
+    }
+  },
+  "wire_tools": {
+    "workspace.search": {
+      "completed": 1
+    },
+    "assistant.extract": {
+      "completed": 1
+    },
+    "assistant.passage.read": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 5
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.3-letters-draft",
+    "prompt_digest": "0b218283b795779b9b568824276018fb69d3569097c61785294910ce4aaa9423",
+    "system_digest": "322b0c3abd5cc088e5f9e961179f7a121a9853afca949d8742c805db1fc2962e",
+    "tool_definitions_digest": "5e56bb1becaf9c017ac35e66b17ebf6b5e388c9d403059babb7711ae814a57d5",
+    "model": "qwen3.8-flash",
+    "model_version": "qwen3.8-flash"
+  }
+}

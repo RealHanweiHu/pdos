@@ -1,0 +1,48 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "W1",
+  "inputs_sha256": "15e4a3d415d984104c992d0eb22653fe36037a56d4a54480860c8a06b4e86e5d",
+  "status": "completed",
+  "seconds": 31.1,
+  "clarifications": [],
+  "run_id": "b3d23921-7272-4d3e-9e1b-c88fdf2e4a6d",
+  "tenant_id": "ccb8ff0b-9281-4e9e-923b-749d79ff834b",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 27740,
+  "held_tokens": 0,
+  "answer": "你当前有 2 项未完成任务：\n\n1. **EVT 结构件图纸冻结**：进行中，截止 **12月13日**，截至今天 **12月16日已延期约 3 天**。\n2. **EMC 预扫报告提交**：已提交、等待对方验收，截止 **12月18日**，尚未到期。",
+  "result": {},
+  "questions": [],
+  "unfinished": [],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "my_work.read": {
+      "completed": 1,
+      "failed": 1
+    },
+    "model": {
+      "completed": 3
+    }
+  },
+  "wire_tools": {
+    "workspace.inspect": {
+      "completed": 1,
+      "failed": 1
+    },
+    "model": {
+      "completed": 3
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.3-letters-draft",
+    "prompt_digest": "0b218283b795779b9b568824276018fb69d3569097c61785294910ce4aaa9423",
+    "system_digest": "322b0c3abd5cc088e5f9e961179f7a121a9853afca949d8742c805db1fc2962e",
+    "tool_definitions_digest": "5e56bb1becaf9c017ac35e66b17ebf6b5e388c9d403059babb7711ae814a57d5",
+    "model": "qwen3.8-flash",
+    "model_version": "qwen3.8-flash"
+  }
+}

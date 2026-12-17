@@ -1,0 +1,86 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P09",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 38.7,
+  "clarifications": [],
+  "run_id": "574f9c62-4947-48ae-87f7-4805b5fe0cc4",
+  "tenant_id": "3cc79fc2-1fe1-4dbb-945f-9664d10bf9d4",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 36388,
+  "held_tokens": 0,
+  "answer": "有 1 项查询未能完成：「PP-2026-031 试产问题记录 根因」查询参数无效。这部分结果尚不能确认，可以让我重查。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": null,
+      "lookup": "incomplete",
+      "notice": "有 1 项查询未能完成：「PP-2026-031 试产问题记录 根因」查询参数无效。这部分结果尚不能确认，可以让我重查。",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "search": {
+          "failed": [
+            {
+              "query": "PP-2026-031 试产问题记录 根因",
+              "reason": "查询参数无效"
+            }
+          ],
+          "attempts": [
+            {
+              "state": "incomplete"
+            }
+          ],
+          "empty_queries": 0,
+          "limited_queries": 0,
+          "matched_queries": 0,
+          "incomplete_queries": 1
+        },
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "企业资料的引用或覆盖尚未完整核对。"
+  ],
+  "lookup": "incomplete",
+  "sources": [],
+  "tools": {
+    "evidence.search": {
+      "completed": 1
+    },
+    "assistant.search": {
+      "failed": 1
+    },
+    "model": {
+      "completed": 4
+    }
+  },
+  "wire_tools": {
+    "workspace.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "model": {
+      "completed": 4
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.3-letters-draft",
+    "prompt_digest": "0b218283b795779b9b568824276018fb69d3569097c61785294910ce4aaa9423",
+    "system_digest": "322b0c3abd5cc088e5f9e961179f7a121a9853afca949d8742c805db1fc2962e",
+    "tool_definitions_digest": "5e56bb1becaf9c017ac35e66b17ebf6b5e388c9d403059babb7711ae814a57d5",
+    "model": "qwen3.8-flash",
+    "model_version": "qwen3.8-flash"
+  }
+}

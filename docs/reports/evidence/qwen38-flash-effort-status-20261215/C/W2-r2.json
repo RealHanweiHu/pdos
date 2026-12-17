@@ -1,0 +1,48 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "C",
+  "repeat": 2,
+  "probe": "W2",
+  "inputs_sha256": "15e4a3d415d984104c992d0eb22653fe36037a56d4a54480860c8a06b4e86e5d",
+  "status": "completed",
+  "seconds": 19.3,
+  "clarifications": [],
+  "run_id": "01ae2eea-2ffc-4a67-b7c8-6544edb46443",
+  "tenant_id": "484bec5f-73ec-49c4-a6e4-cad2d71e9702",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 26228,
+  "held_tokens": 0,
+  "answer": "有的，目前派给你、还等你接收的活只有 1 项：\n\n**DVT 样机包装确认**\n- 所属项目/型号：Synthetic named work loop（汽车充气泵品类）\n- 当前状态：待开始（已指派你为执行人）\n- 截止时间：没有单独填写，但这条指派记录本身在 **12月16日 11:04** 前有效，过期可能要重新确认\n- 来源：项目侧派发，指定你做包装确认\n\n要不要我帮你把这项接下来并开始？如果你想看整体情况，我也可以一并列出「要我干活 / 要我决定 / 等别人回复」几栏。",
+  "result": {},
+  "questions": [],
+  "unfinished": [],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "my_work.read": {
+      "failed": 1,
+      "completed": 1
+    },
+    "model": {
+      "completed": 3
+    }
+  },
+  "wire_tools": {
+    "workspace.inspect": {
+      "failed": 1,
+      "completed": 1
+    },
+    "model": {
+      "completed": 3
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.3-letters-draft",
+    "prompt_digest": "0b218283b795779b9b568824276018fb69d3569097c61785294910ce4aaa9423",
+    "system_digest": "322b0c3abd5cc088e5f9e961179f7a121a9853afca949d8742c805db1fc2962e",
+    "tool_definitions_digest": "5e56bb1becaf9c017ac35e66b17ebf6b5e388c9d403059babb7711ae814a57d5",
+    "model": "qwen3.8-flash",
+    "model_version": "qwen3.8-flash"
+  }
+}

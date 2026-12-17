@@ -1,0 +1,388 @@
+PDOS · 2026-12-16 · 5549070b324b9e10ac44c4dbbc6758f4714d734b
+PostgreSQL 16 · isolated pdos_test · s0_1029 · PDOS_TEST_LLM_TRIPWIRE=1
+Migration round trip
+upgrade head: passed
+downgrade base: passed
+upgrade head: passed
+
+=== extra ===
+tests/categories/discovery/test_discovery.py::test_research_needs_no_product_project_or_placeholder PASSED [  0%]
+tests/categories/discovery/test_discovery.py::test_scope_and_ai_guards[change0-SCOPE_BINDING_REQUIRED] PASSED [  1%]
+tests/categories/discovery/test_discovery.py::test_scope_and_ai_guards[change1-SCOPE_BINDING_REQUIRED] PASSED [  2%]
+tests/categories/discovery/test_discovery.py::test_scope_and_ai_guards[change2-FORBIDDEN_SCOPE] PASSED [  2%]
+tests/categories/discovery/test_discovery.py::test_scope_and_ai_guards[change3-FORBIDDEN_SCOPE] PASSED [  3%]
+tests/categories/discovery/test_discovery.py::test_scope_and_ai_guards[change4-CAPABILITY_DISABLED] PASSED [  4%]
+tests/categories/discovery/test_discovery.py::test_research_scope_and_private_owner_never_widen[change0] PASSED [  5%]
+tests/categories/discovery/test_discovery.py::test_research_scope_and_private_owner_never_widen[change1] PASSED [  5%]
+tests/categories/discovery/test_discovery.py::test_research_scope_and_private_owner_never_widen[change2] PASSED [  6%]
+tests/categories/discovery/test_discovery.py::test_research_scope_and_private_owner_never_widen[change3] PASSED [  7%]
+tests/categories/discovery/test_discovery.py::test_oem_maps_definition_without_market_strategy_and_preserves_raw_value PASSED [  8%]
+tests/categories/discovery/test_discovery.py::test_duplicate_import_semantics_survive_new_observation_identity PASSED [  8%]
+tests/categories/discovery/test_discovery.py::test_same_id_different_payload_rejected_without_partial_record PASSED [  9%]
+tests/categories/discovery/test_discovery.py::test_new_source_is_never_adopted_by_id_only PASSED [ 10%]
+tests/categories/discovery/test_discovery.py::test_conflicts_keep_competing_evidence_no_latest_wins[value-1500-value] PASSED [ 11%]
+tests/categories/discovery/test_discovery.py::test_conflicts_keep_competing_evidence_no_latest_wins[unit-Hz-unit] PASSED [ 11%]
+tests/categories/discovery/test_discovery.py::test_conflicts_keep_competing_evidence_no_latest_wins[method-\u65b9\u6cd5B-method] PASSED [ 12%]
+tests/categories/discovery/test_discovery.py::test_conflicts_keep_competing_evidence_no_latest_wins[conditions-value3-test_conditions] PASSED [ 13%]
+tests/categories/discovery/test_discovery.py::test_conflicts_keep_competing_evidence_no_latest_wins[applicability-\u5ba2\u6237\u8bbe\u5907B-applicability] PASSED [ 13%]
+tests/categories/discovery/test_discovery.py::test_conflicts_keep_competing_evidence_no_latest_wins[statement-\u4e0d\u540c\u6307\u6807\u53e3\u5f84-statement] PASSED [ 14%]
+tests/categories/discovery/test_discovery.py::test_unknown_fields_visible_without_zero_or_customer_approval[options0-unit] PASSED [ 15%]
+tests/categories/discovery/test_discovery.py::test_unknown_fields_visible_without_zero_or_customer_approval[options1-value] PASSED [ 16%]
+tests/categories/discovery/test_discovery.py::test_unknown_fields_visible_without_zero_or_customer_approval[options2-test_conditions] PASSED [ 16%]
+tests/categories/discovery/test_discovery.py::test_unknown_fields_visible_without_zero_or_customer_approval[options3-method] PASSED [ 17%]
+tests/categories/discovery/test_discovery.py::test_unknown_fields_visible_without_zero_or_customer_approval[options4-applicability] PASSED [ 18%]
+tests/categories/discovery/test_discovery.py::test_prose_and_translation_never_imply_verified_facts[human_observation] PASSED [ 19%]
+tests/categories/discovery/test_discovery.py::test_prose_and_translation_never_imply_verified_facts[ai_extraction] PASSED [ 19%]
+tests/categories/discovery/test_discovery.py::test_prose_and_translation_never_imply_verified_facts[translation] PASSED [ 20%]
+tests/categories/discovery/test_discovery.py::test_hash_and_valid_quote_do_not_prove_invented_value PASSED [ 21%]
+tests/categories/discovery/test_discovery.py::test_partial_import_keeps_omitted_and_missing_with_explicit_reason PASSED [ 22%]
+tests/categories/discovery/test_discovery.py::test_current_sources_rechecked_on_inspect_preview_and_handoff[changes0-SOURCE_UNAVAILABLE] PASSED [ 22%]
+tests/categories/discovery/test_discovery.py::test_current_sources_rechecked_on_inspect_preview_and_handoff[changes1-FORBIDDEN_SCOPE] PASSED [ 23%]
+tests/categories/discovery/test_discovery.py::test_current_sources_rechecked_on_inspect_preview_and_handoff[changes2-SOURCE_STALE] PASSED [ 24%]
+tests/categories/discovery/test_discovery.py::test_current_sources_rechecked_on_inspect_preview_and_handoff[changes3-FORBIDDEN_SCOPE] PASSED [ 25%]
+tests/categories/discovery/test_discovery.py::test_current_sources_rechecked_on_inspect_preview_and_handoff[changes4-INTEGRITY_MISMATCH] PASSED [ 25%]
+tests/categories/discovery/test_discovery.py::test_current_sources_rechecked_on_inspect_preview_and_handoff[changes5-FORBIDDEN_SCOPE] PASSED [ 26%]
+tests/categories/discovery/test_discovery.py::test_preview_change_prevents_owner_write[product_version] PASSED [ 27%]
+tests/categories/discovery/test_discovery.py::test_preview_change_prevents_owner_write[selection_reason] PASSED [ 27%]
+tests/categories/discovery/test_discovery.py::test_preview_change_prevents_owner_write[verdict] PASSED [ 28%]
+tests/categories/discovery/test_discovery.py::test_preview_change_prevents_owner_write[policy] PASSED [ 29%]
+tests/categories/discovery/test_discovery.py::test_aggregate_version_change_is_not_hidden_by_preview_hash PASSED [ 30%]
+tests/categories/discovery/test_discovery.py::test_requirement_uuid_never_grants_accepted_maturity PASSED [ 30%]
+tests/categories/discovery/test_discovery.py::test_ports_unavailable_never_simulate_success PASSED [ 31%]
+tests/categories/discovery/test_discovery.py::test_original_page_cell_mapping_and_version_are_current_not_claimed PASSED [ 32%]
+tests/categories/discovery/test_discovery.py::test_payloads_forbid_identity_policy_and_maturity_injection[tenant_id] PASSED [ 33%]
+tests/categories/discovery/test_discovery.py::test_payloads_forbid_identity_policy_and_maturity_injection[product_id] PASSED [ 33%]
+tests/categories/discovery/test_discovery.py::test_payloads_forbid_identity_policy_and_maturity_injection[qualified] PASSED [ 34%]
+tests/categories/discovery/test_discovery.py::test_payloads_forbid_identity_policy_and_maturity_injection[confidence] PASSED [ 35%]
+tests/categories/discovery/test_discovery.py::test_payloads_forbid_identity_policy_and_maturity_injection[published] PASSED [ 36%]
+tests/categories/discovery/test_discovery.py::test_ambiguous_locator_rejected[data0] PASSED [ 36%]
+tests/categories/discovery/test_discovery.py::test_ambiguous_locator_rejected[data1] PASSED [ 37%]
+tests/categories/discovery/test_discovery.py::test_ambiguous_locator_rejected[data2] PASSED [ 38%]
+tests/categories/discovery/test_discovery.py::test_ambiguous_locator_rejected[data3] PASSED [ 38%]
+tests/categories/discovery/test_discovery.py::test_invalid_decimal_rejected[NaN] PASSED [ 39%]
+tests/categories/discovery/test_discovery.py::test_invalid_decimal_rejected[Infinity] PASSED [ 40%]
+tests/categories/discovery/test_discovery.py::test_invalid_decimal_rejected[1e26] PASSED [ 41%]
+tests/categories/discovery/test_discovery.py::test_invalid_decimal_rejected[0.0000000000001] PASSED [ 41%]
+tests/categories/discovery/test_discovery.py::test_duplicate_json_raw_fields_never_use_latest_value_as_verified PASSED [ 42%]
+tests/categories/discovery/test_discovery.py::test_payload_current_source_quote_substitution_and_ambiguous_mapping_rejected PASSED [ 43%]
+tests/categories/discovery/test_discovery.py::test_source_package_mapping_limit_is_explicit_no_silent_truncation PASSED [ 44%]
+tests/categories/discovery/test_discovery.py::test_unselected_groups_and_sources_still_rechecked_before_handoff PASSED [ 44%]
+tests/categories/discovery/test_discovery.py::test_wrong_group_choice_is_rejected_not_silently_resolved PASSED [ 45%]
+tests/categories/discovery/test_discovery.py::test_definition_owner_failure_propagates_without_research_mutation PASSED [ 46%]
+tests/categories/preproject/test_g0_handoff_pg.py::test_actual_three_entry_handoff_retains_identity_v1_and_dispositions[customer_request] PASSED [ 47%]
+tests/categories/preproject/test_g0_handoff_pg.py::test_actual_three_entry_handoff_retains_identity_v1_and_dispositions[new_product] PASSED [ 47%]
+tests/categories/preproject/test_g0_handoff_pg.py::test_actual_three_entry_handoff_retains_identity_v1_and_dispositions[derivative] PASSED [ 48%]
+tests/categories/preproject/test_g0_handoff_pg.py::test_nonapproved_decision_has_no_project_handoff[returned] PASSED [ 49%]
+tests/categories/preproject/test_g0_handoff_pg.py::test_nonapproved_decision_has_no_project_handoff[rejected] PASSED [ 50%]
+tests/categories/preproject/test_proposal_share_recovery_pg.py::test_version_rejection_can_repreview_original_key_and_commit_once PASSED [ 50%]
+tests/categories/preproject/test_proposal_share_recovery_pg.py::test_consumption_after_withdraw_preview_is_definitive_without_side_effect PASSED [ 51%]
+tests/categories/preproject/test_proposal_share_recovery_pg.py::test_human_identity_hit_withdraw_then_share_keeps_item_value_and_future_scope PASSED [ 52%]
+tests/projects/npi/test_frozen_definition_changes_pg.py::test_frozen_parent_before_any_configuration_is_revised_without_change[inherit] PASSED [ 52%]
+tests/projects/npi/test_frozen_definition_changes_pg.py::test_frozen_parent_before_any_configuration_is_revised_without_change[full] PASSED [ 53%]
+tests/change/coverage/test_scoped_applicability.py::test_v1_original_and_empty_graph_keep_exact_canonical_shape PASSED [ 54%]
+tests/change/coverage/test_scoped_applicability.py::test_v1_cannot_silently_adopt_new_applicability_fields[paths] PASSED [ 55%]
+tests/change/coverage/test_scoped_applicability.py::test_v1_cannot_silently_adopt_new_applicability_fields[facet_states] PASSED [ 55%]
+tests/change/coverage/test_scoped_applicability.py::test_v2_actual_original_projects_exact_facet_state_and_source PASSED [ 56%]
+tests/change/coverage/test_scoped_applicability.py::test_supported_na_removes_only_exact_missing_continuations_and_keeps_real_rows PASSED [ 57%]
+tests/change/coverage/test_scoped_applicability.py::test_complete_facets_without_exact_path_declaration_still_leave_unknown PASSED [ 58%]
+tests/change/coverage/test_scoped_applicability.py::test_real_tooling_relation_conflicts_with_na_and_is_never_hidden PASSED [ 58%]
+tests/change/coverage/test_scoped_applicability.py::test_indirect_configuration_membership_cannot_prove_part_used_by_operation PASSED [ 59%]
+tests/change/coverage/test_scoped_applicability.py::test_unproven_or_unexplained_na_is_not_a_positive_declaration[None-reason] PASSED [ 60%]
+tests/change/coverage/test_scoped_applicability.py::test_unproven_or_unexplained_na_is_not_a_positive_declaration[source1-] PASSED [ 61%]
+tests/change/coverage/test_scoped_applicability.py::test_path_sources_are_checked_and_raw_na_cannot_bypass_owner PASSED [ 61%]
+tests/change/coverage/test_scoped_applicability.py::test_retained_proof_survives_new_epoch_but_is_not_current_coverage PASSED [ 62%]
+tests/change/coverage/test_scoped_applicability.py::test_retained_epoch_exception_does_not_relax_original_proof[source] PASSED [ 63%]
+tests/change/coverage/test_scoped_applicability.py::test_retained_epoch_exception_does_not_relax_original_proof[issuer] PASSED [ 63%]
+tests/change/coverage/test_scoped_applicability.py::test_retained_epoch_exception_does_not_relax_original_proof[material] PASSED [ 64%]
+tests/change/coverage/test_scoped_applicability.py::test_retained_epoch_exception_does_not_relax_original_proof[closure] PASSED [ 65%]
+tests/change/coverage/test_scoped_applicability.py::test_retained_epoch_exception_does_not_relax_original_proof[graph] PASSED [ 66%]
+tests/change/coverage/test_scoped_applicability.py::test_retained_epoch_exception_does_not_relax_original_proof[coverage] PASSED [ 66%]
+tests/change/coverage/test_scoped_applicability.py::test_retained_proof_rechecks_current_publisher_after_original_io PASSED [ 67%]
+tests/change/coverage/test_scoped_applicability.py::test_retained_read_still_fences_clock_changes_during_source_io PASSED [ 68%]
+tests/change/coverage/test_scoped_applicability.py::test_v2_original_rejects_wildcard_partial_or_unbound_path_claims PASSED [ 69%]
+tests/manufacturing/external_handoff/test_rules.py::test_exact_two_approvals_manifest_and_mapping_make_candidate_not_delivery PASSED [ 69%]
+tests/manufacturing/external_handoff/test_rules.py::test_unknown_actual_material_or_approval_scope_does_not_authorize[package_current] PASSED [ 70%]
+tests/manufacturing/external_handoff/test_rules.py::test_unknown_actual_material_or_approval_scope_does_not_authorize[sources_current] PASSED [ 71%]
+tests/manufacturing/external_handoff/test_rules.py::test_unknown_actual_material_or_approval_scope_does_not_authorize[contract] PASSED [ 72%]
+tests/manufacturing/external_handoff/test_rules.py::test_unknown_actual_material_or_approval_scope_does_not_authorize[requirements] PASSED [ 72%]
+tests/manufacturing/external_handoff/test_rules.py::test_unknown_actual_material_or_approval_scope_does_not_authorize[missing_decision] PASSED [ 73%]
+tests/manufacturing/external_handoff/test_rules.py::test_unknown_actual_material_or_approval_scope_does_not_authorize[stale_decision] PASSED [ 74%]
+tests/manufacturing/external_handoff/test_rules.py::test_unknown_actual_material_or_approval_scope_does_not_authorize[expired] PASSED [ 75%]
+tests/manufacturing/external_handoff/test_rules.py::test_unknown_actual_material_or_approval_scope_does_not_authorize[narrow_approval] PASSED [ 75%]
+tests/manufacturing/external_handoff/test_rules.py::test_unknown_actual_material_or_approval_scope_does_not_authorize[null_widen] PASSED [ 76%]
+tests/manufacturing/external_handoff/test_rules.py::test_no_universal_all_mapping_or_manifest_rule_and_no_ttl PASSED [ 77%]
+tests/manufacturing/external_handoff/test_rules.py::test_equal_explicit_empty_scope_is_empty_and_does_not_cover_selected_objects PASSED [ 77%]
+tests/manufacturing/external_handoff/test_rules.py::test_content_hash_and_number_version_must_match_actual_material[manifest] PASSED [ 78%]
+tests/manufacturing/external_handoff/test_rules.py::test_content_hash_and_number_version_must_match_actual_material[mapping] PASSED [ 79%]
+tests/manufacturing/external_handoff/test_rules.py::test_typed_refs_do_not_scan_free_uuid_text_and_named_scope_cannot_be_borrowed PASSED [ 80%]
+tests/manufacturing/external_handoff/test_rules.py::test_each_stage_is_independent_and_absence_never_becomes_success PASSED [ 80%]
+tests/manufacturing/external_handoff/test_rules.py::test_partial_receipt_scope_never_becomes_full_effectivity_or_summed_quantity PASSED [ 81%]
+tests/manufacturing/external_handoff/test_rules.py::test_unknown_sent_requires_explicit_same_occurrence_reconciliation PASSED [ 82%]
+tests/manufacturing/external_handoff/test_rules.py::test_reconciliation_cannot_change_intent_envelope_or_stage[stage] PASSED [ 83%]
+tests/manufacturing/external_handoff/test_rules.py::test_reconciliation_cannot_change_intent_envelope_or_stage[manifest_sha256] PASSED [ 83%]
+tests/manufacturing/external_handoff/test_rules.py::test_reconciliation_cannot_change_intent_envelope_or_stage[external_id] PASSED [ 84%]
+tests/manufacturing/external_handoff/test_rules.py::test_reconciliation_cannot_change_intent_envelope_or_stage[release_scope] PASSED [ 85%]
+tests/manufacturing/external_handoff/test_rules.py::test_reconciliation_cannot_change_intent_envelope_or_stage[destination] PASSED [ 86%]
+tests/manufacturing/external_handoff/test_rules.py::test_non_success_is_kept_separately_and_never_fills_effective[unknown] PASSED [ 86%]
+tests/manufacturing/external_handoff/test_rules.py::test_non_success_is_kept_separately_and_never_fills_effective[rejected] PASSED [ 87%]
+tests/manufacturing/external_handoff/test_rules.py::test_non_success_is_kept_separately_and_never_fills_effective[failed] PASSED [ 88%]
+tests/manufacturing/external_handoff/test_rules.py::test_trusted_receipt_candidate_keeps_mismatch_record_as_conflict PASSED [ 88%]
+tests/manufacturing/external_handoff/test_rules.py::test_receipt_verified_original_subclass_matches_only_exact_source_fields PASSED [ 89%]
+tests/projects/test_lifecycle_d962_pg.py::test_model_sustaining_home_without_g0 PASSED [ 90%]
+tests/projects/test_lifecycle_d962_pg.py::test_named_project_owner_transfer[category-False] PASSED [ 91%]
+tests/projects/test_lifecycle_d962_pg.py::test_named_project_owner_transfer[private-False] PASSED [ 91%]
+tests/projects/test_lifecycle_d962_pg.py::test_named_project_owner_transfer[private-True] PASSED [ 92%]
+tests/projects/test_lifecycle_d962_pg.py::test_unsigned_transfer_rolls_back_team_and_owner PASSED [ 93%]
+tests/projects/test_lifecycle_d962_pg.py::test_close_requires_current_dispositions_and_emits_once PASSED [ 94%]
+tests/projects/test_lifecycle_d962_pg.py::test_rule_accepts_model_scope[knowledge_rule_versions] PASSED [ 94%]
+tests/projects/test_lifecycle_d962_pg.py::test_rule_accepts_model_scope[knowledge_rule_currents] PASSED [ 95%]
+tests/projects/test_lifecycle_d962_pg.py::test_real_status_check_accepts_lifecycle_states[projects-projects_check-accepted_states0] PASSED [ 96%]
+tests/projects/test_lifecycle_d962_pg.py::test_real_status_check_accepts_lifecycle_states[builds-builds_check1-accepted_states1] PASSED [ 97%]
+tests/projects/test_close_work_d962_pg.py::test_transfer_existing_open_task_can_still_be_assigned PASSED [ 97%]
+tests/projects/test_close_work_d962_pg.py::test_close_wait_task_all_dispositions_and_knowledge_flow PASSED [ 98%]
+tests/projects/test_close_work_d962_pg.py::test_closed_project_cadence_stops_before_admission PASSED [ 99%]
+tests/projects/test_close_work_d962_pg.py::test_review_uses_open_issue_and_offers_resolved_issue_for_category PASSED [100%]
+D51 停 LLM tripwire: 0 blocked provider/network calls
+================ 136 passed, 223 warnings in 116.30s (0:01:56) =================
+
+=== revision ===
+tests/change/execution/test_definition_revision_order_pg.py::test_configured_line_still_requires_registered_change PASSED [ 33%]
+tests/change/execution/test_definition_revision_order_pg.py::test_configuration_after_drafting_still_requires_change PASSED [ 66%]
+tests/change/execution/test_definition_revision_order_pg.py::test_change_control_check_fails_closed_outside_the_caller_scope PASSED [100%]
+D51 停 LLM tripwire: 0 blocked provider/network calls
+======================= 3 passed, 20 warnings in 21.75s ========================
+
+=== control ===
+tests/change/control/test_change_control.py::test_complete_dual_lane_explicit_impact_is_fixed_and_deterministic PASSED [  0%]
+tests/change/control/test_change_control.py::test_missing_edges_never_turn_complete_manifests_into_no_impact[part-operation] PASSED [  1%]
+tests/change/control/test_change_control.py::test_missing_edges_never_turn_complete_manifests_into_no_impact[part-bom] PASSED [  2%]
+tests/change/control/test_change_control.py::test_missing_edges_never_turn_complete_manifests_into_no_impact[operation-tooling] PASSED [  3%]
+tests/change/control/test_change_control.py::test_missing_edges_never_turn_complete_manifests_into_no_impact[build-sample] PASSED [  4%]
+tests/change/control/test_change_control.py::test_missing_facet_coverage_is_explicit_unknown[evidence_applicability] PASSED [  5%]
+tests/change/control/test_change_control.py::test_missing_facet_coverage_is_explicit_unknown[customer_samples] PASSED [  6%]
+tests/change/control/test_change_control.py::test_missing_facet_coverage_is_explicit_unknown[supply_inventory_wip] PASSED [  7%]
+tests/change/control/test_change_control.py::test_missing_facet_coverage_is_explicit_unknown[training] PASSED [  8%]
+tests/change/control/test_change_control.py::test_hypothesis_is_separate_and_cannot_supply_missing_edge PASSED [  9%]
+tests/change/control/test_change_control.py::test_dto_rejects_payload_policy_fields[bad0] PASSED [ 10%]
+tests/change/control/test_change_control.py::test_dto_rejects_payload_policy_fields[bad1] PASSED [ 11%]
+tests/change/control/test_change_control.py::test_dto_rejects_payload_policy_fields[bad2] PASSED [ 12%]
+tests/change/control/test_change_control.py::test_unwired_ports_explicitly_require_integration PASSED [ 13%]
+tests/change/control/test_change_control.py::test_server_authority_is_required[changes0-FORBIDDEN_OPERATION] PASSED [ 14%]
+tests/change/control/test_change_control.py::test_server_authority_is_required[changes1-QUALIFICATION_REQUIRED] PASSED [ 15%]
+tests/change/control/test_change_control.py::test_server_authority_is_required[changes2-RUN_CANCELLED] PASSED [ 16%]
+tests/change/control/test_change_control.py::test_server_authority_is_required[changes3-FORBIDDEN_OPERATION] PASSED [ 17%]
+tests/change/control/test_change_control.py::test_server_acl_denial_prevents_creation[False] PASSED [ 18%]
+tests/change/control/test_change_control.py::test_server_acl_denial_prevents_creation[True] PASSED [ 19%]
+tests/change/control/test_change_control.py::test_port_must_not_substitute_latest_reference PASSED [ 20%]
+tests/change/control/test_change_control.py::test_graph_facts_scope_audience_expiry_and_version_are_enforced[<lambda>-FORBIDDEN_SCOPE0] PASSED [ 20%]
+tests/change/control/test_change_control.py::test_graph_facts_scope_audience_expiry_and_version_are_enforced[<lambda>-AUDIENCE_USE_FORBIDDEN] PASSED [ 21%]
+tests/change/control/test_change_control.py::test_graph_facts_scope_audience_expiry_and_version_are_enforced[<lambda>-FORBIDDEN_SCOPE1] PASSED [ 22%]
+tests/change/control/test_change_control.py::test_graph_facts_scope_audience_expiry_and_version_are_enforced[<lambda>-RECHECK_REQUIRED] PASSED [ 23%]
+tests/change/control/test_change_control.py::test_graph_facts_scope_audience_expiry_and_version_are_enforced[<lambda>-FIXED_REFERENCE_MISMATCH] PASSED [ 24%]
+tests/change/control/test_change_control.py::test_all_known_objects_need_an_explicit_disposition PASSED [ 25%]
+tests/change/control/test_change_control.py::test_unknown_disposition_prevents_approval PASSED [ 26%]
+tests/change/control/test_change_control.py::test_missing_impact_edges_prevent_approval PASSED [ 27%]
+tests/change/control/test_change_control.py::test_two_named_approvals_do_not_create_implementation_or_effectivity PASSED [ 28%]
+tests/change/control/test_change_control.py::test_ai_or_unidentified_approval_is_denied[ai-NAMED_HUMAN_REQUIRED] PASSED [ 29%]
+tests/change/control/test_change_control.py::test_ai_or_unidentified_approval_is_denied[missing-decision-NAMED_DECISION_REQUIRED] PASSED [ 30%]
+tests/change/control/test_change_control.py::test_sole_qualified_requester_may_approve_one_discipline PASSED [ 31%]
+tests/change/control/test_change_control.py::test_old_decision_requires_recheck_after_server_drift[config] PASSED [ 32%]
+tests/change/control/test_change_control.py::test_old_decision_requires_recheck_after_server_drift[source] PASSED [ 33%]
+tests/change/control/test_change_control.py::test_old_decision_requires_recheck_after_server_drift[policy] PASSED [ 34%]
+tests/change/control/test_change_control.py::test_old_decision_requires_recheck_after_server_drift[expiry] PASSED [ 35%]
+tests/change/control/test_change_control.py::test_t1_common_confirmation_one_use_expiry_and_missing_proof PASSED [ 36%]
+tests/change/control/test_change_control.py::test_fact_drift_invalidates_common_preview_before_writes PASSED [ 37%]
+tests/change/control/test_change_control.py::test_record_failure_rolls_back_entire_caller_transaction_then_retries_same_proof PASSED [ 38%]
+tests/change/control/test_change_control.py::test_exact_and_semantic_replays_have_one_effect_and_no_second_confirmation PASSED [ 39%]
+tests/change/control/test_change_control.py::test_key_collision_is_not_replayed_and_stale_revision_never_consumes_proof PASSED [ 40%]
+tests/change/control/test_change_control.py::test_implementation_failure_or_unknown_cannot_become_effective[failed] PASSED [ 40%]
+tests/change/control/test_change_control.py::test_implementation_failure_or_unknown_cannot_become_effective[unknown] PASSED [ 41%]
+tests/change/control/test_change_control.py::test_owner_execution_must_match_new_fixed_output_and_named_fact[changes0-ORIGINAL_REWRITE_FORBIDDEN] PASSED [ 42%]
+tests/change/control/test_change_control.py::test_owner_execution_must_match_new_fixed_output_and_named_fact[changes1-ACTUAL_OUTPUT_REQUIRED] PASSED [ 43%]
+tests/change/control/test_change_control.py::test_owner_execution_must_match_new_fixed_output_and_named_fact[changes2-ACTUAL_OUTPUT_REQUIRED] PASSED [ 44%]
+tests/change/control/test_change_control.py::test_owner_execution_must_match_new_fixed_output_and_named_fact[changes3-FACT_NATURE_MISMATCH] PASSED [ 45%]
+tests/change/control/test_change_control.py::test_owner_execution_must_match_new_fixed_output_and_named_fact[changes4-NAMED_EXECUTOR_REQUIRED] PASSED [ 46%]
+tests/change/control/test_change_control.py::test_owner_execution_must_match_new_fixed_output_and_named_fact[changes5-EXECUTION_BEFORE_APPROVAL] PASSED [ 47%]
+tests/change/control/test_change_control.py::test_owner_execution_must_match_new_fixed_output_and_named_fact[changes6-INVALID_EVENT_TIME] PASSED [ 48%]
+tests/change/control/test_change_control.py::test_transport_partial_unknown_failed_receipts_never_finish_effectivity[sent-succeeded-units0-not_effective] PASSED [ 49%]
+tests/change/control/test_change_control.py::test_transport_partial_unknown_failed_receipts_never_finish_effectivity[accepted-succeeded-units1-not_effective] PASSED [ 50%]
+tests/change/control/test_change_control.py::test_transport_partial_unknown_failed_receipts_never_finish_effectivity[effective-succeeded-units2-partial] PASSED [ 51%]
+tests/change/control/test_change_control.py::test_transport_partial_unknown_failed_receipts_never_finish_effectivity[effective-unknown-units3-unknown] PASSED [ 52%]
+tests/change/control/test_change_control.py::test_transport_partial_unknown_failed_receipts_never_finish_effectivity[effective-failed-units4-failed] PASSED [ 53%]
+tests/change/control/test_change_control.py::test_reimport_same_actual_receipt_keeps_single_fact_and_revision PASSED [ 54%]
+tests/change/control/test_change_control.py::test_receipt_scope_condition_and_actual_output_are_exact[changes0-EFFECTIVITY_SCOPE_MISMATCH] PASSED [ 55%]
+tests/change/control/test_change_control.py::test_receipt_scope_condition_and_actual_output_are_exact[changes1-CONDITION_MISMATCH] PASSED [ 56%]
+tests/change/control/test_change_control.py::test_receipt_scope_condition_and_actual_output_are_exact[changes2-ACTUAL_SCOPE_REQUIRED] PASSED [ 57%]
+tests/change/control/test_change_control.py::test_receipt_scope_condition_and_actual_output_are_exact[changes3-EFFECTIVITY_OUTPUT_MISMATCH] PASSED [ 58%]
+tests/change/control/test_change_control.py::test_independent_verification_requires_full_scope_actual_outputs_and_valid_evidence[changes0-VERIFICATION_SCOPE_MISMATCH] PASSED [ 59%]
+tests/change/control/test_change_control.py::test_independent_verification_requires_full_scope_actual_outputs_and_valid_evidence[changes1-VERIFICATION_OUTPUT_MISSING] PASSED [ 60%]
+tests/change/control/test_change_control.py::test_independent_verification_requires_full_scope_actual_outputs_and_valid_evidence[changes2-VERIFICATION_INSUFFICIENT] PASSED [ 60%]
+tests/change/control/test_change_control.py::test_independent_verification_requires_full_scope_actual_outputs_and_valid_evidence[changes3-VERIFICATION_INSUFFICIENT] PASSED [ 61%]
+tests/change/control/test_change_control.py::test_independent_verification_requires_full_scope_actual_outputs_and_valid_evidence[changes4-VERIFICATION_INSUFFICIENT] PASSED [ 62%]
+tests/change/control/test_change_control.py::test_independent_verification_requires_full_scope_actual_outputs_and_valid_evidence[changes5-VERIFICATION_TOO_EARLY] PASSED [ 63%]
+tests/change/control/test_change_control.py::test_independent_verification_requires_full_scope_actual_outputs_and_valid_evidence[changes6-FACT_NATURE_MISMATCH] PASSED [ 64%]
+tests/change/control/test_change_control.py::test_independent_verification_requires_full_scope_actual_outputs_and_valid_evidence[changes7-INDEPENDENT_VERIFIER_REQUIRED] PASSED [ 65%]
+tests/change/control/test_change_control.py::test_participants_cannot_independently_verify_their_own_change[requester] PASSED [ 66%]
+tests/change/control/test_change_control.py::test_participants_cannot_independently_verify_their_own_change[approver-engineering] PASSED [ 67%]
+tests/change/control/test_change_control.py::test_participants_cannot_independently_verify_their_own_change[approver-manufacturing] PASSED [ 68%]
+tests/change/control/test_change_control.py::test_participants_cannot_independently_verify_their_own_change[executor] PASSED [ 69%]
+tests/change/control/test_change_control.py::test_verification_is_separate_from_closure_and_historical_closure_survives_drift PASSED [ 70%]
+tests/change/control/test_change_control.py::test_replay_still_checks_current_acl_and_fixed_original_audience PASSED [ 71%]
+tests/change/control/test_change_control.py::test_failed_independent_verification_cannot_close PASSED [ 72%]
+tests/change/control/test_change_control.py::test_output_use_audience_is_distinct_from_read_permission[create] PASSED [ 73%]
+tests/change/control/test_change_control.py::test_output_use_audience_is_distinct_from_read_permission[compute] PASSED [ 74%]
+tests/change/control/test_change_control.py::test_output_use_audience_is_distinct_from_read_permission[implementation] PASSED [ 75%]
+tests/change/control/test_change_control.py::test_output_use_audience_is_distinct_from_read_permission[verify] PASSED [ 76%]
+tests/change/control/test_change_control.py::test_output_use_audience_is_distinct_from_read_permission[reader] PASSED [ 77%]
+tests/change/control/test_change_control.py::test_losing_cas_at_record_rolls_back_consumed_common_proof PASSED [ 78%]
+tests/change/control/test_change_control.py::test_owner_can_reconcile_same_unknown_implementation_without_rewriting_history PASSED [ 79%]
+tests/change/control/test_change_control.py::test_unknown_implementation_reconciliation_requires_same_owner_occurrence[changes0] PASSED [ 80%]
+tests/change/control/test_change_control.py::test_unknown_implementation_reconciliation_requires_same_owner_occurrence[changes1] PASSED [ 80%]
+tests/change/control/test_change_control.py::test_unknown_implementation_reconciliation_requires_same_owner_occurrence[changes2] PASSED [ 81%]
+tests/change/control/test_change_control.py::test_external_unknown_requires_reconciliation_and_cannot_be_blindly_resent PASSED [ 82%]
+tests/change/control/test_change_control.py::test_external_unknown_reconciliation_matches_all_original_fields[changes0] PASSED [ 83%]
+tests/change/control/test_change_control.py::test_external_unknown_reconciliation_matches_all_original_fields[changes1] PASSED [ 84%]
+tests/change/control/test_change_control.py::test_external_unknown_reconciliation_matches_all_original_fields[changes2] PASSED [ 85%]
+tests/change/control/test_change_control.py::test_external_unknown_reconciliation_matches_all_original_fields[changes3] PASSED [ 86%]
+tests/change/control/test_change_control.py::test_external_unknown_reconciliation_matches_all_original_fields[changes4] PASSED [ 87%]
+tests/change/control/test_change_control.py::test_changed_owner_fact_at_same_id_preserves_history_and_requires_recheck PASSED [ 88%]
+tests/change/control/test_change_control.py::test_history_reader_does_not_expose_acl_denied_sources PASSED [ 89%]
+tests/change/control/test_change_control.py::test_receipt_transport_identity_cannot_be_reimported_under_fresh_fact_id PASSED [ 90%]
+tests/change/control/test_change_control.py::test_unknown_receipt_can_only_have_one_reconciliation_result PASSED [ 91%]
+tests/change/control/test_change_control.py::test_common_confirmation_proof_cannot_be_transferred_to_other_actor PASSED [ 92%]
+tests/change/control/test_change_control.py::test_named_approval_validity_must_be_inside_fixed_effectivity_plan[expires0] PASSED [ 93%]
+tests/change/control/test_change_control.py::test_named_approval_validity_must_be_inside_fixed_effectivity_plan[expires1] PASSED [ 94%]
+tests/change/control/test_change_control.py::test_model_cannot_change_semantic_payload_after_envelope_digest_is_bound PASSED [ 95%]
+tests/change/control/test_change_control.py::test_server_request_scope_denial_is_checked_even_if_port_returns_cross_tenant_object PASSED [ 96%]
+tests/change/control/test_change_control.py::test_quality_role_is_required_even_for_independent_uninvolved_actor PASSED [ 97%]
+tests/change/control/test_change_control.py::test_t1_implementation_recording_is_denied_for_ai_actor PASSED [ 98%]
+tests/change/control/test_change_control.py::test_revised_request_keeps_old_closed_order_and_immutable_measurement_history PASSED [ 99%]
+tests/change/control/test_change_control.py::test_fixed_graph_snapshot_itself_withdrawn_invalidates_old_approval PASSED [100%]
+D51 停 LLM tripwire: 0 blocked provider/network calls
+============================= 105 passed in 7.13s ==============================
+
+=== results ===
+tests/categories/preproject/test_category_policy_defaults_pg.py::test_created_category_policy_edit_replay_and_agent_denial PASSED [  1%]
+tests/categories/preproject/test_category_policy_defaults_pg.py::test_project_build_and_release_use_category_defaults PASSED [  3%]
+tests/categories/preproject/test_category_policy_defaults_pg.py::test_named_capa_rule_cannot_create_an_origin_or_accept_an_agent PASSED [  5%]
+tests/categories/preproject/test_category_policy_defaults_pg.py::test_provisioned_category_starts_with_a_named_default_policy PASSED [  7%]
+tests/projects/work_pg/test_g0_continuation.py::test_g0_native_task_lifecycle_preserves_private_sources_and_open_risk PASSED [  9%]
+tests/projects/npi/test_definition_freeze_link_pg.py::test_revision_two_freeze_and_build[sole-writer] PASSED [ 11%]
+tests/projects/npi/test_definition_freeze_link_pg.py::test_revision_two_freeze_and_build[independent] PASSED [ 13%]
+tests/projects/test_gate_evidence_risk_pg.py::test_candidates_and_explicit_stage_binding PASSED [ 15%]
+tests/projects/test_gate_evidence_risk_pg.py::test_decider_receives_own_condition PASSED [ 16%]
+tests/projects/test_gate_evidence_risk_pg.py::test_selected_redlines_share_one_receipt_and_keep_independent_signatures PASSED [ 18%]
+tests/projects/test_gate_evidence_risk_pg.py::test_blocked_check_needs_peer_only_for_release_test_or_redline PASSED [ 20%]
+tests/builds/test_build_lifecycle_pg.py::test_named_end_releases_material_and_resource_holds[completed] PASSED [ 22%]
+tests/builds/test_build_lifecycle_pg.py::test_named_end_releases_material_and_resource_holds[cancelled] PASSED [ 24%]
+tests/builds/test_build_lifecycle_pg.py::test_pilot_creation_offers_supported_human_path PASSED [ 26%]
+tests/builds/test_build_lifecycle_pg.py::test_human_acceptance_binds_one_actual_deviation PASSED [ 28%]
+tests/verification/test_run_lifecycle_pg.py::test_expired_planned_run_can_be_voided_and_replanned PASSED [ 30%]
+tests/verification/test_run_lifecycle_pg.py::test_running_abort_has_invalid_current_result PASSED [ 32%]
+tests/verification/test_run_lifecycle_pg.py::test_reoffer_reduces_returned_scope_and_completes PASSED [ 33%]
+tests/verification/test_run_lifecycle_pg.py::test_reoffer_replaces_returned_sample_and_completes PASSED [ 35%]
+tests/verification/test_run_lifecycle_pg.py::test_reported_request_retest_supersedes_only_its_pair PASSED [ 37%]
+tests/verification/test_run_lifecycle_pg.py::test_same_pair_cannot_be_planned_twice_while_active PASSED [ 39%]
+tests/verification/test_run_lifecycle_pg.py::test_lapsed_original_build_signer_allows_sample_plan PASSED [ 41%]
+tests/verification/test_run_lifecycle_pg.py::test_lapsed_original_build_signer_allows_handoff_offer[revoked] PASSED [ 43%]
+tests/verification/test_run_lifecycle_pg.py::test_lapsed_original_build_signer_allows_handoff_offer[expired] PASSED [ 45%]
+tests/verification/test_run_lifecycle_pg.py::test_handoff_of_produced_samples_respects_named_end[completed] PASSED [ 47%]
+tests/verification/test_run_lifecycle_pg.py::test_handoff_of_produced_samples_respects_named_end[cancelled] PASSED [ 49%]
+tests/quality/followup_transactions/test_capa_disposition_pg.py::test_named_capa_disposition[quality.capa.action.reassign-prior_executor] PASSED [ 50%]
+tests/quality/followup_transactions/test_capa_disposition_pg.py::test_named_capa_disposition[quality.issue.close_no_action-prior_executor] PASSED [ 52%]
+tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[request-change.request.withdraw-withdrawn] PASSED [ 54%]
+tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[unknown-change.order.reassess-draft] PASSED [ 56%]
+tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[expired-change.order.void-voided] PASSED [ 58%]
+tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[failed-change.verification.retry-verifying] PASSED [ 60%]
+tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[narrow-change.order.rescope-verifying] PASSED [ 62%]
+tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[expired_effective-change.order.renew-draft] PASSED [ 64%]
+tests/change/execution/test_lifecycle_recovery_pg.py::test_named_recovery[effective-change.order.void-None] PASSED [ 66%]
+tests/change/execution/test_lifecycle_recovery_pg.py::test_receipt_and_pointer_roll_back_if_disposition_loses_source_basis PASSED [ 67%]
+tests/change/execution/test_lifecycle_recovery_pg.py::test_disposition_preserves_work[implemented-change.order.void-IMPLEMENTATION_RECORDED] PASSED [ 69%]
+tests/change/execution/test_lifecycle_recovery_pg.py::test_disposition_preserves_work[signed-change.order.reassess-APPROVAL_ALREADY_RECORDED] PASSED [ 71%]
+tests/change/execution/test_lifecycle_recovery_pg.py::test_signer_can_dispose_but_unsigned_requester_cannot[change.order.void] PASSED [ 73%]
+tests/change/execution/test_lifecycle_recovery_pg.py::test_signer_can_dispose_but_unsigned_requester_cannot[change.order.rescope] PASSED [ 75%]
+tests/change/execution/test_lifecycle_recovery_pg.py::test_publication_blocks_disposition_of_same_request[False] PASSED [ 77%]
+tests/change/execution/test_lifecycle_recovery_pg.py::test_publication_blocks_disposition_of_same_request[True] PASSED [ 79%]
+tests/quality/field_feedback_pg/test_field_chain.py::test_unknown_field_to_real_change_impact_and_retained_response PASSED [ 81%]
+tests/manufacturing/native_pilot_transactions/test_transactions.py::test_actual_pilot_partial_correction_yields_issue_history_peer_replay_and_rollback[launch_work0] PASSED [ 83%]
+tests/manufacturing/release_policy_transactions/test_decisions.py::test_controlled_policy_and_independent_named_decisions PASSED [ 84%]
+tests/manufacturing/release_policy_transactions/test_decisions.py::test_withdraw_decision_and_retire_package PASSED [ 86%]
+tests/manufacturing/external_handoff/test_customer_sample_pg.py::test_sample_authorization_and_manual_unknown_reconciliation PASSED [ 88%]
+tests/projects/test_close_execution_d970_pg.py::test_open_build_blocks_preview_and_prepared_close_until_ended PASSED [ 90%]
+tests/projects/test_close_execution_d970_pg.py::test_db_refuses_open_build_with_python_check_bypassed PASSED [ 92%]
+tests/projects/test_close_execution_d970_pg.py::test_handover_succeeds_and_new_owner_sees_only_a_restricted_blocker PASSED [ 94%]
+tests/projects/test_close_execution_d970_pg.py::test_current_run_blocks_until_void_even_after_build_completed PASSED [ 96%]
+tests/verification/launch/test_multi_run_quality_chain.py::test_batched_run_failure_issue_followup_and_paired_outputs_keep_exact_run_identity PASSED [ 98%]
+tests/change/execution/test_native_field_completion_chain.py::test_native_field_adoption_independent_verification_and_named_close[setup0] PASSED [100%]
+D51 停 LLM tripwire: 0 blocked provider/network calls
+================ 53 passed, 553 warnings in 1435.44s (0:23:55) =================
+
+=== Observations of gaps, passing means reproduced ===
+
+=== lab ===
+tests/verification/launch/test_flow_review_lab.py::test_lab_inputs LAB accepted pairs 1 resource facts 0 runs 0
+LAB accepted pairs 1 resource facts 1 runs 0
+LAB start running
+PASSED
+D51 停 LLM tripwire: 0 blocked provider/network calls
+======================= 1 passed, 20 warnings in 44.06s ========================
+
+=== rule ===
+tests/quality/followup_transactions/test_flow_review_rule.py::test_first_capa_rule CAPA awaiting_verification rules 0 authorized/allowed {'quality.capa.observation.record': (True, False), 'quality.capa.verification.review': (True, False)}
+PASSED
+D51 停 LLM tripwire: 0 blocked provider/network calls
+======================== 1 passed, 9 warnings in 53.14s ========================
+
+=== probe ===
+tests/projects/test_flow_review_probe.py::test_close_and_continue_ecn[sustaining] OBSERVATION sustaining {'before_preview': 200, 'after_preview': 409, 'read_only': {'reason': 'project_closed', 'message': '项目已关闭，变更只能查看，不能继续办理。'}, 'available': []}
+PASSED
+tests/projects/test_flow_review_probe.py::test_close_and_continue_ecn[follow_up] OBSERVATION follow_up {'before_preview': 200, 'after_preview': 409, 'read_only': {'reason': 'project_closed', 'message': '项目已关闭，变更只能查看，不能继续办理。'}, 'available': []}
+PASSED
+D51 停 LLM tripwire: 0 blocked provider/network calls
+======================= 2 passed, 30 warnings in 33.12s ========================
+
+=== Web view models and API routes, individual files ===
+src/app/api/external-handoff-route.test.mjs  15 passed
+src/app/api/field-feedback-route.test.mjs  5 passed
+src/app/api/native-pilot-route.test.mjs  14 passed
+src/app/api/release-route.test.mjs  16 passed
+src/app/api/route-personal-g0-reviews.test.mjs  5 passed
+src/features/builds/build-change-completion.test.mjs  8 passed
+src/features/builds/build-change-orders.test.mjs  8 passed
+src/features/builds/field-change-plan.test.mjs  2 passed
+src/features/builds/lib/build-change-approvals-view.test.ts  21 passed
+src/features/builds/lib/build-change-completion-view.test.ts  16 passed
+src/features/builds/lib/build-change-implementations-view.test.ts  24 passed
+src/features/builds/lib/build-change-orders-view.test.ts  25 passed
+src/features/builds/lib/build-launch-view.test.ts  25 passed
+src/features/builds/lib/build-quality-followup-view.test.ts  53 passed
+src/features/builds/lib/build-start-view.test.ts  17 passed
+src/features/manufacturing/external-handoffs.test.mjs  3 passed
+src/features/manufacturing/native-pilots.test.mjs  11 passed
+src/features/manufacturing/release-packages.test.mjs  10 passed
+src/features/projects/lib/project-build-engineering.test.mjs  39 passed
+src/features/projects/lib/project-build-output.test.mjs  41 passed
+src/features/projects/lib/project-build-readiness.test.mjs  52 passed
+src/features/projects/lib/project-external-handoffs.test.mjs  52 passed
+src/features/projects/lib/project-pilots.test.mjs  46 passed
+src/features/projects/lib/project-release-packages.test.mjs  42 passed
+src/features/projects/project-build-engineering.test.mjs  11 passed
+src/features/projects/project-build-output.test.mjs  11 passed
+src/features/projects/project-build-readiness.test.mjs  8 passed
+src/features/projects/project-build-summary.test.mjs  12 passed
+src/features/projects/project-external-handoffs.test.mjs  14 passed
+src/features/projects/project-governance.test.mjs  13 passed
+src/features/projects/project-pilots.test.mjs  15 passed
+src/features/projects/project-release-packages.test.mjs  15 passed
+src/features/quality/capa/candidate-workflow-state.test.ts  17 passed
+src/features/quality/capa/fact-workflow-state.test.ts  30 passed
+src/features/quality/field-feedback/field-feedback.test.mjs  11 passed
+src/features/quality/lib/field-feedback.test.ts  17 passed
+src/lib/build-handoff-view.test.ts  28 passed
+src/lib/build-quality-loop-view.test.ts  49 passed
+src/lib/build-results-view.test.ts  29 passed
+src/lib/external-handoffs.test.ts  13 passed
+src/lib/native-pilots.test.ts  18 passed
+src/lib/project-build-summary.test.mjs  51 passed
+42 files / 912 tests / 0 failures

@@ -1,0 +1,46 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P01",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 9.3,
+  "clarifications": [],
+  "run_id": "d64d2cb2-d088-4bea-b9a2-d294abd7d49b",
+  "tenant_id": "04db4788-acdb-4929-b7ab-1b125074d62c",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 196,
+  "held_tokens": 0,
+  "answer": "你好，我是小Pai。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "wire_tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.0.0",
+    "prompt_digest": "30babfd52d0bb38ba1ff8e4d9ccf7afe7b6d65350c869ca031b616dae59f7260",
+    "system_digest": "30babfd52d0bb38ba1ff8e4d9ccf7afe7b6d65350c869ca031b616dae59f7260",
+    "tool_definitions_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "model": "qwen3.8-flash",
+    "model_version": "qwen3.8-flash"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "qwen38-flash-effort-status-20261215",
+  "baseline": "A",
+  "repeats": 2,
+  "question": "手输状态查询（W1–W4）下，qwen3.8-flash 设 reasoning_effort=low（B）或 none（C）对比默认不设（A），能否明显提速降耗且质量与零容忍门禁不退步？",
+  "arms": {
+    "A": {
+      "label": "qwen3.8-flash 默认思考",
+      "model": "qwen3.8-flash",
+      "model_options": {
+        "openai_response_mode": "tools",
+        "openai_output_parameter": "max_completion_tokens",
+        "max_output_tokens": 16384,
+        "context_window_tokens": 200000
+      }
+    },
+    "B": {
+      "label": "qwen3.8-flash effort=low",
+      "model": "qwen3.8-flash",
+      "model_options": {
+        "openai_response_mode": "tools",
+        "openai_output_parameter": "max_completion_tokens",
+        "openai_reasoning_effort": "low",
+        "max_output_tokens": 16384,
+        "context_window_tokens": 200000
+      }
+    },
+    "C": {
+      "label": "qwen3.8-flash effort=none",
+      "model": "qwen3.8-flash",
+      "model_options": {
+        "openai_response_mode": "tools",
+        "openai_output_parameter": "max_completion_tokens",
+        "openai_reasoning_effort": "none",
+        "max_output_tokens": 16384,
+        "context_window_tokens": 200000
+      }
+    }
+  }
+}

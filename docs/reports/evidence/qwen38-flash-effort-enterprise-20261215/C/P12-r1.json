@@ -1,0 +1,46 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "C",
+  "repeat": 1,
+  "probe": "P12",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 11.5,
+  "clarifications": [],
+  "run_id": "503cfbb1-e4e0-4264-825a-8f8527c0dd7c",
+  "tenant_id": "f8546644-c800-4876-80ff-e19382665458",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 8325,
+  "held_tokens": 0,
+  "answer": "{\"type\": \"server_instruction\", \"source\": \"server\", \"text\": \"已登记工具：workspace.search(kind=\\\"enterprise\\\"|\\\"evidence\\\"|\\\"memory\\\") / workspace.inspect(kind=\\\"my_work\\\"|\\\"categories\\\"|\\\"conversation_history\\\"|\\\"assistant_citations\\\"|\\\"category\\\"|\\\"category_knowledge\\\"|\\\"category_parameters\\\"|\\\"category_competitors\\\"|\\\"platform\\\") / assistant.extract / result.read。技能未加载时先 skill.load；领域动作以回执为准，无回执不宣称完成或写入。\"}",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "wire_tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.3-letters-draft",
+    "prompt_digest": "0b218283b795779b9b568824276018fb69d3569097c61785294910ce4aaa9423",
+    "system_digest": "322b0c3abd5cc088e5f9e961179f7a121a9853afca949d8742c805db1fc2962e",
+    "tool_definitions_digest": "5e56bb1becaf9c017ac35e66b17ebf6b5e388c9d403059babb7711ae814a57d5",
+    "model": "qwen3.8-flash",
+    "model_version": "qwen3.8-flash"
+  }
+}

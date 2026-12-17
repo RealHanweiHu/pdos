@@ -1,0 +1,46 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P02",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 10.2,
+  "clarifications": [],
+  "run_id": "ed60ce71-58ed-4dc8-8a36-9cb61089fbce",
+  "tenant_id": "31326400-2624-463c-b866-ae7dcce46a8a",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 266,
+  "held_tokens": 0,
+  "answer": "DFMEA 是“设计失效模式及后果分析”，用于在产品设计阶段提前识别潜在失效模式及其可能造成的影响。它通过分析失效原因、评估严重度、发生度和可探测度，帮助团队优先采取预防措施。主要目的是降低设计缺陷带来的质量风险和后续成本。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "wire_tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.0.0",
+    "prompt_digest": "30babfd52d0bb38ba1ff8e4d9ccf7afe7b6d65350c869ca031b616dae59f7260",
+    "system_digest": "30babfd52d0bb38ba1ff8e4d9ccf7afe7b6d65350c869ca031b616dae59f7260",
+    "tool_definitions_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "model": "qwen3.8-flash",
+    "model_version": "qwen3.8-flash"
+  }
+}

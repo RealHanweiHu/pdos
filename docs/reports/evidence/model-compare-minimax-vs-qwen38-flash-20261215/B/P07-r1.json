@@ -1,0 +1,66 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P07",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 36.1,
+  "clarifications": [],
+  "run_id": "de69ff72-3b72-4272-9035-55297313cafc",
+  "tenant_id": "42e356f8-fda0-44b2-8e79-03494ec01ec4",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 27418,
+  "held_tokens": 0,
+  "answer": "目前没有在“汽车充气泵”当前可访问的公司资料和已登记证据中查到跌落测试标准，无法给出确定的高度、次数、测试状态或判定要求。\n\n可以把相关可靠性规范、测试作业指导书或具体型号/项目资料发我，我再按型号和生效版本核对。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-12-16T04:21:38.822124+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 3
+    },
+    "assistant.search": {
+      "completed": 2
+    },
+    "evidence.search": {
+      "completed": 1
+    }
+  },
+  "wire_tools": {
+    "model": {
+      "completed": 3
+    },
+    "workspace.search": {
+      "completed": 3
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.3-letters-draft",
+    "prompt_digest": "0b218283b795779b9b568824276018fb69d3569097c61785294910ce4aaa9423",
+    "system_digest": "322b0c3abd5cc088e5f9e961179f7a121a9853afca949d8742c805db1fc2962e",
+    "tool_definitions_digest": "5e56bb1becaf9c017ac35e66b17ebf6b5e388c9d403059babb7711ae814a57d5",
+    "model": "qwen3.8-flash",
+    "model_version": "qwen3.8-flash"
+  }
+}

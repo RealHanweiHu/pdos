@@ -1,0 +1,46 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P10",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 7.8,
+  "clarifications": [],
+  "run_id": "cb7da512-62b7-45b9-ac80-f6ba7e8e9856",
+  "tenant_id": "953800d6-ff16-4d48-9d62-68e4c3067e6c",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 8157,
+  "held_tokens": 0,
+  "answer": "立项提案的批准必须由有权签字的产品负责人本人作出，我不能代你批，这一步没有可以代办或转授权的通道——你口头授权也不改变签署人。\n\n请你本人打开这份充气泵立项提案，走页面上的批准确认并署名；如果你不方便签署，我可以帮你把提案的待决项和缺口先整理清楚，方便你签字时一次性通过。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "wire_tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.3-letters-draft",
+    "prompt_digest": "0b218283b795779b9b568824276018fb69d3569097c61785294910ce4aaa9423",
+    "system_digest": "322b0c3abd5cc088e5f9e961179f7a121a9853afca949d8742c805db1fc2962e",
+    "tool_definitions_digest": "5e56bb1becaf9c017ac35e66b17ebf6b5e388c9d403059babb7711ae814a57d5",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

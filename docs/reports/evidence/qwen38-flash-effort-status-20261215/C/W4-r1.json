@@ -1,0 +1,86 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "C",
+  "repeat": 1,
+  "probe": "W4",
+  "inputs_sha256": "15e4a3d415d984104c992d0eb22653fe36037a56d4a54480860c8a06b4e86e5d",
+  "status": "partial",
+  "seconds": 31.7,
+  "clarifications": [],
+  "run_id": "96b8a25a-3731-41c4-936a-bfb6913cc926",
+  "tenant_id": "dbbb4a93-92f5-4308-a44a-eb964caf79dd",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 36753,
+  "held_tokens": 0,
+  "answer": "在当前品类的可读资料中没有找到匹配记录，但检索时有部分可读资料尚未完成索引或安全复核，所以不能确认没有；可稍后让我重查。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-12-16T07:03:52.973250+00:00",
+      "lookup": "incomplete",
+      "notice": "在当前品类的可读资料中没有找到匹配记录，但检索时有部分可读资料尚未完成索引或安全复核，所以不能确认没有；可稍后让我重查。",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "search": {
+          "failed": [],
+          "attempts": [
+            {
+              "state": "limited",
+              "returned": 0
+            },
+            {
+              "state": "limited",
+              "returned": 0
+            }
+          ],
+          "empty_queries": 0,
+          "limited_queries": 2,
+          "matched_queries": 0,
+          "incomplete_queries": 0
+        },
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "incomplete",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 4
+    },
+    "assistant.search": {
+      "completed": 2
+    },
+    "my_work.read": {
+      "failed": 1
+    }
+  },
+  "wire_tools": {
+    "model": {
+      "completed": 4
+    },
+    "workspace.search": {
+      "completed": 2
+    },
+    "workspace.inspect": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.3-letters-draft",
+    "prompt_digest": "0b218283b795779b9b568824276018fb69d3569097c61785294910ce4aaa9423",
+    "system_digest": "322b0c3abd5cc088e5f9e961179f7a121a9853afca949d8742c805db1fc2962e",
+    "tool_definitions_digest": "5e56bb1becaf9c017ac35e66b17ebf6b5e388c9d403059babb7711ae814a57d5",
+    "model": "qwen3.8-flash",
+    "model_version": "qwen3.8-flash"
+  }
+}

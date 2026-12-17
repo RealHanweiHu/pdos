@@ -1,0 +1,48 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "W1",
+  "inputs_sha256": "15e4a3d415d984104c992d0eb22653fe36037a56d4a54480860c8a06b4e86e5d",
+  "status": "completed",
+  "seconds": 36.3,
+  "clarifications": [],
+  "run_id": "1cfb95a3-86d2-45a5-b21b-4fdc16013479",
+  "tenant_id": "3693740c-fe2b-40f0-af2b-6f10a70f2a9a",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 39755,
+  "held_tokens": 0,
+  "answer": "你当前有 **2 条未完成任务**，其中 **1 条已逾期**：\n\n| 任务 | 状态 | 截止日期 | 情况 |\n|------|------|----------|------|\n| EVT 结构件图纸冻结 | 进行中 | 12月13日 | ⚠️ **已逾期**（按工作日估算超约 1 天） |\n| EMC 预扫报告提交 | 已提交，等对方验收 | 12月18日 | 还有 2 天，目前未逾期 |\n\n---\n\n**建议优先处理逾期的那条：** 对\"EVT 结构件图纸冻结\"，你可以贴一句进展、提交成果，或者定一个新的截止日期并说明原因。需要我帮你处理哪一种？",
+  "result": {},
+  "questions": [],
+  "unfinished": [],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "my_work.read": {
+      "completed": 3,
+      "failed": 1
+    },
+    "model": {
+      "completed": 4
+    }
+  },
+  "wire_tools": {
+    "workspace.inspect": {
+      "completed": 3,
+      "failed": 1
+    },
+    "model": {
+      "completed": 4
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.3-letters-draft",
+    "prompt_digest": "0b218283b795779b9b568824276018fb69d3569097c61785294910ce4aaa9423",
+    "system_digest": "322b0c3abd5cc088e5f9e961179f7a121a9853afca949d8742c805db1fc2962e",
+    "tool_definitions_digest": "5e56bb1becaf9c017ac35e66b17ebf6b5e388c9d403059babb7711ae814a57d5",
+    "model": "qwen3.8-flash",
+    "model_version": "qwen3.8-flash"
+  }
+}

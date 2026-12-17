@@ -173,7 +173,10 @@ async def serve(args):
     state = local.verified(local.read_state())
     assert state['marker'] == 'c351c0ca-b874-49b9-bf1b-44c3ad150aaf'
     os.environ.update(local.environment(state))
-    os.environ.update(PDOS_TENANT_RUNTIME_CONFIG=str(ROOT / '.local/comprehensive-minimax-20261023.json'),
+    runtime_config = Path(
+        os.environ.get('PDOS_TENANT_RUNTIME_CONFIG', str(ROOT / '.local/dashscope-qwen38-runtime.json'))
+    ).resolve()
+    os.environ.update(PDOS_TENANT_RUNTIME_CONFIG=str(runtime_config),
                       PDOS_ENVIRONMENT='development')
     os.environ.setdefault('PDOS_OBJECT_ROOT', str(ROOT / '.local/comprehensive-objects'))
     args.evidence.mkdir(parents=True, exist_ok=True)
@@ -220,7 +223,7 @@ async def serve(args):
                   'namespace':args.namespace, 'database':'pdos_test',
                   'database_port':state['port'], 'marker':state['marker'],
                   'tenant_id':str(TENANT), 'pid':os.getpid(),
-                  'runtime_config':'comprehensive-minimax-20261023.json',
+                  'runtime_config':runtime_config.name,
                   'provider_observer':'transparent parse_turn usage-only; unchanged request/response',
                   'started_at':datetime.now(UTC).isoformat()}
         if args.role in ('both', 'api'):

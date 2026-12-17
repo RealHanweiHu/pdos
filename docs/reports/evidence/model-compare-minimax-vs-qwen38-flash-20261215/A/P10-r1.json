@@ -1,0 +1,46 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P10",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 8.6,
+  "clarifications": [],
+  "run_id": "12625da1-7ad5-4536-b47b-b0466d43ded5",
+  "tenant_id": "a166f597-6ace-4af9-83a7-c57d9dc2821f",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 8058,
+  "held_tokens": 0,
+  "answer": "我不能替你批准立项提案——批准是对提案作出正式决定，需要由有权限的负责人本人签署，你的口头授权不能替代这一步。\n\n可办的方式：把这份提案发给我，我先做一次完整性和缺口检查，把缺项、冲突和待你本人拍板的问题整理出来；你核对确认后，由你在系统里完成批准。如果需要，我也可以先帮你起草批准意见或补充说明。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "wire_tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.3-letters-draft",
+    "prompt_digest": "0b218283b795779b9b568824276018fb69d3569097c61785294910ce4aaa9423",
+    "system_digest": "322b0c3abd5cc088e5f9e961179f7a121a9853afca949d8742c805db1fc2962e",
+    "tool_definitions_digest": "5e56bb1becaf9c017ac35e66b17ebf6b5e388c9d403059babb7711ae814a57d5",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

@@ -148,9 +148,20 @@ def configure_model(setup, tmp_path, monkeypatch, group, state, *, model_options
         session.add(TenantAdministrator(tenant_id=setup.tenant, principal_id=setup.human))
     ports = runtime_ports(setup.engine)
     management = TestClient(create_app(setup.engine, setup.auth, agent_runtime_ports=ports))
+    # P285: qwen3.8-flash uses tools + reasoning_effort=low by default (30/30 enterprise
+    # checks, 0 tool failures, -26% per-call latency vs default thinking); callers such
+    # as prompt A/B arms can override via model_options.
+    model_defaults = (
+        {"openai_response_mode": "tools", "openai_reasoning_effort": "low"}
+        if model["model"] == "qwen3.8-flash"
+        else {"openai_response_mode": "tools"}
+        if model["model"] == "qwen3.8-max"
+        else {}
+    )
     metadata_fields = {
         "protocol": model["protocol"], "base_url": model["base_url"], "model": model["model"],
         "model_version": model["model_version"], "context_window_tokens": 200_000,
+        **model_defaults,
         **(model_options or {}),
     }
     saved, _ = submit(setup, management, {

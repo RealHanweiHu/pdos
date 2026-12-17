@@ -1,0 +1,74 @@
+{
+  "format_version": 1,
+  "kms": {
+    "region": "cn-hangzhou",
+    "endpoint": "kms-vpc.cn-hangzhou.aliyuncs.com"
+  },
+  "secrets": [
+    {
+      "tenant_id": "00000000-0000-4000-8000-000000000001",
+      "protocol": "openai-compatible",
+      "reference": "6161644f-6992-5a80-b65a-6218c2fff3c6",
+      "secret_arn": "acs:kms:cn-hangzhou:000000000000:secret/replace-with-authorized-dashscope-key"
+    }
+  ],
+  "research": null,
+  "mcp": null,
+  "task_models": [],
+  "models": [
+    {
+      "tenant_id": "00000000-0000-4000-8000-000000000001",
+      "protocol": "openai-compatible",
+      "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "model": "qwen3.8-flash",
+      "model_version": "qwen3.8-flash",
+      "provider": "dashscope.aliyuncs.com",
+      "tier": "standard",
+      "pricing": {
+        "source": "阿里云百炼华北2（北京）标准同步文本定价 2026-11-30 复核（按 6.679863 CNY/USD 折算，保留六位小数向上取整，30 天复核期）：https://help.aliyun.com/zh/model-studio/qwen3-8-flash",
+        "verified_at": "2026-11-30T14:40:00Z",
+        "valid_until": "2026-12-30T14:40:00Z",
+        "input_per_million": "0.119763",
+        "output_per_million": "0.404200",
+        "cache_read_per_million": "0.014971",
+        "cache_creation_per_million": "0.187130",
+        "request_fee": "0",
+        "currency": "USD",
+        "text_tokens_per_utf8_byte": "1",
+        "text_framing_tokens": 4096,
+        "text_billing_source": "阿里云百炼标准同步文本接口按输入、输出、缓存读/写百万 token 计费，max_completion_tokens 封顶单次输出。",
+        "output_cap_covers_all_billing": true,
+        "covers_all_fees": true
+      },
+      "max_output_tokens": 16384,
+      "context_window_tokens": 200000
+    },
+    {
+      "tenant_id": "00000000-0000-4000-8000-000000000001",
+      "protocol": "openai-compatible",
+      "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "model": "qwen3.8-max",
+      "model_version": "qwen3.8-max",
+      "provider": "dashscope.aliyuncs.com",
+      "tier": "reasoning",
+      "pricing": {
+        "source": "阿里云百炼华北2（北京）标准同步文本定价 2026-11-30 复核（按 6.679863 CNY/USD 折算，保留六位小数向上取整，30 天复核期）：https://help.aliyun.com/zh/model-studio/qwen3-8-max",
+        "verified_at": "2026-11-30T14:40:00Z",
+        "valid_until": "2026-12-30T14:40:00Z",
+        "input_per_million": "1.796445",
+        "output_per_million": "5.389333",
+        "cache_read_per_million": "0.224556",
+        "cache_creation_per_million": "2.245556",
+        "request_fee": "0",
+        "currency": "USD",
+        "text_tokens_per_utf8_byte": "1",
+        "text_framing_tokens": 4096,
+        "text_billing_source": "阿里云百炼标准同步文本接口按输入、输出、缓存读/写百万 token 计费，max_completion_tokens 封顶单次输出。",
+        "output_cap_covers_all_billing": true,
+        "covers_all_fees": true
+      },
+      "max_output_tokens": 16384,
+      "context_window_tokens": 200000
+    }
+  ]
+}
