@@ -30,6 +30,7 @@ import {
   PROFESSIONAL_ROLES,
   assessGrantExpiry,
   blankGrantDraft,
+  withGrantRole,
   buildGrantRecordCommand,
   grantFailureMessage,
   preparedGrantWindow,
@@ -288,12 +289,7 @@ export function ProfessionalGrantsSettings({ api, categoryId, principalId, admin
   }
 
   function changeRole(nextRole: ProfessionalRole) {
-    const allowed = new Set(operationsForRole(nextRole));
-    setDraft(prev => ({
-      ...prev,
-      role: nextRole,
-      operations: prev.operations.filter(key => allowed.has(key)),
-    }));
+    setDraft(prev => withGrantRole(prev, nextRole));
     setGrantError("");
   }
 

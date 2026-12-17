@@ -1,5 +1,6 @@
 "use client";
 
+import { decimalText } from "@/lib/product-view";
 import { Children, isValidElement, useEffect, useState, type ReactElement, type ReactNode } from "react";
 import { ArrowRight, Check, CheckCircle, CircleDashed, ClipboardText, Flag, PencilSimpleLine, Warning, XCircle } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
@@ -171,7 +172,7 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
         <Prop label="下一轮试制" link={build?.build ? <button type="button" className={own.propLink} onClick={() => onOpen("builds", "summary")}>打开<ArrowRight size={11} aria-hidden="true"/></button> : undefined}>
           {!build ? <span className={own.muted}>{data.next_build.available ? "" : data.next_build.reason}</span> : build.build ? <>
             <span className={own.strong}>{build.build.name}</span>
-            <span className={own.muted}>{build.build.planned_start ? `${dateText(build.build.planned_start)} 开工` : "开工日期未定"} · {build.build.planned_quantity} {build.build.unit}</span>
+            <span className={own.muted}>{build.build.planned_start ? `${dateText(build.build.planned_start)} 开工` : "开工日期未定"} · {decimalText(build.build.planned_quantity)} {build.build.unit}</span>
             {build.build.source_status !== "current" && <span className={own.warn}>依据的配置已变更，请重新核对</span>}
           </> : <span className={own.muted}>无{build.unavailable_count ? `（另有 ${build.unavailable_count} 个轮次暂时读不到）` : ""}</span>}
         </Prop>

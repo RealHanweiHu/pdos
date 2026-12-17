@@ -10,6 +10,7 @@ import {
   PROFESSIONAL_ROLES,
   assessGrantExpiry,
   blankGrantDraft,
+  withGrantRole,
   buildGrantRecordCommand,
   buildGrantRevokeCommand,
   canManageProfessionalGrants,
@@ -476,4 +477,12 @@ test("D988: blank dates, open-ended grants and field-named 422s", () => {
   assert.equal(grantFailureMessage(both, "预览失败"), "请修改：生效开始时间、授予理由。改好后重新预览。");
   assert.equal(grantFailureMessage(new Error("仅租户管理员可办理。"), "预览失败"), "仅租户管理员可办理。");
   assert.equal(grantFailureMessage("boom", "预览失败"), "预览失败");
+});
+
+test("D999：换专业方向清空已选的业务操作，同方向不变", () => {
+  const draft = { ...blankGrantDraft("engineering"), operations: ["a", "b"] };
+  const switched = withGrantRole(draft, "manufacturing");
+  assert.equal(switched.role, "manufacturing");
+  assert.deepEqual(switched.operations, []);
+  assert.equal(withGrantRole(draft, "engineering"), draft);
 });

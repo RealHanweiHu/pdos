@@ -731,6 +731,14 @@ export type GrantFormDraft = {
   evidenceOriginalId: string;
 };
 
+/**
+ * D999: switching the discipline starts a fresh selection. Keeping the operations two
+ * disciplines share made a manufacturing grant open with engineering's picks already ticked.
+ */
+export function withGrantRole(draft: GrantFormDraft, role: ProfessionalRole): GrantFormDraft {
+  return draft.role === role ? draft : { ...draft, role, operations: [] };
+}
+
 export function blankGrantDraft(defaultRole: ProfessionalRole = "engineering"): GrantFormDraft {
   return {
     principalId: "",

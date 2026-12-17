@@ -376,7 +376,7 @@ class ProjectWorkReads:
                        for build in builds[:MAX_SUPPLY_BUILDS]],
             "has_more_builds": len(builds) > MAX_SUPPLY_BUILDS,
             "kit_rule": (
-                "承诺不计入库存与齐套；试点不在系统里核算库存，开工前由负责人具名确认齐套。"
+                "承诺不计入库存与齐套；试点不在系统里核算库存，开工前由负责人在开工页具名确认齐套，确认时可勾选所依据的承诺。"
             ),
         }
 

@@ -62,7 +62,7 @@ EFFECTS = {
     "build.manufacturing.authorize": "具名制造批准或撤销固定执行范围；不替代工程批准或实际开工。",
     "build.start": (
         "同一事务核对两项具名批准与负责人的齐套确认，记录实际开工；"
-        "试点不预占物料与设备资源（P279）。"
+        "试点不预占物料与设备资源。"
     ),
 }
 
@@ -985,6 +985,10 @@ def preview_view(s, ctx, command, product, payload):
             "authority_snapshot": authority,
             "fact_binding": _binding(bundle),
             "allocation": "unmanaged",
+            # D974 walk: the confirm card shows top-level fields, so name the bound kit here.
+            "kit_confirmation": (
+                {"id": str(kit.id), "revision": kit.revision} if kit is not None else None
+            ),
             "execution_result": _resolved(assessment, engineering, manufacturing),
             "reservations": {
                 "allocation": "unmanaged",

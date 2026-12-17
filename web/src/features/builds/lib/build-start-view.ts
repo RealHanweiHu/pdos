@@ -147,3 +147,14 @@ export function restoreBuildStart(value: unknown, productId: string, principalId
   }
   return { selectedBuildId: value.selectedBuildId as string, selectedAssessmentId: value.selectedAssessmentId as string, drafts: value.drafts as Record<string, BuildStartDraft>, pending: value.pending as StartPending | null };
 }
+
+/**
+ * D999: "use the current time" for the actual start, as a wall-clock time with this machine's
+ * offset, to the second (the server still refuses anything later than its own clock).
+ */
+export function nowWithOffset(at: Date = new Date()): string {
+  const pad = (value: number) => String(Math.abs(value)).padStart(2, "0");
+  const minutes = -at.getTimezoneOffset();
+  const sign = minutes >= 0 ? "+" : "-";
+  return `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}T${pad(at.getHours())}:${pad(at.getMinutes())}:${pad(at.getSeconds())}${sign}${pad(Math.trunc(minutes / 60))}:${pad(minutes % 60)}`;
+}

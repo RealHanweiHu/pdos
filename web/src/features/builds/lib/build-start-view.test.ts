@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { Build } from "../../../lib/build-preparation-view";
 import type { DefinitionReference, DefinitionSource } from "../../../lib/product-view";
-import { safeStartError, authorizationPayload, blankAuthorization, blankBuildStart, blankStartEvent, exactStartReference, makeStartCommand, normalizeBuildStart, restoreBuildStart, roleRules, sameStart, scopePayload, startCapability, startControlNames, startDecimal, startEventPayload, startReads, startTier, startTime, startZone, validAssessmentInputs, validStartPreview, validStartReceipt, type ExecutionAssessment, type ExecutionAuthorization, type ExecutionScope } from "./build-start-view";
+import { nowWithOffset, safeStartError, authorizationPayload, blankAuthorization, blankBuildStart, blankStartEvent, exactStartReference, makeStartCommand, normalizeBuildStart, restoreBuildStart, roleRules, sameStart, scopePayload, startCapability, startControlNames, startDecimal, startEventPayload, startReads, startTier, startTime, startZone, validAssessmentInputs, validStartPreview, validStartReceipt, type ExecutionAssessment, type ExecutionAuthorization, type ExecutionScope } from "./build-start-view";
 
 const ref: DefinitionReference = { artifact_id: "artifact-1", expected_revision: 2, line: 1, quote: "本用途专业适用原文" };
 const build = { id: "build-1", revision: 1, planned_quantity: "22.00000000", unit: "ea", purpose: "内部试模", required_source_read_set: [{ artifact_id: "artifact-1", expected_revision: 2 }] } as unknown as Build;
@@ -38,4 +38,11 @@ test("a refused start passes the server's plain reason through (walkthrough N2)"
   for (const message of ["START_PRECEDES_AUTHORIZATION", "服务端异常 Traceback (most recent call last)", "引用 3f2a9c1e-1234-4abc-9def-001122334455 已失效", "x".repeat(10), "长".repeat(300)]) assert.equal(safeStartError(Object.assign(new Error(message), { status: 409 })).message, "当前版本、用途窗口、来源、资格或真实事件不符合办理条件，请刷新并逐项核对。");
   assert.equal(safeStartError(Object.assign(new Error("实际开工不能早于两项具名批准。"), { status: 403 })).message, "当前用途的访问、职责或专业资格不足，请重新核对授权范围。");
   assert.equal(safeStartError(Object.assign(new Error("实际开工不能早于两项具名批准。"), { status: 409 }), true).message, "当前试制准备、授权与事实暂时无法读取，请刷新核对。本次只读刷新没有发起操作。");
+});
+
+test("D999：填入当前时间带本机偏移、精确到秒，且与原时刻是同一瞬间", () => {
+  const at = new Date(Date.UTC(2026, 11, 16, 16, 50, 40));
+  const text = nowWithOffset(at);
+  assert.match(text, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/);
+  assert.equal(new Date(text).getTime(), at.getTime());
 });

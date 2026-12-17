@@ -16,6 +16,8 @@ prior qualification, ``private_drafts.RULES``). The requester reverts it through
    both pointers back; a second run's revision blocks the first run's undo.
 7. D995: a run may create a commitment only for its fixed demand and only on a Build its
    requester can read; configuration reads admit a stored live run and nothing else.
+8. D974 (P283): a named kit confirmation that cites the run's commitment blocks undo, and
+   the commitment and the confirmation both stay.
 """
 
 from copy import deepcopy
@@ -416,6 +418,40 @@ def test_another_record_that_references_the_commitment_blocks_undo(setup, commit
         session.commit()
     refused(setup, scope)
     assert pointer(setup, commitment_id) is not None
+
+
+def test_a_kit_confirmation_citing_the_commitment_blocks_undo(setup, commitment_work):
+    from builds.kit_support import confirm_kit
+
+    from pdos_next.domain.builds.models import BuildKitConfirmation
+
+    work = commitment_work
+    scope, [receipt] = agent_run(setup, work, [ai_create(work)])
+    commitment_id = receipt["result"]["commitment_id"]
+    current = pointer(setup, commitment_id)
+    kit, _ = confirm_kit(
+        setup,
+        work["build_id"],
+        commitments=[{"commitment_id": commitment_id, "revision": current.revision}],
+    )
+    refused(setup, scope)
+    assert pointer(setup, commitment_id) is not None
+    with Session(setup.admin) as session:
+        row = session.get(BuildKitConfirmation, UUID(kit["subject_id"]))
+        assert row.commitments == [{"commitment_id": commitment_id, "revision": current.revision}]
+    # A confirmation that cites nothing leaves the commitment to the run's undo.
+    other_supplier = create(
+        work,
+        statement=None,
+        sources=[source_ref(work)],
+        record={"supplier_ref": "ACME-02", "text": "另一家供方说 11 月 22 日前交 30 台电机"},
+    )
+    other, [second] = agent_run(setup, work, [other_supplier])
+    assert second["result"]["commitment_id"] != commitment_id
+    confirm_kit(setup, work["build_id"])
+    done = confirm(setup, preview(setup, other).json()["command"])
+    assert done.status_code == 200, done.text
+    assert pointer(setup, second["result"]["commitment_id"]) is None
 
 
 def test_direct_delete_without_a_run_undo_fails_in_the_database(setup, commitment_work):

@@ -233,7 +233,7 @@ function DefinitionPanel({ product, principalId, sources, api, onSaved, onAccess
             <label>保存 / 续版原因<textarea required minLength={3} maxLength={2000} value={payload.change_reason} onChange={event => edit({ ...payload, change_reason: event.target.value })}/></label>
             {invalidSources && <p className="mb-3 text-destructive">所选来源版本已改变或失效，请重新核对引用。</p>}
             <p className="subtle mb-3">未提交输入保存在本机，刷新可继续。保存会创建不可变草稿版本，原版本保持。{latest?.status === "published" ? "已冻结的定义要在版本列表里选“续写”，并挂一份变更请求。" : "冻结发布在规格核对完成后办理。"}</p>
-            <Button disabled={busy || !!pending || payload.sources.length === 0 || invalidSources || (!!latest && payload.parent_definition_id !== latest.id)}>{busy ? "正在保存…" : payload.parent_definition_id ? "保存新草稿版本" : "保存首版草稿"}</Button>
+            <Button disabled={busy || !!pending || payload.sources.length === 0 || invalidSources || (!!latest && payload.parent_definition_id !== latest.id)}>{busy ? "正在保存…" : payload.parent_definition_id || latest ? "保存新草稿版本" : "保存首版草稿"}</Button>
           </fieldset>
         </form>
       </ReadingPanel>

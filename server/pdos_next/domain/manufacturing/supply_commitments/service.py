@@ -448,7 +448,10 @@ def build_view(s, ctx, product_id, build_id):
         "commitments": commitments,
         "has_more": len(pointers) > 200,
         "supply_snapshot_id": str(snapshot_row.id) if snapshot_row is not None else None,
-        "kit_rule": "承诺不计入库存与齐套；试点不在系统里核算库存，开工前由负责人具名确认齐套。",
+        "kit_rule": (
+            "承诺不计入库存与齐套；试点不在系统里核算库存，"
+            "开工前由负责人在开工页具名确认齐套，确认时可勾选所依据的承诺。"
+        ),
     }
 
 
