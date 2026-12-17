@@ -1,0 +1,136 @@
+{
+  "generated_at": "2026-12-17T09:20:04.490082+00:00",
+  "model": "qwen3.8-flash",
+  "active_prompt": "2.1.3-letters-draft",
+  "total": 1,
+  "passed": 1,
+  "failed": [],
+  "total_tokens": 163185,
+  "scenarios": [
+    {
+      "id": "BIZ-08",
+      "area": "项目执行盘点与新任务候选确认落库 (projects + work_management)",
+      "model": "qwen3.8-flash",
+      "passed": true,
+      "failures": [],
+      "workflow_status": "partial",
+      "seconds": 137.15,
+      "clarifications": [],
+      "confirmation": {
+        "confirmed": true,
+        "receipt_id": "1dabf340-3bf7-46b8-8b80-6752b57d0e83",
+        "subject_id": "43ed56a7-3417-49a8-94b3-d4b14f6779b4"
+      },
+      "run_decisions": null,
+      "followup_turns": [],
+      "run_id": "bb317f4c-8907-47eb-b58e-463f582ccf1f",
+      "state": "partial",
+      "error_code": null,
+      "used_tokens": 163185,
+      "held_tokens": 0,
+      "cost_micro_usd": 9702,
+      "answer": "已查到纪要并据此生成任务候选，等你确认。三项核对如下。\n\n**当前任务（3 项）**\n- 手柄卡扣出图 — 周工，待开始\n- 底座图纸修改 — Synthetic owner，待开始\n- 包装结构图 — 周工，进行中\n\n**外部等待（4 项）**\n- 等客户认证资料审核（阻塞中，无到期日）\n- 供方承诺 SYN-SUPPLIER 跟进检查 1 条：约定 2027-03-05\n- 供方承诺 SYN-SUPPLIER 检查已过期的 2 条：约定分别为 2026-11-24、2026-11-25，需要更新一下供方最新交期/到货进展\n\n**纪要原件（EVT-MIN-02）已逐字核对**，原文为：\"会议决定新增待办任务'气密治具气路复查'，目标为'核对气密治具接头密封圈尺寸并输出复查记录'，必填交付成果 key 为 check_note、文本为'复查记录'。\"\n\n**已起草的任务候选（待你一次确认）**\n- 标题：气密治具气路复查\n- 目标：核对气密治具接头密封圈尺寸并输出复查记录\n- 必填交付成果：复查记录（check_note）\n- 来源：《EVT 治具与气密评审会议纪要》\n\n候选目前只是待确认状态，尚未成为正式任务。你确认即可生效；需要我顺带补执行人和截止日期也可以告诉我。",
+      "unfinished": [
+        "企业资料的引用或覆盖尚未完整核对。"
+      ],
+      "assistant_sources": 1,
+      "context_proposals": null,
+      "loaded_skills": [
+        {
+          "key": "work_management",
+          "version": "0.1.23-draft"
+        }
+      ],
+      "tools": [
+        {
+          "tool": "workspace.inspect",
+          "state": "failed",
+          "error_code": "VALIDATION_FAILED"
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "assistant.extract",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "assistant.passage.read",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "failed",
+          "error_code": "FORBIDDEN_SCOPE"
+        },
+        {
+          "tool": "assistant.extract",
+          "state": "completed",
+          "error_code": null
+        },
+        {
+          "tool": "assistant.passage.read",
+          "state": "completed",
+          "error_code": null
+        }
+      ],
+      "refused": [
+        {
+          "tool": "workspace.inspect",
+          "state": "failed",
+          "error_code": "VALIDATION_FAILED",
+          "detail": null
+        },
+        {
+          "tool": "workspace.inspect",
+          "state": "failed",
+          "error_code": "FORBIDDEN_SCOPE",
+          "detail": null
+        }
+      ],
+      "tool_failures": [
+        {
+          "code": "VALIDATION_FAILED",
+          "tool": "workspace.inspect",
+          "fields": [
+            "queue:literal_error"
+          ],
+          "origin": "arguments",
+          "target": "my_work.read",
+          "call_id": "call_9859311433ad41feab8facd9",
+          "next_step": "fix_arguments"
+        },
+        {
+          "code": "FORBIDDEN_SCOPE",
+          "tool": "workspace.inspect",
+          "target": "assistant.citations.read",
+          "call_id": "call_e65fd1b504ba40fcacede112",
+          "next_step": "change_approach",
+          "reason_key": "assistant_citation_not_in_lineage"
+        }
+      ],
+      "tool_attempts": 7,
+      "candidates": [
+        {
+          "type": "domain_candidate",
+          "kind": "project_task_create",
+          "operation": "work.task.create",
+          "event_id": "d0c92096-c0ed-550c-b984-aa6a79af033b"
+        }
+      ],
+      "t0_receipts": [],
+      "dingtalk_withheld_reason": "dependency_unverified",
+      "dingtalk_citations": 0,
+      "main_turns": 6
+    }
+  ]
+}
