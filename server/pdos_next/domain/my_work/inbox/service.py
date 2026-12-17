@@ -348,6 +348,7 @@ def save_state(s, ctx, data):
             .where(
                 ProjectStatusUpdate.tenant_id == ctx.tenant_id,
                 ProjectStatusUpdate.project_id == data.target_id,
+                ProjectStatusUpdate.withdrawn_at.is_(None),
             )
             .order_by(ProjectStatusUpdate.created_at.desc(), ProjectStatusUpdate.id.desc())
             .limit(1)

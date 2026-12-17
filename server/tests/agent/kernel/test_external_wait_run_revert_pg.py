@@ -52,6 +52,7 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from pdos_next.agent.domain_bindings import private_drafts
 from pdos_next.agent.domain_bindings.domain_adapter import DomainCommands
 from pdos_next.agent.domain_bindings.project_work_reads import (
     ExternalWaitReadInput,
@@ -512,7 +513,7 @@ def test_external_wait_later_human_receipt_blocks_run_revert(work):
         assert cur is not None and cur.revision == 2
 
 
-def test_external_wait_run_modifying_preexisting_wait_is_refused(work):
+def test_external_wait_run_modifying_preexisting_wait_is_refused(work, monkeypatch):
     verify_test_target(work.setup.admin)
     _, created = human_record_wait(work, create_record())
     wait_id = UUID(created["result"]["wait_id"])
@@ -525,10 +526,16 @@ def test_external_wait_run_modifying_preexisting_wait_is_refused(work):
         "text": "供方口头回复三天后给图纸",
         "original_timezone": "Asia/Shanghai",
     }
-    scope, _ = _agent_wait_run(
-        work, [_wait_args(work, commitment, wait={"id": row["id"], "revision": row["revision"]})]
-    )
+    arguments = _wait_args(work, commitment, wait={"id": row["id"], "revision": row["revision"]})
+    # P290: 小Pai no longer writes it at all, because undoing the run could not put it back.
+    with pytest.raises(DomainError) as denied:
+        _agent_wait_run(work, [arguments])
+    assert denied.value.reason == "QUALIFICATION_REQUIRED"
+    assert next(r for r in wait_workspace(work)["waits"] if r["id"] == row["id"]) == row
 
+    # The undo still refuses such a run, for what was written before that rule.
+    monkeypatch.setattr(private_drafts, "refuses_direct", lambda *args, **kwargs: False)
+    scope, _ = _agent_wait_run(work, [arguments])
     refused = _revert_preview(work, scope)
     assert refused.status_code == 409, refused.text
     assert "UNDO_BLOCKED_BY_DEPENDENCY" in refused.text
@@ -647,6 +654,29 @@ def test_external_wait_direct_sql_delete_without_revert_receipt_is_rejected_by_d
             assert cur is not None
             session.delete(cur)
     assert "ai.run.revert" in str(exc.value)
+
+
+def test_a_run_stops_writing_its_own_wait_once_a_person_recorded_on_it(work):
+    """P290: a later write would cover the person's and could not be undone with the run."""
+    verify_test_target(work.setup.admin)
+    scope, [receipt] = _agent_wait_run(work, [_wait_args(work, create_record())])
+    wait_id = receipt["result"]["wait_id"]
+    record = {
+        "action": "commitment",
+        "promised_at": (now() + timedelta(days=3)).isoformat(),
+        "text": "供方口头回复三天后给图纸",
+        "original_timezone": "Asia/Shanghai",
+    }
+
+    def refused(revision, value=record):
+        arguments = _wait_args(work, value, wait={"id": wait_id, "revision": revision})
+        with flow.scoped(work) as session:
+            return private_drafts.refuses_direct(session, scope, OPERATION, arguments)
+
+    assert refused(1) is False
+    assert refused(1, {"action": "transfer_request"}) is True
+    human_record_wait(work, record, wait={"id": wait_id, "revision": 1})
+    assert refused(2) is True
 
 
 @pytest.mark.parametrize(("claim", "commitment"), [(False, True), (True, False), (True, True)])

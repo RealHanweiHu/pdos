@@ -65,7 +65,9 @@ export type DomainCandidate = {
   material_binding?: { kind: "competitor" | "voice" | "parameter"; digest: string; target: string };
   event_id: string; sequence: number; operation: string | null;
   command_id: string | null; idempotency_key: string | null;
-  state: "pending" | "adopted" | "cancelled" | "unavailable";
+  /** superseded (P290): a later run prepared the same thing; only that newer card can be confirmed. */
+  state: "pending" | "adopted" | "cancelled" | "unavailable" | "superseded";
+  superseded_by_run?: string | null;
   command: DomainCommand | null; receipt: CandidateReceipt | null;
   /** research snapshot: title/url/visibility/retrieved_at; generic (D712): server-authored title and label. */
   summary?: { title: string; label?: string; url?: string; visibility?: string; retrieved_at?: string };

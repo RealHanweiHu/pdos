@@ -8,7 +8,7 @@ from pydantic import ValidationError
 
 from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 from pdos_next.domain.automations.schemas import AutomationSpec
-from pdos_next.domain.automations.templates import STATUS_UPDATE, TEMPLATES, catalog
+from pdos_next.domain.automations.templates import STATUS_PUBLISH, STATUS_UPDATE, TEMPLATES, catalog
 from pdos_next.domain.automations.trigger_time import Schedule
 
 PROJECT, PRODUCT = str(uuid4()), str(uuid4())
@@ -52,13 +52,14 @@ def spec(**changes):
     return value
 
 
-def test_catalog_lists_three_d75_templates_and_the_two_followups():
+def test_catalog_lists_the_always_on_followups_and_the_two_report_rules():
     keys = [item["key"] for item in catalog()["templates"]]
     assert keys == [
         "followup_unanswered",
         "followup_not_progressed",
         "task_due",
         "external_wait_overdue",
+        STATUS_PUBLISH,
         STATUS_UPDATE,
     ]
     for item in catalog()["templates"]:
@@ -68,6 +69,10 @@ def test_catalog_lists_three_d75_templates_and_the_two_followups():
         if item["key"] == STATUS_UPDATE:
             assert item["model_calls"] and item["instantiable"] and item["tier"] == "T1"
             assert item["operation"] == "work.status_update.create"
+        elif item["key"] == STATUS_PUBLISH:
+            # P290: rules write it, so no model; enabling it is the authorization.
+            assert not item["model_calls"] and item["instantiable"] and not item["always_on"]
+            assert set(item["promise"]) == {"does", "prepares", "never"}
         else:
             assert not item["model_calls"] and item["always_on"] and not item["instantiable"]
 
@@ -99,9 +104,12 @@ def test_status_update_template_needs_its_project():
         AutomationSpec.model_validate(spec(trigger_config=config))
 
 
-def test_only_the_cadence_binds_a_schedule_to_a_project():
+def test_any_schedule_may_bind_a_project_of_its_own_product():
+    """P290 item 6: the project needs its product; the server checks it is visible."""
+    parsed = AutomationSpec.model_validate(spec(template=None))
+    assert parsed.trigger_config["project_id"] == PROJECT
     with pytest.raises(ValidationError):
-        AutomationSpec.model_validate(spec(template=None))
+        AutomationSpec.model_validate(spec(template=None, product_id=None))
 
 
 def test_existing_schedule_and_spec_digests_are_unchanged_without_the_new_fields():

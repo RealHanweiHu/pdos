@@ -78,6 +78,10 @@ def test_status_bound_validates_project_scope_and_rejects_preconfirmed():
 
 
 def test_project_rows_projects_pending_and_adopted_status_update(monkeypatch):
+    # No later run prepared the same report (test_superseding_pg.py covers that case).
+    monkeypatch.setattr(
+        "pdos_next.agent.domain_bindings.superseding.newest", lambda session, ctx, pairs: {}
+    )
     tenant, cat, prod, proj, owner = [uuid4() for _ in range(5)]
     run = NS(
         id=uuid4(),

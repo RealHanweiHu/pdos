@@ -14,6 +14,7 @@ import {
   answerableHere, answerOptions, answerRequest, candidateName, confirmPackage, decisionTitle, inboxStatesPath, initialSelection, listedRun, olderRunDecisionsPath, parseOlderRunDecisions, previewPackage, runTitle, setAsideBody, statusNames,
   type PackageFailure, type PackagePreview, type PackageResult, type RunDecision, type RunDecisionsApi, type SetAsideRun,
 } from "@/features/my-work/lib/run-decisions";
+import { TogetherDialog } from "./run-decisions-together";
 import styles from "./run-decisions.module.css";
 import { formatMoment } from "@/lib/format-time";
 
@@ -30,6 +31,11 @@ const candidateTitle = (item: RunDecision["candidates"][number]) => {
   if (platform && typeof platform.code === "string") return [platform.code, payload.reason].filter(value => typeof value === "string" && value.trim()).join(" · ");
   const title = payload.title ?? payload.name ?? payload.fact_summary ?? payload.question ?? item.summary?.title;
   return typeof title === "string" && title.trim() ? title : null;
+};
+
+const entryLabel = (item: RunDecision, eventId: string, operation: string) => {
+  const entry = item.candidates.find(candidate => candidate.event_id === eventId), title = entry ? candidateTitle(entry) : null;
+  return `${candidateName({ operation } as RunDecision["candidates"][number])}${title ? ` · ${title}` : ""}`;
 };
 
 type Stage =
@@ -97,11 +103,7 @@ function RunCard({ api, item, focusEvent, asideDisabled, onAside, onOpenRun, onC
     if (stage && !element.open) element.showModal();
     else if (!stage && element.open) { element.close(); trigger.current?.focus(); }
   }, [stage]);
-  const label = (eventId: string, operation: string) => {
-    const entry = item.candidates.find(candidate => candidate.event_id === eventId);
-    const title = entry ? candidateTitle(entry) : null;
-    return `${candidateName({ operation } as RunDecision["candidates"][number])}${title ? ` · ${title}` : ""}`;
-  };
+  const label = (eventId: string, operation: string) => entryLabel(item, eventId, operation);
   const toggle = (id: string) => setSelected(old => old.includes(id) ? old.filter(value => value !== id) : [...old, id]);
   async function review() {
     setError(""); setStage({ kind: "previewing" });
@@ -179,16 +181,15 @@ function RunCard({ api, item, focusEvent, asideDisabled, onAside, onOpenRun, onC
   </article>;
 }
 
-export function RunDecisions({ api, runs: firstRuns, setAside = [], setAsideCount, agedDays = 14, focus, truncated = false, unavailable = 0, onOpenRun, onChanged }: { api: RunDecisionsApi; runs: RunDecision[]; setAside?: SetAsideRun[]; setAsideCount?: number; agedDays?: number; focus: { runId: string; eventId: string | null } | null; truncated?: boolean; unavailable?: number; onOpenRun: (runId: string, categoryId: string) => void; onChanged: () => void }) {
+export function RunDecisions({ api, runs: firstRuns, setAside = [], setAsideCount, agedDays = 14, focus, older: olderFrom = null, unavailable = 0, onOpenRun, onChanged }: { api: RunDecisionsApi; runs: RunDecision[]; setAside?: SetAsideRun[]; setAsideCount?: number; agedDays?: number; focus: { runId: string; eventId: string | null } | null; /** Where the next older page starts (D426); null when every run is listed. */ older?: string | null; unavailable?: number; onOpenRun: (runId: string, categoryId: string) => void; onChanged: () => void }) {
   // D798: 忽略 writes only the person's own inbox state for the run (what 归档 in the inbox
   // writes). The run and its candidates are not touched and can still be confirmed there.
-  const [busy, setBusy] = useState(false), [error, setError] = useState(""), [confirmAll, setConfirmAll] = useState(false);
+  const [busy, setBusy] = useState(false), [error, setError] = useState(""), [confirmAll, setConfirmAll] = useState(false), [together, setTogether] = useState(false);
   // D426: older pages the person asked for, kept with where the next one starts.
   const [older, setOlder] = useState<RunDecision[]>([]), [olderNext, setOlderNext] = useState<string | null | undefined>(undefined);
   const runs = [...firstRuns, ...older.filter(item => !firstRuns.some(first => first.run_id === item.run_id))];
-  const oldest = firstRuns.length ? firstRuns[firstRuns.length - 1].created_at : null;
-  const nextBefore = olderNext === undefined ? (truncated ? oldest : null) : olderNext;
-  if (!runs.length && !setAside.length) return null;
+  const nextBefore = olderNext === undefined ? olderFrom : olderNext;
+  if (!runs.length && !setAside.length && !nextBefore) return olderFrom ? <p className={styles.note} role="status">更早的运行里也没有需要你决定的了。</p> : null;
   async function loadOlder() {
     if (busy || !nextBefore) return;
     setBusy(true); setError("");
@@ -216,14 +217,18 @@ export function RunDecisions({ api, runs: firstRuns, setAside = [], setAsideCoun
   const card = (item: RunDecision) => <RunCard key={`${item.run_id}:${item.reading_token}:${item.candidates.map(entry => entry.sequence).join(".")}:${focus?.runId === item.run_id ? focus.eventId ?? "" : "-"}`} api={api} item={item} focusEvent={focus?.runId === item.run_id ? focus.eventId : undefined} asideDisabled={busy} onAside={item.inbox ? () => void change([item], true) : undefined} onOpenRun={onOpenRun} onChanged={onChanged}/>;
   const holdsFocus = (items: RunDecision[]) => items.some(item => item.run_id === focus?.runId);
   const canSetAside = listed.filter(item => item.inbox);
+  // Only cards that are listed and can be confirmed in one step; older and aged ones stay folded.
+  const confirmable = listed.filter(item => item.category && item.candidates.some(entry => entry.package));
   return <div className={styles.list} aria-label="小Pai 运行的待决定事项">
     <OnboardingHint hintKey="run_decisions" />
     {(nextBefore || unavailable > 0) && <p className={styles.note} role="status">{nextBefore ? `已列出最近 ${runs.length} 个需要你决定的运行，还有更早的。` : ""}{unavailable > 0 ? `另有 ${unavailable} 个运行的资料当前不可读，未列出。` : ""}{nextBefore && <> <Button size="xs" variant="ghost" disabled={busy} onClick={() => void loadOlder()}>{busy ? "正在读取…" : "查看更早"}</Button></>}</p>}
-    {canSetAside.length > 1 && <div className={styles.toolbar}>
+    {(canSetAside.length > 1 || confirmable.length > 1) && <div className={styles.toolbar}>
+      {confirmable.length > 1 && !confirmAll && <Button size="xs" variant="outline" disabled={busy} onClick={() => setTogether(true)}>选几项一起确认</Button>}
       {confirmAll
         ? <><span>把这 {canSetAside.length} 包都收起？候选不会删除，仍可在各自的对话里确认；运行有新进展时会重新出现。</span><Button size="xs" disabled={busy} onClick={() => void change(canSetAside, true)}>{busy ? "正在忽略…" : `确认忽略 ${canSetAside.length} 包`}</Button><Button size="xs" variant="outline" disabled={busy} onClick={() => setConfirmAll(false)}>取消</Button></>
-        : <Button size="xs" variant="ghost" disabled={busy} onClick={() => setConfirmAll(true)}>全部忽略</Button>}
+        : canSetAside.length > 1 && <Button size="xs" variant="ghost" disabled={busy} onClick={() => setConfirmAll(true)}>全部忽略</Button>}
     </div>}
+    {together && <TogetherDialog api={api} runs={confirmable} label={entryLabel} onClose={() => setTogether(false)} onChanged={onChanged}/>}
     {error && <p role="alert" className={styles.error}>{error}</p>}
     {listed.map(item => {
       const older = earlier(item.run_id);

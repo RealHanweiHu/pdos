@@ -200,7 +200,9 @@ def test_only_listed_operations_and_only_the_main_run_qualify():
         assert (
             private_drafts.exempt(session, scope, SKILL, operation, model_version=MODEL) is False
         )
-    # Product-bound entries need the run's own product binding.
+    # Product-bound entries need the run's own product binding. What an external wait also
+    # asks (P290: new only, nothing outside read) is checked on PostgreSQL in
+    # tests/automations/pg/test_rule_project_scope_pg.py.
     for operation in ("work.task.create", "work.external_wait.record", "supply.commitment.record"):
         assert (
             private_drafts.exempt(session, scope, SKILL, operation, model_version=MODEL) is False

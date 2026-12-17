@@ -228,6 +228,7 @@ EVENTS = {
     "build.create": "build.created",
     "build.end": "build.ended",
     "build.kit.confirm": "build.kit_confirmed",
+    "work.status_update.withdraw": "project.status_withdrawn",
     "build.deviation.accept": "build.deviation_accepted",
     "test.run.void": "test.run_voided",
     "build.readiness.compute": "readiness.computed",
@@ -894,9 +895,13 @@ def preview_command(s, ctx, command):
             check_command as check_generic_candidate,
         )
         from pdos_next.agent.domain_bindings.intake_candidates import check_command
+        from pdos_next.agent.domain_bindings.superseding import (
+            check_command as check_superseded,
+        )
 
         check_command(s, ctx, command)
         check_generic_candidate(s, ctx, command)
+        check_superseded(s, ctx, command)
     prove_sources(s, ctx, product.id, command.source_read_set)
     module = handler(command.operation)
     if command.operation in MINIMAL_CURRENT_OPERATIONS:
@@ -1093,6 +1098,14 @@ def _auto_confirm_direct_human(s, ctx, command, payload, payload_cls, module):
     return payload_cls.model_validate(prepared["command"]["payload"])
 
 
+def _refuse_withdrawn_replay(s, receipt):
+    """P290: a withdrawn weekly report is never handed back as if just published again."""
+    if receipt.operation == "work.status_update.create":
+        from pdos_next.domain.projects.work.status_withdrawal import refuse_replay
+
+        refuse_replay(s, receipt)
+
+
 def execute(s, ctx: Context, command: Command, *, synthetic_mode=False):
     from pdos_next.core.category_scope import require_command_category
 
@@ -1144,6 +1157,7 @@ def execute(s, ctx: Context, command: Command, *, synthetic_mode=False):
         receipt = s.get(Receipt, key.receipt_id)
         if receipt is None:
             raise DomainError("FORBIDDEN_SCOPE", "原回执不在当前可读范围。", 403)
+        _refuse_withdrawn_replay(s, receipt)
         return receipt_view(receipt)
 
     module = handler(command.operation)
@@ -1205,6 +1219,7 @@ def execute(s, ctx: Context, command: Command, *, synthetic_mode=False):
         if batch_valid:
             batch.setdefault("seen_intents", set()).add(intent)
     if prior:
+        _refuse_withdrawn_replay(s, prior)
         remember_key(s, ctx, command.idempotency_key, request_digest, prior)
         return receipt_view(prior)
 
@@ -1233,6 +1248,7 @@ def execute(s, ctx: Context, command: Command, *, synthetic_mode=False):
             receipt = s.get(Receipt, concurrent_key.receipt_id)
             if receipt is None:
                 raise DomainError("FORBIDDEN_SCOPE", "原回执不在当前可读范围。", 403)
+            _refuse_withdrawn_replay(s, receipt)
             return receipt_view(receipt)
         old = s.scalar(
             select(Receipt).where(
@@ -1242,6 +1258,7 @@ def execute(s, ctx: Context, command: Command, *, synthetic_mode=False):
             )
         )
         if old:
+            _refuse_withdrawn_replay(s, old)
             remember_key(s, ctx, command.idempotency_key, request_digest, old)
             return receipt_view(old)
 
@@ -1269,8 +1286,13 @@ def execute(s, ctx: Context, command: Command, *, synthetic_mode=False):
             from pdos_next.agent.domain_bindings.intake_candidates import check_command
 
             # P149 / D712: a confirmed intake or generic candidate must still match its run.
+            from pdos_next.agent.domain_bindings.superseding import (
+                check_command as check_superseded,
+            )
+
             check_command(s, ctx, command)
             check_generic_candidate(s, ctx, command)
+            check_superseded(s, ctx, command)
     prove_sources(s, ctx, product.id, command.source_read_set)
     if isinstance(payload, DefinitionDraftPayload):
         from pdos_next.domain.categories.products.definitions import validate
@@ -1392,6 +1414,7 @@ def execute(s, ctx: Context, command: Command, *, synthetic_mode=False):
             "build.end",
             "build.deviation.accept",
             "build.kit.confirm",
+            "work.status_update.withdraw",
             "test.run.void",
             "quality.capa.action.reassign",
             "quality.issue.close_no_action",

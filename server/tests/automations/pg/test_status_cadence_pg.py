@@ -15,9 +15,9 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 from pdos_next.agent.session.models import AgentRun, AgentSession
 from pdos_next.agent.session.run_store import KernelStore
-from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 from pdos_next.core.models import now
 from pdos_next.domain.automations import service_runtime
 from pdos_next.domain.automations.schemas import ACTIVATE, DRAFT_SAVE
@@ -128,9 +128,9 @@ def test_owner_cadence_binds_one_project_drafts_by_t1_and_shows_missing_state(ca
     spec = _spec(work, wallet, skill)
     refused = _draft(work, spec, setup.peer)
     assert refused.status_code == 403, refused.text
-    # A project-bound schedule must be the cadence template.
+    # P290 item 6: an ordinary schedule may be limited to one project too.
     plain = _draft(work, _spec(work, wallet, skill, template=None), setup.human)
-    assert plain.status_code == 422, plain.text
+    assert plain.status_code == 200, plain.text
 
     rule_id, ref = _activate(setup, spec)
     owner_view = _cadence(work)

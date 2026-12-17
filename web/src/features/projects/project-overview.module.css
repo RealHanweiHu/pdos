@@ -24,6 +24,8 @@
 .writeUpdate { margin-left:auto; color:var(--text-subtle); }
 .writeUpdate:hover { color:var(--foreground); }
 .headline { font-size:15px; font-weight:600; line-height:1.55; color:var(--foreground); overflow-wrap:anywhere; white-space:pre-wrap; }
+.reportActions { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; }
+.reportActions:empty { display:none; }
 .basis { font-size:11.5px; color:var(--text-subtle); }
 .basis summary { cursor:pointer; width:fit-content; }
 .basis p,.basis ul { margin-top:6px; line-height:1.6; }

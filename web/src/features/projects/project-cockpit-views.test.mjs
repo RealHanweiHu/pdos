@@ -358,3 +358,13 @@ test("D405: saved views are kept in the person's preferences, saved with one ret
   conflicts = 5;
   await assert.rejects(lib.saveCockpitViews(api, []), /conflict/);
 });
+
+test("P290: an automatic report says so, and only its owner gets the switch and the withdrawal", async () => {
+  const status_update = { latest: { id: id(70), actor: person(10, "合成负责人"), fact_summary: "本期完成泵测", next_steps: "安排复测", created_at: "2026-11-07T09:00:00Z", receipt_id: id(71), automatic: { slot_at: "2026-11-07T09:00:00Z" } },
+    cycle: { available: true, configured: true, cadence: { mode: "publish", status: "on_track", missing: false, missing_since: null, current_deadline_at: null, next_slot_at: "2026-11-14T09:00:00Z" } } };
+  const read = async principalId => { const view = driver(ProjectOverviewView, { api: async () => overview({ status_update }), scope, principalId, onOpen() {}, onWriteUpdate() {} }); view.render(); view.mount(); await tick(); return markup(view.render()); };
+  const owner = await read(id(10)), member = await read(id(11));
+  for (const html of [owner, member]) { assert.match(html, /按规则自动发布/); assert.match(html, /下次自动发周报/); }
+  assert.match(owner, /自动发周报设置/); assert.match(owner, />撤回</);
+  assert.doesNotMatch(member, /自动发周报设置|>撤回</);
+});

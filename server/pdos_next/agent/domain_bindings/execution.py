@@ -138,6 +138,10 @@ def qualify_command(session, ctx, operation, run):
         and operation not in T0_OPERATIONS
     ):
         raise DomainError("FORBIDDEN_SCOPE", "自动化规则仅允许执行可撤回 T0 写入。", 403)
+    from pdos_next.domain.automations.runtime import cascaded
+
+    if cascaded(session, run):
+        raise DomainError("FORBIDDEN_SCOPE", "由其他自动运行引发的规则只准备确认卡。", 403)
     call, binding = command_call(session, ctx, operation)
     owner = session.info.get("domain_command_owner")
     if owner is None:
@@ -172,6 +176,9 @@ def qualify_command(session, ctx, operation, run):
         or binding.model_version != model.model_version
         or binding.model_route_digest != model.model_route_digest
         or binding.tool_definitions_digest != model.tool_definitions_digest
+        or private_drafts.refuses_direct(
+            session, scope, operation, original.get("arguments") or {}
+        )
         or not (
             policy.qualified(
                 session,
@@ -497,6 +504,13 @@ def prepare_domain_call(
             or call.execution_binding != binding
         ):
             raise DomainError("DUPLICATE_INTENT_CONFLICT", "原执行已绑定其他实质或版本。")
+    if private_drafts.refuses_direct(session, scope, spec.operation_key, arguments):
+        raise DomainError(
+            "QUALIFICATION_REQUIRED",
+            "小Pai 只直接登记本次新建的外部等待；已有等待的更新、关闭和移交，"
+            "以及读过外部内容后的登记，由本人在“外部等待”里办理。",
+            403,
+        )
     if not policy.qualified(
         session,
         scope,

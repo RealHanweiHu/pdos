@@ -28,6 +28,7 @@ def latest(session, ctx, projects):
         )
         .where(
             fact.tenant_id == ctx.tenant_id,
+            fact.withdrawn_at.is_(None),
             tuple_(fact.category_id, fact.product_id, fact.project_id).in_(scopes),
         )
         .subquery()

@@ -1973,6 +1973,13 @@
       "purpose": "试制开工前由本轮负责人或项目负责人具名确认齐套，附缺料清单与供方承诺（P279/P283）。"
     },
     {
+      "operation": "work.status_update.withdraw",
+      "write_tier": "T1",
+      "executor": "named_human",
+      "event": "project.status_withdrawn",
+      "purpose": "周报发布人本人或当前项目负责人具名撤回一份已发布的周报，须写原因；原文留在历史里并标明已撤回（P290）。"
+    },
+    {
       "operation": "build.deviation.accept",
       "write_tier": "T1",
       "executor": "named_human",

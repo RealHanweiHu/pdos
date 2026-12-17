@@ -205,6 +205,7 @@ T1_OPERATIONS = frozenset(
         "build.end",
         "build.deviation.accept",
         "build.kit.confirm",
+        "work.status_update.withdraw",
         "test.run.void",
         "build.configuration.actual.record",
         "build.output.record",
@@ -398,6 +399,10 @@ def handler(operation):
         from pdos_next.domain.knowledge import service as knowledge_service
 
         return knowledge_service
+    if operation == "work.status_update.withdraw":
+        from pdos_next.domain.projects.work import status_withdrawal
+
+        return status_withdrawal
     if operation == "work.external_wait.record":
         from pdos_next.domain.projects.external_wait import service as external_wait_service
 

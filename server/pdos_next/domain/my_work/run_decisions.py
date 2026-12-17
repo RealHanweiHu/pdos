@@ -10,6 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from contextvars import copy_context
 from dataclasses import replace
+from datetime import datetime, timedelta
 from uuid import UUID
 
 from sqlalchemy import String, all_, cast, event, func, literal, or_, select, text
@@ -27,6 +28,7 @@ from pdos_next.errors import DomainError
 
 VERSION = "personal-run-decisions/v1"
 RUN_LIMIT = 30
+WINDOW_READS = 5
 # P273 (D902②): keep standalone run-decisions fan-out bounded to avoid pool starvation.
 CATEGORY_WORKERS = 2
 # D798: a package nobody acted on for this long is folded away, not counted as waiting.
@@ -471,8 +473,6 @@ def _fold(groups, as_of):
     Folded packages stay in the read with their candidates: this changes how many cards
     ask for attention, never what can be confirmed.
     """
-    from datetime import datetime, timedelta
-
     cutoff, newest, listed = as_of - timedelta(days=AGED_DAYS), {}, 0
     for group in groups:  # newest first
         waiting = group["status"] == "waiting_input"
@@ -491,7 +491,10 @@ def _fold(groups, as_of):
 
 
 def _category_groups(engine, scoped, category, set_aside=(), before=None):
-    """One category's runs in that category's own read snapshot."""
+    """One category's runs in that category's own read snapshot.
+
+    The last value is how far the read got when older runs are left, else None.
+    """
     groups, unavailable, truncated = [], 0, False
     try:
         with _open(engine, scoped, scoped.category_id) as s:
@@ -503,52 +506,65 @@ def _category_groups(engine, scoped, category, set_aside=(), before=None):
                     )
                 )
             )
-            runs = list(
-                s.scalars(
-                    select(AgentRun)
-                    .options(*_RUN_CARD)
-                    .where(
-                        *_mine(scoped),
-                        AgentRun.category_id == scoped.category_id,
-                        AgentRun.id.notin_(set_aside),
-                        *((AgentRun.created_at < before,) if before is not None else ()),
-                        or_(
-                            (AgentRun.state == "waiting_input") & ~current_wait_answered(),
-                            _undecided(scoped, known_keys),
-                        ),
+            point = before
+            # P290: a window whose cards were all replaced by later ones is read past, so the
+            # runs behind it stay reachable; a longer stretch goes on from the next page.
+            for _ in range(WINDOW_READS):
+                runs = list(
+                    s.scalars(
+                        select(AgentRun)
+                        .options(*_RUN_CARD)
+                        .where(
+                            *_mine(scoped),
+                            AgentRun.category_id == scoped.category_id,
+                            AgentRun.id.notin_(set_aside),
+                            *((AgentRun.created_at < point,) if point is not None else ()),
+                            or_(
+                                (AgentRun.state == "waiting_input") & ~current_wait_answered(),
+                                _undecided(scoped, known_keys),
+                            ),
+                        )
+                        .order_by(AgentRun.created_at.desc(), AgentRun.id.desc())
+                        .limit(RUN_LIMIT + 1)
                     )
-                    .order_by(AgentRun.created_at.desc(), AgentRun.id.desc())
-                    .limit(RUN_LIMIT + 1)
                 )
-            )
-            truncated = len(runs) > RUN_LIMIT
-            runs = runs[:RUN_LIMIT]
-            events = _candidate_events(s, scoped, runs)
-            preloaded = _preload_projection(s, scoped, runs, events)
-            questions, answered, hidden = _question_page(s, scoped, runs)
-            unavailable += len(hidden)
-            for run in runs:
-                if run.id in hidden:
-                    continue
-                try:
-                    group = _group(
-                        s,
-                        scoped,
-                        run,
-                        category,
-                        questions.get(run.id),
-                        run.id in answered,
-                        events[run.id],
-                        preloaded=preloaded,
-                    )
-                except DomainError:
-                    unavailable += 1
-                    continue
-                if group:
-                    groups.append(group)
+                truncated = len(runs) > RUN_LIMIT
+                runs = runs[:RUN_LIMIT]
+                point = runs[-1].created_at if runs else point
+                events = _candidate_events(s, scoped, runs)
+                preloaded = _preload_projection(s, scoped, runs, events)
+                # P290 item 4: one query says which of these cards a later run prepared again.
+                from pdos_next.agent.domain_bindings.superseding import newest
+
+                preloaded["newest"] = newest(
+                    s, scoped, [(event, run) for run in runs for event in events[run.id]]
+                )
+                questions, answered, hidden = _question_page(s, scoped, runs)
+                unavailable += len(hidden)
+                for run in runs:
+                    if run.id in hidden:
+                        continue
+                    try:
+                        group = _group(
+                            s,
+                            scoped,
+                            run,
+                            category,
+                            questions.get(run.id),
+                            run.id in answered,
+                            events[run.id],
+                            preloaded=preloaded,
+                        )
+                    except DomainError:
+                        unavailable += 1
+                        continue
+                    if group:
+                        groups.append(group)
+                if groups or not truncated:
+                    break
     except DomainError:
-        return [], 0, False
-    return groups, unavailable, truncated
+        return [], 0, None
+    return groups, unavailable, point if truncated else None
 
 
 def read(engine, ctx, before=None, *, category_workers=None):
@@ -586,9 +602,10 @@ def read(engine, ctx, before=None, *, category_workers=None):
                 .limit(RUN_LIMIT + 1)
             )
         )
-        truncated = len(personal) > RUN_LIMIT
         groups, unavailable = [], 0
+        cut = len(personal) > RUN_LIMIT
         personal = personal[:RUN_LIMIT]
+        floors = [personal[-1].created_at] if cut else []
         questions, answered, hidden = _question_page(s, ctx, personal)
         unavailable += len(hidden)
         for run in personal:
@@ -630,13 +647,24 @@ def read(engine, ctx, before=None, *, category_workers=None):
             )
             for key in ordered
         ]
-    for found, missing, cut in parts:
+    for found, missing, floor in parts:
         groups.extend(found)
         unavailable += missing
-        truncated = truncated or cut
+        if floor is not None:
+            floors.append(floor)
     groups.sort(key=lambda group: (group["created_at"], group["run_id"]), reverse=True)
-    truncated = truncated or len(groups) > RUN_LIMIT
-    groups = groups[:RUN_LIMIT]
+    # Below the newest point where a read stopped, some runs are still unread: what is
+    # already known from there on belongs to the next page, so nothing is skipped.
+    next_before = max(floors).isoformat() if floors else None
+    if floors:
+        groups = [
+            group
+            for group in groups
+            if datetime.fromisoformat(group["created_at"]) >= max(floors)
+        ]
+    if len(groups) > RUN_LIMIT:
+        groups = groups[:RUN_LIMIT]
+        next_before = groups[-1]["created_at"]
     for group in groups:
         state = states.get(UUID(group["run_id"]))
         group["inbox"] = {
@@ -657,7 +685,7 @@ def read(engine, ctx, before=None, *, category_workers=None):
         "aged_days": AGED_DAYS,
         "candidate_count": sum(len(group["candidates"]) for group in groups),
         "question_count": sum(len(group["questions"]) for group in groups),
-        "truncated": truncated,
-        "next_before": groups[-1]["created_at"] if truncated and groups else None,
+        "truncated": next_before is not None,
+        "next_before": next_before,
         "unavailable_runs": unavailable,
     }

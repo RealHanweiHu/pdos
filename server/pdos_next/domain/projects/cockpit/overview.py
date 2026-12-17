@@ -745,6 +745,8 @@ def overview(s, ctx, product_id, project_id):
                 "next_steps": latest["next_steps"],
                 "created_at": latest["created_at"],
                 "receipt_id": latest["receipt_id"],
+                # P290: set when the project's rule published it on schedule.
+                "automatic": latest.get("automatic"),
             }
             if latest
             else None,

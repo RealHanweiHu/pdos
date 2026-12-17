@@ -193,6 +193,8 @@ def _readable_sources(s, run, sources):
             # Match native quality _row: private Issue reads remain owner-only.
             query = query.where(or_(model.visibility != "private",
                                     model.owner_id == run.requester_id))
+        if model.__name__ == "ProjectStatusUpdate":
+            query = query.where(model.withdrawn_at.is_(None))  # P290
         if run.product_id is not None:
             query = query.where(product == run.product_id)
         rows = s.execute(query).mappings().all()

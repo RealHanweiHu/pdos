@@ -167,7 +167,9 @@ test("D426: an older page carries where the next one starts, and the list offers
   const React = dependency("react"), { renderToStaticMarkup } = dependency("react-dom/server");
   const { RunDecisions } = load(path.join(directory, "run-decisions.tsx"));
   const props = { api: async () => ({}), focus: null, onOpenRun() {}, onChanged() {}, runs: [item] };
-  assert.match(renderToStaticMarkup(React.createElement(RunDecisions, { ...props, truncated: true })), /已列出最近 1 个需要你决定的运行，还有更早的。[\s\S]*查看更早/);
+  assert.match(renderToStaticMarkup(React.createElement(RunDecisions, { ...props, older: "2026-11-09T01:00:00Z" })), /已列出最近 1 个需要你决定的运行，还有更早的。[\s\S]*查看更早/);
+  // P290: every card on the first page may have been replaced by a later one; the rest stays reachable.
+  assert.match(renderToStaticMarkup(React.createElement(RunDecisions, { ...props, runs: [], older: "2026-11-09T01:00:00Z" })), /查看更早/);
   assert.doesNotMatch(renderToStaticMarkup(React.createElement(RunDecisions, props)), /查看更早/);
 });
 
@@ -199,4 +201,26 @@ test("D424: a run waiting on this round is answered in place, through the conver
   const elsewhere = renderToStaticMarkup(React.createElement(RunDecisions, { ...props, runs: [{ ...waiting, question_sequence: null }] }));
   assert.match(elsewhere, /回答问题/);
   assert.doesNotMatch(elsewhere, /提交回答/);
+});
+
+test("P290: cards of several runs are previewed and confirmed run by run; one lost answer does not stop the rest", async () => {
+  const other = "00000000-0000-4000-8000-000000000777", otherEvent = "00000000-0000-4000-8000-000000000778";
+  const first = run([candidate(1)]), base = candidate(2);
+  const second = { ...run([{ ...base, event_id: otherEvent }]), run_id: other };
+  const firstId = first.candidates[0].event_id, calls = [];
+  const api = async (url, body) => {
+    calls.push(url);
+    if (url.endsWith("/preview")) return { command: { ...body, payload: { ...body.payload, confirmation_token: "t".repeat(24) } }, review: { effect: "保存" }, expires_at: "2099-01-01T00:00:00Z" };
+    if (url.includes(first.run_id)) throw new Error("Failed to fetch");
+    return { run_id: other, adopted: 1, refused: 0, failed: 0, unknown: 0, not_attempted: 0, items: body.items.map(item => ({ event_id: item.event_id, operation: item.command.operation, status: "adopted", receipt: { id: "r", operation: item.command.operation } })) };
+  };
+  const groups = await lib.previewTogether(api, [first, second], [firstId, otherEvent]);
+  assert.deepEqual(groups.map(group => group.previews.length), [1, 1]);
+  const results = await lib.confirmTogether(api, groups);
+  assert.equal(results[0].result, null); assert.match(results[0].error, /连接中断/);
+  assert.equal(results[1].result.adopted, 1);
+  assert.equal(calls.filter(url => url.endsWith("/candidates/confirm")).length, 2);
+  // A run with nothing selected is not asked at all.
+  assert.equal((await lib.previewTogether(api, [first, second], [otherEvent])).length, 1);
+  await assert.rejects(lib.previewTogether(api, [first], Array.from({ length: lib.TOGETHER_LIMIT + 1 }, (_, n) => String(n))), /最多/);
 });

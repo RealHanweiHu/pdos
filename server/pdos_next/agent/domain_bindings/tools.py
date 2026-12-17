@@ -128,6 +128,7 @@ HUMAN_ONLY = frozenset(
         "build.end",
         "build.deviation.accept",
         "build.kit.confirm",
+        "work.status_update.withdraw",
         # D998 (P284): human-only in their domains since D935; the named person creates
         # them on the page, so no skill offers them to 小Pai.
         "change.request.create",

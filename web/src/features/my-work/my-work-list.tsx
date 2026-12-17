@@ -28,7 +28,8 @@ export type WorkGroup = {
   key: string;
   label: string;
   kinds: WorkKind[];
-  extra?: (query: string) => { node: ReactNode; count: number } | null;
+  /** `more`: nothing to list yet, but older records can still be read from the node. */
+  extra?: (query: string) => { node: ReactNode; count: number; more?: boolean } | null;
 };
 /** What this list counts and what it says when empty; the default is the to-do wording (U9). */
 export type WorkListWording = { unit: string; reading: string; emptyTitle: string; emptyHint: string };
@@ -170,7 +171,8 @@ export function MyWorkList({
     ? filtered.filter((row) => !groups.some((group) => group.kinds.includes(row.kind)))
     : filtered;
   const shown = filtered.length + extraCount;
-  const countText = incomplete
+  const olderLeft = !!grouped?.some(({ extra }) => extra?.more);
+  const countText = incomplete || (!shown && olderLeft)
     ? shown ? `已读到 ${shown} 项${wording.unit}` : loading ? wording.reading : "数量待确认"
     : `${shown} 项${wording.unit}`;
   return (
@@ -224,16 +226,16 @@ export function MyWorkList({
           </div>
         ))}
       {grouped?.map(({ group, rows: members, extra }) =>
-        members.length || extra?.count ? (
+        members.length || extra?.count || extra?.more ? (
           <section key={group.key} className={styles.group} aria-label={group.label}>
-            <h3 className={styles.groupHeading}>{group.label}<span>{members.length + (extra?.count ?? 0)}</span></h3>
+            <h3 className={styles.groupHeading}>{group.label}<span>{members.length + (extra?.count ?? 0) || ""}</span></h3>
             {extra?.node}
             {members.map(renderRow)}
           </section>
         ) : null,
       )}
       {ungrouped.map(renderRow)}
-      {!shown && (loading
+      {!shown && !olderLeft && (loading
         ? <ListSkeleton label="正在读取…" rows={3}/>
         : incomplete
           ? <p className={styles.notice} role="status">已加载记录中暂无匹配项；部分资料尚未取得。</p>

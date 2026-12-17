@@ -137,11 +137,13 @@ def projectors(native, readable, selected):
     if "project_status" in selected:
         update = readable(ProjectStatusUpdate)
         newer = aliased(update, name="later_named_project_update")
+        # P290: a withdrawn report is neither a source nor what makes an older one outdated.
         latest = ~exists(
             select(1)
             .select_from(newer)
             .where(
                 scope(newer, update),
+                newer.withdrawn_at.is_(None),
                 tuple_(newer.created_at, newer.id) > tuple_(update.created_at, update.id),
             )
         ).correlate(update)
@@ -175,6 +177,7 @@ def projectors(native, readable, selected):
                 literal("项目具名状态 · ") + update.fact_summary,
                 facts,
                 update.reads.op("||")(artifact_reads(update)),
+                update.withdrawn_at.is_(None),
             )
         )
     if "manufacturing_document" in selected:

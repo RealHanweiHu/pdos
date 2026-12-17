@@ -4209,7 +4209,8 @@ COVERED_COLUMNS.update({'work_task_versions': ('task_id',
                             'id',
                             'tenant_id',
                             'created_at',
-                            'category_id')})
+                            'category_id',
+                            'withdrawn_at')})
 GUARDED = (
     *GUARDED,
     "work_task_versions",
@@ -5889,3 +5890,15 @@ COVERED_VIEWS = {
         "reading_token",
     ),
 }
+
+# P290 / D1010: a withdrawal names a report and a reason, a scheduled publication names the
+# rule, the slot and the report it made; neither cites an original of its own.
+COVERED_COLUMNS["project_status_withdrawals"] = (
+    "id", "tenant_id", "category_id", "product_id", "project_id", "status_update_id", "actor_id",
+    "visibility", "reason", "created_at",
+)
+COVERED_COLUMNS["project_status_publications"] = (
+    "id", "tenant_id", "category_id", "product_id", "project_id", "owner_id", "visibility",
+    "rule_id", "published_version_id", "service_grant_id", "slot_at", "state", "reason",
+    "status_update_id", "created_at",
+)

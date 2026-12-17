@@ -83,6 +83,14 @@ test("task periods keep overdue visible, use calendar weeks, and never invent a 
 });
 
 
+test("P290: a page whose cards were all replaced still offers the older ones instead of saying nothing waits", () => {
+  const { MyWorkList } = load(path.join(directory, "my-work-list.tsx"));
+  const view = extra => renderToStaticMarkup(React.createElement(MyWorkList, { rows: [], readings: [], onOpenProject() {}, onOpenRun() {}, groups: [{ key: "decide", label: "要我决定", kinds: ["decide"], extra: () => extra }] }));
+  const older = view({ count: 0, more: true, node: React.createElement("button", null, "查看更早") });
+  assert.match(older, /数量待确认[\s\S]*要我决定[\s\S]*查看更早/); assert.doesNotMatch(older, /当前没有符合条件的工作/);
+  assert.match(view(null), /当前没有符合条件的工作/);
+});
+
 const list = tree => elements(tree, item=>item.type?.name === "MyWorkList")[0];
 const rows = tree => list(tree).props.rows;
 test("one responsibility list combines real tasks, risks and paused conversations with exact navigation", async () => {

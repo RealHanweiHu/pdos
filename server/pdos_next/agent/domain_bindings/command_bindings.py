@@ -288,8 +288,16 @@ def _refuse_unconfirmable_draft(operation):
     from pdos_next.errors import DomainError
 
     from .generic_candidates import OPERATIONS
-    from .private_drafts import RULES
+    from .private_drafts import EXTERNAL_WAIT, RULES
 
+    if operation == EXTERNAL_WAIT:
+        raise DomainError(
+            "QUALIFICATION_REQUIRED",
+            "这次不能直接登记外部等待（由其他自动运行引发、读过外部内容，或技能包不可用）。"
+            "请把内容告诉本人，由本人在项目的“外部等待”里登记。",
+            403,
+            detail={"reason_key": "draft_fallback_unavailable", "operation": operation},
+        )
     # Only the operation checked end to end (D720). Other draft operations without a generic
     # candidate may be handled by a dedicated candidate path and are reviewed one by one.
     if operation in DRAFTS_WITHOUT_CARD and operation in RULES and operation not in OPERATIONS:

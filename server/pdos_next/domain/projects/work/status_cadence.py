@@ -22,10 +22,16 @@ from pdos_next.domain.automations.trigger_time import Schedule
 
 from . import business_days
 from .models import ProjectStatusUpdate
+from .status_auto import PREVIEW_HOURS, TEMPLATE, last_outcome, quiet_slots
 
 GRACE_WORKDAYS = 1
 _LOOKAHEAD = timedelta(days=400)
 _TICK = timedelta(microseconds=1)
+
+
+def mode(template):
+    """"publish" when the rule itself publishes on the slot, "draft" when a person does."""
+    return "publish" if template == TEMPLATE else "draft"
 
 
 def _aware(value):
@@ -49,7 +55,7 @@ def _iso(value):
     return value.isoformat() if value is not None else None
 
 
-def state(schedule, *, activated_at, latest_update_at, at):
+def state(schedule, *, activated_at, latest_update_at, at, quiet_at=None):
     """Pure cadence state at `at`.
 
     A cycle counts once the cadence was on before its deadline (the timer drafts for the
@@ -60,6 +66,11 @@ def state(schedule, *, activated_at, latest_update_at, at):
     schedule = Schedule.model_validate(schedule)
     at, activated_at = _aware(at), _aware(activated_at)
     latest = _aware(latest_update_at) if latest_update_at is not None else None
+    # P290: a scheduled report with nothing to say is an answered cycle, not a missing one.
+    answered = max(
+        (value for value in (latest, _aware(quiet_at) if quiet_at is not None else None) if value),
+        default=None,
+    )
     zone = schedule.original_timezone
 
     def deadline(slot):
@@ -68,7 +79,7 @@ def state(schedule, *, activated_at, latest_update_at, at):
     def published(slot):
         # The first cycle starts when the cadence was switched on.
         prior = _previous(schedule, slot)
-        return latest is not None and latest > (
+        return answered is not None and answered > (
             deadline(prior) if prior is not None else activated_at
         )
 
@@ -118,6 +129,7 @@ def cadence_view(s, ctx, product_id, project_id):
             ProjectStatusUpdate.tenant_id == ctx.tenant_id,
             ProjectStatusUpdate.product_id == product_id,
             ProjectStatusUpdate.project_id == row.id,
+            ProjectStatusUpdate.withdrawn_at.is_(None),
         )
     )
     result = {
@@ -130,6 +142,9 @@ def cadence_view(s, ctx, product_id, project_id):
         return result
     schedule = Schedule.model_validate(cadence.schedule)
     result["cadence"] = {
+        "mode": mode(cadence.template),
+        "preview_hours": PREVIEW_HOURS if mode(cadence.template) == "publish" else None,
+        "last_outcome": last_outcome(s, ctx.tenant_id, row.id),
         "rule_id": str(cadence.rule_id),
         "owner_id": str(cadence.owner_id),
         "first_at": _aware(schedule.first_at).isoformat(),
@@ -142,6 +157,7 @@ def cadence_view(s, ctx, product_id, project_id):
             activated_at=cadence.activated_at,
             latest_update_at=latest,
             at=now(),
+            quiet_at=quiet_slots(s, ctx.tenant_id, [row.id]).get(row.id),
         ),
     }
     return result
@@ -154,13 +170,18 @@ def batch_cadence_states(s, tenant_id, project_ids, latest_by_project, *, at=Non
     instant = at or now()
     rows = s.execute(
         text(
-            "SELECT p.project_id, c.rule_id, c.owner_id, c.schedule, c.activated_at "
+            "SELECT p.project_id, c.rule_id, c.owner_id, c.schedule, c.activated_at, c.template "
             "FROM unnest(CAST(:pids AS uuid[])) AS p(project_id) "
             "CROSS JOIN LATERAL public.project_status_cadence(:t, p.project_id) AS c"
         ),
         {"t": UUID(str(tenant_id)), "pids": [UUID(str(pid)) for pid in project_ids]},
     ).all()
     out = {}
+    quiet = (
+        quiet_slots(s, UUID(str(tenant_id)), [UUID(str(pid)) for pid in project_ids])
+        if any(mode(row.template) == "publish" for row in rows)
+        else {}
+    )
     for row in rows:
         pid = UUID(str(row.project_id))
         schedule = Schedule.model_validate(row.schedule)
@@ -170,6 +191,7 @@ def batch_cadence_states(s, tenant_id, project_ids, latest_by_project, *, at=Non
         else:
             latest_dt = latest_raw
         out[pid] = {
+            "mode": mode(row.template),
             "rule_id": str(row.rule_id),
             "owner_id": str(row.owner_id),
             "first_at": _aware(schedule.first_at).isoformat(),
@@ -182,6 +204,7 @@ def batch_cadence_states(s, tenant_id, project_ids, latest_by_project, *, at=Non
                 activated_at=row.activated_at,
                 latest_update_at=latest_dt,
                 at=instant,
+                quiet_at=quiet.get(pid),
             ),
         }
     return out

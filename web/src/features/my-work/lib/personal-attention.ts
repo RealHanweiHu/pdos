@@ -98,7 +98,9 @@ export function personalAttentionHref(value: PersonalAttentionItem) {
         : value.kind === "supply_commitment_check"
           ? { projectView: "builds", panel: "supply" }
           // P252: the weekly prompt opens the status-update editor, already drafted from facts.
-          : value.kind === "status_update_due"
+          // P290: so do the preview of an automatic report, one that could not go out, and one
+          // that went out without the owner's answer to what is wrong.
+          : ["status_update_due", "status_update_scheduled", "status_update_blocked", "status_update_response"].includes(value.kind)
             ? { panel: "status_update" }
             : {};
   return `/?${new URLSearchParams({ area: "cockpit", category: value.category.id, project: value.project.id, ...place })}`;

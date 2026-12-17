@@ -41,6 +41,7 @@ def queries(ctx, queue=None):
         .where(
             ProjectStatusUpdate.tenant_id == Project.tenant_id,
             ProjectStatusUpdate.project_id == Project.id,
+            ProjectStatusUpdate.withdrawn_at.is_(None),
         )
         .scalar_subquery()
     )
