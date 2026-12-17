@@ -4,13 +4,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DetailSheet } from "@/components/ui/detail-sheet";
 import { categoryTransport } from "@/lib/category-transport";
+import { refusedOutright } from "@/lib/named-command";
 import type { ProjectApi } from "@/lib/project-plan-view";
 import styles from "./project-governance.module.css";
 
 type Operation = "product.definition.review" | "product.definition.publish";
 type ReviewDecision = "accepted" | "returned" | "not_applicable";
 type ProfessionalReview = {
-  id: string; actor_id: string; receipt_id: string; self_reviewed: boolean;
+  id: string; actor_id: string; actor_name?: string | null; receipt_id: string; self_reviewed: boolean;
   declaration: { decision: ReviewDecision; reason: string };
 };
 type Specification = {
@@ -120,6 +121,10 @@ function FreezeForm({ api, categoryId, productId, projectId, principalId, onSave
       const problem = failure as Error & { status?: number };
       setError(problem.message);
       setRejected([400, 401, 403, 404, 409, 422].includes(problem.status ?? 0));
+      if (refusedOutright(problem.status)) {
+        setPrepared(null);
+        try { remember(null); } catch { /* The refusal stays visible through the error. */ }
+      }
       if (problem.status === 401 || problem.status === 403) {
         setData(null); setPrepared(null);
         try { localStorage.removeItem(storageKey); setPending(null); } catch { /* Keep the failed storage visible through the error. */ }
@@ -151,7 +156,7 @@ function FreezeForm({ api, categoryId, productId, projectId, principalId, onSave
       <p>{data.definition.title} · v{data.definition.revision} · {data.workflow_state === "published" ? "已冻结" : data.workflow_state === "in_review" ? "核对中" : "待核对"}</p>
       {!data.review_policy_configured && <p role="status">框架里还没有设置规格核对专业，请先在框架中补充。</p>}
       {data.checks.map(item => <details key={item.role_key}><summary>{item.role_name ?? item.role_key} · {decisions[item.state]}{item.review?.self_reviewed && " · 作者自审"}</summary>
-        {item.review ? <p>{item.review.self_reviewed && "自审理由："}{item.review.declaration.reason} · 办理人 {item.review.actor_id}</p> : <p>{item.candidates.length ? "等待该专业的成员核对。" : "项目里还没有这个专业的成员。"}</p>}
+        {item.review ? <p>{item.review.self_reviewed && "自审理由："}{item.review.declaration.reason} · 办理人 {item.review.actor_name?.trim() || "（姓名未知）"}</p> : <p>{item.candidates.length ? "等待该专业的成员核对。" : "项目里还没有这个专业的成员。"}</p>}
       </details>)}
       {data.change_control && !data.change_control.order_id && <p>冻结后修订须先取得涵盖当前规格的变更单批准。</p>}
       {!!data.blockers.length && <details><summary>{data.blockers.length} 项规格待补齐</summary><ul>{data.blockers.map((item,index) => <li key={`${item.content.key}:${index}`}>{item.content.parameter} · {item.blocker_reasons.join("、")}</li>)}</ul></details>}

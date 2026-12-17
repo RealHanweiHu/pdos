@@ -125,8 +125,8 @@ def header(view: dict | None) -> dict | None:
 def get_bom_review(s, ctx, product_id, bom_id) -> dict:
     """The page view: this version, its fixed predecessor, their difference and the rule card.
 
-    Both sides go through ``get_bom`` (named human and product grant); the
-    predecessor is the one fixed by ``previous_id``, never "the latest".
+    Both sides go through ``get_bom`` (product grant; a named human, or a stored live
+    小Pai run, D995); the predecessor is the one fixed by ``previous_id``, never "the latest".
     """
     from .bom_alternates import approved_alternates
     from .bom_rules import rule_card

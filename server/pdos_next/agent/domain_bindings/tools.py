@@ -127,6 +127,16 @@ HUMAN_ONLY = frozenset(
         "professional.grant.record",
         "build.end",
         "build.deviation.accept",
+        "build.kit.confirm",
+        # D998 (P284): human-only in their domains since D935; the named person creates
+        # them on the page, so no skill offers them to 小Pai.
+        "change.request.create",
+        "product.definition.draft",
+        "verification.request.create",
+        "verification.schedule.propose",
+        "quality.issue.create",
+        "quality.capa.draft",
+        "work.plan.propose",
         "test.run.void",
         "professional.grant.revoke",
         "ai.automation.activate",
@@ -157,6 +167,14 @@ HUMAN_ONLY = frozenset(
         "model.configuration.save",
         "provider.agreement.register",
         "quality.issue.recheck",
+        # D996: deterministic computations the named person runs on the page; every one
+        # refuses an agent run in its domain (and results/impact reassess the person's
+        # professional authority), so no skill discloses them to 小Pai.
+        "build.readiness.compute",
+        "change.impact.compute",
+        "cost.estimate.compute",
+        "supply.kit.compute",
+        "test.result.compute",
     }
 )
 # These contracts are implemented by M3. Their execution port remains absent until the

@@ -2,7 +2,7 @@
 
 from copy import copy, deepcopy
 from dataclasses import replace
-from datetime import timedelta
+from datetime import datetime, timedelta
 from types import SimpleNamespace
 from uuid import UUID, uuid4
 
@@ -410,3 +410,54 @@ def test_engineer_authorizes_formal_verification_for_fixed_prototype(setup, veri
     receipt, request, _ = created(work)
     assert receipt["operation"] == operation
     assert request["build"]["id"] == prep["build_id"]
+
+
+def test_blank_window_means_from_preview_and_open_ended(setup):
+    """D988: the page's "立即生效" and "长期有效" send null dates; preview fixes them."""
+    admin = person(setup, "Tenant administrator")
+    with Session(setup.admin) as s, s.begin():
+        s.add(TenantAdministrator(tenant_id=setup.tenant, principal_id=admin.id))
+    before = now().replace(microsecond=0)
+    fixed_windows = []
+    for kind in ("duty", "qualification"):
+        cmd = record(setup, setup.human, kind, valid_from=None, valid_until=None)
+        shown = preview(setup, cmd, admin.headers)
+        assert shown.status_code == 200, shown.text
+        fixed = shown.json()["command"]["payload"]
+        assert fixed["valid_until"] == "9999-12-31T00:00:00Z"
+        assert before <= datetime.fromisoformat(fixed["valid_from"]) <= now()
+        assert shown.json()["review"]["decision"]["valid_from"] == fixed["valid_from"]
+        saved = post(setup, shown.json()["command"], admin.headers)
+        assert saved.status_code == 200, saved.text
+        fixed_windows.append((fixed["valid_from"], "9999-12-31T00:00:00Z"))
+    rows = setup.client.get(
+        f"/v1/categories/{setup.category}/professional-grants", headers=setup.headers
+    ).json()["grants"]
+    assert sorted((g["valid_from"], g["valid_until"]) for g in rows) == sorted(fixed_windows)
+    project_id = UUID(shared_configuration(setup).project)
+    # Category membership in this fixture lasts one hour; the grant itself has no end.
+    with tenant_session(
+        setup.engine, setup.tenant, actor_id=setup.human, category_id=setup.category
+    ) as s:
+        decided = service.assess(
+            s, setup.ctx, setup.product, project_id, OP, PURPOSE, now() + timedelta(minutes=50)
+        )
+        assert decided["authorized"], decided.get("reason_codes")
+
+
+def test_invalid_grant_window_names_the_field(setup):
+    """D988: a 422 says which entry is wrong; values are never echoed back."""
+    start = now() + timedelta(days=2)
+    cmd = record(
+        setup,
+        setup.peer,
+        "duty",
+        valid_from=start.isoformat(),
+        valid_until=(start - timedelta(days=1)).isoformat(),
+    )
+    refused = preview(setup, cmd)
+    assert refused.status_code == 422
+    assert refused.json()["detail"] == {"reason": "INVALID_PAYLOAD", "fields": ["valid_until"]}
+    garbled = preview(setup, record(setup, setup.peer, "duty", valid_from="not a time"))
+    assert garbled.json()["detail"]["fields"] == ["valid_from"]
+    assert "not a time" not in garbled.text

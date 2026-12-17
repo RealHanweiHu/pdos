@@ -27,7 +27,8 @@ def _visible(row, request):
 
 
 def completion_context(s, ctx, pid, change_id):
-    row, request, purpose = _current(s, ctx, pid, change_id)
+    # D989: a closed project's change stays readable; every action reports why not.
+    row, request, purpose, closed = _current(s, ctx, pid, change_id, read=True)
     product = _one(s, Product, Product.tenant_id == ctx.tenant_id, Product.id == pid)
     order = request.orders[-1] if request.orders else None
     items, adoptions, runs = [], [], []
@@ -182,6 +183,12 @@ def completion_context(s, ctx, pid, change_id):
         try:
             from pdos_next.domain.change import controlled_owner as controlled
 
+            if closed:
+                raise DomainError(
+                    "INVALID_STATE",
+                    controlled.PROJECT_CLOSED_MESSAGE,
+                    detail={"project_status": "closed"},
+                )
             # Directory capability checks use the read snapshot. Keep the
             # actual write-access test, but do not take mutation locks here;
             # material/preview/submit recheck under their ordinary write UOW.

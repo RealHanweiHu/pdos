@@ -267,7 +267,10 @@ def prepare(s, ctx, command, run, receipts):
     selected_ids = {row.task_id for row in selected}
     for receipt in receipts:
         reason = None
-        if receipt.operation not in OPERATIONS:
+        if receipt.operation == "research.snapshot.register":
+            # P282: a public web snapshot is an immutable public reference.
+            reason = "公开网页快照是不可变的公开引用，整次撤回不删除。"
+        elif receipt.operation not in OPERATIONS:
             reason = "此条属于其他领域，保留原内容及回执，按该领域的撤回规则办理。"
         elif receipt.operation.startswith("work.task."):
             row = task_rows[receipt.subject_id]

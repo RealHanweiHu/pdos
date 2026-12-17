@@ -201,6 +201,11 @@ def transition(
     return Snapshot.model_validate(values)
 
 
+# An open wait is overdue once its clock says the counterparty's stated time or the internal
+# check point has passed (P252). The overview, 小Pai and the chase draft read this one set.
+OVERDUE_ESCALATIONS = frozenset({"claimed_commitment_due", "check_due"})
+
+
 def clock(snapshot, *, at, calendar=None, calendar_label=None, unavailable=False):
     """Use actual delivered time and explicitly adopted calendar; never reminder counts."""
     v = Snapshot.model_validate(snapshot)
@@ -291,7 +296,7 @@ def chase_draft(snapshot, clock_result):
     if (
         v.state != "open"
         or (v.reply is not None and v.reply.status == "received")
-        or clock_result.get("escalation") not in {"check_due", "claimed_commitment_due"}
+        or clock_result.get("escalation") not in OVERDUE_ESCALATIONS
     ):
         return None
     zone = v.original_timezone

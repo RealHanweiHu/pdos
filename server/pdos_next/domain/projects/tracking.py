@@ -302,10 +302,13 @@ def issues(s, ctx, product_id, project_id):
         key=lambda item: item["name"],
     )
     can_report = _can_write(s, ctx) and _member(s, ctx, project)
+    quality = quality_items(s, ctx, project.id, person)
     return {
         "can_report": can_report,
         "members": members,
-        "quality": quality_items(s, ctx, project.id, person),
+        "quality": quality,
+        # D981: 未关闭 N · 已关闭 M by type, counted here; 小Pai's status read uses the same.
+        "counts": issue_counts(found, quality),
         "items": [
             {
                 "id": item["id"],
@@ -340,6 +343,31 @@ def issues(s, ctx, product_id, project_id):
     }
 
 
+ISSUE_COUNT_TYPES = ("issue", "risk", "quality")
+
+
+def issue_counts(items, quality):
+    """Open and closed counts per type and in all, over the one issue list (P258, D981).
+
+    `items` are the folded issues and risks (`fold_issues`), `quality` the quality-issue rows
+    (`quality_items`); anything not open counts as closed, as the list's filter shows it.
+    """
+    counts = {key: {"open": 0, "closed": 0} for key in (*ISSUE_COUNT_TYPES, "all")}
+    for item in (*items, *quality):
+        state = "open" if item["status"] == "open" else "closed"
+        counts[item["type"]][state] += 1
+        counts["all"][state] += 1
+    return counts
+
+
+def project_issue_counts(s, ctx, project_id, *, include_private=True):
+    """The tracking page's counts without its names and history, for 小Pai (D981)."""
+    found = fold_issues(s, ctx, [project_id])
+    quality = quality_items(s, ctx, project_id, lambda _identity: None,
+                            include_private=include_private)
+    return issue_counts(found, quality)
+
+
 QUALITY_STATES = {
     "open": "待分诊",
     "triaged": "已分诊",
@@ -349,9 +377,11 @@ QUALITY_STATES = {
 }
 
 
-def quality_items(s, ctx, project_id, person):
+def quality_items(s, ctx, project_id, person, *, include_private=True):
     """Quality issues of this project as rows of the one issue list (P258). They keep their
-    own controlled lifecycle; the list only shows them and links to their handling."""
+    own controlled lifecycle; the list only shows them and links to their handling.
+
+    A read not bound to private project context leaves the requester's private ones out."""
     from pdos_next.domain.quality.execution.models import QualityIssueCurrent, QualityIssueVersion
 
     rows = s.scalars(
@@ -368,7 +398,9 @@ def quality_items(s, ctx, project_id, person):
             or_(
                 QualityIssueVersion.visibility != "private",
                 QualityIssueVersion.owner_id == ctx.requester_id,
-            ),
+            )
+            if include_private
+            else QualityIssueVersion.visibility != "private",
             QualityIssueVersion.issue_snapshot["merged_into"].astext.is_(None),
         )
         .order_by(QualityIssueVersion.created_at.desc())

@@ -176,7 +176,6 @@ def test_p241_exempt_t0_draft_scope_and_withdrawal_only_gate():
         "scope_note.observation.record",
         "work.task.create",
         "work.external_wait.record",
-        "build.readiness.compute",
     ):
         assert op in private_drafts.RULES
     # P276 / D935: human-only operations are never exempt.
@@ -188,6 +187,13 @@ def test_p241_exempt_t0_draft_scope_and_withdrawal_only_gate():
         "verification.request.create",
         "verification.schedule.propose",
         "work.plan.propose",
+        "knowledge.candidate.create",  # D982: phantom; the owner submits it (P160).
+        # D996: the named person computes these on the page; no agent run can.
+        "build.readiness.compute",
+        "change.impact.compute",
+        "cost.estimate.compute",
+        "supply.kit.compute",
+        "test.result.compute",
     ):
         assert op not in private_drafts.RULES
     for op in CORE_T2_OPERATIONS:

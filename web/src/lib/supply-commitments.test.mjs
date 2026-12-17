@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const directory = path.dirname(fileURLToPath(import.meta.url)), dependency = createRequire(path.join(directory, "../../package.json")), ts = dependency("typescript");
 const filename = path.join(directory, "supply-commitments.ts"), loaded = new Module(filename);
 loaded._compile(ts.transpileModule(readFileSync(filename, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, filename);
-const { blankPromise, createCommand, reviseCommand, closeCommand, reopenCommand, quantityText, actualText, canMaintain, checkBoard } = loaded.exports;
+const { blankPromise, createCommand, reviseCommand, closeCommand, reopenCommand, quantityText, actualText, canMaintain, checkBoard, demandStatusText } = loaded.exports;
 
 const product = { id: "p1", revision: 3 }, build = { id: "b1", revision: 2, owner_id: "owner" };
 const draft = { ...blankPromise(), materialId: "m1", supplierRef: " ACME-01 ", quantity: "30", unit: "ea", promisedLocal: "2026-11-20T09:00", text: "供方说 20 日前交 30 台", statement: "电话确认" };
@@ -55,4 +55,15 @@ test("display never adds commitments to stock and shows unknown quantities", () 
   assert.equal(canMaintain(item, "owner", build), true);
   assert.equal(canMaintain(item, "stranger", build, "lead"), false);
   assert.throws(() => checkBoard({ build: { id: "other" }, lines: [], commitments: [], kit_rule: "" }, "b1"));
+});
+
+test("D999：需求快照未就绪时说明先去哪一步，并挡住登记；未知原因不按零处理", () => {
+  const missing = demandStatusText("PORT_UNCONNECTED");
+  assert.equal(missing.blocksCommitments, true);
+  assert.match(missing.text, /计算并保存准备缺项/);
+  assert.doesNotMatch(missing.text, /PORT_UNCONNECTED/);
+  assert.equal(demandStatusText("VERSION_CONFLICT").blocksCommitments, true);
+  const other = demandStatusText("FORBIDDEN_SCOPE");
+  assert.equal(other.blocksCommitments, false);
+  assert.match(other.text, /不按零处理/);
 });

@@ -22,7 +22,7 @@ from .pipeline import (
     BeforeModelContext,
     build_default_pipeline,
 )
-from .types import AgentOutput, ModelTurn
+from .types import REPORT_ISSUES, AgentOutput, ModelTurn
 from .wire_layout import typed
 
 # P188 (D745): a loaded skill may declare more main-loop tool calls than the default,
@@ -557,7 +557,9 @@ def verify(run, state):
                 },
                 "exhausted": True,
             }
-        issues = [
+        reported = (state["output"].get(REPORT_ISSUES)
+                    if structural and isinstance(state["output"], dict) else None)
+        issues = reported[:8] if isinstance(reported, list) and reported else [
             {"path": ".".join(str(part) for part in item["loc"])[:200],
              "type": item["type"]}
             for item in error.errors(include_input=False, include_url=False)[:8]

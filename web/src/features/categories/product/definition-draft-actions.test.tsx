@@ -162,9 +162,16 @@ test("sealed typed-only G0/published continuation sends only fixed-parent fields
   for (const status of ["draft", "published"]) await t.test(status, async t => {
     const env = environment(t, { definition: definition({ sealed: true, status }) }); await env.flush();
     assert.equal(button(env, "修订压力"), undefined);
-    if (status === "published") await input(env, "变更请求编号", id(90));
+    if (status === "published") {
+      // D986: the registered change requests are read for a picker, not typed as ids.
+      const read = env.calls.find(item => item.path === `v1/products/${product}/change-execution`);
+      assert.ok(read, "published continuation must read the change requests");
+      read.resolve({ changes: [] }); await env.flush();
+      assert.match(env.html(), /不挂变更请求/);
+      await input(env, "变更请求", id(90));
+    }
     await input(env, "续版原因", "  保留全部内容继续工作  "); await click(env, "保留完整内容，创建新草稿");
-    const call = env.calls[0];
+    const call = env.calls.find(item => item.path === "v1/commands");
     assert.deepEqual(call.body.payload, { mode: "inherit_parent", parent_definition_id: definitionId, expected_parent_revision: 3, ...(status === "published" ? { change_request_id: id(90) } : {}), change_reason: "保留全部内容继续工作" });
     assert.deepEqual(call.body.source_read_set, []); assert.equal(call.body.category_id, category); assert.equal(call.body.expected_revision, 9);
     call.resolve(receipt(call)); await env.flush(); assert.equal(env.saved(), 1); assert.match(env.html(), /已取得保存记录/);

@@ -8,7 +8,7 @@ import type { MaterialOption, SupplyApi } from "@/lib/build-supply-view";
 import type { DefinitionSource } from "@/lib/product-view";
 import { BuildSmartPrefill } from "@/features/builds/build-smart-prefill";
 import { prefillSupplyCommitment } from "@/features/builds/lib/smart-prefill";
-import { actionNames, actualText, basisNames, blankPromise, canMaintain, checkBoard, closeCommand, createCommand, draftFrom, followUpNames, localZone, quantityText, reopenCommand, reviseCommand, timeText, type CommitmentBoard, type CommitmentCommand, type PromiseDraft } from "@/lib/supply-commitments";
+import { actionNames, actualText, basisNames, blankPromise, canMaintain, checkBoard, closeCommand, demandStatusText, createCommand, draftFrom, followUpNames, localZone, quantityText, reopenCommand, reviseCommand, timeText, type CommitmentBoard, type CommitmentCommand, type PromiseDraft } from "@/lib/supply-commitments";
 
 type Props = { api: SupplyApi; product: { id: string; revision: number }; build: { id: string; revision: number; owner_id: string; name: string }; principalId: string; materials: MaterialOption[]; projectOwnerId?: string | null; sources?: DefinitionSource[]; onAskPai?: (prompt?: string) => void };
 type Receipt = { id: string; subject_id: string; subject_type: string; result?: { state?: string } };
@@ -58,9 +58,10 @@ export function BuildSupplyCommitments({ api, product, build, principalId, mater
   function attempt(make: () => CommitmentCommand, done: string) { setError(""); try { void send(make(), done); } catch (failure) { setError((failure as Error).message); } }
 
   const items = board?.commitments ?? [];
+  const demandBlocked = !!board && !board.lines.length && demandStatusText(board.demand_status).blocksCommitments;
   return <section className="panel min-w-0 space-y-4" aria-label="供方承诺与实到">
     <header className="flex flex-wrap items-start justify-between gap-3">
-      <div><h3 className="flex items-center gap-2 font-semibold"><Handshake aria-hidden size={18}/>供方承诺（声称）与实到</h3><p className="subtle mt-1 text-sm">{board?.kit_rule ?? "承诺不计入库存与齐套；实到以供给快照的到货记录为准。"} 检查日是承诺日的次日，只是内部跟进点。</p></div>
+      <div><h3 className="flex items-center gap-2 font-semibold"><Handshake aria-hidden size={18}/>供方承诺（声称）与实到</h3><p className="subtle mt-1 text-sm">{board?.kit_rule ?? "承诺不计入库存与齐套；实到以供给快照的到货记录为准。开工前在开工页具名确认齐套时，可勾选所依据的承诺。"} 检查日是承诺日的次日，只是内部跟进点。</p></div>
       <Button variant="outline" size="sm" disabled={busy || loading} onClick={() => { setError(""); void refresh().catch(failure => setError((failure as Error).message)); }}><ArrowClockwise aria-hidden/>刷新</Button>
     </header>
     {error && <p role="alert" className="rounded-lg border border-destructive p-3 text-sm text-destructive [overflow-wrap:anywhere]">{error}</p>}
@@ -69,7 +70,7 @@ export function BuildSupplyCommitments({ api, product, build, principalId, mater
     {loading && !board && <p role="status" className="subtle text-sm">正在读取本轮的需求、承诺与实到…</p>}
     {board && <div className="overflow-x-auto"><table className="w-full min-w-[520px] text-sm"><thead><tr className="text-left subtle"><th className="py-2 pr-3 font-medium">物料</th><th className="py-2 pr-3 font-medium">本轮需求</th><th className="py-2 pr-3 font-medium">供方承诺</th><th className="py-2 font-medium">实到（快照）</th></tr></thead><tbody>
       {board.lines.map(line => <tr key={line.item_id} className="border-t border-border align-top"><td className="py-2 pr-3">{(line.material_id && names.get(line.material_id)) ?? line.item_id}</td><td className="py-2 pr-3">{quantityText(line.required_quantity, line.unit)}</td><td className="py-2 pr-3">{line.commitments.length ? `${line.open_commitments} 条跟进中${line.check_due ? ` · ${line.check_due} 条已到检查日` : ""}` : "无"}</td><td className="py-2">到货：{actualText(line.actual.received)}<br/><span className="subtle">库存：{actualText(line.actual.on_hand)}</span></td></tr>)}
-      {!board.lines.length && <tr><td colSpan={4} className="py-2 subtle">本轮固定需求暂不可读（{board.demand_status}），不以零代替。</td></tr>}
+      {!board.lines.length && <tr><td colSpan={4} className="py-2 subtle">{demandStatusText(board.demand_status).text}</td></tr>}
     </tbody></table></div>}
     {board && <ul className="space-y-3">{items.map(item => {
       const zone = item.body.original_timezone, mine = canMaintain(item, principalId, build, projectOwnerId), open = editing?.id === item.commitment_id ? editing : null;
@@ -139,7 +140,8 @@ export function BuildSupplyCommitments({ api, product, build, principalId, mater
       </div>
       <PromiseFields draft={draft} materials={materials} withMaterial onChange={setDraft}/>
       <label>依据（本人陈述）<input value={draft.statement} maxLength={4000} placeholder="例如：我与供方电话确认" onChange={event => setDraft({ ...draft, statement: event.target.value })}/></label>
-      <Button type="submit" disabled={busy || !!pending}>登记承诺</Button>
+      {demandBlocked && <p className="subtle text-sm">需求快照就绪前不能登记承诺：承诺要对应本轮固定需求里的物料。</p>}
+      <Button type="submit" disabled={busy || !!pending || demandBlocked}>登记承诺</Button>
     </form>}
   </section>;
 }

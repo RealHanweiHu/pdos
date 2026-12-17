@@ -375,7 +375,9 @@ class ProjectWorkReads:
             "builds": [self._supply_build(session, ctx, product, build)
                        for build in builds[:MAX_SUPPLY_BUILDS]],
             "has_more_builds": len(builds) > MAX_SUPPLY_BUILDS,
-            "kit_rule": "承诺不计入库存与齐套；齐套只按供给快照的库存行计算。",
+            "kit_rule": (
+                "承诺不计入库存与齐套；试点不在系统里核算库存，开工前由负责人在开工页具名确认齐套，确认时可勾选所依据的承诺。"
+            ),
         }
 
     @staticmethod

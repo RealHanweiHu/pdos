@@ -19,7 +19,7 @@ import styles from "./proposal-document.module.css";
 import type { G0Decision } from "@/features/categories/lib/proposal-handoff";
 import type { ProposalShareReceipt } from "@/features/categories/preproject/proposal-share";
 import { AddCommercialGoals, CommercialSummary, EditCommercialGoals, IsoDateInput } from "../proposals/commercial-goals";
-import { framing } from "@/lib/proposal-brief";
+import { framing, type Economics } from "@/lib/proposal-brief";
 import { ProposalBrief } from "./proposal-brief";
 import { isProposalViewResponse, matchesProposalDocument } from "@/features/categories/preproject/proposal-view-contracts";
 import type { ProposalViewDocument, ProposalViewName, ProposalViewResponse } from "@/features/categories/preproject/proposal-view-contracts";
@@ -41,6 +41,7 @@ type Proposal = {
   document_identity: ProposalViewDocument;
   display_document: { title: string; brief: string; items: Item[]; entry_kind: "customer_request" | "new_product" | "derivative"; target_kind: "new_product" | "new_variant"; baseline_product_id?: string | null; baseline_definition_revision?: number | null };
   maturity: { missing_submission_inputs?: string[]; spec_count: number; option_count: number; required_dispositions: Disposition[]; target_price_choices?: TargetPriceChoice[]; freeze_blockers: Item[] };
+  economics: Economics;
   submission: { id: string; reviewer_id: string; can_decide?: boolean; missing_inputs_reason?: string | null; no_alternative_reason?: string | null; frozen_document: { items: Item[] } | null } | null;
   decision: G0Decision | null;
 };
@@ -123,6 +124,8 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
   const [me, setMe] = useState("");
   const [error, setError] = useState("");
   const [shareReceipt, setShareReceipt] = useState<ProposalShareReceipt | null>(null);
+  // D985: approving a private proposal makes its model, definition and project private too.
+  const [privateAck, setPrivateAck] = useState(false);
   const [busy, setBusy] = useState(false);
   const [patchRequest, setPatchRequest] = useState<{ principalId: string; command: Command } | null>(null);
   const patchLock = useRef(false);
@@ -522,7 +525,7 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
       </div>
       <div className={styles.documentContent}>
         {deciding && <p className="panel text-sm">{frozenAvailable ? "当前评审的是提交时的那一版。未知规格可带入立项，须逐条明确后续处置。" : "提交副本的来源不在当前可读范围，请核对权限后刷新。"}</p>}
-        {documentTab === "narrative" && docItems.length > 0 && <ProposalBrief items={docItems} kind={entryKind} sources={sourceSummary} missing={readiness.filter(check => !check.done).map(check => check.label)}/>}
+        {documentTab === "narrative" && proposal && docItems.length > 0 && <ProposalBrief items={docItems} economics={proposal.economics} kind={entryKind} sources={sourceSummary} missing={readiness.filter(check => !check.done).map(check => check.label)}/>}
         {documentTab === "narrative" && editable && !embedded && !docItems.length && !worthOpen && <section className={styles.starter}>
           <span aria-hidden="true"><Sparkle size={18}/></span>
           {/* PM5: the opening hint follows where the proposal came from. */}
@@ -639,6 +642,15 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
           <div data-warn={options.length < 2 && g0Form === "submit" || undefined}><span>方案</span><strong>{options.length} 个{options.length < 2 && g0Form === "submit" ? " · 下面写理由" : ""}</strong></div>
           <div><span>关键规格</span><strong>{docItems.filter(item => item.kind === "spec").length} 项</strong></div>
         </div>}
+        {(g0Form === "submit" || g0Form === "self_approve") && owner && proposal.visibility === "private" && <div role="note" className="mb-4 space-y-2 rounded-md border border-border bg-muted px-3 py-2 text-sm">
+          {proposal.private_source_count > 0
+            ? <p>这份立项书引用了 {proposal.private_source_count} 个只有你能看的来源。批准后，型号、产品定义和项目会保持私有，只对你、评审人、项目负责人和处置负责人开放；之后加入项目的同事看不到定义和试制轮次，没法参与批准和测试。要团队一起推进，请先把这些来源换成已共享的资料，再共享立项书。</p>
+            : <p>这份立项书还只有你可见。照现在批准，型号、产品定义和项目也只对你、评审人、项目负责人和处置负责人开放；之后加入项目的同事看不到定义和试制轮次，没法参与批准和测试。一般应先共享给品类再{g0Form === "submit" ? "提交" : "立项"}。</p>}
+          <div className="flex flex-wrap items-center gap-3">
+            {proposal.private_source_count === 0 && <Button type="button" size="sm" onClick={() => { setReviewOpen(false); setShareOpen(true); }}>先共享立项书</Button>}
+            <label className="flex items-center gap-2"><input type="checkbox" checked={privateAck} onChange={event => setPrivateAck(event.target.checked)} />我明白，按私有范围{g0Form === "submit" ? "提交" : "立项"}</label>
+          </div>
+        </div>}
         <div className={styles.reviewBody}>
         {proposal.submission?.no_alternative_reason && <p>没有替代方案的理由 · {proposal.submission.no_alternative_reason}</p>}
         {proposal.submission?.missing_inputs_reason && <p>资料待补仍提交的理由 · {proposal.submission.missing_inputs_reason}</p>}
@@ -663,7 +675,7 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
           }}</DispositionBatch>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <div className="flex flex-wrap items-center gap-2">
-            <Button disabled={busy || !hasWorthIt}>{busy ? "正在通过并建项目…" : "通过并立项"}</Button>
+            <Button disabled={busy || !hasWorthIt || (proposal.visibility === "private" && !privateAck)}>{busy ? "正在通过并建项目…" : "通过并立项"}</Button>
             {peerReviewers.length > 0 && <Button type="button" variant="outline" disabled={busy} onClick={() => { setError(""); setG0Mode("peer"); }}>改交其他产品经理评审</Button>}
           </div>
         </form>}
@@ -679,7 +691,7 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
           {options.length < 2 && <label className="block text-sm">没有替代方案的理由<textarea required value={alternativeReason} onChange={event => setAlternativeReason(event.target.value)} /></label>}
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           {eligibleReviewers.length > 0 ? <div className="flex flex-wrap items-center gap-2">
-            <Button disabled={busy || !!prepared || !reviewer}>提交立项评审</Button>
+            <Button disabled={busy || !!prepared || !reviewer || (proposal.visibility === "private" && !privateAck)}>提交立项评审</Button>
             {ownerCanSelfApprove && <Button type="button" variant="outline" disabled={busy} onClick={() => { setError(""); setG0Mode("self"); }}>改为自己直接通过</Button>}
           </div> : <div className="space-y-2">
             <p className="text-sm text-muted-foreground" role="status">当前品类还没有可选评审人。请在成员设置中添加租户管理员，或向成员授予产品管理权限。</p>

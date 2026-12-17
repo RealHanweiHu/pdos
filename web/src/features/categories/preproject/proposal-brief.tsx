@@ -1,12 +1,11 @@
 "use client";
 
-import { moneyText, percentText, proposalBrief, type BriefItem } from "@/lib/proposal-brief";
+import { moneyText, proposalBrief, type BriefItem, type Economics } from "@/lib/proposal-brief";
 import styles from "./proposal-document.module.css";
 
 /** P256 立项摘要: what a reviewer decides on, at the top of the 立项书, computed from its items. */
-export function ProposalBrief({ items, kind, missing, sources }: { items: BriefItem[]; kind: unknown; missing: string[]; sources: string }) {
+export function ProposalBrief({ items, economics, kind, missing, sources }: { items: BriefItem[]; economics: Economics; kind: unknown; missing: string[]; sources: string }) {
   const brief = proposalBrief(items, kind);
-  const { economics } = brief;
   const launch = brief.launch
     ? brief.launch.weeks == null ? brief.launch.date
       : brief.launch.weeks < 0 ? `${brief.launch.date}（已过）`
@@ -18,9 +17,9 @@ export function ProposalBrief({ items, kind, missing, sources }: { items: BriefI
   return <section className={styles.brief} aria-label="立项摘要">
     <header className={styles.itemHeading}><h2>立项摘要 · {brief.question}</h2>{missing.length > 0 && <span className={styles.metaWarn}>提交前还差：{missing.join("、")}</span>}</header>
     <dl className={styles.briefGrid}>
-      <div><dt>单台毛利</dt><dd>{economics.unitMargin ? `${moneyText(economics.unitMargin)} · ${percentText(economics.marginRate)}` : "—"}</dd></div>
-      <div><dt>模具回收</dt><dd>{economics.paybackUnits ? `卖到 ${economics.paybackUnits.toLocaleString("zh-CN")} 台` : "—"}</dd></div>
-      <div><dt>预计总毛利</dt><dd>{economics.totalMargin ? moneyText(economics.totalMargin) : "—"}</dd></div>
+      <div><dt>单台毛利</dt><dd>{economics.unit_margin ? `${moneyText(economics.unit_margin)} · ${economics.margin_percent == null ? "—" : `${economics.margin_percent}%`}` : "—"}</dd></div>
+      <div><dt>模具回收</dt><dd>{economics.payback_units ? `卖到 ${economics.payback_units.toLocaleString("zh-CN")} 台` : "—"}</dd></div>
+      <div><dt>预计总毛利</dt><dd>{economics.total_margin ? moneyText(economics.total_margin) : "—"}</dd></div>
       <div><dt>上市</dt><dd>{launch}</dd></div>
     </dl>
     {economics.notes.length > 0 && <p className={styles.briefNote}>{economics.notes.join(" ")}</p>}

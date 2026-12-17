@@ -7,6 +7,7 @@ import type { ExperienceData } from "@/features/shell/workspace-experience";
 import type { WorkspaceArea } from "@/features/shell/lib/workspace-navigation";
 import type { WorkspaceTransport } from "@/lib/workspace-api";
 import type { DefinitionList } from "@/lib/product-view";
+import { decimalText } from "@/lib/product-view";
 import type { ProjectList } from "@/lib/project-plan-view";
 import type { BuildList } from "@/lib/build-preparation-view";
 
@@ -78,7 +79,7 @@ export function WorkspaceOverview({ area, data, api, navigate }: Props) {
       {(area === "products" ? saved.definitions?.has_more : saved.projects?.has_more) && <p className="subtle mt-3">当前显示首批可见结果，进入工作区查看其余记录。</p>}
       {(area === "products" ? saved.definitions?.unavailable_count : saved.projects?.unavailable_count) ? <p className="subtle mt-3">另有当前不可用记录，需在工作区核对来源或访问条件。</p> : null}
     </section>
-    {area === "projects" && builds.length > 0 && <section className="workspace-saved-results"><header><h2>试制记录</h2><button type="button" onClick={() => navigate("projects", "builds")}>进入试制<ArrowRight size={14} aria-hidden="true"/></button></header>{builds.slice(0, 5).map(item => <div className="workspace-record-row" key={item.id}><Package size={18} aria-hidden="true"/><div className="min-w-0 flex-1"><p className="truncate font-medium">{item.name}</p><p className="subtle truncate">{item.project_name} · 计划 {item.planned_quantity} {item.unit}</p></div><span className="workspace-state">{statusNames[item.status] ?? "已保存"}</span></div>)}</section>}
+    {area === "projects" && builds.length > 0 && <section className="workspace-saved-results"><header><h2>试制记录</h2><button type="button" onClick={() => navigate("projects", "builds")}>进入试制<ArrowRight size={14} aria-hidden="true"/></button></header>{builds.slice(0, 5).map(item => <div className="workspace-record-row" key={item.id}><Package size={18} aria-hidden="true"/><div className="min-w-0 flex-1"><p className="truncate font-medium">{item.name}</p><p className="subtle truncate">{item.project_name} · 计划 {decimalText(item.planned_quantity)} {item.unit}</p></div><span className="workspace-state">{statusNames[item.status] ?? "已保存"}</span></div>)}</section>}
   </div>;
 }
 

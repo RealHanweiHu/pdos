@@ -60,12 +60,15 @@ export function ProjectList({ api, principalId = "", hintProjects, onOpenProject
   const entries: ProjectDirectoryEntry[] = source.map(entry => {
     const forecast = projectForecast(entry);
     const governance = entry.project.governance, timeline = governance?.timeline;
+    // Walkthrough N5: a closed project keeps its row as history, without a next gate,
+    // a gate risk or a missing weekly update to chase.
+    const closed = entry.project.status === "closed";
     return {
-      id: entry.project.id, name: entry.project.name, phase: governance?.current_stage?.name ?? (governance?.completed ? "阶段已完成" : null), health: governance?.health.label ?? null,
-      stages: governance?.stages.map(s => s.name), at: governance?.stages.findIndex(s => s.status === "current"),
-      lead: projectOwner(entry), next: governance?.next_gate_name ?? null, gateDates: timeline?.forecast?.latest_finish ? `预测 ${dateLabel(timeline.forecast.latest_finish)}` : "日期未定",
+      id: entry.project.id, name: entry.project.name, phase: closed ? "已关闭" : governance?.current_stage?.name ?? (governance?.completed ? "阶段已完成" : null), health: closed ? null : governance?.health.label ?? null,
+      stages: governance?.stages.map(s => s.name), at: closed ? undefined : governance?.stages.findIndex(s => s.status === "current"),
+      lead: projectOwner(entry), next: closed ? null : governance?.next_gate_name ?? null, gateDates: closed ? "已关闭" : timeline?.forecast?.latest_finish ? `预测 ${dateLabel(timeline.forecast.latest_finish)}` : "日期未定",
       note: entry.project.latest_status_update?.fact_summary || entry.project.purpose,
-      statusUpdateMissing: entry.project.status_update_missing === true,
+      statusUpdateMissing: !closed && entry.project.status_update_missing === true,
       dates: {
         基线: { label: dateLabel(timeline?.baseline?.latest_finish ?? null) },
         预测: { label: forecast.earliest === forecast.latest ? dateLabel(forecast.latest) : `${dateLabel(forecast.earliest)} — ${dateLabel(forecast.latest)}`,

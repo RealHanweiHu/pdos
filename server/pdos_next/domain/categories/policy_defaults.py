@@ -217,9 +217,14 @@ def read(s, ctx):
     category, allowed = _category(s, ctx, write=False)
     default = current(s, ctx)
     template, settings = (default.template, default.settings) if default else preset(category)
+    from pdos_next.domain.projects.npi.starter import PRESET_CATALOG
+
+    names = {item["key"]: item["name"] for item in PRESET_CATALOG}
     return {
         "revision": default.revision if default else 0,
         "template": template,
+        # D984: the settings page names the template; revision 0 means not yet registered.
+        "template_name": names.get(template, template),
         "settings": settings.model_dump(),
         "can_edit": allowed,
         "category_revision": category.revision,

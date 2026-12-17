@@ -12,6 +12,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
+from builds.kit_support import confirm_kit, ensure_kit
 from builds.operational_facts.fixtures import (  # noqa: F401 - required imported fixtures
     configuration,
     definition,
@@ -221,6 +222,7 @@ def approved(work, role, **changes):
 
 
 def start_command(work, engineering, manufacturing):
+    ensure_kit(work.setup, work.build_id)
     at = now()
     event = {
         "build_id": work.build_id,
@@ -277,6 +279,11 @@ def start_command(work, engineering, manufacturing):
     return command
 
 
+def kit_confirmed(work, shortages=(), commitments=()):
+    """P279 / D974: the owner confirms kit by name before the start (one confirmation)."""
+    return confirm_kit(work.setup, work.build_id, shortages=shortages, commitments=commitments)
+
+
 def started(work):
     engineering, _ = approved(work, "engineering")
     manufacturing, _ = approved(work, "manufacturing")
@@ -320,6 +327,8 @@ def test_assessment_unknown_professional_but_reviewable_uses_exact_same_persiste
 ):
     fixed = ready_work.assessment
     assert fixed["status"] == "UNKNOWN" and fixed["result"]["operational_state"] == "READY"
+    # P279 / D974: assessments never read the inventory ledger; a local synthetic drill
+    # (its configured issuer is synthetic) still stays synthetic.
     assert fixed["result"]["candidate_ready"] is True and fixed["result"]["nature"] == "synthetic"
     assert fixed["result"]["binding"]["demand"]["lines"] == ready_work.config["result"]["demands"]
     caps = view(ready_work)["capabilities_by_build"][ready_work.build_id]
@@ -434,11 +443,14 @@ def test_atomic_start_holds_receipt_and_read_projection_do_not_modify_original_p
                 ResourceOccupancy.owner_execution_id == UUID(receipt["subject_id"])
             )
         ).all()
-        assert (
-            len(holds) == len(occupied) == 1
-            and str(holds[0].quantity).rstrip("0").rstrip(".") == "22"
-        )
-        assert holds[0].intent_digest == occupied[0].intent_digest
+        # P279 / D974: the start reserves no material or equipment; it binds the owner's
+        # current named kit confirmation instead.
+        assert holds == [] and occupied == []
+        start = session.get(BuildStart, UUID(receipt["subject_id"]))
+        assert start.reservations["allocation"] == "unmanaged"
+        assert start.reservations["material_holds"] == []
+        assert start.reservations["resource_reservations"] == []
+        assert start.reservations["kit_confirmation"]["revision"] == 1
         assert (
             session.scalar(
                 select(func.count())
@@ -1011,6 +1023,7 @@ def test_shared_build_three_named_people_and_distinct_grant_expiries(setup):
             },
             "reason": "Synthetic three-person atomic start",
         }
+        ensure_kit(setup, work.build_id)  # P279 / D974: the trial owner confirms kit
         command = cmd(manufacturer_setup, "build.start", payload, config["source"])
         command["source_read_set"].append(
             {"artifact_id": source.json()["subject_id"], "expected_revision": 1}
@@ -1071,6 +1084,7 @@ def test_p272_build_start_allows_omitted_event_source_and_single_step_authorizat
         },
         ready_work.config["source"],
     )
+    ensure_kit(ready_work.setup, ready_work.build_id)  # P279 / D974
     started_resp = post(ready_work.setup, command)
     assert started_resp.status_code == 200, started_resp.text
     data = view(ready_work)

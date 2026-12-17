@@ -21,6 +21,7 @@ from pdos_next.domain.categories.preproject.category_models import (
     KnowledgeCurrent,
     ParameterCurrent,
 )
+from pdos_next.domain.categories.preproject.economics import economics
 from pdos_next.domain.categories.preproject.models import (
     ProposalDecision,
     ProposalItem,
@@ -445,6 +446,7 @@ class M3ObjectReads:
                     )
                 ),
                 "questions": [item for item in doc["items"] if item["kind"] == "question"],
+                "economics": economics({**doc, "entry_kind": row.entry_kind}),
                 "submission": {
                     "id": str(submission.id),
                     "revision": submission.revision,

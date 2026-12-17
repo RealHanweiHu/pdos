@@ -252,6 +252,8 @@ def test_handler_guards_isolation_cursor_data_category_and_restore(monkeypatch):
     with pytest.raises(DomainError, match="只在个人对话中可读"):
         port.call(state.scope, {"queue": "projects"})
     with pytest.raises(DomainError, match="只在个人对话中可读"):
+        port.call(state.scope, {"queue": "weekly"})
+    with pytest.raises(DomainError, match="只在个人对话中可读"):
         port.call(state.scope, {"queue": "readiness"})
     state.scope = scope
     for key in ("category_id", "product_id", "project_id"):

@@ -150,3 +150,76 @@ def test_registered_cr_then_scope_specific_approved_ecn(quality_work):
         record_one(work, change_id, items[0], basis.actions[0], result, config_source)
 
     run_approved_configuration_implementations(work, prepare_items=prepare, on_approval=publish)
+
+
+def test_configured_line_still_requires_registered_change(setup, known_configuration):
+    """P280 / D987: once an engineering configuration used the line, D957 applies."""
+    command = inherit(setup, known_configuration["frozen"], 1)
+    response = post(setup, command)
+    assert response.status_code == 422, response.text
+    assert response.json()["code"] == "MISSING_REQUIRED_EVIDENCE"
+    command["payload"]["change_request_id"] = str(uuid4())
+    assert post(setup, command).status_code == 403
+
+
+def configure(setup, definition_id, revision):
+    """One shared BOM and engineering configuration on the given frozen definition."""
+    source = helper.original(
+        setup,
+        {"requirement": "Synthetic requirement is unverified", "assembly_bom_line": "motor"},
+        "Synthetic motor assembly input",
+    )
+    common = {
+        "visibility": "category",
+        "reason": "Explicit shared synthetic configuration",
+        "sources": [source.reference],
+    }
+    bom, _ = accepted(setup, cmd(setup, "engineering.bom.revise", {
+        **common, "name": "Synthetic motor BOM",
+        "lines": [{"key": "motor", "part": {"name": "Synthetic motor",
+                                             "internal_number": f"SYN-{uuid4().hex[:8]}"},
+                   "quantity": "2", "unit": "ea", "loss_rate": "0.1", "critical": True}],
+    }, str(source.source.id)))
+    accepted(setup, cmd(setup, "engineering.configuration.create", {
+        **common, "name": "Synthetic engineering configuration",
+        "definition_id": str(definition_id), "expected_definition_revision": revision,
+        "bom_id": bom["subject_id"], "expected_bom_revision": 1,
+    }, str(source.source.id)))
+
+
+def test_configuration_after_drafting_still_requires_change(setup, review_framework):
+    """P280 (agy finding 4.1): a configuration that appears between drafting and
+    freezing puts the line under change control; the uncontrolled draft cannot freeze."""
+    from g0_fixture import create_g0_project
+
+    project = create_g0_project(setup, visibility="category")
+    assign_reviewer(setup, project.project_id)
+    free = post(setup, inherit(setup, project.definition_id))
+    assert free.status_code == 200, free.text
+    frozen = free.json()["subject_id"]
+    accepted(setup, review(setup, project.project_id, frozen, 2))
+    draft = post(setup, inherit(setup, frozen, 2))
+    assert draft.status_code == 200, draft.text
+    revised = draft.json()["subject_id"]
+    configure(setup, frozen, 2)
+    refused = post(setup, review(setup, project.project_id, revised, 3))
+    assert refused.status_code == 422, refused.text
+    with Session(setup.admin) as s:
+        assert s.get(DefinitionRevision, UUID(revised)).status == "draft"
+    # A new intent (not a replay of the earlier draft) is now refused without a change.
+    command = inherit(setup, revised, 3)
+    again = post(setup, command)
+    assert again.status_code == 422, again.text
+    assert again.json()["code"] == "MISSING_REQUIRED_EVIDENCE"
+
+
+def test_change_control_check_fails_closed_outside_the_caller_scope(setup):
+    """P280 (agy finding 1): the definer check reveals nothing across tenants."""
+    from pdos_next.core.database import tenant_session
+
+    sql = text("SELECT definition_change_controlled(:t,:p,NULL)")
+    with tenant_session(setup.engine, setup.tenant, actor_id=setup.human,
+                        category_id=setup.category) as s:
+        assert s.scalar(sql, {"t": uuid4(), "p": setup.product}) is True
+        assert s.scalar(sql, {"t": setup.tenant, "p": uuid4()}) is True
+        assert s.scalar(sql, {"t": setup.tenant, "p": setup.product}) is False

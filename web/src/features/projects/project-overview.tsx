@@ -1,5 +1,6 @@
 "use client";
 
+import { decimalText } from "@/lib/product-view";
 import { Children, isValidElement, useEffect, useState, type ReactElement, type ReactNode } from "react";
 import { ArrowRight, Check, CheckCircle, CircleDashed, ClipboardText, Flag, PencilSimpleLine, Warning, XCircle } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
@@ -171,7 +172,7 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
         <Prop label="下一轮试制" link={build?.build ? <button type="button" className={own.propLink} onClick={() => onOpen("builds", "summary")}>打开<ArrowRight size={11} aria-hidden="true"/></button> : undefined}>
           {!build ? <span className={own.muted}>{data.next_build.available ? "" : data.next_build.reason}</span> : build.build ? <>
             <span className={own.strong}>{build.build.name}</span>
-            <span className={own.muted}>{build.build.planned_start ? `${dateText(build.build.planned_start)} 开工` : "开工日期未定"} · {build.build.planned_quantity} {build.build.unit}</span>
+            <span className={own.muted}>{build.build.planned_start ? `${dateText(build.build.planned_start)} 开工` : "开工日期未定"} · {decimalText(build.build.planned_quantity)} {build.build.unit}</span>
             {build.build.source_status !== "current" && <span className={own.warn}>依据的配置已变更，请重新核对</span>}
           </> : <span className={own.muted}>无{build.unavailable_count ? `（另有 ${build.unavailable_count} 个轮次暂时读不到）` : ""}</span>}
         </Prop>
@@ -250,7 +251,7 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
               data.risks.risks.length > 0 && <div key="risks"><h3>开放风险</h3><ul>{data.risks.risks.map(r => <li key={r.id}>{r.title}<small>{r.severity ? `${({ high: "高", medium: "中", low: "低" } as Record<string, string>)[r.severity] ?? r.severity} · ` : ""}{who(r.responsible, principalId, r.responsible?.id)}{r.due_date ? ` · 期限 ${dateText(r.due_date)}` : ""}{r.state === "unknown" ? " · 状态待核对" : ""}</small></li>)}</ul></div>,
               !available(issues) ? <div key="issues"><h3>未关闭问题</h3><p className={own.muted}>{issues.reason}</p></div> : issues.length > 0 && <div key="issues"><h3>未关闭问题</h3><ul>{issues.map(i => <li key={i.id}>{i.title}<small>{i.type_label ?? "问题"}{i.risk ? ` · ${i.risk_label}` : ""} · {who(i.owner, principalId, i.owner?.id)}</small></li>)}</ul></div>,
               data.risks.overdue_waits.length > 0 && <div key="waits"><h3>超期外部等待</h3><ul>{data.risks.overdue_waits.map(w => <li key={w.id}>{w.title}{w.blocking && <b className={own.kind} data-kind="blocked">阻塞</b>}<small>{w.target} · {who(w.responsible, principalId, w.responsible?.id)}{w.reason ? ` · ${w.reason}` : ""}</small></li>)}</ul></div>,
-              data.risks.due_soon.length > 0 && <div key="due"><h3>未来 {data.risks.window_days} 天到期</h3><ul>{data.risks.due_soon.map(d => <li key={`${d.kind}:${d.id}`}>{d.title}<small>{d.kind === "commitment" ? "承诺" : "立项评审待办"} · {dateText(d.due_at)} · {who(d.responsible, principalId, d.responsible?.id)}</small></li>)}</ul></div>,
+              data.risks.due_soon.length > 0 && <div key="due"><h3>未来 {data.risks.window_days} 天到期</h3><ul>{data.risks.due_soon.map(d => <li key={`${d.kind}:${d.id}`}>{d.title}<small>{d.kind === "task" ? "任务" : "立项评审待办"} · {dateText(d.due_at)} · {who(d.responsible, principalId, d.responsible?.id)}</small></li>)}</ul></div>,
             ].filter(Boolean);
             return groups.length ? <div className={own.riskGroups}>{groups}</div> : <Quiet>没有开放风险和未关闭问题，未来 {data.risks.window_days} 天也没有到期事项。</Quiet>;
           })()}

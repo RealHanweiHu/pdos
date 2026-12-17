@@ -111,6 +111,20 @@ def reservation_watermarks(s, ctx, product_id, build, assessment, saved, scope, 
             and saved.reservations["material_holds"] == []
             and saved.reservations["resource_reservations"] == []
         )
+        if "kit_confirmation" in saved.reservations:
+            # P279 / D974: the named kit confirmation the start bound is still that trial's.
+            from pdos_next.domain.builds.models import BuildKitConfirmation
+
+            bound = saved.reservations["kit_confirmation"]
+            kit = s.get(BuildKitConfirmation, UUID(bound["id"]))
+            _require(
+                kit is not None
+                and kit.tenant_id == ctx.tenant_id
+                and kit.product_id == product_id
+                and kit.build_id == build.id
+                and kit.revision == bound["revision"]
+                and kit.build_revision == saved.build_revision
+            )
         return
     proof, _ = operational.reservation_basis(
         s, ctx, product_id, build.id, scope, saved.id, saved.intent_digest

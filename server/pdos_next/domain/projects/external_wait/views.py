@@ -64,10 +64,14 @@ def target_suggestions(s, ctx):
     return found[:TARGET_SUGGESTIONS]
 
 
-def workspace(s, ctx, pid, project_id):
-    product = require_access(s, ctx, pid)
-    project = owner.project(s, ctx, pid, project_id)
-    at = now()
+def clocked_waits(s, ctx, pid, project, *, at):
+    """This project's current waits, each with its clock (P252, D981).
+
+    The one reading behind the wait workspace, the overview's 超期外部等待 and 小Pai's
+    `project.status.read`; whether a wait is overdue is `rules.OVERDUE_ESCALATIONS` on its
+    clock, never a second calculation.
+    """
+    project_id = project.id
     pointers = list(
         s.scalars(
             select(ExternalWaitCurrent)
@@ -163,6 +167,7 @@ def workspace(s, ctx, pid, project_id):
                 **({"project_close": decision} if decision else {}),
                 "id": str(row.wait_id),
                 "version_id": str(row.id),
+                "visibility": row.visibility,
                 "history": [
                     {
                         "id": str(v.id),
@@ -182,6 +187,14 @@ def workspace(s, ctx, pid, project_id):
                 else None,
             }
         )
+    return waits
+
+
+def workspace(s, ctx, pid, project_id):
+    product = require_access(s, ctx, pid)
+    project = owner.project(s, ctx, pid, project_id)
+    at = now()
+    waits = clocked_waits(s, ctx, pid, project, at=at)
     members = [
         {"id": str(person.id), "name": person.name, "can_write": grant.can_write}
         for person, grant in s.execute(

@@ -55,6 +55,11 @@ class ToolCall(StrictModel):
 # graph answers such a call with a validation error and runs nothing; no tool accepts it.
 UNPARSED_ARGUMENTS = "__pdos_unparsed_arguments__"
 
+# D983: where a native final report broke its parameter schema, kept next to the P122
+# summary so the bounded format repair names the actual field. Field paths and rule
+# names only, never the values the model wrote.
+REPORT_ISSUES = "__pdos_report_issues__"
+
 
 class ClarifyOption(StrictModel):
     value: str

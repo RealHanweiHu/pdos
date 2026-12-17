@@ -1,4 +1,5 @@
 import asyncio
+import re
 from contextlib import asynccontextmanager
 from uuid import UUID, uuid4
 
@@ -54,6 +55,29 @@ from pdos_next.originals.object_storage import StorageFailure
 # D371: background refreshes that check the session without counting as activity, like
 # the live stream's re-checks (D74/D214). The 30-second fallback when the stream is down.
 PASSIVE_PATHS = frozenset({"/v1/personal/notifications/changes"})
+_FIELD_PART = re.compile(r"[a-z_][a-z0-9_]{0,63}")
+
+
+def invalid_fields(exc) -> list[str]:
+    """Dotted paths of the fields a validation error names; values are never echoed."""
+    try:
+        errors = exc.errors()
+    except Exception:
+        return []
+    fields: list[str] = []
+    for error in errors:
+        parts = list(error.get("loc") or ())
+        if parts and parts[0] in {"body", "query", "path", "header"}:
+            parts = parts[1:]
+        kept = [
+            str(part)
+            for part in parts
+            if isinstance(part, int) or (isinstance(part, str) and _FIELD_PART.fullmatch(part))
+        ]
+        path = ".".join(kept)
+        if path and path not in fields:
+            fields.append(path)
+    return fields[:8]
 
 
 def create_app(
@@ -371,13 +395,16 @@ def create_app(
 
     @app.exception_handler(RequestValidationError)
     @app.exception_handler(ValidationError)
-    async def invalid_payload(_request: Request, _exc):
+    async def invalid_payload(_request: Request, exc):
+        # D988: name the offending fields (paths only, never the submitted values) so a
+        # page can say which entry to fix instead of a bare "wrong format".
+        fields = invalid_fields(exc)
         return JSONResponse(
             status_code=422,
             content={
                 "code": "VALIDATION_FAILED",
                 "message": "内容不符合此操作的专用格式。",
-                "detail": {"reason": "INVALID_PAYLOAD"},
+                "detail": {"reason": "INVALID_PAYLOAD", **({"fields": fields} if fields else {})},
             },
         )
 

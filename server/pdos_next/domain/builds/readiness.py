@@ -265,8 +265,8 @@ def compute_readiness(snapshot: dict) -> dict:
             "supply_coverage",
             "供应与齐套",
             "SUPPLY_SCOPE_UNCONNECTED",
-            "尚无权威供应池及完整占用记录；承诺、在途和需求量都不能证明已齐套。",
-            "接入有来源的实际可用量、质量限制和跨 Build 占用，再计算齐套。",
+            "试点不在系统里核算库存与跨 Build 占用；承诺、在途和需求量都不能证明已齐套。",
+            "开工前由本轮负责人或项目负责人在开工页具名确认齐套，附缺料清单与供方承诺。",
             {"build", "bom"},
         ),
         (
@@ -274,7 +274,7 @@ def compute_readiness(snapshot: dict) -> dict:
             "工装、设备与人员资源",
             "RESOURCE_ACCEPTANCE_UNKNOWN",
             "工序记录不能证明工装验收、设备校准、岗位资格和本轮时段可用。",
-            "核对适用工装设备的验收与校准、人员资格及真实资源预约。",
+            "核对适用工装设备的验收与校准、人员资格与本轮时段安排。",
             {"build", "manufacturing_configuration"},
         ),
         (

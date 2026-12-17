@@ -122,6 +122,7 @@ function proposal({ id = "proposal-a", frozen = false } = {}) {
     document_identity: { proposal_id: id, revision: frozen ? 2 : 3, document_digest: "same-frozen-digest", submission_id: frozen ? "submission" : null, document_mode: frozen ? "frozen" : "current" },
     display_document: copy,
     maturity: { spec_count: 1, option_count: 1, required_dispositions: [], freeze_blockers: [] },
+    economics: { unit_margin: null, margin_percent: null, payback_units: null, total_margin: null, notes: [] },
     submission: frozen ? { id: "submission", reviewer_id: "reviewer", frozen_document: copy } : null,
     decision: null };
 }

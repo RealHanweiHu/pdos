@@ -53,9 +53,18 @@ def test_d780_human_only_stays_in_domain_catalog_and_out_of_agent_space():
         "quality.issue.from_feedback",
         "build.end", "build.deviation.accept", "test.run.void",
         "certificate.record", "change.order.void", "change.order.rescope",
+        # D996: computed by the named person on the page.
+        "build.readiness.compute", "change.impact.compute", "cost.estimate.compute",
+        "supply.kit.compute", "test.result.compute",
+        # D974: the owner confirms kit by name on the start page.
+        "build.kit.confirm",
+        # D998 (P284): created by the named person on the page.
+        "change.request.create", "product.definition.draft", "verification.request.create",
+        "verification.schedule.propose", "quality.issue.create", "quality.capa.draft",
+        "work.plan.propose",
     } <= HUMAN_ONLY
     assert "work.stage.condition.resolve" in HUMAN_ONLY
-    assert len(HUMAN_ONLY) == 47
+    assert len(HUMAN_ONLY) == 60
 
     main_disclosable = {item["name"] for item in registry.definitions("main")}
     all_catalog = {spec.name for spec in registry.specs(include_human_only=True)}
@@ -115,6 +124,33 @@ def test_d780_zero_orphan_skill_gated_tools_and_no_skill_references_human_only()
 
     # No active or draft skill may reference a human_only command.
     assert not (owned_all & HUMAN_ONLY)
+
+
+HUMAN_PAGE_OPERATIONS = (
+    "build.readiness.compute",
+    "change.impact.compute",
+    "cost.estimate.compute",
+    "supply.kit.compute",
+    "test.result.compute",
+    # D998 (P284): created by the named person on the page.
+    "change.request.create",
+    "product.definition.draft",
+    "verification.request.create",
+    "verification.schedule.propose",
+    "quality.issue.create",
+    "quality.capa.draft",
+    "work.plan.propose",
+)
+
+
+def test_no_skill_text_or_rubric_tells_xiaopai_to_run_a_page_operation():
+    # The named person computes (P281 / D996) or creates (P284 / D998) these on the page; a
+    # skill's purpose, body or rubric
+    # that still names one would send 小Pai after a tool it can never call.
+    for path in sorted([*SKILLS_DIR.rglob("*.md"), *SKILLS_DIR.rglob("*.yaml")]):
+        text = path.read_text()
+        named = [op for op in HUMAN_PAGE_OPERATIONS if op in text]
+        assert not named, f"{path.name} still names {named}"
 
 
 def test_d780_tool_spec_rejects_contradictory_exposure():

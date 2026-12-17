@@ -844,4 +844,8 @@ def list_execution(s, ctx, product_id):
                 if error.reason not in {"FORBIDDEN_SCOPE", "SOURCE_UNAVAILABLE", "SOURCE_STALE"}:
                     raise
                 result["unavailable_count"] += 1
+    # D981: 已发生产出批次 N 批 · 已建立样件身份 N 件, per Build; 小Pai's build.read reads the same.
+    from .figures import build_execution_figures
+
+    result["build_counts"] = build_execution_figures(s, ctx, product_id)
     return result

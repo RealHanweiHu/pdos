@@ -459,6 +459,22 @@ def gate(s, ctx, pid, project, body, *, stage=None, reference=None, include_foll
     }
 
 
+READY_STATES = ("READY", "READY_WITH_CONDITIONS")
+
+
+def gate_counts(result):
+    """出口项 X/Y 就绪, 指标 X/Y 达标 for one evaluated gate (D981)."""
+    checks, metrics = result["checks"], result.get("review_metrics", [])
+    return {
+        "checks_ready": sum(1 for check in checks if check["state"] in READY_STATES),
+        "checks_blocked": sum(1 for check in checks if check["state"] == "BLOCKED"),
+        "checks_unknown": sum(1 for check in checks if check["state"] == "UNKNOWN"),
+        "checks_total": len(checks),
+        "metrics_met": sum(1 for metric in metrics if metric.get("state") == "met"),
+        "metrics_total": len(metrics),
+    }
+
+
 def overdue_tasks(s, ctx, pid, project_id):
     """P253: open tasks past their due date."""
     return overdue_tasks_by_project(s, ctx, [(pid, project_id)]).get(project_id, [])
@@ -726,7 +742,8 @@ def _view(s, ctx, pid, project_root, *, summary_only, rows=None, late_tasks=None
         ],
         "current_stage": current,
         "completed": bool(stages and position >= len(stages)),
-        "gate": result,
+        # D981: 出口项就绪数与指标达标数, counted once here for the page and 小Pai.
+        "gate": {**result, "counts": gate_counts(result)},
         "health": _project_health(
             project, body, current, result, timeline, overdue=overdue, pending=valid_review
         ),

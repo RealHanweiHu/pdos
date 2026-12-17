@@ -36,6 +36,35 @@ def _human(s, ctx, product_id, *, write=False):
         raise DomainError("NAMED_DECISION_REQUIRED", "配置草稿由当前具名本人办理。", 403)
 
 
+def _reader(s, ctx, product_id):
+    """Reads of fixed configurations: a named human, or a stored, live 小Pai run.
+
+    D995: a run's own T0 write (``supply.commitment.record``) loads its Build's pinned
+    demand through these reads. Row visibility is still decided by the requester's
+    scope in PostgreSQL; every configuration write keeps ``_human``.
+    """
+    if ctx.agent_run_id is None:
+        return _human(s, ctx, product_id)
+    from pdos_next.core.service import check_run, require_access
+
+    require_access(s, ctx, product_id)
+    # The stored run decides, not the context: live, this product, this writer,
+    # requester and cancel epoch, within budget (``command_run``).
+    check_run(s, ctx, product_id)
+    actor = s.get(Principal, ctx.actor_id)
+    requester = s.get(Principal, ctx.requester_id)
+    if (
+        ctx.run_id is not None
+        or actor is None
+        or actor.kind != "agent"
+        or not actor.active
+        or requester is None
+        or requester.kind != "human"
+        or not requester.active
+    ):
+        raise DomainError("NAMED_DECISION_REQUIRED", "配置草稿由当前具名本人办理。", 403)
+
+
 def _row(s, ctx, product_id, model, identity):
     from pdos_next.core.service import require_access
 
@@ -221,7 +250,7 @@ def _bom_view(s, ctx, product_id, row, cache=None):
 
 
 def get_bom(s, ctx, product_id, identity):
-    _human(s, ctx, product_id)
+    _reader(s, ctx, product_id)
     row = _row(s, ctx, product_id, BomRevision, identity)
     return row, _bom_view(s, ctx, product_id, row)
 
@@ -235,7 +264,7 @@ def _definition(s, ctx, product_id, identity):
 
 
 def get_engineering(s, ctx, product_id, identity):
-    _human(s, ctx, product_id)
+    _reader(s, ctx, product_id)
     row = _row(s, ctx, product_id, EngineeringConfiguration, identity)
     cache = {}
     result = _base_view(s, ctx, product_id, row, cache)
@@ -272,7 +301,7 @@ def get_engineering(s, ctx, product_id, identity):
 
 
 def get_process(s, ctx, product_id, identity):
-    _human(s, ctx, product_id)
+    _reader(s, ctx, product_id)
     row = _row(s, ctx, product_id, ProcessRevision, identity)
     result = _base_view(s, ctx, product_id, row)
     engineering, engineered = get_engineering(s, ctx, product_id, row.engineering_configuration_id)

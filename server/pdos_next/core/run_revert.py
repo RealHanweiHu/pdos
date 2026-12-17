@@ -28,6 +28,10 @@ DIRECT_OPERATIONS = frozenset(
         "product.definition.item.patch",
         "category.knowledge.add",
         "work.external_wait.record",
+        "proposal.item.patch",
+        "supply.commitment.record",
+        "field.feedback.create",
+        "release.package.assemble",
     }
 )
 
@@ -41,6 +45,18 @@ DIRECT_OPERATIONS = frozenset(
 # refused with ``UNDO_BLOCKED_BY_DEPENDENCY`` like any other unsupported result. The table
 # and the four view filters stay for tombstones already written on local previews.
 UNIVERSAL_REVERT_OPERATIONS: frozenset[str] = frozenset()
+
+# P282 (D982): a public web snapshot is an immutable public reference (P120; even the named
+# ``evidence.source.withdraw`` does not cover it). Whole-run undo keeps it, shows it in the
+# preview and lists it in the receipt's ``kept_public_snapshots`` (checked by
+# ``m3_evidence_run_revert_atom``, ``s0_1029``), and reverts everything the run derived. A run
+# whose only results are kept snapshots has nothing to undo and is refused.
+KEPT_ON_REVERT = {"research.snapshot.register": "public_web_snapshot"}
+# Neutral tense: the same words stand in the preview and in the receipt.
+KEPT_SNAPSHOT_REASON = (
+    "公开网页快照是不可变的公开引用，整次撤回不删除，"
+    "只撤回本次运行产生的可撤回草稿。"
+)
 
 
 def reverted_receipt_ids(s, tenant_id, *, operations=None):
@@ -80,6 +96,43 @@ class RevertPlan:
     knowledge_plan: object | None = None
     external_wait_plan: object | None = None
     universal_receipts: tuple = ()
+    proposal_plan: object | None = None
+    supply_commitment_plan: object | None = None
+    field_feedback_plan: object | None = None
+    release_package_plan: object | None = None
+    kept_snapshots: tuple = ()
+
+
+def _kept_snapshot(s, ctx, run, receipt):
+    from pdos_next.core.agent_records import PublicWebSnapshot
+
+    row = s.get(PublicWebSnapshot, receipt.subject_id)
+    if (
+        receipt.subject_type != KEPT_ON_REVERT[receipt.operation]
+        or receipt.subject_revision != 1
+        or row is None
+        or row.tenant_id != ctx.tenant_id
+        or row.category_id != ctx.category_id
+        or row.receipt_id != receipt.id
+        or row.registered_by_run_id != run.id
+        or row.owner_id != run.requester_id
+    ):
+        raise DomainError("UNDO_BLOCKED_BY_DEPENDENCY", "公开网页快照的登记与本次运行不一致。")
+    return {
+        "receipt_id": str(receipt.id),
+        "snapshot_id": str(row.id),
+        "reason_code": "immutable_public_snapshot",
+        "reason": KEPT_SNAPSHOT_REASON,
+    }
+
+
+def only_kept(kept, receipts):
+    """A run whose every result is a kept snapshot has nothing to undo (P282)."""
+    return bool(kept) and len(kept) == len(receipts)
+
+
+def kept_public_snapshots(plan):
+    return list(plan.kept_snapshots)
 
 
 @command_inputs_once
@@ -135,8 +188,42 @@ def prepared(s, ctx, command, scope, payload):
         if any(r.operation == external_wait_revert.OPERATION for r in receipts)
         else None
     )
+    from pdos_next.domain.categories.preproject import proposal_revert
+
+    proposal_plan = (
+        proposal_revert.prepare(s, ctx, run, receipts)
+        if any(r.operation == proposal_revert.OPERATION for r in receipts)
+        else None
+    )
+    from pdos_next.domain.manufacturing.supply_commitments import (
+        revert as supply_commitment_revert,
+    )
+    from pdos_next.domain.manufacturing.supply_commitments.schemas import (
+        OPERATION as SUPPLY_COMMITMENT,
+    )
+
+    supply_commitment_plan = (
+        supply_commitment_revert.prepare(s, ctx, run, receipts)
+        if any(r.operation == SUPPLY_COMMITMENT for r in receipts)
+        else None
+    )
+    from pdos_next.domain.quality.field_feedback import revert as field_feedback_revert
+
+    field_feedback_plan = (
+        field_feedback_revert.prepare(s, ctx, run, receipts)
+        if any(r.operation == field_feedback_revert.OPERATION for r in receipts)
+        else None
+    )
+    from pdos_next.domain.manufacturing.release import revert as release_revert
+
+    release_package_plan = (
+        release_revert.prepare(s, ctx, run, receipts)
+        if any(r.operation == release_revert.OPERATION for r in receipts)
+        else None
+    )
     subjects = []
     universal_receipts = []
+    kept_snapshots = []
     own_receipt_ids = {r.id for r in receipts}
     # Lock the complete target set in a stable order before applying any effect.
     for receipt in sorted(receipts, key=lambda r: (r.subject_type, str(r.subject_id))):
@@ -144,7 +231,14 @@ def prepared(s, ctx, command, scope, payload):
             "product.definition.item.patch",
             knowledge_revert.OPERATION,
             external_wait_revert.OPERATION,
+            proposal_revert.OPERATION,
+            SUPPLY_COMMITMENT,
+            field_feedback_revert.OPERATION,
+            release_revert.OPERATION,
         }:
+            continue
+        if receipt.operation in KEPT_ON_REVERT:
+            kept_snapshots.append(_kept_snapshot(s, ctx, run, receipt))
             continue
         if receipt.operation in UNIVERSAL_REVERT_OPERATIONS:
             if receipt.category_id != ctx.category_id or (
@@ -210,12 +304,19 @@ def prepared(s, ctx, command, scope, payload):
 
                 item = s.get(ProposalItem, subject.target_id)
                 owner = proposal(s, ctx, item.proposal_id, lock=True) if item else None
+                # D982: the same run may have changed or removed the linked item; its
+                # undo restores the item, so the link only needs a base or run version.
+                compensated = proposal_plan is not None and proposal_plan.covers_link(
+                    subject.target_id, subject.target_version
+                )
                 if (
                     not owner
                     or owner.owner_id != ctx.requester_id
                     or owner.status not in {"draft", "returned"}
-                    or item.removed
-                    or item.current_version != subject.target_version
+                    or (
+                        not compensated
+                        and (item.removed or item.current_version != subject.target_version)
+                    )
                 ):
                     raise DomainError(
                         "UNDO_BLOCKED_BY_DEPENDENCY", "关联条目已有人工修改或已提交。"
@@ -260,6 +361,12 @@ def prepared(s, ctx, command, scope, payload):
         subjects.append(subject)
     if item_plan:
         subjects.extend(item_plan.original_rows)
+    if only_kept(kept_snapshots, receipts):
+        raise DomainError(
+            "UNDO_BLOCKED_BY_DEPENDENCY",
+            "本次运行只登记了不可撤回的公开网页快照，没有可撤回的草稿结果。",
+        )
+    kept_snapshots.sort(key=lambda item: item["receipt_id"])
     import json
 
     from pdos_next.domain.categories.products.models import DefinitionSpecRow
@@ -297,6 +404,18 @@ def prepared(s, ctx, command, scope, payload):
                     {"type": "external_wait", "id": str(undo.current.wait_id)}
                     for undo in (external_wait_plan.waits if external_wait_plan else ())
                 ]
+                + (proposal_revert.targets(proposal_plan) if proposal_plan else [])
+                + (
+                    supply_commitment_revert.targets(supply_commitment_plan)
+                    if supply_commitment_plan
+                    else []
+                )
+                + (
+                    field_feedback_revert.targets(field_feedback_plan)
+                    if field_feedback_plan
+                    else []
+                )
+                + (release_revert.targets(release_package_plan) if release_package_plan else [])
             ),
             "receipts": [row.id for row in legacy_receipts],
         },
@@ -311,6 +430,11 @@ def prepared(s, ctx, command, scope, payload):
         knowledge_plan=knowledge_plan,
         external_wait_plan=external_wait_plan,
         universal_receipts=tuple(universal_receipts),
+        proposal_plan=proposal_plan,
+        supply_commitment_plan=supply_commitment_plan,
+        field_feedback_plan=field_feedback_plan,
+        release_package_plan=release_package_plan,
+        kept_snapshots=tuple(kept_snapshots),
     )
 
 
@@ -338,10 +462,21 @@ def preview_view(s, ctx, command, scope, payload):
             for r in plan.receipts
         ],
         **({"npi": plan.npi_plan.body} if plan.npi_plan else {}),
+        **(
+            {"kept_public_snapshots": kept_public_snapshots(plan)}
+            if plan.kept_snapshots
+            else {}
+        ),
         "effect": (
             "逐项撤回符合条件的生成计划、任务与阶段设置，所列受保护结果及原始回执保留。"
             if plan.npi_plan
             else "撤回全部尚未被后续工作消费的草稿，原文、运行结果与历史回执保留。"
+            + (
+                f"本次登记的 {len(plan.kept_snapshots)} 份公开网页快照"
+                "是不可变的公开引用，保留不删除。"
+                if plan.kept_snapshots
+                else ""
+            )
         ),
     }
 
@@ -389,6 +524,25 @@ def apply(s, ctx, command, scope, payload):
         from pdos_next.domain.projects.external_wait import revert as external_wait_revert
 
         external_wait_changes = external_wait_revert.apply(s, ctx, plan.external_wait_plan)
+    supply_commitment_changes = []
+    if plan.supply_commitment_plan:
+        from pdos_next.domain.manufacturing.supply_commitments import (
+            revert as supply_commitment_revert,
+        )
+
+        supply_commitment_changes = supply_commitment_revert.apply(
+            s, ctx, plan.supply_commitment_plan
+        )
+    field_feedback_changes = []
+    if plan.field_feedback_plan:
+        from pdos_next.domain.quality.field_feedback import revert as field_feedback_revert
+
+        field_feedback_changes = field_feedback_revert.apply(s, ctx, plan.field_feedback_plan)
+    release_package_changes = []
+    if plan.release_package_plan:
+        from pdos_next.domain.manufacturing.release import revert as release_revert
+
+        release_package_changes = release_revert.apply(s, ctx, plan.release_package_plan)
     for subject in plan.subjects:
         if isinstance(subject, DefinitionSpecRow):
             continue
@@ -397,6 +551,12 @@ def apply(s, ctx, command, scope, payload):
             continue
         subject.status = "reverted" if isinstance(subject, Claim) else "withdrawn"
         subject.revision += 1
+    proposal_changes = None
+    if plan.proposal_plan:
+        # After the run's links are reverted: the source recount sees only what stays.
+        from pdos_next.domain.categories.preproject import proposal_revert
+
+        proposal_changes = proposal_revert.apply(s, ctx, plan.proposal_plan, receipt_id)
     if payload.run_id:
         # The technical owner is stamped only after this Human receipt is flushed.
         subject = SimpleNamespace(
@@ -414,6 +574,27 @@ def apply(s, ctx, command, scope, payload):
                 **(
                     {"external_wait_changes": external_wait_changes}
                     if external_wait_changes
+                    else {}
+                ),
+                **({"proposal_item_changes": proposal_changes} if proposal_changes else {}),
+                **(
+                    {"supply_commitment_changes": supply_commitment_changes}
+                    if supply_commitment_changes
+                    else {}
+                ),
+                **(
+                    {"field_feedback_changes": field_feedback_changes}
+                    if field_feedback_changes
+                    else {}
+                ),
+                **(
+                    {"release_package_changes": release_package_changes}
+                    if release_package_changes
+                    else {}
+                ),
+                **(
+                    {"kept_public_snapshots": kept_public_snapshots(plan)}
+                    if plan.kept_snapshots
                     else {}
                 ),
                 **(

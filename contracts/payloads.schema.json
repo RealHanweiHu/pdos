@@ -7458,6 +7458,171 @@
       "title": "BuildEndPayload",
       "type": "object"
     },
+    "build.kit.confirm": {
+      "$defs": {
+        "KitCommitmentRef": {
+          "additionalProperties": false,
+          "properties": {
+            "commitment_id": {
+              "format": "uuid",
+              "title": "Commitment Id",
+              "type": "string"
+            },
+            "revision": {
+              "minimum": 1,
+              "title": "Revision",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "commitment_id",
+            "revision"
+          ],
+          "title": "KitCommitmentRef",
+          "type": "object"
+        },
+        "KitShortage": {
+          "additionalProperties": false,
+          "description": "One line the owner knows is short; free text when no BOM line is at hand.",
+          "properties": {
+            "material": {
+              "maxLength": 200,
+              "minLength": 1,
+              "pattern": "\\S",
+              "title": "Material",
+              "type": "string"
+            },
+            "quantity": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Quantity"
+            },
+            "unit": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Unit"
+            },
+            "note": {
+              "anyOf": [
+                {
+                  "maxLength": 500,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Note"
+            }
+          },
+          "required": [
+            "material"
+          ],
+          "title": "KitShortage",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "description": "P279 / D974: the owner confirms kit by name, with shortages and commitments relied on.",
+      "properties": {
+        "build_id": {
+          "format": "uuid",
+          "title": "Build Id",
+          "type": "string"
+        },
+        "expected_build_revision": {
+          "minimum": 1,
+          "title": "Expected Build Revision",
+          "type": "integer"
+        },
+        "previous_confirmation_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Previous Confirmation Id"
+        },
+        "expected_previous_revision": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Expected Previous Revision",
+          "type": "integer"
+        },
+        "shortages": {
+          "items": {
+            "$ref": "#/$defs/KitShortage"
+          },
+          "maxItems": 200,
+          "title": "Shortages",
+          "type": "array"
+        },
+        "commitments": {
+          "items": {
+            "$ref": "#/$defs/KitCommitmentRef"
+          },
+          "maxItems": 100,
+          "title": "Commitments",
+          "type": "array"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "confirmation_token": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 20,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confirmation Token"
+        }
+      },
+      "required": [
+        "build_id",
+        "expected_build_revision"
+      ],
+      "title": "BuildKitConfirmPayload",
+      "type": "object"
+    },
     "build.deviation.accept": {
       "additionalProperties": false,
       "properties": {
@@ -9905,6 +10070,32 @@
           "minLength": 1,
           "title": "Reason",
           "type": "string"
+        },
+        "kit_confirmation_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Kit Confirmation Id"
+        },
+        "expected_kit_confirmation_revision": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected Kit Confirmation Revision"
         },
         "confirmation_token": {
           "anyOf": [
@@ -31468,6 +31659,7 @@
     },
     "professional.grant.record": {
       "additionalProperties": false,
+      "description": "A category grant. Blank dates are resolved once, at preview (D988).\n\nA blank start means \"from now\": the preview fixes the instant and echoes it in the\nprepared command, so the named decision and the stored row carry the same time.\nA blank end means \"no expiry\" and is stored as ``OPEN_ENDED_UNTIL`` because the\nstored column is NOT NULL.",
       "properties": {
         "reason": {
           "maxLength": 2000,
@@ -31531,14 +31723,32 @@
           "type": "array"
         },
         "valid_from": {
-          "format": "date-time",
-          "title": "Valid From",
-          "type": "string"
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Blank: the preview fixes the current time.",
+          "title": "Valid From"
         },
         "valid_until": {
-          "format": "date-time",
-          "title": "Valid Until",
-          "type": "string"
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Blank: no expiry, stored as 9999-12-31T00:00:00Z.",
+          "title": "Valid Until"
         },
         "evidence_ref": {
           "anyOf": [
@@ -31560,9 +31770,7 @@
         "kind",
         "role",
         "operations",
-        "purposes",
-        "valid_from",
-        "valid_until"
+        "purposes"
       ],
       "title": "RecordGrant",
       "type": "object"

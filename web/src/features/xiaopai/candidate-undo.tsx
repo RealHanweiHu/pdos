@@ -26,6 +26,7 @@ const notes: Record<string, string> = {
   "work.task.submit": "已提交评审，不能单条撤回。",
   "build.sample.readiness.record": "样件就绪不能单条撤回；情况变化时重新登记一次。",
   "work.status_update.create": "项目周报保存后不能撤回。",
+  "research.snapshot.register": "公开网页快照是不可变的公开引用，登记后不能单条撤回；整次撤回运行时保留快照。",
 };
 
 const UNDOABLE = new Set(["scope_note.observation.record", "scope_note.save"]);

@@ -1,14 +1,14 @@
 ---
 key: quality_issue
-version: 0.1.4-draft
-purpose: 按来源明确的测量或观察建立与分诊品质问题，登记围堵措施，起草 CAPA 的假设与措施，按固定规则登记复发观察，并为根因结论与 CAPA 有效性复核准备具名决定材料；根因与有效性结论本身由专业本人作出。
+version: 0.1.5-draft
+purpose: 分诊已登记的品质问题，登记围堵措施，为 CAPA 准备假设与措施材料，按固定规则登记复发观察，并为根因结论与 CAPA 有效性复核准备具名决定材料；根因与有效性结论本身由专业本人作出。
 input_schema:
   type: object
   required: [instruction]
   properties:
-    instruction: {type: string, description: "用户本轮要求，如“这个测试失败要立项”“把这两个问题并起来”"}
+    instruction: {type: string, description: "用户本轮要求，如“这个问题先围堵”“把这两个问题并起来”"}
     issue_ref: {type: [object, "null"], description: "页面或触发给定的 issue_id 与 expected_issue_revision"}
-    trigger_ref: {type: [object, "null"], description: "触发来源：run_id、measurement_id、event_id（建立问题必需）"}
+    trigger_ref: {type: [object, "null"], description: "触发来源：run_id、measurement_id、event_id（核对问题来源）"}
     capa_id: {type: [string, "null"], description: "已存在的 CAPA id"}
 output_schema:
   type: object
@@ -31,7 +31,7 @@ x-memory:
 context_schema: {$ref: "context-schemas.json#/profiles/project"}
 context_requirements:
   - 项目、型号与品类范围（服务器绑定）
-  - 触发来源：测试 Run、测量记录与事件 id（建立问题必需）
+  - 触发来源：测试 Run、测量记录与事件 id（核对问题来源）
   - 已存在 Issue 的 id 与当前版本（分诊、围堵、合并、CAPA 必需）
   - 本问题涉及的实际配置与批次/样件范围
 allowed_operations:
@@ -45,8 +45,6 @@ allowed_operations:
   - {tool: product.baseline.read, tier: READ, note: "判据与关键特性来自已发布定义"}
   - {tool: calc.spec_compare, tier: READ, kind: compute, note: "读数与判据的数值比较交计算工具"}
   - {tool: skill.load, tier: READ, note: "CAPA 与根因/有效性复核加载本技能的 capa 组；需要变更路径时加载 change_control；需要复验轮次时加载 build_execution"}
-  - {tool: quality.issue.create, tier: T0, note: "来源明确（run/measurement/event）才建立；同一失败不重复建"}
-  - {tool: quality.capa.draft, tool_group: capa, tier: T0, note: "假设与措施草稿，标 ai_draft"}
   - {tool: quality.issue.triage, tier: T1}
   - {tool: quality.issue.containment.record, tier: T1, note: "围堵是临时措施，不是根因处置"}
   - {tool: quality.issue.merge, tier: T1, note: "同一依据才合并；写明依据与保留项"}
@@ -58,13 +56,13 @@ allowed_operations:
   - {tool: quality.capa.verification.review, tool_group: capa, tier: T2-prepare-only, note: "只准备有效性复核材料；结论由专业具名作出"}
   - {tool: quality.capa.effectiveness.decide, tool_group: capa, tier: T2-prepare-only, note: "只整理具名复核与观察记录，准备有效、无效或延长观察的决定材料；措施实施人不能决定"}
 evidence_policy: |
-  建立问题必须有真实来源：测试 Run、测量记录与事件 id 三者齐备；聊天里的描述不足以建立问题。
+  问题由本人在问题页登记（正式测试失败不会自动生成问题：系统在“我的工作”提醒测试负责人，并在问题页列出该次测试的失败来源，由本人逐项一键登记），小Pai 不建立问题、也不起草 CAPA；核对来源须有测试 Run、测量记录与事件 id，聊天里的描述不足以成为问题。
   读数与判据的比较由 calc.spec_compare 给出；模型不自行判合格、不改写读数。
   复发观察的规则、目标键、时间窗与覆盖来源必须固定并写明；样本量与统计由代码回填。
   根因草稿与实际根因结论是不同动作：草稿标 ai_hypothesis，结论须具名决定。
 failure_policy: |
-  缺 run/measurement/event 来源：不建立问题，交回"需要指定失败记录"，并列出已核对到的线索。
-  已存在同依据的问题：给合并候选与依据，不新建第二个问题。
+  缺 run/measurement/event 来源：交回"需要指定失败记录"，并列出已核对到的线索。
+  已存在同依据的问题：给合并候选与依据，提醒本人不要再登记第二个。
   缺 issue 当前版本：先用 quality.issue.read 核对，仍缺时只提问该版本，其余只读工作继续。
   措施未实际完成：不登记完成；列出缺的产出引用与责任人。
 budget:
@@ -73,7 +71,7 @@ budget:
   tool_calls: 18
   tokens: 约 45k
 model_capability_requirements: [native_tool_calling, json_schema_output]
-evaluation_suite: {rubric: "evaluation-rubric.md#quality_issue", case_types: [测试失败立项, 分批失败与围堵, CAPA 复发观察], min_cases: 10}
+evaluation_suite: {rubric: "evaluation-rubric.md#quality_issue", case_types: [测试失败分诊, 分批失败与围堵, CAPA 复发观察], min_cases: 10}
 owner: 待定
 preload_when: []
 ---
@@ -82,12 +80,12 @@ preload_when: []
 
 ## 工具
 
-立项（`quality.issue.create`）、分诊（`quality.issue.triage`）、围堵（`quality.issue.containment.record`）、合并（`quality.issue.merge`）以及全部读取/计算工具在加载本技能后立即可用。进入 CAPA 与根因/有效性复核时先调用 `skill.load(name="quality_issue/capa")`，下一轮使用返回的工具：
-- `capa` CAPA 起草、措施完成与关联、复发观察、有效性复核候选以及根因/复核/有效性决定材料（`quality.capa.draft`、`quality.capa.actions.complete`、`quality.capa.followup.link`、`quality.capa.observation.record`、`quality.capa.verification.candidate.record`、`quality.issue.root_cause.decide`、`quality.capa.verification.review`、`quality.capa.effectiveness.decide`）。
+分诊（`quality.issue.triage`）、围堵（`quality.issue.containment.record`）、合并（`quality.issue.merge`）以及全部读取/计算工具在加载本技能后立即可用。进入 CAPA 与根因/有效性复核时先调用 `skill.load(name="quality_issue/capa")`，下一轮使用返回的工具：
+- `capa` 措施完成与关联、复发观察、有效性复核候选以及根因/复核/有效性决定材料（`quality.capa.actions.complete`、`quality.capa.followup.link`、`quality.capa.observation.record`、`quality.capa.verification.candidate.record`、`quality.issue.root_cause.decide`、`quality.capa.verification.review`、`quality.capa.effectiveness.decide`）。
 
-1. 固定来源：建立问题必须有 `run_id`、`measurement_id`、`event_id`（来自测试结果页面或触发事件）。可用 `quality.issue.read` 与 `test.run.read` 发现当前项目问题/测试 Run 的 id 和 revision；样件关系用 `build.lot.read` / `build.sample.read` 核对。端口不返回测量原值或失败事件，缺 measurement/event 仍须读取已绑定来源或提问，不从 Run 状态推定失败。
+1. 固定来源：问题由本人在问题页登记（正式测试失败不会自动生成问题：系统在“我的工作”提醒测试负责人，并在问题页列出该次测试的失败来源，由本人逐项一键登记），小Pai 不建立问题；核对来源须有 `run_id`、`measurement_id`、`event_id`（来自测试结果页面或触发事件）。可用 `quality.issue.read` 与 `test.run.read` 发现当前项目问题/测试 Run 的 id 和 revision；样件关系用 `build.lot.read` / `build.sample.read` 核对。端口不返回测量原值或失败事件，缺 measurement/event 仍须读取已绑定来源或提问，不从 Run 状态推定失败。
 2. 读依据：`evidence.search` 取已登记的测量原件与报告；`product.baseline.read` 取判据与关键特性；数值比较交 `calc.spec_compare`。
-3. 办理顺序：`quality.issue.create`（T0）→ `quality.issue.triage`（T1）→ 必要时 `quality.issue.containment.record`（T1）→ `quality.capa.draft`（T0）→ 措施完成与关联（T1）→ 复发观察（T1）→ 有效性复核候选（T1）→ 根因与复核结论只准备材料。
+3. 办理顺序：本人登记问题 → `quality.issue.triage`（T1）→ 必要时 `quality.issue.containment.record`（T1）→ 本人在问题页起草 CAPA（小Pai 只准备假设与措施文字）→ 措施完成与关联（T1）→ 复发观察（T1）→ 有效性复核候选（T1）→ 根因与复核结论只准备材料。
 4. 需要改设计或改制造时加载 `change_control`；需要新一轮实物复测时加载 `build_execution`。
 
 ## 数据语义
@@ -103,14 +101,14 @@ preload_when: []
 
 ## 使用原则
 
-**适用**：测试或过程失败后的立项、分诊、围堵、CAPA 起草与跟进、复发观察、有效性复核材料准备。
+**适用**：测试或过程失败后的分诊、围堵、CAPA 材料准备与跟进、复发观察、有效性复核材料准备。
 
 **方法**：
 1. **核对来源**：确认失败记录（Run/测量/事件）与涉及的实际配置、批次、样件范围。范围不清就只处理已明确的部分。
-2. **查重**：先看同依据是否已有问题；有就给合并候选，不新建。
+2. **查重**：先看同依据是否已有问题；有就给合并候选，提醒本人不要重复登记。
 3. **分诊**：严重度、影响范围、是否阻塞在途 Build 与客户样件、责任专业。影响未知就写未知，不猜。
 4. **围堵**：有扩散风险时先登记围堵措施与范围，写明这不是根因处置。
-5. **CAPA 草稿**：假设按证据强弱排序，每条带支持与证伪线索；措施逐条可执行、有责任人与可核产出。
+5. **CAPA 材料**：供本人在问题页起草 CAPA；假设按证据强弱排序，每条带支持与证伪线索；措施逐条可执行、有责任人与可核产出。
 6. **跟进**：措施完成须有实际产出引用；复发观察按固定规则与窗口登记；有效性复核只准备配对与映射材料。
 
 **边界与禁止**：
@@ -123,7 +121,7 @@ preload_when: []
 **失败时**：缺来源或缺版本时交回具体缺项；比较工具不可用时只列读数与判据，结论写"待计算"。
 
 **输出要求**：
-- reply 第一句给问题身份与当前处置状态（例如"已按该测量建立问题候选，同依据无重复，建议先登记围堵"——示意）。
+- reply 第一句给问题身份与当前处置状态（例如"已核对该问题的测量来源，同依据无重复，建议先登记围堵"——示意）。
 - 假设 ≤5 条，每条带依据与证伪线索；重复候选、未知与阻塞各一列表。
 
 读取边界：`build.read`、`build.lot.read`、`build.sample.read`、`quality.issue.read`、`test.run.read` 返回 `structural_metadata/v1`，只读记录身份、当前指针和固定关系；`basis_status=not_assessed`。不从记录状态、存在的样件身份或计划摘要推断已就绪、未消耗、依据仍有效、专业批准或可执行；来源与当前适用性由领域命令重新核对。私有元数据须已由服务器在受理本运行时绑定当前项目和内部资料类别，当前 RLS 逐次重验；旧运行缺绑定时发起新运行。无 id 时分页读取 `next_cursor`，多对象匹配时由用户明确目标，不取第一条代替选择。

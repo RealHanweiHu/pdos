@@ -13,7 +13,9 @@ type Person = { id: string; name: string | null };
 type HistoryEvent = { kind: "close" | "reopen"; at: string; by?: Person | null; note?: string | null };
 type IssueItem = { id: string; type: "issue" | "risk"; origin: "logged" | "g0"; source: keyof typeof sources; description: string; severity?: keyof typeof severities | null; status: "open" | "closed"; assignee?: Person | null; due_date?: string | null; related_object?: string | null; created_at: string; reporter?: Person | null; resolution: string | null; closed_at?: string | null; closed_by?: Person | null; reopened?: number; history?: HistoryEvent[] };
 type QualityItem = { id: string; type: "quality"; description: string; severity?: keyof typeof severities | null; status: "open" | "closed"; stage: string; assignee?: Person | null; updated_at: string };
-type Issues = { can_report: boolean; members?: Person[]; items: IssueItem[]; quality?: QualityItem[] };
+/** D981: open and closed per type, counted by the server (tracking.issue_counts); 小Pai reads the same. */
+type IssueCounts = Record<"all" | "issue" | "risk" | "quality", { open: number; closed: number }>;
+type Issues = { can_report: boolean; members?: Person[]; items: IssueItem[]; quality?: QualityItem[]; counts: IssueCounts };
 const personName = (person?: Person | null) => person?.name?.trim() || "未取得姓名";
 type Transport = { api: CockpitApi; path: string };
 
@@ -85,7 +87,7 @@ export function ProjectIssues({ api, path, readVersion, principalId, onOpenQuali
   const rows: (IssueItem | QualityItem)[] = [...data.items, ...(data.quality ?? [])];
   const typed = rows.filter(item => filter === "all" || item.type === filter);
   const shown = typed.filter(item => state === "all" || item.status === state);
-  const open = typed.filter(item => item.status === "open").length;
+  const counted = data.counts[filter];
   const canFollow = (item: IssueItem) => data.can_report || (item.origin === "g0" && !!principalId && item.assignee?.id === principalId);
   return <section className="space-y-3" aria-label="问题">
     {data.can_report && <details className="panel"><summary>登记问题或风险</summary><form className="space-y-2" onSubmit={report}>
@@ -106,7 +108,7 @@ export function ProjectIssues({ api, path, readVersion, principalId, onOpenQuali
       <nav className="workspace-view-tabs" aria-label="按类型筛选">{(["all", "issue", "risk", "quality"] as const).map(id => <button type="button" key={id} aria-pressed={filter === id} onClick={() => setFilter(id)}>{id === "all" ? "全部" : types[id]}</button>)}</nav>
       <nav className="workspace-view-tabs" aria-label="按状态筛选">{([["open", "未关闭"], ["closed", "已关闭"], ["all", "全部"]] as const).map(([id, label]) => <button type="button" key={id} aria-pressed={state === id} onClick={() => setState(id)}>{label}</button>)}</nav>
     </div>
-    <h3>未关闭 {open} · 已关闭 {typed.length - open}</h3>
+    <h3>未关闭 {counted.open} · 已关闭 {counted.closed}</h3>
     {!shown.length && <p>{rows.length ? "没有符合筛选的条目。" : "还没有问题或风险。"}</p>}
     {shown.map(item => item.type === "quality"
       ? <article key={item.id} className="panel">

@@ -122,15 +122,13 @@ def test_assess_has_no_usage_or_reservation_side_effects(launch_work):
 def test_global_build_occupancy_blocks_test_capacity(launch_work):
     work = launch_work
     resource = next(v.resource for v in work.test_input.resources if v.resource.kind == "equipment")
-    with tenant_session(
-        work.setup.engine,
-        work.setup.tenant,
-        actor_id=work.quality.human,
-        category_id=work.setup.category,
-    ) as session:
-        bundle(work, session)  # Acquires the same Product/global asset gates.
+    # P279 / D974: the app no longer writes build occupancies; one saved before stays and
+    # still blocks test capacity. Plant it as history through the owner connection.
+    from sqlalchemy.orm import Session
+
+    with Session(work.setup.admin) as history, history.begin():
         start_id = UUID(work.start_receipt["subject_id"])
-        session.add(
+        history.add(
             ResourceOccupancy(
                 tenant_id=work.setup.tenant,
                 product_id=work.setup.product,
@@ -151,8 +149,13 @@ def test_global_build_occupancy_blocks_test_capacity(launch_work):
             )
         )
         # The physical owner advances the resource watermark in the same UOW.
-        session.get(OperationalAsset, resource.id).occupancy_epoch += 1
-        session.flush()
+        history.get(OperationalAsset, resource.id).occupancy_epoch += 1
+    with tenant_session(
+        work.setup.engine,
+        work.setup.tenant,
+        actor_id=work.quality.human,
+        category_id=work.setup.category,
+    ) as session:
         assert bundle(work, session).report.status == "BLOCKED"
 
 

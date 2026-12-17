@@ -366,27 +366,20 @@ def test_event_bridge_replays_actual_model_sources_then_requires_saved_preparati
     assert len([row for (kind, _), row in session.rows.items()
                 if kind is AgentEvent and row.body["type"] == bridge.EVENT]) == 1
 
-    # Only a real saved receipt/row supplied by the domain owner enables phase 2.
+    # P284 / D998: 小Pai never records the request candidate; the person creates the request
+    # from the adopted preparation through the ordinary human command.
     receipt.command_id = UUID(prepared["command"]["command_id"])
     session.rows[Receipt, receipt.id] = receipt
-    monkeypatch.setattr(bridge.preparation_service, "get_preparation", lambda *_: (preparation, {}))
     request = {"request_id": str(uuid4()), "preparation_id": str(preparation.id),
                "expected_preparation_revision": 1,
                "preparation_sha256": preparation.snapshot_sha256,
                "reason": "采用已确认准备的固定内容"}
-    request_source = model(bridge.REQUEST, request)
-    next_candidate = bridge.record(
-        session, ctx, run.id, operation=bridge.REQUEST, arguments=request, source=request_source,
-        selection=selected, owner=owner, parent_event_id=UUID(prepared["event_id"]),
-        preparation_receipt_id=receipt.id,
-    )
-    assert next_candidate["operation_tier"] == "T0"
-    assert next_candidate["next_action"] == "confirm_human_command"
-    assert next_candidate["preparation"]["receipt_id"] == str(receipt.id)
-    assert next_candidate["source_proof"]["discussion_sources"] == prepared["source_proof"][
-        "discussion_sources"
-    ]
-    assert bridge.read(session, ctx, run.id, UUID(next_candidate["event_id"])) == next_candidate
+    with pytest.raises(DomainError):
+        bridge.record(
+            session, ctx, run.id, operation=bridge.REQUEST, arguments=request,
+            source=model(bridge.REQUEST, request), selection=selected, owner=owner,
+            parent_event_id=UUID(prepared["event_id"]), preparation_receipt_id=receipt.id,
+        )
     revoked.append(True)
     with pytest.raises(DomainError):
-        bridge.read(session, ctx, run.id, UUID(next_candidate["event_id"]))
+        bridge.read(session, ctx, run.id, UUID(prepared["event_id"]))

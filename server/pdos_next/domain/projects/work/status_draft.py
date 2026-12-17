@@ -18,6 +18,7 @@ from sqlalchemy import func, select
 
 from pdos_next.core.models import Principal, now
 from pdos_next.core.service import require_access
+from pdos_next.domain.projects.cockpit.rules import DUE_SOON_DAYS, due_soon
 
 from . import business_days, owner
 from .models import (
@@ -28,7 +29,6 @@ from .models import (
 
 VERSION = "status-draft/v1"
 FIRST_PERIOD = timedelta(days=7)
-SOON = timedelta(days=7)
 NAMED = 8  # titles written out per line; the rest are counted
 TEXT_LIMIT = 4000
 SOURCE_LIMIT = 3
@@ -183,7 +183,7 @@ def compose(facts, zone=None):
     if unassigned:
         steps.append(f"待分派：{_titles(unassigned)}。")
     if soon:
-        steps.append(f"7 天内到期：{_titles(soon, promised)}。")
+        steps.append(f"{DUE_SOON_DAYS} 天内到期：{_titles(soon, promised)}。")
     if overdue:
         steps.append(f"逾期：{_titles(overdue)}，请执行人更新进展或调整截止日期。")
     if node.get("name"):
@@ -274,7 +274,8 @@ def read(s, ctx, pid, project_id, timezone=None):
             "recipient": person(row.body.get("recipient_id")),
             "promised_at": promised_at.isoformat() if promised_at else None,
             "date_label": "截止",
-            "due_soon": bool(promised_at and at <= promised_at <= at + SOON),
+            # D981: the overview's 未来 7 天到期, one definition (cockpit/rules.due_soon).
+            "due_soon": due_soon(at, promised_at),
         }
         if promised_at and row.state in (*ACTIVE, "assigned") and promised_at < at:
             late_tasks.append({

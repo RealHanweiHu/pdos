@@ -207,6 +207,7 @@ from pdos_next.domain.builds.configurations.schemas import (  # noqa: E402
 from pdos_next.domain.builds.schemas import (  # noqa: E402
     BuildCreatePayload,
     BuildEndPayload,
+    BuildKitConfirmPayload,
     BuildReadinessPayload,
     DeviationAcceptPayload,
 )
@@ -218,6 +219,7 @@ PAYLOADS.update(
         "npi.process.revise": NpiProcessRevisePayload,
         "build.create": BuildCreatePayload,
         "build.end": BuildEndPayload,
+        "build.kit.confirm": BuildKitConfirmPayload,
         "build.deviation.accept": DeviationAcceptPayload,
         "build.readiness.compute": BuildReadinessPayload,
     }

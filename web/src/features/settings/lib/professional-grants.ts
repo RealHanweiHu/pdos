@@ -33,7 +33,7 @@ export type ProfessionalGrantState = (typeof PROFESSIONAL_STATES)[number];
 
 export const PROFESSIONAL_ROLE_LABELS: Readonly<Record<string, string>> = {
   engineering: "工程",
-  quality: "品质",
+  quality: "品质 / 测试",
   manufacturing: "制造",
   knowledge: "知识",
   customer: "客户复签",
@@ -412,7 +412,7 @@ export function normalizeGrantsReading(raw: unknown): ProfessionalGrantsReading 
       operations: stringArray(entry.operations),
       purposes: stringArray(entry.purposes),
       valid_from: nonEmptyString(entry.valid_from),
-      valid_until: nonEmptyString(entry.valid_until),
+      valid_until: openEndedUntil(nonEmptyString(entry.valid_until)),
       state,
       granted_by_name: grantedByName,
       granted_at: nonEmptyString(entry.granted_at) ?? nonEmptyString(entry.created_at),
@@ -461,6 +461,74 @@ export function canManageProfessionalGrants(context: GrantPermissionContext): bo
     return context.members.some(member => member.id === context.principalId && member.owner === true);
   }
   return false;
+}
+
+// ── Open-ended grants & validation failures (D988) ─────────────────────────────
+/**
+ * The server stores "no expiry" as 9999-12-31 (its column is NOT NULL). Pages treat that
+ * instant, and anything later, as 长期有效 and never print the year 9999.
+ */
+export const OPEN_ENDED_UNTIL_YEAR = 9999;
+
+export function openEndedUntil(value: string | null): string | null {
+  if (!value) return null;
+  const ms = Date.parse(value);
+  return Number.isFinite(ms) && new Date(ms).getUTCFullYear() >= OPEN_ENDED_UNTIL_YEAR ? null : value;
+}
+
+/**
+ * The validity window the server fixed in the prepared command. A blank start is
+ * resolved by the server preview to the preview time; a blank end to 长期有效.
+ */
+export function preparedGrantWindow(
+  prepared: Pick<PreparedCommand, "command"> | null,
+  draft: Pick<GrantFormDraft, "validFrom" | "validUntil">,
+): { validFrom: string | null; validUntil: string | null } {
+  const payload = prepared?.command.payload;
+  if (!payload) return { validFrom: draft.validFrom, validUntil: draft.validUntil };
+  return {
+    validFrom: nonEmptyString(payload.valid_from) ?? draft.validFrom,
+    validUntil: openEndedUntil(nonEmptyString(payload.valid_until)),
+  };
+}
+
+export const GRANT_FIELD_LABELS: Readonly<Record<string, string>> = {
+  subject_id: "被授予成员",
+  role: "专业方向",
+  kind: "授予类型",
+  operations: "授权操作",
+  purposes: "适用用途",
+  valid_from: "生效开始时间",
+  valid_until: "有效截止时间",
+  reason: "授予理由",
+  evidence_ref: "证据原件",
+  grant_id: "所选授权",
+  expected_revision: "所选授权",
+};
+
+/**
+ * Page text for a failed grant preview/submission. A 422 that names fields says which
+ * entries to fix (never a raw field name); anything else keeps the server message.
+ */
+export function grantFailureMessage(failure: unknown, fallback: string): string {
+  if (!(failure instanceof Error)) return fallback;
+  const detail = (failure as Error & { detail?: unknown }).detail;
+  const fields = isRecord(detail) && Array.isArray(detail.fields) ? detail.fields : [];
+  const labels = [
+    ...new Set(
+      fields
+        .filter((field): field is string => typeof field === "string")
+        .map(field => GRANT_FIELD_LABELS[field.split(".")[0]])
+        .filter((label): label is string => Boolean(label)),
+    ),
+  ];
+  if (labels.length > 0) {
+    const window = labels.includes("有效截止时间") && !labels.includes("生效开始时间")
+      ? "（截止时间须晚于开始时间，留空表示长期有效）"
+      : "";
+    return `请修改：${labels.join("、")}${window}。改好后重新预览。`;
+  }
+  return failure.message || fallback;
 }
 
 // ── Expiry assessment & highlighting ───────────────────────────────────────────
@@ -662,6 +730,14 @@ export type GrantFormDraft = {
   reason: string;
   evidenceOriginalId: string;
 };
+
+/**
+ * D999: switching the discipline starts a fresh selection. Keeping the operations two
+ * disciplines share made a manufacturing grant open with engineering's picks already ticked.
+ */
+export function withGrantRole(draft: GrantFormDraft, role: ProfessionalRole): GrantFormDraft {
+  return draft.role === role ? draft : { ...draft, role, operations: [] };
+}
 
 export function blankGrantDraft(defaultRole: ProfessionalRole = "engineering"): GrantFormDraft {
   return {

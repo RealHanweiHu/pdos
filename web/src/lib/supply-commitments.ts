@@ -115,6 +115,14 @@ export function canMaintain(item: CommitmentView, principalId: string, build: { 
   return [item.body.responsible_id, build.owner_id, projectOwnerId].includes(principalId);
 }
 
+/** D999: why the fixed demand of this build cannot be read yet, in the user's words, and what to do next. */
+export function demandStatusText(status: string): { text: string; blocksCommitments: boolean } {
+  if (status === "PORT_UNCONNECTED") return { text: "本轮还没有计算准备缺项，需求快照尚未保存。请先在「产品与工程 → 工程配置与 BOM → 办理」里对本轮点“计算并保存准备缺项”，再回来登记承诺。", blocksCommitments: true };
+  if (status === "VERSION_CONFLICT") return { text: "本轮计划已改版，原需求快照不再适用。请对新版本重新计算并保存准备缺项。", blocksCommitments: true };
+  if (status === "SOURCE_STALE" || status === "SOURCE_UNAVAILABLE") return { text: "需求依据的配置或原件已失效或暂不可用，请先重核配置，再重新计算准备缺项。", blocksCommitments: true };
+  return { text: "本轮固定需求暂时读不到，需求数量保持未知，不按零处理。", blocksCommitments: false };
+}
+
 export function checkBoard(value: unknown, buildId: string): asserts value is CommitmentBoard {
   const board = value as CommitmentBoard;
   if (!board || typeof board !== "object" || board.build?.id !== buildId || !Array.isArray(board.lines) || !Array.isArray(board.commitments) || typeof board.kit_rule !== "string")

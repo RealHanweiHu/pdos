@@ -28,6 +28,7 @@ from pdos_next.agent.session.models import (
     TenantSkillEnablement,
 )
 from pdos_next.core.models import Artifact, Grant, now
+from pdos_next.domain import figures
 from pdos_next.errors import DomainError
 from pdos_next.providers.types import ProviderUsage
 from tests.agent.kernel import pure_graph
@@ -41,6 +42,7 @@ from tests.categories.preproject.test_derivation_transactions import (
 )
 from tests.categories.preproject.test_evidence_commands_pg import record_claim
 from tests.categories.preproject.test_g0 import create, payload, post, request
+from tests.categories.preproject.test_g0 import read as read_page
 from tests.categories.preproject.test_g0 import work as work
 from tests.originals.test_original_security import security_work as security_work
 
@@ -389,3 +391,32 @@ def test_bound_egress_check_compares_metadata_without_reopening_upstream_body(
             }
         )
     )
+
+
+def test_proposal_page_and_xiaopai_report_the_same_economics(work, security_work):
+    """D980 业务数字登记表的立项场景: the 2.11 - 0.91 pair is the one floats got wrong."""
+    args = payload(work)
+    args["groups"]["items"].append({
+        "kind": "commercial_target",
+        "content": {
+            "net_price": {"amount": "2.11", "currency": "CNY"},
+            "cost": {"amount": "0.91", "currency": "CNY"},
+            "tooling": {"amount": "30000", "currency": "CNY"},
+            "volume": {"amount": "50000"},
+        },
+        "source_refs": [{
+            "type": "human", "id": str(work.human), "version": 1, "statement": "合成商业目标",
+        }],
+    })
+    proposal_id, _ = create(work, args)
+    owner = Bootstrap(work.engine)
+    scope, _ = actual_run(work, owner, UUID(proposal_id))
+    page = read_page(work, proposal_id)
+    assert page.status_code == 200, page.text
+    figures_read = figures.agree("proposal", {
+        "page.proposal": page.json(), "xiaopai.proposal": read(owner, scope),
+    })
+    assert figures_read["proposal.payback_units"]["page.proposal"] == 25000
+    assert figures_read["proposal.total_margin"]["page.proposal"] == {
+        "amount": "60000", "currency": "CNY",
+    }

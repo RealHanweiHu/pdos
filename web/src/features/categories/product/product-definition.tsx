@@ -195,9 +195,9 @@ function DefinitionPanel({ product, principalId, sources, api, onSaved, onAccess
     {notice && <p role="status" className="rounded-lg border border-border p-3">{notice}</p>}
     {unavailable > 0 && <p className="subtle">{unavailable} 个版本的来源权限需要重核，派生正文已隐藏。</p>}
     {pending && <div className="rounded-lg border border-primary p-4"><p className="mb-2 font-medium">此保存结果仍待确认</p><p className="subtle mb-3">保留原内容与请求编号。重试会核对同一请求，不另建定义。</p><div className="flex flex-wrap gap-2"><Button disabled={busy} onClick={() => void submit(pending)}>再试一次（不会重复保存）</Button><Button variant="outline" disabled={busy} onClick={() => setEditorOpen(true)}>查看原内容</Button></div></div>}
-    <RetainedSheet open={showEditor} title={payload.parent_definition_id ? "续写定义草稿" : "准备首版定义"} onClose={() => setEditorOpen(false)}>
+    <RetainedSheet open={showEditor} title={payload.parent_definition_id ? "续写定义草稿" : latest ? "编辑定义草稿" : "准备首版定义"} onClose={() => setEditorOpen(false)}>
       <div id={`definition-editor-pane-${product.id}`}>
-      <ReadingPanel title={payload.parent_definition_id ? `续写固定草稿 v${payload.expected_parent_revision}` : "准备首版定义"}>
+      <ReadingPanel title={payload.parent_definition_id ? `续写固定草稿 v${payload.expected_parent_revision}` : latest ? `已有${latest.status === "published" ? "冻结的" : ""}定义版本，请在版本列表里续写` : "准备首版定义"}>
         <form noValidate id={`definition-editor-${product.id}`} className="min-w-0 scroll-mt-20" onSubmit={event => { event.preventDefault(); void submit(); }}>
           <fieldset disabled={busy || !!pending || !ready} className="min-w-0">
             {latest && <p className="subtle mb-4">已有基础定义 v{latest.revision}。请在已保存版本中修订条目，或填写原因继续下一版草稿。</p>}
@@ -232,8 +232,8 @@ function DefinitionPanel({ product, principalId, sources, api, onSaved, onAccess
             {privateSource && <p className="subtle mb-3">含私人来源，整份定义保持仅你可见。</p>}
             <label>保存 / 续版原因<textarea required minLength={3} maxLength={2000} value={payload.change_reason} onChange={event => edit({ ...payload, change_reason: event.target.value })}/></label>
             {invalidSources && <p className="mb-3 text-destructive">所选来源版本已改变或失效，请重新核对引用。</p>}
-            <p className="subtle mb-3">未提交输入保存在本机，刷新可继续。保存会创建不可变草稿版本，原版本保持；正式发布尚未开放。</p>
-            <Button disabled={busy || !!pending || payload.sources.length === 0 || invalidSources || (!!latest && payload.parent_definition_id !== latest.id)}>{busy ? "正在保存…" : payload.parent_definition_id ? "保存新草稿版本" : "保存首版草稿"}</Button>
+            <p className="subtle mb-3">未提交输入保存在本机，刷新可继续。保存会创建不可变草稿版本，原版本保持。{latest?.status === "published" ? "已冻结的定义要在版本列表里选“续写”，并挂一份变更请求。" : "冻结发布在规格核对完成后办理。"}</p>
+            <Button disabled={busy || !!pending || payload.sources.length === 0 || invalidSources || (!!latest && payload.parent_definition_id !== latest.id)}>{busy ? "正在保存…" : payload.parent_definition_id || latest ? "保存新草稿版本" : "保存首版草稿"}</Button>
           </fieldset>
         </form>
       </ReadingPanel>

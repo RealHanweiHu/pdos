@@ -23,7 +23,9 @@ from pdos_next.domain.builds.operational_facts.schemas import (
 from pdos_next.domain.builds.operational_facts.service import (
     configure_local_synthetic,
     disable_issuer,
-    load_bundle,
+)
+from pdos_next.domain.builds.operational_facts.service import (
+    load_ledger_bundle as load_bundle,  # P279 / D974: fixtures read the history ledger
 )
 from pdos_next.domain.projects.planning.engine.calendar import frozen_timezone
 

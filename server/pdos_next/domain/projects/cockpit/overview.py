@@ -217,7 +217,8 @@ def _quality(s, ctx, product_id, project_id, people):
     return sorted(issues, key=rules.issue_key)
 
 
-def _next_build(s, ctx, product_id, project_id):
+def _next_build(s, ctx, product_id, project_id, *, include_private=True):
+    """The next trial Build (试制轮次) not yet started; the overview and 小Pai read this one."""
     from pdos_next.domain.builds.service import list_builds
     from pdos_next.domain.builds.start.models import BuildStart
 
@@ -231,7 +232,12 @@ def _next_build(s, ctx, product_id, project_id):
             )
         )
     )
-    waiting = [item for item in listing["items"] if UUID(item["id"]) not in started]
+    waiting = [
+        item for item in listing["items"]
+        if UUID(item["id"]) not in started
+        # A run not bound to private project context does not carry private Builds out.
+        and (include_private or item["visibility"] != "private")
+    ]
     # The next Build is the earliest planned start among Builds not yet started;
     # undated ones follow, newest first (list order), so an unknown date is never guessed.
     waiting.sort(key=lambda item: (item["planned_start"] is None, item["planned_start"] or ""))
@@ -607,47 +613,14 @@ def overview(s, ctx, product_id, project_id):
         ]
     )
     risks = risks if isinstance(risks, list) else []
-    overdue_waits = [
-        {
-            "id": wait["id"],
-            "title": wait["title"],
-            "target": wait["target"],
-            "responsible": people(wait["responsible_id"]),
-            "escalation": wait["clock"]["escalation"],
-            "reason": (wait["clock"].get("reasons") or [None])[-1],
-            "blocking": wait["blocking"],
-        }
-        for wait in wait_rows
-        if wait["state"] == "open" and rules.wait_overdue(wait.get("clock"))
-    ]
-    due = []
-    # P253 / D853: a task's own due date is what falls due; promises are gone.
-    for task in tasks:
-        if task.get("state") in {"assigned", "accepted", "in_progress"} and rules.due_soon(
-            at, task.get("due_at")
-        ):
-            due.append(
-                {
-                    "kind": "task",
-                    "id": task["task_id"],
-                    "title": task["title"],
-                    "responsible": people(task.get("assignee_id")),
-                    "due_at": task["due_at"],
-                }
-            )
-    for item in g0_items:
-        if item["kind"] == "task" and item.get("status") not in CLOSED_G0_STATES:
-            if rules.due_soon(at, item.get("due_date")):
-                due.append(
-                    {
-                        "kind": "g0_task",
-                        "id": item["id"],
-                        "title": item["title"],
-                        "responsible": people(item["owner_id"]),
-                        "due_at": item["due_date"],
-                    }
-                )
-    due.sort(key=lambda value: str(value["due_at"]))
+    # D981: one definition with 小Pai's project.status.read (cockpit/deadlines.py).
+    from . import deadlines
+
+    overdue_waits = deadlines.overdue_waits(wait_rows, people)
+    due = _section(
+        lambda: deadlines.due_soon(s, ctx, product_id, project, people, at=at, g0_items=g0_items)
+    )
+    due = due if isinstance(due, list) else []
 
     from pdos_next.domain.projects import tracking
 

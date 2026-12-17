@@ -5845,6 +5845,14 @@ COVERED_COLUMNS["build_lifecycle_decisions"] = (
     "actual_configuration_id", "status", "actor_id", "reason", "revision", "created_at",
 )
 
+# P279 / D974: the owner's named kit confirmation lists shortages and supplier commitment
+# references; it cites no original of its own.
+COVERED_COLUMNS["build_kit_confirmations"] = (
+    "id", "tenant_id", "category_id", "product_id", "project_id", "build_id", "build_revision",
+    "revision", "previous_confirmation_id", "actor_id", "visibility", "shortages", "commitments",
+    "note", "created_at",
+)
+
 # Reviewed read-only security-invoker views (relkind='v'): not ORM tables and
 # store no rows of their own; underlying tables stay separately covered/guarded.
 # Materialized views ('m') and unreviewed views still fail closed.

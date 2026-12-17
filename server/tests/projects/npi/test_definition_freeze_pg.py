@@ -5,11 +5,12 @@ from uuid import UUID, uuid4
 
 import pytest
 from g0_fixture import create_g0_project
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from pdos_next.agent.session.models import TenantAdministrator
+from pdos_next.core.models import Principal
 from pdos_next.domain.categories.products import freeze
 from pdos_next.domain.categories.products.models import DefinitionRevision
 from pdos_next.errors import DomainError
@@ -124,7 +125,13 @@ def test_owner_freezes_reviewed_g0_snapshot_after_stale_review_and_atomic_retry(
     assert prepared.status_code == 200, prepared.text
     reviewed = post(prepared.json()["command"], setup.peer)
     assert reviewed.status_code == 200, reviewed.text
-    assert read()["can_publish"] is True
+    after_review = read()
+    assert after_review["can_publish"] is True
+    # Walkthrough N7: the check names its reviewer rather than a raw identifier.
+    with Session(admin) as s:
+        peer_name = s.scalar(select(Principal.name).where(Principal.id == setup.peer))
+    assert peer_name
+    assert after_review["checks"][0]["review"]["actor_name"] == peer_name
     publish = command(freeze.PUBLISH)
     assert post(publish, setup.peer, True).status_code == 403
     stale = post(publish, preview=True)

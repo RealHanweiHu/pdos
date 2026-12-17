@@ -231,9 +231,3 @@ class OperationalBundle(DTO):
     decision_watermarks: tuple[dict, ...] = ()
 
 
-class ReservationResult(DTO):
-    owner_execution_id: UUID
-    material_holds: tuple[UUID, ...]
-    resource_reservations: tuple[UUID, ...]
-    facts_revision: Hash
-    disposition: Literal["staged_in_caller_uow"] = "staged_in_caller_uow"

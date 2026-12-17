@@ -1966,6 +1966,13 @@
       "purpose": "完成或取消本轮试制并释放占用"
     },
     {
+      "operation": "build.kit.confirm",
+      "write_tier": "T1",
+      "executor": "named_human",
+      "event": "build.kit_confirmed",
+      "purpose": "试制开工前由本轮负责人或项目负责人具名确认齐套，附缺料清单与供方承诺（P279/P283）。"
+    },
+    {
       "operation": "build.deviation.accept",
       "write_tier": "T1",
       "executor": "named_human",

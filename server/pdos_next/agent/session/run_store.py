@@ -338,6 +338,23 @@ def prepare_run_revert(session, ctx, run_id, *, lock=False):
                     and receipt_is_candidate(session, ctx, receipt)
                 )
                 or (
+                    # P282: the requester adopted this run's own snapshot candidate (T1),
+                    # with its confirmation and adoption event (``s0_1029`` checks both).
+                    receipt.actor_id == run.requester_id
+                    and receipt.operation == "research.snapshot.register"
+                    and receipt.result.get("prepared_by_run_id") == str(run.id)
+                    and receipt.confirmation_id is not None
+                    and session.scalar(
+                        select(AgentEvent.id).where(
+                            AgentEvent.tenant_id == run.tenant_id,
+                            AgentEvent.run_id == run.id,
+                            AgentEvent.body["type"].astext == "snapshot_candidate_adopted",
+                            AgentEvent.body["receipt_id"].astext == str(receipt.id),
+                        )
+                    )
+                    is not None
+                )
+                or (
                     receipt.actor_id == run.requester_id
                     and receipt.operation
                     in {"evidence.claim.record", "product.definition.item.patch"}

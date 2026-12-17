@@ -215,9 +215,9 @@
     "build.readiness.compute": {
       "when": "根据当前 Build 版本与执行范围调用确定性规则计算准备度评估，结论由代码给出、不由模型打分",
       "produces": "readiness.computed",
-      "limit": "确定性引擎。",
+      "limit": "仅由具名本人在 Build 页办理；小Pai 不能调用（确定性引擎给出结论）。",
       "tier": "T0",
-      "source": "v1.1 附录 A"
+      "source": "确认稿 P281"
     },
     "build.sample.allocate": {
       "when": "批次产出样件需要分派去向时，逐件分配样件并记录保管人、位置与用途去向",
@@ -397,9 +397,9 @@
     "change.impact.compute": {
       "when": "变更请求固定快照后，按显式关联计算确定性影响评估；模型待核线索单独列示，不混入显式影响",
       "produces": "change.impact_created",
-      "limit": "需当前资格与授权；可按运行撤回。",
+      "limit": "仅由具有对应专业资格的具名本人在变更页办理；小Pai 不能调用。",
       "tier": "T0",
-      "source": "v1.1 附录 A"
+      "source": "确认稿 P281"
     },
     "change.implementation.record": {
       "when": "已批准变更单进入实施后，按具体变更条目逐项登记真实实施产出事实",
@@ -453,9 +453,9 @@
     "change.request.create": {
       "when": "来源依据明确时建立工程变更请求，写明受影响根对象与来源引用；无明确来源不建变更请求",
       "produces": "change.requested",
-      "limit": "需当前资格与授权；可按运行撤回。",
+      "limit": "仅由本人在变更页按来源建立；小Pai 不能调用。",
       "tier": "T0",
-      "source": "v1.1 附录 A"
+      "source": "确认稿 P284"
     },
     "change.request.withdraw": {
       "when": "撤回变更请求时，填写原因并提交确认卡。",
@@ -495,9 +495,9 @@
     "cost.estimate.compute": {
       "when": "按已固定的 Build 与成本输入版本调用确定性引擎计算成本估算",
       "produces": "cost.estimated",
-      "limit": "确定性引擎。",
+      "limit": "仅由具名本人在成本页办理；小Pai 不能调用（确定性引擎）。",
       "tier": "T0",
-      "source": "v1.1 附录 A"
+      "source": "确认稿 P281"
     },
     "cost.inputs.record": {
       "when": "Build 核对成本核算依据时，登记 BOM、工艺、报价、币种、时点、数量与损耗假设等成本输入",
@@ -780,7 +780,7 @@
       "source": "DC-11 档位政策"
     },
     "my_work.read": {
-      "when": "提问人询问自己跨项目有哪些未完成任务、待承接/待验收事项、本人或他人的时间承诺、待评审/决策/到期提醒或外部等待时调用；queue 缺省 all 一次返回各分组汇总与前20条，也可按 tasks/receive/verify/commitments/received/decide/external 单组翻页，并在个人运行中按 category_id 或 project_id 收窄",
+      "when": "提问人询问自己跨项目有哪些未完成任务、待承接/待验收事项、本人或他人的时间承诺、待评审/决策/到期提醒或外部等待时调用；queue 缺省 all 一次返回各分组汇总与前20条，也可按 tasks/receive/verify/commitments/received/decide/external 单组翻页，并在个人运行中按 category_id 或 project_id 收窄；问“这周怎么样、几个项目延期或超成本、本周新开多少问题”时用 queue=weekly",
       "produces": null,
       "limit": "只读，恒按服务器绑定的提问人本人身份和当前权限快照查询，不含来源原件正文；个人对话包含本人私密项目与私密提案中的事项，并附“我的工作”页同源的三块数字和本人项目的阶段与健康度，读到私密事项后同一段对话不能再写入或联网检索（P222）；绑定品类或项目的非私密运行不包含私密事项。",
       "tier": "READ",
@@ -871,11 +871,11 @@
       "source": "DC-11 档位政策"
     },
     "product.definition.draft": {
-      "when": "按父定义或来源起草型号定义草稿；只写草稿且不覆盖人工已确认的值",
+      "when": "按父定义或来源起草型号定义草稿；本人起草新版定义，不覆盖已确认的值",
       "produces": "definition.draft_created",
-      "limit": "需当前资格与授权；可按运行撤回。",
+      "limit": "仅由本人在定义页起草；小Pai 不能调用（条目补丁另走 product.definition.item.patch）。",
       "tier": "T0",
-      "source": "v1.1 附录 A"
+      "source": "确认稿 P284"
     },
     "product.definition.item.patch": {
       "when": "对已有型号定义做条目级增量修改；只改 AI 起草且尚未被人工确认的条目",
@@ -941,9 +941,9 @@
       "source": "v1.1 附录 A"
     },
     "project.status.read": {
-      "when": "只问当前项目的阶段、健康度、下一节点日期与延期、单件概念成本差额、未关问题或逾期承诺时，仅调用此项。一次读全，与项目概览页同源。",
+      "when": "只问当前项目的阶段、健康度、下一节点日期与延期、单件概念成本差额、未关问题与风险、逾期任务、七天内到期或超期外部等待时，仅调用此项。一次读全，与项目概览页同源。",
       "produces": null,
-      "limit": "只读当前绑定项目；延期天数、成本差额和问题数原样引用，不自行推算；读不到的分区会写明原因，不等于没有。",
+      "limit": "只读当前绑定项目；延期天数、成本差额、问题数、到期与超期等待条数原样引用，不自行推算；读不到的分区会写明原因，不等于没有。",
       "tier": "READ",
       "source": "确认稿 P226"
     },
@@ -1046,11 +1046,11 @@
       "source": "DC-11 档位政策"
     },
     "quality.capa.draft": {
-      "when": "针对已建立的质量问题起草根因假设、纠正预防措施与验证要求草稿，标为 ai_draft",
+      "when": "针对已建立的质量问题起草根因假设、纠正预防措施与验证要求草稿，由本人起草",
       "produces": "capa.drafted",
-      "limit": "需当前资格与授权；可按运行撤回。",
+      "limit": "仅由本人在问题页起草；小Pai 只准备假设与措施文字，不能调用。",
       "tier": "T0",
-      "source": "v1.1 附录 A"
+      "source": "确认稿 P284"
     },
     "quality.capa.effectiveness.decide": {
       "when": "CAPA 措施全部完成、观察期结束或需要延长时，整理具名复核与观察记录，准备有效、无效或延长观察的决定材料，交未实施措施的品质角色具名本人办理；判有效即关闭问题，判无效回到根因与措施",
@@ -1097,9 +1097,9 @@
     "quality.issue.create": {
       "when": "测试运行、实测读数或现场事件有明确失败来源时建立质量问题；同一失败不重复建单",
       "produces": "issue.created",
-      "limit": "需当前资格与授权；可按运行撤回。",
+      "limit": "仅由本人在问题页登记（正式测试失败由“我的工作”提醒本人逐项登记，不会自动生成）；小Pai 不能调用。",
       "tier": "T0",
-      "source": "v1.1 附录 A"
+      "source": "确认稿 P284"
     },
     "quality.issue.merge": {
       "when": "两条以上质量问题具有同一失败依据时预填合并候选，写明依据与保留主问题",
@@ -1258,9 +1258,9 @@
     "supply.kit.compute": {
       "when": "按已固定的 Build 与供应快照版本调用确定性引擎计算齐套结果",
       "produces": "kit.computed",
-      "limit": "确定性引擎。",
+      "limit": "仅由具名本人在供应页办理；小Pai 不能调用（确定性引擎）。",
       "tier": "T0",
-      "source": "v1.1 附录 A"
+      "source": "确认稿 P281"
     },
     "supply.snapshot.record": {
       "when": "Build 评估物料齐套前，按采集来源登记需求、承诺、在途、库存与实际可用供应快照",
@@ -1279,9 +1279,9 @@
     "test.result.compute": {
       "when": "实测读数导入且固定依据摘要后，调用确定性引擎按判据计算通过或失败判定，结论由代码给出",
       "produces": "test.result_computed",
-      "limit": "确定性引擎。",
+      "limit": "仅由具有品质职责与有效专业资格的具名本人在测试页办理；小Pai 不能调用（确定性引擎给出判定）。",
       "tier": "T0",
-      "source": "v1.1 附录 A"
+      "source": "确认稿 P281"
     },
     "test.results.import": {
       "when": "按采集来源导入某测试 Run 的原始实测读数；部分导入须写明未完成项与下一责任人",
@@ -1363,16 +1363,16 @@
     "verification.request.create": {
       "when": "按已确认固定的验证准备记录及其内容摘要建立正式验证请求",
       "produces": "verification.requested",
-      "limit": "需当前资格与授权；可按运行撤回。",
+      "limit": "仅由本人在验证页按准备记录建立；小Pai 不能调用。",
       "tier": "T0",
-      "source": "v1.1 附录 A"
+      "source": "确认稿 P284"
     },
     "verification.schedule.propose": {
       "when": "根据验证请求与资源意向提出暂定排期时段；暂定建议不等于已接受交样或已排定",
       "produces": "verification.schedule_proposed",
-      "limit": "需当前资格与授权；可按运行撤回。",
+      "limit": "仅由本人在验证页提出暂定时段；小Pai 不能调用。",
       "tier": "T0",
-      "source": "v1.1 附录 A"
+      "source": "确认稿 P284"
     },
     "work.baseline.approve": {
       "when": "本人核对当前计划版本并具名批准基线；AI只能准备材料。",
@@ -1433,9 +1433,9 @@
     "work.plan.propose": {
       "when": "根据明确项目版本与实际 schedule 结构准备计划候选；未知估时保留未知",
       "produces": "plan.proposed",
-      "limit": "需当前资格与授权；可按运行撤回。",
+      "limit": "仅由本人在计划页提出；小Pai 不能调用。",
       "tier": "T0",
-      "source": "v1.1 附录 A"
+      "source": "确认稿 P284"
     },
     "work.plan.read": {
       "when": "读取当前或指定计划版本的排期任务、前置依赖、关键路径与总浮动天数",
@@ -1632,6 +1632,13 @@
       "limit": "轮次负责人本人填写结束理由。",
       "tier": "T1",
       "source": "确认稿 P277"
+    },
+    "build.kit.confirm": {
+      "when": "试制开工前，由本轮负责人或项目负责人具名确认齐套，附缺料清单与所依据的供方承诺",
+      "produces": "build.kit_confirmed",
+      "limit": "仅由本轮负责人或在办项目负责人本人在开工页办理；小Pai 不能调用；开工后不能再改。",
+      "tier": "T1",
+      "source": "确认稿 P283"
     },
     "build.deviation.accept": {
       "when": "接受指定实物配置记录上的偏差",

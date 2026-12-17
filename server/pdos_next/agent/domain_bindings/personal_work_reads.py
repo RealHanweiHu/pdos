@@ -38,6 +38,7 @@ ALL_QUEUES = (*PROJECT_WORK_QUEUES, *ATTENTION_QUEUES)
 PersonalWorkQueue = Literal[
     "all",
     "projects",
+    "weekly",
     "readiness",
     "tasks",
     "receive",
@@ -59,6 +60,8 @@ class PersonalWorkReadInput(StrictModel):
             "读取分组：all（默认，跨项目汇总本人全部进行中任务、待开始/待验收与注意项；"
             "个人对话中同时返回与“我的工作”页一致的三块看板数字和本人可读项目的阶段与健康度）、"
             "projects（仅个人对话：本人可读项目的阶段、健康度、下一门禁与计划状态）、"
+            "weekly（仅个人对话：与经理驾驶舱和项目周报页同一份数字——延期、超成本、"
+            "本周新开与关闭问题、通过节点、未发周报、资源冲突）、"
             "readiness（仅个人对话：诊断工作区与首次立项/NPI 缺口——"
             "NPI 框架发布、同事与 G0 评审人、品类及小Pai 授权、资料库计数、技能开关与起步项）、"
             "tasks（待开始/进行中/待验收任务）、receive（待开始任务与接收注意项）、"
@@ -105,7 +108,7 @@ WORDING = {
     "queues": {
         "decide": "要我决定", "receive": "要我接收", "verify": "要我验证", "tasks": "我的任务",
         "external": "等外部回复",
-        "projects": "我的项目", "readiness": "工作区与立项就绪度",
+        "projects": "我的项目", "weekly": "项目周报", "readiness": "工作区与立项就绪度",
     },
     "boards": {"decide": "要我决定", "do": "要我干活", "wait": "等别人"},
     "kinds": {
@@ -240,6 +243,43 @@ def _project_counts(items, unavailable_count, has_more):
             "complete": complete,
         },
     }
+
+
+def _weekly(session, ctx):
+    """The weekly page's own figures and the cockpit's own counts (D981); nothing recounted.
+
+    The page's plain text and dates are left out: they move with the clock, and a resumed run
+    compares this result with the one it already used.
+    """
+    from pdos_next.domain.projects.cockpit import weekly
+
+    page = weekly.brief(session, ctx)
+
+    def named(lines, *fields):
+        return [
+            {key: line[key] for key in ("id", "name", "owner", *fields)}
+            for line in lines[:OVERVIEW_BUCKET_LIMIT]
+        ]
+
+    identities = [UUID(line["id"]) for line in page["projects"]]
+    private = bool(identities) and session.scalar(
+        select(
+            exists().where(
+                Project.tenant_id == ctx.tenant_id,
+                Project.id.in_(identities),
+                Project.visibility != "category",
+            )
+        )
+    )
+    return {
+        "period": "最近七天",
+        "headline": page["headline"],
+        "cockpit": page["cockpit"],
+        "delayed": named(page["delayed"], "next_node", "delay_days"),
+        "over_cost": named(page["over_cost"], "cost_delta", "currency", "cost_note"),
+        "issue_changes": named(page["issue_changes"], "opened", "closed", "open_issues"),
+        "basis": page["basis"],
+    }, bool(private)
 
 
 def _getting_started(session, ctx):
@@ -500,7 +540,9 @@ class PersonalWorkReads:
         payload = tool_arguments(SCHEMAS[name], arguments)
         if scope.isolation != "main":
             raise DomainError("FORBIDDEN_SCOPE", "个人工作读取仅在主对话运行中可用。", 403)
-        if payload.queue in {"all", "projects", "readiness"} and payload.cursor is not None:
+        if payload.cursor is not None and payload.queue in {
+            "all", "projects", "weekly", "readiness",
+        }:
             raise DomainError(
                 "VALIDATION_FAILED",
                 "汇总模式不支持分页游标，请指定具体 queue 后翻页。",
@@ -534,9 +576,11 @@ class PersonalWorkReads:
             # the requester's own work in private projects too, exactly as the page does.
             # A category or project conversation keeps the filter (D675).
             personal = _is_personal(run)
-            if payload.queue == "projects" and not personal:
+            if payload.queue in {"projects", "weekly"} and not personal:
                 raise DomainError(
-                    "FORBIDDEN_SCOPE", "项目列表只在个人对话中可读；项目对话请读取当前项目。", 403
+                    "FORBIDDEN_SCOPE",
+                    "项目列表与跨项目周报只在个人对话中可读；项目对话请读取当前项目。",
+                    403,
                 )
             if payload.queue == "readiness" and not personal:
                 raise DomainError(
@@ -590,6 +634,19 @@ class PersonalWorkReads:
                     "readiness": _readiness(session, ctx),
                     "private_items_excluded": False,
                 }
+            elif payload.queue == "weekly":
+                figures, private_seen = _weekly(session, ctx)
+                result = {
+                    "projection": PROJECTION,
+                    "principal_id": str(ctx.requester_id),
+                    "as_of": as_of.isoformat(),
+                    "queue": "weekly",
+                    "weekly": figures,
+                    "private_items_excluded": False,
+                    "_private_seen": private_seen,
+                }
+                if any(value is not None for value in scope_view.values()):
+                    result["scope_note"] = "周报按本人可读的全部项目汇总，不按品类或项目收窄。"
             elif payload.queue == "projects":
                 result = {
                     "projection": PROJECTION,

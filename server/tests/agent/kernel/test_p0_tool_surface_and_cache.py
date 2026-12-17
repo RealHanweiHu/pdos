@@ -230,32 +230,27 @@ def test_previous_order_never_smuggles_ineligible_or_duplicate_tools():
     [
         (
             "build_execution",
-            "0.1.7-draft",
+            "0.1.9-draft",
             {"execution", "supply_cost", "manufacturing", "authority"},
-            {"build.readiness.compute", "build.create", "build.configuration.actual.record"},
+            {"build.create", "build.configuration.actual.record"},
         ),
         (
             "test_verification",
-            "0.1.4-draft",
+            "0.1.6-draft",
             {"handoff", "execution"},
-            {
-                "verification.preparation.record",
-                "verification.request.create",
-                "verification.schedule.propose",
-            },
+            {"verification.preparation.record"},
         ),
         (
             "change_control",
-            "0.1.6-draft",
+            "0.1.8-draft",
             {"order", "engineering"},
-            {"change.request.create", "change.impact.compute"},
+            set(),
         ),
         (
             "quality_issue",
-            "0.1.4-draft",
+            "0.1.5-draft",
             {"capa"},
             {
-                "quality.issue.create",
                 "quality.issue.triage",
                 "quality.issue.containment.record",
                 "quality.issue.merge",

@@ -46,6 +46,7 @@ from pdos_next.schemas.manufacturing_trials.pilot_results import FixedPilotScope
 from pdos_next.schemas.verification.contracts import SourceRef
 
 from . import pilot_result_rules
+from .figures import pilot_figures
 from .native_models import NativePilotCurrent as Current
 from .native_models import NativePilotObservation as Observation
 from .native_models import NativePilotRun as Pilot
@@ -1280,4 +1281,6 @@ def list_pilots(s, ctx, pid, *, project_id, history_cursor=None):
         "project_id": str(project_id),
         "qualification": "unknown",
         "manufacturing_release": None,
+        # D981: each pilot's current 首遍良率与最终合格率, the same rows 小Pai's build.read reads.
+        "figures": pilot_figures(s, ctx, pid, project_id),
     }

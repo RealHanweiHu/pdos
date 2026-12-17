@@ -58,7 +58,7 @@ async function mounted(api,callback,broken=false,component=ProjectGovernance){
  const render=()=>{hooks=state;state.index=0;state.effects=[];try{return component({...fields,api});}finally{hooks=null;}};
  try{render();state.effects.forEach(f=>f());await tick();await callback(render,entries);}finally{globalThis.localStorage=original;}
 }
-for(const status of [undefined,409])test(`failed stage confirmation ${status??"network"} releases modal and retains exact request for retry`,async()=>{
+for(const status of [undefined])test(`failed stage confirmation ${status??"network"} releases modal and retains exact request for retry`,async()=>{
  const writes=[];let fail=true;
  await mounted(async(path,body)=>{
   if(!body)return structuredClone(data);
@@ -74,6 +74,23 @@ for(const status of [undefined,409])test(`failed stage confirmation ${status??"n
   const retry=elements(tree,e=>e.props?.children==="重试")[0];assert.ok(retry);assert.equal(retry.props.disabled,false);
   const cached=JSON.parse([...entries.values()][0]);assert.equal(cached.pending.stage,"execute");
   await retry.props.onClick();await tick();assert.deepEqual(writes[2].body,writes[1].body);assert.equal(JSON.parse([...entries.values()][0]).pending,null);
+ });
+});
+test("an outright 409 on stage confirmation clears the stored request instead of offering a retry (walkthrough N3)",async()=>{
+ const writes=[];
+ await mounted(async(path,body)=>{
+  if(!body)return structuredClone(data);
+  writes.push({path,body});
+  if(path.endsWith("preview"))return {command:{...body,payload:{...body.payload,confirmation_token:"fixed-token"}},review:{operation:body.operation,name:"Synthetic",reason:body.payload.reason,effect:"Synthetic stage adoption"}};
+  throw Object.assign(Error("项目治理记录已变化，请刷新后重新办理。"),{status:409});
+ },async(render,entries)=>{
+  elements(render(),e=>e.type==="textarea")[0].props.onChange({target:{value:"synthetic reason"}});
+  await elements(render(),e=>e.props?.children==="采用模板")[0].props.onClick();await tick();
+  const confirm=elements(render(),e=>e.props?.children==="确认")[0];assert.ok(confirm);await confirm.props.onClick();await tick();
+  const tree=render();assert.equal(elements(tree,e=>e.type?.name==="DetailSheet").length,0);
+  assert.equal(elements(tree,e=>e.props?.children==="重试").length,0);
+  assert.equal(JSON.parse([...entries.values()][0]).pending,null);
+  assert.equal(writes.length,2);
  });
 });
 test("stage storage failure prevents every network command",async()=>{
@@ -132,9 +149,12 @@ test("D682 gate preflight summarizes missing exit checks/metrics and hands struc
     {key:"cert",label:"强制认证报告",state:"BLOCKED",detail:"EMC 辐射超标未闭环"},
    ],
    review_metrics:[{key:"fpy",name:"首测直通率",minimum_percent:95,state:"unmet",percent:88.5}],
+   counts:{checks_ready:1,checks_blocked:1,checks_unknown:1,checks_total:3,metrics_met:0,metrics_total:1},
   },
  };
  const preflight=summarizeGatePreflight(sample);
+ // D981: the counts come from the server; a gate read without them shows no preflight.
+ assert.equal(summarizeGatePreflight({...sample,gate:{...sample.gate,counts:undefined}}),null);
  assert.equal(preflight.readyCount,1);
  assert.equal(preflight.totalChecks,3);
  assert.equal(preflight.blockedChecks.length,1);

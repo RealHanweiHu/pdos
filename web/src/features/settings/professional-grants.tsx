@@ -30,7 +30,10 @@ import {
   PROFESSIONAL_ROLES,
   assessGrantExpiry,
   blankGrantDraft,
+  withGrantRole,
   buildGrantRecordCommand,
+  grantFailureMessage,
+  preparedGrantWindow,
   buildGrantRevokeCommand,
   canManageProfessionalGrants,
   countGrantStates,
@@ -145,7 +148,7 @@ function cardTone(highlight: "none" | "expiring_soon" | "expired", revoked: bool
   return "border-border bg-background";
 }
 
-function previewWindowText(validFrom: string | null, validUntil: string | null): string {
+function previewWindowText({ validFrom, validUntil }: { validFrom: string | null; validUntil: string | null }): string {
   const assessment = assessGrantExpiry({ state: "active", valid_from: validFrom, valid_until: validUntil });
   return assessment.windowText;
 }
@@ -286,12 +289,7 @@ export function ProfessionalGrantsSettings({ api, categoryId, principalId, admin
   }
 
   function changeRole(nextRole: ProfessionalRole) {
-    const allowed = new Set(operationsForRole(nextRole));
-    setDraft(prev => ({
-      ...prev,
-      role: nextRole,
-      operations: prev.operations.filter(key => allowed.has(key)),
-    }));
+    setDraft(prev => withGrantRole(prev, nextRole));
     setGrantError("");
   }
 
@@ -360,7 +358,7 @@ export function ProfessionalGrantsSettings({ api, categoryId, principalId, admin
       if (alive.current) setGrantPrepared(prepared);
     } catch (failure) {
       if (alive.current) {
-        setGrantError(failure instanceof Error ? failure.message : "预览签批失败，请核对填写内容后重试。");
+        setGrantError(grantFailureMessage(failure, "预览签批失败，请核对填写内容后重试。"));
       }
     } finally {
       lock.current = false;
@@ -388,7 +386,7 @@ export function ProfessionalGrantsSettings({ api, categoryId, principalId, admin
       await refresh();
     } catch (failure) {
       if (alive.current) {
-        setGrantError(failure instanceof Error ? failure.message : "签字提交失败，请刷新核对后重试。");
+        setGrantError(grantFailureMessage(failure, "签字提交失败，请刷新核对后重试。"));
       }
     } finally {
       lock.current = false;
@@ -422,7 +420,7 @@ export function ProfessionalGrantsSettings({ api, categoryId, principalId, admin
       if (alive.current) setRevokePrepared(prepared);
     } catch (failure) {
       if (alive.current) {
-        setRevokeError(failure instanceof Error ? failure.message : "撤销预览失败，请核对理由后重试。");
+        setRevokeError(grantFailureMessage(failure, "撤销预览失败，请核对理由后重试。"));
       }
     } finally {
       lock.current = false;
@@ -450,7 +448,7 @@ export function ProfessionalGrantsSettings({ api, categoryId, principalId, admin
       await refresh();
     } catch (failure) {
       if (alive.current) {
-        setRevokeError(failure instanceof Error ? failure.message : "撤销提交失败，请刷新核对后重试。");
+        setRevokeError(grantFailureMessage(failure, "撤销提交失败，请刷新核对后重试。"));
       }
     } finally {
       lock.current = false;
@@ -795,15 +793,16 @@ export function ProfessionalGrantsSettings({ api, categoryId, principalId, admin
                 <DecisionSummary
                   label="签批前核对"
                   tone="neutral"
-                  conclusion={`签字确认后，将授予「${selectedMember?.name ?? "所选成员"}」本品类的${roleLabel(draft.role)}${kindLabel(draft.kind)}`}
+                  conclusion={`签字确认后，将授予「${selectedMember?.name ?? "所选成员"}」本品类的${roleLabel(draft.role)}${kindLabel(draft.kind)}${draft.principalId === principalId ? "（本人自授）" : ""}`}
                   facts={[
+                    ...(draft.principalId === principalId ? [["授予对象", "本人自授"] as [string, string]] : []),
                     ["专业方向", roleLabel(draft.role)],
                     ["授予类型", kindLabel(draft.kind)],
                     ["授权操作", `${draft.operations.length} 项`],
                     ["适用用途", `${draft.purposes.length} 项`],
                   ]}
                   lines={[
-                    ["有效期", previewWindowText(draft.validFrom, draft.validUntil)],
+                    ["有效期", previewWindowText(preparedGrantWindow(grantPrepared, draft))],
                     ["适用用途", draft.purposes.map(purposeLabel).join("、")],
                     ["授予理由", draft.reason.trim()],
                     ["证据原件", selectedEvidence ? selectedEvidence.title : "未附证据原件"],
@@ -909,6 +908,7 @@ export function ProfessionalGrantsSettings({ api, categoryId, principalId, admin
                       })}
                     </div>
                     <p className="text-xs text-muted-foreground">{PROFESSIONAL_KIND_HINTS[draft.kind]}</p>
+                    <p className="text-xs text-muted-foreground">职责和资格分别授予：多数批准类操作两者都要，同一成员通常需要各授一次。</p>
                   </div>
                 </div>
 

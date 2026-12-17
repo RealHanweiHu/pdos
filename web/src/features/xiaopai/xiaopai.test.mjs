@@ -628,6 +628,19 @@ test("撤回预览与实际结果分别显示逐项保留原因和记录", () =>
   for (const label of ["实际撤回结果", "任务已取消", "original-task", "withdrawal-receipt", "cancellation-receipt", "protected-receipt"]) assert.ok(saved.includes(label));
 });
 
+test("P282：整次撤回保留的公开网页快照在预览与结果里都显示，预览不说已撤回", () => {
+  const { RunWithdrawalResult } = load(path.join(directory, "run-withdrawal-result.tsx"));
+  const kept = [{ receipt_id: "snapshot-receipt", snapshot_id: "kept-snapshot", reason_code: "immutable_public_snapshot", reason: "公开网页快照是不可变的公开引用，整次撤回不删除，只撤回本次运行产生的可撤回草稿。" }];
+  const preview = renderToStaticMarkup(React.createElement(RunWithdrawalResult, { preview: true, value: { kept_public_snapshots: kept } }));
+  assert.match(preview, /将保留的公开网页快照/);
+  assert.match(preview, /共 1 份/);
+  assert.doesNotMatch(preview, /kept-snapshot/);
+  assert.doesNotMatch(preview, /已办理|已一并撤回|撤回记录/);
+  const saved = renderToStaticMarkup(React.createElement(RunWithdrawalResult, { value: { receipt_id: "withdrawal-receipt", kept_public_snapshots: kept } }));
+  for (const label of ["保留的公开网页快照", "共 1 份", "整次撤回不删除", "撤回记录 withdrawal-receipt"]) assert.ok(saved.includes(label));
+  assert.equal(renderToStaticMarkup(React.createElement(RunWithdrawalResult, { value: { receipt_id: "withdrawal-receipt" } })), "");
+});
+
 
 test("撤回后主答复引导核对实际与保留结果，原摘要保持历史", () => {
   const html = renderToStaticMarkup(React.createElement(PaiResponse, { run: { ...run, status: "completed", reverted: true, result: { summary: "原摘要声称全部计划已经生效" } } }));

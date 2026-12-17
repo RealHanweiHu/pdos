@@ -427,3 +427,39 @@ def test_database_keeps_versions_append_only_and_bound_to_receipts(setup, commit
             )
             == 0
         )
+
+
+def test_kit_confirmation_cites_this_trials_commitments_only(setup, commitment_work):
+    # P279 / D974 (agy round 2): the commitment branch of the named kit confirmation runs
+    # on real PostgreSQL, in the app and in the deferred database check.
+    from builds.kit_support import confirm_kit
+
+    work = commitment_work
+    commitment = ref(sent(setup, command(setup, create(work))))
+    receipt, _ = confirm_kit(
+        setup,
+        work["build_id"],
+        shortages=[{"material": "电机", "quantity": "30", "unit": "ea"}],
+        commitments=[{"commitment_id": commitment["id"], "revision": commitment["revision"]}],
+    )
+    with scoped(setup) as session:
+        from pdos_next.domain.builds.models import BuildKitConfirmation
+
+        row = session.get(BuildKitConfirmation, UUID(receipt["subject_id"]))
+        assert row.commitments == [
+            {"commitment_id": commitment["id"], "revision": commitment["revision"]}
+        ]
+        assert row.shortages[0]["material"] == "电机"
+    stranger = cmd(
+        setup,
+        "build.kit.confirm",
+        {
+            "build_id": work["build_id"],
+            "expected_build_revision": 1,
+            "previous_confirmation_id": receipt["subject_id"],
+            "expected_previous_revision": 1,
+            "commitments": [{"commitment_id": str(uuid4()), "revision": 1}],
+        },
+    )
+    refused = post(setup, stranger)
+    assert refused.status_code == 403 and "FORBIDDEN_SCOPE" in refused.text

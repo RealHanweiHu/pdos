@@ -91,6 +91,41 @@ def _heads(session, ctx, model, identities, fields):
     }
 
 
+def _g0_lineage(session, ctx, definitions, *, limit=64):
+    """G0 decision of each definition's lineage root.
+
+    A spec revised after G0 (P280 before any configuration, or D957 through
+    a change order) is a new row whose ``parent_definition_id`` leads back to
+    the G0 definition; the project link moves to it. The project keeps its
+    fixed definition through that lineage, never through another product's
+    or variant's definition. Only same-product parents are followed."""
+    rows = dict(definitions)
+    roots = {}
+    for identity, row in definitions.items():
+        current, seen = row, set()
+        while current is not None and current.parent_definition_id and len(seen) < limit:
+            seen.add(current.id)
+            parent_id = current.parent_definition_id
+            if parent_id in seen:
+                current = None
+                break
+            if parent_id not in rows:
+                rows.update(
+                    _heads(
+                        session,
+                        ctx,
+                        DefinitionRevision,
+                        {parent_id},
+                        ("product_id", "g0_decision_id", "parent_definition_id"),
+                    )
+                )
+            parent = rows.get(parent_id)
+            current = parent if parent is not None and parent.product_id == row.product_id else None
+        if current is not None and not current.parent_definition_id:
+            roots[identity] = current.g0_decision_id
+    return roots
+
+
 def _plan_summaries(session, ctx, rows):
     plans = (
         {
@@ -216,6 +251,14 @@ def projects(session, ctx, *, cursor=None, page_size=50, project_id=None, catego
             or_(Grant.expires_at.is_(None), Grant.expires_at > func.statement_timestamp()),
         )
     filters = [Project.category_id == category_id] if category_id else []
+    if project_id is None:
+        # A model's sustaining container is not a G0 project: no G0 decision and
+        # no fixed definition by design. Its home is the model's "现场反馈 → 型号
+        # 持续工程与售后" panel, so personal project lists leave it out instead
+        # of reporting it as unreadable (walkthrough N6).
+        filters.append(
+            or_(Project.trigger_type.is_(None), Project.trigger_type != "sustaining")
+        )
     if view == "pai":
         filters.append(Project.category_id.in_(pai_categories))
     rows, next_cursor = _page(
@@ -226,7 +269,15 @@ def projects(session, ctx, *, cursor=None, page_size=50, project_id=None, catego
         page_size=page_size,
         identity=project_id,
         extra=filters,
-        fields=("category_id", "product_id", "owner_id", "name", "status", "g0_decision_id")
+        fields=(
+            "category_id",
+            "product_id",
+            "owner_id",
+            "name",
+            "status",
+            "g0_decision_id",
+            "trigger_type",
+        )
         + (
             ("purpose", "scope", "visibility", "revision", "current_plan_id", "created_at")
             if view == "full"
@@ -256,8 +307,17 @@ def projects(session, ctx, *, cursor=None, page_size=50, project_id=None, catego
         ctx,
         DefinitionRevision,
         {link.definition_id for link in links},
-        ("category_id", "product_id", "revision", "title", "status", "g0_decision_id"),
+        (
+            "category_id",
+            "product_id",
+            "revision",
+            "title",
+            "status",
+            "g0_decision_id",
+            "parent_definition_id",
+        ),
     )
+    lineage = _g0_lineage(session, ctx, definitions)
     sources = (
         list(
             session.scalars(
@@ -294,8 +354,11 @@ def projects(session, ctx, *, cursor=None, page_size=50, project_id=None, catego
     by_project = defaultdict(list)
     for link in links:
         by_project[link.project_id].append(link)
-    visible, unavailable, blocked = [], 0, []
+    visible, unavailable, blocked, containers = [], 0, [], []
     for row in rows:
+        if row.trigger_type == "sustaining":
+            containers.append(row)
+            continue
         product, category = products.get(row.product_id), categories.get(row.category_id)
         # The G0 root remains the project's fixed definition even if later links
         # associate another model or variant. No proposal body is needed here.
@@ -304,7 +367,7 @@ def projects(session, ctx, *, cursor=None, page_size=50, project_id=None, catego
             for link in by_project[row.id]
             if link.definition_id in definitions
             and link.product_id == row.product_id
-            and definitions[link.definition_id].g0_decision_id == row.g0_decision_id
+            and lineage.get(link.definition_id) == row.g0_decision_id
         ]
         if not product or not category or product.category_id != row.category_id or len(fixed) != 1:
             unavailable += 1
@@ -488,6 +551,15 @@ def projects(session, ctx, *, cursor=None, page_size=50, project_id=None, catego
         }
         for row in blocked
     ]
+    if project_id is not None and not entries and containers:
+        product = products.get(containers[0].product_id)
+        model = f"型号“{product.name}”" if product else "这个型号"
+        raise DomainError(
+            "NOT_FOUND",
+            f"“{containers[0].name}”是{model}的售后持续工程，不是单独立项的项目，"
+            "没有项目页。请在该型号项目的“现场反馈 → 型号持续工程与售后”里查看和办理。",
+            404,
+        )
     if project_id is not None and not entries:
         if withheld and withheld[0]["mine"]:
             # P231: only a source the proposal owner does not own is left closed at G0.

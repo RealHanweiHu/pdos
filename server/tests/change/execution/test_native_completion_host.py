@@ -106,7 +106,9 @@ def test_completion_directory_checks_write_access_without_mutation_locks(monkeyp
         scope=SimpleNamespace(project_id=uuid4()),
     )
     row = SimpleNamespace(visibility="category", required_source_read_set=[])
-    monkeypatch.setattr(view, "_current", lambda *args: (row, request, "actual-purpose"))
+    monkeypatch.setattr(
+        view, "_current", lambda *args, read=False: (row, request, "actual-purpose", False)
+    )
     monkeypatch.setattr(view, "_one", lambda *args: SimpleNamespace(revision=2))
     calls = []
     monkeypatch.setattr(controlled, "_caller", lambda *a, **kw: calls.append(("access", kw)))

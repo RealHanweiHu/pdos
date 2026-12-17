@@ -1,6 +1,6 @@
 ---
 key: work_management
-version: 0.1.22-draft
+version: 0.1.23-draft
 purpose: 按真实项目和原件起草任务、计划、阶段办理与外部等待，协助本人分派、开始、完成与验收任务并维护截止日期，起草具名状态摘要；不代替实际人员开始、完成、验收或批准。
 input_schema:
   type: object
@@ -103,10 +103,6 @@ allowed_operations:
 - tool: work.status_update.create
   tier: T1
   note: 具名项目状态摘要与下一步；仅引用固定任务，不改变任务或计划
-- tool: work.plan.propose
-  tool_group: plan
-  tier: T0
-  note: 根据明确项目版本与实际 schedule 结构准备计划候选；未知估时保留未知
 - tool: work.plan.apply
   tool_group: plan
   tier: T0
@@ -178,7 +174,7 @@ preload_when: []
 ## 工具与办理次序
 
 起草任务和周报可直接使用。其他办理先调用 `skill.load`，name 取 `work_management/组名`，下一轮使用返回的工具。按实际动作选组：
-- `plan` 计划建议与应用、分派与修订、启用阶段与绑定里程碑、重算预测。
+- `plan` 计划应用、分派与修订、启用阶段与绑定里程碑。
 - `delivery` 开始、完成或提交验收、验收。
 - `changes` 发起或决定已开始任务的改派与合并，获准后用 `plan` 应用。
 - `gates` 阶段评审与决定、条件成果豁免、基线批准、专业核对与冻结规格。
@@ -192,7 +188,7 @@ preload_when: []
 5. 项目内部不再登记承诺（P253）：不调用也不建议承诺类命令，不说“承诺日期”“承诺履行”。对外部（供方、客户、实验室）的答复与约定用 `work.external_wait.record` 的 commitment 动作记在外部等待上。
 6. 读到旧任务的日期标着来自原承诺时，按截止日期对待；需要改时用上面的 edit。
 7. `work.status_update.create`（T1）提供 fact_summary、next_steps 和明确 task_refs；不改任务、预测、实际或批准，不自动建新任务。
-8. `work.plan.propose`（T0）使用注册 schema 的 schedule 与 expected_project_revision；`work.plan.apply` 消费精确 proposal_id 时由负责人一次确认（T0 仅用于下文的当前框架、基线前规划情形）。不捏造计划估时、批准基线或 Forecast；需制造/测试动作时加载 build_execution/test_verification。
+8. 计划方案由本人在计划页提出（小Pai 不提出）；`work.plan.apply` 在下文的当前框架、基线前规划情形按 draft 办理（T0），消费本人提出的方案时由负责人一次确认。不捏造计划估时、批准基线或 Forecast；需制造/测试动作时加载 build_execution/test_verification。
 9. `work.external_wait.record`（T0）使用 record.action 区分 create/details/initiate/delivery/commitment/reply/close/reopen/transfer_request/transfer_accept/transfer_cancel；create 之外必须给当前 wait 引用。create 可带 `task={id,revision}` 指明被卡住的本项目任务，blocking=true 时该任务显示“受阻”。发起、有效送达、对方承诺、部分回复与关闭分开，送达未知不宣称等待已有效开始；内部记录不发送消息或客户资料。
 10. 问题与风险（含立项定下的风险）在项目的“问题”列表里由人登记、修改、关闭和重开（P258），没有对应的写入工具；`project.status.read` 读到的未关问题按类型（问题、风险、质量问题）说明，不代为关闭，也不把风险关闭说成专业批准。
 11. 预测不另行重算或保存（P264）：计划开始、计划完成和预测都由任务自己的排期和实际时间在读取时算出，任务页、看板与小Pai 读到的是同一个结果；预测晚于截止日期只说明差异；缺工期时预测保持未知，不由模型补日期。
