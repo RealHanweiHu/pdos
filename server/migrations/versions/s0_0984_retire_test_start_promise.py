@@ -36,6 +36,16 @@ PINNED = (
     "    ELSE (((request_snapshot -> 'timeline'::text) -> 'promised_start'::text) = 'null'::jsonb)\n"
     "END, false))"
 )
+# The same check as deparsed on databases whose baseline was built before the reset chain
+# settled its literal form (pdos-live, 12-17 cutover rehearsal): identical meaning, the
+# varchar-to-text casts are written per element instead of on the array.
+LEGACY = (
+    "CHECK (COALESCE(\n"
+    "CASE\n"
+    "    WHEN ((status)::text = ANY (ARRAY[('scheduled'::character varying)::text, ('executing'::character varying)::text, ('reported'::character varying)::text, ('disposed'::character varying)::text])) THEN (jsonb_typeof(((request_snapshot -> 'timeline'::text) -> 'promised_start'::text)) = 'object'::text)\n"
+    "    ELSE (((request_snapshot -> 'timeline'::text) -> 'promised_start'::text) = 'null'::jsonb)\n"
+    "END, false))"
+)
 OLD = (
     "COALESCE(CASE WHEN status IN ('scheduled','executing','reported','disposed') THEN "
     "jsonb_typeof(request_snapshot->'timeline'->'promised_start')='object' ELSE "
@@ -65,7 +75,7 @@ def _named(definition_matches):
 
 
 def upgrade():
-    name = _named(lambda definition: definition == PINNED)
+    name = _named(lambda definition: definition in (PINNED, LEGACY))
     op.drop_constraint(name, TABLE, type_="check")
     op.create_check_constraint(name, TABLE, NEW)
 
