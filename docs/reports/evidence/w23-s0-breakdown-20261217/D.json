@@ -1,0 +1,743 @@
+{
+  "nodes": {
+    "open": {
+      "activity": [
+        76.1335,
+        241.849
+      ],
+      "schedule": [
+        2.8645,
+        3.44
+      ],
+      "tx": [
+        3.0,
+        3
+      ],
+      "scope": [
+        1.0,
+        1
+      ],
+      "auth": [
+        2.0,
+        2
+      ],
+      "non_pool": [
+        0.0,
+        0
+      ],
+      "body": [
+        70.5385,
+        236.15
+      ]
+    },
+    "prepare_context": {
+      "activity": [
+        1170.0045,
+        1508.655
+      ],
+      "schedule": [
+        2.746,
+        5.224
+      ],
+      "tx": [
+        15.0,
+        15
+      ],
+      "scope": [
+        10.0,
+        10
+      ],
+      "auth": [
+        12.0,
+        12
+      ],
+      "non_pool": [
+        1.0,
+        1
+      ],
+      "duration_ms": [
+        1044.5,
+        1417
+      ],
+      "queued_ms": [
+        3.0,
+        5
+      ],
+      "lease_ms": [
+        22.0,
+        203
+      ]
+    },
+    "model1": {
+      "activity": [
+        1981.134,
+        2680.497
+      ],
+      "schedule": [
+        3.566,
+        4.548
+      ],
+      "tx": [
+        33.0,
+        33
+      ],
+      "scope": [
+        24.0,
+        24
+      ],
+      "auth": [
+        27.0,
+        27
+      ],
+      "non_pool": [
+        1.0,
+        1
+      ],
+      "duration_ms": [
+        1819.5,
+        2549
+      ],
+      "queued_ms": [
+        3.5,
+        5
+      ],
+      "lease_ms": [
+        24.5,
+        29
+      ]
+    },
+    "model": {
+      "activity": [
+        2028.856,
+        2639.876
+      ],
+      "schedule": [
+        3.3405,
+        4.548
+      ],
+      "tx": [
+        33.0,
+        34
+      ],
+      "scope": [
+        24.5,
+        25
+      ],
+      "auth": [
+        30.5,
+        34
+      ],
+      "non_pool": [
+        1.0,
+        1
+      ],
+      "duration_ms": [
+        1947.0,
+        2516
+      ],
+      "queued_ms": [
+        3.0,
+        5
+      ],
+      "lease_ms": [
+        25.0,
+        37
+      ]
+    },
+    "tools": {
+      "activity": [
+        1109.8875,
+        1538.945
+      ],
+      "schedule": [
+        3.205,
+        4.976
+      ],
+      "tx": [
+        17.0,
+        17
+      ],
+      "scope": [
+        14.0,
+        14
+      ],
+      "auth": [
+        16.0,
+        16
+      ],
+      "non_pool": [
+        2.0,
+        2
+      ],
+      "duration_ms": [
+        976.0,
+        1322
+      ],
+      "queued_ms": [
+        3.0,
+        5
+      ],
+      "lease_ms": [
+        22.5,
+        32
+      ]
+    },
+    "model2": {
+      "activity": [
+        2243.327,
+        2639.876
+      ],
+      "schedule": [
+        3.222,
+        5.586
+      ],
+      "tx": [
+        34.0,
+        34
+      ],
+      "scope": [
+        25.0,
+        25
+      ],
+      "auth": [
+        34.0,
+        34
+      ],
+      "non_pool": [
+        1.0,
+        1
+      ],
+      "duration_ms": [
+        2087.0,
+        2516
+      ],
+      "queued_ms": [
+        3.0,
+        6
+      ],
+      "lease_ms": [
+        26.0,
+        48
+      ]
+    },
+    "verify": {
+      "activity": [
+        569.462,
+        769.473
+      ],
+      "schedule": [
+        3.6405,
+        5.123
+      ],
+      "tx": [
+        9.0,
+        9
+      ],
+      "scope": [
+        6.0,
+        6
+      ],
+      "auth": [
+        10.0,
+        10
+      ],
+      "non_pool": [
+        1.0,
+        1
+      ],
+      "duration_ms": [
+        480.5,
+        676
+      ],
+      "queued_ms": [
+        3.5,
+        5
+      ],
+      "lease_ms": [
+        19.5,
+        172
+      ]
+    },
+    "finalize": {
+      "activity": [
+        526.774,
+        608.195
+      ],
+      "schedule": [
+        3.4005,
+        4.039
+      ],
+      "tx": [
+        5.0,
+        5
+      ],
+      "scope": [
+        4.0,
+        4
+      ],
+      "auth": [
+        7.0,
+        7
+      ],
+      "non_pool": [
+        1.0,
+        1
+      ],
+      "duration_ms": [
+        413.5,
+        480
+      ],
+      "queued_ms": [
+        3.0,
+        4
+      ],
+      "lease_ms": [
+        20.5,
+        32
+      ]
+    }
+  },
+  "opening": {
+    "open": [
+      76.1335,
+      241.849
+    ],
+    "prepare": [
+      1065.284,
+      1401.795
+    ],
+    "other": [
+      57.386,
+      74.907
+    ],
+    "total": [
+      1206.802,
+      1553.52
+    ],
+    "open_pct": [
+      5.7918,
+      20.5621
+    ],
+    "prepare_pct": [
+      89.2925,
+      91.5197
+    ],
+    "other_pct": [
+      4.7675,
+      6.2153
+    ],
+    "before_open": [
+      39.0525,
+      53.523
+    ],
+    "between": [
+      18.746,
+      21.384
+    ]
+  },
+  "run": {
+    "fixed": [
+      3187.789,
+      4320.994
+    ],
+    "unattrib": [
+      6971.5,
+      8830
+    ],
+    "rest": [
+      3813.5495,
+      4753.649
+    ],
+    "e2e": [
+      7782.2695,
+      10115.424
+    ]
+  },
+  "by_caller": {
+    "open scope": [
+      10,
+      23.401,
+      154.454
+    ],
+    "open _shared_authority": [
+      20,
+      9.541,
+      18.278
+    ],
+    "open scope:graph_activities._open": [
+      10,
+      30.1335,
+      70.83
+    ],
+    "prepare_context scope": [
+      10,
+      24.9915,
+      161.002
+    ],
+    "prepare_context _shared_authority": [
+      120,
+      14.9035,
+      36.64
+    ],
+    "prepare_context scope:requested_skills.preload": [
+      10,
+      32.455,
+      74.55
+    ],
+    "prepare_context scope:scope_loader.current": [
+      20,
+      29.9585,
+      48.291
+    ],
+    "prepare_context scope:host.enabled": [
+      20,
+      42.3105,
+      67.129
+    ],
+    "prepare_context scope:run_store.emit": [
+      20,
+      61.206,
+      203.004
+    ],
+    "prepare_context scope:session_context.project_context": [
+      10,
+      106.4475,
+      232.762
+    ],
+    "prepare_context scope:host.skill_context": [
+      10,
+      428.855,
+      527.665
+    ],
+    "prepare_context scope:context_projection.snapshot": [
+      10,
+      81.9545,
+      225.281
+    ],
+    "model1 scope": [
+      10,
+      19.8765,
+      39.921
+    ],
+    "model1 _shared_authority": [
+      270,
+      16.8615,
+      143.034
+    ],
+    "model1 scope:node_host._no_open_model_call": [
+      10,
+      29.649,
+      57.447
+    ],
+    "model1 scope:scope_loader.current": [
+      40,
+      34.5425,
+      151.379
+    ],
+    "model1 restore_loaded": [
+      10,
+      52.0175,
+      185.767
+    ],
+    "model1 scope:host.enabled": [
+      10,
+      50.426,
+      185.106
+    ],
+    "model1 scope:node_host.steers": [
+      10,
+      51.521,
+      181.055
+    ],
+    "model1 scope:run_store.emit": [
+      30,
+      59.4715,
+      199.333
+    ],
+    "model1 scope:context_projection.check_messages": [
+      10,
+      38.0385,
+      58.481
+    ],
+    "model1 context_guard": [
+      20,
+      191.862,
+      300.443
+    ],
+    "model1 scope:session_context.check_conversation": [
+      20,
+      140.04,
+      265.137
+    ],
+    "model1 scope:host.context_guard": [
+      20,
+      39.803,
+      169.618
+    ],
+    "model1 scope:assistant_adapter.guard": [
+      20,
+      57.3625,
+      179.36
+    ],
+    "model1 scope:gateway._admission": [
+      10,
+      53.1535,
+      64.663
+    ],
+    "model1 scope:gateway._turn": [
+      10,
+      60.111,
+      177.596
+    ],
+    "model1 scope:call_ledger._claim": [
+      10,
+      58.911,
+      211.62
+    ],
+    "model1 scope:gateway._recheck_dispatch": [
+      10,
+      42.86,
+      161.825
+    ],
+    "model1 scope:call_ledger.settle": [
+      10,
+      68.827,
+      193.313
+    ],
+    "model1 scope:gateway.observe_context": [
+      10,
+      46.1375,
+      166.4
+    ],
+    "model1 record_call": [
+      10,
+      91.17,
+      228.249
+    ],
+    "model1 scope:context_observability.record_call": [
+      10,
+      91.074,
+      228.142
+    ],
+    "tools scope": [
+      10,
+      31.989,
+      46.13
+    ],
+    "tools _shared_authority": [
+      160,
+      15.501,
+      32.189
+    ],
+    "tools scope:scope_loader.current": [
+      40,
+      37.1855,
+      158.561
+    ],
+    "tools restore_loaded": [
+      10,
+      40.7405,
+      50.258
+    ],
+    "tools scope:host.enabled": [
+      10,
+      39.082,
+      48.396
+    ],
+    "tools scope:run_store.emit": [
+      40,
+      57.2415,
+      194.589
+    ],
+    "tools scope:host.read_callback": [
+      10,
+      49.948,
+      150.906
+    ],
+    "tools scope:call_ledger._claim": [
+      10,
+      43.8545,
+      84.624
+    ],
+    "tools scope:assistant_adapter._started": [
+      10,
+      51.677,
+      78.788
+    ],
+    "tools scope:call_ledger.settle": [
+      10,
+      55.3945,
+      183.827
+    ],
+    "tools scope:host.tool_message": [
+      10,
+      54.7935,
+      180.271
+    ],
+    "model2 scope": [
+      10,
+      23.7065,
+      159.256
+    ],
+    "model2 _shared_authority": [
+      340,
+      13.927,
+      31.917
+    ],
+    "model2 scope:node_host._no_open_model_call": [
+      10,
+      37.5845,
+      70.594
+    ],
+    "model2 scope:scope_loader.current": [
+      40,
+      35.8195,
+      159.807
+    ],
+    "model2 restore_loaded": [
+      10,
+      48.15,
+      182.651
+    ],
+    "model2 scope:host.enabled": [
+      10,
+      45.113,
+      181.912
+    ],
+    "model2 scope:node_host.steers": [
+      10,
+      39.882,
+      52.984
+    ],
+    "model2 scope:node_host.unpack": [
+      10,
+      41.8775,
+      202.278
+    ],
+    "model2 scope:run_store.emit": [
+      30,
+      49.4735,
+      177.841
+    ],
+    "model2 scope:context_projection.check_messages": [
+      10,
+      35.9295,
+      150.525
+    ],
+    "model2 context_guard": [
+      20,
+      191.3945,
+      321.035
+    ],
+    "model2 scope:session_context.check_conversation": [
+      20,
+      150.2475,
+      262.252
+    ],
+    "model2 scope:host.context_guard": [
+      20,
+      40.1535,
+      55.994
+    ],
+    "model2 scope:assistant_adapter.guard": [
+      20,
+      106.9935,
+      249.014
+    ],
+    "model2 scope:gateway._admission": [
+      10,
+      55.464,
+      73.161
+    ],
+    "model2 scope:gateway._turn": [
+      10,
+      51.252,
+      68.482
+    ],
+    "model2 scope:call_ledger._claim": [
+      10,
+      72.5845,
+      192.505
+    ],
+    "model2 scope:gateway._recheck_dispatch": [
+      10,
+      48.3985,
+      193.471
+    ],
+    "model2 scope:call_ledger.settle": [
+      10,
+      74.6475,
+      195.554
+    ],
+    "model2 scope:gateway.observe_context": [
+      10,
+      65.749,
+      198.789
+    ],
+    "model2 record_call": [
+      10,
+      93.6015,
+      209.234
+    ],
+    "model2 scope:context_observability.record_call": [
+      10,
+      93.4645,
+      209.135
+    ],
+    "verify scope": [
+      10,
+      20.5815,
+      40.754
+    ],
+    "verify _shared_authority": [
+      100,
+      12.5705,
+      35.008
+    ],
+    "verify scope:scope_loader.current": [
+      30,
+      36.59,
+      160.777
+    ],
+    "verify scope:node_host.unpack": [
+      10,
+      47.9665,
+      184.328
+    ],
+    "verify scope:assistant_answer.attach": [
+      10,
+      154.5745,
+      261.316
+    ],
+    "verify scope:run_store.emit": [
+      10,
+      56.5105,
+      80.986
+    ],
+    "finalize scope": [
+      10,
+      21.8525,
+      164.049
+    ],
+    "finalize _shared_authority": [
+      70,
+      11.835,
+      26.215
+    ],
+    "finalize scope:scope_loader.current": [
+      10,
+      24.3255,
+      151.696
+    ],
+    "finalize scope:run_store.finish": [
+      10,
+      266.308,
+      373.508
+    ],
+    "finalize scope:run_store.emit": [
+      20,
+      55.216,
+      66.444
+    ]
+  }
+}

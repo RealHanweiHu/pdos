@@ -14,19 +14,49 @@ import asyncio
 import logging
 import re
 import traceback
-from contextvars import copy_context
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import ContextVar, copy_context
 from threading import Event
 
 from pdos_agent_runtime.graph import registered_graph_context
 from sqlalchemy.exc import OperationalError
 from temporalio import activity
 from temporalio.exceptions import ApplicationError
+from temporalio.worker import ActivityInboundInterceptor, ExecuteActivityInput, Interceptor
 
 from pdos_next.agent.kernel.run_lease import AttemptSuperseded
 from pdos_next.errors import DomainError
 
 HEARTBEAT_SECONDS = 10
 _dependencies = {}
+_lane_executor: ContextVar[ThreadPoolExecutor | None] = ContextVar("lane_executor", default=None)
+
+
+class LaneExecutor(Interceptor):
+    """Bind async plugin nodes to the same pool as this Worker's sync Activities."""
+
+    def __init__(self, executor: ThreadPoolExecutor):
+        self.executor = executor
+
+    def intercept_activity(self, next: ActivityInboundInterceptor) -> ActivityInboundInterceptor:
+        return _LaneInbound(next, self.executor)
+
+
+class _LaneInbound(ActivityInboundInterceptor):
+    def __init__(self, next: ActivityInboundInterceptor, executor: ThreadPoolExecutor):
+        super().__init__(next)
+        self.executor = executor
+
+    async def execute_activity(self, input: ExecuteActivityInput):
+        token = _lane_executor.set(self.executor)
+        try:
+            return await self.next.execute_activity(input)
+        finally:
+            _lane_executor.reset(token)
+
+
+def lane_executor() -> ThreadPoolExecutor | None:
+    return _lane_executor.get()
 
 
 def failure_detail(error: DomainError):
@@ -112,7 +142,8 @@ def activity_node(body):
 
         beating = asyncio.create_task(beat())
         work = loop.run_in_executor(
-            None, lambda: context.run(_guarded, body, state, dict(runtime.context or {}), stop)
+            lane_executor(),
+            lambda: context.run(_guarded, body, state, dict(runtime.context or {}), stop),
         )
         try:
             return await asyncio.shield(work)

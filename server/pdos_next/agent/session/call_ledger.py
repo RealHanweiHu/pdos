@@ -36,6 +36,23 @@ def _lock_engine(engine):
         return found
 
 
+@contextmanager
+def _composition_slot(engine):
+    # P288: parallel tools, child runs and nested reads each take their own
+    # session lock. Bound those sessions separately from leases and business SQL.
+    slots = getattr(engine, "_pdos_composition_slots", None)
+    if slots is None:
+        yield
+        return
+    # Do not wait indefinitely while holding an outer composition lock.
+    if not slots.acquire(timeout=engine.pool.timeout()):
+        raise DomainError("DATABASE_BUSY", "并发读取繁忙，请稍后重试。", 503)
+    try:
+        yield
+    finally:
+        slots.release()
+
+
 class CallLedger(ScopeLoader):
     @contextmanager
     def composition_lock(self, scope, call_key, *, wait=False):
@@ -46,7 +63,7 @@ class CallLedger(ScopeLoader):
         if key >= 2**63:
             key -= 2**64
         self.current(scope)
-        with _lock_engine(self.engine).connect() as connection:
+        with _composition_slot(self.engine), _lock_engine(self.engine).connect() as connection:
             if wait:
                 connection.execute(text("SELECT pg_advisory_lock(:key)"), {"key": key})
             elif not connection.scalar(text("SELECT pg_try_advisory_lock(:key)"), {"key": key}):

@@ -3,23 +3,29 @@
 import asyncio
 import logging
 import os
-from concurrent.futures import ThreadPoolExecutor
 from functools import partial
+from threading import BoundedSemaphore
 from uuid import UUID
 
 from temporalio import activity
 from temporalio.client import Client
 from temporalio.exceptions import ApplicationError
 
-from pdos_next.core.database import configured_engines, tenant_session
+from pdos_next.core.database import configured_engines, engine_for, tenant_session
 from pdos_next.core.dispatch.outbox import dispatch_once
 from pdos_next.errors import DomainError
 from pdos_next.ops.metrics import database_up
 from pdos_next.ops.tracing import ActivityTracing
-from pdos_next.ops.worker_metrics import ActivityMetrics, WorkerMetrics, serve_metrics
+from pdos_next.ops.worker_metrics import (
+    ActivityMetrics,
+    WorkerMetrics,
+    queue_metrics,
+    serve_metrics,
+)
 from pdos_next.originals.access import parse_uploaded
 from pdos_next.originals.security import ScanRetry, configure, queue_uploaded, scan_requested
 from pdos_next.originals.store import OriginalStore
+from pdos_next.workflows.capacity import build_worker_fleet, lane_queues, worker_capacity
 from pdos_next.workflows.definitions import (
     GRAPHS_BY_PROTOCOL,
     OriginalLifecycle,
@@ -28,7 +34,6 @@ from pdos_next.workflows.definitions import (
     SecureOriginal,
     UploadTerminal,
 )
-from pdos_next.workflows.graph_worker import GraphWorker
 from pdos_next.workflows.shutdown import GracefulShutdown, exit_after, grace_period, serve
 from pdos_next.workflows.transport import TemporalSender
 
@@ -203,16 +208,8 @@ class Activities:
 
 
 def activity_threads():
-    """Activity thread count (D57, F45), from PDOS_WORKER_ACTIVITY_THREADS; default 4.
-
-    Temporal is given the same limit, so it never starts an Activity that would wait
-    for a free thread while its execution timeout is already running.
-    """
-    raw = os.environ.get("PDOS_WORKER_ACTIVITY_THREADS", "4")
-    value = int(raw) if raw.isdigit() else 0
-    if not 1 <= value <= 64:
-        raise RuntimeError("PDOS_WORKER_ACTIVITY_THREADS must be a whole number from 1 to 64")
-    return value
+    """Compatibility accessor for the main queue (D57)."""
+    return worker_capacity().short_slots
 
 
 def graph_plugin(engine, *, technical_engine=None, embedding_activities=None):
@@ -313,10 +310,13 @@ async def main(
     embedding_ports=None,
     dingtalk_runtime=None,
 ):
+    capacity = worker_capacity()
     engine, auth = configured_engines()
-    from pdos_next.core.database import engine_for
+    # Independent advisory-lock sessions can multiply under parallel tool reads.
+    engine._pdos_composition_slots = BoundedSemaphore(20)
 
-    dispatch_engine = engine_for(os.environ["DISPATCH_DATABASE_URL"])
+    # One discovery loop plus short reconciliation and background delivery.
+    dispatch_engine = engine_for(os.environ["DISPATCH_DATABASE_URL"], pool_size=2, max_overflow=4)
     from pdos_next.agent.session.activities import KernelActivities, configure_agent_kernel
     from pdos_next.domain.automations.transport import ServiceAutomationSender
 
@@ -424,10 +424,11 @@ async def main(
 
     reply_activities = ReplyActivities(engine, dispatch_engine)
     stop = asyncio.Event()
-    threads = activity_threads()
-    metrics = WorkerMetrics(slots=threads)
-
     queue = sender.task_queue
+    queues = lane_queues(queue)
+    metrics = WorkerMetrics(
+        slots=capacity.total_slots, queue_slots=dict(zip(queues, capacity.slots, strict=True))
+    )
     steps = [
         ("Automation", automation_sender.discover),
         ("Maintenance", maintenance.discover),
@@ -451,11 +452,11 @@ async def main(
     shutdown = GracefulShutdown(grace_period())
     shutdown.install(asyncio.get_running_loop())
     scrapes = await serve_metrics(
-        lambda: metrics.render(database_up=database_up(engine), stopping=shutdown.stopping)
+        lambda: metrics.render(database_up=database_up(engine), stopping=shutdown.stopping),
+        queue_scrape=partial(queue_metrics, client, queues),
     )
     # Not a context manager: an abandoned Activity thread must not block the exit (D348).
-    executor = ThreadPoolExecutor(max_workers=threads)
-    worker = GraphWorker(
+    worker = build_worker_fleet(
         client,
         task_queue=sender.task_queue,
         workflows=registered_workflows(),
@@ -485,8 +486,7 @@ async def main(
             *graph_run_activities,
         ],
         plugins=[plugin],
-        activity_executor=executor,
-        max_concurrent_activities=threads,
+        capacity=capacity,
         graceful_shutdown_timeout=shutdown.grace,
         interceptors=[ActivityMetrics(metrics), ActivityTracing()],
     )
@@ -518,7 +518,8 @@ async def main(
                 close_dingtalk_runtime(dingtalk_runtime)
             engine.dispose()
             auth.dispose()
-        executor.shutdown(wait=clean, cancel_futures=True)
+            dispatch_engine.dispose()
+        worker.shutdown_executors(wait=clean)
     return clean
 
 

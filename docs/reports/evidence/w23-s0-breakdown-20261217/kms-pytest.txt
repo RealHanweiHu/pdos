@@ -1,0 +1,10 @@
+profile kms slots 4 server Pool size: 12  Connections in pool: 1 Current Overflow: -11 Current Checked out connections: 0 max_overflow 18
+0 1 2 8457 599
+1 1 2 8631 617
+2 1 2 8396 617
+3 1 2 8656 617
+4 1 2 9914 617
+5 1 2 8573 617
+.
+D51 停 LLM tripwire: 0 blocked provider/network calls
+1 passed in 61.92s (0:01:01)

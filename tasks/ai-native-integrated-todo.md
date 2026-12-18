@@ -2342,7 +2342,14 @@ P0-B 已交（[报告](../docs/reports/evidence/w22-p0-lifecycle-20261211/README
 - D905 ✅ `my_work/views.py:181` 的 `risk_states.setdefault(None, _risk_states(...))` 默认值每次都会求值，缓存失效，每个立项风险项都多跑 2 条 SQL。改成先判断键是否存在再计算，补一条语句数用例。 **12-08 已改（未提交）**：每次读取只在遇到第一个风险时折叠一次；用例 `tests/my_work/test_open_items_risk_fold.py`（5 个风险只折叠 1 次；没有风险时不折叠），改前失败、改后通过。
 - D906 ⬜ 随数据量增长的 N+1（推算，未实测）：治理摘要逐项目整套算，NPI 测试结果与待办逐条查；`_task_finishes` 逐项目算预测并重复计算；驾驶舱 3 次 `fold_issues`；`list_projects` 带提案 JSON；知识规则逐条核对来源；试模处置逐轮查；周报最新一份对全部历史开窗；任务与验收队列按 JSONB 字段过滤，行级安全先逐行算；`workspace.inspect` 带完整项目视图；导出在快照里读 10 次 `run-decisions`；缺 `agent_runs`、`cost_estimates`、`project_tasks` 三处索引。位置见报告。**下一步**：先建规模夹具（20 个项目、200 个任务、60 个风险、100 条规则），量各接口的语句数，再按实测排序修改。
 - D907 ⬜ 事件循环阻塞：钉钉回调 `async def incoming`（`integrations/dingtalk/api.py:96`）在事件循环上同步跑事务和 KMS 读取，已核；`category_create`、`finalize_reconciliation`、自动化 `trigger`，以及大响应序列化，未核；Temporal 的 start、signal、cancel 没有设超时。改成 `def` 或 `to_thread`，Temporal 调用加 3 秒超时。
-- D908 ⬜ Worker 只有 4 个 Activity 线程（试点配置相同），如果模型调用占槽，3–4 个运行同时进行就要排队。先用替身模型并发量 schedule-to-start，再定方案；并入 D831。
+- D908 🟡 Worker Activity 容量（12-17 合入主检出，12-18 单独提交；P288“S5 合入”，[证据](../docs/reports/evidence/w23-s5-capacity-20261217/README.md)）：单进程三队列 4/8/2 槽、回退排空、按队列监控、组合锁名额 20；混合负载排队 1854/9651 → 3/49 ms。主检出 79 项、只含 S5 的工作树 156 项通过。余项：云端发布（须授权）后看三队列监控；试点配置单批偏慢（端到端 30.7 s）在稳定负载下复核。
+- **P288 响应链路定稿（12-16，Claude 与 agy 共同决定，[定稿](../docs/reports/evidence/w23-response-chain-20261216/final.md)）**：顺序 S0 → S1（D831 余项）→ S5（D908）→ S2 → S3 → S4。
+  - D1000 ✅ S0（12-17，[证据](../docs/reports/evidence/w23-s0-breakdown-20261217/README.md)，Codex，隔离库替身模型，零费用）：每调用固定开销 1651 / 2122 ms，授权复核 472 ms 最大、路由 11%；单发每运行模型与工具之外 6972 ms；4 槽并发 8 排队 1179 / 8971 ms，8 槽端到端少 12 秒。据此 S5 前移、新增授权复核提速、凭据项降级，见 P288“S0 实测结果”。
+  - D1001 ⬜ S2 预聚合“我的工作摘要”，等 D873；付费对照须你授权。
+  - D1002 ⬜ S3 只合并 verify 与 finalize（协议 v3），不合并 prepare_context。
+  - D1003 ⬜ S4 轮询入口加 LISTEN/NOTIFY 唤醒。
+  - D1004 ⬜ S1 余项·单次授权复核提速：`scope_loader._shared_authority` 多次 ORM 读合成一条语句，实时查、不缓存、次数不减；预计每调用约 0.3 秒；agy 交叉复核。等 P289 合入后做。
+  - D1005 ⬜ 数据库连接预算：两 API 进程按现配置加 Worker、探针，池上界超过 compose `max_connections=150`（S5 之前已超，仅池上界 164）。须核对云端实例 `SHOW max_connections`、保留连接、现有峰值、是否与 Temporal 共用，再决定调上限还是收紧池；收紧 API 池前先在稳定负载下量受理延迟。
 - **P291 技能选择（12-16，[盲测](../docs/reports/evidence/skill-recall-20261216/README.md)）**：提示词 2.1.4 已在代码里启用，首选正确 72.4% → 87.6%，老题集不退步；改写目录后 94.3%。
   - D1020 ✅ 达到 90%（12-17）：9 个技能的用途说明改写后，旧题 92/105 → 99/105（94.3%）；agy 另出的 42 道新题全对，旧目录为 40/42。`field_feedback` 的附录小Pai 读不到，已并回正文；`my_work` 列出 `queue` 可选值。“任务状态先看我的工作”没有加，固定开销只剩几个 token。老题集的回答质量对照未用新目录重跑。
   - D1021 ✅ 最近对话引用过试产轮次时，该范围后续运行启动即 `INTERNAL_ERROR`；参数已标类型，有回归用例。

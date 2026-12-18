@@ -1,6 +1,7 @@
 """Plugin graph for the two ledger-backed embedding projections."""
 
 import asyncio
+from contextvars import copy_context
 from datetime import timedelta
 from typing import TypedDict
 
@@ -9,7 +10,7 @@ from temporalio.common import RetryPolicy
 from temporalio.exceptions import ApplicationError
 
 from pdos_next.errors import DomainError
-from pdos_next.workflows.graph_nodes import dependency
+from pdos_next.workflows.graph_nodes import dependency, lane_executor
 
 
 class State(TypedDict, total=False):
@@ -20,7 +21,9 @@ class State(TypedDict, total=False):
 async def _project(method, reference):
     try:
         batch = getattr(dependency("embedding_activities"), method)
-        return {"result": await asyncio.to_thread(batch, reference)}
+        loop = asyncio.get_running_loop()
+        result = await loop.run_in_executor(lane_executor(), copy_context().run, batch, reference)
+        return {"result": result}
     except DomainError as error:
         code = error.code
     except Exception:

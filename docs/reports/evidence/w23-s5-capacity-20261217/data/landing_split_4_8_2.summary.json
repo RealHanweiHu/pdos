@@ -1,0 +1,87 @@
+{
+  "mode": "landing_split_4_8_2",
+  "capacity": {
+    "short_slots": 4,
+    "model_slots": 8,
+    "background_slots": 2,
+    "split_queues": true,
+    "total_slots": 14
+  },
+  "mixed": true,
+  "batches": 1,
+  "xiaopai_runs": 8,
+  "background_runs": 10,
+  "e2e_ms": [
+    30679.78,
+    32518.92
+  ],
+  "submit_ms": [
+    1669.18,
+    3169.19
+  ],
+  "node_queued_ms": [
+    6.0,
+    459
+  ],
+  "all_act_sched_ms": [
+    5.93,
+    542.26
+  ],
+  "run_sum_sched_ms": [
+    180.87,
+    2254.12
+  ],
+  "by_activity_sched_ms": {
+    "open_xiaopai_graph_run": [
+      131.41,
+      1232.21
+    ],
+    "xiaopai.finalize": [
+      5.79,
+      7.7
+    ],
+    "xiaopai.model": [
+      7.27,
+      11.78
+    ],
+    "xiaopai.prepare_context": [
+      5.14,
+      564.42
+    ],
+    "xiaopai.tools": [
+      5.97,
+      542.26
+    ],
+    "xiaopai.verify": [
+      5.39,
+      7.39
+    ]
+  },
+  "fixed_ms": [
+    3675.94,
+    4284.61
+  ],
+  "lease_ms": [
+    75.0,
+    267
+  ],
+  "pool_acquire_ms": [
+    0.01,
+    0.02
+  ],
+  "pool_blocked_n": 0,
+  "pool_peak": 13,
+  "pg_total_conns_p50_max": [
+    30,
+    34
+  ],
+  "bg_sched_ms": [
+    4077.73,
+    11391.98
+  ],
+  "bg_e2e_ms": [
+    7989.66,
+    15697.69
+  ],
+  "replay_verified": true
+}

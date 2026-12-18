@@ -1,0 +1,73 @@
+{
+  "mode": "s8_c8_lockstep",
+  "slots": 8,
+  "conc": 8,
+  "stagger_s": 0.0,
+  "calls": 32,
+  "e2e_ms": [
+    23303.1,
+    23716.2
+  ],
+  "model_net_wall_ms": [
+    3329.2,
+    3686.9
+  ],
+  "model_net_cpu_ms": [
+    200.2,
+    220.5
+  ],
+  "exec_wall_ms": [
+    2470.0,
+    2921.7
+  ],
+  "exec_cpu_ms": [
+    52.2,
+    57.0
+  ],
+  "commit_wall_ms": [
+    188.2,
+    430.9
+  ],
+  "db_io_wait_ms": [
+    2788.0,
+    3227.1
+  ],
+  "py_wall_ms": [
+    496.6,
+    656.7
+  ],
+  "py_cpu_ms": [
+    143.7,
+    160.1
+  ],
+  "py_gil_sched_wait_ms": [
+    351.7,
+    521.1
+  ],
+  "pool_wall_ms": [
+    0.2,
+    51.3
+  ],
+  "exec_n_med": 246.5,
+  "commit_n_med": 32.5,
+  "peak_active_med": 4.5,
+  "peak_active_max": 8,
+  "pg_container_cpu_pct": [
+    23.2,
+    27.1
+  ],
+  "by_sql_op_ms": {
+    "SELECT": [
+      2142.4,
+      2531.9
+    ],
+    "INSERT": [
+      54.2,
+      183.5
+    ],
+    "UPDATE": [
+      85.4,
+      223.2
+    ]
+  }
+}

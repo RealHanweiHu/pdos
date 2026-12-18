@@ -23,6 +23,7 @@ import argparse
 import asyncio
 import json
 import os
+import re
 import time
 import urllib.request
 from dataclasses import asdict, dataclass, field
@@ -51,6 +52,7 @@ class Signals:
     worker_live: bool | None = None
     responses: dict | None = None
     activities: dict | None = None
+    queue_wait: dict = field(default_factory=dict)
     tenants: dict = field(default_factory=dict)
     temporal: dict | None = None
     errors: list = field(default_factory=list)
@@ -88,6 +90,19 @@ def parse_activities(text: str) -> dict:
     return found
 
 
+def parse_queue_wait(text: str) -> dict:
+    """Sum and sample count for each Activity queue, reset on Worker restart."""
+    result = {}
+    for line in text.splitlines():
+        match = re.fullmatch(
+            r'pdos_worker_queue_wait_seconds_(sum|count)\{queue="([^"]+)"\} ([0-9.]+)', line
+        )
+        if match:
+            key, queue, value = match.groups()
+            result.setdefault(queue, {})[key] = float(value)
+    return {q: v for q, v in result.items() if len(v) == 2}
+
+
 def tenant_counters(dispatch_url: str, tenants: list[UUID], window_seconds: int) -> dict:
     from sqlalchemy import text
 
@@ -112,35 +127,16 @@ def tenant_counters(dispatch_url: str, tenants: list[UUID], window_seconds: int)
     return result
 
 
-async def temporal_queue(address: str, namespace: str, task_queue: str) -> dict:
-    from temporalio.api.enums.v1 import TaskQueueType
-    from temporalio.api.taskqueue.v1 import TaskQueue
-    from temporalio.api.workflowservice.v1 import DescribeTaskQueueRequest
+async def temporal_queue(address: str, namespace: str, task_queue: str | list[str]) -> dict:
     from temporalio.client import Client
 
+    from pdos_next.ops.temporal_queues import describe_queues
+    from pdos_next.workflows.capacity import lane_queues
+
+    # Existing v1 monitoring files only name the main queue.
+    queues = lane_queues(task_queue) if isinstance(task_queue, str) else task_queue
     client = await Client.connect(address, namespace=namespace)
-    result = {}
-    for name, kind in (
-        ("workflow", TaskQueueType.TASK_QUEUE_TYPE_WORKFLOW),
-        ("activity", TaskQueueType.TASK_QUEUE_TYPE_ACTIVITY),
-    ):
-        response = await client.workflow_service.describe_task_queue(
-            DescribeTaskQueueRequest(
-                namespace=namespace,
-                task_queue=TaskQueue(name=task_queue),
-                task_queue_type=kind,
-                report_stats=True,
-            )
-        )
-        stats = response.stats if response.HasField("stats") else None
-        result[name] = {
-            "pollers": len(response.pollers),
-            "backlog_count": int(stats.approximate_backlog_count) if stats else 0,
-            "backlog_age_seconds": (
-                stats.approximate_backlog_age.ToTimedelta().total_seconds() if stats else 0.0
-            ),
-        }
-    return result
+    return await describe_queues(client, queues)
 
 
 def collect(config: dict, environ=os.environ) -> Signals:
@@ -161,6 +157,8 @@ def collect(config: dict, environ=os.environ) -> Signals:
         ok, body = http_ok(url, headers={"Authorization": f"Bearer {token}"})
         signals.worker_live = ok
         signals.activities = parse_activities(body) if ok else None
+        if ok:
+            signals.queue_wait = parse_queue_wait(body)
     tenants = [UUID(v) for v in environ.get("PDOS_WORKFLOW_TENANTS", "").split(",") if v.strip()]
     if tenants and environ.get("DISPATCH_DATABASE_URL"):
         try:
@@ -286,9 +284,27 @@ def evaluate(signals: Signals, state: dict, thresholds: dict) -> tuple[list[Aler
                     thresholds["model_calls_open_long"],
                 )
             )
+    if signals.queue_wait:
+        new_state["queue_wait"] = signals.queue_wait
+        for queue, sample in signals.queue_wait.items():
+            previous = state.get("queue_wait", {}).get(queue, sample)
+            count = sample["count"] - previous["count"]
+            seconds = sample["sum"] - previous["sum"]
+            limit = thresholds.get("temporal_queue_wait_seconds", 5)
+            if count > 0 and seconds / count >= limit:
+                alerts.append(Alert(
+                    f"backlog:temporal_wait:{queue}:activity", "queue_backlog", "warning",
+                    f"Temporal {queue} 本轮已开始的 Activity 平均排队 {seconds / count:.2f} 秒",
+                    round(seconds / count, 3), limit,
+                ))
     if signals.temporal is not None:
         for kind, row in signals.temporal.items():
-            if row["pollers"] < thresholds["temporal_min_pollers"]:
+            if "error" in row:
+                alerts.append(Alert(
+                    f"probe:temporal:{kind}", "probe", "warning",
+                    f"Temporal {kind} 队列统计不可用（{row['error']}）",
+                ))
+            if "pollers" in row and row["pollers"] < thresholds["temporal_min_pollers"]:
                 alerts.append(
                     Alert(
                         f"backlog:pollers:{kind}",
@@ -299,6 +315,8 @@ def evaluate(signals: Signals, state: dict, thresholds: dict) -> tuple[list[Aler
                         thresholds["temporal_min_pollers"],
                     )
                 )
+            if "error" in row:
+                continue
             if row["backlog_count"] >= thresholds["temporal_backlog_count"]:
                 alerts.append(
                     Alert(
@@ -392,6 +410,12 @@ def load_config(path: Path) -> dict:
     config = json.loads(path.read_text())
     if config.get("schema_version") != SCHEMA_VERSION:
         raise ValueError("Unknown monitoring configuration version")
+    queues = config["targets"].get("temporal_task_queue")
+    if isinstance(queues, list) and (
+        len(queues) != 3 or not all(isinstance(q, str) and q.strip() for q in queues)
+        or len(set(queues)) != 3
+    ):
+        raise ValueError("Expected three distinct Temporal queues: main, model, background")
     required = {
         "liveness_consecutive_failures",
         "error_rate_5xx_ratio",
