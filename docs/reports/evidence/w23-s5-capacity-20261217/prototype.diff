@@ -1,0 +1,473 @@
+diff --git a/server/pdos_next/agent/enterprise_search/embedding_plugin.py b/server/pdos_next/agent/enterprise_search/embedding_plugin.py
+index 26e66b2c..6b1f0473 100644
+--- a/server/pdos_next/agent/enterprise_search/embedding_plugin.py
++++ b/server/pdos_next/agent/enterprise_search/embedding_plugin.py
+@@ -9,7 +9,7 @@ from temporalio.common import RetryPolicy
+ from temporalio.exceptions import ApplicationError
+ 
+ from pdos_next.errors import DomainError
+-from pdos_next.workflows.graph_nodes import dependency
++from pdos_next.workflows.graph_nodes import dependency, lane_executor
+ 
+ 
+ class State(TypedDict, total=False):
+@@ -20,7 +20,8 @@ class State(TypedDict, total=False):
+ async def _project(method, reference):
+     try:
+         batch = getattr(dependency("embedding_activities"), method)
+-        return {"result": await asyncio.to_thread(batch, reference)}
++        loop = asyncio.get_running_loop()
++        return {"result": await loop.run_in_executor(lane_executor(), batch, reference)}
+     except DomainError as error:
+         code = error.code
+     except Exception:
+diff --git a/server/pdos_next/workflows/graph_nodes.py b/server/pdos_next/workflows/graph_nodes.py
+index a8518466..e2aefbe6 100644
+--- a/server/pdos_next/workflows/graph_nodes.py
++++ b/server/pdos_next/workflows/graph_nodes.py
+@@ -27,6 +27,22 @@ from pdos_next.errors import DomainError
+ 
+ HEARTBEAT_SECONDS = 10
+ _dependencies = {}
++_lane_executors = {}
++
++
++def configure_lane_executors(mapping):
++    """Map Temporal task queue names to dedicated ThreadPoolExecutors (P288 S5)."""
++    _lane_executors.clear()
++    _lane_executors.update(mapping)
++
++
++def lane_executor():
++    """Return the current Activity's dedicated executor, or None to use the loop default."""
++    if not _lane_executors:
++        return None
++    if not activity.in_activity():
++        return None
++    return _lane_executors.get(activity.info().task_queue)
+ 
+ 
+ def failure_detail(error: DomainError):
+@@ -112,7 +128,8 @@ def activity_node(body):
+ 
+         beating = asyncio.create_task(beat())
+         work = loop.run_in_executor(
+-            None, lambda: context.run(_guarded, body, state, dict(runtime.context or {}), stop)
++            lane_executor(),
++            lambda: context.run(_guarded, body, state, dict(runtime.context or {}), stop),
+         )
+         try:
+             return await asyncio.shield(work)
+diff --git a/server/pdos_next/workflows/worker.py b/server/pdos_next/workflows/worker.py
+index 5ae0aab5..a7bbb645 100644
+--- a/server/pdos_next/workflows/worker.py
++++ b/server/pdos_next/workflows/worker.py
+@@ -3,7 +3,6 @@
+ import asyncio
+ import logging
+ import os
+-from concurrent.futures import ThreadPoolExecutor
+ from functools import partial
+ from uuid import UUID
+ 
+@@ -20,6 +19,7 @@ from pdos_next.ops.worker_metrics import ActivityMetrics, WorkerMetrics, serve_m
+ from pdos_next.originals.access import parse_uploaded
+ from pdos_next.originals.security import ScanRetry, configure, queue_uploaded, scan_requested
+ from pdos_next.originals.store import OriginalStore
++from pdos_next.workflows.capacity import build_worker_fleet, worker_capacity
+ from pdos_next.workflows.definitions import (
+     GRAPHS_BY_PROTOCOL,
+     OriginalLifecycle,
+@@ -28,7 +28,6 @@ from pdos_next.workflows.definitions import (
+     SecureOriginal,
+     UploadTerminal,
+ )
+-from pdos_next.workflows.graph_worker import GraphWorker
+ from pdos_next.workflows.shutdown import GracefulShutdown, exit_after, grace_period, serve
+ from pdos_next.workflows.transport import TemporalSender
+ 
+@@ -424,8 +423,8 @@ async def main(
+ 
+     reply_activities = ReplyActivities(engine, dispatch_engine)
+     stop = asyncio.Event()
+-    threads = activity_threads()
+-    metrics = WorkerMetrics(slots=threads)
++    capacity = worker_capacity()
++    metrics = WorkerMetrics(slots=capacity.total_slots)
+ 
+     queue = sender.task_queue
+     steps = [
+@@ -454,8 +453,7 @@ async def main(
+         lambda: metrics.render(database_up=database_up(engine), stopping=shutdown.stopping)
+     )
+     # Not a context manager: an abandoned Activity thread must not block the exit (D348).
+-    executor = ThreadPoolExecutor(max_workers=threads)
+-    worker = GraphWorker(
++    worker = build_worker_fleet(
+         client,
+         task_queue=sender.task_queue,
+         workflows=registered_workflows(),
+@@ -485,8 +483,7 @@ async def main(
+             *graph_run_activities,
+         ],
+         plugins=[plugin],
+-        activity_executor=executor,
+-        max_concurrent_activities=threads,
++        capacity=capacity,
+         graceful_shutdown_timeout=shutdown.grace,
+         interceptors=[ActivityMetrics(metrics), ActivityTracing()],
+     )
+@@ -518,7 +515,7 @@ async def main(
+                 close_dingtalk_runtime(dingtalk_runtime)
+             engine.dispose()
+             auth.dispose()
+-        executor.shutdown(wait=clean, cancel_futures=True)
++        worker.shutdown_executors(wait=clean)
+     return clean
+ 
+ 
+diff --git a/server/pdos_next/workflows/capacity.py b/server/pdos_next/workflows/capacity.py
+new file mode 100644
+index 00000000..e97d5615
+--- /dev/null
++++ b/server/pdos_next/workflows/capacity.py
+@@ -0,0 +1,339 @@
++"""Per-lane Temporal Activity task queues and concurrency limits (P288 S5 / D908).
++
++One Worker process runs up to three Temporal Workers sharing the same Client,
++SQLAlchemy pools, domain ports and GracefulShutdown:
++
++- Main / short interactive queue (``pdos-next-domain-v1``): all 21 workflows plus
++  latency-sensitive short interactive nodes (``open``, ``prepare_context``,
++  ``tools``, ``verify``, ``finalize``, ``personal-summary.*``, etc.). Keeps all
++  activity definitions registered so pre-upgrade in-flight tasks still drain.
++- Model queue (``pdos-next-model-v1``): long I/O-bound LLM calls
++  (``xiaopai.model``, ``xiaopai-subtask.model``). Holds zero business-pool
++  connections during provider HTTP waits and one independent ``run_lease``
++  connection per active call.
++- Background queue (``pdos-next-background-v1``): CPU-heavy or slow non-interactive
++  jobs (original parsing/scanning, embedding, enterprise projection/rebuild,
++  memory indexing/fanout/maintenance, automation ticks, channel deliveries).
++
++Routing happens in a deterministic ``WorkflowOutboundInterceptor.start_activity``
++on the main Worker, so workflow definitions and LangGraphPlugin graphs stay
++unchanged, single-worker unit tests are unaffected, and Temporal replay succeeds
++both with and without the router.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import os
++from collections.abc import Iterable, Mapping
++from concurrent.futures import ThreadPoolExecutor
++from dataclasses import dataclass, replace
++
++from temporalio.worker import (
++    Interceptor,
++    StartActivityInput,
++    WorkflowInboundInterceptor,
++    WorkflowInterceptorClassInput,
++    WorkflowOutboundInterceptor,
++)
++
++from pdos_next.workflows.graph_nodes import configure_lane_executors
++from pdos_next.workflows.graph_worker import GraphWorker
++
++DEFAULT_MAIN_QUEUE = "pdos-next-domain-v1"
++DEFAULT_MODEL_QUEUE = "pdos-next-model-v1"
++DEFAULT_BACKGROUND_QUEUE = "pdos-next-background-v1"
++
++MODEL_ACTIVITIES: frozenset[str] = frozenset({
++    "xiaopai.model",
++    "xiaopai-subtask.model",
++})
++
++BACKGROUND_PLUGIN_ACTIVITIES: frozenset[str] = frozenset({
++    "enterprise-embedding.project",
++    "memory-embedding.project",
++})
++
++BACKGROUND_ACTIVITIES: frozenset[str] = frozenset({
++    "parse_uploaded_original",
++    "queue_original_security",
++    "scan_original_request",
++    "advance_original_lifecycle",
++    "reconcile_upload_terminal",
++    "rescan_expired_originals",
++    "project_enterprise_source",
++    "plan_enterprise_embeddings",
++    "embed_enterprise_batch",
++    "embed_memory_episodes",
++    "plan_enterprise_rebuild",
++    "rebuild_enterprise_batch",
++    "index_memory_episode",
++    "memory_fanout_handle",
++    "memory_daily_task",
++    "purge_memory_retention",
++    "automation_rule_tick",
++    "deliver_dingtalk_completion",
++    "cancel_dingtalk_native_execution",
++    "deliver_dingtalk_summary",
++    "deliver_discussion_agent_reply",
++    *BACKGROUND_PLUGIN_ACTIVITIES,
++})
++
++
++def _bounded_int(environ: Mapping[str, str], name: str, default: int, *, upper: int) -> int:
++    raw = environ.get(name, str(default))
++    value = int(raw) if raw.isdigit() else 0
++    if not 1 <= value <= upper:
++        raise RuntimeError(f"{name} must be a whole number from 1 to {upper}")
++    return value
++
++
++def _bool_flag(environ: Mapping[str, str], name: str, default: bool = True) -> bool:
++    raw = environ.get(name, "1" if default else "0").strip().lower()
++    if raw in {"1", "true", "yes", "on"}:
++        return True
++    if raw in {"0", "false", "no", "off"}:
++        return False
++    raise RuntimeError(f"{name} must be 0 or 1")
++
++
++@dataclass(frozen=True)
++class WorkerCapacity:
++    short_slots: int = 4
++    model_slots: int = 8
++    background_slots: int = 2
++    split_queues: bool = True
++
++    @property
++    def total_slots(self) -> int:
++        if not self.split_queues:
++            return self.short_slots
++        return self.short_slots + self.model_slots + self.background_slots
++
++
++def worker_capacity(environ: Mapping[str, str] = os.environ) -> WorkerCapacity:
++    """Read per-lane slot caps from the environment.
++
++    ``PDOS_WORKER_ACTIVITY_THREADS`` remains the main/short-interactive slot count
++    (default 4). ``PDOS_WORKER_MODEL_SLOTS`` (default 8) and
++    ``PDOS_WORKER_BACKGROUND_SLOTS`` (default 2) size the model and background
++    activity workers. Set ``PDOS_WORKER_SPLIT_QUEUES=0`` to revert to single-queue
++    execution without changing code.
++    """
++    return WorkerCapacity(
++        short_slots=_bounded_int(environ, "PDOS_WORKER_ACTIVITY_THREADS", 4, upper=64),
++        model_slots=_bounded_int(environ, "PDOS_WORKER_MODEL_SLOTS", 8, upper=32),
++        background_slots=_bounded_int(environ, "PDOS_WORKER_BACKGROUND_SLOTS", 2, upper=16),
++        split_queues=_bool_flag(environ, "PDOS_WORKER_SPLIT_QUEUES", default=True),
++    )
++
++
++def lane_queues(main_queue: str = DEFAULT_MAIN_QUEUE) -> tuple[str, str, str]:
++    """Return ``(main_queue, model_queue, background_queue)`` for a base queue."""
++    if main_queue == DEFAULT_MAIN_QUEUE:
++        return main_queue, DEFAULT_MODEL_QUEUE, DEFAULT_BACKGROUND_QUEUE
++    return main_queue, f"{main_queue}:model", f"{main_queue}:background"
++
++
++def activity_name(fn) -> str | None:
++    defn = getattr(fn, "__temporal_activity_definition", None)
++    return getattr(defn, "name", None)
++
++
++class ActivityQueueRouter(Interceptor):
++    """Route selected Activity types to dedicated task queues on schedule."""
++
++    def __init__(self, routes: Mapping[str, str]):
++        self._routes = dict(routes)
++
++    def workflow_interceptor_class(
++        self, input: WorkflowInterceptorClassInput
++    ) -> type[WorkflowInboundInterceptor]:
++        routes = self._routes
++
++        class Outbound(WorkflowOutboundInterceptor):
++            def start_activity(self, input: StartActivityInput):
++                target = routes.get(input.activity)
++                if target and input.task_queue is None:
++                    input = replace(input, task_queue=target)
++                return super().start_activity(input)
++
++        class Inbound(WorkflowInboundInterceptor):
++            def init(self, outbound: WorkflowOutboundInterceptor) -> None:
++                super().init(Outbound(outbound))
++
++        return Inbound
++
++
++class WorkerGroup:
++    """Coordinate multiple in-process Workers under one GracefulShutdown lifecycle."""
++
++    def __init__(self, workers: Iterable[GraphWorker], executors: Iterable[ThreadPoolExecutor]):
++        self.workers = tuple(workers)
++        self.executors = tuple(executors)
++
++    async def run(self) -> None:
++        tasks = [asyncio.create_task(worker.run()) for worker in self.workers]
++        done, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
++        try:
++            for task in done:
++                exc = task.exception()
++                if exc is not None:
++                    await self.shutdown()
++                    await asyncio.gather(*pending, return_exceptions=True)
++                    raise exc
++            if pending:
++                await asyncio.gather(*pending)
++        finally:
++            for task in pending:
++                if not task.done():
++                    task.cancel()
++
++    async def shutdown(self) -> None:
++        await asyncio.gather(*(worker.shutdown() for worker in self.workers))
++
++    def shutdown_executors(self, *, wait: bool) -> None:
++        configure_lane_executors({})
++        for executor in self.executors:
++            executor.shutdown(wait=wait, cancel_futures=True)
++
++    async def __aenter__(self) -> WorkerGroup:
++        self._entered = []
++        try:
++            for worker in self.workers:
++                await worker.__aenter__()
++                self._entered.append(worker)
++        except BaseException:
++            for worker in reversed(self._entered):
++                await worker.__aexit__(None, None, None)
++            self._entered = []
++            raise
++        return self
++
++    async def __aexit__(self, exc_type, exc, tb) -> None:
++        for worker in reversed(getattr(self, "_entered", [])):
++            await worker.__aexit__(exc_type, exc, tb)
++        self._entered = []
++
++
++def build_worker_fleet(
++    client,
++    *,
++    task_queue: str,
++    workflows: list,
++    activities: list,
++    plugins: list,
++    capacity: WorkerCapacity,
++    graceful_shutdown_timeout=None,
++    interceptors: list | None = None,
++    model_activity_names: frozenset[str] = MODEL_ACTIVITIES,
++    background_activity_names: frozenset[str] = BACKGROUND_ACTIVITIES,
++) -> WorkerGroup:
++    """Build either a single Worker (split disabled) or the three-lane fleet."""
++    shared_interceptors = list(interceptors or ())
++    worker_kwargs = (
++        {"graceful_shutdown_timeout": graceful_shutdown_timeout}
++        if graceful_shutdown_timeout is not None
++        else {}
++    )
++    if not capacity.split_queues:
++        executor = ThreadPoolExecutor(
++            max_workers=capacity.short_slots, thread_name_prefix="pdos-act"
++        )
++        configure_lane_executors({task_queue: executor})
++        worker = GraphWorker(
++            client,
++            task_queue=task_queue,
++            workflows=workflows,
++            activities=activities,
++            plugins=plugins,
++            activity_executor=executor,
++            max_concurrent_activities=capacity.short_slots,
++            interceptors=shared_interceptors,
++            **worker_kwargs,
++        )
++        return WorkerGroup([worker], [executor])
++
++    main_queue, model_queue, background_queue = lane_queues(task_queue)
++    plugin_activities = [a for plugin in plugins for a in getattr(plugin, "activities", ())]
++    all_candidates = [*activities, *plugin_activities]
++
++    model_activities = [a for a in all_candidates if activity_name(a) in model_activity_names]
++    background_activities = [
++        a for a in all_candidates if activity_name(a) in background_activity_names
++    ]
++
++    routes: dict[str, str] = {}
++    if model_activities:
++        for act in model_activities:
++            name = activity_name(act)
++            if name:
++                routes[name] = model_queue
++    if background_activities:
++        for act in background_activities:
++            name = activity_name(act)
++            if name:
++                routes[name] = background_queue
++
++    short_executor = ThreadPoolExecutor(
++        max_workers=capacity.short_slots, thread_name_prefix="pdos-short"
++    )
++    model_executor = ThreadPoolExecutor(
++        max_workers=capacity.model_slots, thread_name_prefix="pdos-model"
++    )
++    background_executor = ThreadPoolExecutor(
++        max_workers=capacity.background_slots, thread_name_prefix="pdos-bg"
++    )
++
++    lane_map = {main_queue: short_executor}
++    executors = [short_executor]
++    workers = [
++        GraphWorker(
++            client,
++            task_queue=main_queue,
++            workflows=workflows,
++            activities=activities,
++            plugins=plugins,
++            activity_executor=short_executor,
++            max_concurrent_activities=capacity.short_slots,
++            interceptors=[ActivityQueueRouter(routes), *shared_interceptors],
++            **worker_kwargs,
++        )
++    ]
++
++    if model_activities:
++        lane_map[model_queue] = model_executor
++        executors.append(model_executor)
++        workers.append(
++            GraphWorker(
++                client,
++                task_queue=model_queue,
++                activities=model_activities,
++                activity_executor=model_executor,
++                max_concurrent_activities=capacity.model_slots,
++                interceptors=shared_interceptors,
++                **worker_kwargs,
++            )
++        )
++    else:
++        model_executor.shutdown(wait=False)
++
++    if background_activities:
++        lane_map[background_queue] = background_executor
++        executors.append(background_executor)
++        workers.append(
++            GraphWorker(
++                client,
++                task_queue=background_queue,
++                activities=background_activities,
++                activity_executor=background_executor,
++                max_concurrent_activities=capacity.background_slots,
++                interceptors=shared_interceptors,
++                **worker_kwargs,
++            )
++        )
++    else:
++        background_executor.shutdown(wait=False)
++
++    configure_lane_executors(lane_map)
++    return WorkerGroup(workers, executors)

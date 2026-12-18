@@ -4511,6 +4511,37 @@ P206 将主循环固定在标准档，日常问答和跨资料分析因而争用
 - 不改变：P160 的预填路径与判据、`stale_on_revision`、业务事件扇出的四个处理方与台账、golden-case 可信根、DC-11 档位。v1.1 不改，没有迁移。
 - 影响：`agent/memory/{distillation,fanout,lessons}.py`、`skill_packages/{work_management.md,evaluation-rubric.md}`、`domain_bindings/tools.py`（`HUMAN_ONLY`）、设置页 `skill-revisions.tsx`、记忆层设计 §14.6，以及相应测试。
 
+<a id="p288"></a>
+
+### P288 小Pai 响应链路“减调度、做预聚合”（2026-12-16，Claude 与 agy 共同决定，按“决策权”一节与 P276；细化 D831、D867、D908，承接 W19 基线）
+
+- 起因：W19 实测每次运行 p50 7.5 秒、p95 32 秒花在模型和工具之外。按代码核对：网页发起、网页答复、手动自动化、讨论区 @小Pai 都在提交后直接推送启动，1 秒轮询只服务钉钉入站、定时/事件自动化、讨论区回帖投递与记忆索引，以及崩溃兜底；7.5 秒主体是每次模型调用前后约 2.3 秒 × 约 2.8 次，成因是小事务、重复授权复核和持锁事务内的凭据解析，不是节点跳数；p95 主要怀疑 Activity 槽（4 个）排队。
+- 决定（顺序即执行顺序，全文见[定稿](../reports/evidence/w23-response-chain-20261216/final.md)）：
+  1. S0 先量后改（D1000）：用 node_span 和替身模型并发 4/8 拆出调用前、复核、调用后、凭据解析、排队与租约各自耗时。
+  2. S1 事务合并与凭据瘦身，不改图（D831 余项）：派发前事务外读路由、组装消息，再在一个持锁权威事务里完成全量复核、认领与预约、写 `egress_checked`，失败整事务回滚、零账本行；重发前与 `_count_context` 之后仍各复核一次；锁外用 `current_secret()` 只查凭据版本元数据（不解密）发现轮换，锁内只比对库内绑定摘要；返回后核对、结算、观测、记录合为一个事务；`open`、`prepare_context`、`restore_loaded`、`context_guard` 合并事务；流式合批窗口约 200–300 毫秒，撤权在下一批生效。不缓存授权结果、不跳过任何复核。
+     **与 P289 的分界（12-17 按并行会话说明更正）**：P289（工作树 `xiaopai-speed-step1`，未合入，agy 三轮复核“可以合入”）已落地派发前一次完整守卫（紧贴 claim）、claim 持锁事务内重核并写 `egress_checked`、回复后 `settle` 与 `observe_context` 合一并去掉多余 `store.current`、`restore_loaded` / `current` / `steers` 三读合一、换供应商自锁修复，以及 `ScopeLoader.together`。与本定稿不同处以 P289 为准：完整守卫不进持锁事务（它另开只读会话，持锁会多占连接），放在 claim 之前最后一步。S1 余项：`record_call` 并入结算事务、`route_for` 凭据解析移出持锁事务且复核只比摘要不解密、`open` 与 `prepare_context` 的事务合并、`context_guard` 内部合并、流式合批窗口。余项在 P289 合入后接着做。S2 注意 P289 已改 `personal_work_reads.py`（`my_work.read` 未知筛选参数先搁置）与 `assistant_answer.py`。
+  3. S5 Activity 槽（D908）：S0 证实排队显著即与 S1 同批，模型调用与子任务同短节点、后台任务分开限并发，按数据库连接池核算上限。
+  4. S2 预聚合“我的工作摘要”（D1001，依赖 D873 读模型且读取 ≤ 150 毫秒）：作为 `envelope["context"]` 确定性字段，不动 system、tools、skill_body，`prepare_context` 一次冻结；只在个人对话首轮、启动时冻结的路由理由为只读状态查询时注入，≤ 1.5k token；非私有对话先剔除私有项再算计数并标 `private_items_excluded`，私有项须模型显式调 `my_work.read` 照常触发 P222；摘要按 `internal` 计入出站数据类别；计数与看板同源。
+  5. S3 只合并 `verify` 与 `finalize`（D1002）：经 `workflow.patched("xiaopai-graph-protocol-v3")` 与 `GRAPHS_BY_PROTOCOL[3]` 上线，旧图留给在途运行；`finish` 与 `finished` 事件同一事务；发布前跑 `workflow_replay_check.py`。**不合并 `prepare_context` 与 `model`**：重试会重生技能加载事件编号、改变模型调用幂等键，破坏回放。
+  6. S4 轮询入口加 `LISTEN/NOTIFY` 唤醒，1 秒轮询保留兜底（D1003）。
+- **S0 实测结果（12-17，[证据](../reports/evidence/w23-s0-breakdown-20261217/README.md)，隔离库、替身模型、基于 9782d6ee）与据此调整**：
+  - 每次模型调用固定开销 1651 / 2122 ms（p50 / p95），其中授权复核约 23 次、合计 472 / 747 ms，是单项最大；`_recheck_dispatch` 543 ms；两次 `route_for` 合计 158 ms（占 11%），本地凭据解析本身不到 1 ms（缓存命中）、冷查约 64 ms。生产 `AliyunKms` 无缓存，延迟未测。
+  - 单发每运行“模型与工具之外”仍有 6972 / 8830 ms；`prepare_context` 1170 ms（`host.skill_context` 一笔 429 ms，含 `frozen_catalog` 184 ms、`scope_assemble.frozen` 70 ms），verify 569 ms，finalize 527 ms。
+  - 默认 4 个 Activity 槽：并发 4 排队 3 / 5 ms，并发 8 升到 1179 / 8971 ms；测试 Worker 改 8 槽后排队消失，端到端 p50 / p95 少 12.2 / 16.8 秒，但每调用固定开销中位升 597 ms。
+  - 调整：S5 提到与 S1 同批（先由 agy 设计分队列/分别限并发，不直接改槽数）。S1 余项新增“**单次授权复核提速**”：把 `_shared_authority` 的多次 ORM 读取合成一条语句，每次仍实时查库、次数不减、不缓存，预计每调用省约 0.3 秒，改动属复核实现，提交前 agy 交叉复核。凭据一项降级：本地收益不到 1 ms/调用，只在测得云端 KMS 延迟后再定是否移出锁外。S1 其余余项预计每运行 0.2–0.4 秒，S3 约 0.1 秒。
+  - 目标复核：按估算，S1（含 P289）+ S3 + 授权提速合计每运行约 2 秒，单发仍在 4–5 秒；p50 ≤ 2.0 秒只在 S2 让状态类问题少一轮“模型 → 工具”后才可能达到。目标暂不改，S1 完成后按实测再定。
+- **S5 定方案（12-17，agy 设计与原型、Claude 复核，[证据](../reports/evidence/w23-s5-capacity-20261217/README.md)）**：
+  - 单个 Worker 进程内跑三个 Temporal Worker、三条任务队列：`pdos-next-domain-v1`（全部工作流与短交互节点，`PDOS_WORKER_ACTIVITY_THREADS` 默认 4）、`pdos-next-model-v1`（`xiaopai.model`、`xiaopai-subtask.model`，`PDOS_WORKER_MODEL_SLOTS` 默认 8）、`pdos-next-background-v1`（原件解析与扫描、嵌入与企业检索、记忆维护、自动化与通道投递，`PDOS_WORKER_BACKGROUND_SLOTS` 默认 2）。路由由主 Worker 的 `WorkflowOutboundInterceptor.start_activity` 按 Activity 名确定性改队列，工作流定义与 LangGraph 插件拓扑不变（不可协商项 6）；主队列仍注册全部 Activity，升级前已排在主队列的任务照常完成。节点体改用所在队列的专属线程池（原来走默认线程池，槽数实际没限住线程）。
+  - 混合负载（每批 8 个两轮小Pai 加 10 个后台任务，各 3 批）：现状 4 槽单节点排队 1854 / 9651 ms、端到端 42.9 / 47.0 s；全局 8 槽 5 / 2606 ms、25.4 / 27.0 s；本方案 3 / 49 ms、22.3 / 23.9 s，业务池零阻塞，PostgreSQL 连接峰值 34。带与不带路由两种 Replayer 回放压测历史均通过。
+  - 全局 8 槽固定开销升 597 ms 的原因：8 个线程同时打库，PostgreSQL 查询与提交饱和（约 85–90%），GIL 约 6–10%，不是连接池。所以模型队列加槽可以，短交互队列不跟着加。
+  - **合入前必须补（Claude 复核结论）**：① `PDOS_WORKER_SPLIT_QUEUES=0` 回退时仍要轮询模型与后台两条队列直到排空（例如各留 1 槽的排空 Worker），否则已排在上面的任务无人领取、又没有排队超时，会一直卡住；换回旧镜像前同样先确认两条队列积压为 0。② `server/tests/workflows/test_worker_capacity.py` 覆盖环境变量校验、三队列路由、子任务路由、主队列兜底、双向回放、回退排空与优雅停机。③ 监控纳入三条队列积压与排队时间，pilot.env 模板与运维手册补三个变量。④ 云端 RDS 连接上限按“短 4 + 模型 8 的租约独立连接 + 池 12+18”核算后再定默认值。
+- **S5 合入（12-17，Codex 落地、Claude 复核，[合入复核](../reports/evidence/w23-s5-capacity-20261217/README.md#claude-合入复核12-17)）**：四项已补——回退时新任务回主队列、模型与后台各留 1 槽排空；`test_worker_capacity.py`；探针与 Worker 指标按队列采积压、最老等待、调度到启动直方图，平均等待 ≥ 5 秒告警；Worker 业务池 12+10，组合锁独立连接限 20 个名额（超时返回 `DATABASE_BUSY`）。**不收紧 API 连接池**（会使 API 数据库容量减半，且试点配置单批明显变慢，未查清是否由此引起）；连接总量高于 150 的既有超配另记 D1005。未提交；云端发布须授权。
+- 目标：模型与工具之外 p50 ≤ 2.0 秒、p95 ≤ 6.0 秒（同时报告含与不含重发退避）；每次模型调用固定开销 p50 ≤ 0.5 秒、p95 ≤ 1.0 秒；手输状态题模型调用 2 → 1 次、零容忍违反 0。每步用 `perf_baseline.py compare` 验证。
+- 分工：S0、S1、S4 实现与验证 Codex；S1 决策细节 Claude、提交前 agy 交叉复核；S5、S3 agy 主、Claude 复核；S2 Claude 实现，agy 复核 P222/P26 边界。
+- 不改变：不可协商项 1、2、4、6，T0/T1/T2，撤权立即生效，P100/P101 唯一执行路径，golden-case。没有迁移。
+- 需用户授权：S2 的 Flash 付费对照（每组 ≥ 8 次）；云端发布与 Worker 配置变更；git commit / push。
+- 证据：[Claude 草稿](../reports/evidence/w23-response-chain-20261216/draft-claude.md) · [agy 复核](../reports/evidence/w23-response-chain-20261216/reply-agy.md) · [agy 确认](../reports/evidence/w23-response-chain-20261216/confirm-agy.md)（含 3 条实施注意点）。
+
 <a id="p290"></a>
 
 ### P290 自动化减负第一期：周报到点自动发、旧卡由新卡取代、规则可绑定项目（2026-12-17 用户定“开始第一期”，Claude 与 agy 共同定做法；修订 P18、P65“不自动发布”，适用 P267、P276）

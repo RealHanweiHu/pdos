@@ -17,6 +17,7 @@ import threading
 import time
 from collections.abc import Callable
 
+from temporalio import activity
 from temporalio.exceptions import CancelledError
 from temporalio.worker import ActivityInboundInterceptor, ExecuteActivityInput, Interceptor
 
@@ -26,16 +27,22 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_ADDRESS = "127.0.0.1:9464"
 BUCKETS = (0.1, 0.5, 1.0, 5.0, 15.0, 60.0, 300.0, 900.0, 3600.0)
+WAIT_BUCKETS = (0.005, 0.01, 0.025, 0.05, *BUCKETS)
 OUTCOMES = ("completed", "failed", "cancelled")
 HEAD_LIMIT = 16384
 READ_SECONDS = 5
 
 
 class WorkerMetrics:
-    def __init__(self, *, slots: int):
+    def __init__(self, *, slots: int, queue_slots: dict[str, int] | None = None):
         self.lock = threading.Lock()
         self.started = time.time()
         self.slots = slots
+        self.queue_slots = queue_slots or {}
+        self.queue_running = dict.fromkeys(self.queue_slots, 0)
+        self.wait_buckets = {q: [0] * len(WAIT_BUCKETS) for q in self.queue_slots}
+        self.wait_sum = dict.fromkeys(self.queue_slots, 0.0)
+        self.wait_count = dict.fromkeys(self.queue_slots, 0)
         self.running = 0
         self.outcomes = dict.fromkeys(OUTCOMES, 0)
         self.buckets = [0] * len(BUCKETS)
@@ -43,13 +50,23 @@ class WorkerMetrics:
         self.duration_count = 0
         self.discovery_errors = 0
 
-    def begin(self) -> None:
+    def begin(self, queue=None, wait=None) -> None:
         with self.lock:
             self.running += 1
+            if queue in self.queue_slots:
+                self.queue_running[queue] += 1
+                if wait is not None:
+                    self.wait_count[queue] += 1
+                    self.wait_sum[queue] += wait
+                    for i, bound in enumerate(WAIT_BUCKETS):
+                        if wait <= bound:
+                            self.wait_buckets[queue][i] += 1
 
-    def end(self, outcome: str, seconds: float) -> None:
+    def end(self, outcome: str, seconds: float, queue=None) -> None:
         with self.lock:
             self.running -= 1
+            if queue in self.queue_slots:
+                self.queue_running[queue] -= 1
             self.outcomes[outcome] += 1
             self.duration_sum += seconds
             self.duration_count += 1
@@ -61,11 +78,35 @@ class WorkerMetrics:
         with self.lock:
             self.discovery_errors += 1
 
+    def _queue_lines(self) -> list[str]:
+        if not self.queue_slots:
+            return []
+        lines = []
+        for metric, values in (("slots", self.queue_slots), ("running", self.queue_running)):
+            name = f"pdos_worker_queue_{metric}"
+            lines.append(f"# TYPE {name} gauge")
+            lines.extend(f'{name}{{queue="{q}"}} {v}' for q, v in values.items())
+        name = "pdos_worker_queue_wait_seconds"
+        lines.append(f"# TYPE {name} histogram")
+        for queue, values in self.wait_buckets.items():
+            label = f'queue="{queue}"'
+            lines.extend(
+                f'{name}_bucket{{{label},le="{bound}"}} {value}'
+                for bound, value in zip(WAIT_BUCKETS, values, strict=True)
+            )
+            lines.extend([
+                f'{name}_bucket{{{label},le="+Inf"}} {self.wait_count[queue]}',
+                f"{name}_sum{{{label}}} {self.wait_sum[queue]:.6f}",
+                f"{name}_count{{{label}}} {self.wait_count[queue]}",
+            ])
+        return lines
+
     def render(self, *, database_up: int | None, stopping: bool) -> str:
         with self.lock:
             running, outcomes = self.running, dict(self.outcomes)
             buckets, total, count = list(self.buckets), self.duration_sum, self.duration_count
             errors = self.discovery_errors
+            queue_lines = self._queue_lines()
         lines = [
             "# HELP pdos_up The worker process answered this scrape.",
             "# TYPE pdos_up gauge",
@@ -110,7 +151,7 @@ class WorkerMetrics:
             "# TYPE pdos_worker_discovery_errors_total counter",
             f"pdos_worker_discovery_errors_total {errors}",
         ]
-        return "\n".join(lines) + "\n"
+        return "\n".join(lines + queue_lines) + "\n"
 
 
 class ActivityMetrics(Interceptor):
@@ -127,7 +168,10 @@ class _CountingInbound(ActivityInboundInterceptor):
         self.metrics = metrics
 
     async def execute_activity(self, input: ExecuteActivityInput):
-        self.metrics.begin()
+        info = activity.info()
+        scheduled = info.current_attempt_scheduled_time
+        wait = max(0.0, (info.started_time - scheduled).total_seconds()) if scheduled else None
+        self.metrics.begin(info.task_queue, wait)
         started, outcome = time.monotonic(), "failed"
         try:
             result = await self.next.execute_activity(input)
@@ -137,7 +181,7 @@ class _CountingInbound(ActivityInboundInterceptor):
             outcome = "cancelled"
             raise
         finally:
-            self.metrics.end(outcome, time.monotonic() - started)
+            self.metrics.end(outcome, time.monotonic() - started, info.task_queue)
 
 
 def listen_address(environ=os.environ) -> tuple[str, int]:
@@ -153,7 +197,23 @@ def _response(status: str, body: bytes = b"", headers: tuple[str, ...] = ()) -> 
     return ("\r\n".join([*head, *headers, "", ""])).encode() + body
 
 
-async def serve_metrics(render: Callable[[], str], environ=os.environ) -> asyncio.Server | None:
+async def queue_metrics(client, queues) -> str:
+    from pdos_next.ops.temporal_queues import describe_queues
+
+    rows = await describe_queues(client, queues, workflows=False)
+    lines = []
+    for key in ("pollers", "backlog_count", "backlog_age_seconds"):
+        name = f"pdos_worker_queue_{key}"
+        lines.append(f"# TYPE {name} gauge")
+        for queue in queues:
+            row = rows[f"{queue}:activity"]
+            lines.append(f'{name}{{queue="{queue}"}} {row.get(key, "NaN")}')
+    return "\n".join(lines) + "\n"
+
+
+async def serve_metrics(
+    render: Callable[[], str], environ=os.environ, *, queue_scrape=None
+) -> asyncio.Server | None:
     """Open the scrape listener, or return None when metrics are off.
 
     ``render`` may block (it checks the database), so it runs in a thread.
@@ -178,7 +238,11 @@ async def serve_metrics(render: Callable[[], str], environ=os.environ) -> asynci
             elif not authorized(headers.get("authorization", ""), token):
                 writer.write(_response("401 Unauthorized", headers=("WWW-Authenticate: Bearer",)))
             else:
-                body = (await asyncio.to_thread(render)).encode()
+                if queue_scrape:
+                    base, queues = await asyncio.gather(asyncio.to_thread(render), queue_scrape())
+                    body = (base + queues).encode()
+                else:
+                    body = (await asyncio.to_thread(render)).encode()
                 writer.write(
                     _response(
                         "200 OK",

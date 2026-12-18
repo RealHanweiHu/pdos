@@ -12,7 +12,7 @@
 | 错误率 | API 进程的 `GET /ops/metrics`：按状态类别累计的响应数；探针取两次之差 | 两次之间至少 20 个请求，且 5xx 占比 ≥ 5% | 严重 |
 | Activity 失败率 | Worker 进程的 `/ops/metrics`：按结果累计的 Activity 次数；探针取两次之差 | 两次之间至少 5 次结束，且失败 ≥ 20%（停机取消不算失败） | 警告 |
 | 队列积压：事件外发 | 数据库函数 `ops_health_counters`（迁移 `s0_0867`）：每个租户未投递事件数、最早一条的等待秒数 | 最早一条等待 ≥ 300 秒，或未投递 ≥ 200 条 | 警告 |
-| 队列积压：Temporal | Temporal `DescribeTaskQueue`：`pdos-next-domain-v1` 的工作流、Activity 两类任务的取任务 Worker 数、积压数、最早任务等待时间 | 没有 Worker 在取任务（严重）；积压 ≥ 100 个，或最早任务等待 ≥ 300 秒（警告） | 严重 / 警告 |
+| 队列积压：Temporal | 主队列的工作流和三条队列各自的 Activity 轮询、积压、最早任务等待时间及 Activity 启动前排队时间（第 6.1 节） | 没有 Worker 在取任务（严重）；积压 ≥ 100 个，最早任务等待 ≥ 300 秒，或本轮启动的 Activity 平均排队 ≥ 5 秒（警告） | 严重 / 警告 |
 | 模型失败率 | 同一函数：最近 15 分钟小Pai模型调用中失败和结果未知的比例；超过 10 分钟仍未结束的调用数 | 至少 5 次调用且失败或未知 ≥ 20%；或有 1 个调用超过 10 分钟未结束 | 警告 |
 | 探针自身 | 取数失败（指标端点、数据库、Temporal 连不上） | 出现即报 | 警告 |
 
@@ -87,12 +87,43 @@ Worker 进程自己开一个只答 `GET /ops/metrics` 的监听，口径与上�
 | `liveness:worker` | Worker 进程是否在；`pdos_worker_stopping` 是否为 1 | Worker 退出或正在停机；令牌或监听地址改了 |
 | `activity_failure:worker` | Worker 日志里失败的 Activity 和报错 | Activity 依赖不可用（数据库、扫描器、模型服务商）；新版本缺陷 |
 | `backlog:pollers:*` | Worker 进程是否在、能否连上 Temporal | Worker 退出或卡住；发布后没启动 Worker |
-| `backlog:temporal_*` | Worker 日志里的 Activity 报错和耗时 | Activity 依赖不可用、并发不够（`PDOS_WORKER_ACTIVITY_THREADS`） |
+| `backlog:temporal_*` | Worker 日志里的 Activity 报错和耗时 | 查对应队列的依赖、槽位和积压（第 6.1 节） |
 | `backlog:outbox_*` | Worker 投递循环的日志 | Worker 停了、调度角色连不上数据库、某个事件反复失败 |
 | `model_failure:*` / `model_open:*` | 模型配置页、服务商状态、运行核对页 | 服务商故障或限流、凭据失效、费用上限；小Pai会显示不可用原因，人员可继续用业务入口（AT-45） |
 | `probe:*` | 探针自身的连接配置 | 令牌、口令或地址改了 |
 
 处理时不手工改业务表；运行卡住走[中断运行结果核对](pdos-next-run-reconciliation.md)，外发结果不明走[备份手册](backup-and-restore.md)第 5 节第 4 步的核对办法。
+
+### 6.1 Worker 三队列（P288 S5、D908）
+
+同一进程中的三个 Worker 共用一个指标端点。探针的 `targets.temporal_task_queue` 按下表顺序列三条队列。原配置若只填主队列名，新探针会自动推导另外两条。切换探针和配置时要配套，旧探针只识别字符串。
+
+| 队列 | 工作与默认槽数 | 排队增长时先查 |
+|---|---|---|
+| `pdos-next-domain-v1` | 全部工作流和短 Activity，`PDOS_WORKER_ACTIVITY_THREADS=4`（1–64） | Workflow 和 Activity 的 poller 分开看。查业务池等待、PostgreSQL CPU、提交延迟、租约争用和升级前留在主队列的长任务 |
+| `pdos-next-model-v1` | 小Pai 主图和子任务的模型 Activity，`PDOS_WORKER_MODEL_SLOTS=8`（1–32） | 查服务商延迟、限流、失败与重试退避。每个活动模型节点还需一条独立租约连接 |
+| `pdos-next-background-v1` | 解析扫描、检索与嵌入、记忆维护、自动化与通道投递，`PDOS_WORKER_BACKGROUND_SLOTS=2`（1–16） | 查扫描器、对象存储、嵌入批次、索引重建、投递依赖和数据库负载 |
+
+- 告警键后缀标识队列名与任务类型。`backlog:pollers:*` 表示最近没有轮询，要结合槽位是否用满、最近一次轮询时间和 Worker 日志判断。两条副队列只应有 Activity poller。
+- `pdos_worker_queue_{slots,running,pollers,backlog_count,backlog_age_seconds}` 分别给出各队列 Activity 槽数、运行数、轮询者数、近似积压数和最老任务等待秒数，标签为 `queue`。`backlog:temporal_count:*` 和 `backlog:temporal_age:*` 分别按 100 个、300 秒告警。`NaN` 或 `probe:temporal:*` 表示取数不全，先核对命名空间、权限和 DescribeTaskQueue 统计支持，不能据此判定排空。
+- `pdos_worker_queue_wait_seconds` 直方图按本次尝试从调度到启动的时间计，不含运行时间。探针对相邻采样的 `_sum` 与 `_count` 取增量，某队列有启动样本且平均等待达到 `temporal_queue_wait_seconds`（建议 5 秒）时发 `backlog:temporal_wait:*`。完全停取时看积压和 poller 告警。
+- 增槽前先核对[连接预算](../reports/evidence/w23-s5-capacity-20261217/README.md#落地)、API 进程数、数据库保留连接和同实例 Temporal 用量。试点模板按一个 Worker 进程、两个 API 进程配置。RDS 需按实例规格核对。出现 `DATABASE_BUSY` 时同时检查业务池和独立组合锁会话上限，不要直接扩大并发。
+
+### 6.2 停止分流和退回旧镜像
+
+1. 正常为 `PDOS_WORKER_SPLIT_QUEUES=1`，总槽数 14。紧急回退时先保留含 S5 的镜像，在 `pilot.env` 设为 `0`，按发布流程重建 Worker 容器使环境生效，确认所有派发端已停止分流。新任务全部回主队列，模型、后台各保留 1 槽持续排空，默认总槽数 6。直接重启原容器不会更新环境。
+2. **换回不含 S5 的旧镜像前，必须通过 DescribeTaskQueue 或 Temporal CLI 确认两条副队列的 Activity 积压均为 0。** 这些任务没有排队超时，过早停掉最后的轮询者会使任务一直等待。在目标环境指定实际地址和命名空间后，可执行以下只读检查。
+
+   ```sh
+   for queue in pdos-next-model-v1 pdos-next-background-v1; do
+     temporal task-queue describe --address "${PDOS_TEMPORAL_ADDRESS:?}" \
+       --namespace "${PDOS_TEMPORAL_NAMESPACE:?}" \
+       --task-queue "$queue" --task-queue-type activity
+   done
+   ```
+
+3. 两条队列的 `ApproximateBacklogCount` 都要稳定为 0。统计有延迟，还要核对各队列 `pdos_worker_queue_running=0`，检查在途工作流是否有指向旧队列的待重试 Activity（退避中的任务可能尚未入队）。有遗留或统计不明时继续运行排空 Worker，等待完成或按运行核对手册处理。误切旧镜像后有任务卡住，先恢复含 S5 的镜像并保持开关为 0。
+4. 确认排空后才按[发布与回滚手册](release-and-rollback.md)切换旧镜像，配套恢复旧探针和单队列配置。重新启用分流时恢复开关为 1、重建 Worker，并确认三个 Activity 队列和主队列工作流均有轮询，槽数与预期一致。
 
 ## 7. 已知缺口
 

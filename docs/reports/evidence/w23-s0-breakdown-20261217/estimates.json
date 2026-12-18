@@ -1,0 +1,44 @@
+{
+  "current": [
+    35.0735,
+    159.807
+  ],
+  "final_boundary": [
+    126.8155,
+    266.409
+  ],
+  "first_model_to_second": [
+    3133.1275,
+    4265.517
+  ],
+  "outside_tool": [
+    2480.6275,
+    3343.517
+  ],
+  "kms_prepare": {
+    "context_preferences": [
+      7.5965,
+      32.021
+    ],
+    "frozen_catalog": [
+      183.5315,
+      385.659
+    ],
+    "frozen_notes": [
+      23.9385,
+      39.689
+    ],
+    "frozen_scope": [
+      69.6225,
+      191.919
+    ],
+    "mount_context": [
+      7.493,
+      10.697
+    ],
+    "scope:host.skill_context": [
+      439.864,
+      569.154
+    ]
+  }
+}

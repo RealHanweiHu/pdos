@@ -1,0 +1,1495 @@
+diff --git a/config/ops/monitoring.example.json b/config/ops/monitoring.example.json
+index 054f829c..8c89fe25 100644
+--- a/config/ops/monitoring.example.json
++++ b/config/ops/monitoring.example.json
+@@ -7,7 +7,11 @@
+     "web_health_url": "http://127.0.0.1:3028/login",
+     "api_metrics_url": "http://127.0.0.1:8898/ops/metrics",
+     "worker_metrics_url": "http://127.0.0.1:9464/ops/metrics",
+-    "temporal_task_queue": "pdos-next-domain-v1"
++    "temporal_task_queue": [
++      "pdos-next-domain-v1",
++      "pdos-next-model-v1",
++      "pdos-next-background-v1"
++    ]
+   },
+   "thresholds": {
+     "liveness_consecutive_failures": 3,
+@@ -18,6 +22,7 @@
+     "temporal_backlog_count": 100,
+     "temporal_backlog_age_seconds": 300,
+     "temporal_min_pollers": 1,
++    "temporal_queue_wait_seconds": 5,
+     "model_failure_ratio": 0.2,
+     "model_failure_min_calls": 5,
+     "model_window_seconds": 900,
+diff --git a/config/ops/monitoring.pilot.example.json b/config/ops/monitoring.pilot.example.json
+index 3a92d34e..4e56ea97 100644
+--- a/config/ops/monitoring.pilot.example.json
++++ b/config/ops/monitoring.pilot.example.json
+@@ -7,7 +7,11 @@
+     "web_health_url": "http://web:3000/login",
+     "api_metrics_url": "http://api:8898/ops/metrics",
+     "worker_metrics_url": "http://worker:9464/ops/metrics",
+-    "temporal_task_queue": "pdos-next-domain-v1"
++    "temporal_task_queue": [
++      "pdos-next-domain-v1",
++      "pdos-next-model-v1",
++      "pdos-next-background-v1"
++    ]
+   },
+   "thresholds": {
+     "liveness_consecutive_failures": 3,
+@@ -18,6 +22,7 @@
+     "temporal_backlog_count": 100,
+     "temporal_backlog_age_seconds": 300,
+     "temporal_min_pollers": 1,
++    "temporal_queue_wait_seconds": 5,
+     "model_failure_ratio": 0.2,
+     "model_failure_min_calls": 5,
+     "model_window_seconds": 900,
+diff --git a/docs/runbooks/monitoring-and-on-call.md b/docs/runbooks/monitoring-and-on-call.md
+index e4cea0cc..f5cf2ff8 100644
+--- a/docs/runbooks/monitoring-and-on-call.md
++++ b/docs/runbooks/monitoring-and-on-call.md
+@@ -12,7 +12,7 @@
+ | 错误率 | API 进程的 `GET /ops/metrics`：按状态类别累计的响应数；探针取两次之差 | 两次之间至少 20 个请求，且 5xx 占比 ≥ 5% | 严重 |
+ | Activity 失败率 | Worker 进程的 `/ops/metrics`：按结果累计的 Activity 次数；探针取两次之差 | 两次之间至少 5 次结束，且失败 ≥ 20%（停机取消不算失败） | 警告 |
+ | 队列积压：事件外发 | 数据库函数 `ops_health_counters`（迁移 `s0_0867`）：每个租户未投递事件数、最早一条的等待秒数 | 最早一条等待 ≥ 300 秒，或未投递 ≥ 200 条 | 警告 |
+-| 队列积压：Temporal | Temporal `DescribeTaskQueue`：`pdos-next-domain-v1` 的工作流、Activity 两类任务的取任务 Worker 数、积压数、最早任务等待时间 | 没有 Worker 在取任务（严重）；积压 ≥ 100 个，或最早任务等待 ≥ 300 秒（警告） | 严重 / 警告 |
++| 队列积压：Temporal | 主队列的工作流和三条队列各自的 Activity 轮询、积压、最早任务等待时间及 Activity 启动前排队时间（第 6.1 节） | 没有 Worker 在取任务（严重）；积压 ≥ 100 个，最早任务等待 ≥ 300 秒，或本轮启动的 Activity 平均排队 ≥ 5 秒（警告） | 严重 / 警告 |
+ | 模型失败率 | 同一函数：最近 15 分钟小Pai模型调用中失败和结果未知的比例；超过 10 分钟仍未结束的调用数 | 至少 5 次调用且失败或未知 ≥ 20%；或有 1 个调用超过 10 分钟未结束 | 警告 |
+ | 探针自身 | 取数失败（指标端点、数据库、Temporal 连不上） | 出现即报 | 警告 |
+ 
+@@ -87,13 +87,44 @@ Worker 进程自己开一个只答 `GET /ops/metrics` 的监听，口径与上
+ | `liveness:worker` | Worker 进程是否在；`pdos_worker_stopping` 是否为 1 | Worker 退出或正在停机；令牌或监听地址改了 |
+ | `activity_failure:worker` | Worker 日志里失败的 Activity 和报错 | Activity 依赖不可用（数据库、扫描器、模型服务商）；新版本缺陷 |
+ | `backlog:pollers:*` | Worker 进程是否在、能否连上 Temporal | Worker 退出或卡住；发布后没启动 Worker |
+-| `backlog:temporal_*` | Worker 日志里的 Activity 报错和耗时 | Activity 依赖不可用、并发不够（`PDOS_WORKER_ACTIVITY_THREADS`） |
++| `backlog:temporal_*` | Worker 日志里的 Activity 报错和耗时 | 查对应队列的依赖、槽位和积压（第 6.1 节） |
+ | `backlog:outbox_*` | Worker 投递循环的日志 | Worker 停了、调度角色连不上数据库、某个事件反复失败 |
+ | `model_failure:*` / `model_open:*` | 模型配置页、服务商状态、运行核对页 | 服务商故障或限流、凭据失效、费用上限；小Pai会显示不可用原因，人员可继续用业务入口（AT-45） |
+ | `probe:*` | 探针自身的连接配置 | 令牌、口令或地址改了 |
+ 
+ 处理时不手工改业务表；运行卡住走[中断运行结果核对](pdos-next-run-reconciliation.md)，外发结果不明走[备份手册](backup-and-restore.md)第 5 节第 4 步的核对办法。
+ 
++### 6.1 Worker 三队列（P288 S5、D908）
++
++同一进程中的三个 Worker 共用一个指标端点。探针的 `targets.temporal_task_queue` 按下表顺序列三条队列。原配置若只填主队列名，新探针会自动推导另外两条。切换探针和配置时要配套，旧探针只识别字符串。
++
++| 队列 | 工作与默认槽数 | 排队增长时先查 |
++|---|---|---|
++| `pdos-next-domain-v1` | 全部工作流和短 Activity，`PDOS_WORKER_ACTIVITY_THREADS=4`（1–64） | Workflow 和 Activity 的 poller 分开看。查业务池等待、PostgreSQL CPU、提交延迟、租约争用和升级前留在主队列的长任务 |
++| `pdos-next-model-v1` | 小Pai 主图和子任务的模型 Activity，`PDOS_WORKER_MODEL_SLOTS=8`（1–32） | 查服务商延迟、限流、失败与重试退避。每个活动模型节点还需一条独立租约连接 |
++| `pdos-next-background-v1` | 解析扫描、检索与嵌入、记忆维护、自动化与通道投递，`PDOS_WORKER_BACKGROUND_SLOTS=2`（1–16） | 查扫描器、对象存储、嵌入批次、索引重建、投递依赖和数据库负载 |
++
++- 告警键后缀标识队列名与任务类型。`backlog:pollers:*` 表示最近没有轮询，要结合槽位是否用满、最近一次轮询时间和 Worker 日志判断。两条副队列只应有 Activity poller。
++- `pdos_worker_queue_{slots,running,pollers,backlog_count,backlog_age_seconds}` 分别给出各队列 Activity 槽数、运行数、轮询者数、近似积压数和最老任务等待秒数，标签为 `queue`。`backlog:temporal_count:*` 和 `backlog:temporal_age:*` 分别按 100 个、300 秒告警。`NaN` 或 `probe:temporal:*` 表示取数不全，先核对命名空间、权限和 DescribeTaskQueue 统计支持，不能据此判定排空。
++- `pdos_worker_queue_wait_seconds` 直方图按本次尝试从调度到启动的时间计，不含运行时间。探针对相邻采样的 `_sum` 与 `_count` 取增量，某队列有启动样本且平均等待达到 `temporal_queue_wait_seconds`（建议 5 秒）时发 `backlog:temporal_wait:*`。完全停取时看积压和 poller 告警。
++- 增槽前先核对[连接预算](../reports/evidence/w23-s5-capacity-20261217/README.md#落地)、API 进程数、数据库保留连接和同实例 Temporal 用量。试点模板按一个 Worker 进程、两个 API 进程配置。RDS 需按实例规格核对。出现 `DATABASE_BUSY` 时同时检查业务池和独立组合锁会话上限，不要直接扩大并发。
++
++### 6.2 停止分流和退回旧镜像
++
++1. 正常为 `PDOS_WORKER_SPLIT_QUEUES=1`，总槽数 14。紧急回退时先保留含 S5 的镜像，在 `pilot.env` 设为 `0`，按发布流程重建 Worker 容器使环境生效，确认所有派发端已停止分流。新任务全部回主队列，模型、后台各保留 1 槽持续排空，默认总槽数 6。直接重启原容器不会更新环境。
++2. **换回不含 S5 的旧镜像前，必须通过 DescribeTaskQueue 或 Temporal CLI 确认两条副队列的 Activity 积压均为 0。** 这些任务没有排队超时，过早停掉最后的轮询者会使任务一直等待。在目标环境指定实际地址和命名空间后，可执行以下只读检查。
++
++   ```sh
++   for queue in pdos-next-model-v1 pdos-next-background-v1; do
++     temporal task-queue describe --address "${PDOS_TEMPORAL_ADDRESS:?}" \
++       --namespace "${PDOS_TEMPORAL_NAMESPACE:?}" \
++       --task-queue "$queue" --task-queue-type activity
++   done
++   ```
++
++3. 两条队列的 `ApproximateBacklogCount` 都要稳定为 0。统计有延迟，还要核对各队列 `pdos_worker_queue_running=0`，检查在途工作流是否有指向旧队列的待重试 Activity（退避中的任务可能尚未入队）。有遗留或统计不明时继续运行排空 Worker，等待完成或按运行核对手册处理。误切旧镜像后有任务卡住，先恢复含 S5 的镜像并保持开关为 0。
++4. 确认排空后才按[发布与回滚手册](release-and-rollback.md)切换旧镜像，配套恢复旧探针和单队列配置。重新启用分流时恢复开关为 1、重建 Worker，并确认三个 Activity 队列和主队列工作流均有轮询，槽数与预期一致。
++
+ ## 7. 已知缺口
+ 
+ - D350：主机、磁盘、RDS 指标和云监控告警随 D210。
+diff --git a/infra/compose.pilot.shared-ecs.yaml b/infra/compose.pilot.shared-ecs.yaml
+index c3a6af70..20647038 100644
+--- a/infra/compose.pilot.shared-ecs.yaml
++++ b/infra/compose.pilot.shared-ecs.yaml
+@@ -34,14 +34,12 @@ services:
+ 
+   api:
+     mem_limit: 768m
++    # Inherit the API pool budget from compose.pilot.yaml (P288).
+     environment:
+       PDOS_API_WORKERS: "${PDOS_API_WORKERS:-2}"
+-      PDOS_DB_POOL_SIZE: "${PDOS_DB_POOL_SIZE:-10}"
+-      PDOS_DB_MAX_OVERFLOW: "${PDOS_DB_MAX_OVERFLOW:-15}"
+-      PDOS_AUTH_DB_POOL_SIZE: "${PDOS_AUTH_DB_POOL_SIZE:-4}"
+-      PDOS_AUTH_DB_MAX_OVERFLOW: "${PDOS_AUTH_DB_MAX_OVERFLOW:-6}"
+ 
+   worker:
++    # Inherit 4/8/2 and the split switch from the base file, including on rollback.
+     mem_limit: 1024m
+ 
+   web:
+diff --git a/infra/compose.pilot.yaml b/infra/compose.pilot.yaml
+index 3d215b90..c0a1ab34 100644
+--- a/infra/compose.pilot.yaml
++++ b/infra/compose.pilot.yaml
+@@ -141,6 +141,11 @@ services:
+       PDOS_OBJECT_ROOT: /var/lib/pdos/objects
+       PDOS_TEMPORAL_ADDRESS: temporal:7233
+       PDOS_TEMPORAL_NAMESPACE: ${PDOS_TEMPORAL_NAMESPACE:-pdos-pilot}
++      # Two API processes share the instance with the Worker and Temporal (P288).
++      PDOS_DB_POOL_SIZE: ${PDOS_DB_POOL_SIZE:-6}
++      PDOS_DB_MAX_OVERFLOW: ${PDOS_DB_MAX_OVERFLOW:-4}
++      PDOS_AUTH_DB_POOL_SIZE: ${PDOS_AUTH_DB_POOL_SIZE:-2}
++      PDOS_AUTH_DB_MAX_OVERFLOW: ${PDOS_AUTH_DB_MAX_OVERFLOW:-4}
+       PDOS_WORKFLOWS_ENABLED: "1"
+       PDOS_TENANT_RUNTIME_CONFIG: /etc/pdos/tenant-runtime.json
+       PDOS_METRICS_TOKEN: ${PDOS_METRICS_TOKEN:-}
+@@ -199,7 +204,13 @@ services:
+       PDOS_TEMPORAL_ADDRESS: temporal:7233
+       PDOS_TEMPORAL_NAMESPACE: ${PDOS_TEMPORAL_NAMESPACE:-pdos-pilot}
+       PDOS_WORKFLOW_TENANTS: ${PDOS_WORKFLOW_TENANTS:?Set PDOS_WORKFLOW_TENANTS in pilot.env}
++      # Worker business pool only. The dispatch pool is bounded separately.
++      PDOS_DB_POOL_SIZE: 12
++      PDOS_DB_MAX_OVERFLOW: 10
+       PDOS_WORKER_ACTIVITY_THREADS: ${PDOS_WORKER_ACTIVITY_THREADS:-4}
++      PDOS_WORKER_MODEL_SLOTS: ${PDOS_WORKER_MODEL_SLOTS:-8}
++      PDOS_WORKER_BACKGROUND_SLOTS: ${PDOS_WORKER_BACKGROUND_SLOTS:-2}
++      PDOS_WORKER_SPLIT_QUEUES: ${PDOS_WORKER_SPLIT_QUEUES:-1}
+       PDOS_WORKER_SHUTDOWN_GRACE_SECONDS: ${PDOS_WORKER_SHUTDOWN_GRACE_SECONDS:-60}
+       PDOS_TENANT_RUNTIME_CONFIG: /etc/pdos/tenant-runtime.json
+       PDOS_METRICS_TOKEN: ${PDOS_METRICS_TOKEN:-}
+diff --git a/infra/pilot.env.example b/infra/pilot.env.example
+index f65b8af2..c1288f8d 100644
+--- a/infra/pilot.env.example
++++ b/infra/pilot.env.example
+@@ -34,7 +34,12 @@ PDOS_TEMPORAL_NAMESPACE=pdos-pilot
+ # --- Worker & Tenant Scope ---
+ # Comma-separated tenant UUIDs served by this worker & ops probe.
+ PDOS_WORKFLOW_TENANTS=00000000-0000-4000-8000-000000000001
++# Main, model and background Activity concurrency per Worker process.
++# Set split to 0 to send new work to main and drain each old queue at one slot.
+ PDOS_WORKER_ACTIVITY_THREADS=4
++PDOS_WORKER_MODEL_SLOTS=8
++PDOS_WORKER_BACKGROUND_SLOTS=2
++PDOS_WORKER_SPLIT_QUEUES=1
+ PDOS_WORKER_SHUTDOWN_GRACE_SECONDS=60
+ 
+ # --- Server-Owned Host Metadata (zero secrets; points to host-vault or Aliyun KMS secret ARNs) ---
+diff --git a/server/pdos_next/agent/enterprise_search/embedding_plugin.py b/server/pdos_next/agent/enterprise_search/embedding_plugin.py
+index 26e66b2c..c3f93eb4 100644
+--- a/server/pdos_next/agent/enterprise_search/embedding_plugin.py
++++ b/server/pdos_next/agent/enterprise_search/embedding_plugin.py
+@@ -1,6 +1,7 @@
+ """Plugin graph for the two ledger-backed embedding projections."""
+ 
+ import asyncio
++from contextvars import copy_context
+ from datetime import timedelta
+ from typing import TypedDict
+ 
+@@ -9,7 +10,7 @@ from temporalio.common import RetryPolicy
+ from temporalio.exceptions import ApplicationError
+ 
+ from pdos_next.errors import DomainError
+-from pdos_next.workflows.graph_nodes import dependency
++from pdos_next.workflows.graph_nodes import dependency, lane_executor
+ 
+ 
+ class State(TypedDict, total=False):
+@@ -20,7 +21,9 @@ class State(TypedDict, total=False):
+ async def _project(method, reference):
+     try:
+         batch = getattr(dependency("embedding_activities"), method)
+-        return {"result": await asyncio.to_thread(batch, reference)}
++        loop = asyncio.get_running_loop()
++        result = await loop.run_in_executor(lane_executor(), copy_context().run, batch, reference)
++        return {"result": result}
+     except DomainError as error:
+         code = error.code
+     except Exception:
+diff --git a/server/pdos_next/agent/session/call_ledger.py b/server/pdos_next/agent/session/call_ledger.py
+index ef6885b3..7d8895c3 100644
+--- a/server/pdos_next/agent/session/call_ledger.py
++++ b/server/pdos_next/agent/session/call_ledger.py
+@@ -36,6 +36,23 @@ def _lock_engine(engine):
+         return found
+ 
+ 
++@contextmanager
++def _composition_slot(engine):
++    # P288: parallel tools, child runs and nested reads each take their own
++    # session lock. Bound those sessions separately from leases and business SQL.
++    slots = getattr(engine, "_pdos_composition_slots", None)
++    if slots is None:
++        yield
++        return
++    # Do not wait indefinitely while holding an outer composition lock.
++    if not slots.acquire(timeout=engine.pool.timeout()):
++        raise DomainError("DATABASE_BUSY", "并发读取繁忙，请稍后重试。", 503)
++    try:
++        yield
++    finally:
++        slots.release()
++
++
+ class CallLedger(ScopeLoader):
+     @contextmanager
+     def composition_lock(self, scope, call_key, *, wait=False):
+@@ -46,7 +63,7 @@ class CallLedger(ScopeLoader):
+         if key >= 2**63:
+             key -= 2**64
+         self.current(scope)
+-        with _lock_engine(self.engine).connect() as connection:
++        with _composition_slot(self.engine), _lock_engine(self.engine).connect() as connection:
+             if wait:
+                 connection.execute(text("SELECT pg_advisory_lock(:key)"), {"key": key})
+             elif not connection.scalar(text("SELECT pg_try_advisory_lock(:key)"), {"key": key}):
+diff --git a/server/pdos_next/ops/probe.py b/server/pdos_next/ops/probe.py
+index 41bbc735..8f09c126 100644
+--- a/server/pdos_next/ops/probe.py
++++ b/server/pdos_next/ops/probe.py
+@@ -23,6 +23,7 @@ import argparse
+ import asyncio
+ import json
+ import os
++import re
+ import time
+ import urllib.request
+ from dataclasses import asdict, dataclass, field
+@@ -51,6 +52,7 @@ class Signals:
+     worker_live: bool | None = None
+     responses: dict | None = None
+     activities: dict | None = None
++    queue_wait: dict = field(default_factory=dict)
+     tenants: dict = field(default_factory=dict)
+     temporal: dict | None = None
+     errors: list = field(default_factory=list)
+@@ -88,6 +90,19 @@ def parse_activities(text: str) -> dict:
+     return found
+ 
+ 
++def parse_queue_wait(text: str) -> dict:
++    """Sum and sample count for each Activity queue, reset on Worker restart."""
++    result = {}
++    for line in text.splitlines():
++        match = re.fullmatch(
++            r'pdos_worker_queue_wait_seconds_(sum|count)\{queue="([^"]+)"\} ([0-9.]+)', line
++        )
++        if match:
++            key, queue, value = match.groups()
++            result.setdefault(queue, {})[key] = float(value)
++    return {q: v for q, v in result.items() if len(v) == 2}
++
++
+ def tenant_counters(dispatch_url: str, tenants: list[UUID], window_seconds: int) -> dict:
+     from sqlalchemy import text
+ 
+@@ -112,35 +127,16 @@ def tenant_counters(dispatch_url: str, tenants: list[UUID], window_seconds: int)
+     return result
+ 
+ 
+-async def temporal_queue(address: str, namespace: str, task_queue: str) -> dict:
+-    from temporalio.api.enums.v1 import TaskQueueType
+-    from temporalio.api.taskqueue.v1 import TaskQueue
+-    from temporalio.api.workflowservice.v1 import DescribeTaskQueueRequest
++async def temporal_queue(address: str, namespace: str, task_queue: str | list[str]) -> dict:
+     from temporalio.client import Client
+ 
++    from pdos_next.ops.temporal_queues import describe_queues
++    from pdos_next.workflows.capacity import lane_queues
++
++    # Existing v1 monitoring files only name the main queue.
++    queues = lane_queues(task_queue) if isinstance(task_queue, str) else task_queue
+     client = await Client.connect(address, namespace=namespace)
+-    result = {}
+-    for name, kind in (
+-        ("workflow", TaskQueueType.TASK_QUEUE_TYPE_WORKFLOW),
+-        ("activity", TaskQueueType.TASK_QUEUE_TYPE_ACTIVITY),
+-    ):
+-        response = await client.workflow_service.describe_task_queue(
+-            DescribeTaskQueueRequest(
+-                namespace=namespace,
+-                task_queue=TaskQueue(name=task_queue),
+-                task_queue_type=kind,
+-                report_stats=True,
+-            )
+-        )
+-        stats = response.stats if response.HasField("stats") else None
+-        result[name] = {
+-            "pollers": len(response.pollers),
+-            "backlog_count": int(stats.approximate_backlog_count) if stats else 0,
+-            "backlog_age_seconds": (
+-                stats.approximate_backlog_age.ToTimedelta().total_seconds() if stats else 0.0
+-            ),
+-        }
+-    return result
++    return await describe_queues(client, queues)
+ 
+ 
+ def collect(config: dict, environ=os.environ) -> Signals:
+@@ -161,6 +157,8 @@ def collect(config: dict, environ=os.environ) -> Signals:
+         ok, body = http_ok(url, headers={"Authorization": f"Bearer {token}"})
+         signals.worker_live = ok
+         signals.activities = parse_activities(body) if ok else None
++        if ok:
++            signals.queue_wait = parse_queue_wait(body)
+     tenants = [UUID(v) for v in environ.get("PDOS_WORKFLOW_TENANTS", "").split(",") if v.strip()]
+     if tenants and environ.get("DISPATCH_DATABASE_URL"):
+         try:
+@@ -286,9 +284,27 @@ def evaluate(signals: Signals, state: dict, thresholds: dict) -> tuple[list[Aler
+                     thresholds["model_calls_open_long"],
+                 )
+             )
++    if signals.queue_wait:
++        new_state["queue_wait"] = signals.queue_wait
++        for queue, sample in signals.queue_wait.items():
++            previous = state.get("queue_wait", {}).get(queue, sample)
++            count = sample["count"] - previous["count"]
++            seconds = sample["sum"] - previous["sum"]
++            limit = thresholds.get("temporal_queue_wait_seconds", 5)
++            if count > 0 and seconds / count >= limit:
++                alerts.append(Alert(
++                    f"backlog:temporal_wait:{queue}:activity", "queue_backlog", "warning",
++                    f"Temporal {queue} 本轮已开始的 Activity 平均排队 {seconds / count:.2f} 秒",
++                    round(seconds / count, 3), limit,
++                ))
+     if signals.temporal is not None:
+         for kind, row in signals.temporal.items():
+-            if row["pollers"] < thresholds["temporal_min_pollers"]:
++            if "error" in row:
++                alerts.append(Alert(
++                    f"probe:temporal:{kind}", "probe", "warning",
++                    f"Temporal {kind} 队列统计不可用（{row['error']}）",
++                ))
++            if "pollers" in row and row["pollers"] < thresholds["temporal_min_pollers"]:
+                 alerts.append(
+                     Alert(
+                         f"backlog:pollers:{kind}",
+@@ -299,6 +315,8 @@ def evaluate(signals: Signals, state: dict, thresholds: dict) -> tuple[list[Aler
+                         thresholds["temporal_min_pollers"],
+                     )
+                 )
++            if "error" in row:
++                continue
+             if row["backlog_count"] >= thresholds["temporal_backlog_count"]:
+                 alerts.append(
+                     Alert(
+@@ -392,6 +410,12 @@ def load_config(path: Path) -> dict:
+     config = json.loads(path.read_text())
+     if config.get("schema_version") != SCHEMA_VERSION:
+         raise ValueError("Unknown monitoring configuration version")
++    queues = config["targets"].get("temporal_task_queue")
++    if isinstance(queues, list) and (
++        len(queues) != 3 or not all(isinstance(q, str) and q.strip() for q in queues)
++        or len(set(queues)) != 3
++    ):
++        raise ValueError("Expected three distinct Temporal queues: main, model, background")
+     required = {
+         "liveness_consecutive_failures",
+         "error_rate_5xx_ratio",
+diff --git a/server/pdos_next/ops/worker_metrics.py b/server/pdos_next/ops/worker_metrics.py
+index 3580d636..b7281c2f 100644
+--- a/server/pdos_next/ops/worker_metrics.py
++++ b/server/pdos_next/ops/worker_metrics.py
+@@ -17,6 +17,7 @@ import threading
+ import time
+ from collections.abc import Callable
+ 
++from temporalio import activity
+ from temporalio.exceptions import CancelledError
+ from temporalio.worker import ActivityInboundInterceptor, ExecuteActivityInput, Interceptor
+ 
+@@ -26,16 +27,22 @@ logger = logging.getLogger(__name__)
+ 
+ DEFAULT_ADDRESS = "127.0.0.1:9464"
+ BUCKETS = (0.1, 0.5, 1.0, 5.0, 15.0, 60.0, 300.0, 900.0, 3600.0)
++WAIT_BUCKETS = (0.005, 0.01, 0.025, 0.05, *BUCKETS)
+ OUTCOMES = ("completed", "failed", "cancelled")
+ HEAD_LIMIT = 16384
+ READ_SECONDS = 5
+ 
+ 
+ class WorkerMetrics:
+-    def __init__(self, *, slots: int):
++    def __init__(self, *, slots: int, queue_slots: dict[str, int] | None = None):
+         self.lock = threading.Lock()
+         self.started = time.time()
+         self.slots = slots
++        self.queue_slots = queue_slots or {}
++        self.queue_running = dict.fromkeys(self.queue_slots, 0)
++        self.wait_buckets = {q: [0] * len(WAIT_BUCKETS) for q in self.queue_slots}
++        self.wait_sum = dict.fromkeys(self.queue_slots, 0.0)
++        self.wait_count = dict.fromkeys(self.queue_slots, 0)
+         self.running = 0
+         self.outcomes = dict.fromkeys(OUTCOMES, 0)
+         self.buckets = [0] * len(BUCKETS)
+@@ -43,13 +50,23 @@ class WorkerMetrics:
+         self.duration_count = 0
+         self.discovery_errors = 0
+ 
+-    def begin(self) -> None:
++    def begin(self, queue=None, wait=None) -> None:
+         with self.lock:
+             self.running += 1
++            if queue in self.queue_slots:
++                self.queue_running[queue] += 1
++                if wait is not None:
++                    self.wait_count[queue] += 1
++                    self.wait_sum[queue] += wait
++                    for i, bound in enumerate(WAIT_BUCKETS):
++                        if wait <= bound:
++                            self.wait_buckets[queue][i] += 1
+ 
+-    def end(self, outcome: str, seconds: float) -> None:
++    def end(self, outcome: str, seconds: float, queue=None) -> None:
+         with self.lock:
+             self.running -= 1
++            if queue in self.queue_slots:
++                self.queue_running[queue] -= 1
+             self.outcomes[outcome] += 1
+             self.duration_sum += seconds
+             self.duration_count += 1
+@@ -61,11 +78,35 @@ class WorkerMetrics:
+         with self.lock:
+             self.discovery_errors += 1
+ 
++    def _queue_lines(self) -> list[str]:
++        if not self.queue_slots:
++            return []
++        lines = []
++        for metric, values in (("slots", self.queue_slots), ("running", self.queue_running)):
++            name = f"pdos_worker_queue_{metric}"
++            lines.append(f"# TYPE {name} gauge")
++            lines.extend(f'{name}{{queue="{q}"}} {v}' for q, v in values.items())
++        name = "pdos_worker_queue_wait_seconds"
++        lines.append(f"# TYPE {name} histogram")
++        for queue, values in self.wait_buckets.items():
++            label = f'queue="{queue}"'
++            lines.extend(
++                f'{name}_bucket{{{label},le="{bound}"}} {value}'
++                for bound, value in zip(WAIT_BUCKETS, values, strict=True)
++            )
++            lines.extend([
++                f'{name}_bucket{{{label},le="+Inf"}} {self.wait_count[queue]}',
++                f"{name}_sum{{{label}}} {self.wait_sum[queue]:.6f}",
++                f"{name}_count{{{label}}} {self.wait_count[queue]}",
++            ])
++        return lines
++
+     def render(self, *, database_up: int | None, stopping: bool) -> str:
+         with self.lock:
+             running, outcomes = self.running, dict(self.outcomes)
+             buckets, total, count = list(self.buckets), self.duration_sum, self.duration_count
+             errors = self.discovery_errors
++            queue_lines = self._queue_lines()
+         lines = [
+             "# HELP pdos_up The worker process answered this scrape.",
+             "# TYPE pdos_up gauge",
+@@ -110,7 +151,7 @@ class WorkerMetrics:
+             "# TYPE pdos_worker_discovery_errors_total counter",
+             f"pdos_worker_discovery_errors_total {errors}",
+         ]
+-        return "\n".join(lines) + "\n"
++        return "\n".join(lines + queue_lines) + "\n"
+ 
+ 
+ class ActivityMetrics(Interceptor):
+@@ -127,7 +168,10 @@ class _CountingInbound(ActivityInboundInterceptor):
+         self.metrics = metrics
+ 
+     async def execute_activity(self, input: ExecuteActivityInput):
+-        self.metrics.begin()
++        info = activity.info()
++        scheduled = info.current_attempt_scheduled_time
++        wait = max(0.0, (info.started_time - scheduled).total_seconds()) if scheduled else None
++        self.metrics.begin(info.task_queue, wait)
+         started, outcome = time.monotonic(), "failed"
+         try:
+             result = await self.next.execute_activity(input)
+@@ -137,7 +181,7 @@ class _CountingInbound(ActivityInboundInterceptor):
+             outcome = "cancelled"
+             raise
+         finally:
+-            self.metrics.end(outcome, time.monotonic() - started)
++            self.metrics.end(outcome, time.monotonic() - started, info.task_queue)
+ 
+ 
+ def listen_address(environ=os.environ) -> tuple[str, int]:
+@@ -153,7 +197,23 @@ def _response(status: str, body: bytes = b"", headers: tuple[str, ...] = ()) ->
+     return ("\r\n".join([*head, *headers, "", ""])).encode() + body
+ 
+ 
+-async def serve_metrics(render: Callable[[], str], environ=os.environ) -> asyncio.Server | None:
++async def queue_metrics(client, queues) -> str:
++    from pdos_next.ops.temporal_queues import describe_queues
++
++    rows = await describe_queues(client, queues, workflows=False)
++    lines = []
++    for key in ("pollers", "backlog_count", "backlog_age_seconds"):
++        name = f"pdos_worker_queue_{key}"
++        lines.append(f"# TYPE {name} gauge")
++        for queue in queues:
++            row = rows[f"{queue}:activity"]
++            lines.append(f'{name}{{queue="{queue}"}} {row.get(key, "NaN")}')
++    return "\n".join(lines) + "\n"
++
++
++async def serve_metrics(
++    render: Callable[[], str], environ=os.environ, *, queue_scrape=None
++) -> asyncio.Server | None:
+     """Open the scrape listener, or return None when metrics are off.
+ 
+     ``render`` may block (it checks the database), so it runs in a thread.
+@@ -178,7 +238,11 @@ async def serve_metrics(render: Callable[[], str], environ=os.environ) -> asynci
+             elif not authorized(headers.get("authorization", ""), token):
+                 writer.write(_response("401 Unauthorized", headers=("WWW-Authenticate: Bearer",)))
+             else:
+-                body = (await asyncio.to_thread(render)).encode()
++                if queue_scrape:
++                    base, queues = await asyncio.gather(asyncio.to_thread(render), queue_scrape())
++                    body = (base + queues).encode()
++                else:
++                    body = (await asyncio.to_thread(render)).encode()
+                 writer.write(
+                     _response(
+                         "200 OK",
+diff --git a/server/pdos_next/workflows/graph_nodes.py b/server/pdos_next/workflows/graph_nodes.py
+index a8518466..646933cf 100644
+--- a/server/pdos_next/workflows/graph_nodes.py
++++ b/server/pdos_next/workflows/graph_nodes.py
+@@ -14,19 +14,49 @@ import asyncio
+ import logging
+ import re
+ import traceback
+-from contextvars import copy_context
++from concurrent.futures import ThreadPoolExecutor
++from contextvars import ContextVar, copy_context
+ from threading import Event
+ 
+ from pdos_agent_runtime.graph import registered_graph_context
+ from sqlalchemy.exc import OperationalError
+ from temporalio import activity
+ from temporalio.exceptions import ApplicationError
++from temporalio.worker import ActivityInboundInterceptor, ExecuteActivityInput, Interceptor
+ 
+ from pdos_next.agent.kernel.run_lease import AttemptSuperseded
+ from pdos_next.errors import DomainError
+ 
+ HEARTBEAT_SECONDS = 10
+ _dependencies = {}
++_lane_executor: ContextVar[ThreadPoolExecutor | None] = ContextVar("lane_executor", default=None)
++
++
++class LaneExecutor(Interceptor):
++    """Bind async plugin nodes to the same pool as this Worker's sync Activities."""
++
++    def __init__(self, executor: ThreadPoolExecutor):
++        self.executor = executor
++
++    def intercept_activity(self, next: ActivityInboundInterceptor) -> ActivityInboundInterceptor:
++        return _LaneInbound(next, self.executor)
++
++
++class _LaneInbound(ActivityInboundInterceptor):
++    def __init__(self, next: ActivityInboundInterceptor, executor: ThreadPoolExecutor):
++        super().__init__(next)
++        self.executor = executor
++
++    async def execute_activity(self, input: ExecuteActivityInput):
++        token = _lane_executor.set(self.executor)
++        try:
++            return await self.next.execute_activity(input)
++        finally:
++            _lane_executor.reset(token)
++
++
++def lane_executor() -> ThreadPoolExecutor | None:
++    return _lane_executor.get()
+ 
+ 
+ def failure_detail(error: DomainError):
+@@ -112,7 +142,8 @@ def activity_node(body):
+ 
+         beating = asyncio.create_task(beat())
+         work = loop.run_in_executor(
+-            None, lambda: context.run(_guarded, body, state, dict(runtime.context or {}), stop)
++            lane_executor(),
++            lambda: context.run(_guarded, body, state, dict(runtime.context or {}), stop),
+         )
+         try:
+             return await asyncio.shield(work)
+diff --git a/server/pdos_next/workflows/worker.py b/server/pdos_next/workflows/worker.py
+index 5ae0aab5..a2b288ea 100644
+--- a/server/pdos_next/workflows/worker.py
++++ b/server/pdos_next/workflows/worker.py
+@@ -3,23 +3,29 @@
+ import asyncio
+ import logging
+ import os
+-from concurrent.futures import ThreadPoolExecutor
+ from functools import partial
++from threading import BoundedSemaphore
+ from uuid import UUID
+ 
+ from temporalio import activity
+ from temporalio.client import Client
+ from temporalio.exceptions import ApplicationError
+ 
+-from pdos_next.core.database import configured_engines, tenant_session
++from pdos_next.core.database import configured_engines, engine_for, tenant_session
+ from pdos_next.core.dispatch.outbox import dispatch_once
+ from pdos_next.errors import DomainError
+ from pdos_next.ops.metrics import database_up
+ from pdos_next.ops.tracing import ActivityTracing
+-from pdos_next.ops.worker_metrics import ActivityMetrics, WorkerMetrics, serve_metrics
++from pdos_next.ops.worker_metrics import (
++    ActivityMetrics,
++    WorkerMetrics,
++    queue_metrics,
++    serve_metrics,
++)
+ from pdos_next.originals.access import parse_uploaded
+ from pdos_next.originals.security import ScanRetry, configure, queue_uploaded, scan_requested
+ from pdos_next.originals.store import OriginalStore
++from pdos_next.workflows.capacity import build_worker_fleet, lane_queues, worker_capacity
+ from pdos_next.workflows.definitions import (
+     GRAPHS_BY_PROTOCOL,
+     OriginalLifecycle,
+@@ -28,7 +34,6 @@ from pdos_next.workflows.definitions import (
+     SecureOriginal,
+     UploadTerminal,
+ )
+-from pdos_next.workflows.graph_worker import GraphWorker
+ from pdos_next.workflows.shutdown import GracefulShutdown, exit_after, grace_period, serve
+ from pdos_next.workflows.transport import TemporalSender
+ 
+@@ -203,16 +208,8 @@ class Activities:
+ 
+ 
+ def activity_threads():
+-    """Activity thread count (D57, F45), from PDOS_WORKER_ACTIVITY_THREADS; default 4.
+-
+-    Temporal is given the same limit, so it never starts an Activity that would wait
+-    for a free thread while its execution timeout is already running.
+-    """
+-    raw = os.environ.get("PDOS_WORKER_ACTIVITY_THREADS", "4")
+-    value = int(raw) if raw.isdigit() else 0
+-    if not 1 <= value <= 64:
+-        raise RuntimeError("PDOS_WORKER_ACTIVITY_THREADS must be a whole number from 1 to 64")
+-    return value
++    """Compatibility accessor for the main queue (D57)."""
++    return worker_capacity().short_slots
+ 
+ 
+ def graph_plugin(engine, *, technical_engine=None, embedding_activities=None):
+@@ -313,10 +310,13 @@ async def main(
+     embedding_ports=None,
+     dingtalk_runtime=None,
+ ):
++    capacity = worker_capacity()
+     engine, auth = configured_engines()
+-    from pdos_next.core.database import engine_for
++    # Independent advisory-lock sessions can multiply under parallel tool reads.
++    engine._pdos_composition_slots = BoundedSemaphore(20)
+ 
+-    dispatch_engine = engine_for(os.environ["DISPATCH_DATABASE_URL"])
++    # One discovery loop plus short reconciliation and background delivery.
++    dispatch_engine = engine_for(os.environ["DISPATCH_DATABASE_URL"], pool_size=2, max_overflow=4)
+     from pdos_next.agent.session.activities import KernelActivities, configure_agent_kernel
+     from pdos_next.domain.automations.transport import ServiceAutomationSender
+ 
+@@ -424,10 +424,11 @@ async def main(
+ 
+     reply_activities = ReplyActivities(engine, dispatch_engine)
+     stop = asyncio.Event()
+-    threads = activity_threads()
+-    metrics = WorkerMetrics(slots=threads)
+-
+     queue = sender.task_queue
++    queues = lane_queues(queue)
++    metrics = WorkerMetrics(
++        slots=capacity.total_slots, queue_slots=dict(zip(queues, capacity.slots, strict=True))
++    )
+     steps = [
+         ("Automation", automation_sender.discover),
+         ("Maintenance", maintenance.discover),
+@@ -451,11 +452,11 @@ async def main(
+     shutdown = GracefulShutdown(grace_period())
+     shutdown.install(asyncio.get_running_loop())
+     scrapes = await serve_metrics(
+-        lambda: metrics.render(database_up=database_up(engine), stopping=shutdown.stopping)
++        lambda: metrics.render(database_up=database_up(engine), stopping=shutdown.stopping),
++        queue_scrape=partial(queue_metrics, client, queues),
+     )
+     # Not a context manager: an abandoned Activity thread must not block the exit (D348).
+-    executor = ThreadPoolExecutor(max_workers=threads)
+-    worker = GraphWorker(
++    worker = build_worker_fleet(
+         client,
+         task_queue=sender.task_queue,
+         workflows=registered_workflows(),
+@@ -485,8 +486,7 @@ async def main(
+             *graph_run_activities,
+         ],
+         plugins=[plugin],
+-        activity_executor=executor,
+-        max_concurrent_activities=threads,
++        capacity=capacity,
+         graceful_shutdown_timeout=shutdown.grace,
+         interceptors=[ActivityMetrics(metrics), ActivityTracing()],
+     )
+@@ -518,7 +518,8 @@ async def main(
+                 close_dingtalk_runtime(dingtalk_runtime)
+             engine.dispose()
+             auth.dispose()
+-        executor.shutdown(wait=clean, cancel_futures=True)
++            dispatch_engine.dispose()
++        worker.shutdown_executors(wait=clean)
+     return clean
+ 
+ 
+diff --git a/server/pdos_next/ops/temporal_queues.py b/server/pdos_next/ops/temporal_queues.py
+new file mode 100644
+index 00000000..368fe946
+--- /dev/null
++++ b/server/pdos_next/ops/temporal_queues.py
+@@ -0,0 +1,57 @@
++"""Unversioned queue statistics shared by the probe and the Worker scrape."""
++
++import asyncio
++from datetime import timedelta
++
++from temporalio.api.enums.v1 import DescribeTaskQueueMode, TaskQueueType
++from temporalio.api.taskqueue.v1 import TaskQueue
++from temporalio.api.workflowservice.v1 import DescribeTaskQueueRequest
++
++WORKFLOW = TaskQueueType.TASK_QUEUE_TYPE_WORKFLOW
++ACTIVITY = TaskQueueType.TASK_QUEUE_TYPE_ACTIVITY
++
++
++async def describe_queues(client, queues, *, workflows=True) -> dict:
++    """Only the main queue has workflows. Keep partial results on RPC errors."""
++
++    async def describe(queue, kinds):
++        request = DescribeTaskQueueRequest(
++            namespace=client.namespace,
++            task_queue=TaskQueue(name=queue),
++            api_mode=DescribeTaskQueueMode.DESCRIBE_TASK_QUEUE_MODE_ENHANCED,
++            task_queue_types=kinds,
++            report_pollers=True,
++            report_stats=True,
++        )
++        request.versions.unversioned = True
++        try:
++            response = await client.workflow_service.describe_task_queue(
++                request, timeout=timedelta(seconds=2)
++            )
++        except Exception as error:
++            return {f"{queue}:{label}": {"error": type(error).__name__} for label in kinds.values()}
++        version = response.versions_info.get("")
++        rows = {}
++        for kind, label in kinds.items():
++            key = f"{queue}:{label}"
++            info = version.types_info.get(kind) if version else None
++            if info is None:
++                rows[key] = {"error": "missing_queue_info"}
++                continue
++            row = rows[key] = {"pollers": len(info.pollers)}
++            if info.HasField("stats"):
++                row["backlog_count"] = int(info.stats.approximate_backlog_count)
++                age = info.stats.approximate_backlog_age
++                row["backlog_age_seconds"] = age.ToTimedelta().total_seconds()
++            else:
++                row["error"] = "missing_stats"
++        return rows
++
++    both = {WORKFLOW: "workflow", ACTIVITY: "activity"}
++    results = await asyncio.gather(
++        *(
++            describe(q, both if workflows and i == 0 else {ACTIVITY: "activity"})
++            for i, q in enumerate(queues)
++        )
++    )
++    return {key: row for result in results for key, row in result.items()}
+diff --git a/server/pdos_next/workflows/capacity.py b/server/pdos_next/workflows/capacity.py
+new file mode 100644
+index 00000000..8dd41d63
+--- /dev/null
++++ b/server/pdos_next/workflows/capacity.py
+@@ -0,0 +1,258 @@
++"""P288 S5: route Activities at schedule time, leaving workflows on the main queue.
++
++Only the main Worker loads the LangGraph plugin. The other Workers register a
++subset of the very same Activities. Never drop a poller on rollback: previously
++scheduled attempts (including retries) can wait indefinitely on their old queue.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import os
++from collections.abc import Iterable, Mapping
++from concurrent.futures import ThreadPoolExecutor
++from dataclasses import dataclass, replace
++
++from temporalio import activity
++from temporalio.worker import (
++    Interceptor,
++    StartActivityInput,
++    WorkflowInboundInterceptor,
++    WorkflowInterceptorClassInput,
++    WorkflowOutboundInterceptor,
++)
++
++from pdos_next.workflows.graph_nodes import LaneExecutor
++from pdos_next.workflows.graph_worker import GraphWorker
++
++DEFAULT_MAIN_QUEUE = "pdos-next-domain-v1"
++DEFAULT_MODEL_QUEUE = "pdos-next-model-v1"
++DEFAULT_BACKGROUND_QUEUE = "pdos-next-background-v1"
++
++MODEL_ACTIVITIES: frozenset[str] = frozenset(
++    {
++        "xiaopai.model",
++        "xiaopai-subtask.model",
++    }
++)
++
++BACKGROUND_ACTIVITIES: frozenset[str] = frozenset(
++    {
++        "parse_uploaded_original",
++        "queue_original_security",
++        "scan_original_request",
++        "advance_original_lifecycle",
++        "reconcile_upload_terminal",
++        "rescan_expired_originals",
++        "project_enterprise_source",
++        "plan_enterprise_embeddings",
++        "embed_enterprise_batch",
++        "embed_memory_episodes",
++        "plan_enterprise_rebuild",
++        "rebuild_enterprise_batch",
++        "index_memory_episode",
++        "memory_fanout_handle",
++        "memory_daily_task",
++        "purge_memory_retention",
++        "automation_rule_tick",
++        "deliver_dingtalk_completion",
++        "cancel_dingtalk_native_execution",
++        "deliver_dingtalk_summary",
++        "deliver_discussion_agent_reply",
++        "enterprise-embedding.project",
++        "memory-embedding.project",
++    }
++)
++
++
++def _bounded_int(environ: Mapping[str, str], name: str, default: int, *, upper: int) -> int:
++    raw = environ.get(name, str(default))
++    digits = raw.lstrip("0")
++    value = int(digits) if digits.isascii() and digits.isdigit() and len(digits) <= 2 else 0
++    if not 1 <= value <= upper:
++        raise RuntimeError(f"{name} must be a whole number from 1 to {upper}")
++    return value
++
++
++@dataclass(frozen=True)
++class WorkerCapacity:
++    short_slots: int = 4
++    model_slots: int = 8
++    background_slots: int = 2
++    split_queues: bool = True
++
++    @property
++    def slots(self) -> tuple[int, int, int]:
++        if not self.split_queues:
++            return self.short_slots, 1, 1
++        return self.short_slots, self.model_slots, self.background_slots
++
++    @property
++    def total_slots(self) -> int:
++        return sum(self.slots)
++
++
++def worker_capacity(environ: Mapping[str, str] = os.environ) -> WorkerCapacity:
++    split = environ.get("PDOS_WORKER_SPLIT_QUEUES", "1")
++    if split not in {"0", "1"}:
++        raise RuntimeError("PDOS_WORKER_SPLIT_QUEUES must be 0 or 1")
++    return WorkerCapacity(
++        short_slots=_bounded_int(environ, "PDOS_WORKER_ACTIVITY_THREADS", 4, upper=64),
++        model_slots=_bounded_int(environ, "PDOS_WORKER_MODEL_SLOTS", 8, upper=32),
++        background_slots=_bounded_int(environ, "PDOS_WORKER_BACKGROUND_SLOTS", 2, upper=16),
++        split_queues=split == "1",
++    )
++
++
++def lane_queues(main_queue: str = DEFAULT_MAIN_QUEUE) -> tuple[str, str, str]:
++    """Return ``(main_queue, model_queue, background_queue)`` for a base queue."""
++    if main_queue == DEFAULT_MAIN_QUEUE:
++        return main_queue, DEFAULT_MODEL_QUEUE, DEFAULT_BACKGROUND_QUEUE
++    return main_queue, f"{main_queue}:model", f"{main_queue}:background"
++
++
++def activity_routes(main_queue: str = DEFAULT_MAIN_QUEUE) -> dict[str, str]:
++    _, model, background = lane_queues(main_queue)
++    return {
++        **dict.fromkeys(MODEL_ACTIVITIES, model),
++        **dict.fromkeys(BACKGROUND_ACTIVITIES, background),
++    }
++
++
++class ActivityQueueRouter(Interceptor):
++    """Route selected Activity types to dedicated task queues on schedule."""
++
++    def __init__(self, routes: Mapping[str, str]):
++        self._routes = dict(routes)
++
++    def workflow_interceptor_class(
++        self, input: WorkflowInterceptorClassInput
++    ) -> type[WorkflowInboundInterceptor]:
++        routes = self._routes
++
++        class Outbound(WorkflowOutboundInterceptor):
++            def start_activity(self, input: StartActivityInput):
++                target = routes.get(input.activity)
++                if target and input.task_queue is None:
++                    input = replace(input, task_queue=target)
++                return super().start_activity(input)
++
++        class Inbound(WorkflowInboundInterceptor):
++            def init(self, outbound: WorkflowOutboundInterceptor) -> None:
++                super().init(Outbound(outbound))
++
++        return Inbound
++
++
++class WorkerGroup:
++    """One stop signal, one grace window, including when a poller fails."""
++
++    def __init__(self, workers: Iterable[GraphWorker], executors: Iterable[ThreadPoolExecutor]):
++        self.workers = tuple(workers)
++        self.executors = tuple(executors)
++        self._stop = asyncio.Event()
++        self._stopped = asyncio.Event()
++
++    async def _run_one(self, worker: GraphWorker) -> None:
++        running = asyncio.create_task(worker.run())
++        stopping = asyncio.create_task(self._stop.wait())
++        try:
++            await asyncio.wait((running, stopping), return_when=asyncio.FIRST_COMPLETED)
++            if not running.done():
++                # SDK validation can fail before shutdown's completion event exists.
++                # Never wait on shutdown alone in that case.
++                stopping = asyncio.create_task(worker.shutdown())
++                await asyncio.wait((running, stopping), return_when=asyncio.FIRST_COMPLETED)
++                if stopping.done():
++                    stopping.result()
++            await running
++        finally:
++            self._stop.set()
++            stopping.cancel()
++            if not running.done():
++                running.cancel()
++            await asyncio.gather(running, stopping, return_exceptions=True)
++
++    async def run(self) -> None:
++        try:
++            results = await asyncio.gather(
++                *(self._run_one(w) for w in self.workers), return_exceptions=True
++            )
++            for result in results:
++                if isinstance(result, BaseException):
++                    raise result
++        finally:
++            self._stopped.set()
++
++    async def shutdown(self) -> None:
++        self._stop.set()
++        await self._stopped.wait()
++
++    def shutdown_executors(self, *, wait: bool) -> None:
++        for executor in self.executors:
++            executor.shutdown(wait=wait, cancel_futures=True)
++
++    async def __aenter__(self) -> WorkerGroup:
++        self._tasks = asyncio.TaskGroup()
++        await self._tasks.__aenter__()
++        self._tasks.create_task(self.run())
++        return self
++
++    async def __aexit__(self, exc_type, exc, tb) -> None:
++        self._stop.set()
++        await self._tasks.__aexit__(exc_type, exc, tb)
++
++
++def build_worker_fleet(
++    client,
++    *,
++    task_queue: str,
++    workflows: list,
++    activities: list,
++    plugins: list,
++    capacity: WorkerCapacity,
++    graceful_shutdown_timeout=None,
++    interceptors: list | None = None,
++) -> WorkerGroup:
++    # Route only registered definitions. A missing definition must not send
++    # work to a queue which has no poller in a partial/test registry.
++    candidates = [*activities, *(a for p in plugins for a in p.activities)]
++    by_name = {activity._Definition.must_from_callable(fn).name: fn for fn in candidates}
++    routes = {name: q for name, q in activity_routes(task_queue).items() if name in by_name}
++    queues = lane_queues(task_queue)
++    workers, executors = [], []
++    try:
++        for queue, slots, lane in zip(
++            queues, capacity.slots, ("short", "model", "bg"), strict=True
++        ):
++            kwargs = {}
++            shared = list(interceptors or ())
++            if graceful_shutdown_timeout is not None:
++                kwargs["graceful_shutdown_timeout"] = graceful_shutdown_timeout
++            if queue == task_queue:
++                # Keep every registration here for pre-upgrade and explicit main tasks.
++                kwargs.update(workflows=workflows, plugins=plugins, activities=activities)
++                if capacity.split_queues:
++                    shared.append(ActivityQueueRouter(routes))
++            else:
++                selected = [fn for name, fn in by_name.items() if routes.get(name) == queue]
++                if not selected:
++                    continue
++                kwargs["activities"] = selected
++            executor = ThreadPoolExecutor(max_workers=slots, thread_name_prefix=f"pdos-{lane}")
++            executors.append(executor)
++            workers.append(
++                GraphWorker(
++                    client,
++                    task_queue=queue,
++                    activity_executor=executor,
++                    max_concurrent_activities=slots,
++                    interceptors=[LaneExecutor(executor), *shared],
++                    **kwargs,
++                )
++            )
++    except BaseException:
++        for executor in executors:
++            executor.shutdown(wait=False)
++        raise
++    return WorkerGroup(workers, executors)
+diff --git a/server/tests/workflows/test_worker_capacity.py b/server/tests/workflows/test_worker_capacity.py
+new file mode 100644
+index 00000000..618439b2
+--- /dev/null
++++ b/server/tests/workflows/test_worker_capacity.py
+@@ -0,0 +1,412 @@
++"""P288 S5. Isolated Temporal queues, offline graph nodes and a PostgreSQL lock test."""
++
++import asyncio
++import os
++import threading
++from datetime import timedelta
++from pathlib import Path
++from types import SimpleNamespace
++from uuid import uuid4
++
++import pytest
++from temporalio import activity, workflow
++
++with workflow.unsafe.imports_passed_through():
++    from temporalio.client import Client, WorkflowHistory
++    from temporalio.testing import WorkflowEnvironment
++    from temporalio.worker import Replayer, Worker
++
++    from pdos_next.agent.enterprise_search import embedding_plugin
++    from pdos_next.agent.memory.vector_workflow import MemoryEpisodeVectors
++    from pdos_next.agent.subtasks import plugin_graph
++    from pdos_next.ops import probe
++    from pdos_next.ops.worker_metrics import ActivityMetrics, WorkerMetrics, queue_metrics
++    from pdos_next.workflows.capacity import (
++        ActivityQueueRouter,
++        WorkerCapacity,
++        WorkerGroup,
++        activity_routes,
++        build_worker_fleet,
++        lane_queues,
++        worker_capacity,
++    )
++    from pdos_next.workflows.graph_nodes import activity_node
++    from pdos_next.workflows.graph_runtime import workflow_id
++    from pdos_next.workflows.shutdown import GracefulShutdown, serve
++    from pdos_next.workflows.subtask_graph import SubtaskGraphWork, child_id
++    from pdos_next.workflows.worker import registered_graph_plugin, registered_workflows
++
++ROOT = Path(__file__).parents[3]
++
++
++def test_defaults_and_drain_capacity():
++    capacity = worker_capacity({})
++    assert capacity.slots == (4, 8, 2) and capacity.total_slots == 14
++    drain = worker_capacity({"PDOS_WORKER_ACTIVITY_THREADS": "6", "PDOS_WORKER_SPLIT_QUEUES": "0"})
++    assert drain.slots == (6, 1, 1) and drain.total_slots == 8
++    assert lane_queues() == ("pdos-next-domain-v1", "pdos-next-model-v1", "pdos-next-background-v1")
++
++
++@pytest.mark.parametrize(
++    "index,key,limit",
++    [
++        (0, "PDOS_WORKER_ACTIVITY_THREADS", 64),
++        (1, "PDOS_WORKER_MODEL_SLOTS", 32),
++        (2, "PDOS_WORKER_BACKGROUND_SLOTS", 16),
++    ],
++)
++def test_slot_limits(index, key, limit):
++    for value in (1, limit):
++        assert worker_capacity({key: str(value)}).slots[index] == value
++    for value in ("", "0", "-1", "2.1", "1e2", "wrong", "²", "9" * 5000, str(limit + 1)):
++        with pytest.raises(RuntimeError, match=key):
++            worker_capacity({key: value})
++
++
++@pytest.mark.parametrize("value", ["", "-1", "2", "yes", "1.0"])
++def test_invalid_switch(value):
++    with pytest.raises(RuntimeError, match="PDOS_WORKER_SPLIT_QUEUES"):
++        worker_capacity({"PDOS_WORKER_SPLIT_QUEUES": value})
++
++
++def test_routing_table_covers_registered_graphs_and_background_jobs():
++    main, model, bg = lane_queues()
++    routes = activity_routes()
++    assert {name for name, q in routes.items() if q == model} == {
++        "xiaopai.model",
++        "xiaopai-subtask.model",
++    }
++    assert {name for name, q in routes.items() if q == bg} == set(
++        """
++        parse_uploaded_original queue_original_security scan_original_request
++        advance_original_lifecycle reconcile_upload_terminal rescan_expired_originals
++        project_enterprise_source plan_enterprise_embeddings enterprise-embedding.project
++        embed_enterprise_batch memory-embedding.project embed_memory_episodes
++        plan_enterprise_rebuild rebuild_enterprise_batch index_memory_episode
++        memory_fanout_handle memory_daily_task purge_memory_retention automation_rule_tick
++        deliver_dingtalk_completion cancel_dingtalk_native_execution deliver_dingtalk_summary
++        deliver_discussion_agent_reply
++    """.split()
++    )
++    graph_names = {
++        activity._Definition.must_from_callable(a).name
++        for a in registered_graph_plugin().activities
++    }
++    assert graph_names & routes.keys() == {
++        "xiaopai.model",
++        "xiaopai-subtask.model",
++        "enterprise-embedding.project",
++        "memory-embedding.project",
++    }
++    for name in ("xiaopai.tools", "xiaopai-subtask.settle", "open_xiaopai_graph_run", "new"):
++        assert routes.get(name, main) == main
++
++
++def test_replay_recorded_main_queue_history_with_router():
++    fixture = Path(__file__).parent / "fixtures" / "b3aac07b-model-retry.json"
++    history = WorkflowHistory.from_json("w4-model-configuration-wait", fixture.read_text())
++    asyncio.run(
++        Replayer(
++            workflows=registered_workflows(),
++            plugins=[registered_graph_plugin()],
++            interceptors=[ActivityQueueRouter(activity_routes())],
++        ).replay_workflow(history)
++    )
++
++
++def _location():
++    return [activity.info().task_queue, threading.current_thread().name.split("_")[0]]
++
++
++@activity.defn(name="parse_uploaded_original")
++def parse():
++    return _location()
++
++
++@activity.defn(name="xiaopai.model")
++async def model():
++    return activity.info().task_queue
++
++
++@workflow.defn
++class QueuePair:
++    @workflow.run
++    async def run(self):
++        return await asyncio.gather(
++            *(
++                workflow.execute_activity(name, start_to_close_timeout=timedelta(seconds=10))
++                for name in ("xiaopai.model", "parse_uploaded_original")
++            )
++        )
++
++
++def _local(scenario):
++    binary = ROOT / ".local/tools/temporal"
++    address = os.environ.get("PDOS_TEMPORAL_ADDRESS")
++    if not address and not binary.is_file():
++        pytest.skip("Local Temporal required")
++
++    async def exercise():
++        if address:
++            assert address.split(":")[0] in {"127.0.0.1", "localhost"}
++            client = await Client.connect(address, namespace=os.environ["PDOS_TEMPORAL_NAMESPACE"])
++            env = WorkflowEnvironment.from_client(client)
++        else:
++            env = await WorkflowEnvironment.start_local(dev_server_existing_path=str(binary))
++        async with env:
++            await scenario(env.client, f"capacity-{uuid4()}")
++
++    asyncio.run(asyncio.wait_for(exercise(), 60))
++
++
++@pytest.mark.parametrize("split", [True, False], ids=["upgrade", "drain"])
++def test_already_queued_tasks_then_new_placement_and_reverse_replay(split):
++    async def scenario(client, queue):
++        main, model_q, bg = lane_queues(queue)
++        router = ActivityQueueRouter(activity_routes(queue))
++        # A workflow-only worker commits both schedules before *any* Activity can run.
++        async with Worker(
++            client, task_queue=queue, workflows=[QueuePair], interceptors=[] if split else [router]
++        ):
++            old = await client.start_workflow(QueuePair.run, id=str(uuid4()), task_queue=queue)
++            while True:
++                events = (await old.fetch_history()).events
++                scheduled = [
++                    e.activity_task_scheduled_event_attributes
++                    for e in events
++                    if e.HasField("activity_task_scheduled_event_attributes")
++                ]
++                if len(scheduled) == 2:
++                    break
++                await asyncio.sleep(0.05)
++            assert {e.task_queue.name for e in scheduled} == ({main} if split else {model_q, bg})
++
++        cap = WorkerCapacity(split_queues=split)
++        metrics = WorkerMetrics(
++            slots=cap.total_slots, queue_slots=dict(zip(lane_queues(queue), cap.slots, strict=True))
++        )
++        group = build_worker_fleet(
++            client,
++            task_queue=queue,
++            workflows=[QueuePair],
++            activities=[parse, model],
++            plugins=[],
++            capacity=cap,
++            interceptors=[ActivityMetrics(metrics)],
++        )
++        try:
++            assert (
++                tuple(w.config()["max_concurrent_activities"] for w in group.workers) == cap.slots
++            )
++            async with group:
++                first = await old.result()
++                new = await client.start_workflow(QueuePair.run, id=str(uuid4()), task_queue=queue)
++                second = await new.result()
++                shared = [main, [main, "pdos-short"]]
++                routed = [model_q, [bg, "pdos-bg"]]
++                assert (first, second) == ((shared, routed) if split else (routed, shared))
++                assert metrics.wait_count == {main: 2, model_q: 1, bg: 1}
++                assert metrics.running == 0
++                body = await queue_metrics(client, lane_queues(queue))
++                for q in lane_queues(queue):
++                    field = f'pdos_worker_queue_backlog_count{{queue="{q}"}} '
++                    assert field in body and field + "NaN" not in body
++            for handle, replay_split in ((old, split), (new, not split)):
++                await Replayer(
++                    workflows=[QueuePair], interceptors=[router] if replay_split else []
++                ).replay_workflow(await handle.fetch_history())
++        finally:
++            group.shutdown_executors(wait=True)
++
++    _local(scenario)
++
++
++@workflow.defn
++class Parent:
++    @workflow.run
++    async def run(self, context: dict):
++        work = {"execution_key": "offline", "profiles": {"test": {"next": "model"}}}
++        return await workflow.execute_child_workflow(
++            SubtaskGraphWork.run,
++            args=[work, context, 1],
++            id=child_id(context["subject_id"], work["execution_key"]),
++        )
++
++
++@pytest.mark.parametrize("split", [True, False], ids=["split", "rollback"])
++def test_real_plugin_child_and_embedding_use_their_own_executors(monkeypatch, split):
++    def node(name):
++        def body(state, context, stop):
++            return {"work": {**state["work"], "profiles": {}, name: _location()}}
++
++        body.__name__ = body.__qualname__ = name
++        return activity_node(body)
++
++    monkeypatch.setattr(plugin_graph, "_activity", node)
++    monkeypatch.setattr(
++        embedding_plugin,
++        "dependency",
++        lambda _: SimpleNamespace(embed_memory=lambda _: _location()),
++    )
++
++    async def scenario(client, queue):
++        main, model_q, bg = lane_queues(queue)
++        group = build_worker_fleet(
++            client,
++            task_queue=queue,
++            workflows=[Parent, SubtaskGraphWork, MemoryEpisodeVectors],
++            activities=[],
++            plugins=[registered_graph_plugin()],
++            capacity=WorkerCapacity(split_queues=split),
++        )
++        try:
++            async with group:
++                context = {"tenant_id": str(uuid4()), "subject_id": str(uuid4())}
++                child = await client.execute_workflow(
++                    Parent.run,
++                    context,
++                    id=workflow_id(context["tenant_id"], context["subject_id"]),
++                    task_queue=queue,
++                )
++                short = [main, "pdos-short"]
++                assert child["model"] == ([model_q, "pdos-model"] if split else short)
++                assert child["settle"] == short
++                result = await client.execute_workflow(
++                    MemoryEpisodeVectors.run, {}, id=str(uuid4()), task_queue=queue
++                )
++                assert result == ([bg, "pdos-bg"] if split else short)
++        finally:
++            group.shutdown_executors(wait=True)
++
++    _local(scenario)
++
++
++@pytest.mark.parametrize("fatal", [False, True], ids=["graceful", "startup_failure"])
++def test_group_stops_every_poller_and_propagates_failure(fatal):
++    async def scenario():
++        release, intake = asyncio.Event(), asyncio.Event()
++
++        class Poller:
++            def __init__(self, fail=False):
++                self.fail = fail
++                self.started, self.stopping = asyncio.Event(), asyncio.Event()
++
++            async def run(self):
++                self.started.set()
++                if self.fail:
++                    raise RuntimeError("validation failed")
++                await self.stopping.wait()
++                await release.wait()
++
++            async def shutdown(self):
++                assert not self.fail  # SDK shutdown could hang forever after failed validation.
++                self.stopping.set()
++                await release.wait()
++
++        async def stop_intake():
++            intake.set()
++
++        workers = [Poller(), Poller(fatal), Poller()]
++        group = WorkerGroup(workers, [])
++        shutdown = GracefulShutdown(timedelta(seconds=5))
++        serving = asyncio.create_task(serve(group, shutdown, stop_intake=stop_intake))
++        await asyncio.gather(*(w.started.wait() for w in workers))
++        if not fatal:
++            shutdown.request("test")
++            await intake.wait()
++        await asyncio.gather(*(w.stopping.wait() for w in workers if not w.fail))
++        assert not serving.done()
++        release.set()
++        if fatal:
++            with pytest.raises(RuntimeError, match="validation failed"):
++                await serving
++        else:
++            assert await serving
++        assert intake.is_set()
++
++    asyncio.run(asyncio.wait_for(scenario(), 10))
++
++
++def test_probe_and_scrape_keep_each_queue_separate(monkeypatch):
++    from temporalio.api.workflowservice.v1 import DescribeTaskQueueResponse
++
++    main, model_q, bg = lane_queues()
++
++    async def describe(request, *, timeout):
++        queue = request.task_queue.name
++        if queue == bg:
++            raise TimeoutError()
++        response = DescribeTaskQueueResponse()
++        for kind in request.task_queue_types:
++            row = response.versions_info[""].types_info[kind]
++            if queue == main:
++                row.pollers.add()
++            row.stats.approximate_backlog_count = 120 if queue == model_q else 0
++            row.stats.approximate_backlog_age.seconds = 350 if queue == model_q else 0
++        return response
++
++    client = SimpleNamespace(
++        namespace="offline", workflow_service=SimpleNamespace(describe_task_queue=describe)
++    )
++
++    async def connect(*args, **kwargs):
++        return client
++
++    monkeypatch.setattr(Client, "connect", connect)
++    config = probe.load_config(ROOT / "config/ops/monitoring.pilot.example.json")
++    queues = config["targets"]["temporal_task_queue"]
++    rows = asyncio.run(probe.temporal_queue("offline", "offline", queues))
++    assert rows == asyncio.run(probe.temporal_queue("offline", "offline", main))
++    assert set(rows) == {f"{main}:workflow", *(f"{q}:activity" for q in queues)}
++    alerts, _ = probe.evaluate(probe.Signals(temporal=rows), {}, config["thresholds"])
++    assert {a.key for a in alerts} == {
++        f"backlog:pollers:{model_q}:activity",
++        f"backlog:temporal_age:{model_q}:activity",
++        f"backlog:temporal_count:{model_q}:activity",
++        f"probe:temporal:{bg}:activity",
++    }
++    text = asyncio.run(queue_metrics(client, queues))
++    assert f'pdos_worker_queue_backlog_age_seconds{{queue="{model_q}"}} 350.0' in text
++    assert f'pdos_worker_queue_backlog_count{{queue="{bg}"}} NaN' in text
++
++
++def test_composition_sessions_are_bounded_and_release_on_failure(setup, monkeypatch):
++    from pdos_next.errors import DomainError
++    from tests.agent.kernel.test_transactions import run
++
++    store, scope = run(setup)
++    slots = threading.BoundedSemaphore(1)
++    monkeypatch.setattr(setup.engine, "_pdos_composition_slots", slots, raising=False)
++    monkeypatch.setattr(setup.engine.pool, "timeout", lambda: 0.01)
++    with pytest.raises(DomainError) as raised:
++        with store.composition_lock(scope, "outer"):
++            with store.composition_lock(scope, "inner"):
++                pytest.fail("must not open another independent session")
++    assert raised.value.reason == "DATABASE_BUSY"
++    with store.composition_lock(scope, "outer"):
++        assert not slots.acquire(blocking=False)
++
++
++def test_probe_alerts_on_queue_wait_between_scrapes_only(monkeypatch):
++    queues = lane_queues()
++    slots = dict(zip(queues, (4, 8, 2), strict=True))
++    metrics = WorkerMetrics(slots=14, queue_slots=slots)
++    config = probe.load_config(ROOT / "config/ops/monitoring.example.json")
++    config["targets"] = {"worker_metrics_url": "offline"}
++
++    def sample(state):
++        body = metrics.render(database_up=1, stopping=False)
++        monkeypatch.setattr(probe, "http_ok", lambda *args, **kwargs: (True, body))
++        signals = probe.collect(config, {"PDOS_METRICS_TOKEN": "x" * 40})
++        return probe.evaluate(signals, state, config["thresholds"])
++
++    alerts, state = sample({})
++    assert not alerts
++    for queue, wait in zip(queues, (0, 1.25, 5), strict=True):
++        metrics.begin(queue, wait)
++        metrics.end("completed", 0.05, queue)
++    alerts, state = sample(state)
++    assert [a.key for a in alerts] == [f"backlog:temporal_wait:{queues[2]}:activity"]
++    assert not sample(state)[0]
++    metrics = WorkerMetrics(slots=14, queue_slots=slots)
++    assert not sample(state)[0]

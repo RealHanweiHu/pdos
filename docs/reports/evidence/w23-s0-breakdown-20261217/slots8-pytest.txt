@@ -1,0 +1,28 @@
+profile slots8 slots 8 server Pool size: 12  Connections in pool: 1 Current Overflow: -11 Current Checked out connections: 0 max_overflow 18
+0 8 2 23036 592
+0 8 2 23647 592
+0 8 2 23226 592
+0 8 2 23689 592
+0 8 2 23152 592
+0 8 2 24041 592
+0 8 2 23625 592
+0 8 2 24008 592
+1 8 2 25701 610
+1 8 2 22878 610
+1 8 2 25644 610
+1 8 2 25473 610
+1 8 2 25221 610
+1 8 2 25421 610
+1 8 2 25400 610
+1 8 2 25184 610
+2 8 2 22501 610
+2 8 2 24285 610
+2 8 2 23372 610
+2 8 2 24268 610
+2 8 2 24414 610
+2 8 2 24155 610
+2 8 2 24426 610
+2 8 2 23414 610
+.
+D51 停 LLM tripwire: 0 blocked provider/network calls
+1 passed in 85.87s (0:01:25)
