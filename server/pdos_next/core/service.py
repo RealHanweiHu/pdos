@@ -893,17 +893,9 @@ def preview_command(s, ctx, command):
         and command.command_id in batch.get("non_candidate_commands", ())
     )
     if not skip_intake_check:
-        from pdos_next.agent.domain_bindings.generic_candidates import (
-            check_command as check_generic_candidate,
-        )
-        from pdos_next.agent.domain_bindings.intake_candidates import check_command
-        from pdos_next.agent.domain_bindings.superseding import (
-            check_command as check_superseded,
-        )
+        from pdos_next.agent.domain_bindings.domain_candidates import check_confirmed
 
-        check_command(s, ctx, command)
-        check_generic_candidate(s, ctx, command)
-        check_superseded(s, ctx, command)
+        check_confirmed(s, ctx, command)
     prove_sources(s, ctx, product.id, command.source_read_set)
     module = handler(command.operation)
     if command.operation in MINIMAL_CURRENT_OPERATIONS:
@@ -1100,9 +1092,12 @@ def _auto_confirm_direct_human(s, ctx, command, payload, payload_cls, module):
     return payload_cls.model_validate(prepared["command"]["payload"])
 
 
-def _refuse_withdrawn_replay(s, receipt):
-    """P290: a withdrawn weekly report is never handed back as if just published again."""
-    if receipt.operation == "work.status_update.create":
+def _refuse_withdrawn_replay(s, command, receipt):
+    """P290: a withdrawn weekly report is never handed back as if just published again.
+
+    A replayed receipt answers the same operation as the command, by key or by intent.
+    """
+    if command.operation == "work.status_update.create":
         from pdos_next.domain.projects.work.status_withdrawal import refuse_replay
 
         refuse_replay(s, receipt)
@@ -1159,7 +1154,7 @@ def execute(s, ctx: Context, command: Command, *, synthetic_mode=False):
         receipt = s.get(Receipt, key.receipt_id)
         if receipt is None:
             raise DomainError("FORBIDDEN_SCOPE", "原回执不在当前可读范围。", 403)
-        _refuse_withdrawn_replay(s, receipt)
+        _refuse_withdrawn_replay(s, command, receipt)
         return receipt_view(receipt)
 
     module = handler(command.operation)
@@ -1229,7 +1224,7 @@ def execute(s, ctx: Context, command: Command, *, synthetic_mode=False):
         if batch_valid:
             batch.setdefault("seen_intents", set()).add(intent)
     if prior:
-        _refuse_withdrawn_replay(s, prior)
+        _refuse_withdrawn_replay(s, command, prior)
         remember_key(s, ctx, command.idempotency_key, request_digest, prior)
         return receipt_view(prior)
 
@@ -1258,7 +1253,7 @@ def execute(s, ctx: Context, command: Command, *, synthetic_mode=False):
             receipt = s.get(Receipt, concurrent_key.receipt_id)
             if receipt is None:
                 raise DomainError("FORBIDDEN_SCOPE", "原回执不在当前可读范围。", 403)
-            _refuse_withdrawn_replay(s, receipt)
+            _refuse_withdrawn_replay(s, command, receipt)
             return receipt_view(receipt)
         old = s.scalar(
             select(Receipt).where(
@@ -1268,7 +1263,7 @@ def execute(s, ctx: Context, command: Command, *, synthetic_mode=False):
             )
         )
         if old:
-            _refuse_withdrawn_replay(s, old)
+            _refuse_withdrawn_replay(s, command, old)
             remember_key(s, ctx, command.idempotency_key, request_digest, old)
             return receipt_view(old)
 
@@ -1290,19 +1285,10 @@ def execute(s, ctx: Context, command: Command, *, synthetic_mode=False):
         check_command_digest(s, ctx, command.operation, request_digest)
     else:
         if not (batch_valid and command.command_id in batch.get("non_candidate_commands", ())):
-            from pdos_next.agent.domain_bindings.generic_candidates import (
-                check_command as check_generic_candidate,
-            )
-            from pdos_next.agent.domain_bindings.intake_candidates import check_command
+            from pdos_next.agent.domain_bindings.domain_candidates import check_confirmed
 
-            # P149 / D712: a confirmed intake or generic candidate must still match its run.
-            from pdos_next.agent.domain_bindings.superseding import (
-                check_command as check_superseded,
-            )
-
-            check_command(s, ctx, command)
-            check_generic_candidate(s, ctx, command)
-            check_superseded(s, ctx, command)
+            # P149 / D712, P290: a confirmed candidate must still match its run and be current.
+            check_confirmed(s, ctx, command)
     prove_sources(s, ctx, product.id, command.source_read_set)
     if isinstance(payload, DefinitionDraftPayload):
         from pdos_next.domain.categories.products.definitions import validate

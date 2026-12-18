@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DetailSheet } from "@/components/ui/detail-sheet";
-import { formatMoment } from "@/lib/format-time";
+import { ENTRY_TIME_ZONES, formatMoment } from "@/lib/format-time";
 import { weeklySlotFromIso, weeklySlotSchedule } from "@/lib/personal-summary";
 import { refusedOutright, type PreparedCommand } from "@/lib/named-command";
 import { automationPreviewCurrent, type WorkspaceApi } from "@/lib/automation-rules";
@@ -17,6 +17,8 @@ const ZONE = "Asia/Shanghai";
 const weekdays: [number, string][] = [[1, "周一"], [2, "周二"], [3, "周三"], [4, "周四"], [5, "周五"], [6, "周六"], [0, "周日"]];
 const text = (failure: unknown, fallback: string) => failure instanceof Error && failure.message ? failure.message : fallback;
 type Action = "on" | "off";
+/** A slot belongs to the rule's zone: a reader elsewhere must not see another day. */
+export const slotText = (at: string | null, zone?: string) => at && zone ? `${formatMoment(at, { timeZone: zone })}（${ENTRY_TIME_ZONES.find(item => item.zone === zone)?.label ?? zone}）` : formatMoment(at);
 
 export function WeeklyReportSettings({ api, scope, onClose, onChanged }: { api: WorkspaceApi; scope: WorkScope; onClose: () => void; onChanged: () => void }) {
   const [cadence, setCadence] = useState<ReportCadence | null | undefined>(undefined);
@@ -68,8 +70,8 @@ export function WeeklyReportSettings({ api, scope, onClose, onChanged }: { api: 
           </> : <p>暂停后不再自动发周报，已发布的周报不变。</p>}
           <div className={styles.actions}><Button size="sm" disabled={busy} onClick={() => void confirm()}>{busy ? "正在保存…" : prepared.action === "on" ? "确认开启" : "确认暂停"}</Button><Button size="sm" variant="outline" disabled={busy} onClick={() => setPrepared(null)}>返回</Button></div>
         </section> : <>
-          <p>{on ? `已开启。下次发布：${formatMoment(cadence!.next_slot_at)}。` : cadence ? "现在是小Pai 每周起草、你确认后发布。开启后改为到点直接发布。" : "到点按当时登记的事实生成周报，用你的名义发布。不调用模型，不花预算。"}</p>
-          {cadence?.last_outcome?.message && <p className={styles.quiet}>上一期（{formatMoment(cadence.last_outcome.slot_at)}）：{cadence.last_outcome.message}</p>}
+          <p>{on ? `已开启。下次发布：${slotText(cadence!.next_slot_at, cadence!.original_timezone)}。` : cadence ? "现在是小Pai 每周起草、你确认后发布。开启后改为到点直接发布。" : "到点按当时登记的事实生成周报，用你的名义发布。不调用模型，不花预算。"}</p>
+          {cadence?.last_outcome?.message && <p className={styles.quiet}>上一期 {slotText(cadence.last_outcome.slot_at, cadence.original_timezone)}：{cadence.last_outcome.message}</p>}
           <div className={styles.fields}>
             <label>每周<select value={String(day)} onChange={event => setDay(Number(event.target.value))}>{weekdays.map(([value, label]) => <option key={value} value={String(value)}>{label}</option>)}</select></label>
             <label>时间<input type="time" required value={clock} onChange={event => setClock(event.target.value)}/></label>

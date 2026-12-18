@@ -677,17 +677,35 @@ def project_rows(session, ctx, run, page, *, preloaded=None, superseding=True):
     return _superseded(session, ctx, run, page, items, preloaded) if superseding else items
 
 
+def check_confirmed(session, ctx, command):
+    """The command bus's one question on preview and execute: does a confirmed card still hold?
+
+    P149 / D712: an intake or generic candidate must still match its run. P290: a card a later
+    run prepared again can no longer be confirmed.
+    """
+    from . import generic_candidates, intake_candidates, superseding
+
+    intake_candidates.check_command(session, ctx, command)
+    generic_candidates.check_command(session, ctx, command)
+    superseding.check_command(session, ctx, command)
+
+
 def _superseded(session, ctx, run, page, items, preloaded):
-    """P290 item 4: a card a later run prepared again is closed here, with where to look."""
+    """P290 item 4: a card a later run prepared again is closed here, with where to look.
+
+    A caller that reads many runs passes every (event, run) of its window as
+    ``preloaded["window"]``; one query then answers for all of them.
+    """
     from . import superseding
 
     waiting = {item["event_id"] for item in items if item.get("state") == "pending"}
     open_events = [event for event in page if str(event.id) in waiting]
-    found = (
-        preloaded["newest"]
-        if preloaded is not None and "newest" in preloaded
-        else superseding.newest(session, ctx, [(event, run) for event in open_events])
-    )
+    if preloaded is not None and "window" in preloaded:
+        if "newest" not in preloaded:
+            preloaded["newest"] = superseding.newest(session, ctx, preloaded["window"])
+        found = preloaded["newest"]
+    else:
+        found = superseding.newest(session, ctx, [(event, run) for event in open_events])
     if not found:
         return items
     later = {

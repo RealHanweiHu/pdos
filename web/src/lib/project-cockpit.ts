@@ -64,6 +64,8 @@ export type ProjectOverview = {
         missing_since: string | null;
         current_deadline_at: string | null;
         next_slot_at: string | null;
+        /** The rule's own zone; its slot is named in it, not in the reader's. */
+        original_timezone?: string;
       } | null;
     } | Unavailable;
   };

@@ -533,12 +533,9 @@ def _category_groups(engine, scoped, category, set_aside=(), before=None):
                 point = runs[-1].created_at if runs else point
                 events = _candidate_events(s, scoped, runs)
                 preloaded = _preload_projection(s, scoped, runs, events)
-                # P290 item 4: one query says which of these cards a later run prepared again.
-                from pdos_next.agent.domain_bindings.superseding import newest
-
-                preloaded["newest"] = newest(
-                    s, scoped, [(event, run) for run in runs for event in events[run.id]]
-                )
+                # P290 item 4: the projection asks once which of this window's cards a later
+                # run prepared again.
+                preloaded["window"] = [(event, run) for run in runs for event in events[run.id]]
                 questions, answered, hidden = _question_page(s, scoped, runs)
                 unavailable += len(hidden)
                 for run in runs:

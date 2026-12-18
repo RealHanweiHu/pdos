@@ -221,7 +221,7 @@ export function RunDecisions({ api, runs: firstRuns, setAside = [], setAsideCoun
   const confirmable = listed.filter(item => item.category && item.candidates.some(entry => entry.package));
   return <div className={styles.list} aria-label="小Pai 运行的待决定事项">
     <OnboardingHint hintKey="run_decisions" />
-    {(nextBefore || unavailable > 0) && <p className={styles.note} role="status">{nextBefore ? `已列出最近 ${runs.length} 个需要你决定的运行，还有更早的。` : ""}{unavailable > 0 ? `另有 ${unavailable} 个运行的资料当前不可读，未列出。` : ""}{nextBefore && <> <Button size="xs" variant="ghost" disabled={busy} onClick={() => void loadOlder()}>{busy ? "正在读取…" : "查看更早"}</Button></>}</p>}
+    {(nextBefore || unavailable > 0) && <p className={styles.note} role="status">{nextBefore ? runs.length ? `已列出最近 ${runs.length} 个需要你决定的运行，还有更早的。` : "最近的运行里没有需要你决定的，还有更早的。" : ""}{unavailable > 0 ? `另有 ${unavailable} 个运行的资料当前不可读，未列出。` : ""}{nextBefore && <> <Button size="xs" variant="ghost" disabled={busy} onClick={() => void loadOlder()}>{busy ? "正在读取…" : "查看更早"}</Button></>}</p>}
     {(canSetAside.length > 1 || confirmable.length > 1) && <div className={styles.toolbar}>
       {confirmable.length > 1 && !confirmAll && <Button size="xs" variant="outline" disabled={busy} onClick={() => setTogether(true)}>选几项一起确认</Button>}
       {confirmAll
