@@ -110,7 +110,7 @@ def test_every_catalog_skill_narrows_the_surface():
         assert len(names) < full, f"{entry['key']} disclosed the whole registry"
 
 
-def test_loading_every_skill_still_hides_unowned_skill_gated_commands():
+def test_loading_every_skill_hides_only_unowned_skill_gated_commands():
     registry, catalog = default_registry(), SkillCatalog()
     skills = [catalog.load(e["key"], None, lambda *_: True) for e in catalog.index]
     operations = skill_operations(skills)
@@ -120,8 +120,9 @@ def test_loading_every_skill_still_hides_unowned_skill_gated_commands():
         for item in registry.definitions("main")
         if item["name"] not in names
     }
-    assert hidden, "every registered command is skill-authorized; narrowing buys nothing"
-    # Whatever stays hidden is skill-gated and listed by no skill in the catalog.
+    # D780 keeps orphans at zero and P287 removed the last draft owner, so this set may be
+    # empty; narrowing per skill is checked above. Whatever stays hidden is skill-gated
+    # and listed by no skill in the catalog.
     for name in hidden:
         assert registry.get(name).requires_loaded_skill
         assert name not in operations

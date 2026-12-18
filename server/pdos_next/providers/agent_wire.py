@@ -64,6 +64,16 @@ def report_tools(schema):
     ]
 
 
+def sent_tools(tools, schema):
+    """The main run's tool list as sent: the two reports first, then the business tools.
+
+    Providers render the tool list ahead of the system prompt, so whatever follows the
+    first changed tool is read again at full price. The reports never change within a
+    run while a loaded skill appends tools (P202), so they stay in front of them (P291).
+    """
+    return [*report_tools(schema), *tools]
+
+
 def response_codec(protocol, base_url, mode="auto"):
     if mode not in {"auto", "tools"}:
         return "native-schema/v1"

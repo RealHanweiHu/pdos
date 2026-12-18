@@ -48,8 +48,8 @@ HUMAN_ONLY_NOT_EXEMPT: frozenset[str] = frozenset(
         "verification.request.create",
         "verification.schedule.propose",
         "work.plan.propose",
-        # D982: no enabled skill discloses it (``experience_distillation`` is a draft) and
-        # P160 has the owner submit the system's deterministic prefill themself.
+        # D982 / P287: human-only; P160 has the owner submit the system's deterministic
+        # prefill themself.
         "knowledge.candidate.create",
         # D996: P270 listed these as derived computations needing no undo, but none can run
         # inside an agent run (named person only; results and impact also reassess the

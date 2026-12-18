@@ -1,7 +1,7 @@
 ---
 key: build_execution
-version: 0.1.9-draft
-purpose: 在已立项项目内办理制造轮次：按固定计划配置建立 Build、登记实际配置与差异、产出批次与样件去向，记录制造基线/工艺/作业与控制计划，准备工程与制造双专业授权材料，并引用页面算出的齐套与成本；实际数量、参数和时点只按真实记录写入。
+version: 0.1.10-draft
+purpose: 办理样机与试产轮次：建立 Build、登记实装配置与差异、产出批次、样件去向、试模和试产结果，记录制造基线、工艺与控制计划，准备工程与制造授权材料，查齐套、缺料与成本；只按真实记录写入。
 input_schema:
   type: object
   required: [instruction]

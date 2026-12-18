@@ -14,7 +14,7 @@ No model is called and nothing is stored here:
 * **evidence (T25, T26)**: the original artifacts the issue record cites, counted once
   per artifact. An artifact a non-human principal owns is 小Pai output and does not
   count; CAPA review records and command receipts are listed but are no root source.
-  ``distillation.admit`` makes the final call, the same check a drafting run gets.
+  ``distillation.admit`` makes the final call.
 * **confirmation**: the owner submits ``knowledge.candidate.create`` themself (T0,
   shared with the category by default when the project is, P263) with ``draft`` as
   the starting point, then marks the item adopted with the candidate's id. ``adopt``

@@ -62,11 +62,13 @@ def test_d780_human_only_stays_in_domain_catalog_and_out_of_agent_space():
         "change.request.create", "product.definition.draft", "verification.request.create",
         "verification.schedule.propose", "quality.issue.create", "quality.capa.draft",
         "work.plan.propose",
+        # P287: the knowledge commands lost their only (draft) skill owner.
+        "knowledge.candidate.create", "knowledge.rule.publish",
         # P290: a published weekly report is withdrawn by a named person.
         "work.status_update.withdraw",
     } <= HUMAN_ONLY
     assert "work.stage.condition.resolve" in HUMAN_ONLY
-    assert len(HUMAN_ONLY) == 61
+    assert len(HUMAN_ONLY) == 63
 
     main_disclosable = {item["name"] for item in registry.definitions("main")}
     all_catalog = {spec.name for spec in registry.specs(include_human_only=True)}
@@ -107,12 +109,11 @@ def test_d780_zero_orphan_skill_gated_tools_and_no_skill_references_human_only()
     } <= catalog.configuration("dingtalk_workspace").operations
     assert "customer.sample.send" in catalog.configuration("release_handover").operations
     assert "project.create" in catalog.configuration("proposal_drafting").operations
-    assert {
-        "knowledge.candidate.create",
-        "knowledge.rule.publish",
-        "scope_note.save",
-        "scope_note.retire",
-    } <= draft_ops["experience_distillation"]
+    # P287: the removed experience_distillation draft was their only owner. Team memos
+    # belong to work_management; the knowledge commands are the named person's own.
+    assert {"scope_note.save", "scope_note.retire"} <= catalog.configuration(
+        "work_management").operations
+    assert {"knowledge.candidate.create", "knowledge.rule.publish"} <= HUMAN_ONLY
 
     # Every skill_gated tool in Agent Action Space must be owned by an active or draft skill.
     orphans = sorted(

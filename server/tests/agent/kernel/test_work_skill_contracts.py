@@ -119,7 +119,7 @@ def test_work_group_loading_is_monotonic_and_takes_effect_on_next_model_call(loa
                         arguments={"name": "work_management/" + group})
 
     registry = default_registry()
-    groups = ("plan", "delivery", "changes", "gates", "framework", "followup")
+    groups = ("plan", "delivery", "changes", "gates", "framework", "followup", "memo")
     # Attempt a T2 preparation in the same batch as the first gates load.
     decide = ToolCall(id="gate", name="work.stage.decide", arguments={})
     turns = [ModelTurn(calls=(load("missing"),))]
@@ -138,7 +138,8 @@ def test_work_group_loading_is_monotonic_and_takes_effect_on_next_model_call(loa
     assert visible[0] == visible[1] == current
     # P278 reserves stage condition closure and waiver for the named owner.
     # D998 (P284): work.plan.propose left the plan group (the person proposes on the page).
-    assert len(loaded.group_by_tool) == 20 and set(loaded.group_by_tool.values()) == set(groups)
+    # P287: team memos (scope_note.save / retire) joined as the memo group.
+    assert len(loaded.group_by_tool) == 22 and set(loaded.group_by_tool.values()) == set(groups)
     for index, group in enumerate(groups, start=2):
         current.update(name for name, owner in loaded.group_by_tool.items() if owner == group)
         assert visible[index] == current
@@ -155,7 +156,7 @@ def test_work_group_loading_is_monotonic_and_takes_effect_on_next_model_call(loa
 def test_change_completion_skill_retains_named_prepare_only_boundary():
     skill = SkillCatalog().configuration("change_control")
     registry = default_registry()
-    assert skill.version == "0.1.8-draft"
+    assert skill.version == "0.1.9-draft"
     for name in ("change.order.void", "change.order.rescope"):
         assert name in HUMAN_ONLY and name not in skill.operations
         assert name not in {spec.name for spec in registry.specs(include_human_only=False)}

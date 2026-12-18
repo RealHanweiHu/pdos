@@ -1,7 +1,7 @@
 ---
 key: release_handover
-version: 0.1.4-draft
-purpose: 组装放行包并办理对外移交：按固定主体配置与放行范围收集定义、双配置、验证结果、试产、遗留与例外，为工程发布、制造放行、有限例外及其撤回准备具名决定材料，准备 ERP/MES 移交授权，并登记外部回执；四类决定与移交授权由各专业本人作出。
+version: 0.1.5-draft
+purpose: 办理放行与对外移交：按放行范围收齐定义、配置、验证、试产、遗留与例外组成放行包，准备工程发布、制造放行、有限例外及其撤回材料，准备 ERP/MES 移交与样品外发材料，登记外部回执，整理客户承认；决定由各专业本人作出。
 input_schema:
   type: object
   required: [instruction]
@@ -44,14 +44,14 @@ allowed_operations:
   - {tool: calc.spec_compare, tier: READ, kind: compute, note: "放行范围与证据覆盖的逐项比较"}
   - {tool: skill.load, tier: READ, note: "缺证据时加载 test_verification；范围变化加载 change_control"}
   - {tool: release.package.assemble, tier: T0, note: "按固定主体配置与范围组包；缺项如实留空"}
-  - {tool: integration.receipt.record, tier: T0, note: "登记外部回执；结果未知转对账"}
-  - {tool: release.engineering.approve, tier: T2-prepare-only, note: "只准备工程发布材料"}
-  - {tool: release.manufacturing.approve, tier: T2-prepare-only, note: "只准备制造放行材料"}
-  - {tool: release.exception.decide, tier: T2-prepare-only, note: "只准备有限例外材料，含检查项、限制与风险控制"}
-  - {tool: release.exception.withdraw, tier: T2-prepare-only, note: "只准备例外撤回材料"}
-  - {tool: integration.handoff.authorize, tier: T2-prepare-only, note: "只准备移交授权材料；外发由具名决定办理"}
-  - {tool: customer.sample.send, tier: T2-prepare-only, note: "只准备客户样品外发授权材料（固定已分配样件、配置与发送意图）；授权由工程具名办理，实际发送与接收按原件另行登记"}
-  - {tool: customer.acceptance.record, tier: T2-prepare-only, note: "只按签样单整理五类承认范围，不解析邮件代替客户签名；登记由内部具名成员办理"}
+  - {tool: integration.receipt.record, tool_group: handoff, tier: T0, note: "登记外部回执；结果未知转对账"}
+  - {tool: release.engineering.approve, tool_group: approval, tier: T2-prepare-only, note: "只准备工程发布材料"}
+  - {tool: release.manufacturing.approve, tool_group: approval, tier: T2-prepare-only, note: "只准备制造放行材料"}
+  - {tool: release.exception.decide, tool_group: approval, tier: T2-prepare-only, note: "只准备有限例外材料，含检查项、限制与风险控制"}
+  - {tool: release.exception.withdraw, tool_group: approval, tier: T2-prepare-only, note: "只准备例外撤回材料"}
+  - {tool: integration.handoff.authorize, tool_group: handoff, tier: T2-prepare-only, note: "只准备移交授权材料；外发由具名决定办理"}
+  - {tool: customer.sample.send, tool_group: handoff, tier: T2-prepare-only, note: "只准备客户样品外发授权材料（固定已分配样件、配置与发送意图）；授权由工程具名办理，实际发送与接收按原件另行登记"}
+  - {tool: customer.acceptance.record, tool_group: handoff, tier: T2-prepare-only, note: "只按签样单整理五类承认范围，不解析邮件代替客户签名；登记由内部具名成员办理"}
 evidence_policy: |
   放行包只收录有版本引用的真实证据；缺的项如实留空并列为缺口，不用相邻批次或其他项目的结果补位。
   每项证据的当前适用性（适用/不适用/未知/已过期）必须有依据；来源撤回或配置改变后重新判断。
@@ -76,6 +76,10 @@ preload_when: []
 # release_handover · 放行包与对外移交
 
 ## 工具
+
+组包（`release.package.assemble`）与全部读取/计算工具在加载本技能后立即可用。其余先用 `skill.load` 加载对应工具组，下一轮使用返回的工具：
+- `skill.load(name="release_handover/approval")`：工程发布、制造放行、有限例外及其撤回的决定材料（`release.engineering.approve`、`release.manufacturing.approve`、`release.exception.decide`、`release.exception.withdraw`）。
+- `skill.load(name="release_handover/handoff")`：移交授权材料、外部回执登记、客户样品外发与客户承认材料（`integration.handoff.authorize`、`integration.receipt.record`、`customer.sample.send`、`customer.acceptance.record`）。
 
 1. 固定对象与范围：`subject_config`、`release_scope`、`purpose` 来自页面或用户消息。本技能没有放行包/移交记录的领域读取端口，缺 id 或版本就提问；**范围不明时不默认"全部"**。
 2. 组包：`release.package.assemble`（T0）固定定义、双配置、验证结果、试产、遗留与例外、文件与限制；缺项留空并列缺口。

@@ -17,6 +17,7 @@ from pdos_next.agent.domain_bindings.primitive_facades import (
 )
 from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 from pdos_next.agent.domain_bindings.tools import default_registry
+from pdos_next.agent.enterprise_search.schemas import SOURCE_TYPES
 from pdos_next.agent.kernel.context_budget import measure
 from pdos_next.agent.kernel.disclosure import disclosure
 from pdos_next.agent.kernel.graph import AgentKernel
@@ -75,18 +76,24 @@ def test_d781_zero_duplicate_wire_output_schemas_and_zero_python_files_in_skills
 
 
 def test_d781_directory_bundle_loads_references_and_rejects_python_files(tmp_path):
-    catalog = SkillCatalog()
-    ff = catalog.configuration("field_feedback")
-    assert ff is not None
-    assert ff.metadata["verifier_ids"] == ["artifact_sources_required", "citation_grounded"]
-    assert ff.reference("classification-and-privacy.md") is not None
-    # On-demand reference slice is NOT in first-turn SKILL.md content.
-    assert "隐私红线" not in ff.content
-    assert "隐私红线" in ff.reference("classification-and-privacy.md")
-
-    # Dropping a .py file inside skill packages must fail catalog load immediately.
     packages = tmp_path / "skills"
     shutil.copytree(SKILLS_DIR, packages)
+    references = packages / "field_feedback" / "references"
+    references.mkdir()
+    (references / "extra.md").write_text("合成附录")
+    ff = SkillCatalog(packages).configuration("field_feedback")
+    assert ff is not None
+    assert ff.metadata["verifier_ids"] == ["artifact_sources_required", "citation_grounded"]
+    # A reference slice is bundled but never part of the loaded body.
+    assert ff.reference("extra.md") == "合成附录"
+    assert "合成附录" not in ff.content
+
+    # Nothing hands 小Pai a reference slice yet, so no shipped body may send it to one.
+    shipped = SkillCatalog()
+    assert all("references/" not in shipped.configuration(item["key"]).content
+               for item in shipped.index)
+
+    # Dropping a .py file inside skill packages must fail catalog load immediately.
     (packages / "field_feedback" / "verifiers.py").write_text("def bad(): pass\n")
     with pytest.raises(ValueError, match="pure data"):
         BaseSkillCatalog(packages)
@@ -100,7 +107,8 @@ def test_d781_three_layer_digest_separates_contract_from_guidance_and_overlay(tm
     # 1. Guidance-only change (editing SKILL.md or references/) keeps contract_digest identical
     #    while changing guidance_digest and combined qualification digest (P219 §3.2).
     ref_file = packages / "field_feedback" / "references" / "classification-and-privacy.md"
-    ref_file.write_text(ref_file.read_text() + "\n- 补充参考句。\n")
+    ref_file.parent.mkdir()
+    ref_file.write_text("- 补充参考句。\n")
     after_guidance = SkillCatalog(packages).configuration("field_feedback")
     assert after_guidance.contract_digest == base.contract_digest
     assert after_guidance.guidance_digest != base.guidance_digest
@@ -148,7 +156,7 @@ def test_d792_facade_primitives_shrink_fixed_admission_below_9000_and_keep_legac
     baseline_prompt = prompts.version("2.0.1-p0-draft")
     h1_prompt = prompts.active
     assert baseline_prompt.capabilities.facade_primitives is False
-    assert h1_prompt.version == "2.1.3-letters-draft"
+    assert h1_prompt.version == "2.1.4-skill-first-draft"
     assert h1_prompt.capabilities.facade_primitives is True
 
     empty = [
@@ -231,6 +239,9 @@ def test_d792_facade_narrows_kinds_by_scope_and_preserves_authorize_and_acl_clos
     assert "project_status" not in personal_defs["workspace.inspect"]["description"]
     assert "project_status:{}" in project_def["description"]
     assert "仅调此项" in project_def["description"]
+    # The accepted source types are listed, so the model need not guess a filter value.
+    source_types = personal_defs["workspace.search"]["parameters"]["properties"]["source_types"]
+    assert source_types["items"]["enum"] == list(SOURCE_TYPES)
     search_kinds = personal_defs["workspace.search"]["parameters"]["properties"]["kind"]["enum"]
     assert set(search_kinds) == set(available_kinds(registry, "workspace.search", personal))
     assert "evidence" not in search_kinds

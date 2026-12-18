@@ -1,7 +1,7 @@
 ---
 key: category_framing
-version: 0.5.0-draft
-purpose: 逐次询问用户尚未决定的产品范围和使用场景，根据答复起草可一次确认的品类候选。
+version: 0.5.1-draft
+purpose: 新开一条产品线或品类：逐次询问用户还没决定的范围、边界和使用场景，按答复起草可一次确认的品类候选。
 input_schema:
   type: object
   required: [user_message]

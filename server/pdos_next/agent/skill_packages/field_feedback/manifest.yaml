@@ -1,5 +1,5 @@
 key: field_feedback
-version: 0.1.1-draft
+version: 0.1.2-draft
 purpose: 按客户或现场原件登记现场反馈、定位关联的工程/制造配置与批次、记录围堵或改进响应，并将后续验证/变更回执关联回原反馈；不覆盖原件事实，也不以客户口头意见冒充正式承认。
 verifier_ids:
   - artifact_sources_required

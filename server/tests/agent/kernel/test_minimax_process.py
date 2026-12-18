@@ -99,7 +99,7 @@ class MiniMaxWire:
             assert body["tools"][-1]["function"]["name"] == FINISH_TOOL
             assert "rows" in schemas[FINISH_TOOL]["properties"]
         else:
-            assert [t["function"]["name"] for t in body["tools"][-2:]] == [FINISH_TOOL, ASK_TOOL]
+            assert [t["function"]["name"] for t in body["tools"][:2]] == [FINISH_TOOL, ASK_TOOL]
             assert "result" in schemas[FINISH_TOOL]["properties"]
             assert "questions" in schemas[ASK_TOOL]["properties"]
         if isolated:

@@ -222,7 +222,7 @@ def test_previous_order_never_smuggles_ineligible_or_duplicate_tools():
     assert "build.create" not in names and "category.read" not in names
 
 
-# --- 3. Lazy tool_group disclosure on the 4 large engineering skills ---
+# --- 3. Lazy tool_group disclosure on the large engineering skills ---
 
 
 @pytest.mark.parametrize(
@@ -230,25 +230,25 @@ def test_previous_order_never_smuggles_ineligible_or_duplicate_tools():
     [
         (
             "build_execution",
-            "0.1.9-draft",
+            "0.1.10-draft",
             {"execution", "supply_cost", "manufacturing", "authority"},
             {"build.create", "build.configuration.actual.record"},
         ),
         (
             "test_verification",
-            "0.1.6-draft",
+            "0.1.7-draft",
             {"handoff", "execution"},
             {"verification.preparation.record"},
         ),
         (
             "change_control",
-            "0.1.8-draft",
+            "0.1.9-draft",
             {"order", "engineering"},
             set(),
         ),
         (
             "quality_issue",
-            "0.1.5-draft",
+            "0.1.6-draft",
             {"capa"},
             {
                 "quality.issue.triage",
@@ -256,9 +256,15 @@ def test_previous_order_never_smuggles_ineligible_or_duplicate_tools():
                 "quality.issue.merge",
             },
         ),
+        (
+            "release_handover",
+            "0.1.5-draft",
+            {"approval", "handoff"},
+            {"release.package.assemble"},
+        ),
     ],
 )
-def test_four_engineering_skills_use_lazy_tool_groups_and_expand_cleanly(
+def test_engineering_skills_use_lazy_tool_groups_and_expand_cleanly(
     skill_key, expected_version, expected_groups, expected_core_writes
 ):
     registry = default_registry()

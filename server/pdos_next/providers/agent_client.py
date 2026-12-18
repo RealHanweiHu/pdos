@@ -43,6 +43,7 @@ from pdos_next.providers.agent_wire import (
     report_tools,
     resolve_name,
     restore_assistant,
+    sent_tools,
     tool_name,
     tool_schemas,
     wire_schemas,
@@ -118,7 +119,7 @@ def request_body(route, system, messages, tools, output_schema, streaming,
     native = native_channels(output_schema)
     definitions = [{**t, "name": tool_name(t["name"])} for t in tools]
     if native:
-        definitions.extend(report_tools(output_schema))
+        definitions = sent_tools(definitions, output_schema)
     if route.protocol == "openai-compatible":
         history = [{"role": "system", "content": system}]
         for message in messages:
@@ -505,11 +506,13 @@ def parse_turn(body, route, request_id=None, *, output_schema=None, tools=None):
                         continuation = {"protocol": route.protocol, "route_digest": route.digest,
                                         "blocks": body["content"]}
                         continue
+                    name = resolve_name(business_name(block["name"]), schemas)
                     calls.append(
                         ToolCall(
                             id=block["id"],
-                            name=resolve_name(business_name(block["name"]), schemas),
-                            arguments=block["input"],
+                            name=name,
+                            arguments=business_arguments(
+                                route, name, block["input"], schemas.get(name)),
                         )
                     )
                 else:

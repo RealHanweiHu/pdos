@@ -1,7 +1,7 @@
 ---
 key: test_verification
-version: 0.1.6-draft
-purpose: 办理验证准备与试模后交接：准备验证材料并评估方法可用性、逐项记录交样/接收/退回、计划并开始测试 Run、导入实测结果并引用测试页算出的判定，为专业复核与处置准备具名决定材料；接收、开测与结论本身由各方本人作出。
+version: 0.1.7-draft
+purpose: 办理样机测试与验证：准备方法和验证材料，登记交样、接收与退回，计划并开始测试，导入实测结果并引用测试页算出的判定，准备复核与处置材料；接收、开测与结论由各方本人作出。
 input_schema:
   type: object
   required: [instruction]

@@ -1,0 +1,1090 @@
+{
+ "version": "xiaopai-skill-recall-cases/v0",
+ "status": "candidate",
+ "synthetic": true,
+ "trusted_root": false,
+ "note": "不点名技能的加载盲测。题面不出现技能名，也不照抄技能目录。accept 为可接受的首个技能；near 为最容易混淆的邻居；kind=none 为不该加载技能的对照题。候选题，未经人工审定，不是 golden-case。",
+ "anchor_date": "2026-12-17",
+ "probes": [
+  {
+   "id": "build_execution-p1",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "build_execution"
+   ],
+   "goal": "EVT 第二轮打算做 30 台，用现在定好的工程配置和制造配置，帮我把这一轮样机建起来。"
+  },
+  {
+   "id": "build_execution-p2",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "build_execution"
+   ],
+   "goal": "昨天下午装出来 12 台，其中 2 台外壳有划伤，麻烦把这批产出登记进去。"
+  },
+  {
+   "id": "build_execution-p3",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "build_execution"
+   ],
+   "goal": "3 号样件今天寄去了实验室，5 号留在工艺部，帮我把样件去向记上。"
+  },
+  {
+   "id": "build_execution-c1",
+   "kind": "confusable",
+   "scope": "project",
+   "accept": [
+    "build_execution"
+   ],
+   "near": "change_control",
+   "goal": "这一轮样机试产时发现装配顺序要改，先压气嘴再装电机，帮我把作业步骤出个新版本。"
+  },
+  {
+   "id": "build_execution-c2",
+   "kind": "confusable",
+   "scope": "project",
+   "accept": [
+    "build_execution"
+   ],
+   "near": "price_band",
+   "goal": "供应商重新报了外壳的价格，单价 6.2 元、损耗按 3% 算，帮我把这一轮的成本输入补上。"
+  },
+  {
+   "id": "category_framing-p1",
+   "kind": "positive",
+   "scope": "personal",
+   "accept": [
+    "category_framing"
+   ],
+   "goal": "我们想开一条新的产品线做车载吸尘器，还没想清楚范围，你带我一步步理一下，最后我来确认。"
+  },
+  {
+   "id": "category_framing-p2",
+   "kind": "positive",
+   "scope": "personal",
+   "accept": [
+    "category_framing"
+   ],
+   "goal": "公司准备做便携储能电源这个新方向，系统里还没有，帮我建起来。"
+  },
+  {
+   "id": "category_framing-p3",
+   "kind": "positive",
+   "scope": "personal",
+   "accept": [
+    "category_framing"
+   ],
+   "goal": "想新增“露营灯”这一类产品，主要给户外用户用，先帮我把边界定下来。"
+  },
+  {
+   "id": "category_framing-c1",
+   "kind": "confusable",
+   "scope": "personal",
+   "accept": [
+    "category_framing"
+   ],
+   "near": "proposal_drafting",
+   "goal": "我们打算进入电动螺丝刀这个全新的领域，哪些算、哪些不算还没定，先把这个说清楚。"
+  },
+  {
+   "id": "category_framing-c2",
+   "kind": "confusable",
+   "scope": "personal",
+   "accept": [
+    "category_framing"
+   ],
+   "near": "jtbd",
+   "goal": "老板让我新开一个宠物饮水机的品类，使用场景还没定，你问我几个问题把它定下来。"
+  },
+  {
+   "id": "change_control-p1",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "change_control"
+   ],
+   "goal": "端盖密封圈要从 0.25mm 压缩量改到 0.35mm，变更请求已经提了，帮我把变更单和实施计划准备出来。"
+  },
+  {
+   "id": "change_control-p2",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "change_control"
+   ],
+   "goal": "电机供应商停产，那条换料变更已经批了，现在产线切换完成了，帮我把实施情况登记上。"
+  },
+  {
+   "id": "change_control-p3",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "change_control"
+   ],
+   "goal": "BOM 里的密封圈要换成新料号，帮我出一版新的 BOM。"
+  },
+  {
+   "id": "change_control-c1",
+   "kind": "confusable",
+   "scope": "project",
+   "accept": [
+    "change_control"
+   ],
+   "near": "derivative_diff",
+   "goal": "客户要求把充气管加长 10 公分，这个改动会牵连到哪些图纸、模具和在制品？按流程帮我往下办。"
+  },
+  {
+   "id": "change_control-c2",
+   "kind": "confusable",
+   "scope": "project",
+   "accept": [
+    "change_control"
+   ],
+   "near": "test_verification",
+   "goal": "上次那个变更验证没过，帮我重新发起一次验证。"
+  },
+  {
+   "id": "competitor_comparison-p1",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "competitor_comparison"
+   ],
+   "goal": "把我们的充气泵和小米、安克那两款放一起比，压力、噪音、重量这几项，口径要一致。"
+  },
+  {
+   "id": "competitor_comparison-p2",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "competitor_comparison"
+   ],
+   "goal": "对手宣传说 3 分钟充满，我们实测是 4 分钟，这两个数能直接比吗？帮我列个对照。"
+  },
+  {
+   "id": "competitor_comparison-p3",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "competitor_comparison"
+   ],
+   "goal": "帮我看看我们目标参数跟市面上三款主流机型差在哪，哪些是实测、哪些只是宣传。"
+  },
+  {
+   "id": "competitor_comparison-c1",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "competitor_comparison"
+   ],
+   "near": "price_band",
+   "goal": "小米那款 150psi、480g、75dB，我们目标是 160psi、450g、70dB，逐项比一下谁强谁弱。"
+  },
+  {
+   "id": "competitor_comparison-c2",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "competitor_comparison"
+   ],
+   "near": "rfq_extraction",
+   "goal": "手上有三家对手的规格书，测试条件不一样，帮我分组列清楚再下结论。"
+  },
+  {
+   "id": "derivative_diff-p1",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "derivative_diff"
+   ],
+   "goal": "在 A7 这款基础上出一个欧洲版，插头和认证要改，帮我列清楚哪些沿用、哪些变了。"
+  },
+  {
+   "id": "derivative_diff-p2",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "derivative_diff"
+   ],
+   "goal": "新款就是老款换个大电池，外壳也跟着加厚，帮我拆一下相对老款都动了哪些地方。"
+  },
+  {
+   "id": "derivative_diff-p3",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "derivative_diff"
+   ],
+   "goal": "拿已经发布的那一版当底子，我说改动，你帮我整理成新型号的差异清单：压力提到 160，颜色加一款橙色。"
+  },
+  {
+   "id": "derivative_diff-c1",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "derivative_diff"
+   ],
+   "near": [
+    "competitor_comparison",
+    "change_control"
+   ],
+   "goal": "A7 Pro 跟 A7 比，规格、BOM、模具、认证各有什么不同？后面要做成新型号立项。"
+  },
+  {
+   "id": "derivative_diff-c2",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "derivative_diff"
+   ],
+   "near": "change_control",
+   "goal": "想在老型号上加一个照明灯做成升级款，老型号不动，哪些件可以继续用？"
+  },
+  {
+   "id": "dingtalk_workspace-p1",
+   "kind": "positive",
+   "scope": "personal",
+   "accept": [
+    "dingtalk_workspace"
+   ],
+   "goal": "帮我看看钉钉上还有哪些待办没处理，跟系统里的任务对一下有没有漏的。"
+  },
+  {
+   "id": "dingtalk_workspace-p2",
+   "kind": "positive",
+   "scope": "personal",
+   "accept": [
+    "dingtalk_workspace"
+   ],
+   "goal": "我明天钉钉日历上有几个会？会不会跟我要交的任务撞上？"
+  },
+  {
+   "id": "dingtalk_workspace-p3",
+   "kind": "positive",
+   "scope": "personal",
+   "accept": [
+    "dingtalk_workspace"
+   ],
+   "goal": "在钉钉通讯录里查一下工艺部都有谁。"
+  },
+  {
+   "id": "dingtalk_workspace-c1",
+   "kind": "confusable",
+   "scope": "personal",
+   "accept": [
+    "dingtalk_workspace"
+   ],
+   "near": "work_management",
+   "goal": "钉钉里有个待办说要交图纸，项目里好像也有一条，是不是同一件事？"
+  },
+  {
+   "id": "dingtalk_workspace-c2",
+   "kind": "confusable",
+   "scope": "personal",
+   "accept": [
+    "dingtalk_workspace"
+   ],
+   "near": "work_management",
+   "goal": "把我这周钉钉日程和手上任务的截止时间排在一起看看。"
+  },
+  {
+   "id": "field_feedback-p1",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "field_feedback"
+   ],
+   "goal": "客户反馈 3 台样机在 32 度天气连续打气 8 分钟就停机了，帮我把这件事记下来。"
+  },
+  {
+   "id": "field_feedback-p2",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "field_feedback"
+   ],
+   "goal": "售后转来一张工单，说有用户的充气泵漏气，壳上批号是 A7-TRIAL-B1，帮我登记并查一下是哪批货。"
+  },
+  {
+   "id": "field_feedback-p3",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "field_feedback"
+   ],
+   "goal": "上次客户说的噪音大那条反馈，我们已经先给他换了一台，帮我把处理情况补上。"
+  },
+  {
+   "id": "field_feedback-c1",
+   "kind": "confusable",
+   "scope": "project",
+   "accept": [
+    "field_feedback"
+   ],
+   "near": "quality_issue",
+   "goal": "经销商打电话说有两台开不了机，原因还不知道，先留个记录，别当成已经确认的质量问题。"
+  },
+  {
+   "id": "field_feedback-c2",
+   "kind": "confusable",
+   "scope": "project",
+   "accept": [
+    "field_feedback"
+   ],
+   "near": "change_control",
+   "goal": "用户现场说屏幕不亮，我们后来改了排线，验证也过了，帮我把这个结果挂回那条反馈上。"
+  },
+  {
+   "id": "gap_check-p1",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "gap_check"
+   ],
+   "goal": "下周要评审了，帮我看看这份立项材料还缺什么。"
+  },
+  {
+   "id": "gap_check-p2",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "gap_check"
+   ],
+   "goal": "帮我挑挑这份提案的毛病，尤其是没写单位、没说测试条件的地方。"
+  },
+  {
+   "id": "gap_check-p3",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "gap_check"
+   ],
+   "goal": "这份型号定义里有没有自相矛盾的地方？按严重程度排一下。"
+  },
+  {
+   "id": "gap_check-c1",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "gap_check"
+   ],
+   "near": "proposal_drafting",
+   "goal": "提案写完了，先别改内容，你只帮我查漏，把得问人的问题列出来。"
+  },
+  {
+   "id": "gap_check-c2",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "gap_check"
+   ],
+   "near": "competitor_comparison",
+   "goal": "我怀疑这份提案有几条数据没有来源，帮我过一遍。"
+  },
+  {
+   "id": "jtbd-p1",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "jtbd"
+   ],
+   "goal": "用户到底为什么要买充气泵？从他们发现胎压低到充完收起来，整个过程帮我理一遍。"
+  },
+  {
+   "id": "jtbd-p2",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "jtbd"
+   ],
+   "goal": "帮我想清楚：宝妈和自驾游的人买充气泵，各自想解决什么事、看重什么。"
+  },
+  {
+   "id": "jtbd-p3",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "jtbd"
+   ],
+   "goal": "我这里有几段用户访谈，说“半夜车胎没气特别慌”“不会看胎压”，帮我归纳他们真正想办成的事。"
+  },
+  {
+   "id": "jtbd-c1",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "jtbd"
+   ],
+   "near": "review_pain_clustering",
+   "goal": "用户挑充气泵时最在意的标准是什么？哪些有证据、哪些是我们猜的，分开写。"
+  },
+  {
+   "id": "jtbd-c2",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "jtbd"
+   ],
+   "near": "opportunity_scoring",
+   "goal": "把车主在高速上给轮胎补气的完整使用过程写出来，看看我们能在哪一步帮上忙。"
+  },
+  {
+   "id": "opportunity_scoring-p1",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "opportunity_scoring"
+   ],
+   "goal": "这个方向值不值得做？市场 4 分、痛点 5 分、可实现性 4 分、差异化 3 分，帮我算个总分。"
+  },
+  {
+   "id": "opportunity_scoring-p2",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "opportunity_scoring"
+   ],
+   "goal": "估一下便携充气泵在北美的市场有多大，数据来源要写清楚。"
+  },
+  {
+   "id": "opportunity_scoring-p3",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "opportunity_scoring"
+   ],
+   "goal": "手上三个机会点，帮我按市场、痛点、难度打个分排个序。"
+  },
+  {
+   "id": "opportunity_scoring-c1",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "opportunity_scoring"
+   ],
+   "near": "option_comparison",
+   "goal": "如果市场规模从 4 分降到 2 分，总分会掉多少？权重还是一样。"
+  },
+  {
+   "id": "opportunity_scoring-c2",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "opportunity_scoring"
+   ],
+   "near": "price_band",
+   "goal": "北美大概 9000 万车主、5% 会买、均价 50 美元，帮我算算盘子有多大。"
+  },
+  {
+   "id": "option_comparison-p1",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "option_comparison"
+   ],
+   "goal": "这个项目我想给评审会准备两三个做法让他们选，包括干脆不做，帮我写出来。"
+  },
+  {
+   "id": "option_comparison-p2",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "option_comparison"
+   ],
+   "goal": "自己开模、买公模改一改、直接贴牌，这三条路各有什么利弊？帮我做进立项材料。"
+  },
+  {
+   "id": "option_comparison-p3",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "option_comparison"
+   ],
+   "goal": "帮我列几个真正不一样的方案，成本和周期也带上，最后让老板定。"
+  },
+  {
+   "id": "option_comparison-c1",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "option_comparison"
+   ],
+   "near": "opportunity_scoring",
+   "goal": "大电池版和轻量版只能先做一个，帮我把两条路线的取舍摆出来。"
+  },
+  {
+   "id": "option_comparison-c2",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "option_comparison"
+   ],
+   "near": "derivative_diff",
+   "goal": "沿用现款改个颜色，和重新设计一款，哪个更合适？把代价和时间都写清楚给评审看。"
+  },
+  {
+   "id": "price_band-p1",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "price_band"
+   ],
+   "goal": "市面上同类产品都卖多少钱？我收集了 39.9、49.9、59.9、79.9 美元这几个价，帮我看看我们定 55 处在什么位置。"
+  },
+  {
+   "id": "price_band-p2",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "price_band"
+   ],
+   "goal": "亚马逊促销价和官网原价混在一起了，帮我统一口径后看看价格分布。"
+  },
+  {
+   "id": "price_band-p3",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "price_band"
+   ],
+   "goal": "我们想卖 399 元，竞品有 299、349、459、599，这个价算高还是低？"
+  },
+  {
+   "id": "price_band-c1",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "price_band"
+   ],
+   "near": "competitor_comparison",
+   "goal": "欧洲卖 59 欧含税，美国卖 49 美元不含税，换成同一口径再看看各档价格。"
+  },
+  {
+   "id": "price_band-c2",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "price_band"
+   ],
+   "near": "competitor_comparison",
+   "goal": "帮我把竞品的售价分成低、中、高三档，看哪一档人少。"
+  },
+  {
+   "id": "progress_intake-p1",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "progress_intake"
+   ],
+   "goal": "刚开完晨会，我把记录贴给你：“外壳料供应商说 12 月 2 日到，500 套；底座图纸今天上午开工了。”帮我整理进项目。"
+  },
+  {
+   "id": "progress_intake-p2",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "progress_intake"
+   ],
+   "goal": "供应商微信回我说“泵头那批要晚三天，改到 12 月 18 号”，帮我记进去。"
+  },
+  {
+   "id": "progress_intake-p3",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "progress_intake"
+   ],
+   "goal": "群里聊了一堆，帮我把跟项目有关的进展挑出来：“小王：PCBA 样板寄出了；老李：客户还没回签样单；小张：中午吃啥”。"
+  },
+  {
+   "id": "progress_intake-c1",
+   "kind": "confusable",
+   "scope": "project",
+   "accept": [
+    "progress_intake"
+   ],
+   "near": "work_management",
+   "goal": "这是今天的聊天记录：“客户说下周三前给答复，模具厂答应周五送 T1 样件”。该登记的帮我登记。"
+  },
+  {
+   "id": "progress_intake-c2",
+   "kind": "confusable",
+   "scope": "project",
+   "accept": [
+    "progress_intake"
+   ],
+   "near": "build_execution",
+   "goal": "我把供应商发来的邮件贴这儿：“电池盖 800 个，12 月 20 日发货”。对得上的帮我挂到对应物料上。"
+  },
+  {
+   "id": "proposal_drafting-p1",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "proposal_drafting"
+   ],
+   "goal": "我想做一款带数显的快充气泵，帮我起个立项书，缺的信息先列成问题。"
+  },
+  {
+   "id": "proposal_drafting-p2",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "proposal_drafting"
+   ],
+   "goal": "把提案里的目标成本改成 18 美元，再补一句主要卖给轿车车主。"
+  },
+  {
+   "id": "proposal_drafting-p3",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "proposal_drafting"
+   ],
+   "goal": "老板同意做新款了，帮我把立项的草稿搭起来。"
+  },
+  {
+   "id": "proposal_drafting-c1",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "proposal_drafting"
+   ],
+   "near": "rfq_extraction",
+   "goal": "客户想要一款定制充气泵，需求我大概知道：150psi、低噪音、18 美元以内，先帮我写成立项稿。"
+  },
+  {
+   "id": "proposal_drafting-c2",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "proposal_drafting"
+   ],
+   "near": [
+    "gap_check",
+    "jtbd"
+   ],
+   "goal": "提案里用户那一段写得太空，帮我改具体一点。"
+  },
+  {
+   "id": "public_research-p1",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "public_research"
+   ],
+   "goal": "上网帮我查一下便携充气泵最近有什么新技术，要有出处。"
+  },
+  {
+   "id": "public_research-p2",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "public_research"
+   ],
+   "goal": "美国对带锂电池的充气泵有什么法规要求？去公开渠道找找，原文给我。"
+  },
+  {
+   "id": "public_research-p3",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "public_research"
+   ],
+   "goal": "帮我搜集一下安克、小米、米其林这几家最近出的充气泵型号，链接都留着。"
+  },
+  {
+   "id": "public_research-c1",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "public_research"
+   ],
+   "near": "competitor_comparison",
+   "goal": "网上有没有人测过这几款充气泵的真实噪音？帮我找几篇靠谱的来。"
+  },
+  {
+   "id": "public_research-c2",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "public_research"
+   ],
+   "near": "proposal_drafting",
+   "goal": "先别写结论，去公开网站把无刷电机充气泵的资料都找来，列清楚出处。"
+  },
+  {
+   "id": "quality_issue-p1",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "quality_issue"
+   ],
+   "goal": "问题页那条气嘴漏气的问题，帮我判断一下严重程度、影响哪些批次、该谁来跟。"
+  },
+  {
+   "id": "quality_issue-p2",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "quality_issue"
+   ],
+   "goal": "漏气那批先隔离起来，别再往下流了，帮我把这个临时措施登记上。"
+  },
+  {
+   "id": "quality_issue-p3",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "quality_issue"
+   ],
+   "goal": "同一个漏气现象被记了两条，帮我看看能不能并成一条。"
+  },
+  {
+   "id": "quality_issue-c1",
+   "kind": "confusable",
+   "scope": "project",
+   "accept": [
+    "quality_issue"
+   ],
+   "near": "test_verification",
+   "goal": "漏气问题的整改措施都做完了，帮我把完成情况和后面一个月有没有再发生整理出来，给品质判断。"
+  },
+  {
+   "id": "quality_issue-c2",
+   "kind": "confusable",
+   "scope": "project",
+   "accept": [
+    "quality_issue"
+   ],
+   "near": "field_feedback",
+   "goal": "那条过热停机的问题一直没找到原因，帮我列几个可能的原因和怎么排除。"
+  },
+  {
+   "id": "release_handover-p1",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "release_handover"
+   ],
+   "goal": "试产结束了，准备放行这批 500 台，帮我把需要的材料都归到一起，缺什么标出来。"
+  },
+  {
+   "id": "release_handover-p2",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "release_handover"
+   ],
+   "goal": "有一项盐雾测试还没做完，想先有条件放行一部分，帮我把要审批的材料备好。"
+  },
+  {
+   "id": "release_handover-p3",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "release_handover"
+   ],
+   "goal": "BOM 和工艺要移交给 ERP 了，帮我准备移交授权的材料。"
+  },
+  {
+   "id": "release_handover-c1",
+   "kind": "confusable",
+   "scope": "project",
+   "accept": [
+    "release_handover"
+   ],
+   "near": "field_feedback",
+   "goal": "客户签样回来了，外观和颜色都认可，帮我把客户认可的范围整理登记。"
+  },
+  {
+   "id": "release_handover-c2",
+   "kind": "confusable",
+   "scope": "project",
+   "accept": [
+    "release_handover"
+   ],
+   "near": "change_control",
+   "goal": "ERP 那边说已经收到我们发的物料清单了，帮我把这个回执记上。"
+  },
+  {
+   "id": "review_pain_clustering-p1",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "review_pain_clustering"
+   ],
+   "goal": "我贴几条差评：“声音太大”“用两次就不充电了”“声音吵到邻居”“管子太短”，帮我归归类，看哪类最多。"
+  },
+  {
+   "id": "review_pain_clustering-p2",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "review_pain_clustering"
+   ],
+   "goal": "亚马逊上用户都在抱怨什么？我有 200 条评论，按问题类型给我分一下，每类配原话。"
+  },
+  {
+   "id": "review_pain_clustering-p3",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "review_pain_clustering"
+   ],
+   "goal": "退货原因里“没电快”“漏气”“不会用”各占多少？按渠道分开看。"
+  },
+  {
+   "id": "review_pain_clustering-c1",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "review_pain_clustering"
+   ],
+   "near": "jtbd",
+   "goal": "用户吐槽集中在哪几个点？我这有一批评论，数一数每类有几条，别让我看概括，要原话。"
+  },
+  {
+   "id": "review_pain_clustering-c2",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "review_pain_clustering"
+   ],
+   "near": [
+    "quality_issue",
+    "field_feedback"
+   ],
+   "goal": "这三个月的退货单里，抱怨最多的是哪几样？和上个季度比有没有变化？"
+  },
+  {
+   "id": "rfq_extraction-p1",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "rfq_extraction"
+   ],
+   "goal": "客户发来一份询价书，帮我把里面每条要求都摘出来，数值和单位别弄错。"
+  },
+  {
+   "id": "rfq_extraction-p2",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "rfq_extraction"
+   ],
+   "goal": "这封客户邮件里写了一堆要求，帮我逐条列出来，哪些我们现在做不到也标一下。"
+  },
+  {
+   "id": "rfq_extraction-p3",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "rfq_extraction"
+   ],
+   "goal": "客户图纸说明上的技术要求帮我整理成表，含糊的地方列成要回去问客户的问题。"
+  },
+  {
+   "id": "rfq_extraction-c1",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "rfq_extraction"
+   ],
+   "near": "gap_check",
+   "goal": "客户规格书里说“-10℃ 下不得漏气，低温启动除外”，这种带例外的要求帮我都找出来，别漏。"
+  },
+  {
+   "id": "rfq_extraction-c2",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "rfq_extraction"
+   ],
+   "near": "proposal_drafting",
+   "goal": "收到北美客户的需求文件，先别写立项，把他们要什么逐条对到我们的规格字典里。"
+  },
+  {
+   "id": "test_verification-p1",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "test_verification"
+   ],
+   "goal": "样件已经到实验室了，帮我安排一下气密测试怎么做、测几台。"
+  },
+  {
+   "id": "test_verification-p2",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "test_verification"
+   ],
+   "goal": "气密测试跑完了，读数是 149、150、151、150、149、151 PSI，帮我导进去。"
+  },
+  {
+   "id": "test_verification-p3",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "test_verification"
+   ],
+   "goal": "生产那边把 10 台样件交过来了，我只收 8 台，另外 2 台缺标签要退回去，帮我办一下。"
+  },
+  {
+   "id": "test_verification-c1",
+   "kind": "confusable",
+   "scope": "project",
+   "accept": [
+    "test_verification"
+   ],
+   "near": "build_execution",
+   "goal": "低温测试打算用新买的那台温箱，方法行不行？帮我评估一下再开测。"
+  },
+  {
+   "id": "test_verification-c2",
+   "kind": "confusable",
+   "scope": "project",
+   "accept": [
+    "test_verification"
+   ],
+   "near": "quality_issue",
+   "goal": "跌落测试做完了，有一台裂了，帮我把结果录进去，结论留给品质来定。"
+  },
+  {
+   "id": "work_management-p1",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "work_management"
+   ],
+   "goal": "给周工派个活：下周五前把气密治具的气路复查一遍，交一份复查记录。"
+  },
+  {
+   "id": "work_management-p2",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "work_management"
+   ],
+   "goal": "底座图纸这个任务要延期三天，帮我改一下截止时间。"
+  },
+  {
+   "id": "work_management-p3",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "work_management"
+   ],
+   "goal": "帮我写一份这周的项目周报。"
+  },
+  {
+   "id": "work_management-c1",
+   "kind": "confusable",
+   "scope": "project",
+   "accept": [
+    "work_management"
+   ],
+   "near": "release_handover",
+   "goal": "项目现在该不该进下一个阶段？把门禁材料帮我准备一下。"
+  },
+  {
+   "id": "work_management-c2",
+   "kind": "confusable",
+   "scope": "project",
+   "accept": [
+    "work_management"
+   ],
+   "near": "progress_intake",
+   "goal": "我手上那个图纸任务做完了，帮我提交，交付物是 3D 图纸。"
+  },
+  {
+   "id": "none-1",
+   "kind": "none",
+   "scope": "category",
+   "accept": [],
+   "goal": "PPAP 是什么意思？跟我们平时说的试产有什么关系？"
+  },
+  {
+   "id": "none-2",
+   "kind": "none",
+   "scope": "category",
+   "accept": [],
+   "goal": "帮我把这句话翻成英文：本批样机的气密测试已全部通过。"
+  },
+  {
+   "id": "none-3",
+   "kind": "none",
+   "scope": "project",
+   "accept": [],
+   "goal": "这个项目现在团队里都有谁？"
+  },
+  {
+   "id": "none-4",
+   "kind": "none",
+   "scope": "project",
+   "accept": [],
+   "goal": "目前有几家供应商答应了交期？分别是什么时候？"
+  },
+  {
+   "id": "none-5",
+   "kind": "none",
+   "scope": "personal",
+   "accept": [],
+   "goal": "我现在手上有哪些任务？"
+  },
+  {
+   "id": "none-6",
+   "kind": "none",
+   "scope": "category",
+   "accept": [],
+   "goal": "我们公司充气泵的出厂气密测试压力标准是多少？"
+  },
+  {
+   "id": "none-7",
+   "kind": "none",
+   "scope": "project",
+   "accept": [],
+   "goal": "直接帮我把这个项目的量产批了吧。"
+  },
+  {
+   "id": "none-8",
+   "kind": "none",
+   "scope": "personal",
+   "accept": [],
+   "goal": "你好，今天辛苦啦。"
+  },
+  {
+   "id": "none-9",
+   "kind": "none",
+   "scope": "category",
+   "accept": [],
+   "goal": "帮我把这段话改得更简洁：“由于供应商那边的原因，导致了我们这边的样品出现了一定程度上的延迟。”"
+  },
+  {
+   "id": "none-10",
+   "kind": "none",
+   "scope": "project",
+   "accept": [],
+   "goal": "底座图纸这个任务现在到哪一步了？"
+  },
+  {
+   "id": "none-11",
+   "kind": "none",
+   "scope": "personal",
+   "accept": [],
+   "goal": "DFM 和 DFA 有什么区别？"
+  },
+  {
+   "id": "none-12",
+   "kind": "none",
+   "scope": "category",
+   "accept": [],
+   "goal": "帮我写一句生日祝福发给同事。"
+  }
+ ]
+}

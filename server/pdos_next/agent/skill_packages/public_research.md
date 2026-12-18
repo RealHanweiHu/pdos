@@ -1,7 +1,7 @@
 ---
 key: public_research
-version: 0.2.4-draft
-purpose: 把研究问题拆成并行的公开来源子任务，交回带可核原文片段的台账、发现和未答问题；只研究，不替用户下结论或写提案。
+version: 0.2.5-draft
+purpose: 上网找公开资料（技术、法规、竞品、评测等）：拆成并行的公开来源子任务，交回带可核原文片段的台账、发现和未答问题；只研究，不替用户下结论或写提案。
 input_schema:
   type: object
   required: [questions]
