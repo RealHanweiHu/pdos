@@ -14,6 +14,9 @@ Kept on purpose: `agent.domain_bindings.execution` (小Pai's write authority: po
 qualification, disclosure). The command bus must call it, and inverting it into a hook would add
 indirection to the security path without changing behaviour. Three `domain/my_work` files still
 use the old path because another session had them open; repoint them when next touched.
+
+12-18 (P290): the command bus asks one agent function whether a confirmed card still holds
+(`domain_candidates.check_confirmed`) instead of importing each candidate check: core 41 -> 39.
 """
 
 import ast
@@ -23,8 +26,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2] / "pdos_next"
 AGENT = "pdos_next.agent"
-# 12-07 review: 130 and 35; 12-08 before the move 131 and 45; after it 86 and 41.
-CEILING = {"domain": 84, "core": 41}
+# 12-07 review: 130 and 35; 12-08 before the move 131 and 45; after it 86 and 41; 12-18 core 39.
+CEILING = {"domain": 84, "core": 39}
 
 
 def reverse_imports(layer):
