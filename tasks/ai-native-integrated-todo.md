@@ -2338,6 +2338,10 @@ P0-B 已交（[报告](../docs/reports/evidence/w22-p0-lifecycle-20261211/README
 - D906 ⬜ 随数据量增长的 N+1（推算，未实测）：治理摘要逐项目整套算，NPI 测试结果与待办逐条查；`_task_finishes` 逐项目算预测并重复计算；驾驶舱 3 次 `fold_issues`；`list_projects` 带提案 JSON；知识规则逐条核对来源；试模处置逐轮查；周报最新一份对全部历史开窗；任务与验收队列按 JSONB 字段过滤，行级安全先逐行算；`workspace.inspect` 带完整项目视图；导出在快照里读 10 次 `run-decisions`；缺 `agent_runs`、`cost_estimates`、`project_tasks` 三处索引。位置见报告。**下一步**：先建规模夹具（20 个项目、200 个任务、60 个风险、100 条规则），量各接口的语句数，再按实测排序修改。
 - D907 ⬜ 事件循环阻塞：钉钉回调 `async def incoming`（`integrations/dingtalk/api.py:96`）在事件循环上同步跑事务和 KMS 读取，已核；`category_create`、`finalize_reconciliation`、自动化 `trigger`，以及大响应序列化，未核；Temporal 的 start、signal、cancel 没有设超时。改成 `def` 或 `to_thread`，Temporal 调用加 3 秒超时。
 - D908 ⬜ Worker 只有 4 个 Activity 线程（试点配置相同），如果模型调用占槽，3–4 个运行同时进行就要排队。先用替身模型并发量 schedule-to-start，再定方案；并入 D831。
+- **P291 技能选择（12-16，[盲测](../docs/reports/evidence/skill-recall-20261216/README.md)）**：提示词 2.1.4 已在代码里启用，首选正确 72.4% → 87.6%，老题集不退步；改写目录后 94.3%。
+  - D1020 ✅ 达到 90%（12-17）：9 个技能的用途说明改写后，旧题 92/105 → 99/105（94.3%）；agy 另出的 42 道新题全对，旧目录为 40/42。`field_feedback` 的附录小Pai 读不到，已并回正文；`my_work` 列出 `queue` 可选值。“任务状态先看我的工作”没有加，固定开销只剩几个 token。老题集的回答质量对照未用新目录重跑。
+  - D1021 ✅ 最近对话引用过试产轮次时，该范围后续运行启动即 `INTERNAL_ERROR`；参数已标类型，有回归用例。
+  - D1022 ✅ 模型给计算工具传小数（权重 0.25、单价 39.9）时运行会以 `INTERNAL_ERROR` 失败：D860 让计算工具收了 JSON 小数，但数据库读取凭证守卫只认整数和文本。现在记录模型回复时，凡声明为小数的字段一律原样转成文本（两种协议、所有模型），守卫和迁移不动；别处若还有小数，返回模型能改正的 `VALIDATION_FAILED`。用例 `test_decimal_tool_arguments.py`（未提交）。
 - D909 ⬜ 前端：写操作清空全部读取缓存（`browser-api.ts:52-54,89-90`）；隐藏状态的专业页在扫描或运行中每 2.5 秒轮询一次（`shell/workspace.tsx:146-150`）；知识页逐型号读取；外壳重新渲染时整页重算，快捷键 effect 没有依赖数组。改为按路径前缀定向失效、先显示旧数据后台刷新，轮询加可见性判断，知识页改用服务端聚合读取。
 
 <a id="w20-phase1-review"></a>

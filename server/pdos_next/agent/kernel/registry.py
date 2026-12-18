@@ -88,6 +88,10 @@ class ToolSpec:
     scope_definition: Callable[[RunScope | None], dict] | None = field(
         default=None, repr=False, compare=False
     )
+    # Position in the first-turn list of a facade-primitive run; ties sort by name.
+    # Models lean towards tools listed earlier, so the host ranks what should be
+    # considered first. Tools a skill adds later still append after these (P202).
+    rank: int = 100
     # P208: argument keys whose presence always routes a T0 tool to human confirmation.
     candidate_argument_keys: frozenset[str] = frozenset()
 
@@ -228,9 +232,13 @@ class ToolRegistry:
         # D792: when facade_primitives is False (or omitted), facade_only primitives stay
         # hidden so legacy prompts keep their exact disclosure digest.
         use_facades = bool(facade_primitives)
+        # Legacy prompts keep plain name order, and with it their recorded digests.
+        ordered = sorted(
+            self._specs, key=lambda n: (self._specs[n].rank if use_facades else 0, n)
+        )
         return [
             self._specs[n].definition(scope)
-            for n in sorted(self._specs)
+            for n in ordered
             if isolation in self._specs[n].isolations
             and (include_human_only or self._specs[n].exposure != "human_only")
             and (use_facades or not self._specs[n].facade_only)

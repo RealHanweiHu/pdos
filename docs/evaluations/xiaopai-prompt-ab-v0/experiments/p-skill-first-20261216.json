@@ -1,0 +1,33 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "p-skill-first-20261216",
+  "baseline": "A",
+  "repeats": 2,
+  "question": "把“先对技能目录”提前成第一步规则（2.1.4）后，原有题集有没有退步。技能选择本身由 xiaopai-skill-recall-v0 衡量。",
+  "arms": {
+    "A": {
+      "label": "2.1.3 现行",
+      "prompt_version": "2.1.3-letters-draft",
+      "model": "qwen3.8-flash",
+      "model_options": {
+        "openai_response_mode": "tools",
+        "openai_output_parameter": "max_completion_tokens",
+        "openai_reasoning_effort": "low",
+        "max_output_tokens": 16384,
+        "context_window_tokens": 200000
+      }
+    },
+    "B": {
+      "label": "2.1.4 先对技能目录",
+      "prompt_version": "2.1.4-skill-first-draft",
+      "model": "qwen3.8-flash",
+      "model_options": {
+        "openai_response_mode": "tools",
+        "openai_output_parameter": "max_completion_tokens",
+        "openai_reasoning_effort": "low",
+        "max_output_tokens": 16384,
+        "context_window_tokens": 200000
+      }
+    }
+  }
+}

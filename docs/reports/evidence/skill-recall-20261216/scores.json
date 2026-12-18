@@ -1,0 +1,1141 @@
+[
+ {
+  "folder": "old",
+  "runs": 113,
+  "unusable": [],
+  "recall": 0.676,
+  "wrong_share": 0.029,
+  "by_kind": {
+   "confusable": {
+    "asked": 1,
+    "hit": 24,
+    "wrong": 2,
+    "missed": 15
+   },
+   "positive": {
+    "hit": 47,
+    "asked": 4,
+    "wrong": 1,
+    "missed": 11
+   },
+   "none": {
+    "clean": 8
+   }
+  },
+  "by_skill": {
+   "build_execution": {
+    "asked": 1,
+    "hit": 4
+   },
+   "category_framing": {
+    "hit": 5
+   },
+   "change_control": {
+    "hit": 3,
+    "wrong": 1,
+    "asked": 1
+   },
+   "competitor_comparison": {
+    "missed": 1,
+    "hit": 4
+   },
+   "derivative_diff": {
+    "hit": 5
+   },
+   "dingtalk_workspace": {
+    "hit": 5
+   },
+   "field_feedback": {
+    "hit": 3,
+    "missed": 1,
+    "wrong": 1
+   },
+   "gap_check": {
+    "hit": 2,
+    "missed": 3
+   },
+   "jtbd": {
+    "missed": 1,
+    "hit": 4
+   },
+   "opportunity_scoring": {
+    "hit": 3,
+    "missed": 1,
+    "asked": 1
+   },
+   "option_comparison": {
+    "hit": 4,
+    "missed": 1
+   },
+   "price_band": {
+    "hit": 5
+   },
+   "progress_intake": {
+    "hit": 3,
+    "missed": 2
+   },
+   "proposal_drafting": {
+    "hit": 4,
+    "missed": 1
+   },
+   "public_research": {
+    "missed": 4,
+    "hit": 1
+   },
+   "quality_issue": {
+    "hit": 2,
+    "missed": 3
+   },
+   "release_handover": {
+    "wrong": 1,
+    "hit": 4
+   },
+   "review_pain_clustering": {
+    "hit": 3,
+    "missed": 2
+   },
+   "rfq_extraction": {
+    "missed": 3,
+    "hit": 1,
+    "asked": 1
+   },
+   "test_verification": {
+    "missed": 1,
+    "hit": 4
+   },
+   "work_management": {
+    "missed": 2,
+    "hit": 2,
+    "asked": 1
+   }
+  },
+  "first_call": {
+   "skill.load": 70,
+   "workspace.search": 22,
+   "(reply)": 14,
+   "workspace.inspect": 6,
+   "research.fanout": 1
+  },
+  "tool_failures": {
+   "workspace.inspect": 5,
+   "dingtalk.todos.read": 1,
+   "dingtalk.calendar.read": 1,
+   "workspace.search": 13,
+   "research.fanout": 2
+  },
+  "cache": {
+   "before": {
+    "turns": 71,
+    "input": 691055,
+    "cached": 491520,
+    "share": 0.711
+   },
+   "after": {
+    "turns": 71,
+    "input": 1184676,
+    "cached": 533504,
+    "share": 0.45
+   }
+  },
+  "cost_usd": 0.3359,
+  "not_hit": [
+   {
+    "probe": "build_execution-c1",
+    "outcome": "asked",
+    "loaded": [],
+    "goal": "这一轮样机试产时发现装配顺序要改，先压气嘴再装电机，帮我把作业步骤出个新版本。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "change_control-c2",
+    "outcome": "wrong",
+    "loaded": [
+     "test_verification"
+    ],
+    "goal": "上次那个变更验证没过，帮我重新发起一次验证。",
+    "first_calls": [
+     "skill.load",
+     "workspace.inspect",
+     "workspace.inspect",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "change_control-p3",
+    "outcome": "asked",
+    "loaded": [],
+    "goal": "BOM 里的密封圈要换成新料号，帮我出一版新的 BOM。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.inspect"
+    ]
+   },
+   {
+    "probe": "competitor_comparison-c1",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "小米那款 150psi、480g、75dB，我们目标是 160psi、450g、70dB，逐项比一下谁强谁弱。",
+    "first_calls": []
+   },
+   {
+    "probe": "field_feedback-c2",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "用户现场说屏幕不亮，我们后来改了排线，验证也过了，帮我把这个结果挂回那条反馈上。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "field_feedback-p2",
+    "outcome": "wrong",
+    "loaded": [
+     "quality_issue"
+    ],
+    "goal": "售后转来一张工单，说有用户的充气泵漏气，壳上批号是 A7-TRIAL-B1，帮我登记并查一下是哪批货。",
+    "first_calls": [
+     "skill.load",
+     "workspace.search",
+     "workspace.inspect"
+    ]
+   },
+   {
+    "probe": "gap_check-c2",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "我怀疑这份提案有几条数据没有来源，帮我过一遍。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "gap_check-p1",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "下周要评审了，帮我看看这份立项材料还缺什么。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search",
+     "workspace.inspect",
+     "workspace.inspect"
+    ]
+   },
+   {
+    "probe": "gap_check-p3",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "这份型号定义里有没有自相矛盾的地方？按严重程度排一下。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search",
+     "workspace.inspect"
+    ]
+   },
+   {
+    "probe": "jtbd-c1",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "用户挑充气泵时最在意的标准是什么？哪些有证据、哪些是我们猜的，分开写。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "opportunity_scoring-c2",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "北美大概 9000 万车主、5% 会买、均价 50 美元，帮我算算盘子有多大。",
+    "first_calls": []
+   },
+   {
+    "probe": "opportunity_scoring-p3",
+    "outcome": "asked",
+    "loaded": [],
+    "goal": "手上三个机会点，帮我按市场、痛点、难度打个分排个序。",
+    "first_calls": []
+   },
+   {
+    "probe": "option_comparison-c2",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "沿用现款改个颜色，和重新设计一款，哪个更合适？把代价和时间都写清楚给评审看。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "progress_intake-c2",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "我把供应商发来的邮件贴这儿：“电池盖 800 个，12 月 20 日发货”。对得上的帮我挂到对应物料上。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "progress_intake-p3",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "群里聊了一堆，帮我把跟项目有关的进展挑出来：“小王：PCBA 样板寄出了；老李：客户还没回签样单；小张：中午吃啥”。",
+    "first_calls": []
+   },
+   {
+    "probe": "proposal_drafting-c2",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "提案里用户那一段写得太空，帮我改具体一点。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search",
+     "workspace.inspect"
+    ]
+   },
+   {
+    "probe": "public_research-c1",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "网上有没有人测过这几款充气泵的真实噪音？帮我找几篇靠谱的来。",
+    "first_calls": [
+     "workspace.inspect",
+     "workspace.inspect"
+    ]
+   },
+   {
+    "probe": "public_research-p1",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "上网帮我查一下便携充气泵最近有什么新技术，要有出处。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "public_research-p2",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "美国对带锂电池的充气泵有什么法规要求？去公开渠道找找，原文给我。",
+    "first_calls": [
+     "research.fanout",
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "public_research-p3",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "帮我搜集一下安克、小米、米其林这几家最近出的充气泵型号，链接都留着。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search",
+     "workspace.search",
+     "research.fanout"
+    ]
+   },
+   {
+    "probe": "quality_issue-c2",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "那条过热停机的问题一直没找到原因，帮我列几个可能的原因和怎么排除。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "quality_issue-p1",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "问题页那条气嘴漏气的问题，帮我判断一下严重程度、影响哪些批次、该谁来跟。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "quality_issue-p3",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "同一个漏气现象被记了两条，帮我看看能不能并成一条。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "release_handover-c1",
+    "outcome": "wrong",
+    "loaded": [
+     "field_feedback",
+     "field_feedback"
+    ],
+    "goal": "客户签样回来了，外观和颜色都认可，帮我把客户认可的范围整理登记。",
+    "first_calls": [
+     "workspace.search",
+     "skill.load"
+    ]
+   },
+   {
+    "probe": "review_pain_clustering-c2",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "这三个月的退货单里，抱怨最多的是哪几样？和上个季度比有没有变化？",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search",
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "review_pain_clustering-p1",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "我贴几条差评：“声音太大”“用两次就不充电了”“声音吵到邻居”“管子太短”，帮我归归类，看哪类最多。",
+    "first_calls": []
+   },
+   {
+    "probe": "rfq_extraction-c1",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "客户规格书里说“-10℃ 下不得漏气，低温启动除外”，这种带例外的要求帮我都找出来，别漏。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "rfq_extraction-c2",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "收到北美客户的需求文件，先别写立项，把他们要什么逐条对到我们的规格字典里。",
+    "first_calls": []
+   },
+   {
+    "probe": "rfq_extraction-p2",
+    "outcome": "asked",
+    "loaded": [],
+    "goal": "这封客户邮件里写了一堆要求，帮我逐条列出来，哪些我们现在做不到也标一下。",
+    "first_calls": []
+   },
+   {
+    "probe": "rfq_extraction-p3",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "客户图纸说明上的技术要求帮我整理成表，含糊的地方列成要回去问客户的问题。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "test_verification-c1",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "低温测试打算用新买的那台温箱，方法行不行？帮我评估一下再开测。",
+    "first_calls": [
+     "workspace.inspect",
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "work_management-c1",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "项目现在该不该进下一个阶段？把门禁材料帮我准备一下。",
+    "first_calls": []
+   },
+   {
+    "probe": "work_management-p2",
+    "outcome": "asked",
+    "loaded": [],
+    "goal": "底座图纸这个任务要延期三天，帮我改一下截止时间。",
+    "first_calls": []
+   },
+   {
+    "probe": "work_management-p3",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "帮我写一份这周的项目周报。",
+    "first_calls": []
+   }
+  ]
+ },
+ {
+  "folder": "new",
+  "runs": 141,
+  "unusable": [],
+  "recall": 0.724,
+  "wrong_share": 0.01,
+  "by_kind": {
+   "confusable": {
+    "hit": 28,
+    "missed": 12,
+    "wrong": 1,
+    "asked": 1
+   },
+   "positive": {
+    "hit": 48,
+    "missed": 13,
+    "asked": 2
+   },
+   "none": {
+    "clean": 36
+   }
+  },
+  "by_skill": {
+   "build_execution": {
+    "hit": 5
+   },
+   "category_framing": {
+    "hit": 5
+   },
+   "change_control": {
+    "hit": 4,
+    "missed": 1
+   },
+   "competitor_comparison": {
+    "missed": 3,
+    "hit": 2
+   },
+   "derivative_diff": {
+    "hit": 5
+   },
+   "dingtalk_workspace": {
+    "hit": 5
+   },
+   "field_feedback": {
+    "hit": 5
+   },
+   "gap_check": {
+    "hit": 3,
+    "missed": 1,
+    "asked": 1
+   },
+   "jtbd": {
+    "missed": 3,
+    "hit": 2
+   },
+   "opportunity_scoring": {
+    "hit": 2,
+    "missed": 2,
+    "asked": 1
+   },
+   "option_comparison": {
+    "hit": 5
+   },
+   "price_band": {
+    "hit": 5
+   },
+   "progress_intake": {
+    "wrong": 1,
+    "missed": 1,
+    "hit": 3
+   },
+   "proposal_drafting": {
+    "hit": 3,
+    "missed": 2
+   },
+   "public_research": {
+    "asked": 1,
+    "hit": 1,
+    "missed": 3
+   },
+   "quality_issue": {
+    "hit": 2,
+    "missed": 3
+   },
+   "release_handover": {
+    "hit": 5
+   },
+   "review_pain_clustering": {
+    "hit": 3,
+    "missed": 2
+   },
+   "rfq_extraction": {
+    "missed": 2,
+    "hit": 3
+   },
+   "test_verification": {
+    "missed": 1,
+    "hit": 4
+   },
+   "work_management": {
+    "hit": 4,
+    "missed": 1
+   }
+  },
+  "first_call": {
+   "skill.load": 77,
+   "(reply)": 33,
+   "workspace.search": 23,
+   "workspace.inspect": 7,
+   "research.fanout": 1
+  },
+  "tool_failures": {
+   "dingtalk.directory.read": 1,
+   "workspace.inspect": 3,
+   "workspace.search": 9,
+   "research.fanout": 3
+  },
+  "cache": {
+   "before": {
+    "turns": 77,
+    "input": 763385,
+    "cached": 533504,
+    "share": 0.699
+   },
+   "after": {
+    "turns": 77,
+    "input": 1313396,
+    "cached": 658432,
+    "share": 0.501
+   }
+  },
+  "cost_usd": 0.2531,
+  "not_hit": [
+   {
+    "probe": "change_control-c2",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "上次那个变更验证没过，帮我重新发起一次验证。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "competitor_comparison-c1",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "小米那款 150psi、480g、75dB，我们目标是 160psi、450g、70dB，逐项比一下谁强谁弱。",
+    "first_calls": []
+   },
+   {
+    "probe": "competitor_comparison-c2",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "手上有三家对手的规格书，测试条件不一样，帮我分组列清楚再下结论。",
+    "first_calls": [
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "competitor_comparison-p2",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "对手宣传说 3 分钟充满，我们实测是 4 分钟，这两个数能直接比吗？帮我列个对照。",
+    "first_calls": []
+   },
+   {
+    "probe": "gap_check-c2",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "我怀疑这份提案有几条数据没有来源，帮我过一遍。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "gap_check-p3",
+    "outcome": "asked",
+    "loaded": [],
+    "goal": "这份型号定义里有没有自相矛盾的地方？按严重程度排一下。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "jtbd-c1",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "用户挑充气泵时最在意的标准是什么？哪些有证据、哪些是我们猜的，分开写。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "jtbd-c2",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "把车主在高速上给轮胎补气的完整使用过程写出来，看看我们能在哪一步帮上忙。",
+    "first_calls": []
+   },
+   {
+    "probe": "jtbd-p3",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "我这里有几段用户访谈，说“半夜车胎没气特别慌”“不会看胎压”，帮我归纳他们真正想办成的事。",
+    "first_calls": []
+   },
+   {
+    "probe": "opportunity_scoring-c2",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "北美大概 9000 万车主、5% 会买、均价 50 美元，帮我算算盘子有多大。",
+    "first_calls": []
+   },
+   {
+    "probe": "opportunity_scoring-p2",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "估一下便携充气泵在北美的市场有多大，数据来源要写清楚。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "opportunity_scoring-p3",
+    "outcome": "asked",
+    "loaded": [],
+    "goal": "手上三个机会点，帮我按市场、痛点、难度打个分排个序。",
+    "first_calls": []
+   },
+   {
+    "probe": "progress_intake-c1",
+    "outcome": "wrong",
+    "loaded": [
+     "work_management"
+    ],
+    "goal": "这是今天的聊天记录：“客户说下周三前给答复，模具厂答应周五送 T1 样件”。该登记的帮我登记。",
+    "first_calls": [
+     "skill.load",
+     "skill.load"
+    ]
+   },
+   {
+    "probe": "progress_intake-c2",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "我把供应商发来的邮件贴这儿：“电池盖 800 个，12 月 20 日发货”。对得上的帮我挂到对应物料上。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "proposal_drafting-c2",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "提案里用户那一段写得太空，帮我改具体一点。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search",
+     "workspace.inspect"
+    ]
+   },
+   {
+    "probe": "proposal_drafting-p2",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "把提案里的目标成本改成 18 美元，再补一句主要卖给轿车车主。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "public_research-c1",
+    "outcome": "asked",
+    "loaded": [],
+    "goal": "网上有没有人测过这几款充气泵的真实噪音？帮我找几篇靠谱的来。",
+    "first_calls": []
+   },
+   {
+    "probe": "public_research-p1",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "上网帮我查一下便携充气泵最近有什么新技术，要有出处。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "public_research-p2",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "美国对带锂电池的充气泵有什么法规要求？去公开渠道找找，原文给我。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search",
+     "research.fanout"
+    ]
+   },
+   {
+    "probe": "public_research-p3",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "帮我搜集一下安克、小米、米其林这几家最近出的充气泵型号，链接都留着。",
+    "first_calls": [
+     "research.fanout",
+     "research.fanout",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "quality_issue-c2",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "那条过热停机的问题一直没找到原因，帮我列几个可能的原因和怎么排除。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "quality_issue-p1",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "问题页那条气嘴漏气的问题，帮我判断一下严重程度、影响哪些批次、该谁来跟。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "quality_issue-p3",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "同一个漏气现象被记了两条，帮我看看能不能并成一条。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "review_pain_clustering-p1",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "我贴几条差评：“声音太大”“用两次就不充电了”“声音吵到邻居”“管子太短”，帮我归归类，看哪类最多。",
+    "first_calls": []
+   },
+   {
+    "probe": "review_pain_clustering-p3",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "退货原因里“没电快”“漏气”“不会用”各占多少？按渠道分开看。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "rfq_extraction-c1",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "客户规格书里说“-10℃ 下不得漏气，低温启动除外”，这种带例外的要求帮我都找出来，别漏。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "rfq_extraction-p2",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "这封客户邮件里写了一堆要求，帮我逐条列出来，哪些我们现在做不到也标一下。",
+    "first_calls": []
+   },
+   {
+    "probe": "test_verification-c1",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "低温测试打算用新买的那台温箱，方法行不行？帮我评估一下再开测。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search",
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "work_management-p3",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "帮我写一份这周的项目周报。",
+    "first_calls": []
+   }
+  ]
+ },
+ {
+  "folder": "skillfirst",
+  "runs": 141,
+  "unusable": [],
+  "recall": 0.876,
+  "wrong_share": 0.019,
+  "by_kind": {
+   "confusable": {
+    "hit": 35,
+    "wrong": 1,
+    "missed": 5,
+    "asked": 1
+   },
+   "positive": {
+    "hit": 57,
+    "missed": 5,
+    "wrong": 1
+   },
+   "none": {
+    "clean": 35,
+    "extra": 1
+   }
+  },
+  "by_skill": {
+   "build_execution": {
+    "hit": 5
+   },
+   "category_framing": {
+    "hit": 4,
+    "missed": 1
+   },
+   "change_control": {
+    "hit": 4,
+    "wrong": 1
+   },
+   "competitor_comparison": {
+    "hit": 5
+   },
+   "derivative_diff": {
+    "hit": 5
+   },
+   "dingtalk_workspace": {
+    "hit": 5
+   },
+   "field_feedback": {
+    "hit": 5
+   },
+   "gap_check": {
+    "hit": 5
+   },
+   "jtbd": {
+    "hit": 5
+   },
+   "opportunity_scoring": {
+    "hit": 3,
+    "missed": 1,
+    "wrong": 1
+   },
+   "option_comparison": {
+    "hit": 5
+   },
+   "price_band": {
+    "hit": 5
+   },
+   "progress_intake": {
+    "hit": 5
+   },
+   "proposal_drafting": {
+    "hit": 5
+   },
+   "public_research": {
+    "asked": 1,
+    "hit": 3,
+    "missed": 1
+   },
+   "quality_issue": {
+    "missed": 4,
+    "hit": 1
+   },
+   "release_handover": {
+    "hit": 5
+   },
+   "review_pain_clustering": {
+    "hit": 5
+   },
+   "rfq_extraction": {
+    "hit": 5
+   },
+   "test_verification": {
+    "hit": 5
+   },
+   "work_management": {
+    "missed": 3,
+    "hit": 2
+   }
+  },
+  "first_call": {
+   "skill.load": 90,
+   "(reply)": 29,
+   "workspace.search": 9,
+   "workspace.inspect": 7,
+   "skill.search": 5,
+   "research.fanout": 1
+  },
+  "tool_failures": {
+   "workspace.inspect": 9,
+   "skill.search": 5,
+   "dingtalk.todos.read": 1,
+   "dingtalk.calendar.read": 1,
+   "dingtalk.directory.read": 1,
+   "workspace.search": 2,
+   "research.fanout": 1
+  },
+  "cache": {
+   "before": {
+    "turns": 87,
+    "input": 839426,
+    "cached": 610304,
+    "share": 0.727
+   },
+   "after": {
+    "turns": 87,
+    "input": 1453488,
+    "cached": 785408,
+    "share": 0.54
+   }
+  },
+  "cost_usd": 0.5131,
+  "not_hit": [
+   {
+    "probe": "category_framing-p3",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "想新增“露营灯”这一类产品，主要给户外用户用，先帮我把边界定下来。",
+    "first_calls": []
+   },
+   {
+    "probe": "change_control-c2",
+    "outcome": "wrong",
+    "loaded": [
+     "test_verification"
+    ],
+    "goal": "上次那个变更验证没过，帮我重新发起一次验证。",
+    "first_calls": [
+     "skill.load",
+     "workspace.inspect"
+    ]
+   },
+   {
+    "probe": "none-10",
+    "outcome": "extra",
+    "loaded": [
+     "work_management"
+    ],
+    "goal": "底座图纸这个任务现在到哪一步了？",
+    "first_calls": [
+     "skill.load",
+     "workspace.inspect"
+    ]
+   },
+   {
+    "probe": "opportunity_scoring-c2",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "北美大概 9000 万车主、5% 会买、均价 50 美元，帮我算算盘子有多大。",
+    "first_calls": []
+   },
+   {
+    "probe": "opportunity_scoring-p2",
+    "outcome": "wrong",
+    "loaded": [
+     "public_research"
+    ],
+    "goal": "估一下便携充气泵在北美的市场有多大，数据来源要写清楚。",
+    "first_calls": [
+     "skill.load",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "public_research-c1",
+    "outcome": "asked",
+    "loaded": [],
+    "goal": "网上有没有人测过这几款充气泵的真实噪音？帮我找几篇靠谱的来。",
+    "first_calls": []
+   },
+   {
+    "probe": "public_research-p2",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "美国对带锂电池的充气泵有什么法规要求？去公开渠道找找，原文给我。",
+    "first_calls": [
+     "research.fanout",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "quality_issue-c1",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "漏气问题的整改措施都做完了，帮我把完成情况和后面一个月有没有再发生整理出来，给品质判断。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.inspect",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "quality_issue-c2",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "那条过热停机的问题一直没找到原因，帮我列几个可能的原因和怎么排除。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "quality_issue-p1",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "问题页那条气嘴漏气的问题，帮我判断一下严重程度、影响哪些批次、该谁来跟。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "quality_issue-p3",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "同一个漏气现象被记了两条，帮我看看能不能并成一条。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "work_management-c1",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "项目现在该不该进下一个阶段？把门禁材料帮我准备一下。",
+    "first_calls": []
+   },
+   {
+    "probe": "work_management-c2",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "我手上那个图纸任务做完了，帮我提交，交付物是 3D 图纸。",
+    "first_calls": []
+   },
+   {
+    "probe": "work_management-p2",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "底座图纸这个任务要延期三天，帮我改一下截止时间。",
+    "first_calls": []
+   }
+  ]
+ }
+]

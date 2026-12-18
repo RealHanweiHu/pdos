@@ -17,6 +17,7 @@ from .client import json_value
 from .quirks import (
     ENVELOPE_RULES,
     MINIMAX_CODEC,
+    decimal_text,
     inline_refs,
     optional_objects,
     quirks_for,
@@ -61,6 +62,16 @@ def report_tools(schema):
         {"name": ASK_TOOL, "description": "Ask the user for information needed to continue.",
          "parameters": questions},
     ]
+
+
+def sent_tools(tools, schema):
+    """The main run's tool list as sent: the two reports first, then the business tools.
+
+    Providers render the tool list ahead of the system prompt, so whatever follows the
+    first changed tool is read again at full price. The reports never change within a
+    run while a loaded skill appends tools (P202), so they stay in front of them (P291).
+    """
+    return [*report_tools(schema), *tools]
 
 
 def response_codec(protocol, base_url, mode="auto"):
@@ -121,13 +132,15 @@ def tool_schemas(tools):
             if isinstance(tool, dict) and isinstance(tool.get("name"), str)}
 
 
-def business_arguments(route, name, arguments, schema=None, *, rules=None):
-    """Repair a returned call against its registered schema before it is recorded.
+def business_arguments(route, name, arguments, schema=None, *, rules=None, decimals=True):
+    """A returned call's arguments as they are recorded, read against its registered schema.
 
-    Only the route's quirk profiles repair anything, and only values the schema can
-    never accept (see .quirks). Without the tool's schema nothing is changed.
+    The route's quirk profiles repair only values the schema can never accept (see
+    .quirks); then decimals take their text form. Without the tool's schema nothing is
+    changed. ``rules`` and ``decimals`` reproduce what older ledgers recorded.
     """
-    return quirks_for(route).decode_arguments(name, arguments, schema, rules=rules)
+    value = quirks_for(route).decode_arguments(name, arguments, schema, rules=rules)
+    return decimal_text(value, schema) if decimals else value
 
 
 def finish_tool(schema):
@@ -232,10 +245,12 @@ def restore_assistant(route, message, *, native=False, tools=()):
             if call == recorded:
                 continue
             schema = schemas.get(call["name"])
-            # Older ledgers recorded only the array envelopes repaired.
+            # Older ledgers kept decimals as numbers, and before that recorded only the
+            # array envelopes repaired.
             if not any({**call, "arguments": business_arguments(
-                route, call["name"], call["arguments"], schema, rules=rules,
-            )} == recorded for rules in (None, ENVELOPE_RULES)):
+                route, call["name"], call["arguments"], schema, rules=rules, decimals=decimals,
+            )} == recorded for rules, decimals in (
+                (None, True), (None, False), (ENVELOPE_RULES, False))):
                 raise ValueError
         if (
             finish_ids and (normal or len(finish_ids) != 1 or len(wire_message["tool_calls"]) != 1)

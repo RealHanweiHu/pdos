@@ -28,6 +28,14 @@ _ADMITTED_MESSAGES = ContextVar("admitted_context_messages", default=None)
 WHOLE_RESULT_SLACK = 1.25
 
 
+def _has_fraction(value):
+    if isinstance(value, dict):
+        return any(map(_has_fraction, value.values()))
+    if isinstance(value, list | tuple):
+        return any(map(_has_fraction, value))
+    return isinstance(value, float)
+
+
 def _fits(value, limit, scope):
     from pdos_next.agent.kernel.context_budget import estimate_tokens
     from pdos_next.agent.subtasks.result_continuation import serialized
@@ -685,6 +693,11 @@ class BoundHost:
                 scope, run, spec, source, model,
                 read_kind=read_kind, server_metadata=metadata,
             ).model_dump(mode="json")
+        if _has_fraction(arguments):
+            # Decimal fields arrive as text (providers.quirks DECIMAL_TEXT). One anywhere
+            # else cannot be proven by the read guard, which would fail the whole run.
+            raise DomainError("VALIDATION_FAILED", "参数里的小数请写成文本，如 \"0.25\"。",
+                              detail={"reason_key": "decimal_must_be_text"})
         call_id, previous = self.store.claim(
             scope, intent_key, spec.name, arguments, execution_binding=binding,
             **({"resume_started": True} if resume_started else {}),

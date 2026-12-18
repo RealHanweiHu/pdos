@@ -11,6 +11,7 @@ from typing import Any
 
 from pydantic import Field
 
+from pdos_next.agent.enterprise_search.schemas import SOURCE_TYPES
 from pdos_next.agent.kernel.registry import ToolSpec
 from pdos_next.agent.kernel.tool_arguments import tool_arguments
 from pdos_next.core.schema_base import StrictModel
@@ -102,7 +103,8 @@ class SearchFacadeInput(StrictModel):
 # D792 v2: Concise per-kind params hint matching each target StrictModel so the model
 # never guesses invalid keys (pagination uses cursor/page_size, stated once in description).
 INSPECT_PARAM_HINTS: dict[str, str] = {
-    "my_work": "{queue?,project_query?,project_id?}",
+    "my_work": "{queue?:projects|weekly|readiness|tasks|receive|verify|decide|external,"
+               "project_query?,project_id?}",
     "categories": "{name_query?,status?}",
     "conversation_history": "{before?,page_size?}",
     "assistant_citations": "{reference_id?}",
@@ -122,7 +124,7 @@ INSPECT_PARAM_HINTS: dict[str, str] = {
     "analysis_what_if_simulate": "{artifact_id?}",
     "project_status": "{}（只问阶段、健康度、延期、概念成本差额、未关问题或逾期任务时，仅调此项）",
     "project_team": "{}",
-    "project_tooling_progress": "{}（开模进度：发包、T0、T1、修模次数、到样日与模具厂在途）",
+    "project_tooling_progress": "{}（开模进度、修模次数、到样日与在途）",
     "project_changes": "{status?}",
     "project_cost": "{}",
     "work_plan": "{plan_id?,task_key?}",
@@ -218,7 +220,7 @@ def _inspect_definition(registry, scope=None) -> dict:
         "name": "workspace.inspect",
         "description": (
             "只读查看对象/历史或执行原件沙箱计算(analysis_*:CPK/读数/公差/BOM/敏感性；"
-            "分页加cursor/page_size)。勿传category_id/tenant_id；越权或未命中禁枚举试探。"
+            "分页加cursor/page_size)。越权或未命中禁枚举试探。"
             f"params：{hints}"
         ),
         "parameters": {
@@ -239,7 +241,7 @@ def _search_definition(registry, scope=None) -> dict:
         "name": "workspace.search",
         "description": (
             "检索 enterprise(企业资料)/evidence(证据)/memory(记忆)/web(公开网页)。"
-            "通用问答或越权绝不调用；limit(整数)/source_types/cursor 放顶层，勿传 category_id。"
+            "通用问答或越权绝不调用。"
         ),
         "parameters": {
             "type": "object",
@@ -251,8 +253,8 @@ def _search_definition(registry, scope=None) -> dict:
                 "limit": {"type": "integer", "minimum": 1, "maximum": 20},
                 "source_types": {
                     "type": "array",
-                    "items": {"type": "string"},
-                    "description": "enterprise 来源筛选",
+                    "items": {"type": "string", "enum": list(SOURCE_TYPES)},
+                    "description": "仅 enterprise",
                 },
                 "cursor": {"type": "string"},
                 "params": {"type": "object"},

@@ -1,7 +1,7 @@
 ---
 key: quality_issue
-version: 0.1.5-draft
-purpose: 分诊已登记的品质问题，登记围堵措施，为 CAPA 准备假设与措施材料，按固定规则登记复发观察，并为根因结论与 CAPA 有效性复核准备具名决定材料；根因与有效性结论本身由专业本人作出。
+version: 0.1.6-draft
+purpose: 处理品质问题：判断严重程度、影响批次与负责人，登记隔离等围堵措施，合并重复问题，列可能原因与排查办法，准备 CAPA，跟踪整改完成与复发观察，准备根因与有效性决定材料；结论由专业本人作出。
 input_schema:
   type: object
   required: [instruction]

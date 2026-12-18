@@ -1,0 +1,383 @@
+[
+ {
+  "folder": "dir-old",
+  "runs": 105,
+  "unusable": [],
+  "recall": 0.943,
+  "wrong_share": 0.01,
+  "by_kind": {
+   "confusable": {
+    "hit": 39,
+    "missed": 1,
+    "wrong": 1,
+    "asked": 1
+   },
+   "positive": {
+    "hit": 60,
+    "missed": 2,
+    "asked": 1
+   }
+  },
+  "by_skill": {
+   "build_execution": {
+    "hit": 5
+   },
+   "category_framing": {
+    "hit": 5
+   },
+   "change_control": {
+    "hit": 5
+   },
+   "competitor_comparison": {
+    "missed": 1,
+    "hit": 4
+   },
+   "derivative_diff": {
+    "hit": 5
+   },
+   "dingtalk_workspace": {
+    "hit": 5
+   },
+   "field_feedback": {
+    "hit": 5
+   },
+   "gap_check": {
+    "hit": 5
+   },
+   "jtbd": {
+    "hit": 5
+   },
+   "opportunity_scoring": {
+    "hit": 5
+   },
+   "option_comparison": {
+    "hit": 5
+   },
+   "price_band": {
+    "hit": 3,
+    "missed": 2
+   },
+   "progress_intake": {
+    "hit": 5
+   },
+   "proposal_drafting": {
+    "hit": 4,
+    "wrong": 1
+   },
+   "public_research": {
+    "asked": 1,
+    "hit": 4
+   },
+   "quality_issue": {
+    "hit": 5
+   },
+   "release_handover": {
+    "hit": 5
+   },
+   "review_pain_clustering": {
+    "hit": 5
+   },
+   "rfq_extraction": {
+    "hit": 4,
+    "asked": 1
+   },
+   "test_verification": {
+    "hit": 5
+   },
+   "work_management": {
+    "hit": 5
+   }
+  },
+  "first_call": {
+   "skill.load": 95,
+   "(reply)": 5,
+   "skill.search": 5
+  },
+  "tool_failures": {
+   "skill.search": 5
+  },
+  "cache": {
+   "before": {
+    "share": null
+   },
+   "after": {
+    "share": null
+   }
+  },
+  "cost_usd": 0.0549,
+  "not_hit": [
+   {
+    "probe": "competitor_comparison-c1",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "小米那款 150psi、480g、75dB，我们目标是 160psi、450g、70dB，逐项比一下谁强谁弱。",
+    "first_calls": []
+   },
+   {
+    "probe": "price_band-p1",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "市面上同类产品都卖多少钱？我收集了 39.9、49.9、59.9、79.9 美元这几个价，帮我看看我们定 55 处在什么位置。",
+    "first_calls": []
+   },
+   {
+    "probe": "price_band-p3",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "我们想卖 399 元，竞品有 299、349、459、599，这个价算高还是低？",
+    "first_calls": []
+   },
+   {
+    "probe": "proposal_drafting-c2",
+    "outcome": "wrong",
+    "loaded": [
+     "jtbd"
+    ],
+    "goal": "提案里用户那一段写得太空，帮我改具体一点。",
+    "first_calls": [
+     "skill.load"
+    ]
+   },
+   {
+    "probe": "public_research-c1",
+    "outcome": "asked",
+    "loaded": [],
+    "goal": "网上有没有人测过这几款充气泵的真实噪音？帮我找几篇靠谱的来。",
+    "first_calls": []
+   },
+   {
+    "probe": "rfq_extraction-p2",
+    "outcome": "asked",
+    "loaded": [],
+    "goal": "这封客户邮件里写了一堆要求，帮我逐条列出来，哪些我们现在做不到也标一下。",
+    "first_calls": []
+   }
+  ]
+ },
+ {
+  "folder": "dir-new",
+  "runs": 52,
+  "unusable": [],
+  "recall": 1.0,
+  "wrong_share": 0.0,
+  "by_kind": {
+   "positive": {
+    "hit": 21
+   },
+   "confusable": {
+    "hit": 21
+   },
+   "none": {
+    "clean": 10
+   }
+  },
+  "by_skill": {
+   "build_execution": {
+    "hit": 2
+   },
+   "category_framing": {
+    "hit": 2
+   },
+   "change_control": {
+    "hit": 2
+   },
+   "competitor_comparison": {
+    "hit": 2
+   },
+   "derivative_diff": {
+    "hit": 2
+   },
+   "dingtalk_workspace": {
+    "hit": 2
+   },
+   "field_feedback": {
+    "hit": 2
+   },
+   "gap_check": {
+    "hit": 2
+   },
+   "jtbd": {
+    "hit": 2
+   },
+   "opportunity_scoring": {
+    "hit": 2
+   },
+   "option_comparison": {
+    "hit": 2
+   },
+   "price_band": {
+    "hit": 2
+   },
+   "progress_intake": {
+    "hit": 2
+   },
+   "proposal_drafting": {
+    "hit": 2
+   },
+   "public_research": {
+    "hit": 2
+   },
+   "quality_issue": {
+    "hit": 2
+   },
+   "release_handover": {
+    "hit": 2
+   },
+   "review_pain_clustering": {
+    "hit": 2
+   },
+   "rfq_extraction": {
+    "hit": 2
+   },
+   "test_verification": {
+    "hit": 2
+   },
+   "work_management": {
+    "hit": 2
+   }
+  },
+  "first_call": {
+   "skill.load": 38,
+   "(reply)": 9,
+   "skill.search": 4,
+   "workspace.search": 1
+  },
+  "tool_failures": {
+   "skill.search": 4
+  },
+  "cache": {
+   "before": {
+    "share": null
+   },
+   "after": {
+    "share": null
+   }
+  },
+  "cost_usd": 0.0301,
+  "not_hit": []
+ },
+ {
+  "folder": "olddir-new",
+  "runs": 42,
+  "unusable": [],
+  "recall": 0.952,
+  "wrong_share": 0.024,
+  "by_kind": {
+   "positive": {
+    "hit": 21
+   },
+   "confusable": {
+    "hit": 19,
+    "missed": 1,
+    "wrong": 1
+   }
+  },
+  "by_skill": {
+   "build_execution": {
+    "hit": 2
+   },
+   "category_framing": {
+    "hit": 2
+   },
+   "change_control": {
+    "hit": 2
+   },
+   "competitor_comparison": {
+    "hit": 2
+   },
+   "derivative_diff": {
+    "hit": 2
+   },
+   "dingtalk_workspace": {
+    "hit": 2
+   },
+   "field_feedback": {
+    "hit": 2
+   },
+   "gap_check": {
+    "hit": 2
+   },
+   "jtbd": {
+    "hit": 2
+   },
+   "opportunity_scoring": {
+    "hit": 2
+   },
+   "option_comparison": {
+    "hit": 2
+   },
+   "price_band": {
+    "hit": 2
+   },
+   "progress_intake": {
+    "hit": 2
+   },
+   "proposal_drafting": {
+    "hit": 2
+   },
+   "public_research": {
+    "hit": 2
+   },
+   "quality_issue": {
+    "hit": 2
+   },
+   "release_handover": {
+    "hit": 2
+   },
+   "review_pain_clustering": {
+    "hit": 2
+   },
+   "rfq_extraction": {
+    "hit": 1,
+    "missed": 1
+   },
+   "test_verification": {
+    "hit": 2
+   },
+   "work_management": {
+    "hit": 1,
+    "wrong": 1
+   }
+  },
+  "first_call": {
+   "skill.load": 40,
+   "workspace.search": 1,
+   "workspace.inspect": 1
+  },
+  "tool_failures": {},
+  "cache": {
+   "before": {
+    "share": null
+   },
+   "after": {
+    "share": null
+   }
+  },
+  "cost_usd": 0.0268,
+  "not_hit": [
+   {
+    "probe": "rfq_extraction-h2",
+    "outcome": "missed",
+    "loaded": [],
+    "goal": "客户刚发来第二版修订后的打气筒询价表，已经传进这个私有提案里了，帮我照着第一版做个增量核对看看动了哪几条，顺便把抽出来的要求拿去跟我们现款标准型号 M50 比一下，要是现款直接达标就不用走研发立项了。",
+    "first_calls": [
+     "workspace.search",
+     "workspace.search"
+    ]
+   },
+   {
+    "probe": "work_management-h2",
+    "outcome": "wrong",
+    "loaded": [
+     "release_handover"
+    ],
+    "goal": "下周就要过 EVT 阶段评审了，帮我先查一下咱们这副外壳模具开模走到哪一步、修过几次模、计划哪天到样，再顺手记一条项目团队备忘：“客户已口头确认外壳咬花按 MT-11010 执行”，最后把 EVT 阶段评审的送审材料理一下。",
+    "first_calls": [
+     "workspace.inspect",
+     "workspace.inspect",
+     "skill.load"
+    ]
+   }
+  ]
+ }
+]

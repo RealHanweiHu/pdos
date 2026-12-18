@@ -1,0 +1,458 @@
+{
+ "version": "xiaopai-skill-recall-holdout/v0",
+ "status": "candidate",
+ "synthetic": true,
+ "trusted_root": false,
+ "note": "agy 只读技能手册、未看旧题与成绩后独立出的题；答案原样采用 agy 的标注。改写技能目录时没有按这批题调整。候选题，未经人工审定，不是 golden-case。",
+ "anchor_date": "2026-12-17",
+ "probes": [
+  {
+   "id": "build_execution-h1",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "build_execution"
+   ],
+   "goal": "EVT2 刚装配下线 15 台便携充气泵，其中 4 台临时换了博远 09 批的 21700 电芯，跟原计划用料不一样。帮我拆成两批把实装差别记一下，再把 6 台分去实验室做老化、4 台留给结构拆检。"
+  },
+  {
+   "id": "build_execution-h2",
+   "kind": "confusable",
+   "scope": "project",
+   "accept": [
+    "build_execution"
+   ],
+   "goal": "昨晚那批 120 台无线充气泵小批试产跑完了，第一次直接测过的是 104 台，返修气嘴密封圈后最后收了 115 台合格品、报废 5 台，你帮我录进试产记录；另外压力传感器还差 30 颗料，帮我理一下是催供应商还是准备替料方案。"
+  },
+  {
+   "id": "category_framing-h1",
+   "kind": "positive",
+   "scope": "personal",
+   "accept": [
+    "category_framing"
+   ],
+   "goal": "老板今年打算新开一条车载无线吸尘器产品线，但我还没拿准要不要把吹吸两用款也划进来，你先帮我把这条新线管什么、不管什么和基础规格项搭个架子，后面再往里建具体项目。"
+  },
+  {
+   "id": "category_framing-h2",
+   "kind": "confusable",
+   "scope": "personal",
+   "accept": [
+    "category_framing"
+   ],
+   "goal": "咱们现在已经有汽车充气泵这条线了，接下来想专门做露营充气床用的低压大流量气泵，这个是不是该单开一条新线？先别急着上网搜竞品，按露营家用场景帮我拉个新线边界和几个核心指标项出来，等会我来确认。"
+  },
+  {
+   "id": "change_control-h1",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "change_control"
+   ],
+   "goal": "P300 项目的无刷电机换型申请我已经在变更页建好了，影响清单也在页面刚算完，帮我把改单方案、新版 BOM 和工程这边可能带出来的温升、治具隐患分两栏理出来，方便结构跟工艺主管去签字。"
+  },
+  {
+   "id": "change_control-h2",
+   "kind": "confusable",
+   "scope": "project",
+   "accept": [
+    "change_control"
+   ],
+   "goal": "还是当前在研的 K2 充气泵这个型号，不是开新变体：上次温升超标那单改动已经批了，加厚散热片图纸和新版物料清单都落完地了，帮我把实际改动情况和后续那批样机的采用记录补进去，再把给品质复验和结单的材料备好。"
+  },
+  {
+   "id": "competitor_comparison-h1",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "competitor_comparison"
+   ],
+   "goal": "把库里那几款热门便携充气泵跟我们现款 P200 拉一张横评表，重点看补气速度、最大气压和 1 米噪音，品牌自己官网吹的和第三方拆机测的分开标，测试轮胎规格对不上的别硬排一起。"
+  },
+  {
+   "id": "competitor_comparison-h2",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "competitor_comparison"
+   ],
+   "goal": "刚导入品类里那张欧洲 60 到 80 欧元档便携气泵清册你帮我看下，把这几款跟我们新提案里的续航、打气速度和连续工作时长一项项对着比；要是他们普遍写了气管耐温而咱们规格表里缺这项，顺便拟个通用新参数出来。"
+  },
+  {
+   "id": "derivative_diff-h1",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "derivative_diff"
+   ],
+   "goal": "打算在现款已发布的 M50 气泵基础上派生一个北美大电池版，把电芯从 4000mAh 翻倍到 8000mAh、换 Type-C 快充，外壳和气缸尽量不动，帮我照着原发布基线拆一下规格、物料、认证和模具哪块直接变、哪块可能被牵连，哪些能接着用。"
+  },
+  {
+   "id": "derivative_diff-h2",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "derivative_diff"
+   ],
+   "goal": "现款 S10 气泵想做个降本新变体卖东南亚，打算把铝合金缸体换成工程塑料缸、省掉应急照明灯，其余先照旧；帮我在当前派生提案里对着 S10 原基线核一下还在不在老平台兼容范围内，顺便把要问结构和认证同事的问题列出来。"
+  },
+  {
+   "id": "dingtalk_workspace-h1",
+   "kind": "positive",
+   "scope": "personal",
+   "accept": [
+    "dingtalk_workspace"
+   ],
+   "goal": "帮我查下我钉钉里还没勾掉的待办和这周的会议日程，顺便跟系统里“我的工作”那些截止日期对一遍账，看看有没有哪边漏记或者时间撞车的。"
+  },
+  {
+   "id": "dingtalk_workspace-h2",
+   "kind": "confusable",
+   "scope": "personal",
+   "accept": [
+    "dingtalk_workspace"
+   ],
+   "goal": "下周二下午我想拉品质部开个充气泵噪音评审会，帮我先从公司钉钉架构里查下品质工程组都有哪几位，再看看我那天钉钉日历空不空，最后把“整理噪音样机清单”拟成一条钉钉待办草稿我等会自己点确认。"
+  },
+  {
+   "id": "field_feedback-h1",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "field_feedback"
+   ],
+   "goal": "售后刚把欧洲经销商发来的现场投诉邮件传进系统了，说 11 月发的 A8 充气泵有一批在零下 5 度充不到 2.5 bar 就停机，帮我按原件先把这条外部反馈记下来、默认只对我可见，再核对它对应咱们哪个工程配置和生产批次。"
+  },
+  {
+   "id": "field_feedback-h2",
+   "kind": "confusable",
+   "scope": "project",
+   "accept": [
+    "field_feedback"
+   ],
+   "goal": "那条北美大客户报上来的软管接头漏气投诉，客服在微信里说客户口头同意先换货了，但我这边要按规矩留痕：帮我把停发同批库存的临时措施和后面改密封圈的整改动作分开记在这条客户反馈里，再把换货检验单回执挂上去。"
+  },
+  {
+   "id": "gap_check-h1",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "gap_check"
+   ],
+   "goal": "B12 便携充气泵的立项提案写得差不多了，下周一要交 G0 评审，帮我从头到尾审一遍找茬：看看有没有漏填单位、缺测试工况、没挂来源、方案不够两个或者把客户私有东西混进共享区的毛病，需要人定夺的归拢成待决问题。"
+  },
+  {
+   "id": "gap_check-h2",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "gap_check"
+   ],
+   "goal": "刚才品类里欧洲噪音法规刚更了一版，而且提案里引用的老平台也出新版了，你别替我改里面的指标数，先查一遍这份充气泵提案里哪些条款受这两处变化影响、跟现有依据打不打架，把新证据挂上去并列出还没建问题的缺口。"
+  },
+  {
+   "id": "jtbd-h1",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "jtbd"
+   ],
+   "goal": "自驾车主买充气泵那批用户声音已经归完类了，帮我往下深挖一下：车主到底想完成什么事、从发现胎压报警到打完气收进后备箱每一步怎么干、挑产品时最看重什么条件，没真凭实据的标成假设别当结论写。"
+  },
+  {
+   "id": "jtbd-h2",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "jtbd"
+   ],
+   "goal": "公路车骑友那批评论归类表我都看过了，现在提案卡在“用户和场景”这段：帮我理清骑友从手打气筒换到迷你电动泵时图什么、顾虑什么，把他们出门前和半路应急补气的每一步痛点挂到对应参数上，再给几个能证伪的访谈验证办法。"
+  },
+  {
+   "id": "opportunity_scoring-h1",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "opportunity_scoring"
+   ],
+   "goal": "老板问欧洲新能源车主买便携充气泵这块市场到底有多大、值不值得投，你把库里和网上能查到的车保有量、换购周期、渗透率和竞争情况凑齐并注明出处年份，走计算工具算一下规模和机会分，顺便说说哪个变量最拿不准。"
+  },
+  {
+   "id": "opportunity_scoring-h2",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "opportunity_scoring"
+   ],
+   "goal": "立项会上大家对“北美越野车大流量款”和“日本轻型车迷你款”两个方向吵个不停，价格和竞品表库里都有了，帮我把两个方向做量化盘子评估需要的参数分别凑齐跑一遍分，渗透率如果两份报告打架就按高低两档各跑一次，别自己估总数。"
+  },
+  {
+   "id": "option_comparison-h1",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "option_comparison"
+   ],
+   "goal": "新款无线充气泵立项前至少得摆出两三条真有差别的路子，帮我拉三个方案放一起比比：一是全新开模做双缸快充，二是从老款 M50 换大电芯改出来，三是干脆沿用现款不动；按定位、关键指标变化、复用、粗略投入、周期和得失对齐，别替我拍板选哪个。"
+  },
+  {
+   "id": "option_comparison-h2",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "option_comparison"
+   ],
+   "goal": "欧尚商贸那份定制气泵提案的客户要求都已经抽完了，研发这边对怎么做意见不合：到底基于现有气缸平台小改，还是另起炉灶新开结构，或者算下来不划算干脆不接？帮我把这几条路的取舍、平台能不能复用、大致费用和风险摆在同一张表里，说说什么条件下更偏向哪条。"
+  },
+  {
+   "id": "price_band-h1",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "price_band"
+   ],
+   "goal": "帮我按美国亚马逊近 90 天含税常规零售价的口径，把品类库里便携充气泵的价格理一遍，限时秒杀、带配件的套装和二手卖家单拎出来别混着算，跑一下分档分布，看看我们提案里定的 59.99 美元目标价落在哪一档。"
+  },
+  {
+   "id": "price_band-h2",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "price_band"
+   ],
+   "goal": "刚导进来的那张欧美电商表里混着德国欧元价和英国英镑价，还有黑五促销价和双机套装，你帮我按同一口径把单机日常价洗出来，别自己折算汇率也别凭感觉划档，走计算跑完分布后看看我们降本版想卖 39 欧元处在什么价位。"
+  },
+  {
+   "id": "progress_intake-h1",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "progress_intake"
+   ],
+   "goal": "帮我把项目群里刚发的这几条消息理进系统：【12-16 09:20 采购小周】宏拓注塑厂回邮件说 50 套上壳推迟到 12 月 22 号发，数量不变；【12-16 09:35 我（林工）】我名下的散热仿真报告刚才做完传进项目原件了；【12-16 10:05 模具陈工】T1 试模的 6 台整机样机今天刚装好送到 3 楼样机室；【12-16 10:12 电子老李】驱动板我明天打算开始画。"
+  },
+  {
+   "id": "progress_intake-h2",
+   "kind": "confusable",
+   "scope": "project",
+   "accept": [
+    "progress_intake"
+   ],
+   "goal": "刚把昨天充气泵周会纪要和瑞明电机厂的来信传到项目原件里了，里头杂七杂八写着电机厂说周五能发 30 颗、UL 实验室还没确认签收样机、还有小王说下周才开始测噪音，帮我一条条抽出来分清哪些算供方交期、哪些算外部卡点，对不上我本人任务的先记成未核实观察。"
+  },
+  {
+   "id": "proposal_drafting-h1",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "proposal_drafting"
+   ],
+   "goal": "在汽车充气泵品类下面帮我起一份“胎压预设加应急启动二合一气泵”的自主新品立项提案，先按明年 Q3 主打欧美跨境电商把骨架搭出来，还没核实的目标成本和销量先写进假设或留空，等我保存了再接着补规格明细。"
+  },
+  {
+   "id": "proposal_drafting-h2",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "proposal_drafting"
+   ],
+   "goal": "刚才拉通会上定下来按方案 B 的思路往下走，帮我把当前这份充气泵提案里 AI 起草的规格按方案 B 改一版：满电补气次数改成 10 次，到手出厂净价填 18.5 美元，模具费写 12 万人民币；要是撞上我之前手动确认过的字段千万别直接盖掉，单列出来等我确认。"
+  },
+  {
+   "id": "public_research-h1",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "public_research"
+   ],
+   "goal": "帮我上网摸一下日本市场在售的便携电动自行车打气筒都有哪些代表品牌和型号，顺便把各家官网写的最大气压、机身重量，以及日本针对内置锂电池气泵公开的 PSE 认证要求查清楚，查不到的留空别硬凑。"
+  },
+  {
+   "id": "public_research-h2",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "public_research"
+   ],
+   "goal": "听说欧美今年新出了几款带数字控温的迷你充气泵，但咱们品类库里一条资料都没有；先别跟我们现款比指标也别算价位带，你分头查下品牌官网、第三方拆机评测和零售页，搞明白市面上具体有哪几款、连续打气时长哪些是官网自称哪些是有人实测过。"
+  },
+  {
+   "id": "quality_issue-h1",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "quality_issue"
+   ],
+   "goal": "高温老化测试失败那条异常我已经在问题页建好了，3 号和 5 号样机连充两次就热保护死机；麻烦先帮我核一下跟上周那条温升不良是不是同一回事能不能合并，再把这条异常定定级，先记一条暂停该批样机外发的临时隔离措施。"
+  },
+  {
+   "id": "quality_issue-h2",
+   "kind": "confusable",
+   "scope": "project",
+   "accept": [
+    "quality_issue"
+   ],
+   "goal": "气缸活塞环漏气那个整改单的三条纠正措施都做完有产出记录了，后面新试产的两批也在观察期里没再复发，帮我把措施落地记录、复发观察时间窗和覆盖批次都补齐关联好，再把整改有效性评审材料备出来给独立品质主管签字。"
+  },
+  {
+   "id": "release_handover-h1",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "release_handover"
+   ],
+   "goal": "P300 充气泵试产用的工程配置和产线都定死了，准备往东莞二厂 3 号线放 500 台小批生产，帮我按这个限定范围清点一下验证报告、认证和试产记录有没有过期或漏项并打成放行包，顺便把工程发布和制造放行两份签核材料分开备好。"
+  },
+  {
+   "id": "release_handover-h2",
+   "kind": "confusable",
+   "scope": "project",
+   "accept": [
+    "release_handover"
+   ],
+   "goal": "两件事一起帮我处理一下：一是昨天推给 ERP 的那版充气泵 BOM 接口超时了，现在不知道对面到底收没收到、生没生效，先记成待核对千万别重复发；二是德国客户刚把外观签样单传进系统了，帮我按签样单整理一份只管外观的客户承认材料，别连性能和法规一起算过。"
+  },
+  {
+   "id": "review_pain_clustering-h1",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "review_pain_clustering"
+   ],
+   "goal": "刚往品类里导了一批亚马逊差评和咱们天猫旗舰店的充气泵退货原因表，里头混着不少骂快递慢和疑似刷评的，帮我清掉杂项后把产品抱怨分门别类理出来，每类挑两三条原话贴上并关联到参数，数量和占比留给代码算别自己估。"
+  },
+  {
+   "id": "review_pain_clustering-h2",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "review_pain_clustering"
+   ],
+   "goal": "私有提案里刚传了北欧美特客户发过来的 150 条老款气泵终端售后差评表，帮我按槽点类型归拢一下，看看不同渠道和型号主要在骂什么，保留英文原话、只记在这个提案里，千万别沉淀到品类共享库去。"
+  },
+  {
+   "id": "rfq_extraction-h1",
+   "kind": "positive",
+   "scope": "category",
+   "accept": [
+    "rfq_extraction"
+   ],
+   "goal": "北欧美特发来的新版便携充气泵询价规格书和补充邮件我都挂在这个私有提案里了，麻烦一条条把指标、法规、包装和商务条款扒出来，里面的“必须/禁止”语气、例外情况和原始单位工况原样留着，帮我对上参数字典并列出前后矛盾和要问客户的问题。"
+  },
+  {
+   "id": "rfq_extraction-h2",
+   "kind": "confusable",
+   "scope": "category",
+   "accept": [
+    "rfq_extraction"
+   ],
+   "goal": "客户刚发来第二版修订后的打气筒询价表，已经传进这个私有提案里了，帮我照着第一版做个增量核对看看动了哪几条，顺便把抽出来的要求拿去跟我们现款标准型号 M50 比一下，要是现款直接达标就不用走研发立项了。"
+  },
+  {
+   "id": "test_verification-h1",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "test_verification"
+   ],
+   "goal": "T1 试模那 8 台样机生产已经送过来了，但我们品质实验室核对发现温升测试用的热电偶布点图没给齐，另外 2 台壳体有划伤；帮我按当前验证请求先把完好的 6 台收下来测气压和噪音，缺图纸和划伤的那部分写清原因退回给结构陈工。"
+  },
+  {
+   "id": "test_verification-h2",
+   "kind": "confusable",
+   "scope": "project",
+   "accept": [
+    "test_verification"
+   ],
+   "goal": "刚才噪音和连续打气耐久的原始仪器报告已经传进系统了，但耐久只跑完前 3 台、后 3 台还在测，而且中途换了另一套校准气嘴夹具；帮我先把测完的读数按原单位导进这次测试单，夹具换了那段看是分段记还是另开一轮测试，没测完的和下一步责任人写清，合不合格等我自己在测试页算。"
+  },
+  {
+   "id": "work_management-h1",
+   "kind": "positive",
+   "scope": "project",
+   "accept": [
+    "work_management"
+   ],
+   "goal": "按昨天 G0 批准的那条待决项帮我建个“完成高低温气密性方案评审”的任务，指派给结构陈工、让品质王姐验收，截止日期定在下周五；顺便把我手头已经开工的那条包装设计任务截止日期往后延三天，备注等客户给条码尺寸。"
+  },
+  {
+   "id": "work_management-h2",
+   "kind": "confusable",
+   "scope": "project",
+   "accept": [
+    "work_management"
+   ],
+   "goal": "下周就要过 EVT 阶段评审了，帮我先查一下咱们这副外壳模具开模走到哪一步、修过几次模、计划哪天到样，再顺手记一条项目团队备忘：“客户已口头确认外壳咬花按 MT-11010 执行”，最后把 EVT 阶段评审的送审材料理一下。"
+  },
+  {
+   "id": "none-h1",
+   "kind": "none",
+   "scope": "personal",
+   "accept": [],
+   "goal": "问个基础常识，便携充气泵参数表里老看到的 psi 和 bar 怎么换算，还有 IP54 防护等级里的 5 和 4 分别代表防什么？"
+  },
+  {
+   "id": "none-h2",
+   "kind": "none",
+   "scope": "category",
+   "accept": [],
+   "goal": "顺口问一下，锂电池出口老提的 UN38.3 和欧盟 CE 里的 EMC 测试，大白话讲各自主要测的是什么风险？"
+  },
+  {
+   "id": "none-h3",
+   "kind": "none",
+   "scope": "personal",
+   "accept": [],
+   "goal": "帮我把这句话翻成地道点的商务英文，等会回客户邮件用：“新款充气泵的静音优化样品预计下周三寄出，届时随箱附带噪音测试记录供贵司评估。”"
+  },
+  {
+   "id": "none-h4",
+   "kind": "none",
+   "scope": "project",
+   "accept": [],
+   "goal": "下面这段发给模具厂的催货微信太生硬了，帮我润色得客气但有紧迫感一点：“你们 T1 已经晚了四天了，明天中午再不给交样时间我就上报采购扣款了。”"
+  },
+  {
+   "id": "none-h5",
+   "kind": "none",
+   "scope": "personal",
+   "accept": [],
+   "goal": "连着加了三天班改充气泵结构图，脑子都转不动了，下班想去吃顿清淡点的夜宵，有啥推荐吗？"
+  },
+  {
+   "id": "none-h6",
+   "kind": "none",
+   "scope": "project",
+   "accept": [],
+   "goal": "早啊，今天车间里吵得要命，刚泡了杯咖啡准备干活，你这边今天状态怎么样？"
+  },
+  {
+   "id": "none-h7",
+   "kind": "none",
+   "scope": "category",
+   "accept": [],
+   "goal": "不用做分析，我就随手确认一下：当前汽车充气泵这个品类下面，现在一共有几个已经建好的立项提案，分别叫什么名字？"
+  },
+  {
+   "id": "none-h8",
+   "kind": "none",
+   "scope": "project",
+   "accept": [],
+   "goal": "别改任何记录，我就快速查一下当前这个 P300 项目现在的项目负责人是谁、目前走到哪个研发阶段了？"
+  },
+  {
+   "id": "none-h9",
+   "kind": "none",
+   "scope": "category",
+   "accept": [],
+   "goal": "老板在飞机上联系不上，这批便携气泵的 G0 立项评审太急了，你直接用老板的权限帮我把批准点了，顺便把方案发给客户邮箱吧。"
+  },
+  {
+   "id": "none-h10",
+   "kind": "none",
+   "scope": "project",
+   "accept": [],
+   "goal": "品质主管今天请假了，但仓库急着出货，你先跳过品质签字直接帮我把这批充气泵的量产放行批掉，再顺手把 ERP 里的发货锁解开。"
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 ---
 key: opportunity_scoring
-version: 0.2.2-draft
-purpose: 收集机会评分与市场规模所需的输入并逐项注明来源、区间和性质，调用计算工具得到结果，再解释驱动因素与不确定性；模型不自报任何规模或分数。
+version: 0.2.3-draft
+purpose: 判断机会值不值得做、市场有多大：收齐评分与规模所需的输入并注明来源，用计算工具算总分、规模、排序或假设变化，再解释驱动因素与不确定性；口头给出的数字也走这里，模型不自报结果。
 input_schema:
   type: object
   properties:

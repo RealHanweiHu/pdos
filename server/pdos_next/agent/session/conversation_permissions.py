@@ -67,7 +67,10 @@ def metadata(session, dependencies):
     for kind, identities in sorted(grouped.items()):
         table = Base.metadata.tables[TABLES[kind]]
         identity = table.c.parameter_id if kind == "parameter" else table.c.id
-        pairs = [part for col in _columns(kind, table) for part in (literal(col.key), col)]
+        # Typed as text explicitly: a column whose key is a ``quoted_name`` (builds.status)
+        # otherwise sends an untyped parameter, which PostgreSQL refuses.
+        pairs = [part for col in _columns(kind, table)
+                 for part in (literal(col.key, String), col)]
         pointers = {
             "knowledge": ("category_knowledge_current", "lineage_id", "lineage_id",
                           "current_version", "status"),

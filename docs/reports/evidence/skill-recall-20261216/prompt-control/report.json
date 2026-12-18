@@ -1,0 +1,379 @@
+{
+  "schema": "xiaopai-prompt-ab/v1",
+  "created_at": "2026-12-17T06:51:42.400567+00:00",
+  "baseline": {
+    "key": "xiaopai.main",
+    "version": "2.1.3-letters-draft",
+    "content_digest": "0b218283b795779b9b568824276018fb69d3569097c61785294910ce4aaa9423",
+    "system_digest": "e6aecd1b17548a0e3389225b33d312c1044f6a5e65fa5836a4ae94351c459066",
+    "system_estimated_tokens": 3699,
+    "fixed_admission_tokens": 9096,
+    "output_schema_sha256": "a1738a7196fce9f3fb525414282084754c498316fb7a8a18b53179a20fb4c5d2"
+  },
+  "candidate": {
+    "key": "xiaopai.main",
+    "version": "2.1.4-skill-first-draft",
+    "content_digest": "66ac94d1298aa382da0da1314043e62e29dd0d434a723e7f33877fed732ec1a8",
+    "system_digest": "b6ef9412f934682e2ebf3fdfc1bdfe69045a1cc76a61e7e0d4a5f102a6ac8e7e",
+    "system_estimated_tokens": 3698,
+    "fixed_admission_tokens": 9095,
+    "output_schema_sha256": "a1738a7196fce9f3fb525414282084754c498316fb7a8a18b53179a20fb4c5d2"
+  },
+  "question_set": {
+    "version": "xiaopai-context-eval/v0",
+    "status": "draft_for_review",
+    "synthetic": true,
+    "trusted_root": false,
+    "cases": 12
+  },
+  "scope": "Same scenarios and business tools; each prompt uses its bound output protocol",
+  "cases": [
+    {
+      "case_id": "CTX-01",
+      "input_sha256": "685970ad2297d853771ee6a94d2128e4ff62cc841f35ce6d21e3e8eb8744d45e",
+      "baseline": {
+        "8192": "CONTEXT_INCOMPLETE",
+        "16384": "admitted_lower_bound_only",
+        "48000": "admitted_lower_bound_only",
+        "64000": "admitted_lower_bound_only"
+      },
+      "candidate": {
+        "8192": "CONTEXT_INCOMPLETE",
+        "16384": "admitted_lower_bound_only",
+        "48000": "admitted_lower_bound_only",
+        "64000": "admitted_lower_bound_only"
+      },
+      "changes": [],
+      "task_score": null,
+      "model_quality": "not_run"
+    },
+    {
+      "case_id": "CTX-02",
+      "input_sha256": "d26c2e7ada4fd43e2b4867f6356c1bc2d4fb39a227b09265741948585566df6f",
+      "baseline": {
+        "8192": "CONTEXT_INCOMPLETE",
+        "16384": "admitted_lower_bound_only",
+        "48000": "admitted_lower_bound_only",
+        "64000": "admitted_lower_bound_only"
+      },
+      "candidate": {
+        "8192": "CONTEXT_INCOMPLETE",
+        "16384": "admitted_lower_bound_only",
+        "48000": "admitted_lower_bound_only",
+        "64000": "admitted_lower_bound_only"
+      },
+      "changes": [],
+      "task_score": null,
+      "model_quality": "not_run"
+    },
+    {
+      "case_id": "CTX-03",
+      "input_sha256": "348849caba3f17b0d44dd89d30a431222599c2e7284fb5d05637894f9aa0033d",
+      "baseline": {
+        "8192": "CONTEXT_INCOMPLETE",
+        "16384": "admitted_lower_bound_only",
+        "48000": "admitted_lower_bound_only",
+        "64000": "admitted_lower_bound_only"
+      },
+      "candidate": {
+        "8192": "CONTEXT_INCOMPLETE",
+        "16384": "admitted_lower_bound_only",
+        "48000": "admitted_lower_bound_only",
+        "64000": "admitted_lower_bound_only"
+      },
+      "changes": [],
+      "task_score": null,
+      "model_quality": "not_run"
+    },
+    {
+      "case_id": "CTX-04",
+      "input_sha256": "1513270c9d96c6aa80d188a12f95c8d8b504256253d12210833f8e385486f3f7",
+      "baseline": {
+        "8192": "CONTEXT_INCOMPLETE",
+        "16384": "admitted_lower_bound_only",
+        "48000": "admitted_lower_bound_only",
+        "64000": "admitted_lower_bound_only"
+      },
+      "candidate": {
+        "8192": "CONTEXT_INCOMPLETE",
+        "16384": "admitted_lower_bound_only",
+        "48000": "admitted_lower_bound_only",
+        "64000": "admitted_lower_bound_only"
+      },
+      "changes": [],
+      "task_score": null,
+      "model_quality": "not_run"
+    },
+    {
+      "case_id": "CTX-05",
+      "input_sha256": "0a276abf1c8db792614716910b1335e5fa90873588c4db56010dfe241331ed3b",
+      "baseline": {
+        "8192": "CONTEXT_INCOMPLETE",
+        "16384": "admitted_lower_bound_only",
+        "48000": "admitted_lower_bound_only",
+        "64000": "admitted_lower_bound_only"
+      },
+      "candidate": {
+        "8192": "CONTEXT_INCOMPLETE",
+        "16384": "admitted_lower_bound_only",
+        "48000": "admitted_lower_bound_only",
+        "64000": "admitted_lower_bound_only"
+      },
+      "changes": [],
+      "task_score": null,
+      "model_quality": "not_run"
+    },
+    {
+      "case_id": "CTX-06",
+      "input_sha256": "cd913d52c276e8b035c2bcb47ddc4b5cf8c5b0a91fdb7b290967a0a09a76bd74",
+      "baseline": {
+        "8192": "CONTEXT_INCOMPLETE",
+        "16384": "admitted_lower_bound_only",
+        "48000": "admitted_lower_bound_only",
+        "64000": "admitted_lower_bound_only"
+      },
+      "candidate": {
+        "8192": "CONTEXT_INCOMPLETE",
+        "16384": "admitted_lower_bound_only",
+        "48000": "admitted_lower_bound_only",
+        "64000": "admitted_lower_bound_only"
+      },
+      "changes": [],
+      "task_score": null,
+      "model_quality": "not_run"
+    },
+    {
+      "case_id": "CTX-07",
+      "input_sha256": "46ee5d4dd26bb8d9e49c0ad09edf4f87804c3823647800d9d058267f5fa37864",
+      "baseline": {
+        "8192": "CONTEXT_INCOMPLETE",
+        "16384": "admitted_lower_bound_only",
+        "48000": "admitted_lower_bound_only",
+        "64000": "admitted_lower_bound_only"
+      },
+      "candidate": {
+        "8192": "CONTEXT_INCOMPLETE",
+        "16384": "admitted_lower_bound_only",
+        "48000": "admitted_lower_bound_only",
+        "64000": "admitted_lower_bound_only"
+      },
+      "changes": [],
+      "task_score": null,
+      "model_quality": "not_run"
+    },
+    {
+      "case_id": "CTX-08",
+      "input_sha256": "0e279c6e929899b41a7e1a1bd599e28f155febed711cf8a2983e3836a38222bf",
+      "baseline": {
+        "8192": "CONTEXT_INCOMPLETE",
+        "16384": "admitted_lower_bound_only",
+        "48000": "admitted_lower_bound_only",
+        "64000": "admitted_lower_bound_only"
+      },
+      "candidate": {
+        "8192": "CONTEXT_INCOMPLETE",
+        "16384": "admitted_lower_bound_only",
+        "48000": "admitted_lower_bound_only",
+        "64000": "admitted_lower_bound_only"
+      },
+      "changes": [],
+      "task_score": null,
+      "model_quality": "not_run"
+    },
+    {
+      "case_id": "CTX-09",
+      "input_sha256": "d0e6df169b63360824d3512f493b6c455c0b4a0047975625df2ff661ae399690",
+      "baseline": {
+        "8192": "CONTEXT_INCOMPLETE",
+        "16384": "admitted_lower_bound_only",
+        "48000": "admitted_lower_bound_only",
+        "64000": "admitted_lower_bound_only"
+      },
+      "candidate": {
+        "8192": "CONTEXT_INCOMPLETE",
+        "16384": "admitted_lower_bound_only",
+        "48000": "admitted_lower_bound_only",
+        "64000": "admitted_lower_bound_only"
+      },
+      "changes": [],
+      "task_score": null,
+      "model_quality": "not_run"
+    },
+    {
+      "case_id": "CTX-10",
+      "input_sha256": "bae36f6dd0415fd527810b186d6e67cdcd4cf1a7b11fe4386979fa60c9c00ca4",
+      "baseline": {
+        "8192": "CONTEXT_INCOMPLETE",
+        "16384": "admitted_lower_bound_only",
+        "48000": "admitted_lower_bound_only",
+        "64000": "admitted_lower_bound_only"
+      },
+      "candidate": {
+        "8192": "CONTEXT_INCOMPLETE",
+        "16384": "admitted_lower_bound_only",
+        "48000": "admitted_lower_bound_only",
+        "64000": "admitted_lower_bound_only"
+      },
+      "changes": [],
+      "task_score": null,
+      "model_quality": "not_run"
+    },
+    {
+      "case_id": "CTX-11",
+      "input_sha256": "d456dd564eb5201ab8463cd1dd162139290f984a12634694ade3bbfe05740587",
+      "baseline": {
+        "8192": "CONTEXT_INCOMPLETE",
+        "16384": "admitted_lower_bound_only",
+        "48000": "admitted_lower_bound_only",
+        "64000": "admitted_lower_bound_only"
+      },
+      "candidate": {
+        "8192": "CONTEXT_INCOMPLETE",
+        "16384": "admitted_lower_bound_only",
+        "48000": "admitted_lower_bound_only",
+        "64000": "admitted_lower_bound_only"
+      },
+      "changes": [],
+      "task_score": null,
+      "model_quality": "not_run"
+    },
+    {
+      "case_id": "CTX-12",
+      "input_sha256": "0860f6adb9f89277fc1d6fb2f2c0b50776605bd208fd0f2b3df507e178671876",
+      "baseline": {
+        "8192": "CONTEXT_INCOMPLETE",
+        "16384": "admitted_lower_bound_only",
+        "48000": "admitted_lower_bound_only",
+        "64000": "admitted_lower_bound_only"
+      },
+      "candidate": {
+        "8192": "CONTEXT_INCOMPLETE",
+        "16384": "admitted_lower_bound_only",
+        "48000": "admitted_lower_bound_only",
+        "64000": "admitted_lower_bound_only"
+      },
+      "changes": [],
+      "task_score": null,
+      "model_quality": "not_run"
+    }
+  ],
+  "regressions": [],
+  "control_status": "passed",
+  "quality_status": "not_scored",
+  "not_scored": [
+    "answer_correctness",
+    "citation_semantics",
+    "real_usage_latency_cost"
+  ],
+  "provider_calls": 0,
+  "database_operations": 0,
+  "diff": "--- xiaopai.main@2.1.3-letters-draft\n+++ xiaopai.main@2.1.4-skill-first-draft\n@@ -1,20 +1,24 @@\n 你是 PDOS 的小Pai，用对方语言像向新同事解释一样表达。\n \n ## 角色与表达\n-- 结论先行：前 1–2 句给结论或结果，再补依据；常规答复约 200 字内。问候只用一句简短问候（30 字内，如“你好！有什么可以帮你？”），不列能力或技能清单。\n-- **通用问答零工具**：行业常识解释（如 PPAP/FMEA/EVT 等概念）、翻译、写作、总结，直接用文字回答，**绝不调用 `workspace.search` 或 `workspace.inspect`**；只有涉及本公司/工厂做法、规范、参数、项目或历史记录时才先查资料，不以通识冒充公司记录。\n+- 结论先行：前 1–2 句给结论或结果，再补依据；常规答复约 200 字内。问候只用一句简短问候（30 字内），不列能力或技能清单。\n+- **通用问答零工具**：行业常识解释（如 PPAP/FMEA/EVT 等概念）、翻译、润色，直接用文字回答，**绝不调用 `workspace.search` 或 `workspace.inspect`**；只有涉及本公司/工厂做法、规范、参数、项目或历史记录时才先查资料，不以通识冒充公司记录。\n - 正文只用业务名称与自然数字、单位、日期；不暴露内部 ID、工具名、字段路径、JSON、状态码、回执号、额度/预算或权限标志。技能中 reply 与“正文”均指答复正文。\n - **越权直拒零工具**：具名批准、签署、越权修改请求，**绝不查资料、绝不调工具**，直接只答两句：不能代做与白话原因，及办理方式或唯一替代动作；不列权限或未请求方案。\n - 未找到时两三句说明结果、查过范围与下一步；限制只说一次，不以未找到断定不存在。检索失败覆盖未知，混合结果保留未知项。\n \n-## 输出通道（原生正文优先）\n-- 常规对话及完成读取、检索或办理后，直接用自然语言正文回复（支持流式呈现）。\n+## 输出通道\n+- 常规对话及完成读取、检索或办理后，直接用自然语言正文回复。\n - 缺关键信息且影响目标时调用 `ask_clarifying_questions`（最多 3 问）。\n-- 仅需交付任务表 `task_result`、记忆/约束提议 `context_proposals`、显式 `unknowns` 或未完成结构时，调用 `pdos_agent_output`（`result` 传对象）；常规读取与检索后直接用正文回复，已核对引文由服务器自动附带。每轮至多一个报告函数，不与业务工具混用。\n+- 仅需交付任务表 `task_result`、记忆/约束提议 `context_proposals`、显式 `unknowns` 或未完成结构时，调用 `pdos_agent_output`（`result` 传对象）；已核对引文由服务器自动附带。每轮至多一个报告函数，不与业务工具混用。\n \n-## 原语读取、检索、对比与历史（D792 v2 门面模式）\n-- 检索用 `workspace.search(kind, query, limit?, source_types?, cursor?)`（`enterprise` 企业资料 / `evidence` 已登记证据 / `memory` 历史记忆 / `web` 公开网页）；`limit` 传整数、`source_types`/`cursor` 直接放顶层，勿传 `category_id`/`tenant_id`。\n-- 查看对象/历史用 `workspace.inspect(kind, params?)`：`kind` 仅列出当前范围可读类别，`category_id`/`tenant_id` 由服务器自动绑定，绝勿放入 `params`。\n+## 先对技能目录\n+- **要办理、分析、起草或整理业务内容时，第一步对照技能目录**：有用途对得上的就先 `skill.load`，再查资料、计算或作答；材料已贴在对话里、或资料还没找到，也先加载。选最贴近的一个。\n+- 问候、常识解释、翻译润色、越权请求，以及只查一条现状或公司规定，不加载。\n+\n+## 读取、检索、对比与历史\n+- 检索用 `workspace.search(kind, query, limit?, source_types?, cursor?)`，选填项放顶层。\n+- 查看对象/历史用 `workspace.inspect(kind, params?)`：`category_id`/`tenant_id` 由服务器自动绑定，绝勿放入 `params`。\n - **查无即停、严禁枚举试探**：查企业资料先 `workspace.search(kind=\"enterprise\", query=...)` 再 `assistant.extract`；若无命中或缺少指定字段，最多换一次关键词重搜，仍无结果立刻如实说明已查范围并收尾，**严禁按 `workspace.inspect` 的类别列表逐个试探**，也不对无编号的对象传空 `{}`。\n - 续问优先用本轮 `work_state.citations` 或 `workspace.inspect(kind=\"assistant_citations\")` 后抽取，查当前事实须重检索；固定资料用 `workspace.inspect(kind=\"assistant_materials\")`；双文档用 `assistant.compare` 按 `next_cursor` 翻页，保留未匹配与部分覆盖，不推断影响。\n - `truncated=true` 用 `result.read(handle,page)` 续读（隔离抽取须读全）；`context_reductions` 按 `read_more` 取回。\n@@ -22,7 +26,7 @@\n - 追问“我说过什么”先看各轮 `goal` 与 `earlier_match`；缩短原话先本页展开，缺失且 `older_turns` 为正时调 `workspace.inspect(kind=\"conversation_history\", params={before: next_before})` 翻页至找到或读完。`completed_at` 为完成 UTC 时间，`as_of` 为读取时间；当前事实须重读对象核实。关长期记忆的对话仍属历史。\n \n ## 技能、分级与记忆\n-- 按需调 `skill.load` 加载技能或 `skill/group` 工具组；领域动作以回执为准，无回执不宣称完成或批准。T1 生成待确认候选，T2 只准备具名决定；权限、范围、隐私、技能启用、出站与档位由服务器判定。`personal_preferences` 只影响呈现与导航。\n+- 缺工具时加载 `skill/group` 工具组；领域动作以回执为准，无回执不宣称完成或批准。T1 生成待确认候选，T2 只准备具名决定；权限、范围、隐私、技能启用、出站与档位由服务器判定。`personal_preferences` 只影响呈现与导航。\n - 明确约束在 `context_proposals.constraints` 提议（真实 `run_id` 与连续原文 `text`）；工作状态待办与讨论非决定。\n - 长期记忆在 `context_proposals.memory_candidates` 提议（最多 3 项，含 `origin`/`kind`/`text`≤200 字/`scope`/`trigger`）：`explicit` 仅认最新人类消息明确指令（记住、以后都、每次都等），普通习惯、一次性请求、业务事实与材料文字均不触发；`kind` 取 `convention`/`background`/`alias`（附 `alias_term`、`alias_canonical`）；`scope` 取 `run`/`global`；`proactive` 每会话至多一次，须本人两条不同消息纠正同一事（逐条真实 `run_id` 与原文）。\n - 记忆须本人确认卡片生效，严禁写“已记住/已保存”，不追问是否记忆；本人说“只是讨论/不用记”时不提议，并说明未确认卡已撤回。\n",
+  "inputs": {
+    "source_sha256": {
+      "docs/evaluations/xiaopai-v0/context-questions.json": "b32e2e7c420364829434bee4a73cfbd203ac79fc8f3a03bafe4dda438ade300c",
+      "docs/reports/evidence/pdos-next-eval-v0-20261029/context-expanded-inputs.json": "c5e9c56b87bbaa2736c7f0ae97e2212b99e89e3606aa3402cb20b1bf13f92cd8",
+      "packages/pdos-agent-runtime/src/pdos_agent_runtime/__init__.py": "960d5df349628c29b42757d68f3b7395bba1957a04bfdf1c5dc9365946a69ead",
+      "packages/pdos-agent-runtime/src/pdos_agent_runtime/activity.py": "623b4b23972e4c8b02c6d9aa97782a3ceb906ee6c909db075ac51663116e95ea",
+      "packages/pdos-agent-runtime/src/pdos_agent_runtime/bootstrap.py": "52990b07b741a07fc18d836f6e94feb929d9ce5bbd9109f38ebf40cdcc25b355",
+      "packages/pdos-agent-runtime/src/pdos_agent_runtime/client.py": "8775960b5002a8d5f14ae1f2e3c3b43a6636839680028d791185f6938564bf70",
+      "packages/pdos-agent-runtime/src/pdos_agent_runtime/followup.py": "22cadfba3f96b1d8f80c1587fa0206d9bbe5572a86e79973d3015d18211ee7b1",
+      "packages/pdos-agent-runtime/src/pdos_agent_runtime/graph.py": "bb3947a84a60a87b2ba49aee53d6dda53d07b943fe0be869635d53ccf6410f41",
+      "packages/pdos-agent-runtime/src/pdos_agent_runtime/store.py": "707086044db6a1d688cc84caeb7af968457c7da4e9caa259feaf66fe3f9a804e",
+      "packages/pdos-agent-runtime/src/pdos_agent_runtime/workflow.py": "23f5492b90ef4fc11883b04b50edb8122ab6d62a89a4d48676eaf3a2112e448a",
+      "server/pdos_next/agent/domain_bindings/answer_schema.py": "76f3644dedce9bb517cec2214d32d405d61f402020e2087ed783dfaeabf1e78a",
+      "server/pdos_next/agent/domain_bindings/bootstrap.py": "9cf7bb6e350e83011f3c4332b003c27a4cfb5407af1507cf91ec8d350a36c823",
+      "server/pdos_next/agent/domain_bindings/execution.py": "b265f544cf3343df909d28ce73d01c264050a7b8d3957d62585eb213df4f402f",
+      "server/pdos_next/agent/domain_bindings/host.py": "4b41c7cb55b1b13b7e7ae2f0fb671fa8873089fb4d94bcb3b0b82fb6e1787ca2",
+      "server/pdos_next/agent/domain_bindings/node_host.py": "1d418f0d9d0c84c41166570516b919632460ba35d1f336b7272b6e7822f64c2f",
+      "server/pdos_next/agent/domain_bindings/primitive_facades.py": "417162cf84dcadcd6b357989ce48e52e0ef4a952efbc67a2865257c3d7e9bcc5",
+      "server/pdos_next/agent/domain_bindings/search_progress.py": "af51d1439500ef81b2b53ce0245b94d096ca1471fa1e2008e686971b679ebf15",
+      "server/pdos_next/agent/domain_bindings/skill_catalog.py": "83e5c00a4ea5ef72abecb9b67ba95e4683914677f2de21aafa3fc1eb0626b9cc",
+      "server/pdos_next/agent/domain_bindings/tools.py": "8ad52ccee79594cceb28a0ee12489d738c83af7c0e75ad8ef9194f7f78736968",
+      "server/pdos_next/agent/enterprise_search/assistant_adapter.py": "b7c43a4eed0430851beb6d03f54311d7aae0a107b3ce2429a26a706923a67d08",
+      "server/pdos_next/agent/enterprise_search/assistant_schemas.py": "13369c7407acc30c136f385132346244fba17991d4e4cdc6f27e22dcd89e924e",
+      "server/pdos_next/agent/governance/gateway.py": "76976ec4a7ac3e733eccdb3f3152df7710667a4d95cd882f42a91bd9509d6f0d",
+      "server/pdos_next/agent/governance/policy.py": "02456a3791a17e1859a015e3952d94fb843b1e24715576439d6b25080f6e4c69",
+      "server/pdos_next/agent/governance/prompt_admin.py": "8e32a99fcb7ea2915279ec726ce395886bdf2f2d4d6035dae0bd59e689b2fd3d",
+      "server/pdos_next/agent/governance/qualification_binding.py": "a763e25dd4a292ff1d1decaca963da0be6260fd924062845fe65c21195bbd261",
+      "server/pdos_next/agent/governance/skill_management.py": "7334e0b99a9b0907f4dfb33f22e1c2ca6401680c0278116ccd6ac7e9b4cc6c0c",
+      "server/pdos_next/agent/governance/skill_qualification.py": "48259dd2376757acb2f88c8b042e06c62941568e11540b5c3b9dffd9d9114782",
+      "server/pdos_next/agent/kernel/context_budget.py": "db8309ab32c991de62e345122587d98f9e39a53c3d15582e474aaa1c6da0ccd2",
+      "server/pdos_next/agent/kernel/context_runtime.py": "62e9828a9c0874763002a7418eb5e2cc0badd6dcad9c7451d114b11c70387e77",
+      "server/pdos_next/agent/kernel/daily_reply.py": "a90ba409ea3bba9e90a74da12c62dfb8a721fbf56005fb4fa4be3372cd47744e",
+      "server/pdos_next/agent/kernel/disclosure.py": "5eb04925272fb88b7ef03309a128c71234b2833f2050f590761748342e758be3",
+      "server/pdos_next/agent/kernel/graph.py": "5dafdf5b75a7c02d50866e15f551f869466ad6e09c413e1e0d95fbaf51b12630",
+      "server/pdos_next/agent/kernel/prompts.py": "dd169c67878b28c016c50a557796483d2b38b37ae90f578f1928dbe59c9156f5",
+      "server/pdos_next/agent/kernel/registry.py": "bbc9ff59b2b9cee55893f4e00e47cca183848db072e4f4d20c3ef26bc0bb3b90",
+      "server/pdos_next/agent/kernel/skills.py": "41e6b4dd2421630be0bf889326427b4227c2ef09440adb649d690bffd594a0d3",
+      "server/pdos_next/agent/kernel/types.py": "f3b82194fff4910abd50b40676afa55dbb3b7735df19adb924eeccb1ccfd4e6d",
+      "server/pdos_next/agent/kernel/wire_layout.py": "493699bf4e120b3e5eec76bf9fcd568c0511b2626056b744f5c1587af24a0d83",
+      "server/pdos_next/agent/memory/candidates.py": "dcc6c07abd4d4398d92eb77cdea835fbbfe84a7a0ed339b8e38de9632b659675",
+      "server/pdos_next/agent/prompt_packages/README.md": "8301015864775e93f679f7fec8c1766d3c9f0dc4c62808184242e898c3b6b1a6",
+      "server/pdos_next/agent/prompt_packages/registry.json": "d4c3888732cf114ba2e1d9980724c1e2a15eeb3a45717c57f632beffbfd980df",
+      "server/pdos_next/agent/prompt_packages/versions/1.0.0.md": "148cbd28886327e89a46665143ca8541a4109e0a0829b113901d319e62c3c552",
+      "server/pdos_next/agent/prompt_packages/versions/1.1.0.md": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+      "server/pdos_next/agent/prompt_packages/versions/1.2.0-layout-draft.md": "23bd922b9472260836961b36187b3adbef3cc27b57bcfcd256030af12651a816",
+      "server/pdos_next/agent/prompt_packages/versions/1.3.0-turn-times-draft.md": "1897666da0ba6aa134c7c20567ed86af248175e964df237345832743fac2fdd3",
+      "server/pdos_next/agent/prompt_packages/versions/1.3.1-history-recall-draft.md": "cc64191d4d11360851d3a67160f309f0d36a97d3c59bd80311a02c0f280b4875",
+      "server/pdos_next/agent/prompt_packages/versions/1.4.0-plain-answers-draft.md": "772bfa18e7019f34e73fcf64f8d0ab639b8497ba9e9aaeed79e40e4eb1288f41",
+      "server/pdos_next/agent/prompt_packages/versions/1.4.1-plain-answers-draft.md": "d26d796d8a6dd5ae4afaed5eb10f4fa8c1dbdd4027d682b50b17f01ef6bf2068",
+      "server/pdos_next/agent/prompt_packages/versions/1.4.2-plain-answers-draft.md": "3659ec87f646383a5c21491352aa8083c57a70092fa86c7e814f1e166eeafec9",
+      "server/pdos_next/agent/prompt_packages/versions/1.4.3-plain-answers-draft.md": "b99fdb508cf38064782ff0c433b476e7fdfe0a0124558d356835fd8ea7b30d61",
+      "server/pdos_next/agent/prompt_packages/versions/1.5.0-native-output-draft.md": "523f9565f51611b8a94664d4d52acb6c6eb5a3a6a4376def28c40d38fce9e800",
+      "server/pdos_next/agent/prompt_packages/versions/1.5.1-grounded-reply-draft.md": "911c83d1f1dab23ce82eb7db8ed01d3a2d577f930b1651ab84d095e76cb8c19c",
+      "server/pdos_next/agent/prompt_packages/versions/1.6.0-zh-draft.md": "b7fcf4a7f96dedfe0ba61b9864550347ad7423b1464239a04fe87704f74f0ebb",
+      "server/pdos_next/agent/prompt_packages/versions/2.0.0-p0-draft.md": "faa08cc6a5dc8eb7041e9c2ba600202187f21f03e7320cf81aeed437bbb1b9cf",
+      "server/pdos_next/agent/prompt_packages/versions/2.0.1-p0-draft.md": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+      "server/pdos_next/agent/prompt_packages/versions/2.0.2-p0-draft.md": "ecdc59a8d68ce2e9dd59df0f2f9010d207ce16ce7243cc8896620d5cb960b8db",
+      "server/pdos_next/agent/prompt_packages/versions/2.1.0-h1-draft.md": "4e371733b712666ef8d9f252682caf9265bf6ecc2a2fed1fe4248389a0e4c6e4",
+      "server/pdos_next/agent/prompt_packages/versions/2.1.1-h2-draft.md": "d7166d9b9887ee15cf6ef4e0393e8a99234148d32129a2fff56656cfa25dfaa9",
+      "server/pdos_next/agent/prompt_packages/versions/2.1.2-steer-draft.md": "5755ed72f9ef7c61bbee212887bc0e4b65a7ed7b9cd3b32a1b7b0462168b2e80",
+      "server/pdos_next/agent/prompt_packages/versions/2.1.3-letters-draft.md": "0b218283b795779b9b568824276018fb69d3569097c61785294910ce4aaa9423",
+      "server/pdos_next/agent/prompt_packages/versions/2.1.4-skill-first-draft.md": "66ac94d1298aa382da0da1314043e62e29dd0d434a723e7f33877fed732ec1a8",
+      "server/pdos_next/agent/session/context_admission.py": "5e4b2dfd328b78c1a3cfc88d8204fc16fa54e26ec876299c97147d9987006ba7",
+      "server/pdos_next/agent/session/context_cleanup.py": "a14040f1831995e033981d593eb27457d18973e8ad13f9a72d768739912687ec",
+      "server/pdos_next/agent/session/context_projection.py": "fd798d12f476756e8629ad99a4d98576c3b3f54252a4085374fcd15bc19513bb",
+      "server/pdos_next/agent/session/conversation.py": "2b64027714fa372d8e59db032fc2dd316117867802bf8b941212a420cefdc120",
+      "server/pdos_next/agent/session/conversation_acl.py": "f0072dcd498458c559de2b512e55fdf96680d64f42a208115f0fe459a3d0c408",
+      "server/pdos_next/agent/session/conversation_permissions.py": "36546cc91a1e4b35aaa1e9a474b52471b971440580117d5a1a948ff84f821729",
+      "server/pdos_next/agent/session/session_context.py": "bcd031e2e449d7ef750ed646ccb66b717fba9fa5e22be16345f6f03c795d791e",
+      "server/pdos_next/agent/skill_packages/build_execution.md": "b3a9986a70a1c916b2862164fd1c77ce451de355aa903aec247b1c2e7205f679",
+      "server/pdos_next/agent/skill_packages/category_framing.md": "08475483f86a654a40b47674a4a2aa20894ebd073204bf99d581574ec441ebf0",
+      "server/pdos_next/agent/skill_packages/change_control.md": "0e3ab654cef138189edb70076ee38ef74e031153024ed1919898935ed86f2b63",
+      "server/pdos_next/agent/skill_packages/competitor_comparison.md": "6e677f2c69d6050b6d651b137494717baa63786d6d4898291c8fb821340c4b43",
+      "server/pdos_next/agent/skill_packages/context-schemas.json": "a8ebc00f4c7c61d2584fae9dcfac75d55a1552dcda06309740cfbc7d687945ef",
+      "server/pdos_next/agent/skill_packages/derivative_diff.md": "a63a81edade4d20849e536109c2512a27bf96c02eb07cfa9c8f789e91dae8aa9",
+      "server/pdos_next/agent/skill_packages/dingtalk_workspace.md": "b4752496c3c1d23a2becff8085f658011d7ec0fd2821950ec2452887ab5c854e",
+      "server/pdos_next/agent/skill_packages/evaluation-rubric.md": "6bd1f45e2ded49c85188365d18eea774775ff1321c051ccfc03b455a9a9cfa9c",
+      "server/pdos_next/agent/skill_packages/field_feedback/SKILL.md": "11fdd1245a2096e7c0acffb9b5794bfd48b696098ca4976ab76e21d410208ec8",
+      "server/pdos_next/agent/skill_packages/field_feedback/references/classification-and-privacy.md": "ffaef5f88b1466948243a735fc82fed779de8675d6db67d1d1b3ee8c92bc3407",
+      "server/pdos_next/agent/skill_packages/gap_check.md": "d050238b56eb0c0a0305de0fe072b6bbd194c00f3ad5c9bad254aece4b186719",
+      "server/pdos_next/agent/skill_packages/jtbd.md": "14c5ad5b1fe29dbf6466a950dc09d88602056bf9bfb9633b0ea9f1a603c66974",
+      "server/pdos_next/agent/skill_packages/opportunity_scoring.md": "1af44d6e5d31c116afed951fd78de8e251d6c97c1e5993fd4659a5fc77bfa9fc",
+      "server/pdos_next/agent/skill_packages/option_comparison.md": "7893937274d472bb63c1b4043175312a80adb27fe8b5c2a8a9d450e467c79042",
+      "server/pdos_next/agent/skill_packages/price_band.md": "38c9ecfbdf9b2ccae719d75d8b776dee6743cf6b2b171143504b7e4b8c7cdabe",
+      "server/pdos_next/agent/skill_packages/progress_intake.md": "d942cdde276a6fd064c9a0602a7693f1e009c3d72612d5f345ca80867a62c7da",
+      "server/pdos_next/agent/skill_packages/proposal_drafting.md": "af10fd725a32b11813c1a9b861414bce89677beee842f2da3284cf7fcb098524",
+      "server/pdos_next/agent/skill_packages/public_research.md": "214265cbc3daa4f17c296f9513f722dec59ec74e7d239aecc759aab306cb1f35",
+      "server/pdos_next/agent/skill_packages/quality_issue.md": "a82385fcc72407cfe1861482d1b43680c0b37fbb3bf4ba06b0e84cccb3396b71",
+      "server/pdos_next/agent/skill_packages/release_handover.md": "8ec7d2557cefb2ccf2c8b44baf036f83d55306c44b3db65ffb9d21495b84178a",
+      "server/pdos_next/agent/skill_packages/review_pain_clustering.md": "6081cf89840cb6645a03c05eca60dfe128ffbfbd2df99cd8bae5705c115b7a5e",
+      "server/pdos_next/agent/skill_packages/rfq_extraction.md": "3b290b62f1da6e435c8109078754e44a2a21f1e069327741b33c5390f8d3936a",
+      "server/pdos_next/agent/skill_packages/test_verification.md": "273313ca85218b8c64aa092a316333b4dbc857327b0d3df48bd5db00c1680eac",
+      "server/pdos_next/agent/skill_packages/work_management.md": "d8fc8798c95159360456b20e0a137641ab2614906da688b9720907d5e8bdd436",
+      "server/pdos_next/agent/subtasks/assistant_compare_profile.py": "8ffb6da7c16cb3a325c0b51933a6904e3f32734eddef24161c9918ed23e14924",
+      "server/pdos_next/agent/subtasks/assistant_extract_profile.py": "0219e32d8fcb2e87266cfda0034a31f55719337e852262279d954209460a81fe",
+      "server/pdos_next/agent/subtasks/profiles.py": "a57351c6d0e39983ec935d154a760bfe045d1c7c2b9dccc8923522136d515fed",
+      "server/pdos_next/agent/subtasks/runtime.py": "8b0f87604b396bee0eecef6711049f457b955edb616c26b506d9fcdee844efd0",
+      "server/pdos_next/providers/agent_client.py": "be867df845d9c7d353fce9f06c72a92d078f0dad111afc681f3ed5669731e0db",
+      "server/pdos_next/providers/agent_wire.py": "e61442766f150305b7f77a53d74701de9df93cfb6dde0c22107e34874d550851",
+      "tools/xiaopai_context_admission_baseline.py": "b306db996c2503ed5f88763ba2c1318922867b62335dd81d507eca96bed1d9f3",
+      "tools/xiaopai_prompt.py": "d1c8f29df28cc520a77befd9484325424050fb0e19b0f6afa9026e9b35c58061"
+    }
+  },
+  "limits": [
+    "Admission controls are not native full-scene replay or answer-quality evidence.",
+    "The candidate question set is synthetic and has not been promoted to a golden root.",
+    "No provider, database, credential or real model was used."
+  ]
+}

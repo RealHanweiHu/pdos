@@ -13,8 +13,9 @@ have been refused for asking.
 
 Nothing here reads model output. Callers pass the operation names the server
 itself resolved from verified SkillBindings, never a set the model proposed.
-Without ``previous_order``, order follows ``ToolRegistry.definitions`` (sorted by
-name) so the digest is stable across worker processes. With ``previous_order``
+Without ``previous_order``, order follows ``ToolRegistry.definitions`` (``rank``
+then name with facade primitives, plain name order otherwise) so the digest is
+stable across worker processes. With ``previous_order``
 (P202), already-disclosed eligible tools stay in their exact prior prefix order
 and newly disclosed tools append at the tail in registry alphabetical order.
 """

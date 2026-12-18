@@ -16,6 +16,7 @@ OpenObjectOverlay naming the array fields of each kind; nothing else is inferred
 
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
+from decimal import Decimal
 
 from .client import json_value
 
@@ -225,6 +226,54 @@ def _decode(value, schema, path, overlays, rules):
             continue
         result[key] = _decode(child, child_schema, (*path, key), overlays, rules)
     return result
+
+
+def decimal_text(arguments, schema):
+    """Numbers with a fraction written as text wherever the schema declares a decimal.
+
+    Not a provider defect: a recorded call must be provable in PostgreSQL, whose read
+    guard accepts whole numbers and text only, because jsonb cannot give back how a
+    float was written (schema_s0_0743, D1022). A Decimal field is declared as
+    ``anyOf [number, string with a pattern]`` and takes both forms, so the text means
+    the same value. A number of more than 15 significant digits may already have lost
+    some in parsing and is left for the domain to refuse.
+    """
+    if not isinstance(arguments, dict) or not isinstance(schema, dict):
+        return arguments
+    return _decimals(arguments, inline_refs(schema))
+
+
+def _leaves(schema):
+    """Every alternative of a value, an optional field's nested ones included."""
+    if not isinstance(schema, dict):
+        return []
+    branches = schema.get("anyOf") or schema.get("oneOf")
+    if not isinstance(branches, list):
+        return [schema]
+    return [leaf for branch in branches for leaf in _leaves(branch)]
+
+
+def _decimals(value, schema):
+    if isinstance(value, float):
+        branches = _leaves(schema)
+        texts = [b for b in branches if b.get("type") == "string"]
+        if not (texts and all("pattern" in b for b in texts)
+                and any(b.get("type") == "number" for b in branches)):
+            return value
+        exact = Decimal(repr(value))
+        if not exact.is_finite() or len(exact.as_tuple().digits) > 15 or abs(
+                exact.adjusted()) > 30:
+            return value
+        return format(exact, "f")
+    schema = _branch(schema, value)
+    if isinstance(value, list):
+        items = schema.get("items")
+        return [_decimals(item, items) for item in value] if isinstance(items, dict) else value
+    if isinstance(value, dict):
+        declared = schema.get("properties") or {}
+        extra = schema.get("additionalProperties")
+        return {key: _decimals(child, declared.get(key, extra)) for key, child in value.items()}
+    return value
 
 
 def inline_refs(schema):

@@ -200,6 +200,21 @@ M3_TIERS = {
 }
 
 
+# The always-disclosed tools, the ones a run should consider first at the front.
+FIRST_TURN_ORDER = (
+    "skill.load",
+    "workspace.search",
+    "workspace.inspect",
+    "result.read",
+    "assistant.extract",
+    "assistant.compare",
+    "evidence.extract",
+    "research.fanout",
+    "mcp.tools.list",
+    "mcp.read",
+)
+
+
 def default_registry():
     from pdos_next.agent.enterprise_search.assistant_schemas import SCHEMAS as ASSISTANT_SCHEMAS
     from pdos_next.agent.kernel.skills import SkillLoadInput
@@ -344,6 +359,8 @@ def default_registry():
         registry.add(spec)
     for spec in facade_specs(registry):
         registry.add(spec)
+    for position, name in enumerate(FIRST_TURN_ORDER):
+        registry._specs[name] = replace(registry.get(name), rank=position)
     existing = {spec.name for spec in registry.specs(include_human_only=True)}
     for name, tier in sorted(M3_TIERS.items()):
         if name not in existing:

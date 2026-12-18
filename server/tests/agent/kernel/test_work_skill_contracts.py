@@ -156,7 +156,7 @@ def test_work_group_loading_is_monotonic_and_takes_effect_on_next_model_call(loa
 def test_change_completion_skill_retains_named_prepare_only_boundary():
     skill = SkillCatalog().configuration("change_control")
     registry = default_registry()
-    assert skill.version == "0.1.8-draft"
+    assert skill.version == "0.1.9-draft"
     for name in ("change.order.void", "change.order.rescope"):
         assert name in HUMAN_ONLY and name not in skill.operations
         assert name not in {spec.name for spec in registry.specs(include_human_only=False)}

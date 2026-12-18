@@ -126,7 +126,7 @@ def _estimate(route, system, tools, messages, output_schema, loaded_skills, esti
     from pdos_next.providers.agent_wire import (
         cache_example,
         native_channels,
-        report_tools,
+        sent_tools,
         wire_schemas,
     )
 
@@ -142,7 +142,7 @@ def _estimate(route, system, tools, messages, output_schema, loaded_skills, esti
         # Keep the history attribution and the loop's continuation accounting.
         refs = boundary or 0
         grouped = ([sent[refs + 1], *sent[:refs], *sent[refs + 2:]] if sent else [])
-        amounts = segments(system, [*tools, *report_tools(output_schema)], grouped,
+        amounts = segments(system, sent_tools(tools, output_schema), grouped,
                            estimator=estimator)["segments"]
         if sent:
             amounts["envelope"] += estimate_tokens(sent[refs]["content"])
