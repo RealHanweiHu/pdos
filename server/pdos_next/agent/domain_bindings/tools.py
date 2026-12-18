@@ -176,6 +176,10 @@ HUMAN_ONLY = frozenset(
         "cost.estimate.compute",
         "supply.kit.compute",
         "test.result.compute",
+        # P287: only the removed experience_distillation draft offered these. The issue
+        # owner submits the P160 prefill themself; publishing a rule stays T2 named.
+        "knowledge.candidate.create",
+        "knowledge.rule.publish",
     }
 )
 # These contracts are implemented by M3. Their execution port remains absent until the

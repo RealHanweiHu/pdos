@@ -1,6 +1,6 @@
 ---
 key: work_management
-version: 0.1.23-draft
+version: 0.1.24-draft
 purpose: 按真实项目和原件起草任务、计划、阶段办理与外部等待，协助本人分派、开始、完成与验收任务并维护截止日期，起草具名状态摘要；不代替实际人员开始、完成、验收或批准。
 input_schema:
   type: object
@@ -143,6 +143,14 @@ allowed_operations:
   tool_group: framework
   tier: T2-prepare-only
   note: 仅准备框架版本发布或停用的材料，由具名管理员决定；AI 不执行发布
+- tool: scope_note.save
+  tool_group: memo
+  tier: T1
+  note: 本人明确要求记下的团队备忘（挂当前项目或品类），一句话事实，引用本人原话或原件；本人在对话中明确要求时直接保存并附撤销（P250），否则出确认卡
+- tool: scope_note.retire
+  tool_group: memo
+  tier: T1
+  note: 停用或撤回一条团队备忘，须给当前备忘 id 与版本；由有写权限的成员确认
 evidence_policy: 任务必须消费已登记原件或精确 G0 待决项；成果 present 必须有该项原件来源。模型不提供权限、人员职责、当前状态或业务回执事实。本人开始/完成与验收人验收沿受控 T1，一次确认后由真实人员保存；T0
   仍须当前启用、资格和授权。
 failure_policy: 当前版本/本人身份/成果来源不明，只澄清缺项并继续已授权只读工作。失败或响应未知保留原 command/idempotency key，经实际回执核对后恢复，不新建第二任务。未实现的任务领域读取不可由
@@ -180,6 +188,7 @@ preload_when: []
 - `gates` 阶段评审与决定、条件成果豁免、基线批准、专业核对与冻结规格。
 - `framework` 框架草稿与发布材料。
 - `followup` 外部等待。
+- `memo` 本人要求记下或撤回的团队备忘。
 
 1. 固定服务器给定项目；任务与提交都使用当前 id/revision，人员只用明确身份。不从项目 owner 推断成果接收人或专业职责。
 2. `work.task.create`（T0）起草有目标与成果定义的任务。来源可用原件、精确 `g0_open_item={id,decision_id}`，或服务器检查通过的固定 `plan_task`。成果标为已提供时仍须有实际原件。任务引用的计划保持可追溯。
@@ -192,7 +201,8 @@ preload_when: []
 9. `work.external_wait.record`（T0）使用 record.action 区分 create/details/initiate/delivery/commitment/reply/close/reopen/transfer_request/transfer_accept/transfer_cancel；create 之外必须给当前 wait 引用。create 可带 `task={id,revision}` 指明被卡住的本项目任务，blocking=true 时该任务显示“受阻”。发起、有效送达、对方承诺、部分回复与关闭分开，送达未知不宣称等待已有效开始；内部记录不发送消息或客户资料。
 10. 问题与风险（含立项定下的风险）在项目的“问题”列表里由人登记、修改、关闭和重开（P258），没有对应的写入工具；`project.status.read` 读到的未关问题按类型（问题、风险、质量问题）说明，不代为关闭，也不把风险关闭说成专业批准。
 11. 预测不另行重算或保存（P264）：计划开始、计划完成和预测都由任务自己的排期和实际时间在读取时算出，任务页、看板与小Pai 读到的是同一个结果；预测晚于截止日期只说明差异；缺工期时预测保持未知，不由模型补日期。
-12. 问开模到哪一步（发包、T0、T1、修了几次模、哪天到样）或模具厂在途时，调 `workspace.inspect(kind=project_tooling_progress)`，与“试制与验证 → 开模进度”页同源。日期按它标的事实或计划原样说明，“未记录”就说未记录，不自行估算；修模次数按每副模具试模轮次减一。
+12. 本人说“记一下”“记个团队备忘”这类要求时，加载 `memo` 组，用 `scope_note.save` 记一句话事实并引本人原话或原件；不把小Pai 自己的推断记成备忘，不替别人记。要撤回刚记的备忘用 `scope_note.retire`。
+13. 问开模到哪一步（发包、T0、T1、修了几次模、哪天到样）或模具厂在途时，调 `workspace.inspect(kind=project_tooling_progress)`，与“试制与验证 → 开模进度”页同源。日期按它标的事实或计划原样说明，“未记录”就说未记录，不自行估算；修模次数按每副模具试模轮次减一。
 
 ## G0 及基线前规划
 

@@ -173,25 +173,21 @@ def test_t25_t26_root_sources_counted_once_and_xiaopai_output_is_not_a_source():
     assert [item["reason"] for item in rejected] == ["no_root_source", "cannot_verify"]
 
 
-def test_distillation_skill_is_registered_as_a_draft_only():
-    assert SkillCatalog().configuration(distillation.SKILL_KEY) is None
-    text = (SKILLS / "drafts/experience_distillation.md").read_text()
-    header = yaml.safe_load(text[4:].split("\n---", 1)[0])
-    assert header["key"] == distillation.SKILL_KEY and header["version"].endswith("-draft")
-    for key in ("purpose", "input_schema", "output_schema", "context_requirements",
-                "context_schema", "allowed_operations", "evidence_policy", "failure_policy",
-                "budget", "model_capability_requirements", "evaluation_suite", "owner",
-                "preload_when"):
-        assert key in header
-    tiers = {item["tool"]: item["tier"] for item in header["allowed_operations"]}
-    assert tiers["knowledge.candidate.create"] == "T0" and tiers["scope_note.save"] == "T1"
-
-
-def test_drafting_rules_and_deterministic_rule_are_separate():
-    assert distillation.RULES["stale_on_revision"].drafts is None
-    assert distillation.RULES["distill_project_closed"].events == ()
+def test_distillation_has_no_model_drafting_branch():
+    # P287: the never-used drafting branch is gone; every preset rule is deterministic.
+    assert not hasattr(distillation, "SKILL_KEY") and not hasattr(distillation, "skill_state")
+    assert not (SKILLS / "drafts/experience_distillation.md").exists()
+    assert SkillCatalog().configuration("experience_distillation") is None
+    assert set(distillation.RULES) == {"distill_issue_closed", "stale_on_revision"}
     assert "proposal.g0_decided" in fanout.FANOUT_EVENTS
     assert "issue.closed" in fanout.FANOUT_EVENTS
+
+
+def test_an_event_without_a_prefill_rule_is_skipped():
+    session = RecordingSession()
+    assert distillation.dispatch(session, uuid4(), closure_event("proposal.g0_decided")) == (
+        "skipped", {"reason": "no_prefill_rule"})
+    assert session.statements == []
 
 
 # ---------------------------------------------------------------------------
@@ -297,38 +293,28 @@ class RecordingSession:
         raise AssertionError(f"unexpected statement: {sql}")
 
 
-class NoCatalog:
-    def configuration(self, key):
-        raise AssertionError("the prefill must not consult the skill catalog")
-
-
 def closure_event(kind="capa.effectiveness_decided"):
     return {"event_type": kind, "event_id": str(uuid4()), "tenant_id": str(uuid4())}
 
 
 def test_issue_closure_rule_is_deterministic_and_listens_to_the_real_close_event():
     rule = distillation.RULES["distill_issue_closed"]
-    assert rule.drafts is None and rule.prefill == "issue_lesson"
+    assert rule.prefill == "issue_lesson"
     assert rule.events == ("capa.effectiveness_decided", "issue.closed")
     assert {"capa.effectiveness_decided", "issue.closed"} <= fanout.FANOUT_EVENTS
-    # The other drafting rules still wait on the skill package.
-    assert distillation.RULES["distill_g0"].drafts and not distillation.RULES["distill_g0"].prefill
 
 
 @pytest.mark.parametrize("kind", ["capa.effectiveness_decided", "issue.closed"])
-def test_closure_prefills_without_the_skill_gate_or_a_dispatch_port(kind):
-    session, started = RecordingSession(), []
-    outcome, detail = distillation.dispatch(session, uuid4(), closure_event(kind),
-                                            start=started.append, catalog=NoCatalog())
+def test_closure_prefills_without_a_model(kind):
+    session = RecordingSession()
+    outcome, detail = distillation.dispatch(session, uuid4(), closure_event(kind))
     assert (outcome, detail) == ("done", {"rule": "distill_issue_closed", "prefilled": 1})
-    assert started == []  # no automation run, no model
     assert any("memory_prefill_issue_lesson" in sql for sql in session.statements)
 
 
 def test_a_stopped_closure_rule_prefills_nothing():
     session = RecordingSession(enabled=False)
-    outcome, detail = distillation.dispatch(session, uuid4(), closure_event(),
-                                            catalog=NoCatalog())
+    outcome, detail = distillation.dispatch(session, uuid4(), closure_event())
     assert outcome == "held"
     assert detail == {"rules": [{"rule": "distill_issue_closed", "reason": "rule_stopped"}]}
     assert not any("memory_prefill_issue_lesson" in sql for sql in session.statements)

@@ -236,10 +236,10 @@ def outbox(setup, receipt_id, kind, subject, revision):
     return identity
 
 
-def handle(setup, event, handler="staleness", kind="proposal.item_patched", **ports):
+def handle(setup, event, handler="staleness", kind="proposal.item_patched"):
     with tenant_session(setup.engine, setup.tenant) as session:
         return fanout.handle(session, {"tenant_id": str(setup.tenant), "event_id": str(event),
-                                       "event_type": kind, "handler": handler}, **ports)
+                                       "event_type": kind, "handler": handler})
 
 
 def test_object_revision_flags_referencing_notes_deterministically(setup):
@@ -354,34 +354,37 @@ def test_procedural_summary_yields_a_candidate_and_adoption_only_names_a_draft(s
 # 经验沉淀与系统规则
 
 
-def test_distillation_trigger_is_held_while_the_skill_is_a_draft(setup):
+def test_distillation_has_no_drafting_rule_and_preset_rules_are_admin_only(setup):
     receipt = save(setup, "客户 A 评审必问跌落测试", kind="concern")
+    # P287: G0 decisions no longer reach a drafting rule.
     event = outbox(setup, UUID(receipt["id"]), "proposal.g0_decided", uuid4(), 1)
-    started = []
-    result = handle(setup, event, handler="distillation", kind="proposal.g0_decided",
-                    start_distillation=started.append)
-    assert result["outcome"] == "held" and started == []
-    assert result["detail"]["rules"] == [{"rule": "distill_g0", "reason": "skill_draft_only"}]
+    result = handle(setup, event, handler="distillation", kind="proposal.g0_decided")
+    assert result["outcome"] == "skipped"
+    assert result["detail"] == {"reason": "no_prefill_rule"}
     other = outbox(setup, UUID(receipt["id"]), "proposal.item_patched", uuid4(), 1)
     assert handle(setup, other, handler="distillation")["outcome"] == "skipped"
     for handler in ("scope_recent", "index"):
         assert handle(setup, other, handler=handler)["outcome"] == "skipped"
     admin(setup)
     rules = setup.client.get(f"{POLICY}/system-rules", headers=setup.headers).json()
-    assert rules["skill"]["state"] == "skill_draft_only"
+    assert "skill" not in rules
     assert {rule["key"] for rule in rules["rules"]} == set(distillation.RULES)
-    stopped = setup.client.post(f"{POLICY}/system-rules/distill_g0", headers=setup.headers,
+    assert all("calls_model" not in rule for rule in rules["rules"])
+    path = f"{POLICY}/system-rules/distill_issue_closed"
+    stopped = setup.client.post(path, headers=setup.headers,
                                 json={"request_key": str(uuid4()), "enabled": False})
     assert stopped.status_code == 200, stopped.text
-    again = outbox(setup, UUID(receipt["id"]), "proposal.g0_decided", uuid4(), 1)
-    assert handle(setup, again, handler="distillation", kind="proposal.g0_decided")[
-        "detail"]["rules"] == [{"rule": "distill_g0", "reason": "rule_stopped"}]
+    closure = outbox(setup, UUID(receipt["id"]), "capa.effectiveness_decided", uuid4(), 1)
+    assert handle(setup, closure, handler="distillation", kind="capa.effectiveness_decided")[
+        "detail"]["rules"] == [{"rule": "distill_issue_closed", "reason": "rule_stopped"}]
+    assert setup.client.post(f"{POLICY}/system-rules/distill_g0", headers=setup.headers,
+                             json={"request_key": str(uuid4()),
+                                   "enabled": True}).status_code == 404
     # The rule text cannot be rewritten: the payload only has "enabled".
-    assert setup.client.post(f"{POLICY}/system-rules/distill_g0", headers=setup.headers, json={
+    assert setup.client.post(path, headers=setup.headers, json={
         "request_key": str(uuid4()), "enabled": True, "events": ["x"]}).status_code == 422
-    assert setup.client.post(f"{POLICY}/system-rules/distill_g0", headers=headers(
-        setup, setup.peer), json={"request_key": str(uuid4()),
-                                  "enabled": True}).status_code == 403
+    assert setup.client.post(path, headers=headers(setup, setup.peer), json={
+        "request_key": str(uuid4()), "enabled": True}).status_code == 403
 
 
 # ---------------------------------------------------------------------------

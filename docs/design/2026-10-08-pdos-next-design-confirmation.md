@@ -2470,7 +2470,7 @@ availability=not_applicable（须写理由）只豁免值未知/冲突条件；i
 2. **写入**：业务事件扇出的“经验沉淀”处理器调用数据库系统规则函数。函数从已核验的出站事件读到问题版本，给问题负责人（该问题版本的 `owner_id`，须为在职的人）插入一条“记忆复核”项。这一项只存引用（问题、关闭时的版本、事件），不存正文，与改版标待复核同一做法。按“问题 + 关闭版本”去重，所以重放事件、两种事件同时到达都不会重复。AI 身份和应用角色都不能直接插入这一项。
 3. **预填在读时生成**：问题负责人打开时，服务器按他当前能读到的问题版本现算出一条知识候选：现象（问题标题）、已确认根因、纠正和预防措施、有效性结论。适用条件锁定到型号、Build（名称、类型、版本）和工况（测试项、测量时的条件与环境）。三项中任一项取不到时显示“适用条件不全”，不能入库。单个问题只作为案例记录（T22），不升为做法候选，也不标为已核实。证据只计问题记录引用的、由人上传的原件，同一原件多处引用只算一个根源（T25）。小Pai 生成的原件、CAPA 复核记录和命令回执都不计入证据（T26）。
 4. **确认后才入库**：负责人用现有的 `knowledge.candidate.create`（T0，以本人身份，默认仅本人可见）提交预填内容，提交前可以修改。之后把这一项标为“已采纳”并附上候选编号。服务器核对：候选是本人以人的身份写的，型号和项目与问题一致，来源都出自这个问题的证据。负责人也可以选“不处理”。任何内容都不会自动生效。发布为设计规则仍是 `knowledge.rule.publish`（T2 具名）。
-5. **模型起草留待以后**：G0 评审结束和项目关闭两条规则不变，仍停在技能包闸门前。等这条确定性的路有了真实使用，再另立决定接模型起草的派发端口；模型起草的内容仍只能经 `admit` 成为候选。
+5. **模型起草留待以后**：G0 评审结束和项目关闭两条规则不变，仍停在技能包闸门前。等这条确定性的路有了真实使用，再另立决定接模型起草的派发端口；模型起草的内容仍只能经 `admit` 成为候选。（12-16 [P287](#p287) 修订：这两条规则连同草稿技能包已删除，以后接模型起草须另立决定。）
 
 影响范围：`memory_review_items` 增加来源 `distillation`、类型 `lesson` 和对象类型 `quality_issue`（迁移 s0_0943），新增系统规则函数，改动扇出的经验沉淀处理器、“我的工作 · 记忆复核”的读取与决定，以及前端对这一类型的解析。
 
@@ -4497,6 +4497,19 @@ P206 将主循环固定在标准档，日常问答和跨资料分析因而争用
   4. **云端切换边界**：云端 ECS（`i-2zegs03qgfe8rtbcw642`，`https://pdos.beepump.net`）须先由租户管理员通过 T1 确认将默认模型切换至 `qwen3.8-flash`（并设推理强度 `low`），再用原子脚本更新 `/etc/pdos/pdos-live/tenant-runtime.json`（仅保留 `reasoning → qwen3.8-max`、同步 `qwen3.8-flash` 连接为 `low` 并移除 MiniMax）；同时须随下次 ECS 发布（D938）带出 `quirks.py` 修复。
 - 不改变：T0/T1/T2 权限与写入分级、预算与价格卡核对、出站记录、`pdos_agent` 零直接写权限、`golden-case` 可信根；历史 MiniMax 兼容代码与既有评测证据原样保留。
 - 证据：[MiniMax-M3 vs Qwen3.8 Flash 对比报告](../reports/evidence/model-compare-minimax-vs-qwen38-flash-20261215/summary.md) · [Qwen3.8 三档路由实测](../reports/evidence/qwen38-routing-eval-20261215/result.json) · [Qwen3.8 Flash 推理强度对照（状态）](../reports/evidence/qwen38-flash-effort-status-20261215/result.md) · [Qwen3.8 Flash 推理强度对照（企业）](../reports/evidence/qwen38-flash-effort-enterprise-20261215/result.md)。
+
+<a id="p287"></a>
+
+### P287 删除经验沉淀的模型起草分支，团队备忘归 `work_management`（2026-12-16，我定；修订 P160 第 5 项与记忆层设计 §14.6；关闭 D585）
+
+- 起因：用户 12-16 指出部分管道“架子搭大了，肉还没全填满”。核对后，经验沉淀里真正空转的只有模型起草这一支：草稿技能包 `experience_distillation` 不加载、无租户启用、无资格，`distill_g0` 与 `distill_project_closed` 两条规则一次也没有起草过；后者连触发事件都没有，派发端口也一直为空。每次 G0 决定只往维护台账记一条“held”。P160 的确定性预填（问题关闭 → 负责人本人提交知识候选）和 B6（P263）在用，不受影响。另查出一处：`scope_note.save` / `scope_note.retire` 是 skill_gated，唯一挂着它们的就是这份草稿，所以 P250 / D816 的“说了就办 · 团队备忘”在真实运行里小Pai 看不到工具。D816 的测试是手工构造工具规格通过的，覆盖不到这一点。
+- 决定：
+  1. 删除草稿技能包 `skill_packages/drafts/experience_distillation.md` 及其评测细则和最低案例行；删除 `distill_g0`、`distill_project_closed` 两条规则，以及 `skill_state`、派发端口参数（`fanout.handle` 的 `start_distillation` / `catalog`）。`distillation.admit` 与 `GENERATED_SOURCES` 保留，`lessons.py` 的预填采纳仍用它们。
+  2. 系统规则读取 `memory-system-rules/v2`：不再返回 `skill` 块和每条规则的 `calls_model`，因为现存规则都不调用模型。设置页同步删除这一段。已存的 `distill_g0` 开关记录留在表里，不迁移也不删除；对它的设置请求返回 404。
+  3. 工具归属：`scope_note.save` / `scope_note.retire` 加入 `work_management`（0.1.24-draft），作为 `memo` 工具组，加载后才披露；`knowledge.candidate.create` / `knowledge.rule.publish` 列入 `HUMAN_ONLY`（62 项）。知识候选按 P160 由问题负责人本人提交，规则发布仍是 T2 具名。D780 的零孤儿守卫继续成立。
+  4. 以后要接模型起草（G0 备忘候选、项目复盘清单），须另立决定，重新登记带 golden-case 与资格的技能包，并接好真实派发端口；起草结果仍只能经 `admit` 成为候选。
+- 不改变：P160 的预填路径与判据、`stale_on_revision`、业务事件扇出的四个处理方与台账、golden-case 可信根、DC-11 档位。v1.1 不改，没有迁移。
+- 影响：`agent/memory/{distillation,fanout,lessons}.py`、`skill_packages/{work_management.md,evaluation-rubric.md}`、`domain_bindings/tools.py`（`HUMAN_ONLY`）、设置页 `skill-revisions.tsx`、记忆层设计 §14.6，以及相应测试。
 
 <a id="p290"></a>
 

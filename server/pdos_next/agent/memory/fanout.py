@@ -11,8 +11,8 @@ under (task, event, event digest):
   is a system-rule write in SQL, keyed on the outbox event; no model.
 * ``distillation`` (经验沉淀): asks the preset rules (``distillation.dispatch``).
   品质问题关闭 is a deterministic prefill for the issue owner (P160, a system-rule
-  function; no model). The drafting rules are held with their reason while the
-  skill is a draft.
+  function; no model). P287 removed the model-drafting rules that only ever
+  held.
 * ``scope_recent`` (范围近况): computed when read, so there is no cache to drop.
 * ``index`` (增量索引): business events already reach enterprise search through
   its own projection sender; memory keeps no business-object index.
@@ -80,7 +80,7 @@ def record(session, tenant_id, task, subject, watermark, outcome, detail):
          "outcome": outcome, "detail": json.dumps(detail, sort_keys=True)}))
 
 
-def handle(session, value, *, start_distillation=None, catalog=None):
+def handle(session, value):
     """One handler for one event; replaying it records nothing new."""
     from .distillation import dispatch
 
@@ -95,8 +95,7 @@ def handle(session, value, *, start_distillation=None, catalog=None):
         else:
             outcome, detail = "skipped", {"reason": "not_a_revision_event"}
     elif handler == "distillation":
-        outcome, detail = dispatch(session, tenant, value, start=start_distillation,
-                                   catalog=catalog)
+        outcome, detail = dispatch(session, tenant, value)
     elif handler == "scope_recent":
         outcome, detail = "skipped", {"reason": "computed_on_read"}
     elif handler == "index":
@@ -108,11 +107,11 @@ def handle(session, value, *, start_distillation=None, catalog=None):
     return {"handler": handler, "outcome": outcome, "detail": detail, "new": added}
 
 
-def handle_event(engine, value, **ports):
+def handle_event(engine, value):
     from pdos_next.core.database import tenant_session
 
     with tenant_session(engine, UUID(value["tenant_id"])) as session:
-        return handle(session, value, **ports)
+        return handle(session, value)
 
 
 def daily(session, tenant_id, task, *, day=None, now=None):
