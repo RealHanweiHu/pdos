@@ -75,7 +75,19 @@ class ReopenIssue(StrictModel):
     reason: Text
 
 
-FOLLOW_UPS = ("update", "close", "reopen")
+class WithdrawIssue(StrictModel):
+    """P292: the reporter takes back their own issue before anyone has followed it up.
+
+    Not a close: the issue was recorded by mistake, so it leaves every list and count (it never
+    counted as handled). Terminal; the entry and the reason stay in the log."""
+
+    kind: Literal["withdraw"]
+    request_key: UUID
+    issue_id: UUID
+    reason: Text
+
+
+FOLLOW_UPS = ("update", "close", "reopen", "withdraw")
 ISSUE_EVENTS = ("issue", *FOLLOW_UPS)
 
 
@@ -99,7 +111,7 @@ class ConceptCost(StrictModel):
 
 
 TrackingInput = Annotated[
-    ReportIssue | UpdateIssue | CloseIssue | ReopenIssue | ConceptCost,
+    ReportIssue | UpdateIssue | CloseIssue | ReopenIssue | WithdrawIssue | ConceptCost,
     Field(discriminator="kind"),
 ]
 
@@ -211,8 +223,13 @@ def fold_issues(s, ctx, project_ids):
             updated_at=item["created_at"],
             history=[],
         )
+    withdrawn = set()
     for entry in events:
         if entry.kind == "issue":
+            continue
+        if entry.kind == "withdraw":
+            # P292: recorded by mistake and taken back by its reporter; it leaves every list.
+            withdrawn.add(entry.issue_id)
             continue
         item = items.get(entry.issue_id or entry.open_item_id)
         if item is None:
@@ -244,7 +261,9 @@ def fold_issues(s, ctx, project_ids):
                 reopened=item["reopened"] + 1,
             )
     return sorted(
-        items.values(), key=lambda item: (item["created_at"], str(item["id"])), reverse=True
+        (item for key, item in items.items() if key not in withdrawn),
+        key=lambda item: (item["created_at"], str(item["id"])),
+        reverse=True,
     )
 
 
@@ -421,7 +440,7 @@ def quality_items(s, ctx, project_id, person, *, include_private=True):
 
 
 def _target(s, ctx, project, issue_id):
-    """The issue or G0 risk a follow-up names, with its current state."""
+    """The issue or G0 risk a follow-up names, with its current state (a withdrawn one is gone)."""
     for item in fold_issues(s, ctx, [project.id]):
         if item["id"] == issue_id:
             return item
@@ -473,6 +492,25 @@ def record(s, ctx, product_id, project_id, data):
             return {"id": prior.id, "receipt_id": prior.id}
         return {"id": prior.id}
     revision = issue_id = open_item_id = None
+    if data.kind == "withdraw":
+        # P292: only the reporter, only a logged issue nobody has followed up, never on a
+        # closed project (the database checks the same in ``require_issue_withdraw``).
+        if project.status == "closed":
+            raise DomainError(
+                "INVALID_STATE",
+                "项目已结项，它的问题按结项处置跟进，不能撤回；请关闭并写明原因。",
+                409,
+            )
+        if (
+            target["origin"] != "logged"
+            or target["reporter_id"] != ctx.actor_id
+            or target["history"]
+        ):
+            raise DomainError(
+                "VERSION_CONFLICT",
+                "只能撤回本人登记、还没有人跟进的问题；已有跟进的请关闭并写明原因。",
+                409,
+            )
     if data.kind in FOLLOW_UPS:
         wanted = "closed" if data.kind == "reopen" else "open"
         if target["status"] != wanted:

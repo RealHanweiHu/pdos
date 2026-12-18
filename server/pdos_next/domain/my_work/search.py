@@ -3,6 +3,7 @@
 from uuid import UUID
 
 from sqlalchemy import Uuid, and_, case, func, literal, or_, select, union_all
+from sqlalchemy.orm import aliased
 
 from pdos_next.core.models import Artifact, Category, Product
 from pdos_next.core.service import digest
@@ -49,6 +50,7 @@ def _work_branches(ctx, kind, query, pattern, identity):
             )
         )
     if kind in {"all", "issue"}:
+        withdrawn = aliased(ProjectTrackingEntry)
         title = ProjectTrackingEntry.body["description"].astext
         exact, rank = ranked(ProjectTrackingEntry.id, title)
         branches.append(
@@ -67,6 +69,14 @@ def _work_branches(ctx, kind, query, pattern, identity):
             .where(
                 ProjectTrackingEntry.tenant_id == ctx.tenant_id,
                 ProjectTrackingEntry.kind == "issue",
+                # P292: an issue its reporter withdrew leaves search like every other list.
+                ~select(withdrawn.id)
+                .where(
+                    withdrawn.tenant_id == ProjectTrackingEntry.tenant_id,
+                    withdrawn.issue_id == ProjectTrackingEntry.id,
+                    withdrawn.kind == "withdraw",
+                )
+                .exists(),
                 or_(exact, title.ilike(pattern, escape="\\")),
             )
         )

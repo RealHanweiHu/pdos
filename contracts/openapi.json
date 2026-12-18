@@ -29823,6 +29823,9 @@
                     "$ref": "#/components/schemas/ReopenIssue"
                   },
                   {
+                    "$ref": "#/components/schemas/WithdrawIssue"
+                  },
+                  {
                     "$ref": "#/components/schemas/ConceptCost"
                   }
                 ],
@@ -29833,6 +29836,7 @@
                     "update": "#/components/schemas/UpdateIssue",
                     "close": "#/components/schemas/CloseIssue",
                     "reopen": "#/components/schemas/ReopenIssue",
+                    "withdraw": "#/components/schemas/WithdrawIssue",
                     "cost": "#/components/schemas/ConceptCost"
                   }
                 },
@@ -71934,6 +71938,41 @@
           "revision"
         ],
         "title": "VersionRef"
+      },
+      "WithdrawIssue": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "withdraw",
+            "title": "Kind"
+          },
+          "request_key": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Key"
+          },
+          "issue_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Issue Id"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "request_key",
+          "issue_id",
+          "reason"
+        ],
+        "title": "WithdrawIssue",
+        "description": "P292: the reporter takes back their own issue before anyone has followed it up.\n\nNot a close: the issue was recorded by mistake, so it leaves every list and count (it never\ncounted as handled). Terminal; the entry and the reason stay in the log."
       },
       "WorkFollowupAction": {
         "properties": {

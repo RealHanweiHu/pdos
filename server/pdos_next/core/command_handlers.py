@@ -236,6 +236,10 @@ T1_OPERATIONS = frozenset(
         "npi.tooltrial.create",
         "scope_note.save",
         "scope_note.retire",
+        # P292: 小Pai records an issue or risk with one confirmation (direct on the
+        # requester's instruction); the reporter withdraws it before anyone follows it up.
+        "work.issue.record",
+        "work.issue.withdraw",
     }
 )
 
@@ -407,6 +411,10 @@ def handler(operation):
         from pdos_next.domain.projects.external_wait import service as external_wait_service
 
         return external_wait_service
+    if operation in {"work.issue.record", "work.issue.withdraw"}:
+        from pdos_next.domain.projects import issue_commands
+
+        return issue_commands
     if operation == "supply.commitment.record":
         from pdos_next.domain.manufacturing.supply_commitments import (
             service as supply_commitment_service,

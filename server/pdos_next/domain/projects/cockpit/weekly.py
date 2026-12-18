@@ -70,6 +70,7 @@ def _issue_changes(s, ctx, project_ids, since):
     opened, closed = {}, {}
     if not project_ids:
         return opened, closed
+    withdrawn = aliased(Entry)
     for project_id, new, done in s.execute(
         select(
             Entry.project_id,
@@ -81,6 +82,15 @@ def _issue_changes(s, ctx, project_ids, since):
             Entry.project_id.in_(project_ids),
             Entry.kind.in_(("issue", "close")),
             Entry.created_at > since,
+            # P292: an issue its reporter withdrew was never opened (nothing can follow a
+            # withdraw, so only the issue row itself needs excluding).
+            ~select(withdrawn.id)
+            .where(
+                withdrawn.tenant_id == Entry.tenant_id,
+                withdrawn.issue_id == Entry.id,
+                withdrawn.kind == "withdraw",
+            )
+            .exists(),
         )
         .group_by(Entry.project_id)
     ):

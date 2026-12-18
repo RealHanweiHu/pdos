@@ -32,6 +32,8 @@ export const genericCandidateLabels: Record<string, string> = {
   "work.plan.apply": "应用项目计划", "verification.method.prepare": "准备验证方法",
   // D712 第二批：页面上要先过 inputs() 的高频写操作，服务器在记候选时已按同一 inputs() 补齐读集。
   "work.task.accept": "承接任务", "work.task.start": "开始任务", "work.task.review": "验收任务成果", "work.task.assign": "分派任务", "work.task.revise": "修订任务",
+  // P292：项目问题与风险的登记，及登记人本人的撤回。
+  "work.issue.record": "登记项目问题", "work.issue.withdraw": "撤回项目问题",
   "quality.issue.triage": "分拣品质问题",
   // D787 / D712 第三批：剩余 26 项 T1 写操作全量收口（与 generic_candidates.OPERATION_LABELS 一致）。
   "field.feedback.action.record": "登记现场反馈措施", "field.feedback.followup.link": "关联现场反馈后续", "field.feedback.locate": "定位现场反馈",

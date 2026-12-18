@@ -661,6 +661,20 @@
       "auxiliary": true
     },
     {
+      "type": "issue.recorded",
+      "operation": "work.issue.record",
+      "stage": "S2",
+      "schema_version": 1,
+      "auxiliary": true
+    },
+    {
+      "type": "issue.withdrawn",
+      "operation": "work.issue.withdraw",
+      "stage": "S2",
+      "schema_version": 1,
+      "auxiliary": true
+    },
+    {
       "type": "scope_note.observation_recorded",
       "operation": "scope_note.observation.record",
       "stage": "S1",

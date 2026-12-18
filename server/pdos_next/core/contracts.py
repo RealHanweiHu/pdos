@@ -546,6 +546,10 @@ from pdos_next.domain.projects.external_wait.schemas import (  # noqa: E402
 
 PAYLOADS.update(EXTERNAL_WAIT_PAYLOADS)
 
+from pdos_next.domain.projects.issue_schemas import PAYLOADS as ISSUE_PAYLOADS  # noqa: E402
+
+PAYLOADS.update(ISSUE_PAYLOADS)
+
 from pdos_next.domain.automations.schemas import PAYLOADS as AUTOMATION_PAYLOADS  # noqa: E402
 
 PAYLOADS.update(AUTOMATION_PAYLOADS)

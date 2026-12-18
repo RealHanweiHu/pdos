@@ -119,7 +119,7 @@ def test_work_group_loading_is_monotonic_and_takes_effect_on_next_model_call(loa
                         arguments={"name": "work_management/" + group})
 
     registry = default_registry()
-    groups = ("plan", "delivery", "changes", "gates", "framework", "followup", "memo")
+    groups = ("plan", "delivery", "changes", "gates", "framework", "followup", "memo", "issues")
     # Attempt a T2 preparation in the same batch as the first gates load.
     decide = ToolCall(id="gate", name="work.stage.decide", arguments={})
     turns = [ModelTurn(calls=(load("missing"),))]
@@ -139,7 +139,8 @@ def test_work_group_loading_is_monotonic_and_takes_effect_on_next_model_call(loa
     # P278 reserves stage condition closure and waiver for the named owner.
     # D998 (P284): work.plan.propose left the plan group (the person proposes on the page).
     # P287: team memos (scope_note.save / retire) joined as the memo group.
-    assert len(loaded.group_by_tool) == 22 and set(loaded.group_by_tool.values()) == set(groups)
+    # P292: the issues group adds work.issue.record and work.issue.withdraw.
+    assert len(loaded.group_by_tool) == 24 and set(loaded.group_by_tool.values()) == set(groups)
     for index, group in enumerate(groups, start=2):
         current.update(name for name, owner in loaded.group_by_tool.items() if owner == group)
         assert visible[index] == current
