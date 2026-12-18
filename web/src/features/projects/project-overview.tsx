@@ -10,7 +10,7 @@ import { ConceptCost } from "./project-tracking";
 import { projectActivityPath } from "./lib/project-activity";
 import { gateStateNames } from "@/lib/project-governance";
 import { actionTarget, available, dateText, healthTone, readProjectOverview, slipLabel, slipText, type CockpitApi, type ExitCondition, type OverviewAction, type ProjectOverview } from "@/lib/project-cockpit";
-import { WeeklyReportSettings, WithdrawReport } from "./weekly-report";
+import { WeeklyReportSettings, WithdrawReport, slotText } from "./weekly-report";
 import { mayWithdraw } from "./lib/weekly-report";
 import own from "./project-overview.module.css";
 
@@ -138,7 +138,7 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
           : data.status_update.cycle.cadence.status === "awaiting_publication"
             ? <Quiet>本期项目周报待发布（截止 {dateText(data.status_update.cycle.cadence.current_deadline_at)}）</Quiet>
             : data.status_update.cycle.cadence.next_slot_at
-              ? <Quiet>{autoReport ? "下次自动发周报" : "下次项目周报起草"}：{dateText(data.status_update.cycle.cadence.next_slot_at)}</Quiet>
+              ? <Quiet>{autoReport ? "下次自动发周报" : "下次项目周报起草"}：{slotText(data.status_update.cycle.cadence.next_slot_at, data.status_update.cycle.cadence.original_timezone)}</Quiet>
               : null
       )}
       <div className={own.reportActions}>

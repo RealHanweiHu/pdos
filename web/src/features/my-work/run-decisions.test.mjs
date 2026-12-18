@@ -169,7 +169,7 @@ test("D426: an older page carries where the next one starts, and the list offers
   const props = { api: async () => ({}), focus: null, onOpenRun() {}, onChanged() {}, runs: [item] };
   assert.match(renderToStaticMarkup(React.createElement(RunDecisions, { ...props, older: "2026-11-09T01:00:00Z" })), /已列出最近 1 个需要你决定的运行，还有更早的。[\s\S]*查看更早/);
   // P290: every card on the first page may have been replaced by a later one; the rest stays reachable.
-  assert.match(renderToStaticMarkup(React.createElement(RunDecisions, { ...props, runs: [], older: "2026-11-09T01:00:00Z" })), /查看更早/);
+  assert.match(renderToStaticMarkup(React.createElement(RunDecisions, { ...props, runs: [], older: "2026-11-09T01:00:00Z" })), /最近的运行里没有需要你决定的，还有更早的。[\s\S]*查看更早/);
   assert.doesNotMatch(renderToStaticMarkup(React.createElement(RunDecisions, props)), /查看更早/);
 });
 
