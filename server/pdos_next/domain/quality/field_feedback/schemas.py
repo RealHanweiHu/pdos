@@ -35,7 +35,8 @@ class CreatePayload(Evidence):
     visibility: Literal["private", "category"] = "private"
     title: str = Field(min_length=1, max_length=200)
     description: Text
-    channel: Literal["field", "customer"]
+    # P293: an internal design review is an honest input for a design change before any build.
+    channel: Literal["field", "customer", "design_review"]
     feedback_kind: Literal[
         "observation",
         "complaint",

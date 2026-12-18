@@ -189,7 +189,13 @@ def current_fixed(s, ctx, pid, identity, *, lock=False):
         ChangeRequestVersion.revision == pointer.revision,
     )
     require(row.visibility != "private" or row.owner_id == ctx.requester_id, "FORBIDDEN_SCOPE", 403)
+    # Remember which changes this unit of work loaded: after the project closes, only a
+    # change its close receipt handed over may still be written (controlled_owner._project).
+    s.info.setdefault(LOADED_CHANGES, set()).add(identity)
     return pointer, row
+
+
+LOADED_CHANGES = "pdos_change_loaded_ids"
 
 
 def _policy(s, ctx, pid, scope, purpose, row, request, callbacks, *, previous=None):

@@ -8,6 +8,8 @@ import { factCandidateSelectionMatches, factIdentity, factPendingCandidate, read
 import type { MaterialRef } from "./ui-contract";
 import type { CandidatePanelProps } from "./candidate-panel";
 import { audienceText } from "@/lib/display-terms";
+import { RuleConfirmForm } from "./rule-confirm-form";
+import { readRuleSetup } from "./rule-confirm";
 
 function clearFactStorage(productId: string, principalId: string, issueId: string): boolean {
   let saved = false;
@@ -111,6 +113,7 @@ function ScopedFactPanel({ product, principalId, issueId, api, onSaved, onPendin
     try { await onSaved(); await read(); }
     finally { operating.current = false; if (alive.current) setOperationBusy(false); }
   }, [onSaved, read]);
+  const ruleSetup = host ? readRuleSetup((host as unknown as { rule_setup?: unknown }).rule_setup) : null;
   return <section className="space-y-4" aria-label="观察与独立复核" aria-busy={loading}>
     <div className="panel space-y-3"><div className="flex flex-wrap justify-between gap-3"><h3 className="font-semibold">观察与独立复核</h3>
       <Button variant="outline" disabled={loading || operationBusy} aria-label="刷新观察与复核" onClick={() => void read().catch(() => {})}>刷新</Button></div>
@@ -135,6 +138,8 @@ function ScopedFactPanel({ product, principalId, issueId, api, onSaved, onPendin
         <span className="subtle">切换会丢弃未提交的填写。</span>
       </label>}
     </div>
+    {host && !rejected && !host.rules.length && ruleSetup && <RuleConfirmForm key={host.binding.current_issue.id} api={api} productId={product.id} binding={host.binding} setup={ruleSetup}
+      disabled={blocked || loading || readFailed || operationBusy || pendingLocked} send={send} onSaved={afterSaved}/>}
     {host && <FactWorkflow host={host} inputs={command => send(`v1/products/${product.id}/capa-facts/inputs`, command)}
       preview={command => send("v1/commands/preview", command)} execute={command => send("v1/commands", command)}
       readHistory={async cursor => {

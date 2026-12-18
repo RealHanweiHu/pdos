@@ -76,7 +76,13 @@ def case(monkeypatch):
     monkeypatch.setattr(
         view,
         "_current",
-        lambda *a, read=False: (row, request, purpose, False) if read else (row, request, purpose),
+        lambda *a, read=False: (
+            (row, request, purpose, False, SimpleNamespace(status="active"))
+            if read == "with_project"
+            else (row, request, purpose, False)
+            if read
+            else (row, request, purpose)
+        ),
     )
     monkeypatch.setattr(view, "_actions", lambda *a: [deepcopy(action)])
     monkeypatch.setattr(view.controlled, "clock", lambda: helper.NOW)

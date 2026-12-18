@@ -71,7 +71,13 @@ def _current(s, ctx, pid, change_id, *, read=False):
         tuple(SourceRef.model_validate(source) for source in row.sources),
     )
     if read:
-        return row, request, purpose, project.status == "closed"
+        # A change handed over at closure keeps going; only the rest of a closed project is history.
+        closed = project.status == "closed" and not controlled.handed_over(
+            s, ctx, project, (change_id,)
+        )
+        return (row, request, purpose, closed, project) if read == "with_project" else (
+            row, request, purpose, closed
+        )
     return row, request, purpose
 
 
@@ -291,7 +297,7 @@ def _selection_record(s, ctx, pid, row, request, purpose, fact):
 def order_context(s, ctx, pid, change_id):
     from pdos_next.domain.change.build_adoption import DEVELOPMENT_BUILD_ADOPTION_CONDITION
 
-    row, request, purpose, closed = _current(s, ctx, pid, change_id, read=True)
+    row, request, purpose, closed, project = _current(s, ctx, pid, change_id, read="with_project")
     objects = _objects(s, ctx, pid, request)
     actions = _actions(s, ctx, pid, row, request, purpose)
     # D989: a closed project's change is history. Show what was decided; offer no
@@ -379,6 +385,25 @@ def order_context(s, ctx, pid, change_id):
             if closed
             else None
         ),
+        "handover": _handover(s, ctx, project, change_id),
+    }
+
+
+def _handover(s, ctx, project, change_id):
+    """How a closed project's close receipt handed this change over, for the page to say so."""
+    from pdos_next.domain.projects.lifecycle import closed_item_dispositions
+
+    if getattr(project, "status", None) != "closed":
+        return None
+    decision = closed_item_dispositions(s, ctx, project, "ecn").get(str(change_id))
+    if decision is None or decision["action"] == "cancel":
+        return None
+    return {
+        "action": decision["action"],
+        "follow_up_owner_id": decision.get("follow_up_owner_id"),
+        "sustaining_project_id": decision["sustaining_project_id"],
+        "recorded_at": decision["recorded_at"],
+        "message": controlled.HANDED_OVER_MESSAGE,
     }
 
 

@@ -167,6 +167,52 @@ def _current_facts(s, ctx, pid, issue_row, issue, origin, kind, rule=None):
     return values
 
 
+def _rule_setup(s, ctx, pid, row, origin):
+    """What a named quality professional needs to confirm the first verification rule.
+
+    Business-flow review 12-16, gap 2: the page had no way to start without a rule. The
+    server offers the fixed issue version and the failed samples; the person still picks
+    the method, criterion and source lines, and ``named_rule.confirm`` rechecks everything.
+    """
+    authority = professional.assess(
+        s, ctx, pid, row.project_id, commands.RULE_OPERATION, row.purpose,
+        datetime.now(UTC), write=False,
+    )
+    try:
+        active_policy = policy.assess(s, ctx, pid, row.project_id, row.purpose)
+    except DomainError:
+        active_policy = {}
+    targets, seen = [], set()
+    for failure in (row.issue_snapshot or {}).get("failures", []):
+        sample = failure.get("sample") if isinstance(failure, dict) else None
+        if not isinstance(sample, dict) or sample.get("id") in seen:
+            continue
+        seen.add(sample.get("id"))
+        targets.append(
+            {
+                "key": f"sample-{len(targets) + 1}",
+                "kind": "sample",
+                "ref": {"id": sample["id"], "revision": sample["revision"]},
+                "actual_configuration": sample.get("actual_configuration"),
+                "label": sample.get("label") or f"失败样件 {len(targets) + 1}",
+            }
+        )
+    return {
+        "origin": origin.model_dump(mode="json"),
+        "targets": targets,
+        "minimum_records": active_policy.get("capa_minimum_records", 1),
+        "policy_ready": bool(active_policy.get("sources")),
+        "authority": {
+            "authorized": authority.get("authorized") is True,
+            "qualified": authority.get("qualified"),
+        },
+        "missing": [
+            _missing(code, "确认验证规则的具名职责或资格尚需核对。")
+            for code in authority.get("reason_codes", [])
+        ],
+    }
+
+
 def fact_context(s, ctx, pid, issue_id, candidate_id=None, history_cursor=None):
     with s.no_autoflush:
         require_access(s, ctx, pid, lock=not getattr(s, "info", {}).get("read_snapshot", False))
@@ -197,6 +243,9 @@ def fact_context(s, ctx, pid, issue_id, candidate_id=None, history_cursor=None):
             missing.append(
                 _missing("RULE_PUBLICATION_REQUIRED", "尚无可信服务器发布的当前核验规则。")
             )
+        rule_setup = None
+        if active_rule is None:
+            rule_setup = _rule_setup(s, ctx, pid, row, origin)
         snapshot, candidate = None, None
         for op in (commands.OBSERVATION_OPERATION, commands.REVIEW_OPERATION):
             authority = professional.assess(
@@ -463,6 +512,7 @@ def fact_context(s, ctx, pid, issue_id, candidate_id=None, history_cursor=None):
             },
             "product_revision": product_revision,
             "rules": rules,
+            "rule_setup": rule_setup,
             "candidate": candidate,
             "candidate_options": candidate_options,
             "observations": observations,

@@ -25894,7 +25894,8 @@
         "channel": {
           "enum": [
             "field",
-            "customer"
+            "customer",
+            "design_review"
           ],
           "title": "Channel",
           "type": "string"

@@ -28,7 +28,7 @@ from pdos_next.domain.change.disciplines import require_signing_roles
 from pdos_next.domain.change.execution import service as old
 from pdos_next.domain.change.execution.graph import OwnerReader
 from pdos_next.domain.change.implementation_owner import _atom_proof, _json, common_group
-from pdos_next.domain.change.order_service import _one, current_fixed, snapshot
+from pdos_next.domain.change.order_service import LOADED_CHANGES, _one, current_fixed, snapshot
 from pdos_next.domain.projects.models import Project
 from pdos_next.domain.quality.capa.fact_atom_storage import _same_uow, _uow
 from pdos_next.domain.quality.capa.verification.service import load_followup_basis
@@ -79,6 +79,25 @@ def original(s, ctx, pid, source, cls):
 
 
 PROJECT_CLOSED_MESSAGE = "项目已关闭，变更只能查看，不能继续办理。"
+HANDED_OVER_MESSAGE = "项目已关闭，这张变更单在结项时已移交，按移交继续办理。"
+
+
+def handed_over(s, ctx, project, change_ids):
+    """Every change was handed over (to sustaining engineering or a named follow-up) at closure.
+
+    Business-flow review 12-16, gap 3: the close receipt keeps these changes open, so the person
+    who takes them over must be able to finish them. Cancelled or unlisted changes stay history.
+    Professional authority is already assessed in the sustaining project (``professional_scope``).
+    """
+    from pdos_next.domain.projects.lifecycle import closed_item_dispositions
+
+    if project.status != "closed" or not change_ids:
+        return False
+    decisions = closed_item_dispositions(s, ctx, project, "ecn")
+    return all(
+        (decision := decisions.get(str(change_id))) is not None and decision["action"] != "cancel"
+        for change_id in change_ids
+    )
 
 
 def _project(s, ctx, scope, *, read=False):
@@ -96,7 +115,11 @@ def _project(s, ctx, scope, *, read=False):
         "FORBIDDEN_SCOPE",
         403,
     )
-    if row.status == "closed" and not read:
+    if (
+        row.status == "closed"
+        and not read
+        and not handed_over(s, ctx, row, s.info.get(LOADED_CHANGES, ()))
+    ):
         # D989: say why plainly instead of the generic controlled-material refusal.
         raise DomainError(
             "INVALID_STATE", PROJECT_CLOSED_MESSAGE, detail={"project_status": "closed"}

@@ -62,7 +62,11 @@ def draft_request(s, parent, requested_id):
         fail(
             "MISSING_REQUIRED_EVIDENCE",
             "definition_change_request_required",
-            "这条型号线已有工程配置（含尚未共享的私有配置）用过定义，请先登记本项目的变更请求，再据此起草冻结规格的修订。",
+            (
+                "这条型号线已有工程配置（含尚未共享的私有配置）用过定义，请先登记本项目的变更请求，"
+                "再据此起草冻结规格的修订。还没有实物失败时，可在“现场与客户反馈”登记客户变更要求"
+                "或内部设计评审意见，定位到所用的工程配置后发起变更请求（P293）。"
+            ),
             422,
         )
     project_id = s.scalar(
