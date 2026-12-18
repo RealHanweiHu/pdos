@@ -210,6 +210,31 @@ class EvaluatedModel(ClosedDTO):
         return self
 
 
+class PlatformModel(ClosedDTO):
+    """P286: a tenant model configured by the platform in the host file; nobody confirms it.
+
+    At most one per tenant is the baseline (what ``SessionConfigurationStore.current``
+    returns); the others are tier/isolation candidates that ``task_models`` and
+    ``subtask_models`` reference by the deterministic id and digest of ``platform_version``.
+    """
+
+    tenant_id: UUID
+    key: str = Field(pattern=r"^[a-z0-9][a-z0-9_.-]{0,62}$")
+    baseline: bool = False
+    # Ops pause a platform-managed tenant with enabled=false (MODEL_DISABLED); deleting the
+    # baseline instead would hand the tenant back to an old administrator-saved version.
+    enabled: bool = Field(default=True, strict=True)
+    metadata: ModelMetadata
+
+    @model_validator(mode="after")
+    def host_secret_only(self):
+        # The platform binds models to its own whitelist and secret slots, never to the
+        # administrator-managed connections that ``connection_id`` resolves against.
+        if self.metadata.connection_id is not None:
+            raise ValueError("Platform models use the host whitelist, not managed connections")
+        return self
+
+
 class TaskModel(EvaluatedModel):
     tier: Literal["fast", "reasoning"]
 
@@ -246,6 +271,7 @@ class HostConfiguration(ClosedDTO):
     models: list[ModelHost]
     task_models: list[TaskModel] = Field(default_factory=list)
     subtask_models: list[SubtaskModel] = Field(default_factory=list)
+    platform_models: list[PlatformModel] = Field(default_factory=list)
     failover_routes: list[FailoverRoute] = Field(default_factory=list)
     tier_policy: dict[Isolation, CapabilityTier] = Field(default_factory=dict)
     connections: list[ManagedConnection] = Field(default_factory=list)
@@ -300,7 +326,77 @@ class HostConfiguration(ClosedDTO):
             arn.split(":")[2] != self.kms.region for arn in self.rerank.secret_arns()
         ):
             raise ValueError("Rerank KMS secret and endpoint regions must match")
+        self._valid_platform_models(set(models), set(slots))
         return self
+
+    def _valid_platform_models(self, whitelist, slots):
+        """P286: platform models are priced, whitelisted and keyed once per tenant."""
+        keys = [(row.tenant_id, row.key) for row in self.platform_models]
+        if len(set(keys)) != len(keys):
+            raise ValueError("Platform model keys must be unique per tenant")
+        baselines = [row.tenant_id for row in self.platform_models if row.baseline]
+        if len(set(baselines)) != len(baselines):
+            raise ValueError("A tenant has at most one platform baseline model")
+        priced = {row.key(): row for row in self.models}
+        for row in self.platform_models:
+            meta = row.metadata
+            route = (meta.protocol, meta.base_url.rstrip("/"), meta.model, meta.model_version)
+            matched = priced.get((row.tenant_id, *route))
+            if matched is None or (row.tenant_id, meta.protocol) not in slots:
+                raise ValueError("Platform model must match its tenant's priced whitelist")
+            # The host row bounds the call: keep the metadata identical so nothing is silently
+            # raised or dropped between what the platform declared and what is called.
+            if meta.context_window_tokens != matched.context_window_tokens or (
+                meta.max_output_tokens != min(matched.max_output_tokens, 32768)
+            ):
+                raise ValueError("Platform model limits must equal its whitelist row")
+        self._valid_platform_routes()
+
+    def _valid_platform_routes(self):
+        """Routes registered under a platform baseline must name current platform versions."""
+        from .service import platform_version
+
+        versions = {(row.tenant_id, platform_version(row).id): (row, platform_version(row))
+                    for row in self.platform_models}
+        # Routes key on the baseline as it is when enabled, so pausing a tenant with
+        # enabled=false keeps its routes valid instead of rejecting the whole host file.
+        baselines = {
+            row.tenant_id: platform_version(row.model_copy(update={"enabled": True}))
+            for row in self.platform_models if row.baseline
+        }
+        for route in [*self.task_models, *self.subtask_models]:
+            baseline = baselines.get(route.tenant_id)
+            parents = {baseline.binding_digest} if baseline is not None else set()
+            if isinstance(route, SubtaskModel):
+                # A subtask may hang off a routed main model (P235), not only the baseline.
+                parents |= {row.candidate_digest for row in self.task_models
+                            if row.tenant_id == route.tenant_id}
+            if baseline is not None and route.main_digest not in parents:
+                raise ValueError("Routes of a platform-managed tenant must use its baseline")
+            target = versions.get((route.tenant_id, route.configuration_id))
+            if target is None:
+                if any(cid == route.configuration_id for _, cid in versions):
+                    raise ValueError("A platform candidate belongs to another tenant")
+                continue
+            entry, version = target
+            if entry.baseline:
+                # A route back to the baseline keys on it as enabled, like the routes above;
+                # pausing the tenant must not reject the host file (runtime refuses anyway).
+                if route.candidate_digest != baselines[route.tenant_id].binding_digest:
+                    raise ValueError("Route must name the current, enabled platform candidate")
+                continue
+            if not entry.enabled or route.candidate_digest != version.binding_digest:
+                raise ValueError("Route must name the current, enabled platform candidate")
+        platform_ids = {cid for _, cid in versions}
+        if any(row.fallback_configuration_id in platform_ids for row in self.failover_routes):
+            raise ValueError("Failover to platform models is not supported yet")
+
+    def platform_versions(self, tenant_id):
+        """(is_baseline, version) for this tenant's platform models, in file order."""
+        from .service import platform_version
+
+        return [(row.baseline, platform_version(row))
+                for row in self.platform_models if row.tenant_id == tenant_id]
 
 
 class TenantRuntime:
@@ -324,7 +420,7 @@ class TenantRuntime:
             st = self.path.stat()
             if st.st_size > 2_097_152:
                 raise ValueError("Runtime metadata exceeds its transport bound")
-            stamp = (st.st_mtime_ns, st.st_size)
+            stamp = (st.st_ino, st.st_mtime_ns, st.st_size)
             cached = self._config_cache
             if cached is not None and cached[0] == stamp:
                 return cached[1]

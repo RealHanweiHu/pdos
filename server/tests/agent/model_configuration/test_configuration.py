@@ -5,6 +5,8 @@ from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
+from pydantic import SecretStr, ValidationError
+
 from pdos_next.agent.model_configuration.ports import (
     ManagementContext,
     RuntimeFacts,
@@ -17,7 +19,6 @@ from pdos_next.agent.model_configuration.service import ConfigurationService
 from pdos_next.agent.model_gateway.ports import CallPermit
 from pdos_next.errors import DomainError
 from pdos_next.schemas.model_configuration import ModelMetadata, SaveConfiguration
-from pydantic import SecretStr, ValidationError
 
 NOW = datetime(2026, 10, 2, tzinfo=UTC)
 SYNTHETIC_KEY = "synthetic-test-only-credential"

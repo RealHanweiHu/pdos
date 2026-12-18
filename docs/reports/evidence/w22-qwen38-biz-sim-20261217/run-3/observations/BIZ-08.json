@@ -1,0 +1,77 @@
+{
+  "id": "BIZ-08",
+  "area": "项目执行盘点与新任务候选确认落库 (projects + work_management)",
+  "model": "qwen3.8-flash",
+  "passed": false,
+  "failures": [
+    "unexpected_status:timeout/running",
+    "candidate_confirm_failed:None"
+  ],
+  "workflow_status": "timeout",
+  "seconds": 420.4,
+  "clarifications": [],
+  "confirmation": null,
+  "run_decisions": null,
+  "followup_turns": [],
+  "run_id": "a15dc33b-aed0-45f2-911a-e268cb52e212",
+  "state": "running",
+  "error_code": null,
+  "used_tokens": 361272,
+  "held_tokens": 25138,
+  "cost_micro_usd": 63624,
+  "answer": "",
+  "unfinished": [],
+  "assistant_sources": 0,
+  "context_proposals": null,
+  "loaded_skills": [
+    {
+      "key": "work_management",
+      "version": "0.1.23-draft"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "assistant.extract",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "assistant.passage.read",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.search",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "assistant.extract",
+      "state": "started",
+      "error_code": null
+    },
+    {
+      "tool": "assistant.passage.read",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [],
+  "tool_failures": [],
+  "tool_attempts": 5,
+  "candidates": [],
+  "t0_receipts": [],
+  "dingtalk_withheld_reason": "not_completed",
+  "dingtalk_citations": 0,
+  "main_turns": 8
+}

@@ -1,0 +1,77 @@
+{
+  "id": "BIZ-09",
+  "area": "项目周报候选生成与“要我决定”联动 (work.status_update.create)",
+  "model": "qwen3.8-flash",
+  "passed": true,
+  "failures": [],
+  "workflow_status": "completed",
+  "seconds": 103.09,
+  "clarifications": [],
+  "confirmation": {
+    "confirmed": true,
+    "receipt_id": "518bc1e1-a1e6-488e-8fc6-12c2de4f0b26",
+    "subject_id": "e2f4be2a-962e-4c2b-b5d9-abc8805597df"
+  },
+  "run_decisions": [
+    "work.status_update.create"
+  ],
+  "followup_turns": [],
+  "run_id": "a3167be1-5a20-485d-ad1c-50163881583a",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 144525,
+  "held_tokens": 0,
+  "cost_micro_usd": 6824,
+  "answer": "已读取项目任务、外部等待、供方承诺和晨会原件，并据此生成了本周周报候选（待你确认后由具名人发布，我没有自动发出）。\n\n**合成充气泵 EVT 项目 · 本周周报（候选）**\n\n整体进展\n- 底座图纸修改（Synthetic owner）：已承接开工，晨会记录\"2026-11-26 上午 10:00 已开工\"。\n- 包装结构图（周工）：进行中。\n- 手柄卡扣出图（周工）：已承接。\n- 供方承诺（均未关闭）：电池盖 11-24 交 500 套、外壳料系统登记 11-25 交 500 套、泵头 3-05 到 200 套；电池盖与外壳料已到核验时点。\n\n当前待关注事项\n1. 外部等待\"等客户认证资料审核\"仍 open 且标记阻塞，由 Synthetic owner 跟催，避免拖累下游。\n2. 晨会口头记录外壳料交期已调整到 12-02 09:00（仍 500 套），与系统登记的 11-25 不一致，需向供应商书面核实并回写承诺记录。\n3. 电池盖、外壳料承诺核验时点已到，需核对实际到货。\n4. 包装结构图关注出图完成时点。\n\n请确认或修订后我再提交发布。",
+  "unfinished": [],
+  "assistant_sources": 2,
+  "context_proposals": null,
+  "loaded_skills": [
+    {
+      "key": "work_management",
+      "version": "0.1.23-draft"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "assistant.extract",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "assistant.passage.read",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [],
+  "tool_failures": [],
+  "tool_attempts": 5,
+  "candidates": [
+    {
+      "type": "domain_candidate",
+      "kind": "status_update",
+      "operation": "work.status_update.create",
+      "event_id": "b7a9f7a3-985d-5993-94fb-1e8e0dae3da1"
+    }
+  ],
+  "t0_receipts": [],
+  "dingtalk_withheld_reason": "dependency_unverified",
+  "dingtalk_citations": 0,
+  "main_turns": 6
+}

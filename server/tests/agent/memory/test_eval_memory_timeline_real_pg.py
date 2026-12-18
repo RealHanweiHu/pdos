@@ -119,18 +119,62 @@ def spent(folder):
     return total
 
 
+# P286 release routing: the platform configures qwen3.8-flash (baseline) and routes the
+# reasoning tier to qwen3.8-max in the host file; nobody saves a model.
+PLATFORM = os.environ.get("PDOS_EVAL_PLATFORM_ROUTING") == "1"
+
+
+def platform_models(tenant, models):
+    rows = {row["model"]: row for row in models}
+    flash, maximum = rows["qwen3.8-flash"], rows["qwen3.8-max"]
+
+    def metadata(row, **extra):
+        value = {k: row[k] for k in ("protocol", "base_url", "model", "model_version")}
+        value["max_output_tokens"] = min(int(row.get("max_output_tokens", 2048)), 32768)
+        if row.get("context_window_tokens") is not None:
+            value["context_window_tokens"] = row["context_window_tokens"]
+        return {**value, **extra}
+
+    return [
+        {"tenant_id": str(tenant), "key": "qwen38-flash", "baseline": True,
+         "metadata": metadata(flash, openai_response_mode="tools",
+                              openai_reasoning_effort="low")},
+        {"tenant_id": str(tenant), "key": "qwen38-max",
+         "metadata": metadata(maximum, openai_response_mode="tools")},
+    ]
+
+
 def host_config(tmp_path, tenant):
     """The host's provider entry, rebound to this run's synthetic tenant."""
     source = json.loads(Path(SOURCE).read_text())
     model, secret = source["models"][0], source["secrets"][0]
     path = tmp_path / "model-runtime.json"
     path.touch(mode=0o600)
-    path.write_text(json.dumps({
+    models = ([{**row, "tenant_id": str(tenant)} for row in source["models"]] if PLATFORM
+              else [{**model, "tenant_id": str(tenant)}])
+    document = {
         "format_version": source["format_version"], "kms": source["kms"],
         "secrets": [{**secret, "tenant_id": str(tenant)}],
-        "models": [{**model, "tenant_id": str(tenant)}],
+        "models": models,
         **({"egress": source["egress"]} if source.get("egress") else {}),
-    }))
+    }
+    if PLATFORM:
+        from pdos_next.agent.model_configuration.host import HostConfiguration
+
+        document["platform_models"] = platform_models(tenant, models)
+        versions = HostConfiguration.model_validate_json(json.dumps(document)).platform_versions(
+            tenant)
+        baseline = next(v for is_baseline, v in versions if is_baseline)
+        maximum = next(v for _, v in versions if v.metadata.model == "qwen3.8-max")
+        document["task_models"] = [{
+            "tenant_id": str(tenant), "tier": "reasoning",
+            "main_digest": baseline.binding_digest, "configuration_id": str(maximum.id),
+            "candidate_digest": maximum.binding_digest,
+            "evaluation_ref": "docs/reports/evidence/qwen38-routing-eval-20261215/result.json",
+            "scores": {"critical_path": [1.0, 1.0]},
+        }]
+        model = next(row for row in models if row["model"] == "qwen3.8-flash")
+    path.write_text(json.dumps(document))
     return path, model
 
 
@@ -164,15 +208,18 @@ def configure_model(setup, tmp_path, monkeypatch, group, state, *, model_options
         **model_defaults,
         **(model_options or {}),
     }
-    saved, _ = submit(setup, management, {
-        "command_id": str(uuid4()), "idempotency_key": str(uuid4()),
-        "operation": "model.configuration.save", "category_id": str(setup.category),
-        "expected_revision": 1, "product_id": None, "source_read_set": [],
-        "payload": {"expected_revision": 0, "enabled": True, "metadata": ModelMetadata(
-            **metadata_fields,
-        ).model_dump(mode="json")},
-    })
-    assert saved.status_code == 200, saved.text
+    if PLATFORM:
+        saved = None  # P286: the host file configures the model; nobody saves one.
+    else:
+        saved, _ = submit(setup, management, {
+            "command_id": str(uuid4()), "idempotency_key": str(uuid4()),
+            "operation": "model.configuration.save", "category_id": str(setup.category),
+            "expected_revision": 1, "product_id": None, "source_read_set": [],
+            "payload": {"expected_revision": 0, "enabled": True, "metadata": ModelMetadata(
+                **metadata_fields,
+            ).model_dump(mode="json")},
+        })
+    assert saved is None or saved.status_code == 200, saved.text
     if budget_limits is None:
         budgets.allocate(setup)
     else:

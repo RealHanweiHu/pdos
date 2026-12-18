@@ -179,4 +179,8 @@ def register_routes(app, engine, auth_dependency, bootstrap):
             requester_id=ctx.requester_id, category_id=ctx.category_id) as session:
             host = bootstrap.ports.secrets
             authorize(session, ctx, host)
+            from .service import refuse_platform_managed
+
+            # P286: the platform owns this tenant's models; no tenant connection is added.
+            refuse_platform_managed(ctx.tenant_id)
             return add(host, ctx.tenant_id, ctx.actor_id, data)

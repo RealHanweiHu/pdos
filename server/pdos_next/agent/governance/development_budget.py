@@ -23,7 +23,10 @@ def current(session, ctx):
     path = os.environ.get("PDOS_TENANT_RUNTIME_CONFIG")
     if not path:
         return False
-    version = SessionConfigurationStore(session).current(ctx.tenant_id)
+    try:
+        version = SessionConfigurationStore(session).current(ctx.tenant_id)
+    except DomainError:
+        return False
     if version is None or not version.enabled:
         return False
     metadata = version.metadata

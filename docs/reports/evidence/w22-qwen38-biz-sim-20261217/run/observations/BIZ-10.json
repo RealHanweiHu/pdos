@@ -1,0 +1,82 @@
+{
+  "id": "BIZ-10",
+  "area": "消息进展自动摄取与候选分送 (progress_intake D687)",
+  "model": "qwen3.8-flash",
+  "passed": true,
+  "failures": [],
+  "workflow_status": "completed",
+  "seconds": 78.52,
+  "clarifications": [],
+  "confirmation": null,
+  "run_decisions": null,
+  "followup_turns": [],
+  "run_id": "35e7c67d-1a0a-4475-801d-2a0890f66ce6",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 100733,
+  "held_tokens": 0,
+  "cost_micro_usd": 8001,
+  "answer": "共抽出 2 条事实，全部对上项目对象，没有需要另记观察的残留项；两个候选已备好，等你确认才生效。\n\n1. **底座图纸修改**（你本人已承接的任务）— 纪要写“今天 2026-11-26 上午 10:00（Asia/Shanghai）已经开工”，属**实际开工**。已准备“登记实际开工时点”候选。\n2. **外壳料供方承诺** — 纪要写供应商确认交期由系统登记的 11-25 调整为 **2026-12-02 09:00（Asia/Shanghai）**，数量仍 500 套，属**供方声称**，不等于到货。已准备该承诺的修订候选（数量沿用 500）。\n\n请你核对这几点：\n- 纪要没写外壳料供应商名称，候选沿用系统中既有供方引用，请确认是否同一家，不是的话需要新建一条承诺。\n- 时间均按 Asia/Shanghai 理解，若原文不是本地时间请告知。\n- 电池盖（原定 11-24）与外壳料（原定 11-25）两条承诺已到核验时点，纪要未提到货情况，需实际核对后再处置。\n- 外部等待“等客户认证资料审核”仍阻塞，本次纪要没有新进展，未做改动。",
+  "unfinished": [],
+  "assistant_sources": 0,
+  "context_proposals": null,
+  "loaded_skills": [
+    {
+      "key": "progress_intake",
+      "version": "0.2.1-draft"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.extract",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.artifact.read",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [],
+  "tool_failures": [],
+  "tool_attempts": 7,
+  "candidates": [
+    {
+      "type": "domain_candidate",
+      "kind": "progress_intake",
+      "operation": "work.task.start",
+      "event_id": "d87ca849-01b4-56b4-9156-25fc850e2f87"
+    },
+    {
+      "type": "domain_candidate",
+      "kind": "progress_intake",
+      "operation": "supply.commitment.record",
+      "event_id": "7c46ed93-05a1-5956-9cbc-13a0d6d78f20"
+    }
+  ],
+  "t0_receipts": [],
+  "dingtalk_withheld_reason": "dependency_unverified",
+  "dingtalk_citations": 0,
+  "main_turns": 4
+}

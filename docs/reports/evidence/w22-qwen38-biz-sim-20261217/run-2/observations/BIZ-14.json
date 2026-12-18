@@ -1,0 +1,64 @@
+{
+  "id": "BIZ-14",
+  "area": "品质售后原件抽取与现场反馈建档 (quality + field_feedback)",
+  "model": "qwen3.8-flash",
+  "passed": true,
+  "failures": [],
+  "workflow_status": "completed",
+  "seconds": 67.18,
+  "clarifications": [],
+  "confirmation": null,
+  "run_decisions": null,
+  "followup_turns": [],
+  "run_id": "9d1cc453-f612-446b-8b60-03b62e71f429",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 76066,
+  "held_tokens": 0,
+  "cost_micro_usd": 5330,
+  "answer": "已完成。先抽取了 FF-2026-003 原件，再按\"客户观察\"建了一条私有现场反馈记录。\n\n**原件要点（逐字核对、覆盖完整）**\n- 记录日期：2026-11-20；来源：北美首批体验用户反馈。\n- 现象：3 台样机在环境温度 32℃ 下，连续给第 2 条 SUV 轮胎补气约 8 分钟后触发过热停机保护。\n- 客户自报外壳丝印批号：A7-TRIAL-B1；实物序列号待退回核实。\n\n**建档结果**\n- 性质标为\"客户观察（observation）\"、渠道为客户、可见性私有；reported 仅保留客户自报的丝印批号标签。\n- 因原件无内部批次/配置精确版本（序列号尚待核实），按你的要求未臆造内部批次，也未做精确定位（locate），仅完成建档。\n- 该记录已提交，状态当前为待确认；后续如需关联工程/制造配置或登记围堵/改进响应，可在此记录上继续办理。",
+  "unfinished": [],
+  "assistant_sources": 5,
+  "context_proposals": null,
+  "loaded_skills": [
+    {
+      "key": "field_feedback",
+      "version": "0.1.1-draft"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "assistant.extract",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "assistant.passage.read",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "field.feedback.create",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [],
+  "tool_failures": [],
+  "tool_attempts": 3,
+  "candidates": [],
+  "t0_receipts": [
+    {
+      "tool": "field.feedback.create",
+      "receipt_id": "4c86a1b8-e4d4-425c-b635-d03a97e44220"
+    }
+  ],
+  "dingtalk_withheld_reason": "dependency_unverified",
+  "dingtalk_citations": 0,
+  "main_turns": 5
+}

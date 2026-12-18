@@ -96,6 +96,8 @@ class ConfigurationReading(ClosedDTO):
     credential_display: Literal["已绑定 ••••", "未绑定", "需重新绑定", "暂不可核对"]
     created_at: datetime
     requires_requalification: Literal[True] = True
+    # P286: "platform" means the host file configures this model; nobody saves it here.
+    managed_by: Literal["tenant", "platform"] = "tenant"
 
 
 class SavePreview(ClosedDTO):

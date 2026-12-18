@@ -1,6 +1,7 @@
 """LocalKeychainKms contract: version metadata never decrypts, wrong versions refuse."""
 
 import pytest
+
 from pdos_next.agent.model_configuration.local_kms import (
     LOCAL_ENDPOINT,
     LOCAL_REGION,

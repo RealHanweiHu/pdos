@@ -104,7 +104,12 @@ def freeze_at_start(session, run, ports):
         # A missing host cannot authorize an alternate. Keep admission and the
         # durable failure/recovery path available, including for scheduled rules.
         config = None
-    head = SessionConfigurationStore(session).current(run.tenant_id)
+    try:
+        head = SessionConfigurationStore(session).current(run.tenant_id)
+    except DomainError as error:
+        if error.code != "SOURCE_UNAVAILABLE":
+            raise
+        head = None  # Same as above: admit, and let the Worker fail the run durably.
     base = head.binding_digest if head and head.enabled else None
     requested, reason = requested_tier(run)
     main = next((r for r in candidates(config.task_models if config else (), run.tenant_id, base)

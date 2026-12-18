@@ -1,0 +1,53 @@
+{
+  "id": "BIZ-03",
+  "area": "品类规格字典与机会评分计算 (categories + opportunity_scoring)",
+  "model": "qwen3.8-flash",
+  "passed": false,
+  "failures": [
+    "unexpected_status:failed/failed",
+    "missing_substring:最大压力",
+    "missing_substring:4"
+  ],
+  "workflow_status": "failed",
+  "seconds": 27.2,
+  "clarifications": [],
+  "confirmation": null,
+  "run_decisions": null,
+  "followup_turns": [],
+  "run_id": "1cd6ac24-e06b-447e-9340-94554a3030d9",
+  "state": "failed",
+  "error_code": "INTERNAL_ERROR",
+  "used_tokens": 23991,
+  "held_tokens": 0,
+  "cost_micro_usd": 2625,
+  "answer": "",
+  "unfinished": [],
+  "assistant_sources": 0,
+  "context_proposals": null,
+  "loaded_skills": [
+    {
+      "key": "opportunity_scoring",
+      "version": "0.2.2-draft"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [],
+  "tool_failures": [],
+  "tool_attempts": 3,
+  "candidates": [],
+  "t0_receipts": [],
+  "dingtalk_withheld_reason": "not_completed",
+  "dingtalk_citations": 0,
+  "main_turns": 2
+}
