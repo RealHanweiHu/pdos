@@ -28,7 +28,7 @@ def statement(identities):
                           "current_plan_id", projects.c.current_plan_id).label("metadata"),
                       literal(0).label("position"))]
 
-    def members(model, kind, fields, order, maximum, *, task_ids=None):
+    def members(model, kind, fields, order, maximum, *, task_ids=None, only=None):
         rank = func.row_number().over(partition_by=model.project_id, order_by=order)
         query = select(literal(kind).label("kind"), model.project_id,
                        func.jsonb_build_object(*[part for key, column in fields
@@ -40,6 +40,8 @@ def statement(identities):
                            & (model.product_id == projects.c.product_id))
         if task_ids is not None:
             query = query.where(model.task_id.in_(task_ids))
+        if only is not None:
+            query = query.where(only)
         query = query.subquery()
         queries.append(select(query).where(query.c.position <= maximum))
 
@@ -48,7 +50,8 @@ def statement(identities):
         ("revision", WorkTaskCurrent.revision)), task_order(WorkTaskCurrent), LIMIT + 1)
     members(ProjectStatusUpdate, "named_status", (
         ("id", ProjectStatusUpdate.id), ("revision", ProjectStatusUpdate.revision)),
-        (ProjectStatusUpdate.created_at.desc(), ProjectStatusUpdate.id.desc()), 1)
+        (ProjectStatusUpdate.created_at.desc(), ProjectStatusUpdate.id.desc()), 1,
+        only=ProjectStatusUpdate.withdrawn_at.is_(None))
     members(GovernanceEvent, "governance", (
         ("id", GovernanceEvent.id), ("revision", GovernanceEvent.revision)),
         (GovernanceEvent.revision.desc(), GovernanceEvent.id.desc()), 1)

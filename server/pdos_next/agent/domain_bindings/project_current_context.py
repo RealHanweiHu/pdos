@@ -852,6 +852,7 @@ def checked_result(session, ctx, run, result):
         "work_task": WorkTaskVersion,
         "plan_task": ProjectTask,
     }
+    withdrawn = False
     for ref in stored["references"]:
         # D853: a commitment an older answer cited no longer exists; it reads as unreadable.
         model = models.get(ref["kind"])
@@ -866,11 +867,17 @@ def checked_result(session, ctx, run, result):
             and row.id != run.project_id
         ):
             raise DomainError("FORBIDDEN_SCOPE", "项目历史回答的固定记录已不可读。", 403)
+        if ref["kind"] == "project_status_update" and row.withdrawn_at is not None:
+            withdrawn = updated = True
     current, *_ = _collect(session, ctx, project, version=stored.get("kind", LEGACY_KIND))
     updated |= _basis(current) != stored["basis_digest"]
     restored = deepcopy(result)
     historical = restored["result"]["assistant"]["project_basis"]
     historical["currentness"] = "updated" if updated else "current"
     if updated:
-        historical["notice"] = "项目记录已更新；保留本回答原版本，当前事实请重新读取。"
+        historical["notice"] = (
+            "本回答引用的周报已撤回；保留本回答原版本，当前事实请重新读取。"
+            if withdrawn
+            else "项目记录已更新；保留本回答原版本，当前事实请重新读取。"
+        )
     return restored

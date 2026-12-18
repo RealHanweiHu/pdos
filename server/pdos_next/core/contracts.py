@@ -536,6 +536,10 @@ from pdos_next.domain.projects.work.schemas import PAYLOADS as WORK_PAYLOADS  # 
 
 PAYLOADS.update(WORK_PAYLOADS)
 
+from pdos_next.domain.projects.work.schemas import StatusWithdrawPayload  # noqa: E402
+
+PAYLOADS["work.status_update.withdraw"] = StatusWithdrawPayload
+
 from pdos_next.domain.projects.external_wait.schemas import (  # noqa: E402
     PAYLOADS as EXTERNAL_WAIT_PAYLOADS,
 )

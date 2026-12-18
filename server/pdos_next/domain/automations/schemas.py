@@ -12,6 +12,7 @@ from pdos_next.domain.my_work.summary_schemas import Selection as PersonalSummar
 from .trigger_time import Schedule
 
 MAX_INTEGER = 2_147_483_647
+WEEK_SECONDS = 7 * 86_400
 ZERO_MODEL_BUDGET = {
     "limit_micro_usd": 0,
     "input_token_limit": 0,
@@ -47,6 +48,16 @@ class EventTrigger(DTO):
     subject_id: UUID | None = None
     merge_window_seconds: int = Field(default=0, ge=0, le=MAX_INTEGER, strict=True)
     expires_at: datetime | None = None
+    # P290: only events whose receipt names this project start the rule.
+    project_id: UUID | None = None
+
+    @model_serializer(mode="wrap")
+    def saved_shape(self, handler):
+        value = handler(self)
+        # An omitted project keeps every installed event rule's saved digest.
+        if value.get("project_id") is None:
+            value.pop("project_id", None)
+        return value
 
     @model_validator(mode="after")
     def valid(self):
@@ -122,13 +133,18 @@ class AutomationSpec(DTO):
     allow_network: Literal[False] = False
     mcp_tools: list[str] = Field(default_factory=list, max_length=0)
     cross_object_write: Literal[False] = False
-    # A server-owned rule template (templates.py). Only the status-update cadence is
-    # instantiated as a rule; the deterministic follow-up templates need no rule row.
-    template: Literal["status_update_draft"] | None = None
+    # A server-owned rule template (templates.py). Only the two status-update cadences are
+    # instantiated as rules; the deterministic follow-up templates need no rule row.
+    template: Literal["status_update_draft", "status_update_publish"] | None = None
 
     @property
     def walletless_summary(self):
         return self.personal_summary is not None and self.validation_budget_id is None
+
+    @property
+    def zero_model(self):
+        """No model is ever called: no skills and no spending capacity."""
+        return self.walletless_summary or self.template == "status_update_publish"
 
     @model_serializer(mode="wrap")
     def saved_shape(self, handler):
@@ -163,14 +179,15 @@ class AutomationSpec(DTO):
 
     @model_validator(mode="after")
     def distinct_skills(self):
-        if self.walletless_summary:
+        if self.zero_model:
             if (
-                self.skill_keys
+                self.validation_budget_id is not None
+                or self.skill_keys
                 or self.token_limit != 1
                 or self.budget.model_dump() != ZERO_MODEL_BUDGET
             ):
                 raise ValueError(
-                    "Deterministic summaries have no skills or model spending capacity"
+                    "Deterministic rules have no skills or model spending capacity"
                 )
         elif (
             self.validation_budget_id is None
@@ -201,7 +218,9 @@ class AutomationSpec(DTO):
         if self.trigger_kind == "relative_milestone" and self.product_id is None:
             raise ValueError("Relative clocks require the actual product scope")
         project = (
-            self.trigger_config.get("project_id") if self.trigger_kind == "schedule" else None
+            self.trigger_config.get("project_id")
+            if self.trigger_kind in {"schedule", "domain_event"}
+            else None
         )
         if self.template == "status_update_draft":
             # P65: 小Pai drafts one T1 candidate for the project owner on each slot.
@@ -215,8 +234,24 @@ class AutomationSpec(DTO):
                 raise ValueError(
                     "A status-update cadence is a project schedule with the work skill"
                 )
-        elif project is not None:
-            raise ValueError("Only the status-update cadence binds a schedule to a project")
+        elif self.template == "status_update_publish":
+            # P290: on each slot the rules write and publish the report; no model, no skill.
+            interval = (self.trigger_config or {}).get("interval_seconds")
+            if (
+                self.trigger_kind != "schedule"
+                or project is None
+                or self.product_id is None
+                or self.personal_summary is not None
+                or self.conditions != Conditions()
+                or self.trigger_config.get("calendar") is None
+                and (interval is None or interval % WEEK_SECONDS)
+            ):
+                raise ValueError("A scheduled report needs one project and a weekly schedule")
+        elif project is not None and (
+            self.product_id is None or self.personal_summary is not None
+        ):
+            # P290: any other rule may work inside one project of its product.
+            raise ValueError("A project rule requires its actual product and is not a summary")
         return self
 
 

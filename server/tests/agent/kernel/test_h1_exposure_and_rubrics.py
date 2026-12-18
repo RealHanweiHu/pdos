@@ -62,9 +62,11 @@ def test_d780_human_only_stays_in_domain_catalog_and_out_of_agent_space():
         "change.request.create", "product.definition.draft", "verification.request.create",
         "verification.schedule.propose", "quality.issue.create", "quality.capa.draft",
         "work.plan.propose",
+        # P290: a published weekly report is withdrawn by a named person.
+        "work.status_update.withdraw",
     } <= HUMAN_ONLY
     assert "work.stage.condition.resolve" in HUMAN_ONLY
-    assert len(HUMAN_ONLY) == 60
+    assert len(HUMAN_ONLY) == 61
 
     main_disclosable = {item["name"] for item in registry.definitions("main")}
     all_catalog = {spec.name for spec in registry.specs(include_human_only=True)}

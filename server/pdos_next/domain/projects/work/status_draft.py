@@ -218,6 +218,7 @@ def read(s, ctx, pid, project_id, timezone=None):
             ProjectStatusUpdate.tenant_id == ctx.tenant_id,
             ProjectStatusUpdate.product_id == pid,
             ProjectStatusUpdate.project_id == project.id,
+            ProjectStatusUpdate.withdrawn_at.is_(None),
         )
     )
     since = latest or at - FIRST_PERIOD
@@ -354,6 +355,13 @@ def read(s, ctx, pid, project_id, timezone=None):
         "first": facts["first"],
         "can_publish": project.owner_id == ctx.requester_id,
         **compose(facts, _zone(timezone)),
+        # P290: what a scheduled report needs to know before it speaks for the owner.
+        "progress": bool(events),
+        "unreadable": [
+            key
+            for key in ("overdue_tasks", "open_issues")
+            if standing[key].get("available") is False
+        ],
         # The tasks' own registered sources, offered as the update's basis; the form may
         # change them.
         "sources": sources[:SOURCE_LIMIT],

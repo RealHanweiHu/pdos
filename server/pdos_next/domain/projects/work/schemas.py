@@ -370,6 +370,15 @@ class StatusUpdatePayload(ConfirmedPayload):
         return values
 
 
+class StatusWithdrawPayload(DTO):
+    """P290: the publisher or the project owner withdraws one published weekly report."""
+
+    project_id: UUID
+    status_update_id: UUID
+    reason: str = Field(min_length=1, max_length=1000)
+    confirmation_token: str | None = Field(default=None, min_length=20, max_length=128)
+
+
 PAYLOADS = {
     CREATE: TaskCreatePayload,
     ASSIGN: TaskAssignPayload,

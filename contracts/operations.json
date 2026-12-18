@@ -181,7 +181,7 @@
     {
       "operation": "work.status_update.create",
       "write_tier": "T1",
-      "ai_execution": "AI 可起草，一次确认后由具名人发布；不自动发布",
+      "ai_execution": "AI 可起草，一次确认后由具名人发布；项目负责人启用的定时规则可按事实自动发布，零模型（P290）",
       "event": "project.status_updated",
       "stage": "S1",
       "implementation": "implemented_local_slice",

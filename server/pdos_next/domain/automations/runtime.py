@@ -66,6 +66,16 @@ def scope_binding(store, scope):
         return binding(s, run)
 
 
+def cascaded(s, run):
+    """P290 item 8: this Run was started by what another automatic Run did."""
+    from .service_models import AutomationServiceAttempt as Attempt
+
+    if run is None or run.trigger != "automation_service":
+        return False
+    depth = s.scalar(select(Attempt.depth).where(Attempt.run_id == run.id))
+    return depth is None or depth > 0
+
+
 def permitted_skill(store, scope, skill):
     value = scope_binding(store, scope)
     # P241: match by skill key so non-breaking skill prompt updates don't break saved rules.

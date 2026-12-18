@@ -35,6 +35,7 @@ def records(ctx, queue=None):
     from pdos_next.domain.projects.npi import missing_template as process_template_missing
     from pdos_next.domain.projects.work import due_dates as task_due_dates
     from pdos_next.domain.projects.work import followup as project_owner_followup
+    from pdos_next.domain.projects.work import status_auto as project_owner_status_auto
     from pdos_next.domain.projects.work import status_prompt as project_owner_status_prompt
 
     adapter_queue = queue if isinstance(queue, str) else None
@@ -70,6 +71,8 @@ def records(ctx, queue=None):
                 project_owner_followup,
                 # P252 item 2: weekly status update by default, unless a cadence is set.
                 project_owner_status_prompt,
+                # P290: today's automatic report, one that could not go out, one to complete.
+                project_owner_status_auto,
                 # P252 item 4 (D823): the current stage's review pack is ready to submit.
                 stage_review_pack,
                 overdue_conditions,

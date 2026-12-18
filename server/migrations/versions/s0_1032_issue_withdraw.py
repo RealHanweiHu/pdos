@@ -26,7 +26,7 @@ from alembic import op
 from migrations.versions.s0_0778_native_pilot import ordinary_owner
 
 revision = "s0_1032"
-down_revision = "s0_1030"
+down_revision = "s0_1031"
 branch_labels = depends_on = None
 
 TABLE = "project_tracking_entries"

@@ -11,7 +11,7 @@ import { DetailSheet } from "@/components/ui/detail-sheet";
 import { Person } from "@/components/ui/list-rows";
 import { OverflowMenu } from "@/components/ui/overflow-menu";
 import { useCreateIntent } from "@/features/shell/use-create-intent";
-import { blankWorkLocal, mergeWorkOutcomes, newWorkCommand, ownTask, readStatusDraft, statusDraftPrompt, parseWorkPayload, parseWorkSources, readProjectWork, restoreWorkLocal, runProjectWorkRequest, taskActions, workOperationNames, workPreviewCurrent, workStorageKey, workG0Ref, type ProjectWorkApi, type ProjectWorkView, type WorkCheck, type WorkDraft, type WorkG0OpenItem, type WorkLocal, type WorkReceipt, type WorkCommand, type WorkOperation, type WorkOutcome, type WorkPayload, type WorkPending, type WorkPrepared, type WorkResult, type WorkScope, type WorkTask, type WorkSchedule, type WorkSource } from "@/lib/project-work";
+import { blankWorkLocal, mergeWorkOutcomes, newWorkCommand, ownTask, readStatusDraft, statusDraftPrompt, parseWorkPayload, parseWorkSources, readProjectWork, restoreWorkLocal, runProjectWorkRequest, taskActions, workOperationNames, workPreviewCurrent, workStorageKey, workG0Ref, type ProjectWorkApi, type ProjectWorkView, type WithdrawnStatus, type WorkCheck, type WorkDraft, type WorkG0OpenItem, type WorkLocal, type WorkReceipt, type WorkCommand, type WorkOperation, type WorkOutcome, type WorkPayload, type WorkPending, type WorkPrepared, type WorkResult, type WorkScope, type WorkTask, type WorkSchedule, type WorkSource } from "@/lib/project-work";
 import { planTaskStage, type Project, type ProjectList } from "@/lib/project-plan-view";
 import { ProjectCoordination } from "./project-coordination";
 import { WorkSourcePicker } from "./work-source-picker";
@@ -27,6 +27,8 @@ import { ToolbarMenu } from "./task-view/toolbar-menu";
 import menuStyles from "./task-view/task-view.module.css";
 import { defaultTaskView, emptyFilters, filterLabels, newViewId, readSavedViews, sameTaskView, savedViewsKey, suggestViewName, viewLimitReached, writeSavedViews, type FilterField, type SavedTaskView, type TaskDisplay, type TaskFilterKey, type TaskViewState } from "./task-view/model";
 import { TaskStateIcon } from "./task-view/state-icon";
+import { WithdrawReport } from "./weekly-report";
+import { mayWithdraw } from "./lib/weekly-report";
 import styles from "./project-work.module.css";
 
 type Props = WorkScope & { onCloseEditor?: () => void; autoDraft?: boolean; view?: "all" | "tasks" | "plan" | "updates"; planSection?: "resources" | "commitments"; api: ProjectWorkApi; productRevision: number; onRefresh?: () => void | Promise<void>; readVersion?: number; onOpenRun?: (runId: string) => void; onAskPai?: (prompt?: string) => void };
@@ -615,7 +617,17 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
   const detailNav = <span className={styles.detailNav}>{position >= 0 && <span className={styles.detailCount}>{position + 1} / {listOrder.length}</span>}<button type="button" aria-label="上一项" title="上一项（K）" disabled={!previousId} onClick={() => previousId && inspectTask(previousId)}><CaretUp size={14} aria-hidden="true"/></button><button type="button" aria-label="下一项" title="下一项（J）" disabled={!nextId} onClick={() => nextId && inspectTask(nextId)}><CaretDown size={14} aria-hidden="true"/></button></span>;
   useEffect(() => { if (!flash) return; const timer = setTimeout(() => { setFlash(""); setNotice(current => current === "已保存。" ? "" : current); }, 4000); return () => clearTimeout(timer); }, [flash]);
   const savedLine = view === "tasks" && local.receipt && !denied && flash === `${local.receipt.operation}:${local.receipt.id}` ? `已${workOperationNames[local.receipt.operation]}` : "";
-  const updatesList = data && <section className={styles.updates} aria-label="周报记录">{data.updates.length ? data.updates.map(value => <article className={styles.update} key={value.id}><header><Person name={name(value.actor_id)}/><time dateTime={value.created_at} title={timeLabel(value.created_at)}>{shortTime(value.created_at)}</time></header><p>{value.fact_summary}</p>{value.next_steps && <p><span className={styles.unset}>下一步 </span>{value.next_steps}</p>}{value.task_refs.length > 0 && <small>涉及任务：{value.task_refs.map(v => data.tasks.find(row => row.id === v.id)?.title ?? "另一项任务").join("、")}</small>}</article>) : <p className={styles.note}>还没有周报。</p>}</section>;
+  // Newest first, with withdrawn reports in their own place and clearly marked (P290).
+  const reports = data ? [...data.updates, ...(data.withdrawn_updates ?? [])].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)) : [];
+  const updatesList = data && <section className={styles.updates} aria-label="周报记录">{reports.length ? reports.map(value => {
+    const withdrawn = "withdrawn_at" in value ? value as WithdrawnStatus : null;
+    return <article className={styles.update} key={value.id} data-withdrawn={withdrawn ? true : undefined}><header><Person name={name(value.actor_id)}/><time dateTime={value.created_at} title={timeLabel(value.created_at)}>{shortTime(value.created_at)}</time></header>
+      {value.automatic && <small>按规则自动发布</small>}
+      {withdrawn && <small>已撤回{withdrawn.withdrawn_by ? ` · ${name(withdrawn.withdrawn_by)}` : ""} · {shortTime(withdrawn.withdrawn_at)}{withdrawn.withdrawn_reason ? ` · ${withdrawn.withdrawn_reason}` : ""}</small>}
+      <p>{value.fact_summary}</p>{value.next_steps && <p><span className={styles.unset}>下一步 </span>{value.next_steps}</p>}{value.task_refs.length > 0 && <small>涉及任务：{value.task_refs.map(v => data.tasks.find(row => row.id === v.id)?.title ?? "另一项任务").join("、")}</small>}
+      {!withdrawn && mayWithdraw(principalId, value.actor_id, { ownerId: data.project.owner_id, status: data.project.status }) && <WithdrawReport api={api} scope={scope} updateId={value.id} onDone={refreshAll}/>}
+    </article>;
+  }) : <p className={styles.note}>还没有周报。</p>}</section>;
   const hasChanges = !!data && (!!data.change_requests?.length || data.tasks.some(task => ["accepted", "in_progress"].includes(task.state)));
   // Filters keep the old selects' values exactly; only how they are picked changed.
   const filterFields: FilterField[] = [

@@ -10,10 +10,10 @@ from uuid import UUID, uuid4
 import pytest
 
 from pdos_next.agent.domain_bindings import project_current_context as facts
-from pdos_next.agent.session.context_projection import combine_contracts, project
-from pdos_next.agent.session.models import AgentRun
 from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 from pdos_next.agent.kernel.types import RunScope
+from pdos_next.agent.session.context_projection import combine_contracts, project
+from pdos_next.agent.session.models import AgentRun
 from pdos_next.core.models import Artifact, Principal
 from pdos_next.core.service import Context
 from pdos_next.domain.categories.products.models import DefinitionRevision
@@ -136,6 +136,7 @@ def reading(monkeypatch):
 
 def status(reading):
     row = NS(id=uuid4(), revision=1, receipt_id=uuid4(), reads=[], source_basis={"artifacts": []},
+             withdrawn_at=None,
              tenant_id=reading.scope.tenant_id, category_id=reading.scope.category_id,
              product_id=reading.scope.product_id, project_id=reading.scope.project_id)
     reading.rows[ProjectStatusUpdate, row.id] = row

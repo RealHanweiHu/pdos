@@ -298,9 +298,10 @@ export function MyWork({
               );
               // D798: set-aside runs stay reachable here even when nothing else waits.
               const setAside = query ? [] : runDecisions.page?.set_aside_runs ?? [];
-              return shown.length || setAside.length
+              return shown.length || setAside.length || (!query && runDecisions.page?.next_before)
                 ? {
                     count: shown.filter(listedRun).length,
+                    more: !query && Boolean(runDecisions.page?.next_before),
                     node: (
                       <RunDecisions
                         api={api}
@@ -309,7 +310,7 @@ export function MyWork({
                         setAsideCount={runDecisions.page?.set_aside_count}
                         agedDays={runDecisions.page?.aged_days}
                         focus={focus}
-                        truncated={runDecisions.page?.truncated}
+                        older={query ? null : runDecisions.page?.next_before ?? null}
                         unavailable={runDecisions.page?.unavailable_runs}
                         onOpenRun={onOpenRun}
                         onChanged={() => setReload((value) => value + 1)}

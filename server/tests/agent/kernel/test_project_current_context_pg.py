@@ -13,9 +13,9 @@ from sqlalchemy.orm import Session
 from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 from pdos_next.agent.domain_bindings.domain_reads import DomainReads
 from pdos_next.agent.domain_bindings.host import BoundHost
-from pdos_next.agent.session.models import AgentRun, AgentToolCall
 from pdos_next.agent.domain_bindings.project_current_context import KEY
 from pdos_next.agent.kernel.types import AgentOutput
+from pdos_next.agent.session.models import AgentRun, AgentToolCall
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Grant, now
 from pdos_next.domain.projects.work.constants import STATUS
@@ -124,7 +124,7 @@ def test_actual_native_update_requires_fresh_current_context_but_history_is_pres
     from pdos_next.agent.domain_bindings.project_current_context import checked_result
 
     work, setup = project_work, project_work.setup
-    prepare(work)
+    cited = prepare(work)
     store, scope = start(work)
     owner = Bootstrap(setup.engine)
     host = BoundHost(store, owner.adapters())
@@ -146,7 +146,18 @@ def test_actual_native_update_requires_fresh_current_context_but_history_is_pres
         run = session.get(AgentRun, scope.run_id)
         history = checked_result(session, setup.ctx, run, run.result)
         assert history["summary"] == output["summary"]
-        assert history["result"]["assistant"]["project_basis"]["currentness"] == "updated"
+        basis = history["result"]["assistant"]["project_basis"]
+        assert basis["currentness"] == "updated" and "已撤回" not in basis["notice"]
+    # P290: the retained answer says so when the report it cites was withdrawn.
+    from tests.automations.pg.test_status_publish_pg import withdraw
+
+    withdraw(work, cited["subject_id"])
+    with tenant_session(setup.engine, setup.tenant, actor_id=setup.human,
+                        requester_id=setup.human, category_id=setup.category) as session:
+        run = session.get(AgentRun, scope.run_id)
+        history = checked_result(session, setup.ctx, run, run.result)
+        basis = history["result"]["assistant"]["project_basis"]
+        assert basis["currentness"] == "updated" and "周报已撤回" in basis["notice"]
     next_store, next_scope = start(work)
     current = Bootstrap(setup.engine).project_context(next_scope, "读取最新项目记录")
     assert current["project"]["current_facts"]["named_status"]["reference"]["receipt_id"] == (

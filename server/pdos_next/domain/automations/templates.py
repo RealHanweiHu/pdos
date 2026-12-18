@@ -6,10 +6,11 @@ see it now (P57 item 1), and their result is the owner's attention in “要我�
 They never call a model, store a run or send anything. Parameters are fixed in this
 minimal version (one working day, Monday-to-Friday estimate, P41-10).
 
-The status-update template is the one rule a person instantiates: the project owner
-sets a cadence (P34-6) and, on each slot, 小Pai drafts a status update through the one
-registered graph (Temporal → LangGraph) as a one-confirmation candidate for the owner,
-who publishes it under their own name (P65, P18). It never publishes by itself.
+Two status-update templates are rules a person instantiates, one at a time per project
+(P34-6). With `status_update_publish` (P290) the report is written by rules from recorded
+facts and published on the slot under the owner's name; enabling it is the authorization.
+With `status_update_draft` (P65, P18) 小Pai drafts through the one registered graph and the
+owner confirms: what a model wrote is never published by itself.
 """
 
 from uuid import UUID
@@ -17,12 +18,22 @@ from uuid import UUID
 from sqlalchemy import select
 
 from pdos_next.domain.projects.work import business_days
+from pdos_next.domain.projects.work.status_auto import PREVIEW_HOURS
 from pdos_next.domain.projects.work.status_cadence import GRACE_WORKDAYS
 from pdos_next.errors import DomainError
 
 STATUS_UPDATE = "status_update_draft"
+STATUS_PUBLISH = "status_update_publish"
+STATUS_TEMPLATES = frozenset({STATUS_UPDATE, STATUS_PUBLISH})
 STATUS_UPDATE_SKILL = "work_management"
 STATUS_UPDATE_OPERATION = "work.status_update.create"
+
+# What enabling the rule authorizes, in the three answers the page must give (P290 item 1).
+PUBLISH_PROMISE = {
+    "does": ["到点以你的名义发布本项目周报，并通知能看到项目的人"],
+    "prepares": [f"发布前 {PREVIEW_HOURS} 小时，把要发的内容放进“要我决定”"],
+    "never": ["不改任务、计划、预测和任何状态", "不发到钉钉或公司外部", "不调用模型"],
+}
 
 _DETERMINISTIC = {
     "mode": "deterministic",
@@ -87,6 +98,41 @@ TEMPLATES = (
         ),
     },
     {
+        "key": STATUS_PUBLISH,
+        "name": "自动发周报",
+        "debt": "D1010",
+        "decision": "P290",
+        "mode": "deterministic",
+        "model_calls": False,
+        "always_on": False,
+        "instantiable": True,
+        "rule_owner": "project_owner",
+        "recipient": "project_owner",
+        "queue": "decide",
+        "scope": "本项目；规则负责人须为当前项目负责人，负责人变更后停止（P57、P290）",
+        "tier": "T1",
+        "operation": STATUS_UPDATE_OPERATION,
+        "grace_workdays": GRACE_WORKDAYS,
+        "basis": business_days.BASIS,
+        "basis_label": business_days.BASIS_LABEL,
+        "preview_hours": PREVIEW_HOURS,
+        "promise": PUBLISH_PROMISE,
+        "summary": (
+            "每周到点按当时登记的事实生成周报，以项目负责人的名义发布，发布后可撤回。"
+            f"发布前 {PREVIEW_HOURS} 小时在“要我决定”里给负责人看；本期有人发过或没有进展就不发。"
+            "不调用模型，不花预算。"
+        ),
+        "defaults": {
+            "name": "自动发周报",
+            "goal": "按本项目已登记的事实生成周报，并以项目负责人的名义发布。",
+            "purpose": "项目负责人授权按周自动发布本项目周报（P290）。",
+            "stop_condition": "规则停用、负责人变更，或项目不再进行中。",
+            "interval_seconds": 7 * 86400,
+            "original_timezone": business_days.DEFAULT_TIMEZONE,
+            "cooldown_seconds": 3600,
+        },
+    },
+    {
         "key": STATUS_UPDATE,
         "name": "项目周报起草",
         "debt": "D75",
@@ -126,31 +172,66 @@ TEMPLATES = (
 )
 
 
+def promise(spec):
+    """What enabling this rule authorizes: done directly, prepared, and never done (P290)."""
+    if spec.template == STATUS_PUBLISH:
+        return PUBLISH_PROMISE
+    if spec.personal_summary is not None:
+        return {
+            "does": ["到点整理你本人的汇总"],
+            "prepares": [],
+            "never": ["不改任何业务记录", "不替你确认任何事"],
+        }
+    if spec.template == STATUS_UPDATE:
+        return {
+            "does": [],
+            "prepares": ["到点起草项目周报，做成一张确认卡，等你确认后发布"],
+            "never": ["不自动发布", "不改任务、计划、预测和任何状态"],
+        }
+    return {
+        "does": [
+            "可以整次撤回的草稿和登记，例如外部等待、用户反馈",
+            "保存你的备忘、承接或开始你名下的任务",
+        ],
+        "prepares": ["其他能一步确认的操作，做成确认卡等你点"],
+        "never": [
+            "不签核、不验收、不发布、不对外发送",
+            "读过外部内容，或由另一条规则引发时，只准备不直接办",
+        ],
+    }
+
+
 def catalog():
     return {"version": "automation-templates/v1", "templates": [dict(t) for t in TEMPLATES]}
 
 
-def check_status_update(s, ctx, spec, *, enabled, rule_id=None):
-    """P57-2 / P65: the cadence belongs to the current project owner; one per project."""
+def bound_project(s, ctx, spec):
+    """The actual project a rule names, as this person can see it now (P290 item 6)."""
     from pdos_next.domain.projects.models import Project
 
-    from .models import AutomationRuleCurrent as Current
-    from .models import AutomationRuleVersion as Version
-
-    project_id = UUID(str(spec.trigger_config["project_id"]))
     project = s.scalar(
         select(Project).where(
             Project.tenant_id == ctx.tenant_id,
             Project.category_id == ctx.category_id,
             Project.product_id == spec.product_id,
-            Project.id == project_id,
+            Project.id == UUID(str(spec.trigger_config["project_id"])),
         )
     )
     if project is None:
-        raise DomainError("FORBIDDEN_SCOPE", "项目周报周期须绑定当前可见的实际项目。", 403)
+        raise DomainError("FORBIDDEN_SCOPE", "规则须绑定当前可见的实际项目。", 403)
+    return project
+
+
+def check_status_update(s, ctx, spec, *, enabled, rule_id=None):
+    """P57-2 / P65: the cadence belongs to the current project owner; one per project."""
+    from .models import AutomationRuleCurrent as Current
+    from .models import AutomationRuleVersion as Version
+
+    project = bound_project(s, ctx, spec)
+    project_id = project.id
     if project.owner_id != ctx.requester_id:
         raise DomainError(
-            "FORBIDDEN_SCOPE", "项目周报周期由项目负责人设定，候选也只交项目负责人。", 403
+            "FORBIDDEN_SCOPE", "项目周报规则由项目负责人设定，也只以项目负责人的名义办理。", 403
         )
     if not enabled:
         return
@@ -167,7 +248,7 @@ def check_status_update(s, ctx, spec, *, enabled, rule_id=None):
     for other, saved in others:
         if (
             other != rule_id
-            and saved.get("template") == STATUS_UPDATE
+            and saved.get("template") in STATUS_TEMPLATES
             and str((saved.get("trigger_config") or {}).get("project_id")) == str(project_id)
         ):
             raise DomainError(

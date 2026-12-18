@@ -69,7 +69,7 @@ export function IntakeCandidate({ api, categoryId, candidate, disabled, onRefres
       if (current) await record(current.command);
     }
   });
-  const state = receipt || candidate.state === "adopted" ? "已登记" : candidate.state === "cancelled" ? "所在运行已取消，不能再登记" : candidate.state === "pending" && command ? "小Pai 整理 · 待你确认" : "已不可用，请刷新核对";
+  const state = receipt || candidate.state === "adopted" ? "已登记" : candidate.state === "superseded" ? "已由新卡取代" : candidate.state === "cancelled" ? "所在运行已取消，不能再登记" : candidate.state === "pending" && command ? "小Pai 整理 · 待你确认" : "已不可用，请刷新核对";
 
   return <article className="min-w-0 space-y-2 rounded-lg border p-3" data-intake-candidate={candidate.operation ?? ""}>
     <header className="flex flex-wrap items-baseline justify-between gap-2"><h4 className="font-medium">{label}</h4><span className="subtle text-xs">{state}</span></header>

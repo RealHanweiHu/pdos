@@ -48,8 +48,7 @@ class Schedule(BaseModel):
     original_timezone: str = Field(min_length=1, max_length=160)
     interval_seconds: int | None = Field(default=None, gt=0, strict=True)
     expires_at: AwareDatetime | None = None
-    # Only the status-update cadence binds a schedule to one project (P34-6, P65);
-    # the spec validator allows it with that template alone.
+    # The two status-update cadences (P65, P290) and any rule limited to one project.
     project_id: UUID | None = None
 
     @model_serializer(mode="wrap")

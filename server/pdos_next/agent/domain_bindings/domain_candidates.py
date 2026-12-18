@@ -451,8 +451,12 @@ def read(session, ctx, run, *, after=0, page_size=50):
     }
 
 
-def project_rows(session, ctx, run, page, *, preloaded=None):
-    """Share native current-state/receipt checks with readonly work-state metadata."""
+def project_rows(session, ctx, run, page, *, preloaded=None, superseding=True):
+    """Share native current-state/receipt checks with readonly work-state metadata.
+
+    ``superseding=False`` is for the superseding check itself, which asks whether one later
+    card can still be decided.
+    """
     require_access(session, ctx, run.product_id)
     if run.requester_id != ctx.requester_id or run.category_id != ctx.category_id:
         fail("FORBIDDEN_SCOPE", "candidate_run_mismatch", "候选不在本人当前运行范围。", 403)
@@ -670,4 +674,35 @@ def project_rows(session, ctx, run, page, *, preloaded=None):
                 except DomainError:
                     pass
         items.append(item)
-    return items
+    return _superseded(session, ctx, run, page, items, preloaded) if superseding else items
+
+
+def _superseded(session, ctx, run, page, items, preloaded):
+    """P290 item 4: a card a later run prepared again is closed here, with where to look."""
+    from . import superseding
+
+    waiting = {item["event_id"] for item in items if item.get("state") == "pending"}
+    open_events = [event for event in page if str(event.id) in waiting]
+    found = (
+        preloaded["newest"]
+        if preloaded is not None and "newest" in preloaded
+        else superseding.newest(session, ctx, [(event, run) for event in open_events])
+    )
+    if not found:
+        return items
+    later = {
+        str(event.id): newer
+        for event in open_events
+        if (newer := superseding.replaced_by(found, event, run)) is not None
+    }
+    return [
+        {
+            **item,
+            "state": superseding.STATE,
+            "command": None,
+            "superseded_by_run": str(later[item["event_id"]].id),
+        }
+        if item["event_id"] in later
+        else item
+        for item in items
+    ]

@@ -17,6 +17,10 @@ from pdos_next.errors import DomainError
 
 from .execution import verify_source
 
+# P290 item 7: of this skill's T0 writes, an external wait is judged by the ordinary
+# qualification and the closed P165/P241 list; tasks stay cards (D1012).
+WORK_LISTED_WRITES = frozenset({"work.external_wait.record"})
+
 _ADMITTED_MESSAGES = ContextVar("admitted_context_messages", default=None)
 # D831: a main-conversation read only slightly over its result budget is returned whole.
 # A skeleton then costs at least two result.read pages, each a model round plus a full
@@ -219,7 +223,15 @@ class BoundHost:
         with self.store.transaction(scope) as (session, run):
             if run.versions.get("work_followup_action") is not None:
                 return False  # This explicit answer action always prepares for its Human.
-            if skill.key == "work_management":
+            from pdos_next.domain.automations.runtime import cascaded
+
+            if cascaded(session, run):
+                return False  # P290: the second automatic step prepares; a person decides.
+            from . import private_drafts
+
+            if private_drafts.refuses_direct(session, scope, operation):
+                return False
+            if skill.key == "work_management" and operation not in WORK_LISTED_WRITES:
                 from pdos_next.domain.projects.models import Project
                 from pdos_next.domain.projects.npi.automatic import OPERATIONS, prebaseline
 
@@ -264,8 +276,6 @@ class BoundHost:
                 overlay_digest=overlay_digest,
             ):
                 return True
-            from . import private_drafts
-
             # P165: the requester's own private draft needs no qualification.
             return private_drafts.exempt(
                 session,

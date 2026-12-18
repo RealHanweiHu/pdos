@@ -43,8 +43,8 @@ from pdos_next.errors import DomainError
 # undo on the page), and an issue or risk is withdrawn by its reporter with
 # ``work.issue.withdraw`` while nobody has followed it up (P292: it leaves every list and
 # count, because the issue's own fold drops it). Assignments and edits (forward re-edit
-# only, no step back), memo withdrawal (terminal) and recorded facts (test results, outputs, acceptance reviews, CAPA
-# completion, BOM/definition/cost revisions, …) stay one-click cards. Adding an operation
+# only, no step back), memo withdrawal (terminal) and recorded facts (test results, outputs,
+# acceptance reviews, CAPA completion, BOM/definition/cost revisions, …) stay one-click cards. Adding an operation
 # needs its reverse command, an ``UNDO_HINTS`` entry, a T1 tool spec and a test
 # (``tests/agent/kernel/test_instructed_direct_p271.py``).
 INSTRUCTED_DIRECT_OPERATIONS = frozenset(
@@ -135,6 +135,29 @@ def _is_bare_continuation(goal):
     return len(cleaned) < 4 or cleaned in _BARE_CONTINUATIONS
 
 
+def _read_through_facades(session, run, run_ids, rows):
+    """The ledger names the D792 facade; the taint rule judges the tool it dispatched to.
+
+    A facade call whose actual request cannot be proven counts as outside content.
+    """
+    from .primitive_facades import FACADE_TARGETS, resolve_call_target
+
+    found = [(run_id, tool) for run_id, tool in rows if tool not in FACADE_TARGETS]
+    for call in session.scalars(
+        select(AgentToolCall).where(
+            AgentToolCall.tenant_id == run.tenant_id,
+            AgentToolCall.run_id.in_(run_ids),
+            AgentToolCall.tool.in_(list(FACADE_TARGETS)),
+        )
+    ):
+        try:
+            tool = resolve_call_target(session, call)[0]
+        except DomainError:
+            tool = OUTSIDE_PREFIXES[0]
+        found.append((call.run_id, tool))
+    return found
+
+
 def _taint_blocks(session, run, operation):
     """Tiered D885 taint check.
 
@@ -158,6 +181,10 @@ def _taint_blocks(session, run, operation):
             | AgentToolCall.run_id.in_(lineage),
         )
     ).all()
+    from .primitive_facades import FACADE_TARGETS
+
+    if any(tool in FACADE_TARGETS for _, tool in rows):
+        rows = _read_through_facades(session, run, {row[0] for row in rows}, rows)
     earlier_internal = False
     for call_run_id, tool in rows:
         if tool.startswith(OUTSIDE_PREFIXES):
@@ -205,7 +232,7 @@ def adopted_count(session, run):
 def _rule_still_active(session, run):
     """P267 (D825): the Run's own rule is still active on the version that admitted it."""
     from pdos_next.domain.automations.models import AutomationRuleCurrent
-    from pdos_next.domain.automations.runtime import binding
+    from pdos_next.domain.automations.runtime import binding, cascaded
 
     try:
         bound = binding(session, run)
@@ -214,6 +241,8 @@ def _rule_still_active(session, run):
     if bound is None:
         return False
     admission, spec = bound
+    if cascaded(session, run):
+        return False  # P290: a rule started by another automatic Run only prepares cards.
     if spec.personal_summary is not None or spec.template is not None:
         return False
     current = session.scalar(

@@ -8,12 +8,13 @@ from pdos_next.domain.manufacturing.baseline.publication_models import (
     ManufacturingBaselinePublication,
     ManufacturingPublicationDocument,
 )
-from pdos_next.domain.projects.work.models import ProjectStatusUpdate
+from pdos_next.domain.projects.work.models import ProjectStatusUpdate, ProjectStatusWithdrawal
 from pdos_next.domain.verification.handoff.models import VerificationHandoffFact
 
 OPERATIONS = frozenset(
     {
         "work.status_update.create",
+        "work.status_update.withdraw",
         "npi.work_instruction.record",
         "npi.control_plan.record",
         "npi.manufacturing_baseline.publish",
@@ -51,6 +52,22 @@ def targets(session, event, receipt):
                 model.category_id == bound.c.category_id,
                 model.product_id == bound.c.product_id,
                 model.project_id == bound.c.project_id,
+            ),
+        )
+    elif op == "work.status_update.withdraw":
+        # P290: the report before the withdrawn one may be the latest again.
+        model, family, fact = ProjectStatusUpdate, "project_status", ProjectStatusWithdrawal
+        query = select(model.id).where(
+            model.tenant_id == event.tenant_id,
+            model.category_id == event.category_id,
+            model.product_id == receipt.product_id,
+            model.project_id.in_(
+                select(fact.project_id).where(
+                    fact.tenant_id == event.tenant_id,
+                    fact.category_id == event.category_id,
+                    fact.product_id == receipt.product_id,
+                    fact.id == event.subject_id,
+                )
             ),
         )
     elif op == "npi.manufacturing_baseline.publish":

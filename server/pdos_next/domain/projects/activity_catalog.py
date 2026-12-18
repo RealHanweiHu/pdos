@@ -64,6 +64,7 @@ from pdos_next.domain.projects.models import PlanProposal, PlanRevision, Project
 from pdos_next.domain.projects.work.change_models import WorkChange
 from pdos_next.domain.projects.work.models import (
     ProjectStatusUpdate,
+    ProjectStatusWithdrawal,
     WorkTaskVersion,
 )
 from pdos_next.domain.quality.capa.fact_storage_models import (
@@ -885,6 +886,15 @@ SOURCES = (
             "sources": ProjectStatusUpdate.sources,
         },
     ),
+    ActivitySource(
+        ProjectStatusWithdrawal,
+        "project_status_withdrawal",
+        ("work.status_update.withdraw",),
+        "plan",
+        "项目周报撤回",
+        subject_revision=literal(1),
+        columns={"summary": ProjectStatusWithdrawal.reason},
+    ),
 )
 
 
@@ -915,6 +925,7 @@ OPERATION_LABELS = MappingProxyType(
         "build.deviation.accept": "接受了试制实际配置偏差",
         "build.end": "结束了本轮试制",
         "build.kit.confirm": "具名确认了本轮齐套",
+        "work.status_update.withdraw": "撤回了项目周报",
         "test.run.void": "作废了本次测试",
         "certificate.record": "登记了市场证书",
         "release.lifecycle.record": "办理了撤回或退役",

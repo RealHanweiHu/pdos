@@ -106,6 +106,10 @@ def refusal(candidate, command):
         return _error(
             "FORBIDDEN_SCOPE", "candidate_not_in_run", "该候选不属于此运行或已不可读。", 403
         )
+    if candidate.get("state") == "superseded":
+        from .superseding import MESSAGE
+
+        return _error("VERSION_CONFLICT", "candidate_superseded", MESSAGE)
     if candidate.get("state") != "pending":
         return _error("VERSION_CONFLICT", "candidate_not_pending", "该候选已保存、已取消或已失效。")
     if candidate.get("kind") in SEPARATE_KINDS or not candidate.get("command"):

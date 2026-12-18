@@ -1517,7 +1517,7 @@
     "work.status_update.create": {
       "when": "具名项目状态摘要与下一步；仅引用固定任务，不改变任务或计划",
       "produces": "project.status_updated",
-      "limit": "AI 可起草，一次确认后由具名人发布；不自动发布。",
+      "limit": "AI 可起草，一次确认后由具名人发布；模型写的周报不自动发布。",
       "tier": "T1",
       "source": "v1.1 附录 A"
     },
@@ -1646,6 +1646,13 @@
       "limit": "轮次负责人本人填写结束理由。",
       "tier": "T1",
       "source": "确认稿 P277"
+    },
+    "work.status_update.withdraw": {
+      "when": "已发布的周报有误，由发布人本人或当前项目负责人撤回，须写原因",
+      "produces": "project.status_withdrawn",
+      "limit": "仅由本人在项目“进展”页办理；小Pai 不能调用；撤回后原文留在历史里。",
+      "tier": "T1",
+      "source": "确认稿 P290"
     },
     "build.kit.confirm": {
       "when": "试制开工前，由本轮负责人或项目负责人具名确认齐套，附缺料清单与所依据的供方承诺",

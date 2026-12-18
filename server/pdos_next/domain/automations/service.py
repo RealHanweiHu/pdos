@@ -55,6 +55,12 @@ def spec_current(s, ctx, spec, *, enabled=False, rule_id=None):
         from .templates import check_status_update
 
         check_status_update(s, ctx, spec, enabled=enabled, rule_id=rule_id)
+    elif spec.trigger_kind in {"schedule", "domain_event"} and spec.trigger_config.get(
+        "project_id"
+    ):
+        from .templates import bound_project
+
+        bound_project(s, ctx, spec)
     from .trigger_sources import condition_state, relative_due
 
     if spec.trigger_kind == "domain_event":
@@ -87,7 +93,7 @@ def spec_current(s, ctx, spec, *, enabled=False, rule_id=None):
         from pdos_next.domain.my_work.summary_channels import selected
 
         selected(s, ctx, spec.personal_summary.dingtalk_binding_id)
-    if spec.walletless_summary:
+    if spec.zero_model:
         # A model wallet/skill grants no authority to this registered deterministic branch.
         # Human scope and the unique actual writer were checked above and remain mandatory.
         return
@@ -199,6 +205,9 @@ def prepared(s, ctx, command, scope, payload):
             "model_budget": None, "max_runs": spec.max_runs,
             "cooldown_seconds": spec.cooldown_seconds,
         }
+    from .templates import promise
+
+    review["promise"] = deepcopy(promise(spec))
     if command.operation == ACTIVATE and spec.trigger_kind != "manual":
         from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 

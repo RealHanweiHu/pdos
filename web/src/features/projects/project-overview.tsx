@@ -10,6 +10,8 @@ import { ConceptCost } from "./project-tracking";
 import { projectActivityPath } from "./lib/project-activity";
 import { gateStateNames } from "@/lib/project-governance";
 import { actionTarget, available, dateText, healthTone, readProjectOverview, slipLabel, slipText, type CockpitApi, type ExitCondition, type OverviewAction, type ProjectOverview } from "@/lib/project-cockpit";
+import { WeeklyReportSettings, WithdrawReport } from "./weekly-report";
+import { mayWithdraw } from "./lib/weekly-report";
 import own from "./project-overview.module.css";
 
 type Scope = { categoryId: string; productId: string; projectId: string };
@@ -65,6 +67,7 @@ function Quiet({ children, role }: { children: ReactNode; role?: string }) { ret
 export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, onOpen, onWriteUpdate, notifications, initialFeed, children }: Props) {
   const { categoryId, productId, projectId } = scope;
   const [attempt, setAttempt] = useState(0);
+  const [reportSettings, setReportSettings] = useState(false);
   const key = JSON.stringify([categoryId, productId, projectId, principalId, readVersion, attempt]);
   const [reading, setReading] = useState<{ key: string; api: CockpitApi; data: ProjectOverview | null; error: string } | null>(null);
   const feeds = feedsOf(children);
@@ -97,6 +100,8 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
   const metCount = checklist.filter(item => met(item.state)).length;
   const late = node?.slip.state === "late";
   const latest = data.status_update.latest;
+  const owner = data.project.owner.id === principalId, reportScope = { categoryId, productId, projectId, principalId };
+  const cadence = available(data.status_update.cycle) ? data.status_update.cycle.cadence : null, autoReport = cadence?.mode === "publish";
   const headline = latest?.fact_summary ?? (health ? health.reason : data.health.reason);
   const launchRaw = data.concept_cost?.goals_readable ? data.concept_cost.goals.launch_window : null;
   const launchIso = typeof launchRaw === "string" ? /\b(\d{4}-\d{2}-\d{2})\b/.exec(launchRaw)?.[1] ?? null : null;
@@ -119,7 +124,7 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
     <section className={own.statusCard} aria-label="项目状态">
       <div className={own.statusTop}>
         <span className={own.status} data-tone={health ? healthTone(health.state) : "neutral"}><i aria-hidden="true"/>{health?.label ?? "健康度暂不可读"}</span>
-        {latest && <span className={own.byline}>{who(latest.actor, principalId, latest.actor?.id)} · {dateText(latest.created_at)}</span>}
+        {latest && <span className={own.byline}>{who(latest.actor, principalId, latest.actor?.id)} · {dateText(latest.created_at)}{latest.automatic ? " · 按规则自动发布" : ""}</span>}
         <Button className={own.writeUpdate} size="sm" variant="ghost" onClick={onWriteUpdate}><PencilSimpleLine aria-hidden="true"/>写项目周报</Button>
       </div>
       <h2 className={own.headline}>{headline}</h2>
@@ -133,9 +138,14 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
           : data.status_update.cycle.cadence.status === "awaiting_publication"
             ? <Quiet>本期项目周报待发布（截止 {dateText(data.status_update.cycle.cadence.current_deadline_at)}）</Quiet>
             : data.status_update.cycle.cadence.next_slot_at
-              ? <Quiet>下次项目周报起草：{dateText(data.status_update.cycle.cadence.next_slot_at)}</Quiet>
+              ? <Quiet>{autoReport ? "下次自动发周报" : "下次项目周报起草"}：{dateText(data.status_update.cycle.cadence.next_slot_at)}</Quiet>
               : null
       )}
+      <div className={own.reportActions}>
+        {data.project.status === "active" && available(data.status_update.cycle) && owner && <Button size="xs" variant="outline" onClick={() => setReportSettings(true)}>{autoReport ? "自动发周报设置" : "开启每周自动发周报"}</Button>}
+        {latest && mayWithdraw(principalId, latest.actor?.id, { ownerId: data.project.owner.id, status: data.project.status }) && <WithdrawReport key={latest.id} api={api} scope={reportScope} updateId={latest.id} onDone={() => setAttempt(value => value + 1)}/>}
+      </div>
+      {reportSettings && <WeeklyReportSettings api={api} scope={reportScope} onClose={() => setReportSettings(false)} onChanged={() => setAttempt(value => value + 1)}/>}
       {health && (health.basis.review_pending || !!health.basis.overdue_tasks.length || !!health.basis.conditions.length) && <details className={own.basis}><summary>健康度依据</summary>
         {(health.basis.review_pending || !!health.basis.overdue_tasks.length) && <p>{[health.basis.review_pending && "阶段评审待决定", health.basis.overdue_tasks.length && `逾期任务 ${health.basis.overdue_tasks.length} 项`].filter(Boolean).join("；")}</p>}
         {!!health.basis.conditions.length && <ul>{health.basis.conditions.map(c => <li key={c.key}>{c.label}：{conditionStateLabel[c.state] ?? c.state}</li>)}</ul>}

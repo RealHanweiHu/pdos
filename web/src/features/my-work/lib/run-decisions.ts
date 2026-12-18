@@ -61,6 +61,28 @@ export async function confirmPackage(api: RunDecisionsApi, item: RunDecision, pr
   });
   return parsePackageResult(value, item.run_id, previews);
 }
+/** P290 item 5: cards of several runs in one sitting; each run still has its own request. */
+export const TOGETHER_LIMIT = 30;
+export type TogetherPreview = { item: RunDecision; previews: PackagePreview[]; failures: PackageFailure[] };
+export type TogetherResult = { item: RunDecision; previews: PackagePreview[]; result: PackageResult | null; error: string };
+export async function previewTogether(api: RunDecisionsApi, runs: RunDecision[], selected: string[]): Promise<TogetherPreview[]> {
+  const groups: TogetherPreview[] = [];
+  if (selected.length > TOGETHER_LIMIT) throw new Error(`一次最多确认 ${TOGETHER_LIMIT} 项。`);
+  for (const item of runs) {
+    if (item.candidates.some(entry => entry.package && selected.includes(entry.event_id))) groups.push({ item, ...await previewPackage(api, item, selected) });
+  }
+  return groups;
+}
+/** One run after another; a run whose answer was lost is named and the rest still go on. */
+export async function confirmTogether(api: RunDecisionsApi, groups: TogetherPreview[]): Promise<TogetherResult[]> {
+  const results: TogetherResult[] = [];
+  for (const { item, previews } of groups) {
+    if (!previews.length) continue;
+    try { results.push({ item, previews, result: await confirmPackage(api, item, previews), error: "" }); }
+    catch (failure) { results.push({ item, previews, result: null, error: message(failure) }); }
+  }
+  return results;
+}
 export const statusNames: Record<PackageStatus, string> = { adopted: "已保存", refused: "未进入整包", failed: "未保存", unknown: "结果待核对", not_attempted: "未办理" };
 
 /**

@@ -759,6 +759,13 @@
       "auxiliary": true
     },
     {
+      "type": "project.status_withdrawn",
+      "operation": "work.status_update.withdraw",
+      "stage": "S1",
+      "schema_version": 1,
+      "auxiliary": true
+    },
+    {
       "type": "build.kit_confirmed",
       "operation": "build.kit.confirm",
       "stage": "S2",

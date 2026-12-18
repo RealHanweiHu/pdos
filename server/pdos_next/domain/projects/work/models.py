@@ -2,10 +2,12 @@
 
 # ruff: noqa: E501 -- PostgreSQL predicates remain readable as full expressions.
 
+from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import (
     CheckConstraint,
+    DateTime,
     ForeignKeyConstraint,
     Index,
     Integer,
@@ -249,6 +251,10 @@ class ProjectStatusUpdate(_Fact, Base):
     fact_summary: Mapped[str] = mapped_column(Text)
     next_steps: Mapped[str] = mapped_column(Text)
     task_refs: Mapped[list] = mapped_column(JSONB)
+    # P290: set once, by the database, when a named withdrawal is recorded. Every reader that
+    # wants "the latest report" filters ``withdrawn_at IS NULL``
+    # (tests/projects/work/test_status_withdrawn_readers.py keeps that true).
+    withdrawn_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     @property
     def status(self):
@@ -269,4 +275,67 @@ class ProjectStatusUpdate(_Fact, Base):
             "created_at",
             "id",
         ),
+    )
+
+
+class ProjectStatusWithdrawal(Row, Base):
+    """P290: the named withdrawal of one published weekly report (who, when, why)."""
+
+    __tablename__ = "project_status_withdrawals"
+    product_id: Mapped[UUID]
+    project_id: Mapped[UUID]
+    status_update_id: Mapped[UUID]
+    actor_id: Mapped[UUID]
+    visibility: Mapped[str] = mapped_column(String(16))
+    reason: Mapped[str] = mapped_column(Text)
+    __table_args__ = (
+        _fk(
+            ("tenant_id", "product_id", "project_id"), "projects", ("tenant_id", "product_id", "id")
+        ),
+        _fk(("tenant_id", "status_update_id"), STATUS, ("tenant_id", "id")),
+        _fk(("tenant_id", "actor_id"), "principals", ("tenant_id", "id")),
+        UniqueConstraint("tenant_id", "status_update_id"),
+        CheckConstraint("length(reason)>0 AND length(reason)<=1000"),
+    )
+    revision = 1
+
+    @property
+    def status(self):
+        return "withdrawn"
+
+
+class ProjectStatusPublication(Row, Base):
+    """P290: what one slot of a scheduled weekly report came to, once per rule and slot."""
+
+    __tablename__ = "project_status_publications"
+    product_id: Mapped[UUID]
+    project_id: Mapped[UUID]
+    owner_id: Mapped[UUID]
+    visibility: Mapped[str] = mapped_column(String(16))
+    rule_id: Mapped[UUID]
+    published_version_id: Mapped[UUID]
+    service_grant_id: Mapped[UUID]
+    slot_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    state: Mapped[str] = mapped_column(String(16))
+    reason: Mapped[str | None] = mapped_column(String(40))
+    status_update_id: Mapped[UUID | None]
+    __table_args__ = (
+        _fk(
+            ("tenant_id", "product_id", "project_id"), "projects", ("tenant_id", "product_id", "id")
+        ),
+        _fk(
+            ("tenant_id", "category_id", "owner_id", "service_grant_id"),
+            "automation_service_grants",
+            ("tenant_id", "category_id", "owner_id", "id"),
+        ),
+        _fk(("tenant_id", "status_update_id"), STATUS, ("tenant_id", "id")),
+        UniqueConstraint("tenant_id", "rule_id", "slot_at"),
+        UniqueConstraint("tenant_id", "status_update_id"),
+        CheckConstraint(
+            "(state='published' AND status_update_id IS NOT NULL "
+            "AND (reason IS NULL OR reason='RESPONSE_MISSING')) OR "
+            "(state IN ('skipped','blocked') AND status_update_id IS NULL "
+            "AND reason ~ '^[A-Z][A-Z_]+$')"
+        ),
+        Index("ix_project_status_publications_project", "tenant_id", "project_id", "slot_at"),
     )

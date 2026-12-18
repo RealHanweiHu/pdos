@@ -132,8 +132,8 @@ def run_binding(s, run, *, for_execution=True):
         or run.token_limit != spec.token_limit
         or run.proposal_id is not None
         or getattr(run, "project_id", None) is not None and (
-            # A relative milestone or the status-update cadence (P65) binds a project.
-            spec.trigger_kind not in {"relative_milestone", "schedule"}
+            # A relative milestone, a schedule (P65, P290) or an event rule binds a project.
+            spec.trigger_kind not in {"relative_milestone", "schedule", "domain_event"}
             or str(run.project_id) != str(spec.trigger_config.get("project_id"))
         )
     ):
@@ -268,6 +268,37 @@ def event_source(s, grant, event):
     }
 
 
+def event_project(s, event):
+    """P290 item 6: the project this event's receipt, or the fact it records, names itself.
+
+    Nothing is inferred from a product or a title; an event that names no project has none.
+    """
+    receipt = s.get(Receipt, s.get(Outbox, UUID(event.event_id)).receipt_id)
+    stated = (receipt.result or {}).get("project_id")
+    if stated:
+        return UUID(str(stated))
+    from pdos_next.domain.projects.activity_catalog import SOURCES
+
+    for source in SOURCES:
+        if (
+            source.subject_kind != receipt.subject_type
+            or receipt.operation not in source.operations
+            or source.project_predicate is not None
+            or not hasattr(source.model, "project_id")
+        ):
+            continue
+        key = source.model.id if source.subject_id is None else source.subject_id
+        found = set(
+            s.scalars(
+                select(source.model.project_id).where(
+                    source.model.tenant_id == receipt.tenant_id, key == receipt.subject_id
+                )
+            )
+        )
+        return found.pop() if len(found) == 1 else None
+    return None
+
+
 def queue_event(engine, ref, event):
     with session(engine, ref) as s:
         grant, _, spec = saved(s, ref, admission=True)
@@ -289,6 +320,18 @@ def queue_event(engine, ref, event):
         source = event_source(s, grant, event)
         if source is None:
             return None
+        if config.project_id is not None:
+            from .templates import bound_project
+
+            # The project closed, or this person can no longer see it: its events stay unread.
+            if project_paused(s, spec.trigger_config):
+                return None
+            try:
+                bound_project(s, context(ref), spec)
+            except DomainError:
+                return None
+            if config.project_id != event_project(s, event):
+                return None
         attempt = enqueue(
             s,
             grant,
@@ -342,6 +385,13 @@ def stopped_reason(s, grant_id):
     )
 
 
+class _Slot(Exception):
+    """Leaves the read-only service session before a scheduled report is published."""
+
+    def __init__(self, slot_at, wake_at):
+        self.slot_at, self.wake_at = slot_at, wake_at
+
+
 def tick(engine, ref, *, ports=None):
     """A Temporal Activity owns each durable wake. Failures never invoke an LLM."""
     ctx, point = context(ref), now()
@@ -370,6 +420,24 @@ def tick(engine, ref, *, ports=None):
                 from .templates import check_status_update
 
                 check_status_update(s, ctx, spec, enabled=False)
+            elif spec.trigger_kind in {"schedule", "domain_event"} and spec.trigger_config.get(
+                "project_id"
+            ):
+                from .templates import bound_project
+
+                bound_project(s, ctx, spec)
+            if getattr(spec, "template", None) == "status_update_publish":
+                # P290: no Run and no model. The report is written and published after this
+                # service session ends, under the owner's own identity.
+                from .status_publish import answered, arrived
+
+                if answered(s, grant) >= spec.max_runs:
+                    raise DomainError("CANCELLED_RUN", "MAX_RUNS")
+                wake_at = Schedule.model_validate(spec.trigger_config).wake_before(point, wake_at)
+                slot = arrived(s, grant, spec, point)
+                if slot is None:
+                    return {"state": "active", "wake_at": wake_at.isoformat()}
+                raise _Slot(slot, wake_at)
             # A fixed recipient's fulfilled promise stops even with an unknown
             # date or while a separate explicit Task condition is waiting.
             relative = (
@@ -472,6 +540,16 @@ def tick(engine, ref, *, ports=None):
             if reason:
                 return {"state": "stopped", "wake_at": None, "reason": reason}
             return {"state": "active", "wake_at": wake_at.isoformat()}
+    except _Slot as arrived_slot:
+        from .status_publish import publish
+
+        try:
+            publish(engine, ref, arrived_slot.slot_at)
+        except DomainError:
+            # The owner can still read but no longer write here: stop instead of retrying.
+            stop(engine, ref, "SCOPE_INVALID")
+            return {"state": "stopped", "wake_at": None, "reason": "SCOPE_INVALID"}
+        return {"state": "active", "wake_at": arrived_slot.wake_at.isoformat()}
     except DomainError as error:
         reason = (
             error.message

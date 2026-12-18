@@ -52,11 +52,13 @@ export type ProjectOverview = {
   };
   team: { available: true; members: { principal_id: string; name: string; is_owner: boolean; roles: string[]; lead_roles: string[]; open_tasks: number }[]; vacant_roles: string[]; roles_without_lead: string[]; load_note: string } | Unavailable;
   status_update: {
-    latest: { id: string; actor: Person | null; fact_summary: string; next_steps: string; created_at: string; receipt_id: string } | null;
+    latest: { id: string; actor: Person | null; fact_summary: string; next_steps: string; created_at: string; receipt_id: string; automatic?: { slot_at: string } | null } | null;
     cycle: {
       available: true;
       configured: boolean;
       cadence: {
+        /** P290: "publish" when the rule itself publishes on the slot. */
+        mode?: "publish" | "draft";
         status: "missing" | "awaiting_publication" | "on_track";
         missing: boolean;
         missing_since: string | null;

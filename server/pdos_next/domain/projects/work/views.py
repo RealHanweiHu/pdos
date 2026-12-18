@@ -11,6 +11,7 @@ from . import owner
 from .constants import DIRECT_ACTIONS
 from .models import (
     ProjectStatusUpdate,
+    ProjectStatusWithdrawal,
     WorkTaskCurrent,
     WorkTaskVersion,
 )
@@ -55,6 +56,7 @@ def project_view(project):
         "id": str(project.id),
         "revision": project.revision,
         "name": project.name,
+        "status": project.status,
         "framework_bound": project.framework_id is not None,
         "owner_id": str(project.owner_id),
         "visibility": project.visibility,
@@ -452,7 +454,34 @@ def workspace(s, ctx, pid, project_id):
                         "revision": original["revision"],
                     }
                 )
-    updates = [update_view(row) for row in update_rows]
+    from .status_auto import provenance
+
+    origins = provenance(s, ctx, project.id)
+    updates = [
+        {**update_view(row), **origins.get(row.id, {})}
+        for row in update_rows
+        if row.withdrawn_at is None
+    ]
+    withdrawals = {
+        row.status_update_id: row
+        for row in s.scalars(
+            select(ProjectStatusWithdrawal).where(
+                ProjectStatusWithdrawal.tenant_id == ctx.tenant_id,
+                ProjectStatusWithdrawal.project_id == project.id,
+            )
+        )
+    }
+    withdrawn_updates = [
+        {
+            **update_view(row),
+            **origins.get(row.id, {}),
+            "withdrawn_at": row.withdrawn_at.isoformat(),
+            "withdrawn_by": str(withdrawals[row.id].actor_id) if row.id in withdrawals else None,
+            "withdrawn_reason": withdrawals[row.id].reason if row.id in withdrawals else None,
+        }
+        for row in update_rows
+        if row.withdrawn_at is not None
+    ]
     members = [
         {"id": str(person.id), "name": person.name, "can_write": grant.can_write}
         for person, grant in s.execute(
@@ -503,6 +532,8 @@ def workspace(s, ctx, pid, project_id):
             for key in ("status", "start", "calendar", "plan", "project_finish", "critical_path")
         },
         "updates": updates,
+        # P290: kept apart so no reader of "updates" takes a withdrawn report as the latest.
+        "withdrawn_updates": withdrawn_updates,
         "change_requests": change_workspace(s, ctx, project),
         "can_publish_status": can_publish_status,
         "as_of": now().isoformat(),
